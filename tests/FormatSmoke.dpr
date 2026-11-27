@@ -21,6 +21,7 @@ uses
   PasTree.Dcu in '..\source\PasTree.Dcu.pas',
   PasTree.Dcp in '..\source\PasTree.Dcp.pas',
   PasTree.Dcu.Source in '..\source\PasTree.Dcu.Source.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.Preprocessor in '..\source\PasTree.Preprocessor.pas',
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',

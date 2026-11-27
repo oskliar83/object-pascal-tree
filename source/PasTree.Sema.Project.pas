@@ -27,6 +27,7 @@ uses
   System.SyncObjs,
   System.Generics.Collections,
   PasTree.Types,
+  PasTree.Warnings,
   PasTree.Preprocessor,
   PasTree.Platforms,
   PasTree.SourceManager,
@@ -536,6 +537,7 @@ type
     // differs from FDefines (the program sees CONSOLE only under -CC), nil
     // otherwise; FProgramFile is that program's full path.
     FSwitchStart: TPasOptState;
+    FReportOptions: TPasReportOptions;
     FConsoleTarget: Boolean;
     FUnitsConsole: Boolean;
     FProgramDefines: TPasDefines;
@@ -1504,6 +1506,32 @@ type
       diagnostic's node. }
     procedure EmitAtToken(AModel: TPasSemaModel; ANode, ATok: Integer;
       const ACode, AMsg: string; const ANote: string = '');
+    { THE EMIT HELPER for a hint or a warning (spec 1.3.6) - every checker
+      reports through it and none re-implements the gate. ACode / AMsg as
+      for EmitAt ('W1000', 'W1000 Symbol ...'); the row stands at ANode's
+      first token (EmitWarnAtToken: at ATok). AStateTok is the visible token
+      whose hints / warnings state decides - the message's own rule, the
+      spec's table: the token after the name for W1000, the token after the
+      routine's final `end` for the flow messages. Nothing is emitted, and
+      False returned, when the host did not ask for the kind (ReportOptions)
+      or the settings there switch the message off; a warning the settings
+      raise to an error is emitted as dcc prints it (E1000, svError). A
+      checker whose candidates are costly to find asks ReportOptions first
+      and skips the search; one that needs the verdict before building its
+      message asks AModel.ReportsAt. }
+    function EmitWarnAt(AModel: TPasSemaModel; ANode, AStateTok: Integer;
+      const ACode, AMsg: string; const ANote: string = ''): Boolean;
+    function EmitWarnAtToken(AModel: TPasSemaModel; ANode, ATok,
+      AStateTok: Integer; const ACode, AMsg: string;
+      const ANote: string = ''): Boolean;
+    { W1074 for the attribute ANode, AMsg its wording. With warnings not
+      asked for it is emitted as it always was. Under the option it answers
+      to the state at the attribute's own first token, and where
+      UNKNOWN_CUSTOM_ATTRIBUTE is off dcc says W1025 Unsupported language
+      feature: 'custom attribute' instead, which answers to
+      UNSUPPORTED_CONSTRUCT (1.3.6). }
+    procedure EmitUnknownAttr(AModel: TPasSemaModel; ANode: Integer;
+      const AMsg: string);
     { The line and column of ANode's first token, AFile its file id; zeros
       and False when the token is out of range. EmitAt's, EmitE2003's and
       NodeSite's one position. }
@@ -2000,6 +2028,18 @@ type
       before any in-file switch, and its $A / $Z start the layout oracle's
       alignment and enum size. Set BEFORE analyzing. }
     property SwitchStart: TPasOptState read FSwitchStart write SetSwitchStart;
+    { Which of dcc's hints and warnings the analysis reports (spec 1.3.6):
+      [] by default - none, the diagnostics are what they were before the
+      option existed (W1011, W1074 and W1078 unconditional) and nothing is
+      computed for it. With roWarnings / roHints the messages of that kind
+      are reported as dcc would under the project's settings - SwitchStart's
+      Warn (a .dproj's DCC_Hints, DCC_Warnings and DCC_<ID> properties:
+      TPasDProj.WarnSwitches through PasStartOptState) and the unit's own
+      $HINTS / $WARNINGS / $WARN directives, $PUSHOPT and include files
+      included - each as an error where they say so (TSemaDiag.Severity),
+      and $MESSAGE directives are reported too. Set BEFORE analyzing. }
+    property ReportOptions: TPasReportOptions read FReportOptions
+      write FReportOptions;
     { dcc's -CC (a .dproj's DCC_ConsoleTarget): CONSOLE is defined in the
       main program's own text and in every unit, unless the program's last
       APPTYPE directive before its `uses` says GUI. Without it (-CG, or
@@ -4286,6 +4326,11 @@ begin
   if (ADonor.FConsoleTarget <> FConsoleTarget) or
      not SameOptStart(ADonor.FSwitchStart, FSwitchStart) then
     Exit(False);
+  // A stream also carries the hints / warnings state it started in
+  // (TPasPreprocessed.WarnStart) - read only by a project that reports them.
+  if (FReportOptions <> []) and
+     not PasSameWarnSettings(ADonor.FSwitchStart.Warn, FSwitchStart.Warn) then
+    Exit(False);
   // Without the project directory while this project has none yet: the next
   // run defaults it from its main file, and RecheckDonorProjectDir compares
   // it then.
@@ -4423,6 +4468,7 @@ begin
     // The parser's rows: the stream is the donor's, so their VisIndex holds.
     // The lexer's half is read from the stream by the same call.
     try
+      Result.ReportOptions := FReportOptions;
       Result.AddParseDiags(LView.ParseDiags);
     except
       FreeAndNil(Result);
@@ -4515,6 +4561,7 @@ begin
   Result := TPasSemaResolver.Analyze(LTree, AIntf and LIsUnit and not LLight,
     FPlatform, True);
   try
+    Result.ReportOptions := FReportOptions;
     Result.AddParseDiags(LDiags);
   except
     FreeAndNil(Result);
@@ -7886,6 +7933,7 @@ begin
           TPasParser.ParseFile(ProcessUnit(LPP, FFiles[AId], ALight), LDiags,
             LightParseMode(ALight)),
           False, FPlatform, True);
+        LNew.ReportOptions := FReportOptions;
         LNew.AddParseDiags(LDiags);
         LNew.Light := ALight;
         LStable := True;
@@ -11009,7 +11057,7 @@ begin
   begin
     LAttr := AttrOfNameHead(AModel, ANode);
     if (LAttr <> NIL_NODE) and not AModel.HasDiagAt(LAttr) then
-      EmitAt(AModel, LAttr, 'W1074', SW1074_UnknownCustomAttribute);
+      EmitUnknownAttr(AModel, LAttr, SW1074_UnknownCustomAttribute);
     Exit;
   end;
   if PointerTargetPlaceholder(AModel, ANode) then
@@ -11138,6 +11186,45 @@ begin
   LDiag := MakeDiag(ACode, AMsg, ANode, LFile, LLine, LCol);
   LDiag.Note := ANote;
   AModel.AddDiag(LDiag);
+end;
+
+function TPasSemaProject.EmitWarnAt(AModel: TPasSemaModel; ANode,
+  AStateTok: Integer; const ACode, AMsg, ANote: string): Boolean;
+begin
+  Result := EmitWarnAtToken(AModel, ANode,
+    AModel.Tree.Nodes[ANode].FirstToken, AStateTok, ACode, AMsg, ANote);
+end;
+
+function TPasSemaProject.EmitWarnAtToken(AModel: TPasSemaModel; ANode, ATok,
+  AStateTok: Integer; const ACode, AMsg, ANote: string): Boolean;
+var
+  LFile, LLine, LCol: Integer;
+  LSev: TPasSeverity;
+  LDiag: TSemaDiag;
+begin
+  Result := AModel.ReportsAt(AStateTok, ACode, LSev);
+  if not Result then
+    Exit;
+  TokenLineCol(AModel, ATok, LFile, LLine, LCol);
+  LDiag := MakeWarnDiag(ACode, AMsg, LSev, ANode, LFile, LLine, LCol);
+  LDiag.Note := ANote;
+  AModel.AddDiag(LDiag);
+end;
+
+procedure TPasSemaProject.EmitUnknownAttr(AModel: TPasSemaModel;
+  ANode: Integer; const AMsg: string);
+var
+  LTok: Integer;
+begin
+  if not (roWarnings in AModel.ReportOptions) then
+  begin
+    EmitAt(AModel, ANode, 'W1074', AMsg);
+    Exit;
+  end;
+  LTok := AModel.Tree.Nodes[ANode].FirstToken;
+  if not EmitWarnAt(AModel, ANode, LTok, 'W1074', AMsg) then
+    EmitWarnAt(AModel, ANode, LTok, 'W1025',
+      'W1025 Unsupported language feature: ''custom attribute''');
 end;
 
 // Model-aware parameter arity of a routine symbol. Result=False if the routine
@@ -13413,7 +13500,7 @@ var
         ;
     else
       if not LM.HasDiagAt(AAttr) and not UsesLeafGuessed(LM) then
-        EmitAt(LM, AAttr, 'W1074', Format(SW1074_UnknownCustomAttributeName,
+        EmitUnknownAttr(LM, AAttr, Format(SW1074_UnknownCustomAttributeName,
           [FModels[LKMid].Symbols[LSym].Name]));
       Exit(True);
     end;
@@ -13476,7 +13563,7 @@ begin
       if not PasAttrIsName(LM.Tree, LNode) then
       begin
         if not ExprAttrJudged(LNode, LCustomAttrX) and not LM.HasDiagAt(LNode) then
-          EmitAt(LM, LNode, 'W1074', SW1074_UnknownCustomAttribute);
+          EmitUnknownAttr(LM, LNode, SW1074_UnknownCustomAttribute);
         Continue;
       end;
     end
@@ -13521,7 +13608,7 @@ begin
                   ((LKind = nkGuid) or InterfaceGuidBracket(LM, LNode))) and
              not LM.HasDiagAt(LAnchor) and
              not UsesLeafGuessed(LM) then
-            EmitAt(LM, LAnchor, 'W1074', Format(SW1074_UnknownCustomAttributeName,
+            EmitUnknownAttr(LM, LAnchor, Format(SW1074_UnknownCustomAttributeName,
               [FModels[LKMid].Symbols[LSym].Name]));
           Continue;
         end;
@@ -43127,6 +43214,7 @@ begin
     LPre := FPP.Process(LFull);
     LTree := TPasParser.ParseFile(LPre, LDiags);
     LNew := TPasSemaResolver.Analyze(LTree, False, FPlatform, True);
+    LNew.ReportOptions := FReportOptions;
     LNew.AddParseDiags(LDiags);
   except
     // Unparsable now: the full path records that as a known-bad file with a

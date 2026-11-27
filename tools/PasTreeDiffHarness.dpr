@@ -84,8 +84,28 @@ program PasTreeDiffHarness;
   truth model on both sides (it only names the node; a demoted model has
   none).
 
+  -hints and -warnings turn dcc's hints / warnings on for both sides
+  (TPasSemaProject.ReportOptions, spec 1.3.6), under dcc's own switches given
+  here: -H-, -W-, -W^, -W-ID, -W+ID, -W^ID and -$X+.
+
+  -dcc:<log> is another exercise altogether, the gate of the hints and
+  warnings work: the full pipeline alone analyzes the root with -hints and
+  -warnings (both when neither is given) and its H / W rows are compared with
+  the ones dcc printed for the same sources - <log> is dcc's output saved to
+  a file, in dcc's own form (`U.pas(7) Warning: W1000 Symbol ...`) or
+  msbuild's (`U.pas(7): warning W1000: Symbol ...`). Rows are matched by
+  file name, line and code - a warning raised to an error under its W code
+  with a mark (E1000 is `W1000!`), so raised on one side alone is a
+  difference; a row dcc prints twice counts once. Only
+  files under the root's directory are compared. -codes:W1000,H2164 narrows
+  both sides to the messages named - a stage gates the messages it has
+  implemented; -dccmsg compares the message text too. Every row only one
+  side has is printed (`only dcc:` / `only pastree:`), then the counts.
+  Give the same -W / -H / -$ switches dcc was run with.
+
   Exit code 0 = every step compared equal (or, under -selftest, every edit
-  step was caught); 1 otherwise. }
+  step was caught; or, under -dcc, both sides hold the same rows); 1
+  otherwise. }
 
 {$APPTYPE CONSOLE}
 {$MAXSTACKSIZE $01000000}   // 16 MB per thread: README, "The stack every host should reserve"
@@ -102,6 +122,7 @@ uses
   PasTree.Dcu in '..\source\PasTree.Dcu.pas',
   PasTree.Dcp in '..\source\PasTree.Dcp.pas',
   PasTree.Dcu.Source in '..\source\PasTree.Dcu.Source.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.Preprocessor in '..\source\PasTree.Preprocessor.pas',
   PasTree.Platforms in '..\source\PasTree.Platforms.pas',
   PasTree.Ast in '..\source\PasTree.Ast.pas',
@@ -158,6 +179,11 @@ var
   GKeepFiles: TDictionary<string, Boolean>;  // scripted files + root, lower
   GMembers: Boolean;          // -members: ReportUnresolvedMembers, both sides
   GVisibility: Boolean;       // -visibility: ReportVisibility, both sides
+  GReport: TPasReportOptions; // -hints / -warnings, both sides
+  GSwitches: TArray<string>;  // dcc's -W / -H / -$ switches, both sides
+  GDccLog: string;            // -dcc:<log>: compare H / W rows with dcc's
+  GDccCodes: TArray<string>;  // -codes:<list>, upper case; empty = all
+  GDccMsg: Boolean;           // -dccmsg: the message text too
   GScenario: string;          // -scenario:<name>: a built-in fixture + steps
   GScenarioSteps: TArray<TEditStep>;
 
@@ -171,6 +197,11 @@ begin
   Result.SingleThreaded := GSingleThread;
   Result.ReportUnresolvedMembers := GMembers;
   Result.ReportVisibility := GVisibility;
+  if (GReport <> []) or (GSwitches <> nil) then
+  begin
+    Result.SwitchStart := PasStartOptState(GSwitches);
+    Result.ReportOptions := GReport;
+  end;
   if GRedoLimit <> 0 then
     Result.ModuleRedoLimit := GRedoLimit;
   Result.SetNamespaces(PasDefaultNamespaces(GPlatform));
@@ -194,6 +225,205 @@ begin
     Halt(2);
   end;
   Result.AnalyzeStaged([GRoot], nil);
+end;
+
+{ ---- -dcc:<log>: our hints and warnings against the compiler's ------------ }
+
+// 'W1000!' for a row either side prints as E1000: a warning raised to an
+// error keeps its number (spec 1.3.6), and the mark keeps the two apart - a
+// warning one side raises and the other does not is a difference. An E whose
+// number has no warning identifier stays what it is - an error, not compared.
+function DccRowCode(const ACode: string): string;
+var
+  LKind: Char;
+  LNumber: Integer;
+begin
+  Result := '';
+  if not PasSplitDiagCode(ACode, LKind, LNumber) then
+    Exit;
+  case LKind of
+    'W', 'H': Result := UpperCase(ACode);
+    'E': if PasWarnIdOfNumber(LNumber) >= 0 then
+           Result := 'W' + Copy(ACode, 2, MaxInt) + '!';
+  end;
+end;
+
+function DccCodeWanted(const ACode: string): Boolean;
+var
+  LCode: string;
+begin
+  if ACode = '' then
+    Exit(False);
+  if GDccCodes = nil then
+    Exit(True);
+  for LCode in GDccCodes do
+    if (LCode = ACode) or (LCode + '!' = ACode) then
+      Exit(True);
+  Result := False;
+end;
+
+// One row's key: `file(line) code`, the file's name alone in lower case,
+// and the message after it under -dccmsg.
+function DccKey(const AFile: string; ALine: Integer; const ACode,
+  AMsg: string): string;
+begin
+  Result := Format('%s(%d) %s', [LowerCase(ExtractFileName(AFile)), ALine,
+    ACode]);
+  if GDccMsg then
+    Result := Result + ' ' + AMsg;
+end;
+
+function UnderDir(const AFile, ADir: string): Boolean;
+begin
+  Result := LowerCase(TPath.GetFullPath(AFile)).StartsWith(LowerCase(ADir));
+end;
+
+// dcc's rows out of its saved output: `<file>(<line>[,<col>])[:] <kind>[:]
+// <code>[:] <text>`, kind one of Hint / Warning / Error / Fatal in any case,
+// the line as dcc or msbuild wrote it (msbuild indents it and ends it with
+// the project in brackets).
+procedure LoadDccRows(const ALog, ARootDir: string;
+  ARows: TDictionary<string, string>);
+var
+  LLine, LFile, LRest, LKind, LCode, LMsg, LFull: string;
+  LOpen, LClose, LNum, LPos: Integer;
+begin
+  for LLine in TFile.ReadAllLines(ALog) do
+  begin
+    LNum := -1;
+    LClose := 0;
+    LOpen := Pos('(', LLine);
+    while LOpen > 0 do
+    begin
+      LClose := Pos(')', LLine, LOpen);
+      if LClose = 0 then
+        Break;
+      LRest := Copy(LLine, LOpen + 1, LClose - LOpen - 1);
+      if Pos(',', LRest) > 0 then
+        LRest := Copy(LRest, 1, Pos(',', LRest) - 1);
+      LNum := StrToIntDef(LRest, -1);
+      if LNum >= 0 then
+        Break;
+      LOpen := Pos('(', LLine, LOpen + 1);
+    end;
+    if (LOpen = 0) or (LClose = 0) or (LNum < 0) then
+      Continue;
+    LFile := Trim(Copy(LLine, 1, LOpen - 1));
+    LRest := Trim(Copy(LLine, LClose + 1, MaxInt));
+    if LRest.StartsWith(':') then
+      LRest := Trim(Copy(LRest, 2, MaxInt));
+    LPos := 1;
+    while (LPos <= Length(LRest)) and
+          CharInSet(LRest[LPos], ['A'..'Z', 'a'..'z']) do
+      Inc(LPos);
+    LKind := LowerCase(Copy(LRest, 1, LPos - 1));
+    if (LKind <> 'hint') and (LKind <> 'warning') and (LKind <> 'error') and
+       (LKind <> 'fatal') then
+      Continue;
+    LRest := Trim(Copy(LRest, LPos, MaxInt));
+    if LRest.StartsWith(':') then
+      LRest := Trim(Copy(LRest, 2, MaxInt));
+    LPos := 1;
+    while (LPos <= Length(LRest)) and
+          CharInSet(LRest[LPos], ['A'..'Z', '0'..'9']) do
+      Inc(LPos);
+    LCode := DccRowCode(Copy(LRest, 1, LPos - 1));
+    if not DccCodeWanted(LCode) then
+      Continue;
+    LMsg := Trim(Copy(LRest, LPos, MaxInt));
+    if LMsg.StartsWith(':') then
+      LMsg := Trim(Copy(LMsg, 2, MaxInt));
+    if LMsg.EndsWith(']') and (LMsg.LastIndexOf(' [') > 0) then
+      LMsg := Copy(LMsg, 1, LMsg.LastIndexOf(' ['));
+    // A relative name is relative to where dcc ran - the root's directory.
+    if TPath.IsPathRooted(LFile) then
+      LFull := LFile
+    else
+      LFull := TPath.Combine(ARootDir, LFile);
+    if not UnderDir(LFull, ARootDir) then
+      Continue;
+    ARows.AddOrSetValue(DccKey(LFile, LNum, LCode, LMsg),
+      Format('%s(%d) %s %s', [ExtractFileName(LFile), LNum, LCode, LMsg]));
+  end;
+end;
+
+procedure LoadOurRows(AProj: TPasSemaProject; const ARootDir: string;
+  ARows: TDictionary<string, string>);
+var
+  LId, LIdx: Integer;
+  LM: TPasSemaModel;
+  LCode, LFile, LMsg: string;
+begin
+  for LId := 0 to AProj.ModelCount - 1 do
+  begin
+    LM := AProj.Model(LId);
+    for LIdx := 0 to High(LM.Diags) do
+    begin
+      LCode := DccRowCode(LM.Diags[LIdx].Code);
+      if not DccCodeWanted(LCode) then
+        Continue;
+      if (LM.Diags[LIdx].FileId >= 0) and
+         (LM.Diags[LIdx].FileId <= High(LM.Tree.Source.FileNames)) then
+        LFile := LM.Tree.Source.FileNames[LM.Diags[LIdx].FileId]
+      else
+        LFile := AProj.ModelFile(LId);
+      if not UnderDir(LFile, ARootDir) then
+        Continue;
+      // The text after the code and its blank.
+      LMsg := Copy(LM.Diags[LIdx].Msg, Length(LM.Diags[LIdx].Code) + 2, MaxInt);
+      ARows.AddOrSetValue(DccKey(LFile, LM.Diags[LIdx].Line, LCode, LMsg),
+        Format('%s(%d) %s %s', [ExtractFileName(LFile), LM.Diags[LIdx].Line,
+          LCode, LMsg]));
+    end;
+  end;
+end;
+
+// The -dcc comparison over the analyzed project; the exit code.
+function CompareWithDcc(AProj: TPasSemaProject): Integer;
+var
+  LDcc, LOurs: TDictionary<string, string>;
+  LKeys: TArray<string>;
+  LKey, LRootDir: string;
+  LCommon, LOnlyDcc, LOnlyOurs: Integer;
+begin
+  LRootDir := IncludeTrailingPathDelimiter(TPath.GetDirectoryName(GRoot));
+  LDcc := TDictionary<string, string>.Create;
+  LOurs := TDictionary<string, string>.Create;
+  try
+    LoadDccRows(GDccLog, LRootDir, LDcc);
+    LoadOurRows(AProj, LRootDir, LOurs);
+    LCommon := 0;
+    LOnlyDcc := 0;
+    LOnlyOurs := 0;
+    LKeys := LDcc.Keys.ToArray;
+    TArray.Sort<string>(LKeys);
+    for LKey in LKeys do
+      if LOurs.ContainsKey(LKey) then
+        Inc(LCommon)
+      else
+      begin
+        Inc(LOnlyDcc);
+        Writeln('only dcc: ', LDcc[LKey]);
+      end;
+    LKeys := LOurs.Keys.ToArray;
+    TArray.Sort<string>(LKeys);
+    for LKey in LKeys do
+      if not LDcc.ContainsKey(LKey) then
+      begin
+        Inc(LOnlyOurs);
+        Writeln('only pastree: ', LOurs[LKey]);
+      end;
+    Writeln(Format('hints/warnings: dcc %d, pastree %d, common %d, only dcc ' +
+      '%d, only pastree %d', [LDcc.Count, LOurs.Count, LCommon, LOnlyDcc,
+      LOnlyOurs]));
+    if (LOnlyDcc = 0) and (LOnlyOurs = 0) then
+      Result := 0
+    else
+      Result := 1;
+  finally
+    LOurs.Free;
+    LDcc.Free;
+  end;
 end;
 
 // -demotetext: the incremental side after a build or an accepted step. The
@@ -1445,6 +1675,20 @@ begin
       GMembers := True
     else if SameText(ParamStr(GIdx), '-visibility') then
       GVisibility := True
+    else if SameText(ParamStr(GIdx), '-hints') then
+      Include(GReport, roHints)
+    else if SameText(ParamStr(GIdx), '-warnings') then
+      Include(GReport, roWarnings)
+    else if ParamStr(GIdx).StartsWith('-$') or
+            PasIsWarnSwitch(ParamStr(GIdx)) then
+      GSwitches := GSwitches + [ParamStr(GIdx)]
+    else if ParamStr(GIdx).StartsWith('-dcc:', True) then
+      GDccLog := TPath.GetFullPath(Copy(ParamStr(GIdx), 6, MaxInt))
+    else if ParamStr(GIdx).StartsWith('-codes:', True) then
+      GDccCodes := UpperCase(Copy(ParamStr(GIdx), 8, MaxInt)).Split([','],
+        TStringSplitOptions.ExcludeEmpty)
+    else if SameText(ParamStr(GIdx), '-dccmsg') then
+      GDccMsg := True
     else if ParamStr(GIdx).StartsWith('-scenario:', True) then
       GScenario := Copy(ParamStr(GIdx), 11, MaxInt)
     else if SameText(ParamStr(GIdx), '-demotescripted') then
@@ -1462,10 +1706,14 @@ begin
   begin
     Writeln(ErrOutput, 'usage: PasTreeDiffHarness <root.dpr> [-p:<platform>] '
       + '[-L<dir>]... [-samples:<N>] [-script:<file>] [-scenario:<name>] '
-      + '[-module] [-selftest] [-members] [-visibility] '
+      + '[-module] [-selftest] [-members] [-visibility] [-hints] [-warnings] '
+      + '[-W-ID|-W^ID|-W+ID|-W-|-W^|-H-]... [-dcc:<log> [-codes:<list>] '
+      + '[-dccmsg]] '
       + '[-demotetext [-demotescripted] [-demotekeep:<dir>]...]');
     Halt(2);
   end;
+  if (GDccLog <> '') and (GReport = []) then
+    GReport := [roHints, roWarnings];
   GPaths := GPaths + [TPath.GetDirectoryName(GRoot)];
   GTexts := TDictionary<string, string>.Create;
   GVersion := 0;
@@ -1477,6 +1725,17 @@ begin
   Writeln(ErrOutput, Format('initial: %d units in %d ms (%s)',
     [LCand.ModelCount, LSW.ElapsedMilliseconds,
      PlatformInfo(GPlatform).Name]));
+  if GDccLog <> '' then
+  begin
+    if not TFile.Exists(GDccLog) then
+    begin
+      Writeln(ErrOutput, 'no such dcc log: ', GDccLog);
+      Halt(2);
+    end;
+    GIdx := CompareWithDcc(LCand);
+    LCand.Free;
+    Halt(GIdx);
+  end;
 
   if GScenario <> '' then
     LSteps := GScenarioSteps

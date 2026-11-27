@@ -66,6 +66,7 @@ uses
   PasTree.Platforms in '..\source\PasTree.Platforms.pas',
   PasTree.Project in '..\source\PasTree.Project.pas',
   PasTree.DProj in '..\source\PasTree.DProj.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.Preprocessor in '..\source\PasTree.Preprocessor.pas',
   PasTree.Outline in '..\source\PasTree.Outline.pas',
   PasTree.WordIndex in '..\source\PasTree.WordIndex.pas',

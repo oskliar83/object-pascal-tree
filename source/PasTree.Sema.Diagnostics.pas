@@ -14,7 +14,8 @@ unit PasTree.Sema.Diagnostics;
 interface
 
 uses
-  PasTree.Types;
+  PasTree.Types,
+  PasTree.Warnings;
 
 type
   TSemaDiag = record
@@ -30,6 +31,12 @@ type
     // not chain, the conversions the record does declare (spec 9.3.1).
     // Empty for most diagnostics; a host shows it as related information.
     Note: string;
+    // Error, warning or hint (spec 1.3.6). MakeDiag derives it from the
+    // code's letter; a warning the project's settings raise to an error
+    // ($WARN X ERROR, $WARNINGS ERROR, DCC_X=error) is made by MakeWarnDiag
+    // and is svError, its Code and Msg reading E1000 as dcc prints them. The
+    // PP* and WLEX rows are labelled by DiagSeverityLabel as before.
+    Severity: TPasSeverity;
   end;
 
 const
@@ -271,14 +278,25 @@ const
 function MakeDiag(const ACode, AMsg: string; ADeclNode, AFileId, ALine,
   ACol: Integer): TSemaDiag;
 
+{ A hint or a warning with the severity its gate gave it
+  (TPasPreprocessed.MessageAt, TPasSemaModel.ReportsAt): ACode and AMsg as
+  for MakeDiag ('W1000', 'W1000 Symbol ...'); with ASeverity svError a
+  warning's code and message start with E instead, dcc's wording for a
+  warning raised to an error. }
+function MakeWarnDiag(const ACode, AMsg: string; ASeverity: TPasSeverity;
+  ADeclNode, AFileId, ALine, ACol: Integer): TSemaDiag;
+
 { How a host should LABEL a diagnostic. Not every code is an error, and a host
   that says "Error" for all of them overstates the ones that report OUR
   limitation rather than the source's: `PPIF` means an `$IF` we could not
   decide, so the branch taken may be the wrong one - worth seeing, not a
   defect in the code being analyzed. Codes are classified by their letter, the
   way dcc's own numbering already works (E/F fatal-ish, W/H advisory), with
-  the PP* pair spelled out. }
-function DiagSeverityLabel(const ACode: string): string;
+  the PP* pair spelled out. The overload over the diagnostic itself says
+  'Hint' for a hint (TSemaDiag.Severity), which the code alone labels
+  'Warning' as it always has; for every other row the two agree. }
+function DiagSeverityLabel(const ACode: string): string; overload;
+function DiagSeverityLabel(const ADiag: TSemaDiag): string; overload;
 
 { The lexer's diagnostics, worded as dcc words them (probed dcc64 35.0,
   2026-09-16): an unterminated string is E2052, an unterminated comment E2057
@@ -394,6 +412,33 @@ begin
   Result.Line := ALine;
   Result.Col := ACol;
   Result.Note := '';
+  if (ACode = 'PPIF') or (ACode = 'PPENC') then
+    Result.Severity := svWarning
+  else if (Length(ACode) > 1) and CharInSet(ACode[2], ['0'..'9']) then
+    Result.Severity := PasSeverityOfCode(ACode)
+  else if ACode = 'WLEX' then
+    Result.Severity := svWarning
+  else
+    Result.Severity := svError;
+end;
+
+function MakeWarnDiag(const ACode, AMsg: string; ASeverity: TPasSeverity;
+  ADeclNode, AFileId, ALine, ACol: Integer): TSemaDiag;
+begin
+  if (ASeverity = svError) and (ACode <> '') and (ACode[1] = 'W') then
+    Result := MakeDiag(PasPromoted(ACode), PasPromoted(AMsg), ADeclNode,
+      AFileId, ALine, ACol)
+  else
+    Result := MakeDiag(ACode, AMsg, ADeclNode, AFileId, ALine, ACol);
+  Result.Severity := ASeverity;
+end;
+
+function DiagSeverityLabel(const ADiag: TSemaDiag): string;
+begin
+  if ADiag.Severity = svHint then
+    Result := 'Hint'
+  else
+    Result := DiagSeverityLabel(ADiag.Code);
 end;
 
 function DiagSeverityLabel(const ACode: string): string;

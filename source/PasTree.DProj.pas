@@ -25,7 +25,8 @@ unit PasTree.DProj;
 interface
 
 uses
-  PasTree.Platforms;
+  PasTree.Platforms,
+  PasTree.Warnings;
 
 type
   TPasUnitAlias = record
@@ -48,6 +49,7 @@ type
     FNamespaces: TArray<string>;
     FUnitAliases: TArray<TPasUnitAlias>;
     FSwitches: TArray<string>;
+    FWarnSwitches: TArray<string>;
     FConsoleTarget: Boolean;
     FRequires: TArray<string>;
     function ResolvePath(const ARelOrAbs: string): string;
@@ -89,6 +91,14 @@ type
       that is absent, or holds a value the task would not pass as a switch,
       gives none. }
     property Switches: TArray<string> read FSwitches;
+    { The hints / warnings switches dcc gets from the evaluated config's
+      DCC_Hints, DCC_Warnings and per-identifier DCC_<ID> properties, in the
+      form and order msbuild's DCC task writes them (`-H-`, `-W-`, `-W^`,
+      `-W-SYMBOL_PLATFORM`, `-W^NO_RETVAL`, `-W+UNSAFE_CODE`; spec 1.3.6,
+      PasWarnSwitchesOfProps) - resolved through the same PropertyGroup
+      chain as every other property here. PasStartOptState reads them
+      beside Switches: `PasStartOptState(D.Switches + D.WarnSwitches)`. }
+    property WarnSwitches: TArray<string> read FWarnSwitches;
     { DCC_ConsoleTarget = true, which the DCC task passes as -CC
       (TPasSemaProject.ConsoleTarget). }
     property ConsoleTarget: Boolean read FConsoleTarget;
@@ -1017,6 +1027,21 @@ begin
         end;
       FConsoleTarget := LVars.TryGetValue('DCC_ConsoleTarget', LVal) and
         SameText(Trim(LVal), 'true');
+
+      // The hints / warnings properties (spec 1.3.6) - the id table's Prop
+      // column names them, CVT_WIDENING_STRING_LOST's misspelt one included.
+      var LHints, LWarnings: string;
+      var LIdVals: TArray<string>;
+      if not LVars.TryGetValue('DCC_Hints', LHints) then
+        LHints := '';
+      if not LVars.TryGetValue('DCC_Warnings', LWarnings) then
+        LWarnings := '';
+      SetLength(LIdVals, PAS_WARN_ID_COUNT);
+      for var LWarnId := 0 to PAS_WARN_ID_COUNT - 1 do
+        if (PAS_WARN_IDS[LWarnId].Prop = '') or
+           not LVars.TryGetValue(PAS_WARN_IDS[LWarnId].Prop, LIdVals[LWarnId]) then
+          LIdVals[LWarnId] := '';
+      FWarnSwitches := PasWarnSwitchesOfProps(LHints, LWarnings, LIdVals);
 
       FRequires := LRequires.ToArray;
       FConfigurations := LConfigs.ToArray;

@@ -13,6 +13,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   PasTree.Platforms in '..\source\PasTree.Platforms.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.DProj in '..\source\PasTree.DProj.pas',
   PasTree.TestKit in 'PasTree.TestKit.pas';
 

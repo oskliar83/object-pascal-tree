@@ -31,6 +31,7 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   PasTree.Types,
+  PasTree.Warnings,
   PasTree.SourceManager;
 
 type
@@ -99,6 +100,10 @@ type
     Start: Integer;
     Len: Integer;
     Detail: string;
+    // How many WarnRefs rows stood before this directive: the hints /
+    // warnings state it was read in is TPasPreprocessed.WarnAfter(WarnSeq)
+    // (W1078 answers to it, spec 1.3.6).
+    WarnSeq: Integer;
     // For ppIfNeedsSemantics: exactly what this evaluation could not answer.
     // The distinction a later pass needs is UNVERIFIED versus CONFIRMED: a
     // `Declared(X)` guess becomes provably correct the moment a full symbol
@@ -300,6 +305,11 @@ type
     PointerMath: Boolean;   // {$POINTERMATH ON} (10.1.4), positional
     MinEnumSize: Integer;
     Align: Integer;
+    // The hints / warnings state (spec 1.3.6): `{$HINTS}`, `{$WARNINGS}`,
+    // `{$WARN id}`. The start state's is the project's command line (-H-,
+    // -W-ID; PasStartOptState), and `{$WARN id DEFAULT}` goes back to it.
+    // Journaled by position in TPasPreprocessed.WarnRefs.
+    Warn: TPasWarnSettings;
   end;
 
   // One tracked option of TPasOptState: a single-letter switch (optA..optZ, in
@@ -347,6 +357,37 @@ type
     Kind: TPasOptionRefKind;
     Touched: TPasOptions;
     State: TPasOptState;
+  end;
+
+  // One LIVE `{$WARN}`, `{$WARNINGS}` or `{$HINTS}` directive that changed
+  // the hints / warnings state, or a `{$POPOPT}` that restored another one
+  // - in processing order, an include's where its `{$I}` was hit. State is
+  // the whole state after it. VisIndex is the visible token that follows the
+  // directive (the count of visible tokens before it), so the state at a
+  // token is the last row whose VisIndex is not above it - the row order
+  // breaks the tie between directives with no token between them. A
+  // directive dcc rejects (E1030: an unknown identifier or state word)
+  // changes nothing and is not recorded. Retained across DemoteText.
+  TPasWarnRef = record
+    VisIndex: Integer;
+    FileId: Integer;
+    Start: Integer;
+    Len: Integer;
+    State: TPasWarnSettings;
+  end;
+
+  // One LIVE `{$MESSAGE}` directive dcc accepts (spec 1.3.6): its kind word
+  // (none is a hint), its text with the quotes resolved, and WarnSeq - the
+  // count of WarnRefs rows before it, the state it is reported under
+  // (TPasPreprocessed.WarnAfter). Retained across DemoteText.
+  TPasMessageKind = (mkHint, mkWarn, mkError, mkFatal);
+  TPasMessageRef = record
+    FileId: Integer;
+    Start: Integer;
+    Len: Integer;
+    Kind: TPasMessageKind;
+    Text: string;
+    WarnSeq: Integer;
   end;
 
   TPasPreprocessed = record
@@ -414,6 +455,13 @@ type
     // Every live directive that changed the option state, processing order -
     // see TPasOptionRef. Retained across DemoteText too.
     OptionRefs: TArray<TPasOptionRef>;
+    // The hints / warnings state the unit started in (the project's) and
+    // every live directive that changed it - see TPasWarnRef; read through
+    // WarnAt / MessageAt. Empty for a unit with no such directive.
+    WarnStart: TPasWarnSettings;
+    WarnRefs: TArray<TPasWarnRef>;
+    // Every live `{$MESSAGE}` - see TPasMessageRef.
+    Messages: TArray<TPasMessageRef>;
     function VisibleToken(AIndex: Integer): TPasToken;
     { VisibleToken(AIndex).Kind without copying the token: the parser asks
       at every step (CurKind), and VisibleToken returns the whole record
@@ -447,6 +495,26 @@ type
     // The last {$APPTYPE} taken before visible position AVisIndex: False
     // when there is none, else AConsole says which.
     function AppTypeBefore(AVisIndex: Integer; out AConsole: Boolean): Boolean;
+    { The hints / warnings state at visible token AVisIndex: the start state
+      with every live directive written before that token applied (spec
+      1.3.6). WHICH token to ask is the message's own rule - the token after
+      the name for W1000, the token after a routine's final `end` for the
+      flow messages. A binary search over WarnRefs; no rows, no search. }
+    function WarnAt(AVisIndex: Integer): TPasWarnSettings;
+    { The state after the first ASeq rows of WarnRefs - where a directive
+      that recorded that count stood (TPasMessageRef.WarnSeq,
+      TPasPPDiagnostic.WarnSeq). }
+    function WarnAfter(ASeq: Integer): TPasWarnSettings;
+    { How many WarnRefs rows are in effect at AVisIndex: WarnAt(AVisIndex) is
+      WarnAfter of it. }
+    function WarnSeqAt(AVisIndex: Integer): Integer;
+    { THE QUERY: is message AKind + ANumber ('W', 1000) reported at visible
+      token AVisIndex, and as what (PasMessageVerdict over WarnAt, with no
+      record copied)? MessageAfter is the same for a row count. }
+    function MessageAt(AVisIndex: Integer; AKind: Char; ANumber: Integer;
+      out ASeverity: TPasSeverity): Boolean;
+    function MessageAfter(ASeq: Integer; AKind: Char; ANumber: Integer;
+      out ASeverity: TPasSeverity): Boolean;
   end;
 
 const
@@ -570,6 +638,8 @@ type
     FIfNameRefs: TList<TPasIfNameRef>;
     FSwitchStack: TStack<TPasOptState>;
     FOptionRefs: TList<TPasOptionRef>;
+    FWarnRefs: TList<TPasWarnRef>;
+    FMessages: TList<TPasMessageRef>;
     FTouched: TPasOptions;   // what the directive being handled wrote
     FStartState: TPasOptState;
     FProgramFile: string;
@@ -633,6 +703,12 @@ type
     procedure ApplyLongSwitch(AKind: TLongSwitch; const AArg: string);
     procedure AddOptionRef(AFileId: Integer; const AToken: TPasToken;
       AKind: TPasOptionRefKind);
+    procedure AddWarnRef(AFileId: Integer; const AToken: TPasToken);
+    // The $WARN, $WARNINGS, $HINTS and $MESSAGE directives (spec 1.3.6):
+    // AWord / AWordLen the directive word, AArg / AArgLen what follows it.
+    // False when the word is none of them.
+    function HandleWarnDirective(AFileId: Integer; const AToken: TPasToken;
+      AWord: PChar; AWordLen: Integer; AArg: PChar; AArgLen: Integer): Boolean;
     procedure Journal(AEvents: TList<TPasStateEvent>; AValue: Integer);
     procedure SetScopedEnums(AValue: Boolean);
     procedure SetPointerMath(AValue: Boolean);
@@ -749,7 +825,11 @@ type
   Y on, $A8, $Z1) with each applied by the same rules as an in-file
   switch directive. Probed dcc64 37.0: `-$D0` is D-, `-$D1`/`-$D2` D+, `-$YD`
   Y+, `-$A4` A+, `-$A1` A-, `-$Z2` Z+. An argument the rules do not read
-  changes nothing. }
+  changes nothing. The hints / warnings switches are read too, in dcc's
+  command-line form alone - `-H-`, `-W-`, `-W^`, `-W-ID`, `-W+ID`, `-W^ID`
+  with the leading `-` and no `$` (PasApplyWarnSwitch; a .dproj's are
+  TPasDProj.WarnSwitches) - into the state's Warn, which starts at dcc's
+  defaults (spec 1.3.6). }
 function PasStartOptState(const ASwitches: array of string): TPasOptState;
 
 { The PAS_SEMA_SWITCHES of ASwitches as a SwitchEvents mask. }
@@ -1027,6 +1107,63 @@ begin
     (1 shl Ord(AOption)) <> 0;
 end;
 
+function TPasPreprocessed.WarnSeqAt(AVisIndex: Integer): Integer;
+var
+  LLo, LHi, LMid: Integer;
+begin
+  // The count of rows with VisIndex <= AVisIndex (they ascend).
+  LLo := 0;
+  LHi := Length(WarnRefs);
+  while LLo < LHi do
+  begin
+    LMid := (LLo + LHi) shr 1;
+    if WarnRefs[LMid].VisIndex <= AVisIndex then
+      LLo := LMid + 1
+    else
+      LHi := LMid;
+  end;
+  Result := LLo;
+end;
+
+function TPasPreprocessed.WarnAfter(ASeq: Integer): TPasWarnSettings;
+begin
+  if ASeq > Length(WarnRefs) then
+    ASeq := Length(WarnRefs);
+  if ASeq <= 0 then
+    Result := WarnStart
+  else
+    Result := WarnRefs[ASeq - 1].State;
+end;
+
+function TPasPreprocessed.WarnAt(AVisIndex: Integer): TPasWarnSettings;
+begin
+  if WarnRefs = nil then
+    Result := WarnStart
+  else
+    Result := WarnAfter(WarnSeqAt(AVisIndex));
+end;
+
+function TPasPreprocessed.MessageAfter(ASeq: Integer; AKind: Char;
+  ANumber: Integer; out ASeverity: TPasSeverity): Boolean;
+begin
+  if ASeq > Length(WarnRefs) then
+    ASeq := Length(WarnRefs);
+  if ASeq <= 0 then
+    Result := PasMessageVerdict(WarnStart, AKind, ANumber, ASeverity)
+  else
+    Result := PasMessageVerdict(WarnRefs[ASeq - 1].State, AKind, ANumber,
+      ASeverity);
+end;
+
+function TPasPreprocessed.MessageAt(AVisIndex: Integer; AKind: Char;
+  ANumber: Integer; out ASeverity: TPasSeverity): Boolean;
+begin
+  if WarnRefs = nil then
+    Result := PasMessageVerdict(WarnStart, AKind, ANumber, ASeverity)
+  else
+    Result := MessageAfter(WarnSeqAt(AVisIndex), AKind, ANumber, ASeverity);
+end;
+
 function PasSemaSwitchMask(const ASwitches: TPasSwitchState): Integer;
 var
   LOpt: TPasOption;
@@ -1180,6 +1317,8 @@ begin
     ALongBytes, AExtended80Align);
   FSwitchStack := TStack<TPasOptState>.Create;
   FOptionRefs := TList<TPasOptionRef>.Create;
+  FWarnRefs := TList<TPasWarnRef>.Create;
+  FMessages := TList<TPasMessageRef>.Create;
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
@@ -1256,6 +1395,7 @@ begin
   Result.Switches['Y'] := True;   // symbol reference info
   Result.MinEnumSize := 1;        // {$Z1}
   Result.Align := 8;              // {$A8}
+  Result.Warn := PasWarnDefaults; // hints and warnings on (1.3.6)
 end;
 
 procedure TPasPreprocessor.ResetOptions;
@@ -1267,6 +1407,7 @@ begin
   // (13.1.6)). ProcessText then journals the host's $A / $Z start.
   FOpt := NoConfigOptState;
   FOpt.Switches := FStartState.Switches;
+  FOpt.Warn := FStartState.Warn;
 end;
 
 // One group of single-letter switches - `X+`, `X-`, `X+,Y-`, `Zn`, `An`,
@@ -1376,7 +1517,9 @@ begin
   Result := NoConfigOptState;
   LTouched := [];
   for LArg in ASwitches do
-    if LArg.StartsWith('-$') then
+    if PasIsWarnSwitch(LArg) then
+      PasApplyWarnSwitch(Result.Warn, LArg)
+    else if LArg.StartsWith('-$') then
       ApplySwitchText(Result, Copy(LArg, 3, MaxInt), LTouched)
     else if LArg.StartsWith('$') then
       ApplySwitchText(Result, Copy(LArg, 2, MaxInt), LTouched)
@@ -1466,6 +1609,8 @@ begin
   FIncludeRefs.Free;
   FIfNameRefs.Free;
   FOptionRefs.Free;
+  FWarnRefs.Free;
+  FMessages.Free;
   FSwitchStack.Free;
   FParseScratch.Free;
   inherited;
@@ -1493,6 +1638,7 @@ begin
   LDiag.Start := AStart;
   LDiag.Len := ALen;
   LDiag.Detail := ADetail;
+  LDiag.WarnSeq := FWarnRefs.Count;
   LDiag.Unanswered := AUnanswered;
   FDiags.Add(LDiag);
 end;
@@ -1571,6 +1717,8 @@ begin
   FIncludeRefs.Clear;
   FIfNameRefs.Clear;
   FOptionRefs.Clear;
+  FWarnRefs.Clear;
+  FMessages.Clear;
   FAppTypeEvents.Clear;
   // The host's $A / $Z start (the project's -$A4, -$Z4): an event at the
   // first token when it is not dcc's default, so AlignAt / MinEnumSizeAt
@@ -1635,6 +1783,15 @@ begin
   Result.IncludeRefs := FIncludeRefs.ToArray;
   Result.IfNameRefs := FIfNameRefs.ToArray;
   Result.OptionRefs := FOptionRefs.ToArray;
+  Result.WarnStart := FStartState.Warn;
+  if FWarnRefs.Count > 0 then
+    Result.WarnRefs := FWarnRefs.ToArray
+  else
+    Result.WarnRefs := nil;
+  if FMessages.Count > 0 then
+    Result.Messages := FMessages.ToArray
+  else
+    Result.Messages := nil;
   SetLength(Result.Skipped, FSkipped.Count);
   for LIdx := 0 to FSkipped.Count - 1 do
     Result.Skipped[LIdx] := FSkipped[LIdx].ToArray;
@@ -2085,8 +2242,12 @@ begin
       SetPointerMath(LOpt.PointerMath);
       SetMinEnumSize(LOpt.MinEnumSize);
       SetAlign(LOpt.Align);
+      // The hints / warnings state comes back with the rest (1.3.6).
+      var LWarnMoved := not PasSameWarnSettings(FOpt.Warn, LOpt.Warn);
       FOpt := LOpt;
       AddOptionRef(AFileId, AToken, orPop);
+      if LWarnMoved then
+        AddWarnRef(AFileId, AToken);
     end
     else
       Diag(ppPopWithoutPush, AFileId, AToken.Start, AToken.Len);
@@ -2107,7 +2268,21 @@ begin
     // C1-05: about 100,000 EXTERNALSYM / REGION / HPPEMIT in RTL+VCL).
     LLong := ClassifyLongSwitch(LText, LNameLen);
     if LLong = lsNone then
+    begin
+      // The hints / warnings family (1.3.6) - a first-letter test, so the
+      // passthrough words still cost nothing.
+      case LText^ of
+        'W', 'w', 'H', 'h', 'M', 'm':
+          begin
+            var LArgP: PChar;
+            var LArgN: Integer;
+            ArgSlice(LArgP, LArgN);
+            HandleWarnDirective(AFileId, AToken, LText, LNameLen, LArgP,
+              LArgN);
+          end;
+      end;
       Exit;
+    end;
     FTouched := [];
     if LLong = lsRtti then
       CheckRtti(AFileId, AToken, Arg);
@@ -2139,6 +2314,155 @@ begin
     FSemaSwitches := LMask;
     Journal(FSwitchEvents, LMask);
   end;
+end;
+
+procedure TPasPreprocessor.AddWarnRef(AFileId: Integer;
+  const AToken: TPasToken);
+var
+  LRef: TPasWarnRef;
+begin
+  LRef.VisIndex := FVisible.Count;
+  LRef.FileId := AFileId;
+  LRef.Start := AToken.Start;
+  LRef.Len := AToken.Len;
+  LRef.State := FOpt.Warn;
+  FWarnRefs.Add(LRef);
+end;
+
+// The hints / warnings directives as dcc 37.0 reads them (spec 1.3.6,
+// local/warnings/probe-infra P1, P2, P9, P13, P15):
+//   $HINTS ON|OFF     $WARNINGS ON|OFF|ERROR
+//   $WARN <id> ON|OFF|ERROR|DEFAULT
+//   $MESSAGE [HINT|WARN|ERROR|FATAL] 'text'
+// Words in any case; no + / - form; text after the state word (or after the
+// message's literal) is ignored, a comma included. Anything dcc answers with
+// E1030 - an unknown identifier, a missing or unknown state word, a message
+// with no quoted text - changes nothing and records nothing here. DEFAULT is
+// the state the unit started in.
+function TPasPreprocessor.HandleWarnDirective(AFileId: Integer;
+  const AToken: TPasToken; AWord: PChar; AWordLen: Integer; AArg: PChar;
+  AArgLen: Integer): Boolean;
+type
+  TStateWord = (swNone, swOn, swOff, swError, swDefault);
+var
+  LPos: Integer;
+
+  procedure SkipBlanks;
+  begin
+    while (LPos < AArgLen) and (AArg[LPos] <= ' ') do
+      Inc(LPos);
+  end;
+
+  // The run of identifier characters at LPos, as a slice.
+  procedure WordAt(out AP: PChar; out AN: Integer);
+  begin
+    AP := AArg + LPos;
+    AN := 0;
+    while (LPos + AN < AArgLen) and
+          CharInSet(AArg[LPos + AN], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
+      Inc(AN);
+    Inc(LPos, AN);
+  end;
+
+  function StateWord: TStateWord;
+  var
+    LP: PChar;
+    LN: Integer;
+  begin
+    SkipBlanks;
+    WordAt(LP, LN);
+    if SliceEqualsWord(LP, LN, 'ON') then Result := swOn
+    else if SliceEqualsWord(LP, LN, 'OFF') then Result := swOff
+    else if SliceEqualsWord(LP, LN, 'ERROR') then Result := swError
+    else if SliceEqualsWord(LP, LN, 'DEFAULT') then Result := swDefault
+    else Result := swNone;
+  end;
+
+  procedure Changed(const ABefore: TPasWarnSettings);
+  begin
+    if not PasSameWarnSettings(ABefore, FOpt.Warn) then
+      AddWarnRef(AFileId, AToken);
+  end;
+
+var
+  LBefore: TPasWarnSettings;
+  LP: PChar;
+  LN, LId: Integer;
+  LMsg: TPasMessageRef;
+  LText: string;
+begin
+  LPos := 0;
+  LBefore := FOpt.Warn;
+  if SliceEqualsWord(AWord, AWordLen, 'HINTS') then
+  begin
+    case StateWord of
+      swOn: FOpt.Warn.Hints := True;
+      swOff: FOpt.Warn.Hints := False;
+    end;
+    Changed(LBefore);
+    Exit(True);
+  end;
+  if SliceEqualsWord(AWord, AWordLen, 'WARNINGS') then
+  begin
+    case StateWord of
+      swOn: FOpt.Warn.Warnings := wsOn;
+      swOff: FOpt.Warn.Warnings := wsOff;
+      swError: FOpt.Warn.Warnings := wsError;
+    end;
+    Changed(LBefore);
+    Exit(True);
+  end;
+  if SliceEqualsWord(AWord, AWordLen, 'WARN') then
+  begin
+    WordAt(LP, LN);
+    LId := PasWarnIdOfName(LP, LN);
+    if LId >= 0 then
+      case StateWord of
+        swOn: FOpt.Warn.SetId(LId, wsOn);
+        swOff: FOpt.Warn.SetId(LId, wsOff);
+        swError: FOpt.Warn.SetId(LId, wsError);
+        swDefault: FOpt.Warn.SetId(LId, FStartState.Warn.Id(LId));
+      end;
+    Changed(LBefore);
+    Exit(True);
+  end;
+  if not SliceEqualsWord(AWord, AWordLen, 'MESSAGE') then
+    Exit(False);
+  Result := True;
+  LMsg.Kind := mkHint;
+  if (LPos < AArgLen) and (AArg[LPos] <> '''') then
+  begin
+    WordAt(LP, LN);
+    if SliceEqualsWord(LP, LN, 'HINT') then LMsg.Kind := mkHint
+    else if SliceEqualsWord(LP, LN, 'WARN') then LMsg.Kind := mkWarn
+    else if SliceEqualsWord(LP, LN, 'ERROR') then LMsg.Kind := mkError
+    else if SliceEqualsWord(LP, LN, 'FATAL') then LMsg.Kind := mkFatal
+    else Exit;   // E1030 naming the word
+    SkipBlanks;
+  end;
+  if (LPos >= AArgLen) or (AArg[LPos] <> '''') then
+    Exit;        // E1030 'MESSAGE': no quoted text
+  // One string literal, a doubled quote is a quote; the rest is ignored.
+  Inc(LPos);
+  LText := '';
+  while LPos < AArgLen do
+  begin
+    if AArg[LPos] = '''' then
+    begin
+      if (LPos + 1 < AArgLen) and (AArg[LPos + 1] = '''') then
+        Inc(LPos)
+      else
+        Break;
+    end;
+    LText := LText + AArg[LPos];
+    Inc(LPos);
+  end;
+  LMsg.FileId := AFileId;
+  LMsg.Start := AToken.Start;
+  LMsg.Len := AToken.Len;
+  LMsg.Text := LText;
+  LMsg.WarnSeq := FWarnRefs.Count;
+  FMessages.Add(LMsg);
 end;
 
 procedure TPasPreprocessor.HandleInclude(AFileId: Integer;

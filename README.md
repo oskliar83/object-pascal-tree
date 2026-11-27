@@ -229,6 +229,15 @@ Win32 and Win64), or from the `.dcp` of a linked package, printed as an
 interface-only unit and analyzed like any other; navigation lands in that
 generated text.
 
+**Hints and warnings** (`PasTree.Warnings`, `docs/hints-and-warnings.md`):
+opt-in (`ReportOptions`, CLI `-hints` / `-warnings`), and off the analysis
+is byte-identical. On, `dcc`'s hints and warnings are reported under the
+project's settings - a `.dproj`'s `DCC_Hints`, `DCC_Warnings` and per-message
+`DCC_<ID>` properties, then each unit's `{$HINTS}`, `{$WARNINGS}`,
+`{$WARN}` and `{$PUSHOPT}` by position - with a warning raised to an error
+where they say so, and `{$MESSAGE}` directives. The machinery and the
+messages PasTree already had; the catalogue of messages is being filled in.
+
 **Project loading**: `.dpr`, `.dpk` or `.dproj` (a bare main source redirects
 to its sibling `.dproj`). A `.dproj` is evaluated as MSBuild would -
 environment variables and the reserved `MSBuildProject*` properties defined,
@@ -333,11 +342,11 @@ there.
 
 | Path | Contents |
 |---|---|
-| `source/` | the library. Front end: `PasTree.Types`, `SourceManager`, `Lexer`, `Preprocessor`, `CondEval`, `Ast`, `Parser`, `Project`, `DProj`, `Platforms`, `Dcu`, `Dcu.Source`, `Dcp`, `Dfm`. Tree tools: `Ast.Json`, `Ast.Check` (tree invariants), `Printer` (the structural printer), `Outline`, `Format`, `UsesEdit`, `SymbolEdit`. Semantic layer: `PasTree.Sema.*` - `Model`, `Resolver`, `Types`, `Project`, `Builtins`, `Diagnostics`, `Nav`, `Complete`, `Lint`, `ImportGraph`, `Dfm`, `Workspace`, `Async`, `Dump`; `WordIndex`; `Version` |
+| `source/` | the library. Front end: `PasTree.Types`, `SourceManager`, `Lexer`, `Warnings`, `Preprocessor`, `CondEval`, `Ast`, `Parser`, `Project`, `DProj`, `Platforms`, `Dcu`, `Dcu.Source`, `Dcp`, `Dfm`. Tree tools: `Ast.Json`, `Ast.Check` (tree invariants), `Printer` (the structural printer), `Outline`, `Format`, `UsesEdit`, `SymbolEdit`. Semantic layer: `PasTree.Sema.*` - `Model`, `Resolver`, `Types`, `Project`, `Builtins`, `Diagnostics`, `Nav`, `Complete`, `Lint`, `ImportGraph`, `Dfm`, `Workspace`, `Async`, `Dump`; `WordIndex`; `Version` |
 | `demo/` | `PasTreeDemo`, the VCL host (Win64) |
-| `tests/` | the smoke suites (`ParserSmoke`, `ResilienceSmoke`, `StagedParseSmoke`, `DProjSmoke`, `SemaSmoke`, `SemaTypeSmoke`, `SemaXTypeSmoke`, `SemaOverloadSmoke`, `ConvSmoke`, `SemaProjectSmoke`, `SemaNavSmoke`, `SemaCompleteSmoke`, `DfmSmoke`, `AsyncSmoke`, `DcuSmoke`, `FormatSmoke`, `UsesEditSmoke`, `SymbolEditSmoke`, `UnusedScenarioSmoke`, `UnitListSmoke`, `NavHistorySmoke`, `DemoSettingsSmoke`), golden JSON trees, `build.bat` |
+| `tests/` | the smoke suites (`ParserSmoke`, `ResilienceSmoke`, `StagedParseSmoke`, `DProjSmoke`, `SemaSmoke`, `SemaTypeSmoke`, `SemaXTypeSmoke`, `SemaOverloadSmoke`, `ConvSmoke`, `SemaProjectSmoke`, `SemaNavSmoke`, `SemaCompleteSmoke`, `DfmSmoke`, `AsyncSmoke`, `DcuSmoke`, `FormatSmoke`, `UsesEditSmoke`, `SymbolEditSmoke`, `UnusedScenarioSmoke`, `WarningsSmoke`, `UnitListSmoke`, `NavHistorySmoke`, `DemoSettingsSmoke`), golden JSON trees, `build.bat` |
 | `tools/` | CLI drivers per stage (`PasTreeLex`, `PasTreePP`, `PasTreeParse`, `PasTreeJson`, `PasTreeSema`, `PasTreeSemaProject`); checks (`PasTreeTreeCheck`, `PasTreePrint`, `PasTreeFormat`, `PasTreeDcu`, `PasTreeDiffHarness`, `PasTreeLightSmoke`, `PasTreeNavSweep`, the rename and completion oracles, `KindsCheck`); the compile-compare harness (`PasTreeXform` rewrites, `fidelity.ps1`, `fidelity-gate.ps1`) |
-| `docs/` | `editor-features.md` (the feature specification), `coverage.md` (where PasTree is narrower than the language), `incremental-analysis.md`, `library-light-mode.md`, `parser-fidelity.md`, `tree-contract.md`, `formatter.md`, `dcu-reader.md` |
+| `docs/` | `editor-features.md` (the feature specification), `coverage.md` (where PasTree is narrower than the language), `incremental-analysis.md`, `library-light-mode.md`, `parser-fidelity.md`, `tree-contract.md`, `formatter.md`, `dcu-reader.md`, `hints-and-warnings.md` |
 | `out/` | build output (`.dcu` per platform); safe to delete |
 
 ### Line endings

@@ -55,6 +55,7 @@ uses
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
   PasTree.Sema.Nav in '..\source\PasTree.Sema.Nav.pas',
   PasTree.Sema.Lint in '..\source\PasTree.Sema.Lint.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.Preprocessor in '..\source\PasTree.Preprocessor.pas',
   PasTree.SourceManager in '..\source\PasTree.SourceManager.pas',
   PasTree.Ast in '..\source\PasTree.Ast.pas',

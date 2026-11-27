@@ -17,6 +17,7 @@ uses
   // same-named members (RoutineHead switches on them); Preprocessor for
   // TPasPreprocessed (TryRehydrate's parameter).
   PasTree.Types,
+  PasTree.Warnings,
   PasTree.Preprocessor,
   PasTree.Ast,
   PasTree.Parser,
@@ -561,6 +562,11 @@ type
     Scopes: TSemaScopeList;
     RefMap: TArray<Integer>;        // node index -> symbol index; NIL_SYM
     Diags: TArray<TSemaDiag>;
+    // Which of dcc's hints and warnings this model reports (spec 1.3.6) -
+    // the project's TPasSemaProject.ReportOptions, set before AddParseDiags.
+    // Empty: none, and the three warnings older than the option (W1011,
+    // W1074, W1078) are emitted unconditionally as they always were.
+    ReportOptions: TPasReportOptions;
     // Phase 2: cross-unit state.
     InterfaceScope: Integer;        // scope importers may read; NIL_SCOPE
     // The unit's implementation scope (a program's too: the resolver opens
@@ -1100,6 +1106,21 @@ type
       and nothing once that was fixed. dcc's nearest code: E2029 is its
       "X expected but Y found". }
     procedure AddParseDiags(const ADiags: TArray<TPasParseDiag>);
+    { THE QUERY a checker asks before it reports a hint or a warning (spec
+      1.3.6): is ACode ('W1000', 'H2164') reported at visible token
+      AVisIndex, and as what? False at once when the host did not ask for
+      that kind (ReportOptions); otherwise the unit's hints / warnings state
+      at that token decides - the project's settings with every live
+      directive before the token applied. ASeverity is svError for a warning
+      the settings raise to an error. WHICH token is the message's own rule:
+      the token after the name for W1000, the token after a routine's final
+      `end` for the flow messages (the spec's table). Any code that is
+      neither a W nor an H is an error and always reported. ReportsAfter is
+      the same for a directive that recorded its WarnRefs row count. }
+    function ReportsAt(AVisIndex: Integer; const ACode: string;
+      out ASeverity: TPasSeverity): Boolean;
+    function ReportsAfter(ASeq: Integer; const ACode: string;
+      out ASeverity: TPasSeverity): Boolean;
     function DirectiveWord(const ADiag: TPasPPDiagnostic): string;
     function AfterFinalEnd: Integer;
     function TextAfterFinalEnd(out AFile: Integer): Integer;
@@ -3825,12 +3846,50 @@ begin
   OracleStream := AFrom.OracleStream;
   OracleNames := AFrom.OracleNames;
   Light := AFrom.Light;
+  ReportOptions := AFrom.ReportOptions;
   AddParseDiags(AFrom.ParseDiags);
+end;
+
+function TPasSemaModel.ReportsAt(AVisIndex: Integer; const ACode: string;
+  out ASeverity: TPasSeverity): Boolean;
+var
+  LKind: Char;
+  LNumber: Integer;
+begin
+  ASeverity := svError;
+  if not PasSplitDiagCode(ACode, LKind, LNumber) then
+    Exit(True);
+  case LKind of
+    'W': if not (roWarnings in ReportOptions) then Exit(False);
+    'H': if not (roHints in ReportOptions) then Exit(False);
+  else
+    Exit(True);
+  end;
+  Result := Tree.Source.MessageAt(AVisIndex, LKind, LNumber, ASeverity);
+end;
+
+function TPasSemaModel.ReportsAfter(ASeq: Integer; const ACode: string;
+  out ASeverity: TPasSeverity): Boolean;
+var
+  LKind: Char;
+  LNumber: Integer;
+begin
+  ASeverity := svError;
+  if not PasSplitDiagCode(ACode, LKind, LNumber) then
+    Exit(True);
+  case LKind of
+    'W': if not (roWarnings in ReportOptions) then Exit(False);
+    'H': if not (roHints in ReportOptions) then Exit(False);
+  else
+    Exit(True);
+  end;
+  Result := Tree.Source.MessageAfter(ASeq, LKind, LNumber, ASeverity);
 end;
 
 procedure TPasSemaModel.AddParseDiags(const ADiags: TArray<TPasParseDiag>);
 var
-  LIdx, LTok, LLine, LCol, LFile, LAfterEnd: Integer;
+  LIdx, LTok, LLine, LCol, LFile, LAfterEnd, LSeq: Integer;
+  LSev: TPasSeverity;
   LCode, LMsg: string;
   LVis: TPasVisibleToken;
   LDiag: TPasPPDiagnostic;
@@ -3884,9 +3943,25 @@ begin
   if LTok >= 0 then
   begin
     Tree.Source.Files[LFile].OffsetToLineCol(LTok, LLine, LCol);
-    AddDiag(MakeDiag('W1011',
-      'W1011 Text after final ''END.'' - ignored by compiler', NIL_NODE,
-      LFile, LLine, LCol));
+    if not (roWarnings in ReportOptions) then
+      AddDiag(MakeDiag('W1011',
+        'W1011 Text after final ''END.'' - ignored by compiler', NIL_NODE,
+        LFile, LLine, LCol))
+    else
+    begin
+      // Under the option it answers to GARBAGE and $WARNINGS as of the
+      // text itself (1.3.6): a directive that IS that text, or stands after
+      // it, has not been read yet.
+      LSeq := Length(Tree.Source.WarnRefs);
+      while (LSeq > 0) and (Tree.Source.WarnRefs[LSeq - 1].FileId = LFile) and
+            (Tree.Source.WarnRefs[LSeq - 1].Start +
+             Tree.Source.WarnRefs[LSeq - 1].Len > LTok) do
+        Dec(LSeq);
+      if ReportsAfter(LSeq, 'W1011', LSev) then
+        AddDiag(MakeWarnDiag('W1011',
+          'W1011 Text after final ''END.'' - ignored by compiler', LSev,
+          NIL_NODE, LFile, LLine, LCol));
+    end;
   end;
   // The PREPROCESSOR's rows a compiler reports, in dcc's words (dcc64 37.0,
   // local/probe-b63 misc): until now only the guessed-$IF pair reached a
@@ -3962,8 +4037,39 @@ begin
       Continue;
     end;
     Tree.Source.Files[LDiag.FileId].OffsetToLineCol(LDiag.Start, LLine, LCol);
-    AddDiag(MakeDiag(LCode, LMsg, NIL_NODE, LDiag.FileId, LLine, LCol));
+    if (LDiag.Code = ppPopWithoutPush) and (roWarnings in ReportOptions) then
+    begin
+      // W1078 under the option: the state the $POPOPT was read in.
+      if ReportsAfter(LDiag.WarnSeq, LCode, LSev) then
+        AddDiag(MakeWarnDiag(LCode, LMsg, LSev, NIL_NODE, LDiag.FileId, LLine,
+          LCol));
+    end
+    else
+      AddDiag(MakeDiag(LCode, LMsg, NIL_NODE, LDiag.FileId, LLine, LCol));
   end;
+  // $MESSAGE (1.3.6), only for a host that asked for hints or warnings: no
+  // kind word or HINT is H1054, WARN W1054 - each under the state it was
+  // read in, MESSAGE_DIRECTIVE included - ERROR E1054 and FATAL F1054.
+  if ReportOptions <> [] then
+    for LIdx := 0 to High(Tree.Source.Messages) do
+    begin
+      LFile := Tree.Source.Messages[LIdx].FileId;
+      if (LFile < 0) or (LFile > High(Tree.Source.Files)) then
+        Continue;
+      case Tree.Source.Messages[LIdx].Kind of
+        mkHint: LCode := 'H1054';
+        mkWarn: LCode := 'W1054';
+        mkError: LCode := 'E1054';
+      else
+        LCode := 'F1054';
+      end;
+      if not ReportsAfter(Tree.Source.Messages[LIdx].WarnSeq, LCode, LSev) then
+        Continue;
+      Tree.Source.Files[LFile].OffsetToLineCol(
+        Tree.Source.Messages[LIdx].Start, LLine, LCol);
+      AddDiag(MakeWarnDiag(LCode, LCode + ' ' + Tree.Source.Messages[LIdx].Text,
+        LSev, NIL_NODE, LFile, LLine, LCol));
+    end;
 end;
 
 // The directive word of a preprocessor row's token - `$ENDIF` for

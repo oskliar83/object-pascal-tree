@@ -56,6 +56,16 @@ program PasTreeSemaProject;
          ConsoleTarget). With -dproj they go on top of the .dproj's DCC_*
          switch properties and DCC_ConsoleTarget, which are always read.
 
+  -hints, -warnings  turn ON dcc's hints / warnings (TPasSemaProject.
+         ReportOptions; spec 1.3.6) - off by default, and with both off the
+         output is what it was before the option existed. They are reported
+         under the project's settings: with -dproj the .dproj's DCC_Hints,
+         DCC_Warnings and DCC_<ID> properties, then dcc's own switches given
+         here (repeatable: -H-, -W-, -W^, -W-SYMBOL_PLATFORM, -W^NO_RETVAL,
+         -W+UNSAFE_CODE), then each unit's $HINTS / $WARNINGS / $WARN
+         directives. A warning the settings raise to an error prints as
+         E1000, as dcc prints it.
+
   Light-mode measurements (library units interface-only). "Own" is a unit
   the .dproj lists or one under its directory; a directory run counts every
   unit as own, a file run what lies under the file's directory.
@@ -118,6 +128,7 @@ uses
   PasTree.Dcu in '..\source\PasTree.Dcu.pas',
   PasTree.Dcp in '..\source\PasTree.Dcp.pas',
   PasTree.Dcu.Source in '..\source\PasTree.Dcu.Source.pas',
+  PasTree.Warnings in '..\source\PasTree.Warnings.pas',
   PasTree.Preprocessor in '..\source\PasTree.Preprocessor.pas',
   PasTree.Platforms in '..\source\PasTree.Platforms.pas',
   PasTree.Ast in '..\source\PasTree.Ast.pas',
@@ -148,6 +159,7 @@ var
   GPath, GStudio: string;
   GExtraPaths: TArray<string>;   // -L<dir>, repeatable; see the arg loop
   GSwitches: TArray<string>;     // -$X+ / -$A4 ..., dcc's command-line switches
+  GReport: TPasReportOptions;    // -hints / -warnings
   GConsole: Boolean;             // -CC, dcc's console target
   // -overrides:TClass.Method / -impls:IIntf.Method, repeatable: Find
   // Overrides / Find Implementations queries to run over the analyzed closure
@@ -1044,7 +1056,9 @@ begin
       AProj.LightPaths := LightTrees;
       // The .dproj's DCC_* switches and console target, as msbuild hands them
       // to dcc - and a command-line -$X / -CC on top, as dcc would take it.
-      AProj.SwitchStart := PasStartOptState(LD.Switches + GSwitches);
+      AProj.SwitchStart := PasStartOptState(LD.Switches + LD.WarnSwitches +
+        GSwitches);
+      AProj.ReportOptions := GReport;
       AProj.ConsoleTarget := LD.ConsoleTarget or GConsole;
       // A package's `requires`: units only inside their .dcp files resolve.
       AProj.SetPackages(LD.Requires);
@@ -1586,8 +1600,13 @@ begin
       else if ParamStr(GIdx).StartsWith('-promote:', True) then
         GPromotes := GPromotes +
           [TPath.GetFullPath(Copy(ParamStr(GIdx), 10, MaxInt))]
-      else if ParamStr(GIdx).StartsWith('-$') then
+      else if ParamStr(GIdx).StartsWith('-$') or
+              PasIsWarnSwitch(ParamStr(GIdx)) then
         GSwitches := GSwitches + [ParamStr(GIdx)]
+      else if SameText(ParamStr(GIdx), '-hints') then
+        Include(GReport, roHints)
+      else if SameText(ParamStr(GIdx), '-warnings') then
+        Include(GReport, roWarnings)
       else if SameText(ParamStr(GIdx), '-CC') then
         GConsole := True
       else if ParamStr(GIdx).StartsWith('-p:', True) then
@@ -1643,6 +1662,7 @@ begin
       GProj.ReportVisibility := GVisibility;
       GProj.ReportGuessedIfs := GIfs;
       GProj.SwitchStart := PasStartOptState(GSwitches);
+      GProj.ReportOptions := GReport;
       GProj.ConsoleTarget := GConsole;
       GProj.LightPaths := LightTrees;
       // Same reasoning as the -dproj driver: a directory or bare-file run has

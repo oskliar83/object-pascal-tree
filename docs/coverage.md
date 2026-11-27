@@ -116,6 +116,20 @@ of less work, not a gap in following the language; its consequences are in
   only the first reaches a model, as E2280), but read as one stack: the tokens
   follow what the author evidently meant, not dcc's recovery.
 
+### 1.3.6 Hints, warnings & `{$MESSAGE}`
+- the machinery is whole (the settings stack, the journal by position, the
+  verdict, error promotion - `docs/hints-and-warnings.md`), the messages are
+  not: with the option on PasTree reports W1011, W1074 (W1025 where its
+  identifier is off), W1078 and `{$MESSAGE}`, and no other hint or warning
+  yet.
+- a hints / warnings directive dcc rejects with E1030 (an unknown
+  identifier or state word, `{$MESSAGE}` with no quoted text) changes
+  nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
+  the end of the unit) is not reported.
+- with the option OFF, W1011, W1074 and W1078 are emitted whatever the
+  directives and the project say - the behaviour older than the option,
+  kept so that the default analysis does not change.
+
 ### 1.3.5 Compiler-version symbols
 - the VERxxx symbol and CompilerVersion/RTLVersion follow the one
   compiler version a project is created with (default 37.0); a host

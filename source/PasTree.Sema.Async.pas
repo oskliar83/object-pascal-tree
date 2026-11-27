@@ -34,6 +34,7 @@ uses
   System.SyncObjs,
   PasTree.Platforms,
   PasTree.SourceManager,
+  PasTree.Warnings,
   PasTree.Preprocessor,
   PasTree.Sema.Project;
 
@@ -147,6 +148,9 @@ type
       ConsoleTarget). Before SetParseDonor: its gate compares them. }
     procedure SetSwitchStart(const AState: TPasOptState);
     procedure SetConsoleTarget(AValue: Boolean);
+    { Which hints and warnings the session's project reports - see
+      TPasSemaProject.ReportOptions. Before SetParseDonor. }
+    procedure SetReportOptions(AValue: TPasReportOptions);
     { Parse reuse - forwarded to TPasSemaProject.AdoptParseDonor (see there
       for the config gate and what a hit reuses). Call BEFORE Start, after
       the other configuration calls (the gate compares namespaces/aliases):
@@ -326,6 +330,12 @@ procedure TPasAsyncSession.SetSwitchStart(const AState: TPasOptState);
 begin
   CheckNotStarted('SetSwitchStart');
   FProject.SwitchStart := AState;
+end;
+
+procedure TPasAsyncSession.SetReportOptions(AValue: TPasReportOptions);
+begin
+  CheckNotStarted('SetReportOptions');
+  FProject.ReportOptions := AValue;
 end;
 
 procedure TPasAsyncSession.SetConsoleTarget(AValue: Boolean);
