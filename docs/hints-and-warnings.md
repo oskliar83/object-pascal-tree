@@ -7,9 +7,10 @@ checker plugs in. The first target is parity with dcc 37.0.
 
 **Status: the machinery and the first messages.** Reported today: the three
 warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
-`W1078`), `{$MESSAGE}`, and the hint-directive warnings `W1000`-`W1007`
-(below). The other messages are added by later stages, each through the one
-helper below.
+`W1078`), `{$MESSAGE}`, the hint-directive warnings `W1000`-`W1007` and the
+declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
+`H2365`, `H2509` (both below). The other messages are added by later stages,
+each through the one helper below.
 
 ## The option
 
@@ -151,6 +152,76 @@ carries one (W1004-W1007). The rules are spec 2.5.2 and 1.2.1, each a dcc64
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 2.5.2.
+
+## Declarations: W1009, W1010, W1020, W1029, W1055, H2269, H2365, H2509
+
+What a class's declaration, or the construction of one, is told about its
+ancestors. Each rule is a dcc64 37.0 probe written into the spec section that
+governs the construct; `tests/DeclWarnSmoke` holds the probes with dcc's own
+rows (`tests/fixtures/declwarn/probes.txt`).
+
+| Message | What | Spec |
+|---|---|---|
+| `W1010` | a method with neither `reintroduce` nor `override` whose name finds a virtual method in the ancestors | 12.2.3 |
+| `W1009` | a property declared with a type whose name finds an inherited member that is not a property | 13.1.1 |
+| `W1055` | a `published` section in a class with no `{$M+}` and no ancestor with RTTI | 13.2.1 |
+| `W1020` | a constructor called through a class's name while a name of an abstract method still finds one | 12.2.4 |
+| `W1029` | two constructors of one type with one parameter list, a second destructor - Win64, a unit's interface | 11.3.1 |
+| `H2365` | an `override` spelled in another letter case than the method introducing its slot | 12.2.1 |
+| `H2269` | an `override` in a lower visibility level than the method overridden - a unit's interface | 12.2.1 |
+| `H2509` | a type parameter of a generic method or nested generic type named like a container's | 16.2.1 |
+
+- **One pass, with the hint directives.** `TPasSemaProject.CheckDeclWarnings`
+  runs in the same `hintuse` stage as `CheckHintUses` (the stage now exists
+  with hints OR warnings on, and is still absent with both off): one walk
+  over the model's class, interface and object bodies and its generic
+  parameter lists, and one over its constructor bindings for W1020.
+- **The lookup is the language's.** W1010 and W1009 ask
+  `FindVisibleMemberX` from the ancestor - nearest class first, a helper in
+  scope before the class, a member the class cannot see passed over - which
+  is dcc's own question: a helper for the ancestor declaring the name
+  silences W1010, and a private virtual method of another unit's ancestor is
+  not hidden. W1020 asks `FindMemberX` from the class constructed, with no
+  visibility, per abstract method of every ancestor: the NAME's lookup, not
+  the method's slot. W1010 against an overloaded ancestor matches by
+  parameter types (`SameParamTypesX`), an `override` counting as overloaded
+  when the method it overrides is.
+- **The class's `{$M}` flag** (`ClassMFlag`) is one token's state - the first
+  after the word `class`, the second when that is an identifier - and a
+  forward declaration's own; `ClassTypeInfoX` now answers "has RTTI" with
+  it, and counts an ancestor that took a `published` section without the
+  flag. The same answer decides the default visibility for `E2217` with the
+  option off, so that check moved with it (a class under such an ancestor).
+- **Names** are dcc's, and three forms of them: W1010 and H2269's base class
+  (`WarnTypeName`: `TG<Integer>`, `UnitB.TG<UnitB.TRec>`), W1020
+  (`DccTypeName`, E2362's `{Unit}TG<System.Integer>`), W1055 and the hints'
+  own class (`DeclTypeNameOf`: ``TG`1``, `TG<T>`).
+- **Positions.** Every row goes through `EmitWarnAtToken` with the token
+  spec 1.3.6's table names: W1010, H2365 and H2269 read the state at the
+  first token after the method's binding directives, W1009 at the `:`
+  before the property's type, W1055 after the word `published`, W1020 at
+  the token after the call (where the row stands too), H2509 at the type
+  parameter. W1029 alone has no token: dcc reports it once the unit is
+  complete, on the line after the file's last, with the state of the final
+  `end.` - the diagnostic carries that line and the constructor's node.
+- **Libraries.** Nothing is reported inside a light unit or a `.dcu`; a
+  project class over a library ancestor is judged from the library's
+  interface, which a light unit and a `.dcu`'s printed text both have (the
+  `{$M}` flag of a `.dcu`'s class excepted - `docs/coverage.md`).
+- **Incremental.** A descendant is told about an ancestor's member it never
+  names, and holds a pair to the ancestor TYPE alone. With hints or
+  warnings on, `DiffInterface` therefore counts a changed, added or removed
+  member as a change of its type, and a class's `{$M}` flag with it; with
+  both off the selection is what it was. The harness scenario `declwarn`
+  (`PasTreeDiffHarness -scenario:declwarn -module -warnings -hints`) is the
+  gate.
+- **Cost** (frozen client, 3,750 units, beside the hint-directive pass): the
+  `hintuse` stage grows from ~190 to ~325 ms of a 5.4 s multi-threaded full
+  analysis and from ~35 to ~71 ms of a 2.4 s light one; single-threaded over
+  the 665-unit library corpus +1.2% CPU. With the option off: nothing.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+chapter 12.
 
 ## Not done
 

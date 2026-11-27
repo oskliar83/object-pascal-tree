@@ -238,7 +238,12 @@ project's settings - a `.dproj`'s `DCC_Hints`, `DCC_Warnings` and per-message
 where they say so, and `{$MESSAGE}` directives. Reported so far: the
 hint-directive warnings - a use of a `deprecated` / `platform` / `library` /
 `experimental` symbol (W1000-W1003) or unit (W1004-W1007), from source and
-from a `.dcu` alike - and the messages PasTree already had; the catalogue is
+from a `.dcu` alike - the declaration messages - a method hiding a virtual
+one (W1010), a property hiding an inherited member (W1009), `published`
+without RTTI (W1055), constructing a class with an abstract method (W1020),
+duplicate constructors (W1029, Win64), an override in another letter case
+(H2365) or a lower visibility (H2269), a type parameter named like its
+container's (H2509) - and the messages PasTree already had; the catalogue is
 being filled in.
 
 **Project loading**: `.dpr`, `.dpk` or `.dproj` (a bare main source redirects

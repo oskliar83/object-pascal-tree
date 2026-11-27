@@ -68,6 +68,24 @@ const
   SW1005_UnitPlatform = 'W1005 Unit ''%s'' is specific to a platform';
   SW1006_UnitDeprecated = 'W1006 Unit ''%s'' is deprecated';
   SW1007_UnitExperimental = 'W1007 Unit ''%s'' is experimental';
+  // The declaration hints and warnings (spec 12.2.1, 12.2.3, 12.2.4, 13.1.1,
+  // 13.2.1, 11.3.1, 16.2.1), dcc's own texts.
+  SW1009_HidesMember = 'W1009 Redeclaration of ''%s'' hides a member in ' +
+    'the base class';
+  SW1010_HidesVirtual = 'W1010 Method ''%s'' hides virtual method of base ' +
+    'type ''%s''';
+  SW1020_ConstructingAbstract = 'W1020 Constructing instance of ''%s'' ' +
+    'containing abstract method ''%s.%s''';
+  SW1029_DuplicateCtorDtor = 'W1029 Duplicate %s ''%s'' with identical ' +
+    'parameters will be inaccessible from C++';
+  SW1055_TypeInfoAdded = 'W1055 PUBLISHED caused RTTI ($M+) to be added to ' +
+    'type ''%s''';
+  SH2269_LowerVisibility = 'H2269 Overriding virtual method ''%s.%s'' has ' +
+    'lower visibility (%s) than base class ''%s'' (%s)';
+  SH2365_OverrideCase = 'H2365 Override method %s.%s should match case of ' +
+    'ancestor %s.%s';
+  SH2509_TypeParamConflict = 'H2509 Identifier ''%s'' conflicts with type ' +
+    'parameters of container type';
   // A method's implementation heading whose parameter types are not its
   // declaration's (3 sec. 3.3.2): the routine's name.
   SE2037_DeclarationDiffers =

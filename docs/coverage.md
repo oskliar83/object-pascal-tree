@@ -120,8 +120,10 @@ of less work, not a gap in following the language; its consequences are in
 - the machinery is whole (the settings stack, the journal by position, the
   verdict, error promotion - `docs/hints-and-warnings.md`), the messages are
   not: with the option on PasTree reports W1011, W1074 (W1025 where its
-  identifier is off), W1078, `{$MESSAGE}` and the hint-directive warnings
-  W1000-W1007 (2.5.2 below), and no other hint or warning yet.
+  identifier is off), W1078, `{$MESSAGE}`, the hint-directive warnings
+  W1000-W1007 (2.5.2 below) and the declaration messages W1009, W1010,
+  W1020, W1029, W1055, H2269, H2365, H2509 (chapter 12 below), and no
+  other hint or warning yet.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
   nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
@@ -719,6 +721,37 @@ Reported at parity with dcc 37.0 over the probe set
   alone.
 - a `stored` specifier naming a member declared below is not judged (dcc's
   report varies), nor E2356 (an instance property reading a class var).
+
+### Declaration hints and warnings (12.2.1, 12.2.3, 12.2.4, 13.1.1, 13.2.1, 11.3.1, 16.2.1)
+W1009, W1010, W1020, W1029, W1055, H2269, H2365 and H2509 are reported at
+parity with dcc 37.0 over the probe set (`tests/fixtures/declwarn`), with
+these differences:
+- *a `.dcu`'s class has no `{$M}` flag.* The printed text of a `.dcu`
+  carries no directive, so whether a class known only as a `.dcu` has RTTI
+  is not known unless it has a `published` section: a descendant's
+  `published` section then reports no W1055 where dcc does (and none where
+  dcc is silent, e.g. below TPersistent read from a `.dcu`).
+- *a signature that cannot be compared* - a parameter of an open type
+  parameter, a type written in place, an unresolved type - ends the check
+  silently: W1010 against an overload set, W1029's pair, and H2365 / H2269
+  when two overloads of the ancestor could both be the one overridden.
+- *W1029 is Win64's.* dcc32 and the compilers of the other platforms say
+  it under C++ output alone (`-JPHNE`); no project setting for C++ output
+  is read, so it is reported for `pfWin64` and nowhere else.
+- *W1020's rows* follow the names PasTree binds: the constructor must be a
+  bound name of a class written as a type name; a class reached through an
+  expression PasTree does not type is silent.
+- *the number of rows.* dcc repeats H2509 once per enclosing type and W1029
+  five times under C++ output; PasTree reports a row once.
+- *W1029's place* is the line after the file's last, as dcc counts it - a
+  line no editor has; the diagnostic's node is the constructor's
+  declaration.
+- *library units compiled from source.* As for the hint directives (2.5.2):
+  nothing inside a light unit or a `.dcu`, a library unit analyzed in full
+  reports like a project unit.
+- H2218 (a published method with an unpublishable type) and 2367 (an
+  accessor's letter case) are not reported: dcc 37.0 could not be made to
+  emit them (spec appendix C lists what was tried).
 
 ### 12.1.2 `inherited`
 - intra-unit, the name after `inherited` binds to the ancestor's member when

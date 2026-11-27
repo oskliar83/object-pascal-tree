@@ -1,0 +1,4601 @@
+; Declaration hints and warnings - W1009 W1010 W1020 W1029 W1055 H2269 H2365
+; H2509 (spec 12.2.1, 12.2.3, 12.2.4, 13.1.1, 13.2.1, 11.3.1, 16.2.1): probe
+; programs and the rows dcc64 37.0 printed for them (a row dcc prints twice
+; is listed once; a warning its state raised to an error ends in " !").
+; Read by DeclWarnSmoke. Format:
+;   ### <name> [rtl]   a probe; its first file is the root; rtl: it names
+;                      RTL units or TObject members and is analyzed with the
+;                      Studio's RTL sources on the path
+;   @@ <file>          a source file, its text following
+;   == <file>(<line>) <code> <message>   a row dcc reports
+
+### a01_kinds
+@@ a01.dpr
+program a01;
+type
+  TA = class
+    procedure V; virtual;
+    procedure D; dynamic;
+    procedure Ab; virtual; abstract;
+    procedure S;
+    class procedure CV; virtual;
+    function F: Integer; virtual;
+    procedure O(X: Integer); overload; virtual;
+    procedure O(X: string); overload; virtual;
+    constructor Make; virtual;
+    procedure Msg(var M: Integer); message 5;
+    procedure P1(X: Integer); virtual;
+    class procedure CS; static;
+    procedure Fin; virtual; final;
+  end;
+  TB = class(TA)
+    procedure V;
+    procedure D;
+    procedure Ab;
+    procedure S;
+    class procedure CV;
+    function F: Integer;
+    procedure O(X: Integer);
+    constructor Make;
+    procedure Msg(var M: Integer);
+    procedure P1(X: string);
+    class procedure CS;
+    procedure Fin;
+  end;
+procedure TA.V; begin end;
+procedure TA.D; begin end;
+procedure TA.S; begin end;
+class procedure TA.CV; begin end;
+function TA.F: Integer; begin Result := Default(Integer) end;
+procedure TA.O(X: Integer); begin end;
+procedure TA.O(X: string); begin end;
+constructor TA.Make; begin end;
+procedure TA.Msg(var M: Integer); begin end;
+procedure TA.P1(X: Integer); begin end;
+class procedure TA.CS; begin end;
+procedure TA.Fin; begin end;
+procedure TB.V; begin end;
+procedure TB.D; begin end;
+procedure TB.Ab; begin end;
+procedure TB.S; begin end;
+class procedure TB.CV; begin end;
+function TB.F: Integer; begin Result := Default(Integer) end;
+procedure TB.O(X: Integer); begin end;
+constructor TB.Make; begin end;
+procedure TB.Msg(var M: Integer); begin end;
+procedure TB.P1(X: string); begin end;
+class procedure TB.CS; begin end;
+procedure TB.Fin; begin end;
+begin
+end.
+== a01.dpr(19) W1010 Method 'V' hides virtual method of base type 'TA'
+== a01.dpr(20) W1010 Method 'D' hides virtual method of base type 'TA'
+== a01.dpr(21) W1010 Method 'Ab' hides virtual method of base type 'TA'
+== a01.dpr(23) W1010 Method 'CV' hides virtual method of base type 'TA'
+== a01.dpr(24) W1010 Method 'F' hides virtual method of base type 'TA'
+== a01.dpr(25) W1010 Method 'O' hides virtual method of base type 'TA'
+== a01.dpr(26) W1010 Method 'Make' hides virtual method of base type 'TA'
+== a01.dpr(28) W1010 Method 'P1' hides virtual method of base type 'TA'
+== a01.dpr(30) W1010 Method 'Fin' hides virtual method of base type 'TA'
+
+### a02_decl
+@@ a02.dpr
+program a02;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+    procedure V7; virtual;
+    procedure V8; virtual;
+    procedure V9; virtual;
+    procedure V10; virtual;
+    procedure V11; virtual;
+    procedure V12; virtual;
+    procedure V13; virtual;
+    procedure V14; virtual;
+    procedure V15; virtual;
+    procedure V16; virtual;
+    procedure V17; virtual;
+    procedure V18(X: Integer); overload; virtual;
+    procedure V18(X: string); overload; virtual;
+    procedure V19; virtual;
+  end;
+  TB = class(TA)
+    procedure V1; virtual;
+    procedure V2; dynamic;
+    procedure V3; reintroduce;
+    procedure V4; overload;
+    procedure V5(X: Integer); overload;
+    procedure V6; reintroduce; overload;
+    procedure V7; virtual; abstract;
+    class procedure V8;
+    class procedure V9; static;
+    function V10: Integer;
+    constructor V11;
+    destructor V12;
+    procedure V13(X: Integer);
+    procedure V14; reintroduce; virtual;
+    procedure V15; overload; virtual;
+    procedure V16(X: Integer); reintroduce; overload;
+    procedure V17(X: Integer); overload; virtual;
+    procedure V18(X: Integer); overload;
+    procedure V18(X: Double); overload;
+    procedure V19; inline;
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+procedure TA.V7; begin end;
+procedure TA.V8; begin end;
+procedure TA.V9; begin end;
+procedure TA.V10; begin end;
+procedure TA.V11; begin end;
+procedure TA.V12; begin end;
+procedure TA.V13; begin end;
+procedure TA.V14; begin end;
+procedure TA.V15; begin end;
+procedure TA.V16; begin end;
+procedure TA.V17; begin end;
+procedure TA.V18(X: Integer); begin end;
+procedure TA.V18(X: string); begin end;
+procedure TA.V19; begin end;
+procedure TB.V1; begin end;
+procedure TB.V2; begin end;
+procedure TB.V3; begin end;
+procedure TB.V4; begin end;
+procedure TB.V5(X: Integer); begin end;
+procedure TB.V6; begin end;
+class procedure TB.V8; begin end;
+class procedure TB.V9; begin end;
+function TB.V10: Integer; begin Result := Default(Integer) end;
+constructor TB.V11; begin end;
+destructor TB.V12; begin end;
+procedure TB.V13(X: Integer); begin end;
+procedure TB.V14; begin end;
+procedure TB.V15; begin end;
+procedure TB.V16(X: Integer); begin end;
+procedure TB.V17(X: Integer); begin end;
+procedure TB.V18(X: Integer); begin end;
+procedure TB.V18(X: Double); begin end;
+procedure TB.V19; begin end;
+begin
+end.
+== a02.dpr(26) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a02.dpr(27) W1010 Method 'V2' hides virtual method of base type 'TA'
+== a02.dpr(29) W1010 Method 'V4' hides virtual method of base type 'TA'
+== a02.dpr(30) W1010 Method 'V5' hides virtual method of base type 'TA'
+== a02.dpr(32) W1010 Method 'V7' hides virtual method of base type 'TA'
+== a02.dpr(33) W1010 Method 'V8' hides virtual method of base type 'TA'
+== a02.dpr(34) W1010 Method 'V9' hides virtual method of base type 'TA'
+== a02.dpr(35) W1010 Method 'V10' hides virtual method of base type 'TA'
+== a02.dpr(36) W1010 Method 'V11' hides virtual method of base type 'TA'
+== a02.dpr(37) W1010 Method 'V12' hides virtual method of base type 'TA'
+== a02.dpr(38) W1010 Method 'V13' hides virtual method of base type 'TA'
+== a02.dpr(40) W1010 Method 'V15' hides virtual method of base type 'TA'
+== a02.dpr(42) W1010 Method 'V17' hides virtual method of base type 'TA'
+== a02.dpr(43) W1010 Method 'V18' hides virtual method of base type 'TA'
+== a02.dpr(45) W1010 Method 'V19' hides virtual method of base type 'TA'
+
+### a03_nonmethod
+@@ a03.dpr
+program a03;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+    procedure V7; virtual;
+  end;
+  TB = class(TA)
+    V1: Integer;
+    class var V2: Integer;
+    const V3 = 1;
+    type V4 = Integer;
+    var
+    FX: Integer;
+    property V5: Integer read FX;
+    class property V6: Integer read V2;
+    class procedure V7; static;
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+procedure TA.V7; begin end;
+class procedure TB.V7; begin end;
+begin
+end.
+== a03.dpr(19) W1009 Redeclaration of 'V5' hides a member in the base class
+== a03.dpr(20) W1009 Redeclaration of 'V6' hides a member in the base class
+== a03.dpr(21) W1010 Method 'V7' hides virtual method of base type 'TA'
+
+### a04_ancestry
+@@ a04.dpr
+program a04;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+  end;
+  TB = class(TA)
+    procedure V1; override;
+    procedure V2; reintroduce;
+    procedure V3;
+    FX: Integer;
+    property V4: Integer read FX;
+    procedure V6; reintroduce; virtual;
+  end;
+  TC = class(TB)
+  end;
+  TD = class(TC)
+    procedure V1;
+    procedure V2;
+    procedure V3;
+    procedure V4;
+    procedure V5;
+    procedure V6;
+  end;
+  TE = class(TD)
+    procedure V1;
+    procedure V5;
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+procedure TB.V1; begin end;
+procedure TB.V2; begin end;
+procedure TB.V3; begin end;
+procedure TB.V6; begin end;
+procedure TD.V1; begin end;
+procedure TD.V2; begin end;
+procedure TD.V3; begin end;
+procedure TD.V4; begin end;
+procedure TD.V5; begin end;
+procedure TD.V6; begin end;
+procedure TE.V1; begin end;
+procedure TE.V5; begin end;
+begin
+end.
+== a04.dpr(14) W1010 Method 'V3' hides virtual method of base type 'TA'
+== a04.dpr(16) W1009 Redeclaration of 'V4' hides a member in the base class
+== a04.dpr(22) W1010 Method 'V1' hides virtual method of base type 'TB'
+== a04.dpr(26) W1010 Method 'V5' hides virtual method of base type 'TA'
+== a04.dpr(27) W1010 Method 'V6' hides virtual method of base type 'TB'
+
+### a05_vis
+@@ a05.dpr
+program a05;
+uses a05u;
+type
+  TB = class(TA)
+    procedure VPriv;
+    procedure VSPriv;
+    procedure VProt;
+    procedure VSProt;
+    procedure VPub;
+    procedure VPubl;
+  end;
+  TL = class
+  private
+    procedure VPriv; virtual;
+  strict private
+    procedure VSPriv; virtual;
+  protected
+    procedure VProt; virtual;
+  strict protected
+    procedure VSProt; virtual;
+  end;
+  TM = class(TL)
+    procedure VPriv;
+    procedure VSPriv;
+    procedure VProt;
+    procedure VSProt;
+  end;
+procedure TB.VPriv; begin end;
+procedure TB.VSPriv; begin end;
+procedure TB.VProt; begin end;
+procedure TB.VSProt; begin end;
+procedure TB.VPub; begin end;
+procedure TB.VPubl; begin end;
+procedure TL.VPriv; begin end;
+procedure TL.VSPriv; begin end;
+procedure TL.VProt; begin end;
+procedure TL.VSProt; begin end;
+procedure TM.VPriv; begin end;
+procedure TM.VSPriv; begin end;
+procedure TM.VProt; begin end;
+procedure TM.VSProt; begin end;
+begin
+end.
+@@ a05u.pas
+unit a05u;
+interface
+type
+  TA = class
+  private
+    procedure VPriv; virtual;
+  strict private
+    procedure VSPriv; virtual;
+  protected
+    procedure VProt; virtual;
+  strict protected
+    procedure VSProt; virtual;
+  public
+    procedure VPub; virtual;
+  published
+    procedure VPubl; virtual;
+  end;
+implementation
+procedure TA.VPriv; begin end;
+procedure TA.VSPriv; begin end;
+procedure TA.VProt; begin end;
+procedure TA.VSProt; begin end;
+procedure TA.VPub; begin end;
+procedure TA.VPubl; begin end;
+end.
+== a05.dpr(10) W1010 Method 'VPubl' hides virtual method of base type 'TA'
+== a05.dpr(23) W1010 Method 'VPriv' hides virtual method of base type 'TL'
+== a05.dpr(25) W1010 Method 'VProt' hides virtual method of base type 'TL'
+== a05.dpr(26) W1010 Method 'VSProt' hides virtual method of base type 'TL'
+== a05.dpr(7) W1010 Method 'VProt' hides virtual method of base type 'TA'
+== a05.dpr(8) W1010 Method 'VSProt' hides virtual method of base type 'TA'
+== a05.dpr(9) W1010 Method 'VPub' hides virtual method of base type 'TA'
+== a05u.pas(15) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TA'
+
+### a06_overloads
+@@ a06.dpr
+program a06;
+type
+  TA = class
+    procedure O(X: Integer); overload; virtual;
+    procedure O(X: string); overload; virtual;
+    procedure O(X: Double); overload;
+    procedure P(X: Integer); overload;
+    procedure P(X: string); overload; virtual;
+    procedure Q(X: Integer); virtual;
+  end;
+  TB = class(TA)
+    procedure O(X: Integer);
+  end;
+  TC = class(TA)
+    procedure O(X: Integer); overload;
+    procedure O(X: string); overload;
+    procedure O(X: Double); overload;
+    procedure O(X: Char); overload;
+  end;
+  TD = class(TA)
+    procedure O(X: Char);
+    procedure P(X: Char);
+    procedure Q(X: Char);
+  end;
+  TE = class(TA)
+    procedure P(X: Integer); overload;
+    procedure P(X: Boolean); overload;
+    procedure Q(X: Char); overload;
+  end;
+  TF = class(TA)
+    procedure O(X: Integer); override;
+    procedure O(X: Boolean); overload;
+    procedure P(X: Boolean);
+  end;
+  TG = class(TA)
+    procedure O(X: Boolean); overload;
+    procedure O(X: Integer); override;
+  end;
+procedure TA.O(X: Integer); begin end;
+procedure TA.O(X: string); begin end;
+procedure TA.O(X: Double); begin end;
+procedure TA.P(X: Integer); begin end;
+procedure TA.P(X: string); begin end;
+procedure TA.Q(X: Integer); begin end;
+procedure TB.O(X: Integer); begin end;
+procedure TC.O(X: Integer); begin end;
+procedure TC.O(X: string); begin end;
+procedure TC.O(X: Double); begin end;
+procedure TC.O(X: Char); begin end;
+procedure TD.O(X: Char); begin end;
+procedure TD.P(X: Char); begin end;
+procedure TD.Q(X: Char); begin end;
+procedure TE.P(X: Integer); begin end;
+procedure TE.P(X: Boolean); begin end;
+procedure TE.Q(X: Char); begin end;
+procedure TF.O(X: Integer); begin end;
+procedure TF.O(X: Boolean); begin end;
+procedure TF.P(X: Boolean); begin end;
+procedure TG.O(X: Boolean); begin end;
+procedure TG.O(X: Integer); begin end;
+begin
+end.
+== a06.dpr(12) W1010 Method 'O' hides virtual method of base type 'TA'
+== a06.dpr(15) W1010 Method 'O' hides virtual method of base type 'TA'
+== a06.dpr(16) W1010 Method 'O' hides virtual method of base type 'TA'
+== a06.dpr(23) W1010 Method 'Q' hides virtual method of base type 'TA'
+== a06.dpr(28) W1010 Method 'Q' hides virtual method of base type 'TA'
+
+### a07_names
+@@ a07.dpr
+program a07;
+uses a07u;
+type
+  TG<T> = class
+    procedure M; virtual;
+  end;
+  TB = class(TG<Integer>)
+    procedure M;
+  end;
+  TD<T> = class(TG<T>)
+    procedure M;
+  end;
+  TOu = class
+    type
+      TIn = class
+        procedure M; virtual;
+      end;
+      TIn2 = class(TIn)
+        procedure M;
+      end;
+  end;
+  TX = class(TOu.TIn)
+    procedure M;
+  end;
+  TY = class(a07u.TU)
+    procedure M;
+    procedure N;
+  end;
+  TZ = class(TUG<string>)
+    procedure m;
+  end;
+  TAl = TG<Byte>;
+  TW = class(TAl)
+    procedure M;
+  end;
+procedure TG<T>.M; begin end;
+procedure TB.M; begin end;
+procedure TD<T>.M; begin end;
+procedure TOu.TIn.M; begin end;
+procedure TOu.TIn2.M; begin end;
+procedure TX.M; begin end;
+procedure TY.M; begin end;
+procedure TY.N; begin end;
+procedure TZ.m; begin end;
+procedure TW.M; begin end;
+begin
+end.
+@@ a07u.pas
+unit a07u;
+interface
+type
+  TU0 = class
+    procedure N; virtual;
+  end;
+  TU = class(TU0)
+    procedure M; virtual;
+  end;
+  TUG<T> = class
+    procedure M; virtual;
+  end;
+implementation
+procedure TU0.N; begin end;
+procedure TU.M; begin end;
+procedure TUG<T>.M; begin end;
+end.
+== a07.dpr(11) W1010 Method 'M' hides virtual method of base type 'TG<T>'
+== a07.dpr(19) W1010 Method 'M' hides virtual method of base type 'TOu.TIn'
+== a07.dpr(23) W1010 Method 'M' hides virtual method of base type 'TOu.TIn'
+== a07.dpr(26) W1010 Method 'M' hides virtual method of base type 'TU'
+== a07.dpr(27) W1010 Method 'N' hides virtual method of base type 'TU0'
+== a07.dpr(30) W1010 Method 'M' hides virtual method of base type 'a07u.TUG<string>'
+== a07.dpr(34) W1010 Method 'M' hides virtual method of base type 'TG<Byte>'
+== a07.dpr(8) W1010 Method 'M' hides virtual method of base type 'TG<Integer>'
+
+### a08_other
+@@ a08.dpr
+program a08;
+type
+  IA = interface
+    procedure M;
+  end;
+  IB = interface(IA)
+    procedure M;
+  end;
+  TA = class
+    procedure M; virtual;
+    procedure N; virtual;
+  end;
+  TH = class helper for TA
+    procedure M;
+  end;
+  TB = class(TA)
+  end;
+  TH2 = class helper for TB
+    procedure N;
+  end;
+  TO1 = object
+    procedure M; virtual;
+    procedure N; virtual;
+  end;
+  TO2 = object(TO1)
+    procedure M;
+    procedure N; virtual;
+  end;
+  TC = class(TA)
+    procedure M; virtual; abstract;
+    procedure N; dynamic; abstract;
+  end;
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+procedure TH.M; begin end;
+procedure TH2.N; begin end;
+procedure TO1.M; begin end;
+procedure TO1.N; begin end;
+procedure TO2.M; begin end;
+procedure TO2.N; begin end;
+begin
+end.
+== a08.dpr(31) W1010 Method 'N' hides virtual method of base type 'TA'
+
+### a09_state
+@@ a09.dpr
+program a09;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+    procedure V7; virtual;
+    procedure V8; virtual;
+  end;
+  TB = class(TA)
+    {$WARN HIDDEN_VIRTUAL OFF} procedure {$WARN HIDDEN_VIRTUAL ON} V1;
+    procedure {$WARN HIDDEN_VIRTUAL OFF} V2 {$WARN HIDDEN_VIRTUAL ON} ;
+    procedure V3 {$WARN HIDDEN_VIRTUAL OFF} ; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V4; {$WARN HIDDEN_VIRTUAL OFF}
+    {$WARN HIDDEN_VIRTUAL ON}
+    procedure V5; {$WARN HIDDEN_VIRTUAL OFF} inline; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V6; inline {$WARN HIDDEN_VIRTUAL OFF} ; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V7; inline; {$WARN HIDDEN_VIRTUAL OFF}
+    {$WARN HIDDEN_VIRTUAL ON}
+    procedure
+      V8
+      (X: Integer)
+      ;
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+procedure TA.V7; begin end;
+procedure TA.V8; begin end;
+procedure TB.V1; begin end;
+procedure TB.V2; begin end;
+procedure TB.V3; begin end;
+procedure TB.V4; begin end;
+procedure TB.V5; begin end;
+procedure TB.V6; begin end;
+procedure TB.V7; begin end;
+begin
+end.
+== a09.dpr(14) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a09.dpr(15) W1010 Method 'V2' hides virtual method of base type 'TA'
+== a09.dpr(16) W1010 Method 'V3' hides virtual method of base type 'TA'
+== a09.dpr(17) W1010 Method 'V4' hides virtual method of base type 'TA'
+== a09.dpr(20) W1010 Method 'V6' hides virtual method of base type 'TA'
+== a09.dpr(21) W1010 Method 'V7' hides virtual method of base type 'TA'
+== a09.dpr(24) W1010 Method 'V8' hides virtual method of base type 'TA'
+
+### a10_state2
+@@ a10.dpr
+program a10;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+  end;
+  TB = class(TA)
+    procedure V1;
+    procedure V2;
+    {$WARN HIDDEN_VIRTUAL OFF}
+  end;
+  {$WARN HIDDEN_VIRTUAL ON}
+  TC = class(TA)
+    procedure V1;
+  {$WARN HIDDEN_VIRTUAL OFF}
+  end {$WARN HIDDEN_VIRTUAL ON} ;
+  TD = class(TA)
+    procedure V1;
+  end {$WARN HIDDEN_VIRTUAL OFF} ; {$WARN HIDDEN_VIRTUAL ON}
+  TE = class(TA)
+    procedure V1;
+  end; {$WARN HIDDEN_VIRTUAL OFF}
+{$WARN HIDDEN_VIRTUAL ON}
+  TF = class(TA)
+    procedure V1; {$WARN HIDDEN_VIRTUAL ERROR}
+    procedure V2;
+    procedure V3; virtual; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V4; virtual; {$WARNINGS OFF}
+  end;
+{$WARNINGS ON}
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TB.V1; begin end;
+procedure TB.V2; begin end;
+procedure TC.V1; begin end;
+procedure TD.V1; begin end;
+procedure TE.V1; begin end;
+procedure TF.V1; begin end;
+procedure TF.V2; begin end;
+procedure TF.V3; begin end;
+procedure TF.V4; begin end;
+begin
+end.
+== a10.dpr(10) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a10.dpr(20) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a10.dpr(23) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a10.dpr(27) W1010 Method 'V1' hides virtual method of base type 'TA' !
+== a10.dpr(28) W1010 Method 'V2' hides virtual method of base type 'TA' !
+== a10.dpr(29) W1010 Method 'V3' hides virtual method of base type 'TA'
+
+### a11_rtl rtl
+@@ a11.dpr
+program a11;
+uses System.Classes;
+type
+  TA = class
+    destructor Destroy;
+    procedure AfterConstruction;
+    function ToString: string;
+    procedure Free;
+    function Equals(X: Integer): Boolean;
+    class function NewInstance: TObject;
+  end;
+  TP = class(TPersistent)
+    procedure Assign(Source: TPersistent);
+    procedure AssignTo(Dest: TPersistent);
+    function GetOwner: TPersistent;
+  end;
+  TC = class(TComponent)
+    constructor Create(AOwner: TComponent);
+    procedure Loaded;
+    procedure Notification(A: TComponent; O: TOperation); overload;
+  end;
+destructor TA.Destroy; begin end;
+procedure TA.AfterConstruction; begin end;
+function TA.ToString: string; begin Result := Default(string) end;
+procedure TA.Free; begin end;
+function TA.Equals(X: Integer): Boolean; begin Result := Default(Boolean) end;
+class function TA.NewInstance: TObject; begin Result := Default(TObject) end;
+procedure TP.Assign(Source: TPersistent); begin end;
+procedure TP.AssignTo(Dest: TPersistent); begin end;
+function TP.GetOwner: TPersistent; begin Result := Default(TPersistent) end;
+constructor TC.Create(AOwner: TComponent); begin end;
+procedure TC.Loaded; begin end;
+procedure TC.Notification(A: TComponent; O: TOperation); begin end;
+begin
+end.
+== a11.dpr(10) W1010 Method 'NewInstance' hides virtual method of base type 'TObject'
+== a11.dpr(13) W1010 Method 'Assign' hides virtual method of base type 'TPersistent'
+== a11.dpr(14) W1010 Method 'AssignTo' hides virtual method of base type 'TPersistent'
+== a11.dpr(15) W1010 Method 'GetOwner' hides virtual method of base type 'TPersistent'
+== a11.dpr(18) W1010 Method 'Create' hides virtual method of base type 'TComponent'
+== a11.dpr(19) W1010 Method 'Loaded' hides virtual method of base type 'TComponent'
+== a11.dpr(20) W1010 Method 'Notification' hides virtual method of base type 'TComponent'
+== a11.dpr(5) W1010 Method 'Destroy' hides virtual method of base type 'TObject'
+== a11.dpr(6) W1010 Method 'AfterConstruction' hides virtual method of base type 'TObject'
+== a11.dpr(7) W1010 Method 'ToString' hides virtual method of base type 'TObject'
+== a11.dpr(9) W1010 Method 'Equals' hides virtual method of base type 'TObject'
+
+### a12_fwd
+@@ a12.dpr
+program a12;
+type
+  TB = class;
+  TA = class
+    procedure M; virtual;
+    function Other: TB;
+  end;
+  TB = class(TA)
+    procedure M;
+  end;
+  TC = class(TB)
+    procedure M; virtual;
+  end;
+  TD = class(TC)
+    procedure M;
+  end;
+  TE = class(TD)
+    procedure M; virtual;
+  end;
+  TF = class(TE)
+    procedure M; override;
+  end;
+  TG = class(TF)
+    procedure M;
+  end;
+procedure TA.M; begin end;
+function TA.Other: TB; begin Result := Default(TB) end;
+procedure TB.M; begin end;
+procedure TC.M; begin end;
+procedure TD.M; begin end;
+procedure TE.M; begin end;
+procedure TF.M; begin end;
+procedure TG.M; begin end;
+begin
+end.
+== a12.dpr(15) W1010 Method 'M' hides virtual method of base type 'TC'
+== a12.dpr(24) W1010 Method 'M' hides virtual method of base type 'TF'
+== a12.dpr(9) W1010 Method 'M' hides virtual method of base type 'TA'
+
+### a13_state3
+@@ a13.dpr
+program a13;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+    class procedure V7; virtual;
+    procedure V8; virtual;
+    procedure V9; virtual;
+    procedure V11(var M: Integer); virtual;
+    procedure V12; virtual;
+    procedure V13; virtual;
+    procedure V14; virtual;
+  end;
+  TB = class(TA)
+    procedure V1; {$WARN HIDDEN_VIRTUAL OFF} virtual; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V2; virtual {$WARN HIDDEN_VIRTUAL OFF} ; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V3; virtual; {$WARN HIDDEN_VIRTUAL OFF} abstract; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V4; {$WARN HIDDEN_VIRTUAL OFF} overload; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V5; overload; {$WARN HIDDEN_VIRTUAL OFF} inline; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V6; {$WARN HIDDEN_VIRTUAL OFF} stdcall; {$WARN HIDDEN_VIRTUAL ON}
+    class procedure V7; {$WARN HIDDEN_VIRTUAL OFF} static; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V8; {$WARN HIDDEN_VIRTUAL OFF} deprecated; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V9; virtual; {$WARN HIDDEN_VIRTUAL OFF} final; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V11(var M: Integer); {$WARN HIDDEN_VIRTUAL OFF} message 7; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V12; {$WARN HIDDEN_VIRTUAL OFF} dynamic; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V13; inline; {$WARN HIDDEN_VIRTUAL OFF} stdcall; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V14; virtual; abstract; {$WARN HIDDEN_VIRTUAL OFF} deprecated; {$WARN HIDDEN_VIRTUAL ON}
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+class procedure TA.V7; begin end;
+procedure TA.V8; begin end;
+procedure TA.V9; begin end;
+procedure TA.V11(var M: Integer); begin end;
+procedure TA.V12; begin end;
+procedure TA.V13; begin end;
+procedure TA.V14; begin end;
+procedure TB.V1; begin end;
+procedure TB.V2; begin end;
+procedure TB.V4; begin end;
+procedure TB.V5; begin end;
+procedure TB.V6; begin end;
+class procedure TB.V7; begin end;
+procedure TB.V8; begin end;
+procedure TB.V9; begin end;
+procedure TB.V11(var M: Integer); begin end;
+procedure TB.V12; begin end;
+procedure TB.V13; begin end;
+begin
+end.
+== a13.dpr(19) W1010 Method 'V1' hides virtual method of base type 'TA'
+== a13.dpr(20) W1010 Method 'V2' hides virtual method of base type 'TA'
+== a13.dpr(22) W1010 Method 'V4' hides virtual method of base type 'TA'
+== a13.dpr(28) W1010 Method 'V11' hides virtual method of base type 'TA'
+== a13.dpr(29) W1010 Method 'V12' hides virtual method of base type 'TA'
+== a13.dpr(30) W1010 Method 'V13' hides virtual method of base type 'TA'
+== a13.dpr(31) W1010 Method 'V14' hides virtual method of base type 'TA'
+
+### a14_lines
+@@ a14.dpr
+program a14;
+type
+  TA = class
+    procedure W1; virtual;
+    procedure W2; virtual;
+    procedure W3; virtual;
+    procedure W4(X: Integer); virtual;
+    function W5: Integer; virtual;
+    procedure W6; virtual;
+  end;
+  TB = class(TA)
+    procedure
+      W1
+      ;
+    procedure W2
+      ; virtual
+      ;
+    procedure W3;
+      virtual;
+    procedure W4(
+      X: Integer
+      )
+      ;
+    function W5
+      :
+      Integer
+      ;
+    procedure W6;
+
+      inline;
+  end;
+procedure TB.W1; begin end;
+procedure TB.W2; begin end;
+procedure TB.W3; begin end;
+procedure TB.W4(X: Integer); begin end;
+function TB.W5: Integer; begin Result := 0 end;
+procedure TB.W6; begin end;
+procedure TA.W1; begin end;
+procedure TA.W2; begin end;
+procedure TA.W3; begin end;
+procedure TA.W4(X: Integer); begin end;
+function TA.W5: Integer; begin Result := 0 end;
+procedure TA.W6; begin end;
+begin
+end.
+== a14.dpr(13) W1010 Method 'W1' hides virtual method of base type 'TA'
+== a14.dpr(15) W1010 Method 'W2' hides virtual method of base type 'TA'
+== a14.dpr(18) W1010 Method 'W3' hides virtual method of base type 'TA'
+== a14.dpr(20) W1010 Method 'W4' hides virtual method of base type 'TA'
+== a14.dpr(24) W1010 Method 'W5' hides virtual method of base type 'TA'
+== a14.dpr(28) W1010 Method 'W6' hides virtual method of base type 'TA'
+
+### a15_ovl2
+@@ a15.dpr
+program a15;
+type
+  TA = class
+    procedure R(X: Integer); overload; virtual;
+    procedure S(X: Integer); overload; virtual;
+    procedure T(X: Integer); overload; virtual;
+    procedure U(X: Integer); overload; virtual;
+    procedure W(X: Integer); virtual;
+    procedure Y(X: Integer); overload; virtual;
+    procedure Y(X: string); overload;
+    procedure Z(X: string); overload;
+    procedure Z(X: Integer); overload; virtual;
+  end;
+  TB = class(TA)
+    procedure R(X: Char);
+    procedure S(X: Char); overload;
+    procedure T(X: string); overload;
+    procedure U(X: string); reintroduce; overload;
+    procedure W(X: string); overload;
+  end;
+  TC = class(TB)
+    procedure T(X: Integer);
+    procedure U(X: Integer);
+    procedure W(X: Integer);
+    procedure S(X: Integer); overload;
+  end;
+  TD = class(TA)
+    procedure Y(const X: Integer);
+    procedure Z(var X: Integer);
+    function R(X: Integer): Integer;
+    class procedure S(X: Integer);
+  end;
+  TE = class(TA)
+    procedure Y(X: Boolean);
+    procedure Z(X: Boolean);
+  end;
+procedure TA.R(X: Integer); begin end;
+procedure TA.S(X: Integer); begin end;
+procedure TA.T(X: Integer); begin end;
+procedure TA.U(X: Integer); begin end;
+procedure TA.W(X: Integer); begin end;
+procedure TA.Y(X: Integer); begin end;
+procedure TA.Y(X: string); begin end;
+procedure TA.Z(X: string); begin end;
+procedure TA.Z(X: Integer); begin end;
+procedure TB.R(X: Char); begin end;
+procedure TB.S(X: Char); begin end;
+procedure TB.T(X: string); begin end;
+procedure TB.U(X: string); begin end;
+procedure TB.W(X: string); begin end;
+procedure TC.T(X: Integer); begin end;
+procedure TC.U(X: Integer); begin end;
+procedure TC.W(X: Integer); begin end;
+procedure TC.S(X: Integer); begin end;
+procedure TD.Y(const X: Integer); begin end;
+procedure TD.Z(var X: Integer); begin end;
+function TD.R(X: Integer): Integer; begin Result := Default(Integer) end;
+class procedure TD.S(X: Integer); begin end;
+procedure TE.Y(X: Boolean); begin end;
+procedure TE.Z(X: Boolean); begin end;
+begin
+end.
+== a15.dpr(19) W1010 Method 'W' hides virtual method of base type 'TA'
+== a15.dpr(22) W1010 Method 'T' hides virtual method of base type 'TA'
+== a15.dpr(23) W1010 Method 'U' hides virtual method of base type 'TA'
+== a15.dpr(24) W1010 Method 'W' hides virtual method of base type 'TA'
+== a15.dpr(25) W1010 Method 'S' hides virtual method of base type 'TA'
+== a15.dpr(28) W1010 Method 'Y' hides virtual method of base type 'TA'
+== a15.dpr(29) W1010 Method 'Z' hides virtual method of base type 'TA'
+== a15.dpr(30) W1010 Method 'R' hides virtual method of base type 'TA'
+== a15.dpr(31) W1010 Method 'S' hides virtual method of base type 'TA'
+
+### a16_helper
+@@ a16.dpr
+program a16;
+uses a16u;
+type
+  TA = class
+    procedure M; virtual;
+    procedure N; virtual;
+    procedure K; virtual;
+  end;
+  TH = class helper for TA
+    procedure M;
+    function N: Integer;
+  end;
+  TC = class(TA)
+    procedure M;
+    procedure N;
+    procedure K;
+  end;
+  TD = class(TU)
+    procedure M;
+    procedure N;
+  end;
+  TA2 = class
+    procedure M; virtual;
+  end;
+  TC2 = class(TA2)
+    procedure M;
+  end;
+  TH3 = class helper for TA2
+    procedure M;
+  end;
+  TC3 = class(TA2)
+    procedure M;
+  end;
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+procedure TA.K; begin end;
+procedure TH.M; begin end;
+function TH.N: Integer; begin Result := Default(Integer) end;
+procedure TC.M; begin end;
+procedure TC.N; begin end;
+procedure TC.K; begin end;
+procedure TD.M; begin end;
+procedure TD.N; begin end;
+procedure TA2.M; begin end;
+procedure TC2.M; begin end;
+procedure TH3.M; begin end;
+procedure TC3.M; begin end;
+begin
+end.
+@@ a16u.pas
+unit a16u;
+interface
+type
+  TU = class
+    procedure M; virtual;
+    procedure N; virtual;
+  end;
+  TUH = class helper for TU
+    procedure M;
+  end;
+implementation
+procedure TU.M; begin end;
+procedure TU.N; begin end;
+procedure TUH.M; begin end;
+end.
+== a16.dpr(16) W1010 Method 'K' hides virtual method of base type 'TA'
+== a16.dpr(20) W1010 Method 'N' hides virtual method of base type 'TU'
+== a16.dpr(26) W1010 Method 'M' hides virtual method of base type 'TA2'
+
+### a17_invis
+@@ a17.dpr
+program a17;
+uses a17u;
+type
+  TC = class(TB)
+    procedure V;
+    procedure W;
+    procedure X;
+    procedure Y;
+  end;
+  TL = class
+    procedure V; virtual;
+    procedure W; virtual;
+  end;
+  TM = class(TL)
+  strict private
+    procedure V; reintroduce;
+  private
+    procedure W; reintroduce;
+  end;
+  TN = class(TM)
+    procedure V;
+    procedure W;
+  end;
+procedure TC.V; begin end;
+procedure TC.W; begin end;
+procedure TC.X; begin end;
+procedure TC.Y; begin end;
+procedure TL.V; begin end;
+procedure TL.W; begin end;
+procedure TM.V; begin end;
+procedure TM.W; begin end;
+procedure TN.V; begin end;
+procedure TN.W; begin end;
+begin
+end.
+@@ a17u.pas
+unit a17u;
+interface
+type
+  TA = class
+    procedure V; virtual;
+    procedure W; virtual;
+    procedure X; virtual;
+    procedure Y; virtual;
+  end;
+  TB = class(TA)
+  private
+    procedure V; reintroduce;
+    procedure X; reintroduce; virtual;
+    var Y: Integer;
+  strict private
+    procedure W; reintroduce;
+  end;
+implementation
+procedure TA.V; begin end;
+procedure TA.W; begin end;
+procedure TA.X; begin end;
+procedure TA.Y; begin end;
+procedure TB.V; begin end;
+procedure TB.X; begin end;
+procedure TB.W; begin end;
+end.
+== a17.dpr(21) W1010 Method 'V' hides virtual method of base type 'TL'
+== a17.dpr(5) W1010 Method 'V' hides virtual method of base type 'TA'
+== a17.dpr(6) W1010 Method 'W' hides virtual method of base type 'TA'
+== a17.dpr(7) W1010 Method 'X' hides virtual method of base type 'TA'
+== a17.dpr(8) W1010 Method 'Y' hides virtual method of base type 'TA'
+
+### a19_helper2
+@@ a19.dpr
+program a19;
+type
+  TA = class
+    procedure M; virtual;
+    procedure N; virtual;
+    procedure K; virtual;
+  end;
+  TH = class helper for TA
+    procedure M;
+  end;
+  TB = class(TA)
+    procedure K; override;
+  end;
+  TH2 = class helper for TB
+    procedure N;
+  end;
+  TC = class(TB)
+    procedure M;
+    procedure N;
+    procedure K;
+  end;
+  TH3 = class helper(TH) for TA
+    procedure K;
+  end;
+  TD = class(TB)
+    procedure M;
+    procedure N;
+    procedure K;
+  end;
+  TE = class(TA)
+    procedure M;
+    procedure N;
+    procedure K;
+  end;
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+procedure TA.K; begin end;
+procedure TH.M; begin end;
+procedure TB.K; begin end;
+procedure TH2.N; begin end;
+procedure TC.M; begin end;
+procedure TC.N; begin end;
+procedure TC.K; begin end;
+procedure TH3.K; begin end;
+procedure TD.M; begin end;
+procedure TD.N; begin end;
+procedure TD.K; begin end;
+procedure TE.M; begin end;
+procedure TE.N; begin end;
+procedure TE.K; begin end;
+begin
+end.
+== a19.dpr(20) W1010 Method 'K' hides virtual method of base type 'TB'
+== a19.dpr(28) W1010 Method 'K' hides virtual method of base type 'TB'
+== a19.dpr(32) W1010 Method 'N' hides virtual method of base type 'TA'
+
+### a20_ovl3
+@@ a20.dpr
+program a20;
+type
+  TA = class
+    procedure W(X: Integer); virtual;
+    procedure O(X: Integer); overload; virtual;
+    procedure Q(X: Integer); virtual;
+  end;
+  TB = class(TA)
+    procedure W(X: string); overload;
+    procedure O(X: Integer); reintroduce; overload;
+    procedure Q(X: string); reintroduce;
+  end;
+  TC = class(TB)
+    procedure W(X: Char);
+    procedure O(X: Integer);
+    procedure Q(X: Integer);
+  end;
+  TD = class(TB)
+    procedure W(X: Char); overload;
+    procedure O(X: Integer); overload;
+    procedure Q(X: Integer); overload;
+  end;
+procedure TA.W(X: Integer); begin end;
+procedure TA.O(X: Integer); begin end;
+procedure TA.Q(X: Integer); begin end;
+procedure TB.W(X: string); begin end;
+procedure TB.O(X: Integer); begin end;
+procedure TB.Q(X: string); begin end;
+procedure TC.W(X: Char); begin end;
+procedure TC.O(X: Integer); begin end;
+procedure TC.Q(X: Integer); begin end;
+procedure TD.W(X: Char); begin end;
+procedure TD.O(X: Integer); begin end;
+procedure TD.Q(X: Integer); begin end;
+begin
+end.
+== a20.dpr(9) W1010 Method 'W' hides virtual method of base type 'TA'
+
+### a21_names2 rtl
+@@ a21.dpr
+program a21;
+uses a21u;
+type
+  TRec = record X: Integer; end;
+  TG<T> = class
+    procedure M; virtual;
+  end;
+  TG2<A, B> = class
+    procedure M; virtual;
+  end;
+  T1 = class(TG<TRec>)
+    procedure M;
+  end;
+  T2 = class(TG<TG<Integer>>)
+    procedure M;
+  end;
+  T3 = class(TG2<string, TRec>)
+    procedure M;
+  end;
+  T4 = class(TG<TArray<Integer>>)
+    procedure M;
+  end;
+  T5 = class(TUG<TRec>)
+    procedure M;
+  end;
+  T6 = class(TUG<TURec>)
+    procedure M;
+  end;
+  T7<T> = class(TUG<T>)
+    procedure M;
+  end;
+  T8 = class(TUD<Integer>)
+    procedure M;
+    procedure B;
+  end;
+  T9 = class(TG<TUOuter.TIn>)
+    procedure M;
+  end;
+  T10 = class(TUOuter.TIn)
+    procedure M;
+  end;
+  T11 = class(TG<UnicodeString>)
+    procedure M;
+  end;
+  T12 = class(TG<Cardinal>)
+    procedure M;
+  end;
+procedure TG<T>.M; begin end;
+procedure TG2<A, B>.M; begin end;
+procedure T1.M; begin end;
+procedure T2.M; begin end;
+procedure T3.M; begin end;
+procedure T4.M; begin end;
+procedure T5.M; begin end;
+procedure T6.M; begin end;
+procedure T7<T>.M; begin end;
+procedure T8.M; begin end;
+procedure T8.B; begin end;
+procedure T9.M; begin end;
+procedure T10.M; begin end;
+procedure T11.M; begin end;
+procedure T12.M; begin end;
+begin
+end.
+@@ a21u.pas
+unit a21u;
+interface
+type
+  TURec = record X: Integer; end;
+  TUBase = class
+    procedure B; virtual;
+  end;
+  TUG<T> = class(TUBase)
+    procedure M; virtual;
+  end;
+  TUD<T> = class(TUG<T>)
+  end;
+  TUOuter = class
+    type
+      TIn = class
+        procedure M; virtual;
+      end;
+  end;
+implementation
+procedure TUBase.B; begin end;
+procedure TUG<T>.M; begin end;
+procedure TUOuter.TIn.M; begin end;
+end.
+== a21.dpr(12) W1010 Method 'M' hides virtual method of base type 'TG<TRec>'
+== a21.dpr(15) W1010 Method 'M' hides virtual method of base type 'TG<TG<Integer>>'
+== a21.dpr(18) W1010 Method 'M' hides virtual method of base type 'TG2<string,TRec>'
+== a21.dpr(21) W1010 Method 'M' hides virtual method of base type 'TG<TArray<Integer>>'
+== a21.dpr(24) W1010 Method 'M' hides virtual method of base type 'a21u.TUG<TRec>'
+== a21.dpr(27) W1010 Method 'M' hides virtual method of base type 'a21u.TUG<a21u.TURec>'
+== a21.dpr(30) W1010 Method 'M' hides virtual method of base type 'a21u.TUG<T>'
+== a21.dpr(33) W1010 Method 'M' hides virtual method of base type 'a21u.TUG<Integer>'
+== a21.dpr(34) W1010 Method 'B' hides virtual method of base type 'TUBase'
+== a21.dpr(37) W1010 Method 'M' hides virtual method of base type 'TG<a21u.TUOuter.TIn>'
+== a21.dpr(40) W1010 Method 'M' hides virtual method of base type 'TUOuter.TIn'
+== a21.dpr(43) W1010 Method 'M' hides virtual method of base type 'TG<string>'
+== a21.dpr(46) W1010 Method 'M' hides virtual method of base type 'TG<Cardinal>'
+
+### a22_classctor
+@@ a22.dpr
+program a22;
+type
+  TA = class
+    procedure Destroy2; virtual;
+    procedure Create2; virtual;
+    procedure V; virtual;
+    class procedure CV; virtual;
+  end;
+  TB = class(TA)
+    class destructor Destroy2;
+    class constructor Create2;
+    class function V: Integer;
+    procedure CV(X: Integer);
+  end;
+  TR = record
+    procedure M;
+  end;
+procedure TA.Destroy2; begin end;
+procedure TA.Create2; begin end;
+procedure TA.V; begin end;
+class procedure TA.CV; begin end;
+class destructor TB.Destroy2; begin end;
+class constructor TB.Create2; begin end;
+class function TB.V: Integer; begin Result := 0 end;
+procedure TB.CV(X: Integer); begin end;
+procedure TR.M; begin end;
+begin
+end.
+== a22.dpr(12) W1010 Method 'V' hides virtual method of base type 'TA'
+== a22.dpr(13) W1010 Method 'CV' hides virtual method of base type 'TA'
+
+### a23_unitpos rtl
+@@ a23.dpr
+program a23;
+uses a23u;
+begin
+end.
+@@ a23u.pas
+unit a23u;
+interface
+uses System.Classes, System.SysUtils;
+type
+  TS = class(TStream)
+    function Read(var Buffer; Count: Longint): Longint;
+    function Seek(Offset: Longint; Origin: Word): Longint;
+    function Write(const Buffer; Count: Longint): Longint; overload;
+  end;
+  TL = class(TList)
+    procedure Notify(Ptr: Pointer; Action: TListNotification);
+    function Add(Item: TObject): Integer;
+  end;
+  TE = class(Exception)
+    constructor Create(const Msg: string);
+    function ToString: string; reintroduce;
+    function GetBaseException: Exception;
+  end;
+  TT = class(TThread)
+    procedure Execute;
+    procedure DoTerminate; virtual;
+  end;
+implementation
+function TS.Read(var Buffer; Count: Longint): Longint; begin Result := Default(Longint) end;
+function TS.Seek(Offset: Longint; Origin: Word): Longint; begin Result := Default(Longint) end;
+function TS.Write(const Buffer; Count: Longint): Longint; begin Result := Default(Longint) end;
+procedure TL.Notify(Ptr: Pointer; Action: TListNotification); begin end;
+function TL.Add(Item: TObject): Integer; begin Result := Default(Integer) end;
+constructor TE.Create(const Msg: string); begin end;
+function TE.ToString: string; begin Result := Default(string) end;
+function TE.GetBaseException: Exception; begin Result := Default(Exception) end;
+procedure TT.Execute; begin end;
+procedure TT.DoTerminate; begin end;
+end.
+== a23u.pas(11) W1010 Method 'Notify' hides virtual method of base type 'TList'
+== a23u.pas(17) W1010 Method 'GetBaseException' hides virtual method of base type 'Exception'
+== a23u.pas(20) W1010 Method 'Execute' hides virtual method of base type 'TThread'
+== a23u.pas(21) W1010 Method 'DoTerminate' hides virtual method of base type 'TThread'
+== a23u.pas(6) W1010 Method 'Read' hides virtual method of base type 'TStream'
+== a23u.pas(7) W1010 Method 'Seek' hides virtual method of base type 'TStream'
+== a23u.pas(8) W1010 Method 'Write' hides virtual method of base type 'TStream'
+
+### b01_matrix
+@@ b01.dpr
+program b01;
+type
+  TT0 = Integer;
+  TA = class
+    F: Integer;
+    class var CVr: Integer;
+    const K = 1;
+    type TT = Integer;
+    procedure M;
+    procedure V; virtual;
+    class procedure CM;
+    constructor Make;
+    property P: Integer read F;
+    class property CP: Integer read CVr;
+  end;
+  TBProp = class(TA)
+    FX: Integer;
+    property F: Integer read FX;
+    property CVr: Integer read FX;
+    property K: Integer read FX;
+    property TT: Integer read FX;
+    property M: Integer read FX;
+    property V: Integer read FX;
+    property CM: Integer read FX;
+    property Make: Integer read FX;
+    property P: Integer read FX;
+    property CP: Integer read FX;
+  end;
+  TBField = class(TA)
+    F: Integer;
+    CVr: Integer;
+    K: Integer;
+    TT: Integer;
+    M: Integer;
+    V: Integer;
+    CM: Integer;
+    Make: Integer;
+    P: Integer;
+    CP: Integer;
+  end;
+  TBMeth = class(TA)
+    procedure F;
+    procedure CVr;
+    procedure K;
+    procedure TT;
+    procedure M;
+    procedure CM;
+    procedure Make;
+    procedure P;
+    procedure CP;
+  end;
+  TBConst = class(TA)
+    const F = 1; CVr = 1; K = 1; TT = 1; M = 1; V = 1; CM = 1; Make = 1; P = 1; CP = 1;
+  end;
+  TBType = class(TA)
+    type F = TT0; CVr = TT0; K = TT0; TT = TT0; M = TT0; V = TT0; CM = TT0; Make = TT0; P = TT0; CP = TT0;
+  end;
+  TBCVar = class(TA)
+    class var F, CVr, K, TT, M, V, CM, Make, P, CP: TT0;
+  end;
+  TBCProp = class(TA)
+    class var FX: Integer;
+    class property F: Integer read FX;
+    class property CVr: Integer read FX;
+    class property K: Integer read FX;
+    class property TT: Integer read FX;
+    class property M: Integer read FX;
+    class property V: Integer read FX;
+    class property CM: Integer read FX;
+    class property Make: Integer read FX;
+    class property P: Integer read FX;
+    class property CP: Integer read FX;
+  end;
+procedure TA.M; begin end;
+procedure TA.V; begin end;
+class procedure TA.CM; begin end;
+constructor TA.Make; begin end;
+procedure TBMeth.F; begin end;
+procedure TBMeth.CVr; begin end;
+procedure TBMeth.K; begin end;
+procedure TBMeth.TT; begin end;
+procedure TBMeth.M; begin end;
+procedure TBMeth.CM; begin end;
+procedure TBMeth.Make; begin end;
+procedure TBMeth.P; begin end;
+procedure TBMeth.CP; begin end;
+begin
+end.
+== b01.dpr(18) W1009 Redeclaration of 'F' hides a member in the base class
+== b01.dpr(19) W1009 Redeclaration of 'CVr' hides a member in the base class
+== b01.dpr(20) W1009 Redeclaration of 'K' hides a member in the base class
+== b01.dpr(21) W1009 Redeclaration of 'TT' hides a member in the base class
+== b01.dpr(22) W1009 Redeclaration of 'M' hides a member in the base class
+== b01.dpr(23) W1009 Redeclaration of 'V' hides a member in the base class
+== b01.dpr(24) W1009 Redeclaration of 'CM' hides a member in the base class
+== b01.dpr(25) W1009 Redeclaration of 'Make' hides a member in the base class
+== b01.dpr(63) W1009 Redeclaration of 'F' hides a member in the base class
+== b01.dpr(64) W1009 Redeclaration of 'CVr' hides a member in the base class
+== b01.dpr(65) W1009 Redeclaration of 'K' hides a member in the base class
+== b01.dpr(66) W1009 Redeclaration of 'TT' hides a member in the base class
+== b01.dpr(67) W1009 Redeclaration of 'M' hides a member in the base class
+== b01.dpr(68) W1009 Redeclaration of 'V' hides a member in the base class
+== b01.dpr(69) W1009 Redeclaration of 'CM' hides a member in the base class
+== b01.dpr(70) W1009 Redeclaration of 'Make' hides a member in the base class
+
+### b02_vis
+@@ b02.dpr
+program b02;
+uses b02u;
+type
+  TB = class(TA)
+    FX: Integer;
+    property MPriv: Integer read FX;
+    property MSPriv: Integer read FX;
+    property MProt: Integer read FX;
+    property MSProt: Integer read FX;
+    property MPub: Integer read FX;
+    property FPriv: Integer read FX;
+    property FProt: Integer read FX;
+  end;
+  TL = class
+  private
+    FPriv: Integer;
+    procedure MPriv;
+  strict private
+    FSPriv: Integer;
+    procedure MSPriv;
+  protected
+    procedure MProt;
+  end;
+  TM = class(TL)
+    FX: Integer;
+    property MPriv: Integer read FX;
+    property MSPriv: Integer read FX;
+    property MProt: Integer read FX;
+    property FPriv: Integer read FX;
+    property FSPriv: Integer read FX;
+  end;
+procedure TL.MPriv; begin end;
+procedure TL.MSPriv; begin end;
+procedure TL.MProt; begin end;
+begin
+end.
+@@ b02u.pas
+unit b02u;
+interface
+type
+  TA = class
+  private
+    FPriv: Integer;
+    procedure MPriv;
+  strict private
+    procedure MSPriv;
+  protected
+    FProt: Integer;
+    procedure MProt;
+  strict protected
+    procedure MSProt;
+  public
+    procedure MPub;
+  end;
+implementation
+procedure TA.MPriv; begin end;
+procedure TA.MSPriv; begin end;
+procedure TA.MProt; begin end;
+procedure TA.MSProt; begin end;
+procedure TA.MPub; begin end;
+end.
+== b02.dpr(10) W1009 Redeclaration of 'MPub' hides a member in the base class
+== b02.dpr(12) W1009 Redeclaration of 'FProt' hides a member in the base class
+== b02.dpr(26) W1009 Redeclaration of 'MPriv' hides a member in the base class
+== b02.dpr(28) W1009 Redeclaration of 'MProt' hides a member in the base class
+== b02.dpr(29) W1009 Redeclaration of 'FPriv' hides a member in the base class
+== b02.dpr(8) W1009 Redeclaration of 'MProt' hides a member in the base class
+== b02.dpr(9) W1009 Redeclaration of 'MSProt' hides a member in the base class
+
+### b03_ancestry rtl
+@@ b03.dpr
+program b03;
+uses b03u;
+type
+  TA = class
+    F1: Integer;
+    procedure M1;
+    procedure M2;
+    procedure M3;
+    procedure M4;
+    procedure M5; virtual;
+  end;
+  TB = class(TA)
+    FX: Integer;
+    property M1: Integer read FX;
+    const M2 = 1;
+    procedure M5; override;
+  strict private
+    var M3: Integer;
+  end;
+  TC = class(TB)
+    property M1: Integer read FX;
+    property M2: Integer read FX;
+    property M3: Integer read FX;
+    property M4: Integer read FX;
+    property M5: Integer read FX;
+    property F1: Integer read FX;
+  end;
+  TG<T> = class
+    procedure M;
+    function Get: T;
+  end;
+  TD = class(TG<Integer>)
+    FX: Integer;
+    property M: Integer read FX;
+    property Get: Integer read FX;
+  end;
+  TE = class(TUB)
+    FX: Integer;
+    property M: Integer read FX;
+    property N: Integer read FX;
+    property Free: Integer read FX;
+    property ClassName: Integer read FX;
+    property ToString: Integer read FX;
+  end;
+procedure TA.M1; begin end;
+procedure TA.M2; begin end;
+procedure TA.M3; begin end;
+procedure TA.M4; begin end;
+procedure TA.M5; begin end;
+procedure TB.M5; begin end;
+procedure TG<T>.M; begin end;
+function TG<T>.Get: T; begin Result := Default(T) end;
+begin
+end.
+@@ b03u.pas
+unit b03u;
+interface
+type
+  TUA = class
+    procedure M;
+    procedure N;
+  end;
+  TUB = class(TUA)
+  private
+    N: Integer;
+  end;
+implementation
+procedure TUA.M; begin end;
+procedure TUA.N; begin end;
+end.
+== b03.dpr(14) W1009 Redeclaration of 'M1' hides a member in the base class
+== b03.dpr(22) W1009 Redeclaration of 'M2' hides a member in the base class
+== b03.dpr(23) W1009 Redeclaration of 'M3' hides a member in the base class
+== b03.dpr(24) W1009 Redeclaration of 'M4' hides a member in the base class
+== b03.dpr(25) W1009 Redeclaration of 'M5' hides a member in the base class
+== b03.dpr(26) W1009 Redeclaration of 'F1' hides a member in the base class
+== b03.dpr(34) W1009 Redeclaration of 'M' hides a member in the base class
+== b03.dpr(35) W1009 Redeclaration of 'Get' hides a member in the base class
+== b03.dpr(39) W1009 Redeclaration of 'M' hides a member in the base class
+== b03.dpr(40) W1009 Redeclaration of 'N' hides a member in the base class
+== b03.dpr(41) W1009 Redeclaration of 'Free' hides a member in the base class
+== b03.dpr(42) W1009 Redeclaration of 'ClassName' hides a member in the base class
+== b03.dpr(43) W1009 Redeclaration of 'ToString' hides a member in the base class
+
+### b04_forms
+@@ b04.dpr
+program b04;
+type
+  TA = class
+    F: Integer;
+    procedure M1;
+    procedure M2;
+    procedure M3;
+    procedure M4;
+    procedure M5;
+    procedure M6;
+    function Get(I: Integer): Integer;
+  end;
+  TB = class(TA)
+    property M1[I: Integer]: Integer read Get;
+    property M2[I: Integer]: Integer read Get; default;
+    property M3: Integer index 1 read Get;
+  end;
+  TH = class helper for TA
+    function GetH: Integer;
+    property M5: Integer read GetH;
+    property F: Integer read GetH;
+  end;
+  IA = interface
+    function M: Integer;
+    function GetM: Integer;
+  end;
+  IB = interface(IA)
+    property M: Integer read GetM;
+  end;
+  TO1 = object
+    F: Integer;
+    procedure M;
+  end;
+  TO2 = object(TO1)
+    property M: Integer read F;
+  end;
+  TC = class(TA)
+    property M6;
+  end;
+procedure TA.M1; begin end;
+procedure TA.M2; begin end;
+procedure TA.M3; begin end;
+procedure TA.M4; begin end;
+procedure TA.M5; begin end;
+procedure TA.M6; begin end;
+function TA.Get(I: Integer): Integer; begin Result := Default(Integer) end;
+function TH.GetH: Integer; begin Result := Default(Integer) end;
+procedure TO1.M; begin end;
+begin
+end.
+== b04.dpr(14) W1009 Redeclaration of 'M1' hides a member in the base class
+== b04.dpr(15) W1009 Redeclaration of 'M2' hides a member in the base class
+== b04.dpr(16) W1009 Redeclaration of 'M3' hides a member in the base class
+== b04.dpr(28) W1009 Redeclaration of 'M' hides a member in the base class
+== b04.dpr(35) W1009 Redeclaration of 'M' hides a member in the base class
+
+### b05_state
+@@ b05.dpr
+program b05;
+type
+  TA = class
+    F: Integer;
+    procedure M1;
+    procedure M2;
+    procedure M3;
+    procedure M4;
+    procedure M5;
+    procedure M6;
+    procedure M7;
+    procedure M8;
+    procedure M9;
+  end;
+  TB = class(TA)
+    {$WARN HIDING_MEMBER OFF} property {$WARN HIDING_MEMBER ON} M1: Integer read F;
+    property {$WARN HIDING_MEMBER OFF} M2 {$WARN HIDING_MEMBER ON} : Integer read F;
+    property M3 {$WARN HIDING_MEMBER OFF} : {$WARN HIDING_MEMBER ON} Integer read F;
+    property M4: {$WARN HIDING_MEMBER OFF} Integer {$WARN HIDING_MEMBER ON} read F;
+    property M5: Integer {$WARN HIDING_MEMBER OFF} read {$WARN HIDING_MEMBER ON} F;
+    property M6: Integer read {$WARN HIDING_MEMBER OFF} F {$WARN HIDING_MEMBER ON} ;
+    property M7: Integer read F {$WARN HIDING_MEMBER OFF} ; {$WARN HIDING_MEMBER ON}
+    property M8: Integer read F; {$WARN HIDING_MEMBER OFF}
+    {$WARN HIDING_MEMBER ON}
+    property
+      M9
+      :
+      Integer
+      read
+      F
+      ;
+  end;
+procedure TA.M1; begin end;
+procedure TA.M2; begin end;
+procedure TA.M3; begin end;
+procedure TA.M4; begin end;
+procedure TA.M5; begin end;
+procedure TA.M6; begin end;
+procedure TA.M7; begin end;
+procedure TA.M8; begin end;
+procedure TA.M9; begin end;
+begin
+end.
+== b05.dpr(16) W1009 Redeclaration of 'M1' hides a member in the base class
+== b05.dpr(17) W1009 Redeclaration of 'M2' hides a member in the base class
+== b05.dpr(19) W1009 Redeclaration of 'M4' hides a member in the base class
+== b05.dpr(20) W1009 Redeclaration of 'M5' hides a member in the base class
+== b05.dpr(21) W1009 Redeclaration of 'M6' hides a member in the base class
+== b05.dpr(22) W1009 Redeclaration of 'M7' hides a member in the base class
+== b05.dpr(23) W1009 Redeclaration of 'M8' hides a member in the base class
+== b05.dpr(27) W1009 Redeclaration of 'M9' hides a member in the base class
+
+### b06_lines
+@@ b06.dpr
+program b06;
+type
+  TA = class
+    F: Integer;
+    procedure N1;
+    procedure N2;
+    procedure N3;
+    procedure N4;
+    procedure N5;
+    procedure N6;
+    procedure N7;
+    function Get(I: Integer): Integer;
+  end;
+  TB = class(TA)
+    property
+      N1 :
+      Integer read F;
+    property N2
+      : Integer
+      read F;
+    property N3[I: Integer]
+      :
+      Integer read Get;
+    property N4
+      [I: Integer]: Integer read Get;
+    property N5 {$WARN HIDING_MEMBER OFF} [ {$WARN HIDING_MEMBER ON} I: Integer]: Integer read Get;
+    property N6[I: Integer] {$WARN HIDING_MEMBER OFF} : {$WARN HIDING_MEMBER ON} Integer read Get;
+    property N7[I: Integer]: {$WARN HIDING_MEMBER OFF} Integer {$WARN HIDING_MEMBER ON} read Get;
+  end;
+procedure TA.N1; begin end;
+procedure TA.N2; begin end;
+procedure TA.N3; begin end;
+procedure TA.N4; begin end;
+procedure TA.N5; begin end;
+procedure TA.N6; begin end;
+procedure TA.N7; begin end;
+function TA.Get(I: Integer): Integer; begin Result := Default(Integer) end;
+begin
+end.
+== b06.dpr(16) W1009 Redeclaration of 'N1' hides a member in the base class
+== b06.dpr(19) W1009 Redeclaration of 'N2' hides a member in the base class
+== b06.dpr(22) W1009 Redeclaration of 'N3' hides a member in the base class
+== b06.dpr(25) W1009 Redeclaration of 'N4' hides a member in the base class
+== b06.dpr(26) W1009 Redeclaration of 'N5' hides a member in the base class
+== b06.dpr(28) W1009 Redeclaration of 'N7' hides a member in the base class
+
+### b07_helper_intf rtl
+@@ b07.dpr
+program b07;
+type
+  TA = class
+    F: Integer;
+    procedure M;
+    procedure N;
+  end;
+  TH = class helper for TA
+    function GetH: Integer;
+    property M: Integer read GetH;
+    procedure N2;
+  end;
+  TB = class(TA)
+    property M: Integer read F;
+    property N: Integer read F;
+    property N2: Integer read F;
+    property GetH: Integer read F;
+  end;
+  IA = interface
+    function GetM: Integer;
+    procedure N;
+    property P: Integer read GetM;
+  end;
+  IB = interface(IA)
+    property GetM: Integer read GetM;
+    property N: Integer read GetM;
+    property P: Integer read GetM;
+    property QueryInterface: Integer read GetM;
+    property _AddRef: Integer read GetM;
+  end;
+  TG<T> = class
+    F: T;
+    procedure M;
+  end;
+  TD<T> = class(TG<T>)
+    property M: T read F;
+  end;
+  TR = record
+    F: Integer;
+    property P: Integer read F;
+  end;
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+function TH.GetH: Integer; begin Result := Default(Integer) end;
+procedure TH.N2; begin end;
+procedure TG<T>.M; begin end;
+begin
+end.
+== b07.dpr(15) W1009 Redeclaration of 'N' hides a member in the base class
+== b07.dpr(16) W1009 Redeclaration of 'N2' hides a member in the base class
+== b07.dpr(17) W1009 Redeclaration of 'GetH' hides a member in the base class
+== b07.dpr(25) W1009 Redeclaration of 'GetM' hides a member in the base class
+== b07.dpr(26) W1009 Redeclaration of 'N' hides a member in the base class
+== b07.dpr(28) W1009 Redeclaration of 'QueryInterface' hides a member in the base class
+== b07.dpr(29) W1009 Redeclaration of '_AddRef' hides a member in the base class
+== b07.dpr(36) W1009 Redeclaration of 'M' hides a member in the base class
+
+### c01_basic rtl
+@@ c01.dpr
+program c01;
+type
+  T1 = class
+  published
+    procedure M;
+  end;
+  T2 = class
+  published
+  end;
+  T3 = class
+  published
+    F: TObject;
+  end;
+  T4 = class
+    FP: Integer;
+  published
+    property P: Integer read FP;
+  end;
+  T5 = class
+    procedure M;
+  published
+    procedure N;
+  public
+    procedure Q;
+  published
+    procedure O;
+  end;
+  T6 = class(T1)
+  published
+    procedure X;
+  end;
+  T7 = class(T2)
+  published
+    procedure X;
+  end;
+  T8 = class
+    procedure M;
+  end;
+  T9 = class(T8)
+  published
+    procedure X;
+  end;
+  T10 = class(T9)
+  published
+    procedure Y;
+  end;
+  T11 = class(TObject)
+  published
+    procedure Y;
+  end
+  ;
+procedure T1.M; begin end;
+procedure T5.M; begin end;
+procedure T5.N; begin end;
+procedure T5.Q; begin end;
+procedure T5.O; begin end;
+procedure T6.X; begin end;
+procedure T7.X; begin end;
+procedure T8.M; begin end;
+procedure T9.X; begin end;
+procedure T10.Y; begin end;
+procedure T11.Y; begin end;
+begin
+end.
+== c01.dpr(11) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T3'
+== c01.dpr(16) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T4'
+== c01.dpr(21) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T5'
+== c01.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T1'
+== c01.dpr(40) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T9'
+== c01.dpr(48) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T11'
+== c01.dpr(8) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T2'
+
+### c02_mstate rtl
+@@ c02.dpr
+program c02;
+type
+  {$M+}
+  T1 = class
+  published
+    procedure M;
+  end;
+  {$M-}
+  T2 = class(T1)
+  published
+    procedure X;
+  end;
+  {$TYPEINFO ON}
+  T3 = class
+  published
+    procedure M;
+  end;
+  {$TYPEINFO OFF}
+  T4 = {$M+} class {$M-}
+  published
+    procedure M;
+  end;
+  {$M+} T5 {$M-} = class
+  published
+    procedure M;
+  end;
+  T6 = class {$M+}
+  published
+    procedure M;
+  {$M-}
+  end;
+  T7 = class
+  published
+    procedure M;
+  {$M+}
+  end;
+  {$M-}
+  T8 = {$M+} class(TObject) {$M-}
+  published
+    procedure M;
+  end;
+  T9 = class {$M+} (TObject) {$M-}
+  published
+    procedure M;
+  end;
+  T10 = class(TObject {$M+} ) {$M-}
+  published
+    procedure M;
+  end;
+  T11 = class(TObject) {$M+} published {$M-}
+    procedure M;
+  end;
+  T12 = class {$M+} published {$M-}
+    procedure M;
+  end;
+procedure T1.M; begin end;
+procedure T2.X; begin end;
+procedure T3.M; begin end;
+procedure T4.M; begin end;
+procedure T5.M; begin end;
+procedure T6.M; begin end;
+procedure T7.M; begin end;
+procedure T8.M; begin end;
+procedure T9.M; begin end;
+procedure T10.M; begin end;
+procedure T11.M; begin end;
+procedure T12.M; begin end;
+begin
+end.
+== c02.dpr(20) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T4'
+== c02.dpr(24) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T5'
+== c02.dpr(33) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T7'
+== c02.dpr(47) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T10'
+== c02.dpr(50) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T11'
+== c02.dpr(53) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T12'
+
+### c03_fwd rtl
+@@ c03.dpr
+program c03;
+type
+  {$M+}
+  TF1 = class;
+  {$M-}
+  TF2 = class;
+  TF1 = class
+  published
+    procedure M;
+  end;
+  {$M+}
+  TF2 = class
+  published
+    procedure M;
+  end;
+  {$M-}
+  TF3 = class;
+  TF3 = class
+  published
+    procedure M;
+  end;
+  TOu = class
+    type
+      TN = class
+      published
+        procedure M;
+      end;
+  published
+    procedure M;
+  end;
+  TG<T> = class
+  published
+    procedure M;
+  end;
+  TGD = class(TG<Integer>)
+  published
+    procedure X;
+  end;
+  TAbs = class abstract
+  published
+    procedure M;
+  end;
+  TSeal = class sealed(TObject)
+  published
+    procedure M;
+  end;
+procedure TF1.M; begin end;
+procedure TF2.M; begin end;
+procedure TF3.M; begin end;
+procedure TOu.TN.M; begin end;
+procedure TOu.M; begin end;
+procedure TG<T>.M; begin end;
+procedure TGD.X; begin end;
+procedure TAbs.M; begin end;
+procedure TSeal.M; begin end;
+begin
+end.
+== c03.dpr(13) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TF2'
+== c03.dpr(19) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TF3'
+== c03.dpr(25) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TOu.TN'
+== c03.dpr(28) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TOu'
+== c03.dpr(32) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TG`1'
+== c03.dpr(40) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TAbs'
+== c03.dpr(44) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TSeal'
+
+### c04_rtl rtl
+@@ c04.dpr
+program c04;
+uses System.Classes, System.SysUtils, c04u;
+type
+  TP = class(TPersistent)
+  published
+    procedure M;
+  end;
+  TC = class(TComponent)
+  published
+    procedure M;
+  end;
+  TE = class(Exception)
+  published
+    procedure M;
+  end;
+  TI = class(TInterfacedObject)
+  published
+    procedure M;
+  end;
+  TIP = class(TInterfacedPersistent)
+  published
+    procedure M;
+  end;
+  TS = class(TStringList)
+  published
+    procedure M;
+  end;
+  TD1 = class(TU1)
+  published
+    procedure M;
+  end;
+  TD2 = class(TU2)
+  published
+    procedure M;
+  end;
+  TD3 = class(TU3)
+  published
+    procedure M;
+  end;
+procedure TP.M; begin end;
+procedure TC.M; begin end;
+procedure TE.M; begin end;
+procedure TI.M; begin end;
+procedure TIP.M; begin end;
+procedure TS.M; begin end;
+procedure TD1.M; begin end;
+procedure TD2.M; begin end;
+procedure TD3.M; begin end;
+begin
+end.
+@@ c04u.pas
+unit c04u;
+interface
+type
+  TU1 = class
+  published
+    procedure X;
+  end;
+  {$M+}
+  TU2 = class
+  end;
+  {$M-}
+  TU3 = class
+  end;
+implementation
+type
+  TImp = class
+  published
+    procedure X;
+  end;
+procedure TU1.X; begin end;
+procedure TImp.X; begin end;
+end.
+== c04.dpr(13) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TE'
+== c04.dpr(17) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TI'
+== c04.dpr(37) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TD3'
+== c04u.pas(17) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TImp'
+== c04u.pas(5) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TU1'
+
+### c05_state
+@@ c05.dpr
+program c05;
+type
+  {$WARN TYPEINFO_IMPLICITLY_ADDED OFF} T1 = {$WARN TYPEINFO_IMPLICITLY_ADDED ON} class
+  published
+    procedure M;
+  end;
+  T2 = class
+  {$WARN TYPEINFO_IMPLICITLY_ADDED OFF} published {$WARN TYPEINFO_IMPLICITLY_ADDED ON}
+    procedure M;
+  end;
+  T3 = class
+  published {$WARN TYPEINFO_IMPLICITLY_ADDED OFF}
+    procedure M; {$WARN TYPEINFO_IMPLICITLY_ADDED ON}
+  end;
+  T4 = class
+  published
+    procedure M;
+  {$WARN TYPEINFO_IMPLICITLY_ADDED OFF} end {$WARN TYPEINFO_IMPLICITLY_ADDED ON} ;
+  T5 = class
+  published
+    procedure M;
+  end {$WARN TYPEINFO_IMPLICITLY_ADDED OFF} ; {$WARN TYPEINFO_IMPLICITLY_ADDED ON}
+  T6 = class
+  published
+    procedure M;
+  end; {$WARN TYPEINFO_IMPLICITLY_ADDED OFF}
+  {$WARN TYPEINFO_IMPLICITLY_ADDED ON}
+  T7 = class
+  published
+    procedure M;
+  end
+  ;
+  T8 = class
+  published
+    procedure M;
+
+  end;
+  T9 = class published procedure M; end;
+  T10 = class
+  published
+    procedure M;
+    {$WARN TYPEINFO_IMPLICITLY_ADDED OFF}
+  end;
+  {$WARN TYPEINFO_IMPLICITLY_ADDED ON}
+procedure T1.M; begin end;
+procedure T2.M; begin end;
+procedure T3.M; begin end;
+procedure T4.M; begin end;
+procedure T5.M; begin end;
+procedure T6.M; begin end;
+procedure T7.M; begin end;
+procedure T7.T8.M; begin end;
+procedure T7.T10.M; begin end;
+begin
+end.
+== c05.dpr(16) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T4'
+== c05.dpr(20) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T5'
+== c05.dpr(24) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T6'
+== c05.dpr(29) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T7'
+== c05.dpr(34) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T8'
+== c05.dpr(38) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T9'
+== c05.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T1'
+== c05.dpr(40) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T10'
+== c05.dpr(8) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T2'
+
+### c06_other
+@@ c06.dpr
+program c06;
+type
+  TR = record
+  published
+    X: Integer;
+  end;
+  TOb = object
+  published
+    procedure M;
+  end;
+  TA = class
+    procedure M;
+  end;
+  TH = class helper for TA
+  published
+    procedure HM;
+  end;
+  IA = interface
+    procedure M;
+  end;
+procedure TOb.M; begin end;
+procedure TA.M; begin end;
+procedure TH.HM; begin end;
+begin
+end.
+
+### c07_mpoint rtl
+@@ c07.dpr
+program c07;
+type
+  P1 = class {$M+} procedure {$M-} X; published procedure M; end;
+  P2 = class procedure {$M+} X; {$M-} published procedure M; end;
+  P3 = class {$M+} FX {$M-} : Integer; published procedure M; end;
+  P4 = class {$M+} private {$M-} FX: Integer; published procedure M; end;
+  P5 = class FX {$M+} : {$M-} Integer; published procedure M; end;
+  P6 = class private {$M+} FX {$M-} : Integer; published procedure M; end;
+  P7 = class {$M+} ( {$M-} TObject) published procedure M; end;
+  P8 = class( {$M+} TObject {$M-} ) published procedure M; end;
+  {$M+} F9 = class {$M-} ;
+  F10 = class {$M+} ; {$M-}
+  F11 = {$M+} class {$M-} ;
+  F9 = class published procedure M; end;
+  F10 = class published procedure M; end;
+  F11 = class published procedure M; end;
+  A12 = class procedure X; {$M+} end; {$M-}
+  D12 = class(A12) published procedure M; end;
+  P13 = class {$M+} abstract {$M-} published procedure M; end;
+  A14 = class {$M+} end; {$M-}
+  D14 = class(A14) published procedure M; end;
+  A15 = class {$M+} end {$M-} ;
+  D15 = class(A15) published procedure M; end;
+  A16 = {$M+} class {$M-} end;
+  D16 = class(A16) published procedure M; end;
+  A17 = class(TObject) procedure X; {$M+} end; {$M-}
+  D17 = class(A17) published procedure M; end;
+  A18 = {$M+} class {$M-} procedure X; end;
+  D18 = class(A18) published procedure M; end;
+  A19 = class {$M+} procedure {$M-} X; end;
+  D19 = class(A19) published procedure M; end;
+  A20 = class(TObject) {$M+} procedure {$M-} X; end;
+  D20 = class(A20) published procedure M; end;
+  A21 = class {$M+} (TObject) {$M-} ;
+  D21 = class(A21) published procedure M; end;
+  A22 = class(TObject) {$M+} ; {$M-}
+  D22 = class(A22) published procedure M; end;
+  P23 = class procedure X; {$M+} published {$M-} procedure M; end;
+  P24 = class procedure X; published {$M+} procedure {$M-} M; end;
+  A25 = class procedure X; {$M+} private {$M-} FX: Integer; end;
+  D25 = class(A25) published procedure M; end;
+procedure P1.X; begin end; procedure P1.M; begin end;
+procedure P2.X; begin end; procedure P2.M; begin end;
+procedure P3.M; begin end;
+procedure P4.M; begin end;
+procedure P5.M; begin end;
+procedure P6.M; begin end;
+procedure P7.M; begin end;
+procedure P8.M; begin end;
+procedure F9.M; begin end;
+procedure F10.M; begin end;
+procedure F11.M; begin end;
+procedure A12.X; begin end; procedure D12.M; begin end;
+procedure P13.M; begin end;
+procedure D14.M; begin end;
+procedure D15.M; begin end;
+procedure D16.M; begin end;
+procedure A17.X; begin end; procedure D17.M; begin end;
+procedure A18.X; begin end; procedure D18.M; begin end;
+procedure A19.X; begin end; procedure D19.M; begin end;
+procedure A20.X; begin end; procedure D20.M; begin end;
+procedure D21.M; begin end;
+procedure D22.M; begin end;
+procedure P23.X; begin end; procedure P23.M; begin end;
+procedure P24.X; begin end; procedure P24.M; begin end;
+procedure A25.X; begin end; procedure D25.M; begin end;
+begin
+end.
+== c07.dpr(10) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P8'
+== c07.dpr(14) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'F9'
+== c07.dpr(16) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'F11'
+== c07.dpr(18) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D12'
+== c07.dpr(19) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P13'
+== c07.dpr(25) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D16'
+== c07.dpr(27) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D17'
+== c07.dpr(29) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D18'
+== c07.dpr(33) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D20'
+== c07.dpr(37) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D22'
+== c07.dpr(38) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P23'
+== c07.dpr(39) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P24'
+== c07.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P2'
+== c07.dpr(41) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'D25'
+== c07.dpr(5) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P3'
+== c07.dpr(6) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'P4'
+
+### d01_calls rtl
+@@ d01.dpr
+program d01;
+type
+  TA = class
+    constructor Create;
+    constructor Make(X: Integer);
+    procedure Ab; virtual; abstract;
+    class function Fact: TA;
+    procedure Inst;
+  end;
+  TAClass = class of TA;
+  TB = class(TA)
+    constructor Create;
+  end;
+  TC = class(TA)
+    procedure Ab; override;
+  end;
+  TAl = TA;
+  TG<T: TA, constructor> = class
+    function New: T;
+  end;
+constructor TA.Create; begin end;
+constructor TA.Make(X: Integer); begin end;
+class function TA.Fact: TA;
+begin
+  Result := Create;
+  Result := Self.Create;
+  Result := TA.Create;
+end;
+procedure TA.Inst;
+var X: TA;
+begin
+  X := TA.Create;
+  Create;
+  Self.Create;
+end;
+constructor TB.Create;
+begin
+  inherited Create;
+  inherited;
+  TA.Create;
+end;
+procedure TC.Ab; begin end;
+function TG<T>.New: T;
+begin
+  Result := T.Create;
+end;
+var
+  A: TA; C: TAClass; O: TObject;
+begin
+  A := TA.Create;
+  TA.Create.Free;
+  A := TA.Make(1);
+  A := TB.Create;
+  A := TC.Create;
+  A := C.Create;
+  A := TAClass(TA).Create;
+  A := TAl.Create;
+  O := TA.Create;
+  with TA.Create do Free;
+  A := TA.Create; A := TA.Create;
+  A := TA.Fact;
+  A := TA(TA.NewInstance);
+  A := d01.TA.Create;
+  A.Create;
+  if A is TA then ;
+  A := TG<TB>.Create.New;
+end.
+== d01.dpr(27) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(32) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(40) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(50) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(51) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(53) W1020 Constructing instance of 'TB' containing abstract method 'TA.Ab'
+== d01.dpr(57) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(58) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(59) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(60) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d01.dpr(63) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+
+### d02_which rtl
+@@ d02.dpr
+program d02;
+uses d02u;
+type
+  TA = class
+    procedure Ab1; virtual; abstract;
+    procedure Ab2; virtual; abstract;
+    procedure Ab3(X: Integer); overload; virtual; abstract;
+    procedure Ab3(X: string); overload; virtual; abstract;
+    class procedure CAb; virtual; abstract;
+    procedure DAb; dynamic; abstract;
+    function GetP: Integer; virtual; abstract;
+    property P: Integer read GetP;
+  end;
+  TB = class(TA)
+    procedure Ab1; override;
+    procedure Ab3(X: Integer); override;
+  end;
+  TC = class(TB)
+    procedure Ab2; override; abstract;
+    procedure DAb; override;
+    class procedure CAb; override;
+  end;
+  TD = class(TC)
+    procedure Ab2; reintroduce;
+    function GetP: Integer; reintroduce; virtual;
+  end;
+  TE = class abstract
+    procedure M; virtual;
+  end;
+  TF = class abstract(TA)
+  end;
+  TGn<T> = class
+    procedure Ab; virtual; abstract;
+  end;
+  TH = class(TGn<Integer>)
+  end;
+  TOu = class
+    type TIn = class
+      procedure Ab; virtual; abstract;
+    end;
+  end;
+  TUD = class(TU)
+  end;
+procedure TB.Ab1; begin end;
+procedure TB.Ab3(X: Integer); begin end;
+procedure TC.DAb; begin end;
+class procedure TC.CAb; begin end;
+procedure TD.Ab2; begin end;
+function TD.GetP: Integer; begin Result := 0 end;
+procedure TE.M; begin end;
+begin
+  TA.Create;
+  TB.Create;
+  TC.Create;
+  TD.Create;
+  TE.Create;
+  TF.Create;
+  TGn<Integer>.Create;
+  TGn<string>.Create;
+  TH.Create;
+  TOu.TIn.Create;
+  TU.Create;
+  TUD.Create;
+  TUG<Byte>.Create;
+end.
+@@ d02u.pas
+unit d02u;
+interface
+type
+  TU = class
+  private
+    procedure PrivAb; virtual; abstract;
+  strict private
+    procedure SPrivAb; virtual; abstract;
+  protected
+    procedure ProtAb; virtual; abstract;
+  end;
+  TUG<T> = class
+    procedure Ab; virtual; abstract;
+  end;
+implementation
+end.
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab1'
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab2'
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab3'
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.CAb'
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.DAb'
+== d02.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.GetP'
+== d02.dpr(53) W1020 Constructing instance of 'TB' containing abstract method 'TA.Ab2'
+== d02.dpr(53) W1020 Constructing instance of 'TB' containing abstract method 'TA.CAb'
+== d02.dpr(53) W1020 Constructing instance of 'TB' containing abstract method 'TA.DAb'
+== d02.dpr(53) W1020 Constructing instance of 'TB' containing abstract method 'TA.GetP'
+== d02.dpr(54) W1020 Constructing instance of 'TC' containing abstract method 'TA.Ab2'
+== d02.dpr(54) W1020 Constructing instance of 'TC' containing abstract method 'TA.GetP'
+== d02.dpr(54) W1020 Constructing instance of 'TC' containing abstract method 'TC.Ab2'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.Ab1'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.Ab2'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.Ab3'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.CAb'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.DAb'
+== d02.dpr(57) W1020 Constructing instance of 'TF' containing abstract method 'TA.GetP'
+== d02.dpr(58) W1020 Constructing instance of '{d02}TGn<System.Integer>' containing abstract method '{d02}TGn<System.Integer>.Ab'
+== d02.dpr(59) W1020 Constructing instance of '{d02}TGn<System.string>' containing abstract method '{d02}TGn<System.string>.Ab'
+== d02.dpr(60) W1020 Constructing instance of 'TH' containing abstract method '{d02}TGn<System.Integer>.Ab'
+== d02.dpr(61) W1020 Constructing instance of 'TOu.TIn' containing abstract method 'TOu.TIn.Ab'
+== d02.dpr(62) W1020 Constructing instance of 'TU' containing abstract method 'TU.PrivAb'
+== d02.dpr(62) W1020 Constructing instance of 'TU' containing abstract method 'TU.ProtAb'
+== d02.dpr(62) W1020 Constructing instance of 'TU' containing abstract method 'TU.SPrivAb'
+== d02.dpr(63) W1020 Constructing instance of 'TUD' containing abstract method 'TU.PrivAb'
+== d02.dpr(63) W1020 Constructing instance of 'TUD' containing abstract method 'TU.ProtAb'
+== d02.dpr(63) W1020 Constructing instance of 'TUD' containing abstract method 'TU.SPrivAb'
+== d02.dpr(64) W1020 Constructing instance of '{d02u}TUG<System.Byte>' containing abstract method '{d02u}TUG<System.Byte>.Ab'
+
+### d03_state rtl
+@@ d03.dpr
+program d03;
+type
+  TA = class
+    procedure Ab; virtual; abstract;
+    constructor Make(X, Y: Integer);
+  end;
+constructor TA.Make(X, Y: Integer); begin end;
+var A: TA;
+begin
+  A := {$WARN CONSTRUCTING_ABSTRACT OFF} TA {$WARN CONSTRUCTING_ABSTRACT ON} .Create;
+  A := TA {$WARN CONSTRUCTING_ABSTRACT OFF} . {$WARN CONSTRUCTING_ABSTRACT ON} Create;
+  A := TA. {$WARN CONSTRUCTING_ABSTRACT OFF} Create {$WARN CONSTRUCTING_ABSTRACT ON} ;
+  A := TA.Create {$WARN CONSTRUCTING_ABSTRACT OFF} ; {$WARN CONSTRUCTING_ABSTRACT ON}
+  A := TA.Create; {$WARN CONSTRUCTING_ABSTRACT OFF}
+  {$WARN CONSTRUCTING_ABSTRACT ON}
+  A := TA.Make {$WARN CONSTRUCTING_ABSTRACT OFF} ( {$WARN CONSTRUCTING_ABSTRACT ON} 1, 2);
+  A := TA.Make( {$WARN CONSTRUCTING_ABSTRACT OFF} 1, 2 {$WARN CONSTRUCTING_ABSTRACT ON} );
+  A := TA.Make(1, 2 {$WARN CONSTRUCTING_ABSTRACT OFF} ) {$WARN CONSTRUCTING_ABSTRACT ON} ;
+  A := TA.Make(1, 2) {$WARN CONSTRUCTING_ABSTRACT OFF} ; {$WARN CONSTRUCTING_ABSTRACT ON}
+  A :=
+    TA
+    .
+    Create
+    ;
+  A :=
+    TA.Make(
+      1,
+      2
+    )
+    ;
+  A := TA.Create {$WARN CONSTRUCTING_ABSTRACT OFF} () {$WARN CONSTRUCTING_ABSTRACT ON} ;
+  TA.Create {$WARN CONSTRUCTING_ABSTRACT OFF} .Free {$WARN CONSTRUCTING_ABSTRACT ON} ;
+  TA.Create.Free {$WARN CONSTRUCTING_ABSTRACT OFF} ; {$WARN CONSTRUCTING_ABSTRACT ON}
+end.
+== d03.dpr(10) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(11) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(12) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(14) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(16) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(17) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(18) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(24) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(30) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(31) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d03.dpr(33) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+
+### d04_more rtl
+@@ d04.dpr
+program d04;
+uses System.Classes, System.SysUtils;
+type
+  TA = class
+    procedure Ab; virtual; abstract;
+  end;
+  TB = class(TA)
+    class function Make: TB;
+    constructor Create;
+    procedure Run;
+  end;
+  TS = class(TStream)
+  end;
+  TMeta = class of TA;
+  TR = record
+    F: TA;
+  end;
+const
+  CMeta: TMeta = TA;
+constructor TB.Create;
+begin
+  inherited Create;
+end;
+class function TB.Make: TB;
+begin
+  Result := TB.Create;
+  Result := Create;
+end;
+procedure TB.Run;
+var
+  P: TProc;
+begin
+  P := procedure begin TA.Create; end;
+end;
+function F1: TA;
+begin
+  Result := TA.Create;
+end;
+var
+  S: TStream; L: TStrings; R: TR; A: TA;
+begin
+  S := TStream.Create;
+  S := TS.Create;
+  L := TStrings.Create;
+  L := TStringList.Create;
+  R.F := TA.Create;
+  A := CMeta.Create;
+  A := TA.Create as TA;
+  TObject(TA.Create).Free;
+  A := TA.Create();
+  try
+    A := TA.Create;
+  finally
+  end;
+end.
+== d04.dpr(26) W1020 Constructing instance of 'TB' containing abstract method 'TA.Ab'
+== d04.dpr(33) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(37) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(44) W1020 Constructing instance of 'TStrings' containing abstract method 'TStrings.Clear'
+== d04.dpr(44) W1020 Constructing instance of 'TStrings' containing abstract method 'TStrings.Delete'
+== d04.dpr(44) W1020 Constructing instance of 'TStrings' containing abstract method 'TStrings.Get'
+== d04.dpr(44) W1020 Constructing instance of 'TStrings' containing abstract method 'TStrings.GetCount'
+== d04.dpr(44) W1020 Constructing instance of 'TStrings' containing abstract method 'TStrings.Insert'
+== d04.dpr(46) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(48) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(49) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(50) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d04.dpr(52) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+
+### d05_lookup rtl
+@@ d05.dpr
+program d05;
+type
+  TA = class
+    procedure P(X: Integer); overload; virtual; abstract;
+    procedure P(X: string); overload; virtual; abstract;
+    procedure Q(X: Integer); overload; virtual;
+    procedure Q(X: string); overload; virtual; abstract;
+    procedure R(X: string); overload; virtual; abstract;
+    procedure R(X: Integer); overload; virtual;
+    procedure S; virtual; abstract;
+    procedure H; virtual; abstract;
+  end;
+  TB = class(TA)
+    procedure P(X: string); override;
+  end;
+  TC = class(TA)
+    FX: Integer;
+    property S: Integer read FX;
+  end;
+  TD = class(TA)
+    procedure P(X: Boolean); reintroduce; overload;
+  end;
+  TE = class(TA)
+  strict private
+    procedure S; reintroduce;
+  end;
+  TF = class(TE)
+  end;
+  TK = class
+    procedure H; virtual; abstract;
+    procedure H2; virtual; abstract;
+  end;
+  TKH = class helper for TK
+    procedure H;
+  end;
+  TL = class(TK)
+  end;
+procedure TA.Q(X: Integer); begin end;
+procedure TA.R(X: Integer); begin end;
+procedure TB.P(X: string); begin end;
+procedure TD.P(X: Boolean); begin end;
+procedure TE.S; begin end;
+procedure TKH.H; begin end;
+begin
+  TA.Create;
+  TB.Create;
+  TC.Create;
+  TD.Create;
+  TE.Create;
+  TF.Create;
+  TK.Create;
+  TL.Create;
+end.
+== d05.dpr(18) W1009 Redeclaration of 'S' hides a member in the base class
+== d05.dpr(45) W1020 Constructing instance of 'TA' containing abstract method 'TA.H'
+== d05.dpr(45) W1020 Constructing instance of 'TA' containing abstract method 'TA.P'
+== d05.dpr(45) W1020 Constructing instance of 'TA' containing abstract method 'TA.R'
+== d05.dpr(45) W1020 Constructing instance of 'TA' containing abstract method 'TA.S'
+== d05.dpr(46) W1020 Constructing instance of 'TB' containing abstract method 'TA.H'
+== d05.dpr(46) W1020 Constructing instance of 'TB' containing abstract method 'TA.R'
+== d05.dpr(46) W1020 Constructing instance of 'TB' containing abstract method 'TA.S'
+== d05.dpr(47) W1020 Constructing instance of 'TC' containing abstract method 'TA.H'
+== d05.dpr(47) W1020 Constructing instance of 'TC' containing abstract method 'TA.P'
+== d05.dpr(47) W1020 Constructing instance of 'TC' containing abstract method 'TA.R'
+== d05.dpr(48) W1020 Constructing instance of 'TD' containing abstract method 'TA.H'
+== d05.dpr(48) W1020 Constructing instance of 'TD' containing abstract method 'TA.R'
+== d05.dpr(48) W1020 Constructing instance of 'TD' containing abstract method 'TA.S'
+== d05.dpr(49) W1020 Constructing instance of 'TE' containing abstract method 'TA.H'
+== d05.dpr(49) W1020 Constructing instance of 'TE' containing abstract method 'TA.P'
+== d05.dpr(49) W1020 Constructing instance of 'TE' containing abstract method 'TA.R'
+== d05.dpr(50) W1020 Constructing instance of 'TF' containing abstract method 'TA.H'
+== d05.dpr(50) W1020 Constructing instance of 'TF' containing abstract method 'TA.P'
+== d05.dpr(50) W1020 Constructing instance of 'TF' containing abstract method 'TA.R'
+== d05.dpr(51) W1020 Constructing instance of 'TK' containing abstract method 'TK.H2'
+== d05.dpr(52) W1020 Constructing instance of 'TL' containing abstract method 'TK.H2'
+
+### d06_sites rtl
+@@ d06.dpr
+program d06;
+type
+  TA = class
+    procedure Ab; virtual; abstract;
+    constructor Make(X: Integer);
+    class function CF: TA;
+  end;
+  TG<T: class, constructor> = class
+    class function New: T;
+  end;
+  TOu = class
+    type
+      TIn = class(TA)
+      end;
+    function F: TA;
+  end;
+  TAC = class of TA;
+constructor TA.Make(X: Integer); begin end;
+class function TA.CF: TA; begin Result := nil end;
+class function TG<T>.New: T; begin Result := T.Create; end;
+function TOu.F: TA;
+begin
+  Result := TIn.Create;
+  Result := TOu.TIn.Create;
+end;
+procedure Take(A: TA); begin end;
+function Two: TA;
+begin
+  Exit(TA.Create);
+end;
+var
+  A: TA; M: TAC;
+  B: TA = nil;
+begin
+  Take(TA.Create);
+  Take(TA.Make(
+    1));
+  A := TG<TA>.New;
+  M := TA;
+  A := TA
+    .Create;
+  A := TA.Create
+    ;
+  if TA.Create = nil then ;
+  A := (TA).Create;
+  A := TA.Make(1) as TA;
+  TA.Make(1).Free; TA.Create.Free;
+  A := Two;
+end.
+== d06.dpr(23) W1020 Constructing instance of 'TOu.TIn' containing abstract method 'TA.Ab'
+== d06.dpr(24) W1020 Constructing instance of 'TOu.TIn' containing abstract method 'TA.Ab'
+== d06.dpr(29) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(35) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(37) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(41) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(43) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(44) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(45) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(46) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+== d06.dpr(47) W1020 Constructing instance of 'TA' containing abstract method 'TA.Ab'
+
+### e01_case rtl
+@@ e01.dpr
+program e01;
+uses e01u;
+type
+  IFoo = interface
+    procedure Bar;
+  end;
+  TA = class
+    procedure Foo; virtual;
+    procedure Dyn; dynamic;
+    class procedure Cls; virtual;
+    function Fn: Integer; virtual;
+    procedure Ovl(X: Integer); overload; virtual;
+    procedure Ovl(X: string); overload; virtual;
+    procedure Msg(var M: Integer); message 5;
+    constructor Create; virtual;
+    procedure Abs; virtual; abstract;
+    function GetX: Integer; virtual;
+    property X: Integer read GetX;
+  end;
+  TB = class(TA, IFoo)
+    procedure foo; override;
+    procedure DYN; override;
+    class procedure cls; override;
+    function fn: Integer; override;
+    procedure ovl(X: Integer); override;
+    procedure OVL(X: string); override;
+    procedure msg(var M: Integer); override;
+    constructor create; override;
+    procedure abs; override;
+    function getx: Integer; override;
+    destructor destroy; override;
+    procedure bar;
+    function QUERYINTERFACE(const IID: TGUID; out Obj): HResult; stdcall;
+    function _AddRef: Integer; stdcall;
+    function _Release: Integer; stdcall;
+    property x: Integer read GETX;
+    function tostring: string; override;
+  end;
+  TC = class(TB)
+    procedure Foo; override;
+    procedure Dyn; override;
+    procedure FOO2; virtual;
+  end;
+  TD = class(TC)
+    procedure foo; override;
+    procedure dyn; override;
+    procedure foo2; override;
+  end;
+  TE = class(TU)
+    procedure um; override;
+  end;
+  TG<T> = class
+    procedure Gm; virtual;
+  end;
+  TH = class(TG<Integer>)
+    procedure gm; override;
+  end;
+  TI<T> = class(TG<T>)
+    procedure GM; override;
+  end;
+procedure TA.Foo; begin end;
+procedure TA.Dyn; begin end;
+class procedure TA.Cls; begin end;
+function TA.Fn: Integer; begin Result := 0 end;
+procedure TA.Ovl(X: Integer); begin end;
+procedure TA.Ovl(X: string); begin end;
+procedure TA.Msg(var M: Integer); begin end;
+constructor TA.Create; begin end;
+function TA.GetX: Integer; begin Result := 0 end;
+procedure TB.FOO; begin inherited FOO; end;
+procedure TB.DYN; begin inherited dyn; end;
+class procedure TB.cls; begin end;
+function TB.fn: Integer; begin Result := 0 end;
+procedure TB.ovl(X: Integer); begin end;
+procedure TB.OVL(X: string); begin end;
+procedure TB.msg(var M: Integer); begin end;
+constructor TB.create; begin end;
+procedure TB.abs; begin end;
+function TB.getx: Integer; begin Result := 0 end;
+destructor TB.destroy; begin inherited DESTROY; end;
+procedure TB.bar; begin end;
+function TB.QUERYINTERFACE(const IID: TGUID; out Obj): HResult; begin Result := 0 end;
+function TB._AddRef: Integer; begin Result := 0 end;
+function TB._Release: Integer; begin Result := 0 end;
+function TB.tostring: string; begin Result := '' end;
+procedure TC.Foo; begin end;
+procedure TC.Dyn; begin end;
+procedure TC.FOO2; begin end;
+procedure TD.foo; begin end;
+procedure TD.dyn; begin end;
+procedure TD.foo2; begin end;
+procedure TE.um; begin end;
+procedure TG<T>.Gm; begin end;
+procedure TH.gm; begin end;
+procedure TI<T>.GM; begin end;
+begin
+end.
+@@ e01u.pas
+unit e01u;
+interface
+type
+  TU = class
+    procedure Um; virtual;
+  end;
+implementation
+procedure TU.Um; begin end;
+end.
+== e01.dpr(21) H2365 Override method TB.foo should match case of ancestor TA.Foo
+== e01.dpr(22) H2365 Override method TB.DYN should match case of ancestor TA.Dyn
+== e01.dpr(23) H2365 Override method TB.cls should match case of ancestor TA.Cls
+== e01.dpr(24) H2365 Override method TB.fn should match case of ancestor TA.Fn
+== e01.dpr(25) H2365 Override method TB.ovl should match case of ancestor TA.Ovl
+== e01.dpr(26) H2365 Override method TB.OVL should match case of ancestor TA.Ovl
+== e01.dpr(27) H2365 Override method TB.msg should match case of ancestor TA.Msg
+== e01.dpr(28) H2365 Override method TB.create should match case of ancestor TA.Create
+== e01.dpr(29) H2365 Override method TB.abs should match case of ancestor TA.Abs
+== e01.dpr(30) H2365 Override method TB.getx should match case of ancestor TA.GetX
+== e01.dpr(31) H2365 Override method TB.destroy should match case of ancestor TObject.Destroy
+== e01.dpr(37) H2365 Override method TB.tostring should match case of ancestor TObject.ToString
+== e01.dpr(45) H2365 Override method TD.foo should match case of ancestor TC.Foo
+== e01.dpr(46) H2365 Override method TD.dyn should match case of ancestor TC.Dyn
+== e01.dpr(47) H2365 Override method TD.foo2 should match case of ancestor TC.FOO2
+== e01.dpr(50) H2365 Override method TE.um should match case of ancestor TU.Um
+== e01.dpr(56) H2365 Override method TH.gm should match case of ancestor TG<T>.Gm
+== e01.dpr(59) H2365 Override method TI<T>.GM should match case of ancestor TG<T>.Gm
+
+### e02_state
+@@ e02.dpr
+program e02;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+    procedure V4; virtual;
+    procedure V5; virtual;
+    procedure V6; virtual;
+    procedure V7(X: Integer); virtual;
+    procedure V8; virtual;
+    procedure V9; virtual;
+  end;
+  TB = class(TA)
+    {$HINTS OFF} procedure {$HINTS ON} v1; override;
+    procedure {$HINTS OFF} v2 {$HINTS ON} ; override;
+    procedure v3 {$HINTS OFF} ; {$HINTS ON} override;
+    procedure v4; {$HINTS OFF} override {$HINTS ON} ;
+    procedure v5; override {$HINTS OFF} ; {$HINTS ON}
+    procedure v6; override; {$HINTS OFF} final; {$HINTS ON}
+    procedure
+      v7
+      (X: Integer)
+      ;
+      override
+      ;
+    procedure v8; override; {$HINTS OFF}
+    {$HINTS ON}
+    procedure v9; override;
+    {$HINTS OFF}
+  end;
+  {$HINTS ON}
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TA.V4; begin end;
+procedure TA.V5; begin end;
+procedure TA.V6; begin end;
+procedure TA.V7(X: Integer); begin end;
+procedure TA.V8; begin end;
+procedure TA.V9; begin end;
+procedure TB.v1; begin end;
+procedure TB.v2; begin end;
+procedure TB.v3; begin end;
+procedure TB.v4; begin end;
+procedure TB.v5; begin end;
+procedure TB.v6; begin end;
+procedure TB.v8; begin end;
+procedure TB.v9; begin end;
+begin
+end.
+== e02.dpr(15) H2365 Override method TB.v1 should match case of ancestor TA.V1
+== e02.dpr(16) H2365 Override method TB.v2 should match case of ancestor TA.V2
+== e02.dpr(17) H2365 Override method TB.v3 should match case of ancestor TA.V3
+== e02.dpr(18) H2365 Override method TB.v4 should match case of ancestor TA.V4
+== e02.dpr(19) H2365 Override method TB.v5 should match case of ancestor TA.V5
+== e02.dpr(22) H2365 Override method TB.v7 should match case of ancestor TA.V7
+== e02.dpr(27) H2365 Override method TB.v8 should match case of ancestor TA.V8
+
+### f01_typeparam
+@@ f01.dpr
+program f01;
+type
+  TG<T> = class
+    type T = Integer;
+  end;
+  TG2<T, U> = class
+    const T = 1;
+    class var U: Integer;
+  end;
+  TG3<T> = class
+    procedure T;
+  end;
+  TG4<T> = class
+    FX: Integer;
+    property T: Integer read FX;
+  end;
+  TG5<T> = class
+    procedure M(T: Integer);
+    procedure N;
+    procedure G<T>;
+    procedure H<U>(U: Integer);
+    type
+      TIn<T> = class
+      end;
+      TIn2 = class
+        type T = Integer;
+      end;
+  end;
+  TR<T> = record
+    type T = Integer;
+  end;
+  TR2<T> = record
+    procedure T;
+  end;
+  IG<T> = interface
+    procedure T;
+  end;
+  TG6<TKey> = class
+    type tkey = string;
+  end;
+  TG7<T> = class
+    T: Integer;
+  end;
+procedure TG3<T>.T; begin end;
+procedure TG5<T>.M(T: Integer); begin end;
+procedure TG5<T>.N; var T: Integer; begin T := 1; if T = 1 then ; end;
+procedure TG5<T>.G<T>; begin end;
+procedure TG5<T>.H<U>(U: Integer); begin end;
+procedure TR2<T>.T; begin end;
+begin
+end.
+== f01.dpr(20) H2509 Identifier 'T' conflicts with type parameters of container type
+== f01.dpr(23) H2509 Identifier 'T' conflicts with type parameters of container type
+
+### f02_state
+@@ f02.dpr
+program f02;
+type
+  TG1<T> = class
+    {$HINTS OFF} type {$HINTS ON} T = Integer;
+  end;
+  TG2<T> = class
+    type {$HINTS OFF} T {$HINTS ON} = Integer;
+  end;
+  TG3<T> = class
+    type T {$HINTS OFF} = {$HINTS ON} Integer;
+  end;
+  TG4<T> = class
+    type T = {$HINTS OFF} Integer {$HINTS ON} ;
+  end;
+  TG5<T> = class
+    type T = Integer {$HINTS OFF} ; {$HINTS ON}
+  end;
+  TG6<T> = class
+    type
+      T
+      =
+      Integer
+      ;
+  end;
+  TG7<T> = class
+    {$HINTS OFF} procedure {$HINTS ON} T;
+  end;
+  TG8<T> = class
+    procedure {$HINTS OFF} T {$HINTS ON} ;
+  end;
+  TG9<T> = class
+    procedure T {$HINTS OFF} ; {$HINTS ON}
+  end;
+  TG10<T> = class
+    procedure T; {$HINTS OFF}
+  end; {$HINTS ON}
+  TG11<T> = class
+    procedure
+      T
+      (X: Integer)
+      ;
+  end;
+  TG12<T> = class
+    const {$HINTS OFF} T {$HINTS ON} = 1;
+  end;
+  TG13<T> = class
+    const T {$HINTS OFF} = {$HINTS ON} 1;
+  end;
+  TG14<T> = class
+    const
+      T
+      =
+      1
+      ;
+  end;
+procedure TG7<T>.T; begin end;
+procedure TG8<T>.T; begin end;
+procedure TG9<T>.T; begin end;
+procedure TG10<T>.T; begin end;
+procedure TG11<T>.T(X: Integer); begin end;
+begin
+end.
+
+### g01_cpp rtl
+@@ g01.dpr
+program g01;
+uses g01u;
+begin
+end.
+@@ g01u.pas
+unit g01u;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+    constructor CreateC(const A: Integer);
+    constructor CreateD(B: Integer; C: string);
+    destructor Destroy; override;
+    destructor Done;
+  end;
+  TB = class(TA)
+    constructor CreateE(A: Integer);
+    constructor CreateF(X: Integer; Y: string);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+constructor TA.CreateC(const A: Integer); begin end;
+constructor TA.CreateD(B: Integer; C: string); begin end;
+destructor TA.Destroy; begin inherited; end;
+destructor TA.Done; begin end;
+constructor TB.CreateE(A: Integer); begin end;
+constructor TB.CreateF(X: Integer; Y: string); begin end;
+end.
+== g01u.pas(27) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g01u.pas(27) W1029 Duplicate destructor 'TA.Done' with identical parameters will be inaccessible from C++
+
+### g02_cppargs rtl
+@@ g02.dpr
+program g02;
+uses g02u;
+begin
+end.
+@@ g02u.pas
+unit g02u;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+    constructor CreateC(const A: Integer);
+    constructor CreateD(B: Integer; C: string);
+    destructor Destroy; override;
+    destructor Done;
+  end;
+  TB = class(TA)
+    constructor CreateE(A: Integer);
+    constructor CreateF(X: Integer; Y: string);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+constructor TA.CreateC(const A: Integer); begin end;
+constructor TA.CreateD(B: Integer; C: string); begin end;
+destructor TA.Destroy; begin inherited; end;
+destructor TA.Done; begin end;
+constructor TB.CreateE(A: Integer); begin end;
+constructor TB.CreateF(X: Integer; Y: string); begin end;
+end.
+== g02u.pas(27) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g02u.pas(27) W1029 Duplicate destructor 'TA.Done' with identical parameters will be inaccessible from C++
+
+### h01_2269 rtl
+@@ h01.dpr
+program h01;
+uses h01u;
+type
+  TA = class
+  public
+    procedure Pub; virtual;
+    procedure Pub2; dynamic;
+  published
+    procedure Publ; virtual;
+  protected
+    procedure Prot; virtual;
+  end;
+  TB = class(TA)
+  private
+    procedure Pub; override;
+    procedure Publ; override;
+    procedure Prot; override;
+  strict private
+    procedure Pub2; override;
+  end;
+  TC = class(TU)
+  private
+    procedure Pub; override;
+  protected
+    procedure Publ; override;
+  strict protected
+    procedure Pub3; override;
+  end;
+  TD = class(TObject)
+  private
+    destructor Destroy; override;
+  protected
+    function ToString: string; override;
+  end;
+procedure TA.Pub; begin end;
+procedure TA.Pub2; begin end;
+procedure TA.Publ; begin end;
+procedure TA.Prot; begin end;
+procedure TB.Pub; begin end;
+procedure TB.Publ; begin end;
+procedure TB.Prot; begin end;
+procedure TB.Pub2; begin end;
+procedure TC.Pub; begin end;
+procedure TC.Publ; begin end;
+procedure TC.Pub3; begin end;
+destructor TD.Destroy; begin end;
+function TD.ToString: string; begin Result := Default(string) end;
+begin
+end.
+@@ h01u.pas
+unit h01u;
+interface
+type
+  {$M+}
+  TU = class
+  public
+    procedure Pub; virtual;
+    procedure Pub3; virtual;
+  published
+    procedure Publ; virtual;
+  end;
+  TV = class(TU)
+  protected
+    procedure Pub; override;
+  private
+    procedure Publ; override;
+  end;
+implementation
+procedure TU.Pub; begin end;
+procedure TU.Pub3; begin end;
+procedure TU.Publ; begin end;
+procedure TV.Pub; begin end;
+procedure TV.Publ; begin end;
+end.
+== h01.dpr(8) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TA'
+== h01u.pas(14) H2269 Overriding virtual method 'TV.Pub' has lower visibility (protected) than base class 'TU' (public)
+== h01u.pas(16) H2269 Overriding virtual method 'TV.Publ' has lower visibility (private) than base class 'TU' (published)
+
+### h02_2218 rtl
+@@ h02.dpr
+program h02;
+type
+  TRec = record X: Integer; end;
+  PRec = ^TRec;
+  TArr = array[0..3] of Integer;
+  TProc = procedure;
+  TSet = set of Byte;
+  TObj = object X: Integer; end;
+  {$M+}
+  {$METHODINFO ON}
+  TA = class
+  published
+    procedure P1(X: Real48);
+    procedure P2(X: PRec);
+    procedure P3(var X);
+    procedure P4(X: array of const);
+    function P5: Pointer;
+    function P6: TArr;
+    procedure P7(X: TProc);
+    procedure P8(X: TObj);
+    procedure P9(X: TSet);
+    procedure P10(X: Extended);
+    procedure P11(X: Comp);
+    procedure P12(X: array of Integer);
+    procedure P13(X: TClass);
+    procedure P14(X: IInterface);
+    procedure P15(X: Variant);
+    procedure P16(X: ShortString);
+    procedure P17(X: PAnsiChar);
+    procedure P18(X: file);
+    procedure P19(X: Text);
+    function P20: TRec;
+    procedure P21(X: OleVariant);
+    procedure P22(X: WideString);
+    procedure P23(X: Int64);
+    procedure P24(X: TArray<Integer>);
+    procedure P25(X: TGUID);
+  end;
+procedure TA.P1(X: Real48); begin end;
+procedure TA.P2(X: PRec); begin end;
+procedure TA.P3(var X); begin end;
+procedure TA.P4(X: array of const); begin end;
+function TA.P5: Pointer; begin Result := Default(Pointer) end;
+function TA.P6: TArr; begin Result := Default(TArr) end;
+procedure TA.P7(X: TProc); begin end;
+procedure TA.P8(X: TObj); begin end;
+procedure TA.P9(X: TSet); begin end;
+procedure TA.P10(X: Extended); begin end;
+procedure TA.P11(X: Comp); begin end;
+procedure TA.P12(X: array of Integer); begin end;
+procedure TA.P13(X: TClass); begin end;
+procedure TA.P14(X: IInterface); begin end;
+procedure TA.P15(X: Variant); begin end;
+procedure TA.P16(X: ShortString); begin end;
+procedure TA.P17(X: PAnsiChar); begin end;
+procedure TA.P18(X: file); begin end;
+procedure TA.P19(X: Text); begin end;
+function TA.P20: TRec; begin Result := Default(TRec) end;
+procedure TA.P21(X: OleVariant); begin end;
+procedure TA.P22(X: WideString); begin end;
+procedure TA.P23(X: Int64); begin end;
+procedure TA.P24(X: TArray<Integer>); begin end;
+procedure TA.P25(X: TGUID); begin end;
+begin
+end.
+
+### h03_2218b
+@@ h03.dpr
+program h03;
+uses h03u;
+begin
+end.
+@@ h03u.pas
+unit h03u;
+{$TYPEINFO ON}
+{$METHODINFO ON}
+{$RTTI EXPLICIT METHODS([vcPublic, vcPublished]) PROPERTIES([vcPublic, vcPublished]) FIELDS([vcPublic, vcPublished])}
+interface
+type
+  TRec = record X: Integer; end;
+  PRec = ^TRec;
+  TOb = object X: Integer; end;
+  TA = class
+  published
+    procedure P1(X: Real48); stdcall;
+    procedure P2(X: PRec); cdecl;
+    procedure P3(var X); safecall;
+    function P5: Pointer; pascal;
+    procedure P8(X: TOb);
+    procedure P9(const X; var Y; out Z);
+    function P10(X: array of TRec): TOb;
+  end;
+implementation
+procedure TA.P1(X: Real48); begin end;
+procedure TA.P2(X: PRec); begin end;
+procedure TA.P3(var X); begin end;
+function TA.P5: Pointer; begin Result := Default(Pointer) end;
+procedure TA.P8(X: TOb); begin end;
+procedure TA.P9(const X; var Y; out Z); begin end;
+function TA.P10(X: array of TRec): TOb; begin Result := Default(TOb) end;
+end.
+
+### e03_chain
+@@ e03.dpr
+program e03;
+type
+  TA = class
+    procedure Foo; virtual;
+    procedure Bar; virtual;
+  end;
+  TB = class(TA)
+    procedure foo; override;
+  end;
+  TC = class(TB)
+    procedure FOO; override;
+    procedure bar; override;
+  end;
+  TD = class(TC)
+    procedure foo; override;
+    procedure Bar; override;
+  end;
+  TE = class(TD)
+    procedure Foo; override;
+    procedure bar; override;
+  end;
+procedure TA.Foo; begin end;
+procedure TA.Bar; begin end;
+procedure TB.foo; begin end;
+procedure TC.FOO; begin end;
+procedure TC.bar; begin end;
+procedure TD.foo; begin end;
+procedure TD.Bar; begin end;
+procedure TE.Foo; begin end;
+procedure TE.bar; begin end;
+begin
+end.
+== e03.dpr(11) H2365 Override method TC.FOO should match case of ancestor TB.Foo
+== e03.dpr(12) H2365 Override method TC.bar should match case of ancestor TA.Bar
+== e03.dpr(15) H2365 Override method TD.foo should match case of ancestor TC.Foo
+== e03.dpr(20) H2365 Override method TE.bar should match case of ancestor TD.Bar
+== e03.dpr(8) H2365 Override method TB.foo should match case of ancestor TA.Foo
+
+### f03_typeparam2
+@@ f03.dpr
+program f03;
+type
+  TG<T, U> = class
+    procedure G1<T>;
+    procedure G2<V, U>;
+    function G3<t>(X: t): t;
+    class procedure G4<T>; static;
+    type
+      TIn<T> = class
+        procedure M<U>;
+      end;
+      TRec<U> = record
+      end;
+      IIn<T> = interface
+      end;
+      TPlain = class
+        procedure M<T>;
+        type TDeep<U> = class end;
+      end;
+      TArr<T> = array of T;
+      TProc<U> = procedure(X: U);
+      TRef<T> = reference to procedure(X: T);
+  end;
+  TR<T> = record
+    procedure G<T>;
+    type TIn<T> = record end;
+  end;
+  TPl = class
+    procedure G<T>;
+    type TIn<T> = class
+      procedure M<T>;
+    end;
+  end;
+procedure TG<T, U>.G1<T>; begin end;
+procedure TG<T, U>.G2<V, U>; begin end;
+function TG<T, U>.G3<t>(X: t): t; begin Result := X end;
+class procedure TG<T, U>.G4<T>; begin end;
+procedure TG<T, U>.TIn<T>.M<U>; begin end;
+procedure TG<T, U>.TPlain.M<T>; begin end;
+procedure TR<T>.G<T>; begin end;
+procedure TPl.G<T>; begin end;
+procedure TPl.TIn<T>.M<T>; begin end;
+begin
+end.
+== f03.dpr(10) H2509 Identifier 'U' conflicts with type parameters of container type
+== f03.dpr(12) H2509 Identifier 'U' conflicts with type parameters of container type
+== f03.dpr(14) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(17) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(18) H2509 Identifier 'U' conflicts with type parameters of container type
+== f03.dpr(20) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(21) H2509 Identifier 'U' conflicts with type parameters of container type
+== f03.dpr(22) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(25) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(26) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(31) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(4) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(5) H2509 Identifier 'U' conflicts with type parameters of container type
+== f03.dpr(6) H2509 Identifier 't' conflicts with type parameters of container type
+== f03.dpr(7) H2509 Identifier 'T' conflicts with type parameters of container type
+== f03.dpr(9) H2509 Identifier 'T' conflicts with type parameters of container type
+
+### f04_state
+@@ f04.dpr
+program f04;
+type
+  TG<T> = class
+    {$HINTS OFF} procedure {$HINTS ON} G1<T>;
+    procedure {$HINTS OFF} G2 {$HINTS ON} <T>;
+    procedure G3 {$HINTS OFF} < {$HINTS ON} T>;
+    procedure G4< {$HINTS OFF} T {$HINTS ON} >;
+    procedure G5<T {$HINTS OFF} > {$HINTS ON} ;
+    procedure G6<T> {$HINTS OFF} ; {$HINTS ON}
+    procedure G7<T>; {$HINTS OFF}
+    {$HINTS ON}
+    procedure G8<
+      T
+      >
+      ;
+    procedure G9<A, {$HINTS OFF} T {$HINTS ON} , B>;
+    procedure G10<A, T {$HINTS OFF} , {$HINTS ON} B>;
+    procedure G11<T {$HINTS OFF} : {$HINTS ON} class>;
+    type
+      {$HINTS OFF} I1 {$HINTS ON} <T> = class end;
+      I2 {$HINTS OFF} < {$HINTS ON} T> = class end;
+      I3< {$HINTS OFF} T {$HINTS ON} > = class end;
+      I4<T {$HINTS OFF} > {$HINTS ON} = class end;
+      I5<T> {$HINTS OFF} = {$HINTS ON} class end;
+      I6<
+        T
+        >
+        = class end;
+  end;
+procedure TG<T>.G1<T>; begin end;
+procedure TG<T>.G2<T>; begin end;
+procedure TG<T>.G3<T>; begin end;
+procedure TG<T>.G4<T>; begin end;
+procedure TG<T>.G5<T>; begin end;
+procedure TG<T>.G6<T>; begin end;
+procedure TG<T>.G7<T>; begin end;
+procedure TG<T>.G8<T>; begin end;
+procedure TG<T>.G9<A, T, B>; begin end;
+procedure TG<T>.G10<A, T, B>; begin end;
+procedure TG<T>.G11<T>; begin end;
+begin
+end.
+== f04.dpr(10) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(13) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(17) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(18) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(20) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(21) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(23) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(24) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(26) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(4) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(5) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(6) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(8) H2509 Identifier 'T' conflicts with type parameters of container type
+== f04.dpr(9) H2509 Identifier 'T' conflicts with type parameters of container type
+
+### g03_rules rtl
+@@ g03.dpr
+program g03;
+uses g03u;
+type
+  TP = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+constructor TP.Create(A: Integer); begin end;
+constructor TP.CreateB(A: Integer); begin end;
+begin
+end.
+@@ g03u.pas
+unit g03u;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+    constructor CreateC(A: Integer);
+  end;
+  TB = class
+  private
+    constructor C1(A: string);
+    constructor C2(A: string);
+  protected
+    constructor C3(const A: string);
+    constructor C4(const B: string);
+  public
+    constructor C5(A: Integer = 1);
+    constructor C6(A: Integer);
+    constructor C7(A: Integer; B: Integer = 0);
+    constructor C8(A, B: Integer);
+    constructor C9(var A: Integer);
+    constructor C10(out A: Integer);
+    class constructor Create;
+    class destructor Destroy;
+    constructor C11(A: Longint);
+    constructor C12(A: TObject);
+    constructor C13(A: TB);
+    constructor C14;
+    constructor C15;
+  end;
+  TC = class(TB)
+    constructor C16;
+    constructor O(A: Integer); overload;
+    constructor O(A: string); overload;
+    constructor O2(A: string);
+  end;
+  TG<T> = class
+    constructor G1(A: T);
+    constructor G2(A: T);
+  end;
+  TOu = class
+    type
+      TIn = class
+        constructor N1;
+        constructor N2;
+      end;
+  end;
+  TR = record
+    constructor R1(A: Integer);
+    constructor R2(A: Integer);
+  end;
+  TD = class
+    destructor D1;
+    destructor D2;
+    destructor Destroy; override;
+  end;
+implementation
+type
+  TImp = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+constructor TA.CreateC(A: Integer); begin end;
+constructor TB.C1(A: string); begin end;
+constructor TB.C2(A: string); begin end;
+constructor TB.C3(const A: string); begin end;
+constructor TB.C4(const B: string); begin end;
+constructor TB.C5(A: Integer = 1); begin end;
+constructor TB.C6(A: Integer); begin end;
+constructor TB.C7(A: Integer; B: Integer = 0); begin end;
+constructor TB.C8(A, B: Integer); begin end;
+constructor TB.C9(var A: Integer); begin end;
+constructor TB.C10(out A: Integer); begin end;
+class constructor TB.Create; begin end;
+class destructor TB.Destroy; begin end;
+constructor TB.C11(A: Longint); begin end;
+constructor TB.C12(A: TObject); begin end;
+constructor TB.C13(A: TB); begin end;
+constructor TB.C14; begin end;
+constructor TB.C15; begin end;
+constructor TC.C16; begin end;
+constructor TC.O(A: Integer); begin end;
+constructor TC.O(A: string); begin end;
+constructor TC.O2(A: string); begin end;
+constructor TG<T>.G1(A: T); begin end;
+constructor TG<T>.G2(A: T); begin end;
+constructor TOu.TIn.N1; begin end;
+constructor TOu.TIn.N2; begin end;
+constructor TR.R1(A: Integer); begin end;
+constructor TR.R2(A: Integer); begin end;
+destructor TD.D1; begin end;
+destructor TD.D2; begin end;
+destructor TD.Destroy; begin end;
+constructor TImp.Create(A: Integer); begin end;
+constructor TImp.CreateB(A: Integer); begin end;
+end.
+== g03u.pas(100) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TA.CreateC' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C11' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C15' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C2' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C4' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C6' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TB.C8' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TC.O2' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TOu.TIn.N2' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate constructor 'TR.R2' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate destructor 'TD.D2' with identical parameters will be inaccessible from C++
+== g03u.pas(100) W1029 Duplicate destructor 'TD.Destroy' with identical parameters will be inaccessible from C++
+
+### g04_state rtl
+@@ g04.dpr
+program g04;
+uses g04a, g04b, g04c, g04d, g04e;
+begin
+end.
+@@ g04a.pas
+unit g04a;
+interface
+type
+  {$WARN DUPLICATE_CTOR_DTOR OFF}
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+  {$WARN DUPLICATE_CTOR_DTOR ON}
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+end.
+@@ g04b.pas
+unit g04b;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+implementation
+{$WARN DUPLICATE_CTOR_DTOR OFF}
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+{$WARN DUPLICATE_CTOR_DTOR ON}
+end.
+@@ g04c.pas
+unit g04c;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+{$WARN DUPLICATE_CTOR_DTOR OFF}
+end.
+@@ g04d.pas
+unit g04d;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+end {$WARN DUPLICATE_CTOR_DTOR OFF} .
+@@ g04e.pas
+unit g04e;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+
+
+
+initialization
+finalization
+end.
+== g04a.pas(15) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g04b.pas(15) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g04e.pas(18) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+
+### h05_2218 rtl
+@@ h05.dpr
+program h05;
+uses h05u;
+begin
+end.
+@@ h05u.pas
+unit h05u;
+interface
+type
+  TRec = record X: Integer; end;
+  PRec = ^TRec;
+  TArr = array[0..3] of Integer;
+  TPr = procedure;
+  TOb = object X: Integer; end;
+  {$M+}
+  TA = class
+  published
+    procedure P1(X: Real48);
+    procedure P2(X: PRec);
+    procedure P3(var X);
+    procedure P4(X: array of const);
+    function P5: Pointer;
+    function P6: TArr;
+    procedure P7(X: TPr);
+    procedure P8(X: TOb);
+    procedure P10(X: Extended);
+    procedure P11(X: Comp);
+    procedure P12(X: array of Integer);
+    procedure P13(X: TClass);
+    procedure P17(X: PAnsiChar);
+    function P20: TRec;
+    procedure P24(X: TArray<Integer>);
+    procedure P26(X: Pointer);
+    procedure P27(X: PPointer);
+    procedure P28(const X);
+  end;
+  {$M-}
+implementation
+procedure TA.P1(X: Real48); begin end;
+procedure TA.P2(X: PRec); begin end;
+procedure TA.P3(var X); begin end;
+procedure TA.P4(X: array of const); begin end;
+function TA.P5: Pointer; begin Result := Default(Pointer) end;
+function TA.P6: TArr; begin Result := Default(TArr) end;
+procedure TA.P7(X: TPr); begin end;
+procedure TA.P8(X: TOb); begin end;
+procedure TA.P10(X: Extended); begin end;
+procedure TA.P11(X: Comp); begin end;
+procedure TA.P12(X: array of Integer); begin end;
+procedure TA.P13(X: TClass); begin end;
+procedure TA.P17(X: PAnsiChar); begin end;
+function TA.P20: TRec; begin Result := Default(TRec) end;
+procedure TA.P24(X: TArray<Integer>); begin end;
+procedure TA.P26(X: Pointer); begin end;
+procedure TA.P27(X: PPointer); begin end;
+procedure TA.P28(const X); begin end;
+end.
+
+### h06_2218cpp rtl
+@@ h06.dpr
+program h06;
+uses h06u;
+begin
+end.
+@@ h06u.pas
+unit h06u;
+interface
+type
+  TRec = record X: Integer; end;
+  PRec = ^TRec;
+  TArr = array[0..3] of Integer;
+  TPr = procedure;
+  TOb = object X: Integer; end;
+  {$M+}
+  TA = class
+  published
+    procedure P1(X: Real48);
+    procedure P2(X: PRec);
+    procedure P3(var X);
+    procedure P4(X: array of const);
+    function P5: Pointer;
+    function P6: TArr;
+    procedure P7(X: TPr);
+    procedure P8(X: TOb);
+    procedure P10(X: Extended);
+    procedure P11(X: Comp);
+    procedure P12(X: array of Integer);
+    procedure P13(X: TClass);
+    procedure P17(X: PAnsiChar);
+    function P20: TRec;
+    procedure P24(X: TArray<Integer>);
+    procedure P26(X: Pointer);
+    procedure P27(X: PPointer);
+    procedure P28(const X);
+  end;
+  {$M-}
+implementation
+procedure TA.P1(X: Real48); begin end;
+procedure TA.P2(X: PRec); begin end;
+procedure TA.P3(var X); begin end;
+procedure TA.P4(X: array of const); begin end;
+function TA.P5: Pointer; begin Result := Default(Pointer) end;
+function TA.P6: TArr; begin Result := Default(TArr) end;
+procedure TA.P7(X: TPr); begin end;
+procedure TA.P8(X: TOb); begin end;
+procedure TA.P10(X: Extended); begin end;
+procedure TA.P11(X: Comp); begin end;
+procedure TA.P12(X: array of Integer); begin end;
+procedure TA.P13(X: TClass); begin end;
+procedure TA.P17(X: PAnsiChar); begin end;
+function TA.P20: TRec; begin Result := Default(TRec) end;
+procedure TA.P24(X: TArray<Integer>); begin end;
+procedure TA.P26(X: Pointer); begin end;
+procedure TA.P27(X: PPointer); begin end;
+procedure TA.P28(const X); begin end;
+end.
+
+### a24_state4
+@@ a24.dpr
+program a24;
+type
+  TA = class
+    procedure V1; virtual;
+    procedure V2; virtual;
+    procedure V3; virtual;
+  end;
+  TB = class(TA)
+    procedure V1; overload; {$WARN HIDDEN_VIRTUAL OFF} virtual; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V2; overload; virtual; {$WARN HIDDEN_VIRTUAL OFF} abstract; {$WARN HIDDEN_VIRTUAL ON}
+    procedure V3; {$WARN HIDDEN_VIRTUAL OFF} virtual; abstract; {$WARN HIDDEN_VIRTUAL ON}
+  end;
+procedure TA.V1; begin end;
+procedure TA.V2; begin end;
+procedure TA.V3; begin end;
+procedure TB.V1; begin end;
+begin
+end.
+== a24.dpr(9) W1010 Method 'V1' hides virtual method of base type 'TA'
+
+### c08_implicit
+@@ c08.dpr
+program c08;
+type
+  T1 = class
+  published
+    procedure M;
+  end;
+  T2 = class(T1)
+    F: Integer;
+    procedure X;
+  end;
+  {$M+}
+  T3 = class
+    F: Integer;
+  end;
+  {$M-}
+procedure T1.M; begin end;
+procedure T2.X; begin end;
+begin
+end.
+== c08.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T1'
+
+### h07_2269b rtl
+@@ h07.dpr
+program h07;
+uses h07u, h07v;
+type
+  TPA = class
+  public
+    procedure Pub; virtual;
+  end;
+  TPB = class(TPA)
+  protected
+    procedure Pub; override;
+  end;
+  TPC = class(TU)
+  protected
+    procedure Pub; override;
+  end;
+procedure TPA.Pub; begin end;
+procedure TPB.Pub; begin end;
+procedure TPC.Pub; begin end;
+begin
+end.
+@@ h07u.pas
+unit h07u;
+interface
+type
+  {$M+}
+  TU = class
+  public
+    procedure Pub; virtual;
+    procedure Pub2; virtual;
+    procedure Pub3; virtual;
+    procedure Pub4; virtual;
+  protected
+    procedure Prot; virtual;
+  strict protected
+    procedure SProt; virtual;
+  published
+    procedure Publ; virtual;
+  end;
+  {$M-}
+  TV = class(TU)
+  strict protected
+    procedure Prot; override;
+  protected
+    procedure SProt; override;
+  public
+    procedure Publ; override;
+  end;
+  TGI = class(TU)
+  private
+    procedure
+      Pub
+      ;
+      override
+      ;
+    procedure Pub2(X: Integer); reintroduce; overload;
+  end;
+  TOu = class
+    type
+      TIn = class(TU)
+      private
+        procedure Pub; override;
+      end;
+  end;
+implementation
+type
+  TImpA = class
+  public
+    procedure Pub; virtual;
+  end;
+  TImpB = class(TImpA)
+  protected
+    procedure Pub; override;
+  end;
+  TImpC = class(TU)
+  protected
+    procedure Pub; override;
+  end;
+procedure TGI.Pub; begin end;
+procedure TU.Pub; begin end;
+procedure TU.Pub2; begin end;
+procedure TU.Pub3; begin end;
+procedure TU.Pub4; begin end;
+procedure TU.Prot; begin end;
+procedure TU.SProt; begin end;
+procedure TU.Publ; begin end;
+procedure TV.Prot; begin end;
+procedure TV.SProt; begin end;
+procedure TV.Publ; begin end;
+procedure TGI.Pub2(X: Integer); begin end;
+procedure TOu.TIn.Pub; begin end;
+procedure TImpA.Pub; begin end;
+procedure TImpB.Pub; begin end;
+procedure TImpC.Pub; begin end;
+end.
+@@ h07v.pas
+unit h07v;
+interface
+uses h07u, System.Classes;
+type
+  TX = class(TU)
+  protected
+    procedure Pub; override;
+    {$HINTS OFF} procedure {$HINTS ON} Pub2; override;
+    procedure Pub3; {$HINTS OFF} override; {$HINTS ON}
+    procedure Pub4; override; {$HINTS OFF}
+  end;
+  {$HINTS ON}
+  TY = class(TU)
+  protected
+    procedure Pub; {$HINTS OFF} override {$HINTS ON} ;
+    procedure Pub2; override {$HINTS OFF} ; {$HINTS ON}
+    procedure Pub3; override; {$HINTS OFF} final; {$HINTS ON}
+  end;
+  TP = class(TPersistent)
+  private
+    procedure Assign(Source: TPersistent); override;
+  protected
+    destructor Destroy; override;
+  end;
+  TCm = class(TComponent)
+  protected
+    constructor Create(AOwner: TComponent); override;
+  end;
+implementation
+procedure TX.Pub; begin end;
+procedure TX.Pub2; begin end;
+procedure TX.Pub3; begin end;
+procedure TX.Pub4; begin end;
+procedure TY.Pub; begin end;
+procedure TY.Pub2; begin end;
+procedure TY.Pub3; begin end;
+procedure TP.Assign(Source: TPersistent); begin end;
+destructor TP.Destroy; begin end;
+constructor TCm.Create(AOwner: TComponent); begin end;
+end.
+== h07u.pas(30) H2269 Overriding virtual method 'TGI.Pub' has lower visibility (private) than base class 'TU' (public)
+== h07u.pas(40) H2269 Overriding virtual method 'TOu.TIn.Pub' has lower visibility (private) than base class 'TU' (public)
+== h07v.pas(15) H2269 Overriding virtual method 'TY.Pub' has lower visibility (protected) than base class 'TU' (public)
+== h07v.pas(16) H2269 Overriding virtual method 'TY.Pub2' has lower visibility (protected) than base class 'TU' (public)
+== h07v.pas(21) H2269 Overriding virtual method 'TP.Assign' has lower visibility (private) than base class 'TPersistent' (public)
+== h07v.pas(23) H2269 Overriding virtual method 'TP.Destroy' has lower visibility (protected) than base class 'TPersistent' (public)
+== h07v.pas(27) H2269 Overriding virtual method 'TCm.Create' has lower visibility (protected) than base class 'TComponent' (public)
+== h07v.pas(8) H2269 Overriding virtual method 'TX.Pub2' has lower visibility (protected) than base class 'TU' (public)
+== h07v.pas(9) H2269 Overriding virtual method 'TX.Pub3' has lower visibility (protected) than base class 'TU' (public)
+
+### h08_2218cpp rtl
+@@ h08.dpr
+program h08;
+uses h08u;
+begin
+end.
+@@ h08u.pas
+unit h08u;
+interface
+type
+  TRec = record X: Integer; end;
+  PRec = ^TRec;
+  TArr = array[0..3] of Integer;
+  TPr = procedure;
+  {$M+}
+  TA = class
+  published
+    procedure P1(X: Real48);
+    procedure P2(X: PRec);
+    procedure P3(var X);
+    procedure P4(X: array of const);
+    function P5: Pointer;
+    function P6: TArr;
+    procedure P7(X: TPr);
+    procedure P10(X: Extended);
+    procedure P11(X: Comp);
+    procedure P12(X: array of Integer);
+    procedure P13(X: TClass);
+    procedure P17(X: PAnsiChar);
+    function P20: TRec;
+    procedure P24(X: TArray<Integer>);
+    procedure P26(X: Pointer);
+    procedure P27(X: PPointer);
+    procedure P28(const X);
+  end;
+  {$M-}
+implementation
+procedure TA.P1(X: Real48); begin end;
+procedure TA.P2(X: PRec); begin end;
+procedure TA.P3(var X); begin end;
+procedure TA.P4(X: array of const); begin end;
+function TA.P5: Pointer; begin Result := Default(Pointer) end;
+function TA.P6: TArr; begin Result := Default(TArr) end;
+procedure TA.P7(X: TPr); begin end;
+procedure TA.P10(X: Extended); begin end;
+procedure TA.P11(X: Comp); begin end;
+procedure TA.P12(X: array of Integer); begin end;
+procedure TA.P13(X: TClass); begin end;
+procedure TA.P17(X: PAnsiChar); begin end;
+function TA.P20: TRec; begin Result := Default(TRec) end;
+procedure TA.P24(X: TArray<Integer>); begin end;
+procedure TA.P26(X: Pointer); begin end;
+procedure TA.P27(X: PPointer); begin end;
+procedure TA.P28(const X); begin end;
+end.
+
+### c09_names
+@@ c09.dpr
+program c09;
+type
+  TG<A, B> = class
+  published
+    procedure M;
+    type
+      TN = class
+      published
+        procedure M;
+      end;
+      TNG<C> = class
+      published
+        procedure M;
+      end;
+  end;
+procedure TG<A, B>.M; begin end;
+procedure TG<A, B>.TN.M; begin end;
+procedure TG<A, B>.TNG<C>.M; begin end;
+begin
+end.
+== c09.dpr(12) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TG`2.TNG`1'
+== c09.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TG`2'
+== c09.dpr(8) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TG`2.TN'
+
+### f05_levels
+@@ f05.dpr
+program f05;
+type
+  TG<T> = class
+    type
+      TIn<T> = class
+        procedure M<T>;
+        type TDeep<T> = class end;
+      end;
+      TMid = class
+        type TMid2 = class
+          procedure M<T>;
+        end;
+      end;
+  end;
+procedure TG<T>.TIn<T>.M<T>; begin end;
+procedure TG<T>.TMid.TMid2.M<T>; begin end;
+begin
+end.
+== f05.dpr(11) H2509 Identifier 'T' conflicts with type parameters of container type
+== f05.dpr(5) H2509 Identifier 'T' conflicts with type parameters of container type
+== f05.dpr(6) H2509 Identifier 'T' conflicts with type parameters of container type
+== f05.dpr(7) H2509 Identifier 'T' conflicts with type parameters of container type
+
+### g05_eof rtl
+@@ g05u.pas
+unit g05u;
+interface
+type
+  TA = class
+    constructor Create(A: Integer);
+    constructor CreateB(A: Integer);
+  end;
+  TB = class
+    constructor Create(A: Integer); overload;
+    constructor Create(A: string); overload;
+    constructor CreateB(const A: string); overload;
+    constructor CreateB(A: string; B: Integer = 0); overload;
+    constructor CreateC(A: array of Integer);
+    constructor CreateD(A: array of Integer);
+    constructor CreateE(A: TArray<Integer>);
+    constructor CreateF(A: TArray<Integer>);
+  end;
+implementation
+constructor TA.Create(A: Integer); begin end;
+constructor TA.CreateB(A: Integer); begin end;
+constructor TB.Create(A: Integer); begin end;
+constructor TB.Create(A: string); begin end;
+constructor TB.CreateB(const A: string); begin end;
+constructor TB.CreateB(A: string; B: Integer = 0); begin end;
+constructor TB.CreateC(A: array of Integer); begin end;
+constructor TB.CreateD(A: array of Integer); begin end;
+constructor TB.CreateE(A: TArray<Integer>); begin end;
+constructor TB.CreateF(A: TArray<Integer>); begin end;
+end.
+== g05u.pas(31) W1029 Duplicate constructor 'TA.CreateB' with identical parameters will be inaccessible from C++
+== g05u.pas(31) W1029 Duplicate constructor 'TB.CreateD' with identical parameters will be inaccessible from C++
+== g05u.pas(31) W1029 Duplicate constructor 'TB.CreateF' with identical parameters will be inaccessible from C++
+
+### b08_spelling
+@@ b08.dpr
+program b08;
+type
+  TA = class
+    F: Integer;
+    procedure Meth;
+    procedure Virt; virtual;
+    procedure Ovl(X: Integer); overload; virtual;
+    procedure Ovl(X: string); overload; virtual;
+  end;
+  TB = class(TA)
+    property meth: Integer read F;
+    procedure VIRT;
+    procedure ovl(X: string);
+  end;
+procedure TA.Meth; begin end;
+procedure TA.Virt; begin end;
+procedure TA.Ovl(X: Integer); begin end;
+procedure TA.Ovl(X: string); begin end;
+procedure TB.VIRT; begin end;
+procedure TB.ovl(X: string); begin end;
+begin
+end.
+== b08.dpr(11) W1009 Redeclaration of 'meth' hides a member in the base class
+== b08.dpr(12) W1010 Method 'Virt' hides virtual method of base type 'TA'
+== b08.dpr(13) W1010 Method 'Ovl' hides virtual method of base type 'TA'
+
+### a25_operator
+@@ a25.dpr
+program a25;
+type
+  TA = class
+    procedure Add; virtual;
+    procedure Implicit; virtual;
+  end;
+  TR = record
+    class operator Add(A, B: TR): TR;
+    procedure Implicit;
+  end;
+  TB = class(TA)
+    function Add(X: Integer): Integer;
+    class procedure Implicit; static;
+  end;
+procedure TA.Add; begin end;
+procedure TA.Implicit; begin end;
+class operator TR.Add(A, B: TR): TR; begin Result := Default(TR) end;
+procedure TR.Implicit; begin end;
+function TB.Add(X: Integer): Integer; begin Result := Default(Integer) end;
+class procedure TB.Implicit; begin end;
+begin
+end.
+== a25.dpr(12) W1010 Method 'Add' hides virtual method of base type 'TA'
+== a25.dpr(13) W1010 Method 'Implicit' hides virtual method of base type 'TA'
+
+### k01_override_overload rtl
+@@ k01.dpr
+program k01;
+type
+  TA = class
+    procedure E(X: Integer); overload; virtual;
+    procedure E(X: string); overload; virtual;
+    procedure G(X: Integer); virtual;
+    constructor Create(X: Integer); overload; virtual;
+    constructor Create(X: string); overload;
+  end;
+  TB = class(TA)
+    procedure E(X: Integer); override;
+    procedure G(X: Integer); override;
+    constructor Create(X: Integer); override;
+  end;
+  TC = class(TB)
+    procedure E(X: Char); overload;
+    procedure E(X: string); overload;
+    procedure G(X: Char); overload;
+    constructor Create(X: Char; Y: Integer = 0); overload;
+    constructor Create(X: Char; const Y: string); overload;
+  end;
+  TD = class(TB)
+    procedure E(X: Char);
+    constructor Create(X: Boolean);
+  end;
+  TE = class(TB)
+    procedure E(X: Integer); overload;
+    constructor Create(X: Integer); overload;
+  end;
+  TF = class(TA)
+    procedure G(X1, Y1: Integer); overload;
+    procedure G(X: Integer); overload; override;
+    function G(P: Pointer): Boolean; overload;
+  end;
+  TG = class(TA)
+    procedure G(X: Integer); override;
+    procedure G(X1, Y1: Integer); overload;
+  end;
+  TH = class(TA)
+    procedure G(X1, Y1: Integer); overload;
+    procedure G(X: Integer); override;
+  end;
+  TI = class(TF)
+    procedure G(X: string); overload;
+    procedure G(X: Integer); overload;
+  end;
+  TJ = class(TG)
+    procedure G(X: string); overload;
+    procedure G(X: Integer); overload;
+  end;
+procedure TA.E(X: Integer); begin end;
+procedure TA.E(X: string); begin end;
+procedure TA.G(X: Integer); begin end;
+constructor TA.Create(X: Integer); begin end;
+constructor TA.Create(X: string); begin end;
+procedure TB.E(X: Integer); begin end;
+procedure TB.G(X: Integer); begin end;
+constructor TB.Create(X: Integer); begin end;
+procedure TC.E(X: Char); begin end;
+procedure TC.E(X: string); begin end;
+procedure TC.G(X: Char); begin end;
+constructor TC.Create(X: Char; Y: Integer = 0); begin end;
+constructor TC.Create(X: Char; const Y: string); begin end;
+procedure TD.E(X: Char); begin end;
+constructor TD.Create(X: Boolean); begin end;
+procedure TE.E(X: Integer); begin end;
+constructor TE.Create(X: Integer); begin end;
+procedure TF.G(X1, Y1: Integer); begin end;
+procedure TF.G(X: Integer); begin end;
+function TF.G(P: Pointer): Boolean; begin Result := Default(Boolean) end;
+procedure TG.G(X: Integer); begin end;
+procedure TG.G(X1, Y1: Integer); begin end;
+procedure TH.G(X1, Y1: Integer); begin end;
+procedure TH.G(X: Integer); begin end;
+procedure TI.G(X: string); begin end;
+procedure TI.G(X: Integer); begin end;
+procedure TJ.G(X: string); begin end;
+procedure TJ.G(X: Integer); begin end;
+begin
+end.
+== k01.dpr(17) W1010 Method 'E' hides virtual method of base type 'TA'
+== k01.dpr(18) W1010 Method 'G' hides virtual method of base type 'TB'
+== k01.dpr(27) W1010 Method 'E' hides virtual method of base type 'TB'
+== k01.dpr(28) W1010 Method 'Create' hides virtual method of base type 'TB'
+== k01.dpr(31) W1010 Method 'G' hides virtual method of base type 'TA'
+== k01.dpr(33) W1010 Method 'G' hides virtual method of base type 'TA'
+== k01.dpr(37) W1010 Method 'G' hides virtual method of base type 'TA'
+== k01.dpr(40) W1010 Method 'G' hides virtual method of base type 'TA'
+== k01.dpr(45) W1010 Method 'G' hides virtual method of base type 'TF'
+== k01.dpr(48) W1010 Method 'G' hides virtual method of base type 'TG'
+== k01.dpr(49) W1010 Method 'G' hides virtual method of base type 'TG'
+
+### k02_override_between
+@@ k02.dpr
+program k02;
+uses k02u;
+begin
+end.
+@@ k02u.pas
+unit k02u;
+interface
+type
+  TBase = class
+  protected
+    function GetText: string; overload; virtual;
+  public
+    function GetText(X: Integer): string; overload; virtual;
+    procedure Run; overload; virtual;
+  end;
+  TMid = class(TBase)
+  public
+    function GetText(X: Integer): string; override;
+  protected
+    procedure Run(X: Integer); reintroduce; overload;
+  end;
+  TDer = class(TMid)
+  protected
+    function gettext: string; override;
+    procedure run; override;
+  end;
+implementation
+function TBase.GetText: string; begin Result := Default(string) end;
+function TBase.GetText(X: Integer): string; begin Result := Default(string) end;
+procedure TBase.Run; begin end;
+function TMid.GetText(X: Integer): string; begin Result := Default(string) end;
+procedure TMid.Run(X: Integer); begin end;
+function TDer.gettext: string; begin Result := Default(string) end;
+procedure TDer.run; begin end;
+end.
+== k02u.pas(19) H2365 Override method TDer.gettext should match case of ancestor TBase.GetText
+== k02u.pas(20) H2365 Override method TDer.run should match case of ancestor TBase.Run
+== k02u.pas(21) H2269 Overriding virtual method 'TDer.Run' has lower visibility (protected) than base class 'TMid' (public)
+
+### k03_2269_more
+@@ k03.dpr
+program k03;
+uses k03u;
+begin
+end.
+@@ k03u.pas
+unit k03u;
+interface
+type
+  TA = class
+  public
+    procedure M; virtual;
+    procedure N; virtual;
+    procedure K; virtual;
+    procedure Run; overload; virtual;
+    procedure Go; overload; virtual;
+    procedure Go(X: string); overload; virtual;
+  end;
+  TB = class(TA)
+  end;
+  TMid = class(TB)
+  protected
+    procedure Run(X: Integer); reintroduce; overload;
+  public
+    procedure Go(X: string); override;
+  end;
+  TC = class(TMid)
+  protected
+    procedure M; override;
+    procedure n; override;
+    procedure
+      K
+      ;
+      override
+      ;
+    procedure Run; override;
+    procedure Go; override;
+    procedure Tail;
+  end;
+implementation
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+procedure TA.K; begin end;
+procedure TA.Run; begin end;
+procedure TA.Go; begin end;
+procedure TA.Go(X: string); begin end;
+procedure TMid.Run(X: Integer); begin end;
+procedure TMid.Go(X: string); begin end;
+procedure TC.M; begin end;
+procedure TC.n; begin end;
+procedure TC.K; begin end;
+procedure TC.Run; begin end;
+procedure TC.Go; begin end;
+procedure TC.Tail; begin end;
+end.
+== k03u.pas(23) H2269 Overriding virtual method 'TC.M' has lower visibility (protected) than base class 'TMid' (public)
+== k03u.pas(24) H2365 Override method TC.n should match case of ancestor TA.N
+== k03u.pas(25) H2269 Overriding virtual method 'TC.N' has lower visibility (protected) than base class 'TMid' (public)
+== k03u.pas(26) H2269 Overriding virtual method 'TC.K' has lower visibility (protected) than base class 'TMid' (public)
+== k03u.pas(30) H2269 Overriding virtual method 'TC.Run' has lower visibility (protected) than base class 'TMid' (public)
+== k03u.pas(31) H2269 Overriding virtual method 'TC.Go' has lower visibility (protected) than base class 'TMid' (public)
+
+### g06_ctor_real rtl
+@@ g06.dpr
+program g06;
+uses g06u;
+begin
+end.
+@@ g06u.pas
+unit g06u;
+interface
+uses System.Classes;
+type
+  JsonString = string;
+  TS = class
+  public
+    constructor Create;
+    constructor CreateEmpty(A: Boolean = True); virtual;
+    constructor CreateFromXML(const AXML: string); overload; virtual;
+    constructor CreateFromJSON(const AJSON: JsonString); overload; virtual;
+    constructor CreateFromJSON(const V: TObject); overload; virtual;
+    constructor CreateFromStream(const S: TStream);
+    constructor CreateFromFile(const AFileName: string);
+  end;
+  T1 = class
+    constructor A(const X: string); virtual;
+    constructor B(const X: string);
+  end;
+  T2 = class
+    constructor A(const X: string);
+    constructor B(const X: string); virtual;
+  end;
+  T3 = class
+    constructor A(const X: string); overload;
+    constructor A(X: Integer); overload;
+    constructor B(const X: string);
+  end;
+  T4 = class
+    constructor A(const X: string);
+    constructor B(const X: string); overload;
+    constructor B(X: Integer); overload;
+  end;
+  T5 = class
+    constructor A(const X: string);
+    constructor B(const X: JsonString);
+  end;
+  T6 = class(TComponent)
+  public
+    constructor CreateBase(AOwner: TComponent; ASave: Boolean = True);
+    constructor Create(AOwner: TComponent); overload; override;
+    constructor Create(AOwner: TComponent; AShow: Boolean); reintroduce; overload;
+  end;
+  T7 = class
+    constructor A(const X: string);
+    constructor B(const X: string);
+  end;
+  T8 = class(TComponent)
+  public
+    constructor A(const X: string);
+    constructor B(const X: string);
+  end;
+  T9 = class
+    constructor A(const X: string); virtual;
+    constructor B(const X: string); virtual;
+  end;
+  T10 = class(TComponent)
+  public
+    constructor Create(AOwner: TComponent); override;
+    constructor CreateNew(AOwner: TComponent);
+    constructor CreateOther(AOwner: TComponent); virtual;
+  end;
+  T11 = class(T7)
+    constructor C(const X: string);
+    constructor D(const X: string);
+  end;
+implementation
+constructor TS.Create; begin end;
+constructor TS.CreateEmpty(A: Boolean = True); begin end;
+constructor TS.CreateFromXML(const AXML: string); begin end;
+constructor TS.CreateFromJSON(const AJSON: JsonString); begin end;
+constructor TS.CreateFromJSON(const V: TObject); begin end;
+constructor TS.CreateFromStream(const S: TStream); begin end;
+constructor TS.CreateFromFile(const AFileName: string); begin end;
+constructor T1.A(const X: string); begin end;
+constructor T1.B(const X: string); begin end;
+constructor T2.A(const X: string); begin end;
+constructor T2.B(const X: string); begin end;
+constructor T3.A(const X: string); begin end;
+constructor T3.A(X: Integer); begin end;
+constructor T3.B(const X: string); begin end;
+constructor T4.A(const X: string); begin end;
+constructor T4.B(const X: string); begin end;
+constructor T4.B(X: Integer); begin end;
+constructor T5.A(const X: string); begin end;
+constructor T5.B(const X: JsonString); begin end;
+constructor T6.CreateBase(AOwner: TComponent; ASave: Boolean = True); begin end;
+constructor T6.Create(AOwner: TComponent); begin end;
+constructor T6.Create(AOwner: TComponent; AShow: Boolean); begin end;
+constructor T7.A(const X: string); begin end;
+constructor T7.B(const X: string); begin end;
+constructor T8.A(const X: string); begin end;
+constructor T8.B(const X: string); begin end;
+constructor T9.A(const X: string); begin end;
+constructor T9.B(const X: string); begin end;
+constructor T10.Create(AOwner: TComponent); begin end;
+constructor T10.CreateNew(AOwner: TComponent); begin end;
+constructor T10.CreateOther(AOwner: TComponent); begin end;
+constructor T11.C(const X: string); begin end;
+constructor T11.D(const X: string); begin end;
+end.
+== g06u.pas(103) W1029 Duplicate constructor 'T1.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T10.CreateNew' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T10.CreateOther' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T11.D' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T2.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T3.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T4.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T5.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T6.Create' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T7.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T8.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'T9.B' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'TS.CreateFromFile' with identical parameters will be inaccessible from C++
+== g06u.pas(103) W1029 Duplicate constructor 'TS.CreateFromJSON' with identical parameters will be inaccessible from C++
+
+### k04_rtti_abstract rtl
+@@ k04.dpr
+program k04;
+uses System.Rtti, System.Classes;
+type
+  TX = class(TRttiMethod)
+  private
+    constructor Create(A: Integer);
+  end;
+  TXH = class helper for TRttiType
+    function Make: TRttiMethod;
+  end;
+  TMyStrings = class(TStrings)
+  end;
+constructor TX.Create(A: Integer); begin end;
+function TXH.Make: TRttiMethod;
+begin
+  Result := TX.Create(1);
+end;
+var
+  M: TRttiMethod;
+  S: TStrings;
+begin
+  M := TX.Create(1);
+  S := TMyStrings.Create;
+end.
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.DispatchInvoke'
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetCallingConvention'
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetMethodKind'
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetParameters'
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetReturnType'
+== k04.dpr(16) W1020 Constructing instance of 'TX' containing abstract method 'TRttiNamedObject.GetName'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.DispatchInvoke'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetCallingConvention'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetMethodKind'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetParameters'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiMethod.GetReturnType'
+== k04.dpr(22) W1020 Constructing instance of 'TX' containing abstract method 'TRttiNamedObject.GetName'
+== k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Clear'
+== k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Delete'
+== k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Get'
+== k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.GetCount'
+== k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Insert'

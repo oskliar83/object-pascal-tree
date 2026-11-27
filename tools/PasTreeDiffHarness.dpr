@@ -1322,9 +1322,10 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..13] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..14] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
-    'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir');
+    'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir',
+    'declwarn');
 
 var
   GScenarioDir: string;
@@ -1648,6 +1649,70 @@ begin
     ScenarioStep('HubH.pas', LHub('', '', ' deprecated'));
     ScenarioStep('HubH.pas', LHub(' platform', '', ' deprecated'));
     ScenarioStep('HubH.pas', LHub('', '', ''));
+  end
+  // The declaration hints and warnings (spec 12.2.x, 13.1.1, 13.2.1), run
+  // with -warnings -hints: the consumer's class descends from the hub's, and
+  // each edit of the hub changes what one of the consumer's declarations is
+  // told - a method turns virtual (W1010), a virtual one is respelled
+  // (H2365), a method turns abstract (W1020 at the consumer's constructor
+  // call), a public virtual turns protected (H2269 goes), a method turns
+  // into a property (W1009 goes), the class gains $M+ (W1055 goes); then all
+  // at once and back.
+  else if SameText(AName, 'declwarn') then
+  begin
+    var LHubD: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LV, LName, LAb, LAbBody, LVis, LMem, LMemBody, LM: string;
+      begin
+        LV := ''; LName := 'Foo'; LAb := ''; LVis := 'public'; LM := '';
+        LAbBody := 'procedure TBase.Ab; begin end;';
+        LMem := '    procedure Mem;';
+        LMemBody := 'procedure TBase.Mem; begin end;';
+        if AMask and 1 <> 0 then LV := ' virtual;';
+        if AMask and 2 <> 0 then LName := 'FOO';
+        if AMask and 4 <> 0 then
+        begin
+          LAb := ' virtual; abstract;';
+          LAbBody := '';
+        end;
+        if AMask and 8 <> 0 then LVis := 'protected';
+        if AMask and 16 <> 0 then
+        begin
+          LMem := '    property Mem: Integer read FMem;';
+          LMemBody := '';
+        end;
+        if AMask and 32 <> 0 then LM := '{$M+}';
+        Result := Lines(['unit HubD;', 'interface', 'type', '  ' + LM,
+          '  TBase = class', '  private', '    FMem: Integer;',
+          '  ' + LVis, '    procedure Pub; virtual;', '  public',
+          '    procedure V;' + LV, '    procedure ' + LName + '; virtual;',
+          '    procedure Ab;' + LAb, LMem, '    constructor Make;',
+          '    function GetMem: Integer;', '  end;', '  {$M-}',
+          'implementation', 'procedure TBase.Pub; begin end;',
+          'procedure TBase.V; begin end;',
+          'procedure TBase.' + LName + '; begin end;', LAbBody, LMemBody,
+          'constructor TBase.Make; begin end;',
+          'function TBase.GetMem: Integer; begin Result := FMem; end;',
+          'end.']);
+      end;
+    ScenarioFile('HubD.pas', LHubD(0));
+    ScenarioFile('ConsD.pas', Lines(['unit ConsD;', 'interface',
+      'uses HubD;', 'type', '  TDer = class(TBase)', '  private',
+      '    FX: Integer;', '  protected', '    procedure Pub; override;',
+      '  public', '    procedure V;', '    procedure Foo; override;',
+      '    property Mem: Integer read FX;', '  published',
+      '    procedure P;', '  end;', 'procedure Run;', 'implementation',
+      'procedure TDer.Pub; begin end;', 'procedure TDer.V; begin end;',
+      'procedure TDer.Foo; begin end;', 'procedure TDer.P; begin end;',
+      'procedure Run;', 'begin', '  TBase.Make;', 'end;', 'end.']));
+    ScenarioFile('AppD.dpr', Lines(['program AppD;', 'uses HubD, ConsD;',
+      'begin', '  Run;', 'end.']));
+    for var LBit in [1, 2, 4, 8, 16, 32, 63] do
+    begin
+      ScenarioStep('HubD.pas', LHubD(LBit));
+      ScenarioStep('HubD.pas', LHubD(0));
+    end;
   end;
 
   for var LFile in TDirectory.GetFiles(GScenarioDir, '*.dpr') do

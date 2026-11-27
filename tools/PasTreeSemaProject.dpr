@@ -1725,11 +1725,15 @@ begin
       else
         GProj.AnalyzeFile(GPath);
       GSW.Stop;
-      for GIdx := 0 to GProj.ModelCount - 1 do
-      begin
-        Writeln('=== ', GProj.ModelFile(GIdx), ' ===');
-        Write(DumpSemaModel(GProj.Model(GIdx)));
-      end;
+      // -rows asks for the diagnostics alone, a line each, not the models.
+      if GRows <> '' then
+        WriteDiagRows(GRows)
+      else
+        for GIdx := 0 to GProj.ModelCount - 1 do
+        begin
+          Writeln('=== ', GProj.ModelFile(GIdx), ' ===');
+          Write(DumpSemaModel(GProj.Model(GIdx)));
+        end;
       ReportChains;
       if GSingle then
         GMode := 'SingleThread'
