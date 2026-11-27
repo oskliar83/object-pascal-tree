@@ -195,7 +195,7 @@ type
     GenericParams: TList<TPasDcuDecl>; // the A6 list of a generic routine (dkType rows naming tkGenericParam entries)
     GenericParamTypes: TArray<Integer>; // A7: type index per generic parameter
     // ConstAddInfo
-    CaiFlags: Integer;         // $1 deprecated, $2 platform, $4 library
+    CaiFlags: Integer;         // $1 deprecated, $2 platform, $4 library, $10 experimental
     HasDeprecated: Boolean;
     DeprecatedMsg: string;
     // the bytes in the data block a typed constant or string block owns,
@@ -414,6 +414,9 @@ const
   caiDeprecated = $1;
   caiPlatform = $2;
   caiLibrary = $4;
+  caiExperimental = $10;
+  // The four hint directives (spec 2.5.2).
+  cCaiHints = caiDeprecated or caiPlatform or caiLibrary or caiExperimental;
 
 implementation
 

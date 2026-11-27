@@ -1,0 +1,2674 @@
+; Hint-directive warnings W1000-W1007 (spec 2.5.2, 1.2.1): probe programs and
+; the rows dcc64 37.0 printed for them (a row dcc prints twice is listed
+; once). Read by HintDirectiveSmoke. Format:
+;   ### <name>      a probe; its first file is the root
+;   @@ <file>       a source file, its text following
+;   == <file>(<line>) <code> <message>   a row dcc reports
+
+### a01_sites
+@@ a01.dpr
+program a01;
+uses a01u;
+type
+  TDesc = class(TOldC)
+  end;
+  TRef = class of TOldC;
+  TArr = array of TOld;
+  PRec = ^TOldRec;
+  TFn = function(A: TOld): TOld;
+var
+  V: TOld;
+  C: TOldC;
+  R: TOldRec;
+  P: procedure;
+  I: Integer;
+  O: TObject;
+begin
+  OldProc;
+  I := OldFunc;
+  I := OldFunc + OldFunc;
+  P := OldProc;
+  P := @OldProc;
+  I := OldConst;
+  I := OldVar;
+  OldVar := 2;
+  I := Integer(TOld(I));
+  O := nil;
+  if O is TOldC then ;
+  C := O as TOldC;
+  C := TOldC.Create;
+  I := SizeOf(TOld);
+  I := SizeOf(OldVar);
+  a01u.OldProc;
+  I := a01u.OldConst;
+  V := Low(TOld);
+  if TypeInfo(TOld) = nil then ;
+  R.X := 1;
+end.
+@@ a01u.pas
+unit a01u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+  end deprecated;
+  TOldRec = record
+    X: Integer;
+  end deprecated 'rec text';
+procedure OldProc; deprecated;
+function OldFunc: Integer; deprecated 'use NewFunc';
+const
+  OldConst = 5 deprecated;
+var
+  OldVar: Integer deprecated;
+implementation
+procedure OldProc;
+begin
+end;
+function OldFunc: Integer;
+begin
+  Result := 1;
+end;
+end.
+== a01.dpr(11) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(12) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(13) W1000 Symbol 'TOldRec' is deprecated: 'rec text'
+== a01.dpr(18) W1000 Symbol 'OldProc' is deprecated
+== a01.dpr(19) W1000 Symbol 'OldFunc' is deprecated: 'use NewFunc'
+== a01.dpr(20) W1000 Symbol 'OldFunc' is deprecated: 'use NewFunc'
+== a01.dpr(21) W1000 Symbol 'OldProc' is deprecated
+== a01.dpr(22) W1000 Symbol 'OldProc' is deprecated
+== a01.dpr(23) W1000 Symbol 'OldConst' is deprecated
+== a01.dpr(24) W1000 Symbol 'OldVar' is deprecated
+== a01.dpr(25) W1000 Symbol 'OldVar' is deprecated
+== a01.dpr(26) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(28) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(29) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(30) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(31) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(32) W1000 Symbol 'OldVar' is deprecated
+== a01.dpr(33) W1000 Symbol 'OldProc' is deprecated
+== a01.dpr(34) W1000 Symbol 'OldConst' is deprecated
+== a01.dpr(35) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(36) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(4) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(6) W1000 Symbol 'TOldC' is deprecated
+== a01.dpr(7) W1000 Symbol 'TOld' is deprecated
+== a01.dpr(8) W1000 Symbol 'TOldRec' is deprecated: 'rec text'
+== a01.dpr(9) W1000 Symbol 'TOld' is deprecated
+
+### a02_members
+@@ a02.dpr
+program a02;
+uses a02u;
+type
+  TD = class(TC)
+    procedure V1; override;
+    procedure V2; override;
+  end;
+  TImpl = class(TInterfacedObject, II)
+    procedure IM;
+    procedure IM2;
+  end;
+procedure TD.V1;
+begin
+  inherited;
+end;
+procedure TD.V2;
+begin
+  inherited V2;
+  inherited V1;
+end;
+procedure TImpl.IM;
+begin
+end;
+procedure TImpl.IM2;
+begin
+end;
+var
+  C: TC;
+  D: TD;
+  R: TR;
+  I: Integer;
+  Intf: II;
+begin
+  C := TC.Create;
+  C := TC.OldCreate;
+  C.OldM;
+  C.V1;
+  I := C.OldF;
+  C.OldF := 1;
+  I := C.PropOverOldGetter;
+  C.PropOverOldGetter := 2;
+  I := C.PropOverOldField;
+  TC.OldClassM;
+  I := TC.OldClassVar;
+  I := TC.OldNestedConst;
+  D := TD.Create;
+  D.OldM;
+  D.V1;
+  with C do
+    OldM;
+  R.OldField := 1;
+  R.OldRM;
+  Intf := TImpl.Create;
+  Intf.IM;
+  I := Ord(evOld);
+end.
+@@ a02u.pas
+unit a02u;
+interface
+type
+  TEnum = (evNew, evOld);
+  TC = class
+  private
+    function GetP: Integer; deprecated;
+    procedure SetP(V: Integer); deprecated;
+  public
+    OldF: Integer deprecated;
+    class var OldClassVar: Integer deprecated;
+    const OldNestedConst = 3 deprecated;
+    constructor OldCreate; deprecated;
+    procedure OldM; deprecated;
+    procedure V1; virtual; deprecated;
+    procedure V2; virtual; deprecated 'v2 text';
+    class procedure OldClassM; deprecated;
+    property PropOverOldGetter: Integer read GetP write SetP;
+    property PropOverOldField: Integer read OldF;
+  end;
+  TR = record
+    OldField: Integer deprecated;
+    procedure OldRM; deprecated;
+  end;
+  II = interface
+    procedure IM; deprecated;
+    procedure IM2;
+  end;
+implementation
+constructor TC.OldCreate;
+begin
+end;
+function TC.GetP: Integer;
+begin
+  Result := OldF;
+end;
+procedure TC.SetP(V: Integer);
+begin
+  OldF := V;
+end;
+procedure TC.OldM;
+begin
+  OldM;
+  V1;
+end;
+procedure TC.V1;
+begin
+end;
+procedure TC.V2;
+begin
+end;
+class procedure TC.OldClassM;
+begin
+end;
+procedure TR.OldRM;
+begin
+end;
+end.
+== a02.dpr(14) W1000 Symbol 'V1' is deprecated
+== a02.dpr(18) W1000 Symbol 'V2' is deprecated: 'v2 text'
+== a02.dpr(19) W1000 Symbol 'V1' is deprecated
+== a02.dpr(35) W1000 Symbol 'OldCreate' is deprecated
+== a02.dpr(36) W1000 Symbol 'OldM' is deprecated
+== a02.dpr(37) W1000 Symbol 'V1' is deprecated
+== a02.dpr(38) W1000 Symbol 'OldF' is deprecated
+== a02.dpr(39) W1000 Symbol 'OldF' is deprecated
+== a02.dpr(43) W1000 Symbol 'OldClassM' is deprecated
+== a02.dpr(44) W1000 Symbol 'OldClassVar' is deprecated
+== a02.dpr(45) W1000 Symbol 'OldNestedConst' is deprecated
+== a02.dpr(47) W1000 Symbol 'OldM' is deprecated
+== a02.dpr(5) W1000 Symbol 'V1' is deprecated
+== a02.dpr(50) W1000 Symbol 'OldM' is deprecated
+== a02.dpr(51) W1000 Symbol 'OldField' is deprecated
+== a02.dpr(52) W1000 Symbol 'OldRM' is deprecated
+== a02.dpr(54) W1000 Symbol 'IM' is deprecated
+== a02.dpr(56) W1000 Symbol 'V1' is deprecated
+== a02.dpr(6) W1000 Symbol 'V2' is deprecated: 'v2 text'
+== a02u.pas(18) W1000 Symbol 'GetP' is deprecated
+== a02u.pas(18) W1000 Symbol 'SetP' is deprecated
+== a02u.pas(19) W1000 Symbol 'OldF' is deprecated
+== a02u.pas(35) W1000 Symbol 'OldF' is deprecated
+== a02u.pas(39) W1000 Symbol 'OldF' is deprecated
+== a02u.pas(43) W1000 Symbol 'OldM' is deprecated
+== a02u.pas(44) W1000 Symbol 'V1' is deprecated
+== a02u.pas(45) W1000 Symbol 'V1' is deprecated
+
+### a03_sameunit
+@@ a03.dpr
+program a03;
+uses a03u;
+begin
+  NewProc;
+end.
+@@ a03u.pas
+unit a03u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+    F: TOld;
+    procedure M;
+    procedure M2(A: TOldC);
+  end deprecated;
+  TUser = class
+    F: TOld;
+    G: TOldC;
+  end;
+procedure OldProc; deprecated;
+procedure OldProc2; deprecated;
+procedure NewProc;
+procedure PlatProc; platform;
+procedure OldUsesPlat; deprecated;
+var
+  G1: TOld;
+implementation
+procedure OldProc;
+begin
+  OldProc;
+end;
+procedure OldProc2;
+var L: TOld;
+begin
+  OldProc;
+  PlatProc;
+end;
+procedure NewProc;
+var L: TOld; C: TOldC;
+begin
+  OldProc;
+  C := TOldC.Create;
+  C.M;
+end;
+procedure PlatProc;
+begin
+  OldProc;
+  PlatProc;
+end;
+procedure OldUsesPlat;
+begin
+  PlatProc;
+end;
+procedure TOldC.M;
+var X: TOldC;
+begin
+  M;
+  X := TOldC.Create;
+  OldProc;
+end;
+procedure TOldC.M2(A: TOldC);
+begin
+end;
+end.
+== a03u.pas(11) W1000 Symbol 'TOld' is deprecated
+== a03u.pas(12) W1000 Symbol 'TOldC' is deprecated
+== a03u.pas(20) W1000 Symbol 'TOld' is deprecated
+== a03u.pas(30) W1002 Symbol 'PlatProc' is specific to a platform
+== a03u.pas(33) W1000 Symbol 'TOld' is deprecated
+== a03u.pas(33) W1000 Symbol 'TOldC' is deprecated
+== a03u.pas(35) W1000 Symbol 'OldProc' is deprecated
+== a03u.pas(36) W1000 Symbol 'TOldC' is deprecated
+== a03u.pas(37) W1000 Symbol 'M' is deprecated
+== a03u.pas(41) W1000 Symbol 'OldProc' is deprecated
+== a03u.pas(46) W1002 Symbol 'PlatProc' is specific to a platform
+== a03u.pas(55) W1000 Symbol 'TOldC' is deprecated
+== a03u.pas(6) W1000 Symbol 'TOld' is deprecated
+
+### a04_overload
+@@ a04.dpr
+program a04;
+uses a04u;
+var P: procedure(A: Integer); Q: procedure(A: string);
+begin
+  Ov(1);
+  Ov('s');
+  Ov(1.5);
+  P := Ov;
+  Q := Ov;
+  P := @Ov;
+  Ov;
+  Nv;
+  P := All;
+  Q := All;
+end.
+@@ a04u.pas
+unit a04u;
+interface
+procedure Ov(A: Integer); overload; deprecated;
+procedure Ov(A: string); overload;
+procedure Ov(A: Double); overload; deprecated 'dbl';
+procedure Ov; overload;
+procedure Nv(A: Integer); overload;
+procedure Nv; overload; deprecated;
+procedure All(A: Integer); overload; deprecated;
+procedure All(A: string); overload; deprecated;
+implementation
+procedure Ov;
+begin
+end;
+procedure Nv(A: Integer);
+begin
+end;
+procedure Nv;
+begin
+end;
+procedure All(A: Integer);
+begin
+end;
+procedure All(A: string);
+begin
+end;
+procedure Ov(A: Integer);
+begin
+end;
+procedure Ov(A: string);
+begin
+  Ov(1);
+end;
+procedure Ov(A: Double);
+begin
+end;
+end.
+== a04.dpr(10) W1000 Symbol 'Ov' is deprecated
+== a04.dpr(12) W1000 Symbol 'Nv' is deprecated
+== a04.dpr(13) W1000 Symbol 'All' is deprecated
+== a04.dpr(14) W1000 Symbol 'All' is deprecated
+== a04.dpr(5) W1000 Symbol 'Ov' is deprecated
+== a04.dpr(7) W1000 Symbol 'Ov' is deprecated: 'dbl'
+== a04.dpr(8) W1000 Symbol 'Ov' is deprecated
+== a04u.pas(32) W1000 Symbol 'Ov' is deprecated
+
+### a05_const_alias
+@@ a05.dpr
+program a05;
+uses a05u;
+const
+  K2 = OldK + 1;
+  K3 = K2 + 1;
+type
+  TA1 = TOld;
+  TA2 = type TOld;
+  TArr = array[0..OldK] of Integer;
+  TSub = 0..OldK;
+var
+  V1: TA1;
+  V2: TAliasOfOld;
+  V3: TAliasDep;
+  V4: TNewAliasDep;
+  I: Integer;
+  A: array[1..OldK] of Byte;
+begin
+  I := 5;
+  case I of
+    OldK: ;
+  end;
+  V1 := 1; V2 := 1; V3 := 1; V4 := 1;
+  I := K3;
+end.
+@@ a05u.pas
+unit a05u;
+interface
+const
+  OldK = 5 deprecated;
+  NewK = OldK + 1;
+type
+  TOld = Integer deprecated;
+  TAliasOfOld = TOld;
+  TAliasDep = TOld deprecated 'alias';
+  TNew = Integer;
+  TNewAliasDep = TNew deprecated;
+implementation
+end.
+== a05.dpr(10) W1000 Symbol 'OldK' is deprecated
+== a05.dpr(14) W1000 Symbol 'TAliasDep' is deprecated: 'alias'
+== a05.dpr(15) W1000 Symbol 'TNewAliasDep' is deprecated
+== a05.dpr(17) W1000 Symbol 'OldK' is deprecated
+== a05.dpr(21) W1000 Symbol 'OldK' is deprecated
+== a05.dpr(4) W1000 Symbol 'OldK' is deprecated
+== a05.dpr(7) W1000 Symbol 'TOld' is deprecated
+== a05.dpr(8) W1000 Symbol 'TOld' is deprecated
+== a05.dpr(9) W1000 Symbol 'OldK' is deprecated
+== a05u.pas(5) W1000 Symbol 'OldK' is deprecated
+== a05u.pas(8) W1000 Symbol 'TOld' is deprecated
+== a05u.pas(9) W1000 Symbol 'TOld' is deprecated
+
+### a08_library
+@@ a08.dpr
+program a08;
+uses a08u;
+var V: TLibT; I: Integer; C: TLibC;
+begin
+  V := nil;
+  I := LibK;
+  I := LibV;
+  C := nil;
+  C.LibF := 1;
+  C.LibM;
+end.
+@@ a08u.pas
+unit a08u;
+interface
+type
+  TLibT = procedure library;
+  TLibC = class
+    LibF: Integer library;
+    procedure LibM; virtual; library;
+  end library;
+const
+  LibK = 1 library;
+var
+  LibV: Integer library;
+implementation
+procedure TLibC.LibM; begin end;
+end.
+== a08.dpr(10) W1001 Symbol 'LibM' is specific to a library
+== a08.dpr(11) W1001 Symbol 'LibM' is specific to a library
+== a08.dpr(3) W1001 Symbol 'TLibC' is specific to a library
+== a08.dpr(3) W1001 Symbol 'TLibT' is specific to a library
+== a08.dpr(6) W1001 Symbol 'LibK' is specific to a library
+== a08.dpr(7) W1001 Symbol 'LibV' is specific to a library
+== a08.dpr(9) W1001 Symbol 'LibF' is specific to a library
+
+### a09_implicit
+@@ a09.dpr
+program a09;
+uses a09u;
+var
+  A, B: TR;
+  C: TColl;
+  I: Integer;
+  H: TMine;
+  S: string;
+begin
+  C := TColl.Create;
+  I := C[1];
+  H := nil;
+  H.HelpM;
+  S := 'x';
+  S.OldSH;
+  C.Free;
+end.
+@@ a09u.pas
+unit a09u;
+interface
+type
+  TMine = class
+  end;
+  TR = record
+    class operator Add(const A, B: TR): TR; deprecated;
+    class operator Implicit(A: Integer): TR; deprecated 'impl';
+    class operator Implicit(const A: TR): Integer; deprecated;
+  end;
+  TEnum = class
+    function GetCurrent: Integer; deprecated;
+    function MoveNext: Boolean; deprecated;
+    property Current: Integer read GetCurrent;
+  end;
+  TColl = class
+    function GetItem(I: Integer): Integer; deprecated;
+    function GetEnumerator: TEnum; deprecated;
+    property Items[I: Integer]: Integer read GetItem; default;
+    destructor Destroy; override; deprecated;
+  end;
+  TOldHelper = class helper for TMine
+    procedure HelpM;
+  end deprecated;
+  TStrH = record helper for string
+    procedure OldSH; deprecated;
+  end;
+implementation
+class operator TR.Add(const A, B: TR): TR; begin end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 0; end;
+function TEnum.GetCurrent: Integer; begin Result := 0; end;
+function TEnum.MoveNext: Boolean; begin Result := False; end;
+function TColl.GetItem(I: Integer): Integer; begin Result := 0; end;
+function TColl.GetEnumerator: TEnum; begin Result := TEnum.Create; end;
+destructor TColl.Destroy; begin inherited; end;
+procedure TOldHelper.HelpM; begin end;
+procedure TStrH.OldSH; begin end;
+end.
+== a09.dpr(13) W1000 Symbol 'HelpM' is deprecated
+== a09.dpr(15) W1000 Symbol 'OldSH' is deprecated
+== a09u.pas(14) W1000 Symbol 'GetCurrent' is deprecated
+== a09u.pas(19) W1000 Symbol 'GetItem' is deprecated
+
+### a10_attr
+@@ a10.dpr
+program a10;
+uses a10u;
+type
+  [Old]
+  TA = class
+    [OldAttribute]
+    procedure M;
+    [New(OldK)]
+    procedure N;
+  end;
+procedure TA.M; begin end;
+procedure TA.N; begin end;
+begin
+end.
+@@ a10u.pas
+unit a10u;
+interface
+const OldK = 1 deprecated;
+type
+  OldAttribute = class(TCustomAttribute)
+  end deprecated;
+  NewAttribute = class(TCustomAttribute)
+    constructor Create(A: Integer);
+  end;
+implementation
+constructor NewAttribute.Create(A: Integer); begin end;
+end.
+== a10.dpr(4) W1000 Symbol 'OldAttribute' is deprecated
+== a10.dpr(6) W1000 Symbol 'OldAttribute' is deprecated
+== a10.dpr(8) W1000 Symbol 'OldK' is deprecated
+
+### a11_state
+@@ a11.dpr
+program a11;
+uses a11u;
+begin
+  OffAtDecl;
+  ErrAtDecl;
+  {$WARN SYMBOL_DEPRECATED OFF}
+  OnAtDecl;
+  {$WARN SYMBOL_DEPRECATED ON}
+  OnAtDecl;
+  {$WARN SYMBOL_PLATFORM OFF}
+  Both;
+  {$WARN SYMBOL_PLATFORM ON}
+  {$WARNINGS OFF}
+  Both;
+  {$WARNINGS ON}
+end.
+@@ a11u.pas
+unit a11u;
+interface
+{$WARN SYMBOL_DEPRECATED OFF}
+procedure OffAtDecl; deprecated;
+{$WARN SYMBOL_DEPRECATED ERROR}
+procedure ErrAtDecl; deprecated;
+{$WARN SYMBOL_DEPRECATED ON}
+procedure OnAtDecl; deprecated;
+procedure Both; deprecated; platform;
+implementation
+procedure OffAtDecl; begin end;
+procedure ErrAtDecl; begin end;
+procedure OnAtDecl; begin end;
+procedure Both; begin end;
+end.
+== a11.dpr(11) W1000 Symbol 'Both' is deprecated
+== a11.dpr(4) W1000 Symbol 'OffAtDecl' is deprecated
+== a11.dpr(5) W1000 Symbol 'ErrAtDecl' is deprecated
+== a11.dpr(9) W1000 Symbol 'OnAtDecl' is deprecated
+
+### a12_fwd
+@@ a12.dpr
+program a12;
+uses a12u;
+var C: TFwd; D: TFwd2;
+begin
+  C := nil; D := nil;
+  ImplOnly;
+  FwdP;
+end.
+@@ a12u.pas
+unit a12u;
+interface
+type
+  TFwd = class;
+  TUse1 = class
+    F: TFwd;
+  end;
+  TFwd = class
+  end deprecated;
+  TUse2 = class
+    F: TFwd;
+  end;
+  TFwd2 = class;
+  PF = ^TFwd2;
+  TFwd2 = class
+    G: TFwd2;
+    function Me: TFwd2;
+  end deprecated;
+procedure ImplOnly;
+procedure FwdP; deprecated;
+implementation
+procedure Local; forward; deprecated;
+procedure ImplOnly; deprecated;
+begin
+  Local;
+end;
+procedure Local;
+begin
+end;
+procedure FwdP;
+begin
+end;
+function TFwd2.Me: TFwd2;
+var L: TFwd2;
+begin
+  L := Self;
+  Result := L;
+end;
+end.
+== a12.dpr(3) W1000 Symbol 'TFwd' is deprecated
+== a12.dpr(3) W1000 Symbol 'TFwd2' is deprecated
+== a12.dpr(6) W1000 Symbol 'ImplOnly' is deprecated
+== a12.dpr(7) W1000 Symbol 'FwdP' is deprecated
+== a12u.pas(11) W1000 Symbol 'TFwd' is deprecated
+== a12u.pas(14) W1000 Symbol 'TFwd2' is deprecated
+== a12u.pas(33) W1000 Symbol 'TFwd2' is deprecated
+
+### a13_position
+@@ a13.dpr
+program a13;
+uses a13u;
+var I: Integer;
+begin
+  I := OldFunc(
+    1,
+    2);
+  I :=
+    a13u.
+      OldFunc(1, 2);
+  I := OldFunc(1, 2) + OldFunc(3, 4);
+  I := OldFunc(OldFunc(1, 2), 3);
+  a13u.
+    TOldC.
+      Make;
+  TNewC.
+    OldMake;
+end.
+@@ a13u.pas
+unit a13u;
+interface
+type
+  TOldC = class
+    class procedure Make;
+  end deprecated;
+  TNewC = class
+    class procedure OldMake; deprecated;
+  end;
+function OldFunc(A, B: Integer): Integer; deprecated;
+implementation
+class procedure TOldC.Make; begin end;
+class procedure TNewC.OldMake; begin end;
+function OldFunc(A, B: Integer): Integer; begin Result := 0; end;
+end.
+== a13.dpr(10) W1000 Symbol 'OldFunc' is deprecated
+== a13.dpr(11) W1000 Symbol 'OldFunc' is deprecated
+== a13.dpr(12) W1000 Symbol 'OldFunc' is deprecated
+== a13.dpr(15) W1000 Symbol 'Make' is deprecated
+== a13.dpr(17) W1000 Symbol 'OldMake' is deprecated
+== a13.dpr(5) W1000 Symbol 'OldFunc' is deprecated
+
+### a14_local
+@@ a14.dpr
+program a14;
+procedure Outer;
+var L: Integer deprecated;
+const K = 1 platform;
+type TL = Integer experimental;
+  procedure Nested; deprecated;
+  begin
+  end;
+var V: TL;
+begin
+  L := K;
+  Nested;
+  V := 1;
+end;
+begin
+  Outer;
+end.
+== a14.dpr(11) W1000 Symbol 'L' is deprecated
+== a14.dpr(11) W1002 Symbol 'K' is specific to a platform
+== a14.dpr(12) W1000 Symbol 'Nested' is deprecated
+== a14.dpr(9) W1003 Symbol 'TL' is experimental
+
+### a15_misc
+@@ a15.dpr
+program a15;
+uses a15u;
+type
+  TD = class(TBase)
+    procedure V; override;
+    procedure W; override; deprecated;
+  end;
+  TD2 = class(TD)
+    procedure W; override;
+  end;
+  TI = class(TInterfacedObject, IOld)
+  end;
+procedure TD.V; begin end;
+procedure TD.W; begin end;
+procedure TD2.W; begin inherited; end;
+var
+  X: Integer absolute OldVar;
+  B: TBase;
+  E: TOldEnum;
+  S: set of TOldEnum;
+  I: IOld;
+begin
+  B := TD.Create;
+  B.V;
+  E := oeA;
+  S := [oeA, oeB];
+  if Assigned(@OldProc) then ;
+  I := nil;
+  try
+  except
+    on EOld do ;
+  end;
+  raise EOld.Create;
+end.
+@@ a15u.pas
+unit a15u;
+interface
+type
+  TBase = class
+    procedure V; virtual; deprecated;
+    procedure W; virtual;
+  end;
+  TOldEnum = (oeA, oeB) deprecated;
+  IOld = interface
+  end deprecated;
+  EOld = class(TObject)
+  end deprecated;
+var
+  OldVar: Integer deprecated;
+procedure OldProc; deprecated;
+implementation
+procedure TBase.V; begin end;
+procedure TBase.W; begin end;
+procedure OldProc; begin end;
+end.
+== a15.dpr(11) W1000 Symbol 'IOld' is deprecated
+== a15.dpr(15) W1000 Symbol 'W' is deprecated
+== a15.dpr(17) W1000 Symbol 'OldVar' is deprecated
+== a15.dpr(19) W1000 Symbol 'TOldEnum' is deprecated
+== a15.dpr(20) W1000 Symbol 'TOldEnum' is deprecated
+== a15.dpr(21) W1000 Symbol 'IOld' is deprecated
+== a15.dpr(24) W1000 Symbol 'V' is deprecated
+== a15.dpr(27) W1000 Symbol 'OldProc' is deprecated
+== a15.dpr(31) W1000 Symbol 'EOld' is deprecated
+== a15.dpr(33) W1000 Symbol 'EOld' is deprecated
+== a15.dpr(34) W1000 Symbol 'V' is deprecated
+== a15.dpr(5) W1000 Symbol 'V' is deprecated
+== a15.dpr(9) W1000 Symbol 'W' is deprecated
+
+### b01_qual
+@@ b01.dpr
+program b01;
+uses b01u;
+type
+  TAl = TOldC;
+var
+  S: string;
+  O: TObject;
+  I: Integer;
+  C: TOldD;
+begin
+  S := TOldC.ClassName;
+  TOldD.BaseProc;
+  TOldD.OwnProc;
+  O := TOldD.Create;
+  O := TOldD.Make;
+  I := TOldD.OwnConst;
+  I := TOldD.BaseConst;
+  TAl.OwnProc2;
+  S := TAl.ClassName;
+  O := TAl.Create;
+  I := TOldRec.RecConst;
+  I := b01u.TOldRec.RecConst;
+  C := nil;
+  C.BaseInst;
+  C.OwnInst;
+  I := C.OwnField;
+  I := C.OwnProp;
+  I := TOldD.TNested.NConst;
+  I := Ord(TOldEnum.oeA);
+  I := Ord(oeA);
+  I := SizeOf(TOldRec);
+  S := TOldD.OwnProp2;
+end.
+@@ b01u.pas
+unit b01u;
+interface
+type
+  TBase = class
+    const BaseConst = 1;
+    class procedure BaseProc;
+    procedure BaseInst;
+  end;
+  TOldC = class
+    class procedure OwnProc2;
+  end deprecated;
+  TOldD = class(TBase)
+  private
+    class function GetP2: string; static;
+  public
+    type TNested = class
+      const NConst = 2;
+    end;
+    const OwnConst = 1;
+    var OwnField: Integer;
+    class procedure OwnProc;
+    class function Make: TOldD;
+    procedure OwnInst;
+    property OwnProp: Integer read OwnField;
+    class property OwnProp2: string read GetP2;
+  end deprecated 'D';
+  TOldRec = record
+    const RecConst = 1;
+  end deprecated;
+  TOldEnum = (oeA, oeB) deprecated;
+implementation
+class procedure TBase.BaseProc; begin end;
+procedure TBase.BaseInst; begin end;
+class procedure TOldC.OwnProc2; begin end;
+class function TOldD.GetP2: string; begin Result := ''; end;
+class procedure TOldD.OwnProc; begin end;
+class function TOldD.Make: TOldD; begin Result := nil; end;
+procedure TOldD.OwnInst; begin end;
+end.
+== b01.dpr(11) W1000 Symbol 'TOldC' is deprecated
+== b01.dpr(12) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(13) W1000 Symbol 'OwnProc' is deprecated
+== b01.dpr(13) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(14) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(15) W1000 Symbol 'Make' is deprecated
+== b01.dpr(15) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(16) W1000 Symbol 'OwnConst' is deprecated
+== b01.dpr(16) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(17) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(18) W1000 Symbol 'OwnProc2' is deprecated
+== b01.dpr(21) W1000 Symbol 'TOldRec' is deprecated
+== b01.dpr(25) W1000 Symbol 'OwnInst' is deprecated
+== b01.dpr(26) W1000 Symbol 'OwnField' is deprecated
+== b01.dpr(27) W1000 Symbol 'OwnProp' is deprecated
+== b01.dpr(28) W1000 Symbol 'TNested' is deprecated
+== b01.dpr(28) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(29) W1000 Symbol 'TOldEnum' is deprecated
+== b01.dpr(31) W1000 Symbol 'TOldRec' is deprecated
+== b01.dpr(32) W1000 Symbol 'OwnProp2' is deprecated
+== b01.dpr(32) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01.dpr(4) W1000 Symbol 'TOldC' is deprecated
+== b01.dpr(9) W1000 Symbol 'TOldD' is deprecated: 'D'
+== b01u.pas(37) W1000 Symbol 'TOldD' is deprecated: 'D'
+
+### b02_context
+@@ b02.dpr
+program b02;
+uses b02u;
+begin
+end.
+@@ b02u.pas
+unit b02u;
+interface
+type
+  TOld = Integer deprecated;
+  TN = class
+    procedure DepM; deprecated;
+    procedure PlatM; platform;
+    procedure NewM;
+  end;
+  TPlatC = class
+    procedure M;
+  end platform;
+  TDepR = record
+    procedure M;
+  end deprecated;
+procedure OldA; deprecated;
+procedure OldB(A: TOld); deprecated;
+function OldC2: TOld; deprecated;
+procedure PlatA; platform;
+procedure PlatB; platform;
+procedure ExpA; experimental;
+procedure ExpB; experimental;
+procedure DepPlat; deprecated; platform;
+procedure Outer;
+const
+  OldK = 1 deprecated;
+  OldK2 = OldK + 1 deprecated;
+var
+  OldV: TOld deprecated;
+implementation
+procedure OldA;
+  procedure Nested;
+  var L: TOld;
+  begin
+    OldB(1);
+  end;
+var
+  P: TProc;
+begin
+  Nested;
+  P := procedure
+    begin
+      OldB(2);
+    end;
+end;
+procedure OldB(A: TOld);
+begin
+end;
+function OldC2: TOld;
+begin
+  Result := 0;
+end;
+procedure PlatA;
+begin
+  PlatB;
+  OldA;
+  ExpA;
+end;
+procedure PlatB;
+begin
+end;
+procedure ExpA;
+begin
+  ExpB;
+  PlatA;
+end;
+procedure ExpB;
+begin
+end;
+procedure DepPlat;
+begin
+  OldA;
+  PlatA;
+  ExpA;
+end;
+procedure Outer;
+  procedure NestedDep; deprecated;
+  begin
+    OldA;
+  end;
+  procedure NestedNew;
+  begin
+    NestedDep;
+  end;
+begin
+  NestedDep;
+end;
+procedure TN.DepM;
+begin
+  OldA;
+  DepM;
+  PlatA;
+end;
+procedure TN.PlatM;
+begin
+  PlatA;
+  PlatM;
+  OldA;
+end;
+procedure TN.NewM;
+begin
+  DepM;
+end;
+procedure TPlatC.M;
+begin
+  PlatA;
+  OldA;
+  M;
+end;
+procedure TDepR.M;
+begin
+  OldA;
+  PlatA;
+end;
+initialization
+  OldA;
+end.
+== b02u.pas(102) W1000 Symbol 'DepM' is deprecated
+== b02u.pas(107) W1000 Symbol 'OldA' is deprecated
+== b02u.pas(113) W1002 Symbol 'PlatA' is specific to a platform
+== b02u.pas(116) W1000 Symbol 'OldA' is deprecated
+== b02u.pas(17) W1000 Symbol 'TOld' is deprecated
+== b02u.pas(18) W1000 Symbol 'TOld' is deprecated
+== b02u.pas(27) W1000 Symbol 'OldK' is deprecated
+== b02u.pas(29) W1000 Symbol 'TOld' is deprecated
+== b02u.pas(46) W1000 Symbol 'TOld' is deprecated
+== b02u.pas(49) W1000 Symbol 'TOld' is deprecated
+== b02u.pas(56) W1000 Symbol 'OldA' is deprecated
+== b02u.pas(57) W1003 Symbol 'ExpA' is experimental
+== b02u.pas(65) W1002 Symbol 'PlatA' is specific to a platform
+== b02u.pas(74) W1003 Symbol 'ExpA' is experimental
+== b02u.pas(83) W1000 Symbol 'NestedDep' is deprecated
+== b02u.pas(86) W1000 Symbol 'NestedDep' is deprecated
+== b02u.pas(90) W1000 Symbol 'OldA' is deprecated
+== b02u.pas(91) W1000 Symbol 'DepM' is deprecated
+== b02u.pas(92) W1002 Symbol 'PlatA' is specific to a platform
+== b02u.pas(96) W1002 Symbol 'PlatA' is specific to a platform
+== b02u.pas(97) W1002 Symbol 'PlatM' is specific to a platform
+== b02u.pas(98) W1000 Symbol 'OldA' is deprecated
+
+### b05_generic
+@@ b05.dpr
+program b05;
+uses b05u;
+type
+  TMine = class(TG<TOld>)
+  end;
+var
+  L: TG<TOld>;
+  M: TOldG<Integer>;
+  N: TG<Integer>;
+  I: Integer;
+begin
+  N := TG<Integer>.Create;
+  N.OldM;
+  I := N.OldF;
+  M := TOldG<Integer>.Create;
+  L := nil;
+  TG<Integer>.OldStatic;
+  TG<string>.OldStatic;
+  TU.GenM<Integer>(1);
+  TU.GenM<TOld>(1);
+  M.Own;
+end.
+@@ b05u.pas
+unit b05u;
+interface
+type
+  TOld = Integer deprecated;
+  TG<T> = class
+    OldF: T deprecated;
+    procedure OldM; deprecated;
+    class procedure OldStatic; static; deprecated 'st';
+  end;
+  TOldG<T> = class
+    procedure Own;
+  end deprecated;
+  TU = class
+    class procedure GenM<T>(A: T); deprecated;
+  end;
+implementation
+procedure TG<T>.OldM;
+begin
+end;
+class procedure TG<T>.OldStatic;
+begin
+end;
+procedure TOldG<T>.Own;
+begin
+end;
+class procedure TU.GenM<T>(A: T);
+begin
+end;
+end.
+== b05.dpr(13) W1000 Symbol 'OldM' is deprecated
+== b05.dpr(14) W1000 Symbol 'OldF' is deprecated
+== b05.dpr(15) W1000 Symbol 'TOldG`1' is deprecated
+== b05.dpr(17) W1000 Symbol 'OldStatic' is deprecated: 'st'
+== b05.dpr(18) W1000 Symbol 'OldStatic' is deprecated: 'st'
+== b05.dpr(19) W1000 Symbol 'GenM' is deprecated
+== b05.dpr(20) W1000 Symbol 'GenM' is deprecated
+== b05.dpr(20) W1000 Symbol 'TOld' is deprecated
+== b05.dpr(21) W1000 Symbol 'Own' is deprecated
+== b05.dpr(4) W1000 Symbol 'TOld' is deprecated
+== b05.dpr(7) W1000 Symbol 'TOld' is deprecated
+== b05.dpr(8) W1000 Symbol 'TOldG`1' is deprecated
+
+### b07_dcu
+@@ b07.dpr
+program b07;
+uses b07u;
+var V: TLibT; I: Integer; C: TOldC;
+begin
+  V := nil;
+  OldP; PlatP; ExpP;
+  I := OldK;
+  C := nil;
+  C.M;
+  ImplOnly;
+end.
+@@ b07u.pas
+unit b07u;
+interface
+type
+  TLibT = procedure library;
+  TOldC = class
+    procedure M;
+  end deprecated 'cls';
+procedure OldP; deprecated 'txt';
+procedure PlatP; platform;
+procedure ExpP; experimental;
+procedure ImplOnly;
+const OldK = 1 deprecated;
+implementation
+procedure TOldC.M; begin end;
+procedure OldP; begin end;
+procedure PlatP; begin end;
+procedure ExpP; begin end;
+procedure ImplOnly; deprecated; begin end;
+end.
+== b07.dpr(10) W1000 Symbol 'ImplOnly' is deprecated
+== b07.dpr(3) W1000 Symbol 'TOldC' is deprecated: 'cls'
+== b07.dpr(3) W1001 Symbol 'TLibT' is specific to a library
+== b07.dpr(6) W1000 Symbol 'OldP' is deprecated: 'txt'
+== b07.dpr(6) W1002 Symbol 'PlatP' is specific to a platform
+== b07.dpr(6) W1003 Symbol 'ExpP' is experimental
+== b07.dpr(7) W1000 Symbol 'OldK' is deprecated
+== b07.dpr(9) W1000 Symbol 'M' is deprecated
+
+### b08_propdecl
+@@ b08.dpr
+program b08;
+uses b08u;
+type
+  TD = class(TC)
+    property P;
+    property Q: Integer read OldF write OldSet;
+  end;
+var D: TD;
+begin
+  D := nil;
+  D.P := D.Q;
+end.
+@@ b08u.pas
+unit b08u;
+interface
+type
+  TC = class
+  protected
+    OldF: Integer deprecated;
+    procedure OldSet(A: Integer); deprecated;
+    function OldGet: Integer; deprecated;
+    function OldStored: Boolean; deprecated;
+    property P: Integer read OldGet write OldSet stored OldStored;
+  end;
+  II = interface
+    function OldGet: Integer; deprecated;
+    property P: Integer read OldGet;
+  end;
+  TImp = class(TInterfacedObject, II)
+    function OldGet: Integer;
+    function II.OldGet = OldGet;
+  end;
+implementation
+procedure TC.OldSet(A: Integer); begin end;
+function TC.OldGet: Integer; begin Result := 0; end;
+function TC.OldStored: Boolean; begin Result := False; end;
+function TImp.OldGet: Integer; begin Result := 0; end;
+end.
+== b08.dpr(6) W1000 Symbol 'OldF' is deprecated
+== b08.dpr(6) W1000 Symbol 'OldSet' is deprecated
+== b08u.pas(10) W1000 Symbol 'OldGet' is deprecated
+== b08u.pas(10) W1000 Symbol 'OldSet' is deprecated
+== b08u.pas(10) W1000 Symbol 'OldStored' is deprecated
+== b08u.pas(14) W1000 Symbol 'OldGet' is deprecated
+== b08u.pas(18) W1000 Symbol 'OldGet' is deprecated
+
+### c01_unitqual
+@@ c01.dpr
+program c01;
+uses c01u;
+type
+  TA = c01u.TOld;
+  TB = class(c01u.TOldC)
+  end;
+var
+  X: c01u.TOld;
+  C: c01u.TOldC;
+  I: Integer;
+  R: TOldRec;
+  Intf: IOld;
+  Ref: TOldRef;
+begin
+  I := c01u.TOld(I);
+  C := c01u.TOldC.Create;
+  c01u.TOldC.Make;
+  I := SizeOf(c01u.TOld);
+  if C is c01u.TOldC then ;
+  R.F := 1;
+  R.M;
+  Intf := nil;
+  Intf.IM;
+  Ref := nil;
+  Ref.Make;
+  with R do
+    F := 2;
+  c01u.OldV := 1;
+  I := c01u.OldV;
+end.
+@@ c01u.pas
+unit c01u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+    class procedure Make;
+  end deprecated;
+  TOldRef = class of TOldC;
+  TOldRec = record
+    F: Integer;
+    procedure M;
+  end deprecated;
+  IOld = interface
+    procedure IM;
+  end deprecated;
+var
+  OldV: Integer deprecated;
+implementation
+class procedure TOldC.Make; begin end;
+procedure TOldRec.M; begin end;
+end.
+== c01.dpr(11) W1000 Symbol 'TOldRec' is deprecated
+== c01.dpr(12) W1000 Symbol 'IOld' is deprecated
+== c01.dpr(17) W1000 Symbol 'Make' is deprecated
+== c01.dpr(23) W1000 Symbol 'IM' is deprecated
+== c01.dpr(25) W1000 Symbol 'Make' is deprecated
+== c01.dpr(28) W1000 Symbol 'OldV' is deprecated
+== c01.dpr(29) W1000 Symbol 'OldV' is deprecated
+== c01.dpr(4) W1000 Symbol 'TOld' is deprecated
+== c01.dpr(5) W1000 Symbol 'TOldC' is deprecated
+== c01.dpr(8) W1000 Symbol 'TOld' is deprecated
+== c01.dpr(9) W1000 Symbol 'TOldC' is deprecated
+== c01u.pas(8) W1000 Symbol 'TOldC' is deprecated
+
+### c02_context2
+@@ c02.dpr
+program c02;
+uses c02u;
+begin
+end.
+@@ c02u.pas
+unit c02u;
+interface
+type
+  TProc = reference to procedure;
+  TOldC = class
+    procedure M;
+    procedure N; platform;
+  end deprecated;
+procedure OldA; deprecated;
+procedure OldB; deprecated;
+procedure PlatA; platform;
+implementation
+procedure OldA;
+var
+  P: TProc;
+begin
+  P := procedure
+    begin
+      OldB;
+    end;
+end;
+procedure OldB;
+begin
+end;
+procedure PlatA;
+begin
+end;
+procedure TOldC.M;
+  procedure Nested;
+  begin
+    OldA;
+  end;
+var
+  P: TProc;
+begin
+  P := procedure
+    begin
+      OldB;
+    end;
+  N;
+end;
+procedure TOldC.N;
+begin
+  PlatA;
+  OldA;
+end;
+end.
+== c02u.pas(40) W1002 Symbol 'N' is specific to a platform
+== c02u.pas(44) W1002 Symbol 'PlatA' is specific to a platform
+
+### c03_virtual
+@@ c03.dpr
+program c03;
+uses c03u;
+procedure One(C: TC);
+begin
+  C.V;
+  C.V;
+  C.D;
+  C.NV;
+end;
+procedure Two(C: TC; I: II);
+begin
+  if C <> nil then
+  begin
+    C.V;
+  end;
+  I.IM;
+  TC.CV;
+  C.CV;
+end;
+procedure Three(C: TC);
+begin
+  {$WARN SYMBOL_DEPRECATED OFF}
+  C.V;
+  {$WARN SYMBOL_DEPRECATED ON}
+end;
+procedure Four(C: TC);
+begin
+  C.V;
+{$WARN SYMBOL_DEPRECATED OFF}
+end;
+{$WARN SYMBOL_DEPRECATED ON}
+procedure Five(C: TC);
+  procedure N;
+  begin
+    C.V;
+  end;
+begin
+  N;
+  C.PV;
+  C.A;
+  C.B;
+end;
+type
+  TD = class(TC)
+    procedure V; override;
+    procedure A; override;
+    procedure B; override;
+  end;
+procedure TD.V;
+begin
+  inherited;
+  V;
+end;
+procedure TD.A;
+begin
+end;
+procedure TD.B;
+begin
+end;
+var
+  P: TProc;
+begin
+  P := procedure
+    begin
+      TC(nil).V;
+    end;
+end.
+@@ c03u.pas
+unit c03u;
+interface
+type
+  TProc = reference to procedure;
+  TC = class
+  private
+    function GetP: Integer; virtual; deprecated;
+    procedure SetP(A: Integer); virtual; deprecated;
+  public
+    constructor VCreate; virtual; deprecated;
+    procedure V; virtual; deprecated;
+    procedure D; dynamic; deprecated;
+    procedure NV; deprecated;
+    procedure PV; virtual; platform;
+    procedure A; virtual; deprecated; abstract;
+    procedure B; virtual; deprecated 'b';
+    class procedure CV; virtual; deprecated;
+    property P: Integer read GetP write SetP;
+  end;
+  II = interface
+    procedure IM; deprecated;
+  end;
+implementation
+constructor TC.VCreate; begin end;
+function TC.GetP: Integer; begin Result := 0; end;
+procedure TC.SetP(A: Integer); begin end;
+procedure TC.V; begin end;
+procedure TC.D; begin end;
+procedure TC.NV; begin end;
+procedure TC.PV; begin end;
+procedure TC.B; begin end;
+class procedure TC.CV; begin end;
+end.
+== c03.dpr(14) W1000 Symbol 'V' is deprecated
+== c03.dpr(16) W1000 Symbol 'IM' is deprecated
+== c03.dpr(17) W1000 Symbol 'CV' is deprecated
+== c03.dpr(18) W1000 Symbol 'CV' is deprecated
+== c03.dpr(19) W1000 Symbol 'V' is deprecated
+== c03.dpr(25) W1000 Symbol 'V' is deprecated
+== c03.dpr(28) W1000 Symbol 'V' is deprecated
+== c03.dpr(35) W1000 Symbol 'V' is deprecated
+== c03.dpr(36) W1000 Symbol 'V' is deprecated
+== c03.dpr(39) W1002 Symbol 'PV' is specific to a platform
+== c03.dpr(40) W1000 Symbol 'A' is deprecated
+== c03.dpr(41) W1000 Symbol 'B' is deprecated: 'b'
+== c03.dpr(42) W1000 Symbol 'A' is deprecated
+== c03.dpr(42) W1000 Symbol 'B' is deprecated: 'b'
+== c03.dpr(42) W1002 Symbol 'PV' is specific to a platform
+== c03.dpr(45) W1000 Symbol 'V' is deprecated
+== c03.dpr(46) W1000 Symbol 'A' is deprecated
+== c03.dpr(47) W1000 Symbol 'B' is deprecated: 'b'
+== c03.dpr(5) W1000 Symbol 'V' is deprecated
+== c03.dpr(51) W1000 Symbol 'V' is deprecated
+== c03.dpr(6) W1000 Symbol 'V' is deprecated
+== c03.dpr(65) W1000 Symbol 'V' is deprecated
+== c03.dpr(66) W1000 Symbol 'V' is deprecated
+== c03.dpr(7) W1000 Symbol 'D' is deprecated
+== c03.dpr(8) W1000 Symbol 'NV' is deprecated
+== c03.dpr(9) W1000 Symbol 'D' is deprecated
+== c03.dpr(9) W1000 Symbol 'V' is deprecated
+== c03u.pas(18) W1000 Symbol 'GetP' is deprecated
+== c03u.pas(18) W1000 Symbol 'SetP' is deprecated
+
+### c04_multi
+@@ c04.dpr
+program c04;
+uses c04u;
+var I: Integer;
+begin
+  P1; P2; P3; P4; P5;
+  I := C1;
+  I := V1;
+  P6;
+  P7;
+end.
+@@ c04u.pas
+unit c04u;
+interface
+procedure P1; deprecated; platform;
+procedure P2; platform; deprecated 'two';
+procedure P3; deprecated platform;
+procedure P4; platform; experimental;
+procedure P5; experimental; platform; deprecated; library;
+procedure P6; deprecated 'it''s';
+procedure P7; deprecated '';
+const
+  C1 = 1 platform deprecated;
+var
+  V1: Integer platform experimental;
+implementation
+procedure P1; begin end;
+procedure P2; begin end;
+procedure P3; begin end;
+procedure P4; begin end;
+procedure P5; begin end;
+procedure P6; begin end;
+procedure P7; begin end;
+end.
+== c04.dpr(5) W1000 Symbol 'P1' is deprecated
+== c04.dpr(5) W1000 Symbol 'P2' is deprecated: 'two'
+== c04.dpr(5) W1000 Symbol 'P3' is deprecated
+== c04.dpr(5) W1000 Symbol 'P5' is deprecated
+== c04.dpr(5) W1001 Symbol 'P5' is specific to a library
+== c04.dpr(5) W1002 Symbol 'P1' is specific to a platform
+== c04.dpr(5) W1002 Symbol 'P2' is specific to a platform
+== c04.dpr(5) W1002 Symbol 'P3' is specific to a platform
+== c04.dpr(5) W1002 Symbol 'P4' is specific to a platform
+== c04.dpr(5) W1002 Symbol 'P5' is specific to a platform
+== c04.dpr(5) W1003 Symbol 'P4' is experimental
+== c04.dpr(5) W1003 Symbol 'P5' is experimental
+== c04.dpr(6) W1000 Symbol 'C1' is deprecated
+== c04.dpr(6) W1002 Symbol 'C1' is specific to a platform
+== c04.dpr(7) W1002 Symbol 'V1' is specific to a platform
+== c04.dpr(7) W1003 Symbol 'V1' is experimental
+== c04.dpr(8) W1000 Symbol 'P6' is deprecated: 'it's'
+== c04.dpr(9) W1000 Symbol 'P7' is deprecated: ''
+
+### c05_dirs
+@@ c05.dpr
+program c05;
+uses c05u;
+type
+  TG<T: TOldC> = class
+  end;
+  TC = class
+    function Get(I: Integer): Integer;
+    procedure Dflt(A: Integer = OldK);
+    property P: Integer index OldK read Get default OldK;
+  end;
+const
+  R: TRec = (OldField: 1; NewField: 2);
+function TC.Get(I: Integer): Integer; begin Result := 0; end;
+procedure TC.Dflt(A: Integer); begin end;
+var
+  S: string;
+begin
+  S := NameOf(OldProc);
+  S := NameOf(TOld);
+end.
+@@ c05u.pas
+unit c05u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+  end deprecated;
+  TRec = record
+    OldField: Integer deprecated;
+    NewField: Integer;
+  end;
+const OldK = 5 deprecated;
+procedure OldProc; deprecated;
+implementation
+procedure OldProc; begin end;
+end.
+== c05.dpr(12) W1000 Symbol 'OldField' is deprecated
+== c05.dpr(18) W1000 Symbol 'OldProc' is deprecated
+== c05.dpr(19) W1000 Symbol 'TOld' is deprecated
+== c05.dpr(4) W1000 Symbol 'TOldC' is deprecated
+== c05.dpr(8) W1000 Symbol 'OldK' is deprecated
+== c05.dpr(9) W1000 Symbol 'OldK' is deprecated
+
+### c06_enum_elem
+@@ c06.dpr
+program c06;
+type
+  TE = (eA deprecated, eB);
+begin
+end.
+
+### c07_abstract_order
+@@ c07.dpr
+program c07;
+type
+  TC = class
+    procedure A; virtual; abstract; deprecated;
+  end;
+begin
+end.
+
+### c08_dup
+@@ c08.dpr
+program c08;
+procedure P9; deprecated 'one'; deprecated 'two';
+begin end;
+begin
+end.
+
+### c09_dup2
+@@ c09.dpr
+program c09;
+procedure P9; platform; platform;
+begin end;
+begin
+  P9;
+end.
+== c09.dpr(5) W1002 Symbol 'P9' is specific to a platform
+
+### c10_impl_heading
+@@ c10.dpr
+program c10;
+uses c10u;
+begin
+  A; B; C;
+end.
+@@ c10u.pas
+unit c10u;
+interface
+procedure A; deprecated 'intf';
+procedure B; deprecated;
+procedure C;
+implementation
+procedure A; deprecated 'impl';
+begin
+end;
+procedure B; platform;
+begin
+end;
+procedure C; platform;
+begin
+  C;
+end;
+procedure D;
+begin
+  C;
+end;
+end.
+== c10.dpr(4) W1000 Symbol 'A' is deprecated: 'intf'
+== c10.dpr(4) W1000 Symbol 'B' is deprecated
+== c10.dpr(4) W1002 Symbol 'B' is specific to a platform
+== c10.dpr(4) W1002 Symbol 'C' is specific to a platform
+== c10u.pas(19) W1002 Symbol 'C' is specific to a platform
+
+### c14_propacc
+@@ c14.dpr
+program c14;
+uses c14u;
+procedure Two(C: TC; D: TD);
+begin
+  C.P := C.P + 1;
+  C.Q := 2;
+  C.Items[1] := C.Items[2];
+  D.P := 3;
+  if C.R = 0 then ;
+end;
+procedure Three(C: TC);
+begin
+  with C do
+    P := 5;
+end;
+begin
+end.
+@@ c14u.pas
+unit c14u;
+interface
+type
+  TC = class
+  private
+    FQ: Integer;
+    function GetP: Integer; virtual; deprecated;
+    procedure SetP(A: Integer); virtual; deprecated 'setp';
+    procedure SetQ(A: Integer); deprecated;
+    function GetItem(I: Integer): Integer; virtual; deprecated;
+    procedure SetItem(I, A: Integer); virtual; platform;
+    function GetR: Integer; virtual;
+  public
+    property P: Integer read GetP write SetP;
+    property Q: Integer read FQ write SetQ;
+    property Items[I: Integer]: Integer read GetItem write SetItem;
+    property R: Integer read GetR;
+  end;
+  TD = class(TC)
+  end;
+implementation
+function TC.GetP: Integer; begin Result := 0; end;
+procedure TC.SetP(A: Integer); begin end;
+procedure TC.SetQ(A: Integer); begin end;
+function TC.GetItem(I: Integer): Integer; begin Result := 0; end;
+procedure TC.SetItem(I, A: Integer); begin end;
+function TC.GetR: Integer; begin Result := 0; end;
+end.
+== c14.dpr(10) W1000 Symbol 'GetItem' is deprecated
+== c14.dpr(10) W1000 Symbol 'GetP' is deprecated
+== c14.dpr(10) W1000 Symbol 'SetP' is deprecated: 'setp'
+== c14.dpr(10) W1002 Symbol 'SetItem' is specific to a platform
+== c14.dpr(15) W1000 Symbol 'SetP' is deprecated: 'setp'
+== c14u.pas(14) W1000 Symbol 'GetP' is deprecated
+== c14u.pas(14) W1000 Symbol 'SetP' is deprecated: 'setp'
+== c14u.pas(15) W1000 Symbol 'SetQ' is deprecated
+== c14u.pas(16) W1000 Symbol 'GetItem' is deprecated
+== c14u.pas(16) W1002 Symbol 'SetItem' is specific to a platform
+
+### c13_implmethod
+@@ c13.dpr
+program c13;
+uses c13u;
+var C: TC;
+begin
+  C := nil;
+  C.M;
+  C.N;
+  Early;
+end.
+@@ c13u.pas
+unit c13u;
+interface
+type
+  TC = class
+    procedure M;
+    procedure N;
+  end;
+procedure Early;
+procedure User;
+implementation
+procedure User;
+begin
+  Early;
+end;
+procedure TC.M; deprecated;
+begin
+end;
+procedure TC.N;
+begin
+  M;
+end;
+procedure Early; deprecated;
+begin
+end;
+end.
+== c13.dpr(8) W1000 Symbol 'Early' is deprecated
+
+### u01_basic
+@@ u01.dpr
+program u01;
+uses
+  u01dep,
+  u01plat, u01lib,
+  u01exp,
+  u01user,
+  u01both;
+begin
+  u01dep.Foo;
+  Foo;
+  u01plat.Bar;
+end.
+@@ u01dep.pas
+unit u01dep deprecated;
+interface
+procedure Foo;
+implementation
+procedure Foo; begin end;
+end.
+@@ u01plat.pas
+unit u01plat platform;
+interface
+procedure Bar;
+implementation
+procedure Bar; begin end;
+end.
+@@ u01lib.pas
+unit u01lib library;
+interface
+implementation
+end.
+@@ u01exp.pas
+unit u01exp experimental;
+interface
+implementation
+end.
+@@ u01both.pas
+unit u01both deprecated platform experimental library;
+interface
+implementation
+end.
+@@ u01user.pas
+unit u01user;
+interface
+uses u01dep;
+implementation
+uses
+  u01plat,
+  u01exp;
+initialization
+  Foo;
+  u01dep.Foo;
+end.
+== u01.dpr(3) W1006 Unit 'u01dep' is deprecated
+== u01.dpr(4) W1004 Unit 'u01lib' is specific to a library
+== u01.dpr(4) W1005 Unit 'u01plat' is specific to a platform
+== u01.dpr(5) W1007 Unit 'u01exp' is experimental
+== u01.dpr(7) W1004 Unit 'u01both' is specific to a library
+== u01.dpr(7) W1005 Unit 'u01both' is specific to a platform
+== u01.dpr(7) W1006 Unit 'u01both' is deprecated
+== u01.dpr(7) W1007 Unit 'u01both' is experimental
+== u01user.pas(3) W1006 Unit 'u01dep' is deprecated
+== u01user.pas(6) W1005 Unit 'u01plat' is specific to a platform
+== u01user.pas(7) W1007 Unit 'u01exp' is experimental
+
+### u02_text
+@@ u02.dpr
+program u02;
+uses
+  U02DEP in 'u02dep.pas',
+  u02b in 'sub\u02b.pas';
+begin
+end.
+@@ u02dep.pas
+unit u02dep deprecated 'use u02new';
+interface
+implementation
+end.
+@@ sub/u02b.pas
+unit U02B platform;
+interface
+implementation
+end.
+== u02.dpr(3) W1006 Unit 'u02dep' is deprecated
+== u02.dpr(4) W1005 Unit 'U02B' is specific to a platform
+
+### u03_state
+@@ u03.dpr
+program u03;
+{$WARN UNIT_DEPRECATED OFF}
+uses
+  u03a,
+{$WARN UNIT_DEPRECATED ON}
+  u03b
+{$WARN UNIT_DEPRECATED OFF}
+  ,
+  u03c;
+{$WARN UNIT_DEPRECATED ON}
+begin
+end.
+@@ u03a.pas
+unit u03a deprecated;
+interface
+implementation
+end.
+@@ u03b.pas
+unit u03b deprecated;
+interface
+implementation
+end.
+@@ u03c.pas
+unit u03c deprecated;
+interface
+implementation
+end.
+== u03.dpr(8) W1006 Unit 'u03b' is deprecated
+
+### u04_state2
+@@ u04.dpr
+program u04;
+uses
+  {$WARN UNIT_DEPRECATED OFF} u04a {$WARN UNIT_DEPRECATED ON},
+  u04b {$WARN UNIT_DEPRECATED OFF}, {$WARN UNIT_DEPRECATED ON}
+  u04c {$WARN UNIT_DEPRECATED OFF};
+{$WARN UNIT_DEPRECATED ON}
+begin
+end.
+@@ u04a.pas
+unit u04a deprecated;
+interface
+implementation
+end.
+@@ u04b.pas
+unit u04b deprecated;
+interface
+implementation
+end.
+@@ u04c.pas
+unit u04c deprecated;
+interface
+implementation
+end.
+== u04.dpr(4) W1006 Unit 'u04b' is deprecated
+== u04.dpr(5) W1006 Unit 'u04c' is deprecated
+
+### u05_within
+@@ u05.dpr
+program u05;
+uses u05a;
+begin
+end.
+@@ u05a.pas
+unit u05a deprecated;
+interface
+uses u05b;
+procedure OldP; deprecated;
+procedure PlatP; platform;
+implementation
+procedure OldP; begin end;
+procedure PlatP; begin end;
+initialization
+  OldP;
+  PlatP;
+  B;
+end.
+@@ u05b.pas
+unit u05b deprecated;
+interface
+procedure B;
+implementation
+procedure B; begin end;
+end.
+== u05.dpr(2) W1006 Unit 'u05a' is deprecated
+== u05a.pas(11) W1002 Symbol 'PlatP' is specific to a platform
+
+### u06_dotted
+@@ u06.dpr
+program u06;
+uses
+  ns.u06a,
+  ns.u06b;
+begin
+  ns.u06a.P;
+  ns.u06b.Q;
+end.
+@@ ns.u06a.pas
+unit ns.u06a deprecated;
+interface
+procedure P;
+implementation
+procedure P; begin end;
+end.
+@@ ns.u06b.pas
+unit Ns.U06b platform;
+interface
+procedure Q;
+implementation
+procedure Q; begin end;
+end.
+== u06.dpr(3) W1006 Unit 'ns.u06a' is deprecated
+== u06.dpr(4) W1005 Unit 'Ns.U06b' is specific to a platform
+
+### u07_lib
+@@ u07.dpr
+library u07;
+uses u07a;
+exports OldE;
+begin
+end.
+@@ u07a.pas
+unit u07a deprecated;
+interface
+procedure OldE; deprecated;
+implementation
+procedure OldE; begin end;
+end.
+== u07.dpr(2) W1006 Unit 'u07a' is deprecated
+== u07.dpr(3) W1000 Symbol 'OldE' is deprecated
+
+### u08_hdr
+@@ u08.dpr
+program u08;
+uses u08b;
+begin
+end.
+@@ u08b.pas
+unit u08b platform deprecated 'b text' platform;
+interface
+implementation
+end.
+== u08.dpr(2) W1005 Unit 'u08b' is specific to a platform
+== u08.dpr(2) W1006 Unit 'u08b' is deprecated
+
+### u09_pos
+@@ u09.dpr
+program u09;
+uses
+  u09a
+    in
+      'u09a.pas'
+  ,
+  u09b
+  {$WARN UNIT_DEPRECATED OFF}
+    in 'u09b.pas'
+  {$WARN UNIT_DEPRECATED ON}
+  ,
+  {$WARN UNIT_DEPRECATED OFF}
+  u09c
+  {$WARN UNIT_DEPRECATED ON}
+    in 'u09c.pas'
+  ;
+begin
+end.
+@@ u09a.pas
+unit u09a deprecated;
+interface
+implementation
+end.
+@@ u09b.pas
+unit u09b deprecated;
+interface
+implementation
+end.
+@@ u09c.pas
+unit u09c deprecated;
+interface
+implementation
+end.
+== u09.dpr(4) W1006 Unit 'u09a' is deprecated
+== u09.dpr(9) W1006 Unit 'u09b' is deprecated
+
+### u10_twice
+@@ u10.dpr
+program u10;
+uses u10a, u10b, u10c;
+begin
+end.
+@@ u10a.pas
+unit u10a;
+interface
+uses u10c;
+implementation
+end.
+@@ u10b.pas
+unit u10b;
+interface
+implementation
+uses u10c;
+end.
+@@ u10c.pas
+unit u10c deprecated;
+interface
+implementation
+end.
+== u10.dpr(2) W1006 Unit 'u10c' is deprecated
+== u10a.pas(3) W1006 Unit 'u10c' is deprecated
+== u10b.pas(4) W1006 Unit 'u10c' is deprecated
+
+### e01_sympos
+@@ e01.dpr
+program e01;
+uses e01u, System.Generics.Collections;
+var
+  V
+    :
+      TOld
+        ;
+  I: Integer;
+  L: TObject;
+begin
+  OldProc
+  ;
+  OldProc
+  {$WARN SYMBOL_PLATFORM OFF}
+  ;
+  I :=
+    OldFunc
+      (
+        1
+      )
+    ;
+  I := TOldC
+    .
+      OwnConst
+        ;
+  try
+  except
+    on e01u.EOld do ;
+    on E: e01u.EOld do ;
+  end;
+  L := TList<e01u.TOld>.Create;
+  L := TList<TOld>.Create;
+  if TypeInfo(e01u.TOld) = nil then ;
+  I := Ord(e01u.TOldEnum.oeA);
+  I := Ord(e01u.oeA);
+end.
+@@ e01u.pas
+unit e01u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+    const OwnConst = 1;
+  end deprecated;
+  EOld = class(TObject)
+  end deprecated;
+  TOldEnum = (oeA, oeB) deprecated;
+procedure OldProc; deprecated;
+function OldFunc(A: Integer): Integer; deprecated;
+implementation
+procedure OldProc; begin end;
+function OldFunc(A: Integer): Integer; begin Result := 0; end;
+end.
+== e01.dpr(11) W1000 Symbol 'OldProc' is deprecated
+== e01.dpr(13) W1000 Symbol 'OldProc' is deprecated
+== e01.dpr(17) W1000 Symbol 'OldFunc' is deprecated
+== e01.dpr(22) W1000 Symbol 'TOldC' is deprecated
+== e01.dpr(24) W1000 Symbol 'OwnConst' is deprecated
+== e01.dpr(28) W1000 Symbol 'EOld' is deprecated
+== e01.dpr(29) W1000 Symbol 'EOld' is deprecated
+== e01.dpr(32) W1000 Symbol 'TOld' is deprecated
+== e01.dpr(6) W1000 Symbol 'TOld' is deprecated
+
+### e02_typepos
+@@ e02.dpr
+program e02;
+uses e02u;
+type
+  TArr = array of e02u.TOld;
+  PO = ^e02u.TOld;
+  TFn = function(A: e02u.TOld): e02u.TOld;
+  [e02u.OldAttribute]
+  TA = class
+    F: e02u.TOld;
+    procedure M(A: e02u.TOld);
+  end;
+  TRef = class of e02u.TOldC;
+  TS = set of e02u.TOldEnum;
+procedure TA.M(A: e02u.TOld);
+var L: e02u.TOld;
+begin
+  L := A;
+end;
+begin
+end.
+@@ e02u.pas
+unit e02u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldC = class
+  end deprecated;
+  TOldEnum = (oeA, oeB) deprecated;
+  OldAttribute = class(TCustomAttribute)
+  end deprecated;
+implementation
+end.
+== e02.dpr(10) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(12) W1000 Symbol 'TOldC' is deprecated
+== e02.dpr(13) W1000 Symbol 'TOldEnum' is deprecated
+== e02.dpr(14) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(15) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(4) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(5) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(6) W1000 Symbol 'TOld' is deprecated
+== e02.dpr(7) W1000 Symbol 'OldAttribute' is deprecated
+== e02.dpr(9) W1000 Symbol 'TOld' is deprecated
+
+### e03_endstate
+@@ e03.dpr
+program e03;
+uses e03u;
+procedure A1(C: TC);
+begin
+  C.V;
+{$WARN SYMBOL_DEPRECATED OFF}
+end {$WARN SYMBOL_DEPRECATED ON};
+procedure A2(C: TC);
+begin
+  C.V;
+end {$WARN SYMBOL_DEPRECATED OFF};
+{$WARN SYMBOL_DEPRECATED ON}
+procedure A3(C: TC);
+begin
+  C.V
+  ;
+  C
+    .V
+  ;
+end;
+begin
+end.
+@@ e03u.pas
+unit e03u;
+interface
+type
+  TC = class
+    procedure V; virtual; deprecated;
+  end;
+implementation
+procedure TC.V; begin end;
+end.
+== e03.dpr(10) W1000 Symbol 'V' is deprecated
+== e03.dpr(15) W1000 Symbol 'V' is deprecated
+== e03.dpr(18) W1000 Symbol 'V' is deprecated
+== e03.dpr(20) W1000 Symbol 'V' is deprecated
+== e03.dpr(5) W1000 Symbol 'V' is deprecated
+== e03.dpr(7) W1000 Symbol 'V' is deprecated
+
+### e04_usespos
+@@ e04.dpr
+program e04;
+uses
+  e04a
+  , e04b
+  ,
+  e04c
+
+  ;
+begin
+end.
+@@ e04a.pas
+unit e04a deprecated;
+interface
+implementation
+end.
+@@ e04b.pas
+unit e04b deprecated;
+interface
+implementation
+end.
+@@ e04c.pas
+unit e04c deprecated;
+interface
+implementation
+end.
+== e04.dpr(4) W1006 Unit 'e04a' is deprecated
+== e04.dpr(5) W1006 Unit 'e04b' is deprecated
+== e04.dpr(8) W1006 Unit 'e04c' is deprecated
+
+### e05_usespos2
+@@ e05.dpr
+program e05;
+uses
+  e05a {$IFDEF X} {$ENDIF}
+  in 'e05a.pas',
+  e05b
+  // comment
+  in 'e05b.pas',
+  e05c
+  {$WARN SYMBOL_PLATFORM OFF}
+  ,
+  e05d
+  {$WARN SYMBOL_PLATFORM OFF}
+  {$WARN SYMBOL_PLATFORM OFF}
+  in 'e05d.pas';
+begin
+end.
+@@ e05a.pas
+unit e05a deprecated;
+interface
+implementation
+end.
+@@ e05b.pas
+unit e05b deprecated;
+interface
+implementation
+end.
+@@ e05c.pas
+unit e05c deprecated;
+interface
+implementation
+end.
+@@ e05d.pas
+unit e05d deprecated;
+interface
+implementation
+end.
+== e05.dpr(10) W1006 Unit 'e05c' is deprecated
+== e05.dpr(14) W1006 Unit 'e05d' is deprecated
+== e05.dpr(4) W1006 Unit 'e05a' is deprecated
+== e05.dpr(7) W1006 Unit 'e05b' is deprecated
+
+### e06_override
+@@ e06.dpr
+program e06;
+uses e06u;
+type
+  TD = class(TOldC)
+    procedure M; override;
+    procedure N(A: Integer); overload; override;
+  end;
+  TImp = class(TInterfacedObject, II)
+    function OldInI: Integer;
+    function OldInC: Integer;
+    function II.OldInI = OldInI;
+    function II.NewInI = OldInC;
+  end;
+procedure TD.M; begin inherited; end;
+procedure TD.N(A: Integer); begin inherited N(A); end;
+function TImp.OldInI: Integer; begin Result := 0; end;
+function TImp.OldInC: Integer; begin Result := 0; end;
+var D: TD;
+begin
+  D := nil;
+  D.M;
+  D.Other;
+end.
+@@ e06u.pas
+unit e06u;
+interface
+type
+  TOldC = class
+    procedure M; virtual;
+    procedure N(A: Integer); overload; virtual;
+    procedure N(A: string); overload; virtual;
+    procedure Other;
+  end deprecated;
+  II = interface
+    function OldInI: Integer; deprecated;
+    function NewInI: Integer;
+  end;
+implementation
+procedure TOldC.M; begin end;
+procedure TOldC.N(A: Integer); begin end;
+procedure TOldC.N(A: string); begin end;
+procedure TOldC.Other; begin end;
+end.
+== e06.dpr(11) W1000 Symbol 'OldInI' is deprecated
+== e06.dpr(14) W1000 Symbol 'M' is deprecated
+== e06.dpr(15) W1000 Symbol 'N' is deprecated
+== e06.dpr(22) W1000 Symbol 'Other' is deprecated
+== e06.dpr(4) W1000 Symbol 'TOldC' is deprecated
+== e06.dpr(5) W1000 Symbol 'M' is deprecated
+
+### e08_helpers
+@@ e08.dpr
+program e08;
+uses e08u;
+var R: TRec; O: TObj; I: Integer;
+begin
+  R.HM;
+  O.F := 1;
+  O.M;
+  I := 5;
+  I.IH;
+end.
+@@ e08u.pas
+unit e08u;
+interface
+type
+  TRec = record
+  end;
+  TRecH = record helper for TRec
+    procedure HM;
+  end deprecated;
+  TIntH = record helper for Integer
+    procedure IH;
+  end platform;
+  TObj = object
+    F: Integer;
+    procedure M;
+  end deprecated;
+implementation
+procedure TRecH.HM; begin end;
+procedure TIntH.IH; begin end;
+procedure TObj.M; begin end;
+end.
+== e08.dpr(3) W1000 Symbol 'TObj' is deprecated
+== e08.dpr(5) W1000 Symbol 'HM' is deprecated
+== e08.dpr(6) W1000 Symbol 'F' is deprecated
+== e08.dpr(7) W1000 Symbol 'M' is deprecated
+== e08.dpr(9) W1002 Symbol 'IH' is specific to a platform
+
+### f01_intfimpl
+@@ f01.dpr
+program f01;
+uses f01u, f01v;
+begin
+end.
+@@ f01u.pas
+unit f01u;
+interface
+type
+  IBase = interface
+    procedure B1;
+  end;
+  II = interface(IBase)
+    procedure M1;
+    procedure M2(A: Integer); overload;
+    procedure M2(A: string); overload;
+    function GetP: Integer;
+    property P: Integer read GetP;
+  end;
+  TAnc = class(TInterfacedObject)
+    procedure Inh; deprecated;
+  end;
+  IInh = interface
+    procedure Inh;
+  end;
+
+  TOne = class(TInterfacedObject, II)
+    procedure B1; deprecated;
+    procedure M1; deprecated 'm1';
+    procedure M2(A: Integer); overload;
+    procedure M2(A: string); overload; deprecated;
+    procedure M2(A: Double); overload; platform;
+    function GetP: Integer; deprecated;
+    procedure NotIntf; deprecated;
+  end;
+
+  TTwo = class(TAnc, IInh)
+  end;
+
+  TThree = class(TInterfacedObject, II, IInh)
+    procedure B1;
+    procedure M1;
+    procedure M2(A: Integer); overload;
+    procedure M2(A: string); overload;
+    function GetP: Integer;
+    procedure Renamed; platform;
+    procedure IInh.Inh = Renamed;
+  end;
+var
+  V: Integer;
+implementation
+procedure TAnc.Inh; begin end;
+procedure TOne.B1; begin end;
+procedure TOne.M1; begin end;
+procedure TOne.M2(A: Integer); begin end;
+procedure TOne.M2(A: string); begin end;
+procedure TOne.M2(A: Double); begin end;
+function TOne.GetP: Integer; begin Result := 0; end;
+procedure TOne.NotIntf; begin end;
+procedure TThree.B1; begin end;
+procedure TThree.M1; begin end;
+procedure TThree.M2(A: Integer); begin end;
+procedure TThree.M2(A: string); begin end;
+function TThree.GetP: Integer; begin Result := 0; end;
+procedure TThree.Renamed; begin end;
+end.
+@@ f01v.pas
+unit f01v;
+interface
+uses f01u;
+type
+  TFour = class(TOne, IInh)
+    procedure Inh; deprecated;
+  end;
+  {$WARN SYMBOL_DEPRECATED OFF}
+  TFive = class(TInterfacedObject, IInh)
+    procedure Inh; deprecated;
+  end;
+  {$WARN SYMBOL_DEPRECATED ON}
+  TSix = class(TInterfacedObject, IInh)
+    {$WARN SYMBOL_DEPRECATED OFF}
+    procedure Inh; deprecated;
+    {$WARN SYMBOL_DEPRECATED ON}
+  end;
+  TSeven = class(TInterfacedObject,
+    IInh)
+    procedure Inh; deprecated;
+  end
+  ;
+implementation
+type
+  TEight = class(TInterfacedObject, IInh)
+    procedure Inh; deprecated;
+  end;
+procedure TFour.Inh; begin end;
+procedure TFive.Inh; begin end;
+procedure TSix.Inh; begin end;
+procedure TSeven.Inh; begin end;
+procedure TEight.Inh; begin end;
+end.
+== f01u.pas(21) W1000 Symbol 'B1' is deprecated
+== f01u.pas(21) W1000 Symbol 'GetP' is deprecated
+== f01u.pas(21) W1000 Symbol 'M1' is deprecated: 'm1'
+== f01u.pas(21) W1000 Symbol 'M2' is deprecated
+== f01u.pas(31) W1000 Symbol 'Inh' is deprecated
+== f01u.pas(34) W1002 Symbol 'Renamed' is specific to a platform
+== f01u.pas(43) W1000 Symbol 'B1' is deprecated
+== f01u.pas(43) W1000 Symbol 'GetP' is deprecated
+== f01u.pas(43) W1000 Symbol 'Inh' is deprecated
+== f01u.pas(43) W1000 Symbol 'M1' is deprecated: 'm1'
+== f01u.pas(43) W1002 Symbol 'Renamed' is specific to a platform
+== f01v.pas(13) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(18) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(23) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(25) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(28) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(5) W1000 Symbol 'Inh' is deprecated
+== f01v.pas(9) W1000 Symbol 'Inh' is deprecated
+
+### g01_charptr
+@@ g01.dpr
+program g01;
+uses g01u;
+type
+  TMask = array[0..9] of Char;
+  TAMask = array[0..9] of AnsiChar;
+var
+  A: TMask;
+  B: TAMask;
+  P: PChar;
+  Q: PAnsiChar;
+  S: string;
+  T: AnsiString;
+  N: Cardinal;
+begin
+  N := SL(A);
+  N := SL(B);
+  N := SL(P);
+  N := SL(Q);
+  N := SL(PChar(S));
+  N := SL(PAnsiChar(T));
+  N := SL('abc');
+  N := SL(A + 1);
+  SP(A);
+  SP(B);
+  SP(P);
+  SP('x');
+end.
+@@ g01u.pas
+unit g01u;
+interface
+function SL(const Str: PAnsiChar): Cardinal; overload; deprecated 'ansi';
+function SL(const Str: PWideChar): Cardinal; overload;
+function SP(const Str: PAnsiChar): AnsiString; overload; deprecated 'ansi';
+function SP(const Str: PWideChar): UnicodeString; overload;
+implementation
+function SL(const Str: PAnsiChar): Cardinal; begin Result := 0; end;
+function SL(const Str: PWideChar): Cardinal; begin Result := 0; end;
+function SP(const Str: PAnsiChar): AnsiString; begin Result := ''; end;
+function SP(const Str: PWideChar): UnicodeString; begin Result := ''; end;
+end.
+== g01.dpr(16) W1000 Symbol 'SL' is deprecated: 'ansi'
+== g01.dpr(18) W1000 Symbol 'SL' is deprecated: 'ansi'
+== g01.dpr(20) W1000 Symbol 'SL' is deprecated: 'ansi'
+== g01.dpr(24) W1000 Symbol 'SP' is deprecated: 'ansi'
+
+### g02_override_ovl
+@@ g02.dpr
+program g02;
+uses g02u;
+type
+  TD = class(TS)
+    procedure SetSize(NewSize: Longint); override;
+    procedure Other(A: Integer); override;
+    procedure Third(A: Integer); override;
+  end;
+  TE = class(TS)
+    procedure SetSize(const NewSize: Int64); override;
+    procedure Other(A: string); override;
+  end;
+procedure TD.SetSize(NewSize: Longint);
+begin
+  inherited;
+  inherited SetSize(NewSize);
+end;
+procedure TD.Other(A: Integer); begin inherited; end;
+procedure TD.Third(A: Integer); begin end;
+procedure TE.SetSize(const NewSize: Int64); begin inherited; end;
+procedure TE.Other(A: string); begin inherited; end;
+var D: TD; E: TE; S: TS;
+begin
+  D := nil; E := nil; S := nil;
+  D.SetSize(1);
+  S.SetSize(1);
+  S.SetSize(Int64(1));
+end.
+@@ g02u.pas
+unit g02u;
+interface
+type
+  TS = class
+    procedure SetSize(NewSize: Longint); overload; virtual; deprecated;
+    procedure SetSize(const NewSize: Int64); overload; virtual;
+    procedure Other(A: Integer); overload; virtual;
+    procedure Other(A: string); overload; virtual; deprecated;
+    procedure Third(A: Integer); overload; virtual; deprecated;
+  end;
+implementation
+procedure TS.SetSize(NewSize: Longint); begin end;
+procedure TS.SetSize(const NewSize: Int64); begin end;
+procedure TS.Other(A: Integer); begin end;
+procedure TS.Other(A: string); begin end;
+procedure TS.Third(A: Integer); begin end;
+end.
+== g02.dpr(15) W1000 Symbol 'SetSize' is deprecated
+== g02.dpr(16) W1000 Symbol 'SetSize' is deprecated
+== g02.dpr(21) W1000 Symbol 'Other' is deprecated
+== g02.dpr(26) W1000 Symbol 'SetSize' is deprecated
+
+### g03_methodimpl
+@@ g03.dpr
+program g03;
+uses g03u;
+begin
+end.
+@@ g03u.pas
+unit g03u;
+interface
+type
+  TC = class
+    procedure DeclOnly; deprecated;
+    procedure ImplOnly;
+    procedure Both; deprecated;
+    procedure PlatImpl;
+    procedure User;
+  end;
+procedure Old; deprecated;
+procedure Plat; platform;
+implementation
+procedure Old; begin end;
+procedure Plat; begin end;
+procedure TC.DeclOnly;
+begin
+  Old;
+end;
+procedure TC.ImplOnly; deprecated;
+begin
+  Old;
+  Plat;
+end;
+procedure TC.Both; deprecated;
+begin
+  Old;
+end;
+procedure TC.PlatImpl; platform;
+  procedure Nested;
+  begin
+    Plat;
+    Old;
+  end;
+begin
+  Plat;
+  Old;
+end;
+procedure TC.User;
+begin
+  DeclOnly;
+  ImplOnly;
+  Both;
+  PlatImpl;
+end;
+end.
+== g03u.pas(18) W1000 Symbol 'Old' is deprecated
+== g03u.pas(23) W1002 Symbol 'Plat' is specific to a platform
+== g03u.pas(33) W1000 Symbol 'Old' is deprecated
+== g03u.pas(37) W1000 Symbol 'Old' is deprecated
+== g03u.pas(41) W1000 Symbol 'DeclOnly' is deprecated
+== g03u.pas(43) W1000 Symbol 'Both' is deprecated
+
+### g04_getprinter
+@@ g04.dpr
+program g04;
+uses g04u;
+var
+  Device, Driver, Port: array[0..200] of WideChar;
+  SDev, SDrv, SPort: string;
+  ADev: array[0..200] of AnsiChar;
+  M: THandle;
+  P: TPrn;
+  PD, PR, PP: PChar;
+begin
+  P := nil;
+  P.GetPrinter(SDev, SDrv, SPort, M);
+  GetMem(PD, 256); GetMem(PR, 256); GetMem(PP, 256);
+  P.GetPrinter(PD, PR, PP, M);
+  P.One(SDev);
+end.
+@@ g04u.pas
+unit g04u;
+interface
+type
+  THandle = NativeUInt;
+  TPrn = class
+    procedure GetPrinter(ADevice, ADriver, APort: PChar; var ADeviceMode: THandle); overload; deprecated;
+    procedure GetPrinter(var ADevice, ADriver, APort: string; var ADeviceMode: THandle); overload;
+    procedure One(A: PChar); overload; deprecated 'p';
+    procedure One(A: PAnsiChar); overload; platform;
+    procedure One(const A: string); overload;
+  end;
+implementation
+procedure TPrn.GetPrinter(ADevice, ADriver, APort: PChar; var ADeviceMode: THandle); begin end;
+procedure TPrn.GetPrinter(var ADevice, ADriver, APort: string; var ADeviceMode: THandle); begin end;
+procedure TPrn.One(A: PChar); begin end;
+procedure TPrn.One(A: PAnsiChar); begin end;
+procedure TPrn.One(const A: string); begin end;
+end.
+== g04.dpr(14) W1000 Symbol 'GetPrinter' is deprecated

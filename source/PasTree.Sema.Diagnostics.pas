@@ -56,6 +56,18 @@ const
   // name it found; an expression or an undeclared name, none.
   SW1074_UnknownCustomAttributeName = 'W1074 Unknown custom attribute: ''%s''';
   SW1074_UnknownCustomAttribute = 'W1074 Unknown custom attribute';
+  // A use of a symbol declared with a hint directive, a `uses` entry naming
+  // a unit whose heading carries one (2 sec. 2.5.2, 1 sec. 1.2.1). W1000 with
+  // a `deprecated 'text'` ends in `: 'text'`.
+  SW1000_SymbolDeprecated = 'W1000 Symbol ''%s'' is deprecated';
+  SW1000_SymbolDeprecatedText = 'W1000 Symbol ''%s'' is deprecated: ''%s''';
+  SW1001_SymbolLibrary = 'W1001 Symbol ''%s'' is specific to a library';
+  SW1002_SymbolPlatform = 'W1002 Symbol ''%s'' is specific to a platform';
+  SW1003_SymbolExperimental = 'W1003 Symbol ''%s'' is experimental';
+  SW1004_UnitLibrary = 'W1004 Unit ''%s'' is specific to a library';
+  SW1005_UnitPlatform = 'W1005 Unit ''%s'' is specific to a platform';
+  SW1006_UnitDeprecated = 'W1006 Unit ''%s'' is deprecated';
+  SW1007_UnitExperimental = 'W1007 Unit ''%s'' is experimental';
   // A method's implementation heading whose parameter types are not its
   // declaration's (3 sec. 3.3.2): the routine's name.
   SE2037_DeclarationDiffers =

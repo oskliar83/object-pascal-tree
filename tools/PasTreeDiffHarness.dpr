@@ -1322,9 +1322,9 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..12] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..13] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
-    'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf');
+    'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir');
 
 var
   GScenarioDir: string;
@@ -1618,6 +1618,36 @@ begin
       'begin', 'end.']));
     ScenarioStep('declja.inc', 'const JK = ''a'';'#13#10);
     ScenarioStep('declja.inc', 'const JK = 1; JK2 = 2;'#13#10);
+  end
+  // Hint directives (spec 2.5.2), run with -warnings: a routine gains
+  // `deprecated`; a class gains it, whose member the consumer reaches
+  // through an instance and never names the class; the unit's heading gains
+  // it (the consumer's `uses` entry is the use); all three go again.
+  else if SameText(AName, 'hintdir') then
+  begin
+    var LHub: TFunc<string, string, string, string> :=
+      function(AUnit, ARoutine, AClass: string): string
+      begin
+        Result := Lines(['unit HubH' + AUnit + ';', 'interface', 'type',
+          '  TThing = class', '    procedure M;', '  end' + AClass + ';',
+          '  TMaker = class', '    function Make: TThing;', '  end;',
+          'procedure Old;' + ARoutine, 'implementation',
+          'procedure TThing.M; begin end;',
+          'function TMaker.Make: TThing; begin Result := nil; end;',
+          'procedure Old; begin end;', 'end.']);
+      end;
+    ScenarioFile('HubH.pas', LHub('', '', ''));
+    ScenarioFile('ConsH.pas', Lines(['unit ConsH;', 'interface',
+      'uses HubH;', 'procedure Run(AMaker: TMaker);', 'implementation',
+      'procedure Run(AMaker: TMaker);', 'begin', '  AMaker.Make.M;',
+      '  Old;', 'end;', 'end.']));
+    ScenarioFile('AppH.dpr', Lines(['program AppH;', 'uses HubH, ConsH;',
+      'begin', '  Run(nil);', 'end.']));
+    ScenarioStep('HubH.pas', LHub('', ' deprecated;', ''));
+    ScenarioStep('HubH.pas', LHub('', ' deprecated ''gone'';', ''));
+    ScenarioStep('HubH.pas', LHub('', '', ' deprecated'));
+    ScenarioStep('HubH.pas', LHub(' platform', '', ' deprecated'));
+    ScenarioStep('HubH.pas', LHub('', '', ''));
   end;
 
   for var LFile in TDirectory.GetFiles(GScenarioDir, '*.dpr') do

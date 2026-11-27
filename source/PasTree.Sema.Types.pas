@@ -2748,7 +2748,7 @@ end;
 function TSemaConvView.ArrayConv(const ACanonPar, ACanonArg: TSemaXType;
   AParCat, AArgCat: TSemaTypeCat; out ARank: Integer): Integer;
 var
-  LPDyn, LPStatic, LADyn, LAStatic, LCharArr: Boolean;
+  LPDyn, LPStatic, LADyn, LAStatic, LCharArr, LCharPtr: Boolean;
   LIdent: Integer;
   LElem: TSemaXType;
 begin
@@ -2792,9 +2792,22 @@ begin
   LIdent := 0;
   if (AParCat = tcArray) and (AArgCat = tcArray) then
     LIdent := ArrayIdentity(ACanonPar, ACanonArg, LPDyn, LADyn);
+  // The character pointer of the array's own element (6.3.1): an array of
+  // Char goes to PChar and an array of AnsiChar to PAnsiChar, neither to
+  // the other's - `StrLen(Buf)` over an `array[0..N] of Char` is the
+  // PWideChar overload, not the PAnsiChar one declared before it.
+  LCharPtr := LCharArr and (AParCat = tcPointer);
+  if LCharPtr then
+    case PtrConvKind(ACanonPar) of
+      cnkPChar:
+        LCharPtr := ParConvKind(Canon(LElem)) <> cnkAnsiChar;
+      cnkPAnsiChar:
+        LCharPtr := ParConvKind(Canon(LElem)) <> cnkChar;
+    else
+      LCharPtr := False;
+    end;
   Result := ArrayArgFit(AParCat, AArgCat, LPDyn, LPStatic, LADyn, LAStatic,
-    LCharArr, LCharArr and (AParCat = tcPointer) and
-    (PtrConvKind(ACanonPar) in [cnkPChar, cnkPAnsiChar]),
+    LCharArr, LCharPtr,
     (AParCat = tcPointer) and IsUntypedPointer(ACanonPar), LIdent, ARank);
 end;
 

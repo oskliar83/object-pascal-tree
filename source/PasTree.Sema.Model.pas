@@ -93,11 +93,29 @@ type
   // ShortString one is no open string (spec 1.3.1, 6.2.2). Both are set in
   // Phase 1 from the switch journal, so an edit of the switch changes the
   // symbol and the interface comparison sees it.
+  // sfHintDeprecated .. sfHintExperimental: the declaration carries the hint
+  // directive (spec 2.5.2) - or its class, interface or helper does, whose
+  // members take the type's hints. sfVirtual: a method declared `virtual`,
+  // `dynamic` or `override` (a call dispatched through it is reported a
+  // second time, 2.5.2). All five are stamped by StampHintFlags and ONLY for
+  // a model that reports warnings (ReportOptions): with the option off no
+  // symbol carries one and nothing is read for them. 22 flags - the set is
+  // still four bytes, the record still 48.
   TSemaSymbolFlag = (sfBuiltin, sfExternalUnresolved, sfStrict, sfOverload,
     sfClassMember, sfForward, sfHasBody, sfHasDefault, sfGeneric, sfVarArgs,
     sfDefaultArrayProp, sfInline, sfOverloadDirective, sfOverrideDirective,
-    sfCompletesForward, sfWriteableConst, sfFixedString);
+    sfCompletesForward, sfWriteableConst, sfFixedString,
+    sfHintDeprecated, sfHintLibrary, sfHintPlatform, sfHintExperimental,
+    sfVirtual);
   TSemaSymbolFlags = set of TSemaSymbolFlag;
+
+const
+  // The four hint directives, in the order of their symbol warnings
+  // (W1000 deprecated, W1001 library, W1002 platform, W1003 experimental).
+  SemaHintFlags = [sfHintDeprecated, sfHintLibrary, sfHintPlatform,
+    sfHintExperimental];
+
+type
 
   // A reference resolved to a symbol in another unit's model.
   TPasExtRef = record
@@ -567,6 +585,23 @@ type
     // Empty: none, and the three warnings older than the option (W1011,
     // W1074, W1078) are emitted unconditionally as they always were.
     ReportOptions: TPasReportOptions;
+    // Hint directives (spec 2.5.2), filled by StampHintFlags for a model that
+    // reports warnings and empty otherwise. UnitHints: the unit heading's
+    // (`unit U deprecated;`), as SemaHintFlags members. HintTexts: symbol ->
+    // the text of its `deprecated '...'`, present only where one is written
+    // (an empty text is a text). HasHints: some symbol of the model carries a
+    // hint flag - what lets a reader of ExtRefMap skip the model's symbol
+    // table.
+    UnitHints: TSemaSymbolFlags;
+    // The unit's name as its heading declares it, kept only beside UnitHints:
+    // what W1004-W1007 print, when the declaring model's text may be gone.
+    UnitHintName: string;
+    HintTexts: TPasIntMap<string>;
+    // Routine -> the last token of its implementation, for one whose hints
+    // are written on the implementation heading alone: in this unit they
+    // hold after it (the declaration above it is still unmarked).
+    HintImplTok: TPasIntMap<Integer>;
+    HasHints: Boolean;
     // Phase 2: cross-unit state.
     InterfaceScope: Integer;        // scope importers may read; NIL_SCOPE
     // The unit's implementation scope (a program's too: the resolver opens
@@ -1106,6 +1141,14 @@ type
       and nothing once that was fixed. dcc's nearest code: E2029 is its
       "X expected but Y found". }
     procedure AddParseDiags(const ADiags: TArray<TPasParseDiag>);
+    { The hint directives of every declaration, read once while the text is
+      here (spec 2.5.2): the four sfHint* flags, sfVirtual, HintTexts,
+      UnitHints, HasHints. Called by AddParseDiags - the one call every load
+      path makes after Phase 1, with ReportOptions set - and only under
+      roWarnings. A standalone routine's implementation heading adds its own
+      to the declaration's (HintImplTok); a method's is the body's context
+      alone and is read where the body is judged. }
+    procedure StampHintFlags;
     { THE QUERY a checker asks before it reports a hint or a warning (spec
       1.3.6): is ACode ('W1000', 'H2164') reported at visible token
       AVisIndex, and as what? False at once when the host did not ask for
@@ -3886,6 +3929,225 @@ begin
   Result := Tree.Source.MessageAfter(ASeq, LKind, LNumber, ASeverity);
 end;
 
+// The value of a string literal token as dcc prints it in W1000: the quoted
+// runs with `''` read as one quote, `#N` / `#$H` characters between them.
+function HintTextOf(const ALit: string): string;
+var
+  LPos, LStart, LCode: Integer;
+begin
+  Result := '';
+  LPos := 1;
+  while LPos <= Length(ALit) do
+    if ALit[LPos] = '''' then
+    begin
+      Inc(LPos);
+      while LPos <= Length(ALit) do
+      begin
+        if ALit[LPos] = '''' then
+        begin
+          if (LPos < Length(ALit)) and (ALit[LPos + 1] = '''') then
+            Inc(LPos)
+          else
+            Break;
+        end;
+        Result := Result + ALit[LPos];
+        Inc(LPos);
+      end;
+      Inc(LPos);
+    end
+    else if ALit[LPos] = '#' then
+    begin
+      LStart := LPos + 1;
+      Inc(LPos);
+      while (LPos <= Length(ALit)) and (ALit[LPos] <> '''') and
+            (ALit[LPos] <> '#') do
+        Inc(LPos);
+      LCode := StrToIntDef(Copy(ALit, LStart, LPos - LStart), -1);
+      if (LCode >= 0) and (LCode <= $FFFF) then
+        Result := Result + Char(LCode);
+    end
+    else
+      Inc(LPos);
+end;
+
+procedure TPasSemaModel.StampHintFlags;
+var
+  LSym, LNode, LKid, LMember: Integer;
+  LFlags: TSemaSymbolFlags;
+  LText: string;
+  LHasText, LSpread: Boolean;
+  LOwners: TArray<Integer>;
+  LOwnerN, LIdx: Integer;
+
+  // The hint directives among ANode's children, into LFlags / LText; a
+  // routine's dispatch directives too.
+  procedure ReadHints(ANode: Integer);
+  var
+    LChild, LLit: Integer;
+  begin
+    LChild := Tree.Nodes[ANode].FirstChild;
+    while LChild <> NIL_NODE do
+    begin
+      if Tree.Nodes[LChild].Kind = nkDirective then
+      begin
+        if Tree.NodeTextEquals(LChild, 'deprecated') then
+        begin
+          Include(LFlags, sfHintDeprecated);
+          LLit := Tree.Nodes[LChild].FirstChild;
+          // The first text stands (a second `deprecated` is E1030).
+          if not LHasText and (LLit <> NIL_NODE) and
+             (Tree.Nodes[LLit].Kind = nkStrLit) then
+          begin
+            LHasText := True;
+            LText := HintTextOf(Tree.NodeText(LLit));
+          end;
+        end
+        else if Tree.NodeTextEquals(LChild, 'platform') then
+          Include(LFlags, sfHintPlatform)
+        else if Tree.NodeTextEquals(LChild, 'library') then
+          Include(LFlags, sfHintLibrary)
+        else if Tree.NodeTextEquals(LChild, 'experimental') then
+          Include(LFlags, sfHintExperimental)
+        else if Tree.NodeTextEquals(LChild, 'virtual') or
+                Tree.NodeTextEquals(LChild, 'dynamic') or
+                Tree.NodeTextEquals(LChild, 'override') then
+          Include(LFlags, sfVirtual);
+      end;
+      LChild := Tree.Nodes[LChild].NextSibling;
+    end;
+  end;
+
+begin
+  UnitHints := [];
+  UnitHintName := '';
+  HasHints := False;
+  if (Tree.Nodes = nil) or (Tree.Source.Visible = nil) then
+    Exit;
+  LFlags := [];
+  LHasText := False;
+  if Tree.Nodes[0].Kind = nkUnit then
+  begin
+    ReadHints(0);
+    UnitHints := LFlags * SemaHintFlags;
+    if (UnitHints <> []) and (Tree.Nodes[0].FirstChild <> NIL_NODE) then
+      UnitHintName := Tree.DottedText(Tree.Nodes[0].FirstChild);
+  end;
+  LOwnerN := 0;
+  for LSym := 0 to SymCount - 1 do
+  begin
+    LNode := Symbols[LSym].DeclNode;
+    if LNode = NIL_NODE then
+      Continue;
+    LFlags := [];
+    LHasText := False;
+    LSpread := False;
+    case Symbols[LSym].Kind of
+      skRoutine:
+        begin
+          while (LNode <> NIL_NODE) and (Tree.Nodes[LNode].Kind <> nkRoutine) do
+            LNode := Tree.Nodes[LNode].Parent;
+          if LNode <> NIL_NODE then
+            ReadHints(LNode);
+        end;
+      skType:
+        begin
+          LNode := Tree.Nodes[LNode].Parent;
+          if (LNode <> NIL_NODE) and (Tree.Nodes[LNode].Kind = nkTypeDecl) then
+          begin
+            ReadHints(LNode);
+            // `end deprecated`: a struct's hints are the struct node's.
+            LKid := Tree.Nodes[LNode].FirstChild;
+            while LKid <> NIL_NODE do
+            begin
+              if Tree.Nodes[LKid].Kind in [nkClassType, nkRecordType,
+                 nkInterfaceType, nkObjectType, nkHelperType] then
+              begin
+                ReadHints(LKid);
+                // The members take the type's hints - a class's, an
+                // interface's, an object's, a helper's (a record helper's
+                // too) - but a record's (2.5.2).
+                LSpread := Tree.Nodes[LKid].Kind <> nkRecordType;
+              end;
+              LKid := Tree.Nodes[LKid].NextSibling;
+            end;
+            Exclude(LFlags, sfVirtual);
+          end;
+        end;
+      skVar, skConst, skField:
+        begin
+          LNode := Tree.Nodes[LNode].Parent;
+          if (LNode <> NIL_NODE) and
+             (Tree.Nodes[LNode].Kind in [nkVarDecl, nkConstDecl]) then
+            ReadHints(LNode);
+          Exclude(LFlags, sfVirtual);
+        end;
+    else
+      Continue;
+    end;
+    if LFlags = [] then
+      Continue;
+    Symbols[LSym].Flags := Symbols[LSym].Flags + LFlags;
+    if LFlags * SemaHintFlags = [] then
+      Continue;
+    HasHints := True;
+    if LHasText then
+      HintTexts.AddOrSetValue(LSym, LText);
+    if LSpread and (Symbols[LSym].MemberScope <> NIL_SCOPE) then
+    begin
+      if LOwnerN = Length(LOwners) then
+        SetLength(LOwners, LOwnerN * 2 + 4);
+      LOwners[LOwnerN] := LSym;
+      Inc(LOwnerN);
+    end;
+  end;
+  // The members, once every type has its OWN hints: a nested type takes its
+  // owner's, and its members do not take them from it in turn.
+  for LIdx := 0 to LOwnerN - 1 do
+  begin
+    LFlags := Symbols[LOwners[LIdx]].Flags * SemaHintFlags;
+    for LMember in Scopes[Symbols[LOwners[LIdx]].MemberScope].Symbols do
+      if (LMember >= 0) and (LMember < SymCount) and
+         (Symbols[LMember].Kind <> skGenericParam) then
+        Symbols[LMember].Flags := Symbols[LMember].Flags + LFlags;
+  end;
+  // An implementation heading's own hints join its declaration's
+  // (`procedure P; platform;` completing the interface's P): the heading's
+  // name is bound to the declaration it completes. A method's is not read.
+  if not Light then
+    for LNode := 0 to High(Tree.Nodes) do
+    begin
+      if Tree.Nodes[LNode].Kind <> nkRoutine then
+        Continue;
+      LKid := Tree.Nodes[LNode].FirstChild;
+      if (LKid = NIL_NODE) or (Tree.Nodes[LKid].Kind <> nkIdent) or
+         not (nfName in Tree.Nodes[LKid].Flags) or (LKid > High(RefMap)) then
+        Continue;
+      LSym := RefMap[LKid];
+      if (LSym = NIL_SYM) or (Symbols[LSym].Kind <> skRoutine) or
+         (Symbols[LSym].DeclNode = LKid) or
+         (sfClassMember in Symbols[LSym].Flags) then
+        Continue;
+      LMember := Tree.Nodes[LKid].NextSibling;
+      if (LMember <> NIL_NODE) and (Tree.Nodes[LMember].Kind = nkIdent) and
+         (nfName in Tree.Nodes[LMember].Flags) then
+        Continue;
+      LFlags := [];
+      LHasText := HintTexts.ContainsKey(LSym);
+      LSpread := LHasText;
+      ReadHints(LNode);
+      LFlags := LFlags * SemaHintFlags;
+      if LFlags = [] then
+        Continue;
+      // Hints the heading alone gives hold from the heading on.
+      if Symbols[LSym].Flags * SemaHintFlags = [] then
+        HintImplTok.AddOrSetValue(LSym, Tree.Nodes[LNode].LastToken);
+      Symbols[LSym].Flags := Symbols[LSym].Flags + LFlags;
+      HasHints := True;
+      if LHasText and not LSpread then
+        HintTexts.AddOrSetValue(LSym, LText);
+    end;
+end;
+
 procedure TPasSemaModel.AddParseDiags(const ADiags: TArray<TPasParseDiag>);
 var
   LIdx, LTok, LLine, LCol, LFile, LAfterEnd, LSeq: Integer;
@@ -3894,6 +4156,8 @@ var
   LVis: TPasVisibleToken;
   LDiag: TPasPPDiagnostic;
 begin
+  if roWarnings in ReportOptions then
+    StampHintFlags;
   ParseDiags := ParseDiags + ADiags;   // for a parse-donor hit - see ParseDiags
   for LIdx := 0 to High(ADiags) do
   begin

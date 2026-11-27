@@ -235,8 +235,11 @@ is byte-identical. On, `dcc`'s hints and warnings are reported under the
 project's settings - a `.dproj`'s `DCC_Hints`, `DCC_Warnings` and per-message
 `DCC_<ID>` properties, then each unit's `{$HINTS}`, `{$WARNINGS}`,
 `{$WARN}` and `{$PUSHOPT}` by position - with a warning raised to an error
-where they say so, and `{$MESSAGE}` directives. The machinery and the
-messages PasTree already had; the catalogue of messages is being filled in.
+where they say so, and `{$MESSAGE}` directives. Reported so far: the
+hint-directive warnings - a use of a `deprecated` / `platform` / `library` /
+`experimental` symbol (W1000-W1003) or unit (W1004-W1007), from source and
+from a `.dcu` alike - and the messages PasTree already had; the catalogue is
+being filled in.
 
 **Project loading**: `.dpr`, `.dpk` or `.dproj` (a bare main source redirects
 to its sibling `.dproj`). A `.dproj` is evaluated as MSBuild would -

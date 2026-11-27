@@ -41,6 +41,7 @@ needs beyond the public description of the format:
 | Record | Added in 12 |
 |---|---|
 | ConstAddInfo (`$9C`) | subtag `$17`: `<hDef> <kind> <payload>`; kinds 1 `<idx> 0`, 4 `0`, 6 `<str name> <str unit> 0` (a type aliased from another unit), 10 `<str> <idx> 0`; a leading kind 0 wraps one item without the closing 0 |
+| ConstAddInfo subtag `$01` | `<slot> <flags>`: the hint directives of the declaration in that slot - `$1` deprecated (its text follows, length-prefixed; an empty text and none are the same bytes), `$2` platform, `$4` library, `$10` experimental. A type's flags stand on the type AND, spread by the compiler, on each member of a class, interface, object or helper; the unit heading's are the flags of the unit's own entry (the declaration named after the unit, which also keeps the heading's spelling of the name). The printer writes a type's once, after its `end`, and the heading's on the `unit` line |
 | ConstAddInfo subtag `$10` | its second index can point one slot ahead of the address table (generic method instantiations); the slot must be reserved |
 | Export (`$69`) | one more index at the end |
 | Class definition (`$46`), interface table | a string per implemented interface (holds the interface name for imported ones) |

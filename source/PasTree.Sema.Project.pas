@@ -513,6 +513,13 @@ type
     Empty: Boolean;
   end;
 
+  { The accessors of a property that a hint-directive warning concerns
+    (TPasSemaProject.CheckHintUses): the `read` and the `write` method, each
+    only when it is virtual and carries a hint - Sym NIL_SYM otherwise. }
+  TPasHintAccessors = record
+    Read, Write: TPasExtRef;
+  end;
+
   TPasSemaProject = class
   private
     FPlatform: TPasPlatform;
@@ -538,6 +545,18 @@ type
     // otherwise; FProgramFile is that program's full path.
     FSwitchStart: TPasOptState;
     FReportOptions: TPasReportOptions;
+    // Lower-cased names of the virtual methods carrying a hint directive
+    // (CollectHintVirtuals); nil until a run reports warnings.
+    FHintVirtuals: TDictionary<string, Byte>;
+    // The same of every method carrying one, virtual or not.
+    FHintMethods: TDictionary<string, Byte>;
+    FAnyHints: Boolean;   // some model's symbol carries a hint flag
+    // The properties read or written through a virtual accessor that carries
+    // a hint directive: (model shl 32 or symbol) -> the accessors, Sym
+    // NIL_SYM for one that is none (CollectHintVirtuals). FHintPropModels:
+    // the models declaring one.
+    FHintProps: TDictionary<Int64, TPasHintAccessors>;
+    FHintPropModels: TArray<Boolean>;
     FConsoleTarget: Boolean;
     FUnitsConsole: Boolean;
     FProgramDefines: TPasDefines;
@@ -1263,6 +1282,12 @@ type
     procedure ReportMissingUnitMember(AId: Integer; AModel: TPasSemaModel;
       AMember, AName, AUid: Integer; ALate: Boolean = False);
     procedure CheckLateUnitMembers(AId: Integer);
+    { The hint-directive warnings of one model, W1000-W1007 (spec 2.5.2,
+      1.2.1) - see the implementation. RunHintUseOver: over a set of models,
+      after their cross-type pass; nothing without roWarnings. }
+    procedure CheckHintUses(AId: Integer);
+    procedure CollectHintVirtuals;
+    procedure RunHintUseOver(const AIds: TArray<Integer>);
     procedure CheckVisibility(AId, ANameNode, ABaseNode, AMemMid,
       AMemSym: Integer);
     function MemberHiddenAt(AId, AHere, AMemMid, AMemSym: Integer;
@@ -3666,6 +3691,9 @@ destructor TPasSemaProject.Destroy;
 begin
   ReleaseUsesMemo;
   FConv.Free;
+  FHintVirtuals.Free;
+  FHintMethods.Free;
+  FHintProps.Free;
   FWordIdx.Free;
   FVocab.Free;
   FVocabFiles.Free;
@@ -33007,6 +33035,1244 @@ begin
     EmitE2003(AModel, AName, AId);
 end;
 
+{ W1000-W1003 and W1004-W1007 (spec 2.5.2, 1.2.1; dcc64 37.0,
+  local/warnings/probe-b1): the uses of symbols declared with a hint
+  directive, and the `uses` entries naming a unit whose heading carries one.
+
+  Runs last, over a model whose bindings are final: every name the passes
+  bound stands in RefMap (this model's symbol) or ExtRefMap (another's), a
+  call's callee already re-pointed to the overload chosen, a member name to
+  the member - so "where a name is bound" is one scan of the two maps for a
+  target that carries a hint flag (TPasSemaModel.StampHintFlags). The rules
+  a hit then goes through are 2.5.2's:
+  - a declaration's own name and the name segments of an implementation
+    heading are no use;
+  - in the declaring unit a hint holds from the end of its declaration: a
+    use inside the declaration or above it is silent (a class's own members
+    naming it, a forward class used before its completion) - but for the
+    target of a pointer type, which dcc resolves at the end of the type
+    section;
+  - a type named through its unit (`U.T`) is reported in a type position
+    and not in an expression;
+  - a message of a kind is not reported inside the body of a standalone
+    routine carrying that kind, of a method whose TYPE carries it (the
+    method's own directive does not count), nor anywhere in a unit whose
+    heading carries it;
+  - a call dispatched through a `virtual` / `dynamic` instance method is
+    reported once more at the `end` closing the routine it stands in, under
+    the state after that `end`.
+  A name of an overloaded set is the routine the passes chose for the call
+  (CallTargetX / CallTarget); with no call, or no choice they could weigh,
+  the one a procedural target's signature or an empty argument list picks,
+  else what the whole set agrees on (docs/coverage.md).
+  The uses no bound name stands for are found on their own: an `override`
+  of a method carrying a hint (at the override's name, not over an
+  `overload`), a bare `inherited`, a property read or written through a
+  virtual accessor (at the `end`, like the dispatched call it is), a class's
+  method bound to a method of an interface the class lists (at the class's
+  name and at the token ending the type section). The message stands at the
+  name; the state read is the token after it (1.3.6), for a unit the name's
+  own. }
+procedure TPasSemaProject.CheckHintUses(AId: Integer);
+type
+  THintHit = record
+    Tok, StateTok, Node, Rank: Integer;
+    Code, Msg: string;
+  end;
+var
+  LM: TPasSemaModel;
+  LHits: TArray<THintHit>;
+  LHitN: Integer;
+
+  procedure AddHit(ANode, ATok, AStateTok, ARank: Integer;
+    const ACode, AMsg: string);
+  begin
+    if ATok < 0 then
+      Exit;
+    if LHitN = Length(LHits) then
+      SetLength(LHits, LHitN * 2 + 8);
+    LHits[LHitN].Node := ANode;
+    LHits[LHitN].Tok := ATok;
+    LHits[LHitN].StateTok := AStateTok;
+    LHits[LHitN].Rank := ARank;
+    LHits[LHitN].Code := ACode;
+    LHits[LHitN].Msg := AMsg;
+    Inc(LHitN);
+  end;
+
+  // dcc's name of the symbol: as declared, a generic type with its arity
+  // (TList`1).
+  function HintName(AMid, ASym: Integer): string;
+  var
+    LArity: Integer;
+  begin
+    Result := FModels[AMid].Symbols[ASym].Name;
+    if FModels[AMid].Symbols[ASym].Kind = skType then
+    begin
+      LArity := ArityOfTypeSym(AMid, ASym);
+      if LArity > 0 then
+        Result := Result + '`' + IntToStr(LArity);
+    end;
+  end;
+
+  procedure Report(ANode, ATok, AStateTok, AMid, ASym: Integer;
+    AKinds: TSemaSymbolFlags);
+  var
+    LName, LText: string;
+  begin
+    LName := HintName(AMid, ASym);
+    if sfHintDeprecated in AKinds then
+    begin
+      LText := '';
+      if FModels[AMid].HintTexts.TryGetValue(ASym, LText) then
+        AddHit(ANode, ATok, AStateTok, 0, 'W1000',
+          Format(SW1000_SymbolDeprecatedText, [LName, LText]))
+      else
+        AddHit(ANode, ATok, AStateTok, 0, 'W1000',
+          Format(SW1000_SymbolDeprecated, [LName]));
+    end;
+    if sfHintLibrary in AKinds then
+      AddHit(ANode, ATok, AStateTok, 1, 'W1001',
+        Format(SW1001_SymbolLibrary, [LName]));
+    if sfHintPlatform in AKinds then
+      AddHit(ANode, ATok, AStateTok, 2, 'W1002',
+        Format(SW1002_SymbolPlatform, [LName]));
+    if sfHintExperimental in AKinds then
+      AddHit(ANode, ATok, AStateTok, 3, 'W1003',
+        Format(SW1003_SymbolExperimental, [LName]));
+  end;
+
+  // The hint kinds ANode's place silences: the unit's own, and those of
+  // every routine whose body encloses it - a standalone routine's own, a
+  // method's type's.
+  function ContextHints(ANode: Integer): TSemaSymbolFlags;
+  var
+    LCur, LUp, LKid, LName, LNames, LSym: Integer;
+  begin
+    Result := LM.UnitHints;
+    LCur := ANode;
+    while LCur <> NIL_NODE do
+    begin
+      LUp := LM.Tree.Nodes[LCur].Parent;
+      if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LCur].Kind = nkRoutineBody) and
+         (LM.Tree.Nodes[LUp].Kind = nkRoutine) then
+      begin
+        LNames := 0;
+        LName := NIL_NODE;
+        LKid := LM.Tree.Nodes[LUp].FirstChild;
+        while LKid <> NIL_NODE do
+        begin
+          if (LM.Tree.Nodes[LKid].Kind = nkIdent) and
+             (nfName in LM.Tree.Nodes[LKid].Flags) then
+          begin
+            Inc(LNames);
+            LName := LKid;
+          end
+          else if not (LM.Tree.Nodes[LKid].Kind in [nkAttrGroup,
+                    nkGenericParams]) then
+            Break;
+          LKid := LM.Tree.Nodes[LKid].NextSibling;
+        end;
+        if LNames = 1 then
+        begin
+          LSym := LM.RefMap[LName];
+          if (LSym <> NIL_SYM) and (LM.Symbols[LSym].Kind = skRoutine) then
+            Result := Result + LM.Symbols[LSym].Flags * SemaHintFlags;
+        end
+        else if LNames > 1 then
+        begin
+          // A method: its type's hints, and the ones its implementation
+          // heading writes itself - not the declaration's in the class.
+          LSym := StructSymOfNode(LM, LCur);
+          if LSym <> NIL_SYM then
+            Result := Result + LM.Symbols[LSym].Flags * SemaHintFlags;
+          LKid := LM.Tree.Nodes[LUp].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            if LM.Tree.Nodes[LKid].Kind = nkDirective then
+            begin
+              if LM.Tree.NodeTextEquals(LKid, 'deprecated') then
+                Include(Result, sfHintDeprecated)
+              else if LM.Tree.NodeTextEquals(LKid, 'platform') then
+                Include(Result, sfHintPlatform)
+              else if LM.Tree.NodeTextEquals(LKid, 'library') then
+                Include(Result, sfHintLibrary)
+              else if LM.Tree.NodeTextEquals(LKid, 'experimental') then
+                Include(Result, sfHintExperimental);
+            end;
+            LKid := LM.Tree.Nodes[LKid].NextSibling;
+          end;
+        end;
+      end;
+      LCur := LUp;
+    end;
+  end;
+
+  // The last token of ASym's declaration (this model's), its type's when
+  // the hint is the type's: where the hint starts to hold. AFirst: the
+  // declaration's first token.
+  function HintHoldsAfter(ASym: Integer; out AFirst: Integer): Integer;
+  var
+    LRoot, LOwner, LScope, LDummy: Integer;
+  begin
+    Result := -1;
+    AFirst := -1;
+    LRoot := LM.Tree.DeclRootOf(LM.Symbols[ASym].DeclNode);
+    if LRoot <> NIL_NODE then
+    begin
+      Result := LM.Tree.Nodes[LRoot].LastToken;
+      AFirst := LM.Tree.NodeLeftmostVis(LRoot);
+    end;
+    if LM.HintImplTok.TryGetValue(ASym, LDummy) then
+      Result := Max(Result, LDummy);
+    if sfClassMember in LM.Symbols[ASym].Flags then
+    begin
+      LScope := LM.Symbols[ASym].Scope;
+      if LScope <> NIL_SCOPE then
+      begin
+        LOwner := LM.Scopes[LScope].StructSym;
+        if (LOwner <> NIL_SYM) and
+           (LM.Symbols[LOwner].Flags * SemaHintFlags <> []) and
+           (LM.Symbols[LOwner].DeclNode <> NIL_NODE) then
+          Result := Max(Result, HintHoldsAfter(LOwner, LDummy));
+      end;
+    end;
+  end;
+
+  // ANode is the name of `U.Name`, U a unit: AMember the nkMember.
+  function NamedThroughUnit(ANode: Integer; out AMember: Integer): Boolean;
+  var
+    LBase, LSym: Integer;
+  begin
+    Result := False;
+    AMember := LM.Tree.Nodes[ANode].Parent;
+    if (AMember = NIL_NODE) or (LM.Tree.Nodes[AMember].Kind <> nkMember) then
+      Exit;
+    LBase := LM.Tree.Nodes[AMember].FirstChild;
+    if (LBase = NIL_NODE) or (LBase = ANode) then
+      Exit;
+    if LM.Tree.Nodes[LBase].Kind = nkMember then
+    begin
+      LBase := LM.Tree.Nodes[LBase].FirstChild;
+      if LBase <> NIL_NODE then
+        LBase := LM.Tree.Nodes[LBase].NextSibling;
+    end;
+    if (LBase = NIL_NODE) or (LM.Tree.Nodes[LBase].Kind <> nkIdent) then
+      Exit;
+    LSym := LM.RefMap[LBase];
+    Result := (LSym <> NIL_SYM) and (LM.Symbols[LSym].Kind = skUnitRef);
+  end;
+
+  // A type reference written where a type is expected - a declaration's
+  // type, an ancestor, an `on` handler, an attribute, a type argument of
+  // one - rather than inside an expression.
+  function InTypePosition(ARef: Integer): Boolean;
+  var
+    LUp: Integer;
+  begin
+    LUp := LM.Tree.Nodes[ARef].Parent;
+    while (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkTypeArgs) do
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    Result := (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind in [nkVarDecl,
+      nkConstDecl, nkTypeDecl, nkParam, nkClassType, nkInterfaceType,
+      nkObjectType, nkRecordType, nkHelperType, nkArrayType, nkPointerType,
+      nkClassOf, nkSetType, nkFileType, nkProcType, nkRoutine, nkExceptOn,
+      nkAttribute, nkInlineVar, nkInlineConst, nkPropertyDecl, nkConstraint,
+      nkGenericParam, nkAnonMethod]);
+  end;
+
+  // The `end` closing the routine body, anonymous method or main block ANode
+  // stands in; -1 when it stands in none.
+  function BodyEndTok(ANode: Integer): Integer;
+  var
+    LCur, LUp: Integer;
+  begin
+    Result := -1;
+    LCur := ANode;
+    while LCur <> NIL_NODE do
+    begin
+      LUp := LM.Tree.Nodes[LCur].Parent;
+      if (LM.Tree.Nodes[LCur].Kind = nkRoutineBody) or
+         ((LM.Tree.Nodes[LCur].Kind = nkBlock) and (LUp <> NIL_NODE) and
+          (LM.Tree.Nodes[LUp].Kind in [nkProgram, nkLibrary])) then
+      begin
+        Result := LM.Tree.Nodes[LCur].LastToken;
+        Break;
+      end;
+      LCur := LUp;
+    end;
+    // A main block ends before its `end`.
+    if (Result >= 0) and (Result < High(LM.Tree.Source.Visible)) and
+       (LM.Tree.Source.VisibleKind(Result) <> tkEnd) and
+       (LM.Tree.Source.VisibleKind(Result + 1) = tkEnd) then
+      Inc(Result);
+    if (Result < 0) or (Result > High(LM.Tree.Source.Visible)) or
+       (LM.Tree.Source.VisibleKind(Result) <> tkEnd) then
+      Result := -1;
+  end;
+
+  // A call of AMid.ASym at ANode goes through the method table: a virtual
+  // or dynamic instance method, not named after `inherited`.
+  function DispatchedCall(ANode, AMid, ASym: Integer): Boolean;
+  var
+    LT: TPasSemaModel;
+    LDecl, LUp: Integer;
+  begin
+    Result := False;
+    LT := FModels[AMid];
+    if not (sfVirtual in LT.Symbols[ASym].Flags) or
+       (LT.Symbols[ASym].Kind <> skRoutine) or
+       (sfOverloadDirective in LT.Symbols[ASym].Flags) then
+      Exit;
+    if LM.Tree.Nodes[ANode].Kind = nkInherited then
+      Exit;
+    // `inherited M`, `inherited M(A)`: the whole selector chain hangs under
+    // the nkInherited.
+    LUp := LM.Tree.Nodes[ANode].Parent;
+    while (LUp <> NIL_NODE) and
+          (LM.Tree.Nodes[LUp].Kind in [nkCall, nkMember, nkTypeArgs, nkIndex]) do
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkInherited) then
+      Exit;
+    if LT.RoutineHead(ASym) in [rhConstructor, rhOperator] then
+      Exit;
+    LDecl := LT.Symbols[ASym].DeclNode;
+    while (LDecl <> NIL_NODE) and (LT.Tree.Nodes[LDecl].Kind <> nkRoutine) do
+      LDecl := LT.Tree.Nodes[LDecl].Parent;
+    // Aux 1: a class method.
+    Result := (LDecl <> NIL_NODE) and (LT.Tree.Nodes[LDecl].Aux <> 1);
+  end;
+
+  // ANode names the routine a call calls: the callee of an nkCall, bare, as
+  // a member's name or under type arguments, or a name after `inherited`.
+  // ACall: that nkCall, NIL_NODE after `inherited`.
+  function CalleeName(ANode: Integer; out ACall: Integer): Boolean;
+  var
+    LCur, LUp: Integer;
+  begin
+    ACall := NIL_NODE;
+    LCur := ANode;
+    LUp := LM.Tree.Nodes[LCur].Parent;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkMember) and
+       (LM.Tree.Nodes[LUp].FirstChild <> LCur) then
+    begin
+      LCur := LUp;
+      LUp := LM.Tree.Nodes[LCur].Parent;
+    end;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkTypeArgs) and
+       (LM.Tree.Nodes[LUp].FirstChild = LCur) then
+    begin
+      LCur := LUp;
+      LUp := LM.Tree.Nodes[LCur].Parent;
+    end;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkCall) and
+       (LM.Tree.Nodes[LUp].FirstChild = LCur) then
+    begin
+      ACall := LUp;
+      Exit(True);
+    end;
+    Result := (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkInherited);
+  end;
+
+  // The type of expression node ANode, where the passes typed it.
+  function TypeAt(ANode: Integer): TSemaXType;
+  begin
+    Result := XNil;
+    if LM.ExprTypeX.TryGetValue(ANode, Result) and XValid(Result) then
+      Exit;
+    Result := XNil;
+    if (ANode >= 0) and (ANode <= High(LM.ExprType)) and
+       (LM.ExprType[ANode] <> NIL_SYM) then
+      Result := XPlain(AId, LM.ExprType[ANode]);
+  end;
+
+  // The hint kinds of the routine a NAME of AMid.ASym's overload set means
+  // at ANode, where no call's arguments chose (the name is bound to the
+  // set's first): assigned to a procedural target, the overload whose
+  // signature meets the target's; otherwise the one a call with no argument
+  // takes. Undecided - the kinds every routine of the set carries. A routine
+  // that is no set: its own.
+  function OverloadSetHints(ANode, AMid, ASym: Integer;
+    out AMeant: Integer): TSemaSymbolFlags;
+  var
+    LT: TPasSemaModel;
+    LHead, LCur, LGuard, LTop, LUp, LPick, LPicks, LReq, LTot: Integer;
+    LAddr, LVariadic: Boolean;
+    LDst, LSrc: TPasProcSig;
+  begin
+    LT := FModels[AMid];
+    AMeant := ASym;
+    Result := LT.Symbols[ASym].Flags * SemaHintFlags;
+    if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
+       not (sfOverload in LT.Symbols[ASym].Flags) then
+      Exit;
+    LHead := NIL_SYM;
+    if LT.Symbols[ASym].Scope <> NIL_SCOPE then
+      LHead := LT.FindLocalNoHelpers(LT.Symbols[ASym].Scope,
+        SemaKey(LT.Symbols[ASym].NameLower));
+    if LHead = NIL_SYM then
+      LHead := ASym;
+    // The designator the name ends, an `@` over it.
+    LTop := ANode;
+    LUp := LM.Tree.Nodes[LTop].Parent;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkMember) and
+       (LM.Tree.Nodes[LUp].FirstChild <> LTop) then
+    begin
+      LTop := LUp;
+      LUp := LM.Tree.Nodes[LTop].Parent;
+    end;
+    LAddr := (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkUnaryOp);
+    if LAddr then
+    begin
+      LTop := LUp;
+      LUp := LM.Tree.Nodes[LTop].Parent;
+    end;
+    LPick := NIL_SYM;
+    LPicks := 0;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkCall) and
+       (LM.Tree.Nodes[LUp].FirstChild = LTop) then
+      // A call whose arguments chose nothing the passes recorded.
+    else if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkAssign) and
+       (LM.Tree.Nodes[LUp].FirstChild <> LTop) and
+       ProcTypeSigX(TypeAt(LM.Tree.Nodes[LUp].FirstChild), LDst) then
+    begin
+      LCur := LHead;
+      LGuard := 0;
+      while (LCur <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if (LT.Symbols[LCur].Kind = skRoutine) and
+           RoutineSigX(AMid, LCur, LSrc) and ProcSigsMeetX(LDst, LSrc) then
+        begin
+          LPick := LCur;
+          Inc(LPicks);
+        end;
+        LCur := LT.Symbols[LCur].NextOverload;
+        Inc(LGuard);
+      end;
+    end
+    else if not LAddr then
+    begin
+      LCur := LHead;
+      LGuard := 0;
+      while (LCur <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if (LT.Symbols[LCur].Kind = skRoutine) and
+           RoutineArity(AMid, LCur, LReq, LTot, LVariadic) and (LReq = 0) then
+        begin
+          LPick := LCur;
+          Inc(LPicks);
+        end;
+        LCur := LT.Symbols[LCur].NextOverload;
+        Inc(LGuard);
+      end;
+    end;
+    if LPicks = 1 then
+    begin
+      AMeant := LPick;
+      Exit(LT.Symbols[LPick].Flags * SemaHintFlags);
+    end;
+    Result := SemaHintFlags;
+    LCur := LHead;
+    LGuard := 0;
+    while (LCur <> NIL_SYM) and (LGuard < 4096) do
+    begin
+      if LT.Symbols[LCur].Kind = skRoutine then
+        Result := Result * LT.Symbols[LCur].Flags;
+      LCur := LT.Symbols[LCur].NextOverload;
+      Inc(LGuard);
+    end;
+  end;
+
+  // Every argument of the call ACall is one the passes could weigh: an
+  // expression they typed, or a literal. A variable of an array type
+  // written in place (`Buf: array[0..255] of Char`) has no type entry, so
+  // `StrLen(Buf)` weighs nothing and is undecided (docs/coverage.md).
+  function ArgsTyped(ACall: Integer): Boolean;
+  var
+    LArg: Integer;
+  begin
+    Result := True;
+    LArg := LM.Tree.Nodes[ACall].FirstChild;
+    if LArg <> NIL_NODE then
+      LArg := LM.Tree.Nodes[LArg].NextSibling;
+    while LArg <> NIL_NODE do
+    begin
+      if not XValid(TypeAt(LArg)) and
+         not (LM.Tree.Nodes[LArg].Kind in [nkIntLit, nkRealLit, nkStrLit,
+           nkNilLit, nkCaretChar, nkSetCtor]) then
+        Exit(False);
+      LArg := LM.Tree.Nodes[LArg].NextSibling;
+    end;
+  end;
+
+  procedure UseAt(ANode: Integer; AMid, ASym: Integer);
+  var
+    LT: TPasSemaModel;
+    LKinds: TSemaSymbolFlags;
+    LUp, LTok, LAfter, LFirst, LRef, LEnd, LCall, LLocal: Integer;
+    LSet: Boolean;
+    LChosen: TPasExtRef;
+  begin
+    LT := FModels[AMid];
+    // A name of an overloaded set: the routine it means is the one the
+    // call's arguments chose, where the passes recorded a choice - the name
+    // is bound to it only then, and to the set's first otherwise. With no
+    // call, or no choice, it is settled below.
+    LSet := (LT.Symbols[ASym].Kind = skRoutine) and
+      ((LT.Symbols[ASym].NextOverload <> NIL_SYM) or
+       (sfOverload in LT.Symbols[ASym].Flags));
+    if LSet and CalleeName(ANode, LCall) then
+    begin
+      LSet := False;
+      if LCall <> NIL_NODE then
+      begin
+        LLocal := NIL_SYM;
+        if LM.CallTargetX.TryGetValue(LCall, LChosen) and
+           (Cardinal(LChosen.UnitId) < Cardinal(FModels.Count)) and
+           (FModels[LChosen.UnitId] <> nil) and (LChosen.Sym >= 0) and
+           (LChosen.Sym < FModels[LChosen.UnitId].SymCount) then
+        begin
+          AMid := LChosen.UnitId;
+          ASym := LChosen.Sym;
+          LT := FModels[AMid];
+        end
+        else if LM.CallTarget.TryGetValue(LCall, LLocal) and
+                (LLocal >= 0) and (LLocal < LM.SymCount) then
+        begin
+          AMid := AId;
+          ASym := LLocal;
+          LT := LM;
+        end
+        else
+          LSet := True;   // no choice recorded: what the set agrees on
+        // A choice made with an argument the passes could not type is the
+        // set's first that fits, not dcc's: undecided as well.
+        if not LSet and (LT.Symbols[ASym].Flags * SemaHintFlags <> []) and
+           not ArgsTyped(LCall) then
+          LSet := True;
+      end;
+    end;
+    LKinds := LT.Symbols[ASym].Flags * SemaHintFlags;
+    if (LKinds = []) and not LSet then
+      Exit;
+    if not (LM.Tree.Nodes[ANode].Kind in [nkIdent, nkInherited]) then
+      Exit;
+    LUp := LM.Tree.Nodes[ANode].Parent;
+    if LUp <> NIL_NODE then
+    begin
+      // A heading's name segments (`procedure TOld.M`), a type declaration's
+      // own name (the completion of a forward class).
+      if (LM.Tree.Nodes[LUp].Kind = nkRoutine) and
+         (nfName in LM.Tree.Nodes[ANode].Flags) then
+        Exit;
+      if (LM.Tree.Nodes[LUp].Kind = nkTypeDecl) and
+         (LM.Tree.Nodes[LUp].FirstChild = ANode) then
+        Exit;
+      // `function I.M = Impl;`: the interface's method is a use, the
+      // class's own is not one here (dcc reports that one where it builds
+      // the interface's table - docs/coverage.md).
+      if (LM.Tree.Nodes[LUp].Kind = nkMethodResolution) and
+         (LM.Tree.Nodes[ANode].NextSibling = NIL_NODE) then
+        Exit;
+    end;
+    LTok := LM.Tree.Nodes[ANode].FirstToken;
+    if AMid = AId then
+    begin
+      if ANode = LM.Symbols[ASym].DeclNode then
+        Exit;
+      LAfter := HintHoldsAfter(ASym, LFirst);
+      if (LTok <= LAfter) and not ((LUp <> NIL_NODE) and
+         (LM.Tree.Nodes[LUp].Kind = nkPointerType) and (LTok < LFirst)) then
+        Exit;
+    end;
+    if (LT.Symbols[ASym].Kind = skType) and NamedThroughUnit(ANode, LRef) and
+       not InTypePosition(LRef) then
+      Exit;
+    if LSet then
+    begin
+      LKinds := OverloadSetHints(ANode, AMid, ASym, LRef);
+      ASym := LRef;
+      if LKinds = [] then
+        Exit;
+    end;
+    LKinds := LKinds - ContextHints(ANode);
+    if LKinds = [] then
+      Exit;
+    Report(ANode, LTok, LTok + 1, AMid, ASym, LKinds);
+    if DispatchedCall(ANode, AMid, ASym) then
+    begin
+      LEnd := BodyEndTok(ANode);
+      if LEnd >= 0 then
+        Report(ANode, LEnd, LEnd + 1, AMid, ASym, LKinds);
+    end;
+  end;
+
+  // A property read or written through a virtual accessor that carries a
+  // hint: silent at the use (the property is the name), the accessor
+  // reported at the `end` of the routine as any dispatched call is.
+  procedure PropertyUse(ANode, AMid, ASym: Integer);
+  var
+    LAcc: TPasHintAccessors;
+    LTarget: TPasExtRef;
+    LTop, LUp, LEnd: Integer;
+    LKinds: TSemaSymbolFlags;
+  begin
+    if not FHintProps.TryGetValue((Int64(AMid) shl 32) or Cardinal(ASym),
+         LAcc) or (LM.Tree.Nodes[ANode].Kind <> nkIdent) then
+      Exit;
+    // Written: the designator the name ends is an assignment's target.
+    LTop := ANode;
+    LUp := LM.Tree.Nodes[LTop].Parent;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkMember) and
+       (LM.Tree.Nodes[LUp].FirstChild <> LTop) then
+    begin
+      LTop := LUp;
+      LUp := LM.Tree.Nodes[LTop].Parent;
+    end;
+    while (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkIndex) and
+          (LM.Tree.Nodes[LUp].FirstChild = LTop) do
+    begin
+      LTop := LUp;
+      LUp := LM.Tree.Nodes[LTop].Parent;
+    end;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkPropertyDecl) then
+      Exit;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkAssign) and
+       (LM.Tree.Nodes[LUp].FirstChild = LTop) then
+      LTarget := LAcc.Write
+    else
+      LTarget := LAcc.Read;
+    if (LTarget.Sym = NIL_SYM) or not DispatchedCall(ANode, LTarget.UnitId,
+         LTarget.Sym) then
+      Exit;
+    LKinds := FModels[LTarget.UnitId].Symbols[LTarget.Sym].Flags *
+      SemaHintFlags - ContextHints(ANode);
+    if LKinds = [] then
+      Exit;
+    LEnd := BodyEndTok(ANode);
+    if LEnd >= 0 then
+      Report(ANode, LEnd, LEnd + 1, LTarget.UnitId, LTarget.Sym, LKinds);
+  end;
+
+  // The hint kinds of what a bare `inherited;` at ANode calls, AMid.ASym
+  // being BareInheritedTarget's answer (the ancestor's method of that name
+  // and parameter count): among an overloaded set, the one whose parameter
+  // types are the enclosing method heading's - ASym on return; where the
+  // heading does not say (no list of its own, a type not read), the kinds
+  // every candidate of that count carries.
+  function InheritedOverload(ANode: Integer; AMid: Integer;
+    var ASym: Integer): TSemaSymbolFlags;
+  var
+    LT: TPasSemaModel;
+    LCur, LRoutine, LKid, LParam, LName, LType, LHead, LCand, LGuard,
+      LIdx, LPick, LPicks: Integer;
+    LMine, LTheirs: TArray<TSemaXType>;
+    LSyms: TArray<Integer>;
+    LSame, LRead: Boolean;
+    LX: TSemaXType;
+  begin
+    LT := FModels[AMid];
+    Result := LT.Symbols[ASym].Flags * SemaHintFlags;
+    if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
+       not (sfOverload in LT.Symbols[ASym].Flags) then
+      Exit;
+    // The method: the outermost routine with a body around ANode.
+    LRoutine := NIL_NODE;
+    LCur := LM.Tree.Nodes[ANode].Parent;
+    while LCur <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LCur].Kind = nkRoutine then
+        LRoutine := LCur;
+      LCur := LM.Tree.Nodes[LCur].Parent;
+    end;
+    LRead := False;
+    LMine := nil;
+    if LRoutine <> NIL_NODE then
+    begin
+      LKid := LM.Tree.Nodes[LRoutine].FirstChild;
+      while (LKid <> NIL_NODE) and (LM.Tree.Nodes[LKid].Kind <> nkParams) do
+        LKid := LM.Tree.Nodes[LKid].NextSibling;
+      if LKid <> NIL_NODE then
+      begin
+        LRead := True;
+        LParam := LM.Tree.Nodes[LKid].FirstChild;
+        while LParam <> NIL_NODE do
+        begin
+          if LM.Tree.Nodes[LParam].Kind = nkParam then
+          begin
+            // The names, then the type they share.
+            LIdx := 0;
+            LType := NIL_NODE;
+            LName := LM.Tree.Nodes[LParam].FirstChild;
+            while LName <> NIL_NODE do
+            begin
+              if (LM.Tree.Nodes[LName].Kind = nkIdent) and
+                 (nfName in LM.Tree.Nodes[LName].Flags) then
+                Inc(LIdx)
+              else if (LM.Tree.Nodes[LName].Kind <> nkAttrGroup) and
+                      (LType = NIL_NODE) then
+                LType := LName;
+              LName := LM.Tree.Nodes[LName].NextSibling;
+            end;
+            LX := XNil;
+            if LType <> NIL_NODE then
+              LX := CanonTypeX(ResolveTypeExpr(AId, LType));
+            if not XValid(LX) then
+              LRead := False;
+            while LIdx > 0 do
+            begin
+              LMine := LMine + [LX];
+              Dec(LIdx);
+            end;
+          end;
+          LParam := LM.Tree.Nodes[LParam].NextSibling;
+        end;
+      end;
+    end;
+    LHead := NIL_SYM;
+    if LT.Symbols[ASym].Scope <> NIL_SCOPE then
+      LHead := LT.FindLocalNoHelpers(LT.Symbols[ASym].Scope,
+        SemaKey(LT.Symbols[ASym].NameLower));
+    if LHead = NIL_SYM then
+      LHead := ASym;
+    LPick := NIL_SYM;
+    LPicks := 0;
+    Result := SemaHintFlags;
+    LCand := LHead;
+    LGuard := 0;
+    while (LCand <> NIL_SYM) and (LGuard < 4096) do
+    begin
+      Inc(LGuard);
+      if LT.Symbols[LCand].Kind = skRoutine then
+      begin
+        LSyms := XParamSyms(AMid, LCand);
+        if not LRead then
+          // The heading says nothing: the candidates of ASym's own count.
+          LSame := Length(LSyms) = Length(XParamSyms(AMid, ASym))
+        else
+          LSame := Length(LSyms) = Length(LMine);
+        if LSame then
+        begin
+          Result := Result * LT.Symbols[LCand].Flags;
+          if LRead then
+          begin
+            SetLength(LTheirs, Length(LSyms));
+            for LIdx := 0 to High(LSyms) do
+            begin
+              LTheirs[LIdx] := CanonTypeX(SymDeclTypeX(AMid, LSyms[LIdx]));
+              if not XValid(LTheirs[LIdx]) or
+                 not XSameType(LTheirs[LIdx], LMine[LIdx]) then
+                LSame := False;
+            end;
+            if LSame then
+            begin
+              LPick := LCand;
+              Inc(LPicks);
+            end;
+          end;
+        end;
+      end;
+      LCand := LT.Symbols[LCand].NextOverload;
+    end;
+    if LPicks = 1 then
+    begin
+      ASym := LPick;
+      Result := LT.Symbols[LPick].Flags * SemaHintFlags;
+    end
+    else if Result = SemaHintFlags then
+      // No candidate of the count at all: what the answer itself carries.
+      Result := LT.Symbols[ASym].Flags * SemaHintFlags;
+  end;
+
+  // A bare `inherited;`: the ancestor's method of the enclosing method's
+  // name, which no map holds.
+  procedure BareInherited(ANode: Integer);
+  var
+    LMid, LMem, LCtx, LTok: Integer;
+    LKinds: TSemaSymbolFlags;
+  begin
+    if (FHintVirtuals = nil) or not FAnyHints then
+      Exit;
+    if not BareInheritedTarget(AId, ANode, LMid, LMem, LCtx) or (LMid < 0) or
+       (LMid >= FModels.Count) or (FModels[LMid] = nil) or (LMem < 0) or
+       (LMem >= FModels[LMid].SymCount) then
+      Exit;
+    LKinds := InheritedOverload(ANode, LMid, LMem);
+    if LKinds = [] then
+      Exit;
+    LKinds := LKinds - ContextHints(ANode);
+    if LKinds = [] then
+      Exit;
+    LTok := LM.Tree.Nodes[ANode].FirstToken;
+    Report(ANode, LTok, LTok + 1, LMid, LMem, LKinds);
+  end;
+
+  // A class that lists an interface binds each of the interface's methods
+  // to a method of its own or of an ancestor (14.2.1): one that carries a
+  // hint is reported for the class - at its name, under the state after the
+  // declaration's `;`, and once more at the token ending the type section
+  // (not an `overload`).
+  procedure InterfaceImpls;
+  var
+    LSym, LDef, LRef, LIdx, LDecl, LSec, LNameTok, LStateTok, LEndTok: Integer;
+    LHasClause: Boolean;
+
+    // The class's own `function I.M = Impl;` for the method named AName:
+    // Impl's name, '' when it writes none.
+    function ClauseTarget(const AName: string): string;
+    var
+      LKid, LSeg, LLast, LMeth: Integer;
+    begin
+      Result := '';
+      LKid := LM.Tree.Nodes[LDef].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LKid].Kind = nkMethodResolution then
+        begin
+          LMeth := NIL_NODE;
+          LLast := NIL_NODE;
+          LSeg := LM.Tree.Nodes[LKid].FirstChild;
+          while LSeg <> NIL_NODE do
+          begin
+            if LM.Tree.Nodes[LSeg].Kind = nkIdent then
+            begin
+              if nfName in LM.Tree.Nodes[LSeg].Flags then
+                LMeth := LSeg
+              else
+                LLast := LSeg;
+            end;
+            LSeg := LM.Tree.Nodes[LSeg].NextSibling;
+          end;
+          if (LMeth <> NIL_NODE) and (LLast <> NIL_NODE) and
+             (LM.Tree.NodeNameLower(LMeth) = AName) then
+            Exit(LM.Tree.NodeNameLower(LLast));
+        end;
+        LKid := LM.Tree.Nodes[LKid].NextSibling;
+      end;
+    end;
+
+    procedure OneInterface(const AIntf: TSemaXType);
+    var
+      LCur: TSemaXType;
+      LIm: TPasSemaModel;
+      LScope, LMeth, LMid, LMem, LCtx, LCand, LPick, LDepth: Integer;
+      LName, LImpl: string;
+      LKinds: TSemaSymbolFlags;
+    begin
+      LCur := AIntf;
+      LDepth := 0;
+      while XValid(LCur) and (LDepth < 32) do
+      begin
+        Inc(LDepth);
+        LIm := FModels[LCur.UnitId];
+        LScope := LIm.Symbols[LCur.Sym].MemberScope;
+        if LScope <> NIL_SCOPE then
+          for LMeth in LIm.Scopes[LScope].Symbols do
+          begin
+            if LIm.Symbols[LMeth].Kind <> skRoutine then
+              Continue;
+            LName := LIm.Symbols[LMeth].NameLower;
+            LImpl := '';
+            if LHasClause then
+              LImpl := ClauseTarget(LName);
+            if LImpl = '' then
+              LImpl := LName;
+            if not FHintMethods.ContainsKey(LImpl) then
+              Continue;
+            if not FindMemberX(AId, XPlain(AId, LSym), LImpl, LMid, LMem, LCtx,
+                 0, True) or (LMid < 0) or (LMid >= FModels.Count) or
+               (FModels[LMid] = nil) or (LMem < 0) or
+               (LMem >= FModels[LMid].SymCount) then
+              Continue;
+            // Among the name's overloads, the one of the interface method's
+            // signature; a lone declaration as it stands.
+            LPick := NIL_SYM;
+            LCand := LMem;
+            while LCand <> NIL_SYM do
+            begin
+              if (FModels[LMid].Symbols[LCand].Kind = skRoutine) and
+                 (SameMethodSig(LCur.UnitId, LMeth, LMid, LCand) = msYes) then
+              begin
+                LPick := LCand;
+                Break;
+              end;
+              LCand := FModels[LMid].Symbols[LCand].NextOverload;
+            end;
+            if (LPick = NIL_SYM) and
+               (FModels[LMid].Symbols[LMem].Kind = skRoutine) and
+               (FModels[LMid].Symbols[LMem].NextOverload = NIL_SYM) then
+              LPick := LMem;
+            if LPick = NIL_SYM then
+              Continue;
+            LKinds := FModels[LMid].Symbols[LPick].Flags * SemaHintFlags -
+              LM.UnitHints;
+            if LKinds = [] then
+              Continue;
+            Report(LM.Symbols[LSym].DeclNode, LNameTok, LStateTok, LMid, LPick,
+              LKinds);
+            if (LEndTok >= 0) and
+               not (sfOverloadDirective in FModels[LMid].Symbols[LPick].Flags) then
+              Report(LM.Symbols[LSym].DeclNode, LEndTok, LEndTok, LMid, LPick,
+                LKinds);
+          end;
+        LCur := AncestorOfX(LCur);
+      end;
+    end;
+
+  var
+    LIntf: TSemaXType;
+  begin
+    if (FHintMethods = nil) or (FHintMethods.Count = 0) then
+      Exit;
+    for LSym := 0 to LM.SymCount - 1 do
+    begin
+      if (LM.Symbols[LSym].Kind <> skType) or
+         (LM.Symbols[LSym].TypeCat <> tcClass) or
+         (LM.Symbols[LSym].DeclNode = NIL_NODE) then
+        Continue;
+      LDef := TypeDefNodeIn(LM, LSym);
+      if (LDef = NIL_NODE) or (LM.Tree.Nodes[LDef].Kind <> nkClassType) or
+         PasIsForwardStruct(LM.Tree, LDef) then
+        Continue;
+      // The heritage list leads the children: the ancestor, then interfaces.
+      LRef := LM.Tree.Nodes[LDef].FirstChild;
+      if (LRef = NIL_NODE) or
+         not (LM.Tree.Nodes[LRef].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+        Continue;
+      LRef := LM.Tree.Nodes[LRef].NextSibling;
+      if (LRef = NIL_NODE) or
+         not (LM.Tree.Nodes[LRef].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+        Continue;
+      LDecl := LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].Parent;
+      if (LDecl = NIL_NODE) or (LM.Tree.Nodes[LDecl].Kind <> nkTypeDecl) then
+        Continue;
+      LNameTok := LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].FirstToken;
+      LEndTok := -1;
+      LSec := LM.Tree.Nodes[LDecl].Parent;
+      if (LSec <> NIL_NODE) and (LM.Tree.Nodes[LSec].Kind = nkTypeSec) then
+      begin
+        LEndTok := LM.Tree.Nodes[LSec].LastToken + 1;
+        if (LEndTok <= High(LM.Tree.Source.Visible)) and
+           (LM.Tree.Source.VisibleKind(LEndTok) = tkSemicolon) then
+          Inc(LEndTok);
+        if LEndTok > High(LM.Tree.Source.Visible) then
+          LEndTok := -1;
+      end;
+      // dcc binds the methods when the type section is complete: both rows
+      // answer to the state there (a class under `{$WARN ... OFF}` that the
+      // section's end is past is reported). A nested class: after its own
+      // declaration's `;`.
+      if LEndTok >= 0 then
+        LStateTok := LEndTok
+      else
+        LStateTok := LM.Tree.Nodes[LDecl].LastToken + 2;
+      LHasClause := False;
+      LIdx := LM.Tree.Nodes[LDef].FirstChild;
+      while LIdx <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LIdx].Kind = nkMethodResolution then
+        begin
+          LHasClause := True;
+          Break;
+        end;
+        LIdx := LM.Tree.Nodes[LIdx].NextSibling;
+      end;
+      while (LRef <> NIL_NODE) and
+            (LM.Tree.Nodes[LRef].Kind in [nkIdent, nkMember, nkTypeArgs]) do
+      begin
+        LIntf := ResolveTypeExpr(AId, LRef);
+        if XValid(LIntf) and
+           (FModels[LIntf.UnitId].Symbols[LIntf.Sym].TypeCat = tcInterface) then
+          OneInterface(LIntf);
+        LRef := LM.Tree.Nodes[LRef].NextSibling;
+      end;
+    end;
+  end;
+
+  // `procedure M; override;` over a method carrying a hint.
+  procedure Overrides;
+  var
+    LSym, LOwner, LScope, LMid, LMem, LCtx, LTok: Integer;
+    LAnc: TSemaXType;
+    LKinds: TSemaSymbolFlags;
+  begin
+    if (FHintVirtuals = nil) or (FHintVirtuals.Count = 0) then
+      Exit;
+    for LSym := 0 to LM.SymCount - 1 do
+    begin
+      if (LM.Symbols[LSym].Kind <> skRoutine) or
+         (LM.Symbols[LSym].Flags * [sfClassMember, sfOverrideDirective,
+            sfOverloadDirective] <> [sfClassMember, sfOverrideDirective]) or
+         (LM.Symbols[LSym].DeclNode = NIL_NODE) or
+         not FHintVirtuals.ContainsKey(LM.Symbols[LSym].NameLower) then
+        Continue;
+      LScope := LM.Symbols[LSym].Scope;
+      if LScope = NIL_SCOPE then
+        Continue;
+      LOwner := LM.Scopes[LScope].StructSym;
+      if LOwner = NIL_SYM then
+        Continue;
+      LAnc := AncestorOfX(XPlain(AId, LOwner));
+      if not XValid(LAnc) then
+        Continue;
+      if not FindMemberX(AId, LAnc, LM.Symbols[LSym].NameLower, LMid, LMem,
+           LCtx, 0, True) or (LMid < 0) or (LMid >= FModels.Count) or
+         (FModels[LMid] = nil) or (LMem < 0) or
+         (LMem >= FModels[LMid].SymCount) or
+         (FModels[LMid].Symbols[LMem].Kind <> skRoutine) then
+        Continue;
+      // Not over a method the ancestor declares `overload`, whichever of
+      // the set it overrides.
+      if sfOverloadDirective in FModels[LMid].Symbols[LMem].Flags then
+        Continue;
+      LKinds := FModels[LMid].Symbols[LMem].Flags * SemaHintFlags -
+        LM.UnitHints;
+      if LKinds = [] then
+        Continue;
+      LTok := LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].FirstToken;
+      Report(LM.Symbols[LSym].DeclNode, LTok, LTok + 1, LMid, LMem, LKinds);
+    end;
+  end;
+
+  // W1004-W1007: one row per `uses` entry and kind, at the entry's name,
+  // the unit named as its own heading declares it.
+  procedure UsedUnits;
+  var
+    LIdx, LTok, LState, LNext, LFile, LFile2, LLine, LLine2, LCol: Integer;
+    LU: TPasSemaModel;
+    LKinds: TSemaSymbolFlags;
+  begin
+    for LIdx := 0 to High(LM.UsesList) do
+    begin
+      if (LM.UsesList[LIdx].UnitId < 0) or
+         (LM.UsesList[LIdx].UnitId >= FModels.Count) then
+        Continue;
+      LU := FModels[LM.UsesList[LIdx].UnitId];
+      if (LU = nil) or (LU.UnitHints = []) then
+        Continue;
+      LKinds := LU.UnitHints - LM.UnitHints;
+      if LKinds = [] then
+        Continue;
+      // The state is the name's; the row stands on the line of the token
+      // after the name - the name itself while that is the name's line.
+      LState := LM.Tree.NodeLeftmostVis(LM.UsesList[LIdx].NameNode);
+      LTok := LState;
+      LNext := LM.Tree.Nodes[LM.UsesList[LIdx].NameNode].LastToken + 1;
+      if TokenLineCol(LM, LState, LFile, LLine, LCol) and
+         TokenLineCol(LM, LNext, LFile2, LLine2, LCol) and
+         ((LFile2 <> LFile) or (LLine2 <> LLine)) then
+        LTok := LNext;
+      if sfHintDeprecated in LKinds then
+        AddHit(LM.UsesList[LIdx].NameNode, LTok, LState, 0, 'W1006',
+          Format(SW1006_UnitDeprecated, [LU.UnitHintName]));
+      if sfHintLibrary in LKinds then
+        AddHit(LM.UsesList[LIdx].NameNode, LTok, LState, 1, 'W1004',
+          Format(SW1004_UnitLibrary, [LU.UnitHintName]));
+      if sfHintPlatform in LKinds then
+        AddHit(LM.UsesList[LIdx].NameNode, LTok, LState, 2, 'W1005',
+          Format(SW1005_UnitPlatform, [LU.UnitHintName]));
+      if sfHintExperimental in LKinds then
+        AddHit(LM.UsesList[LIdx].NameNode, LTok, LState, 3, 'W1007',
+          Format(SW1007_UnitExperimental, [LU.UnitHintName]));
+    end;
+  end;
+
+var
+  LNode, LSym, LIdx: Integer;
+  LU: TPasSemaModel;
+begin
+  if not (roWarnings in FReportOptions) or (AId < 0) or
+     (AId >= FModels.Count) then
+    Exit;
+  LM := FModels[AId];
+  // A light model is a library unit read for its interface, a .dcu's text
+  // is the printer's: dcc reports nothing for a unit it does not compile.
+  if (LM = nil) or LM.Light or LM.Demoted or (LM.Tree.Nodes = nil) or
+     (LM.Tree.Source.Visible = nil) or
+     ((Length(LM.Tree.Source.FileNames) > 0) and
+      TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0])) then
+    Exit;
+  LHitN := 0;
+  for LNode := 0 to Min(High(LM.RefMap), High(LM.Tree.Nodes)) do
+  begin
+    LSym := LM.RefMap[LNode];
+    if LSym <> NIL_SYM then
+    begin
+      if LM.HasHints and ((LM.Symbols[LSym].Flags * SemaHintFlags <> []) or
+         ((LM.Symbols[LSym].Kind = skRoutine) and
+          ((LM.Symbols[LSym].NextOverload <> NIL_SYM) or
+           (sfOverload in LM.Symbols[LSym].Flags)))) then
+        UseAt(LNode, AId, LSym);
+      if FHintPropModels[AId] and (LM.Symbols[LSym].Kind = skProperty) then
+        PropertyUse(LNode, AId, LSym);
+    end
+    else if (LM.Tree.Nodes[LNode].Kind = nkInherited) and
+            (LM.Tree.Nodes[LNode].FirstChild = NIL_NODE) then
+      BareInherited(LNode);
+  end;
+  for var LPair in LM.ExtRefMap do
+  begin
+    if (Cardinal(LPair.Value.UnitId) >= Cardinal(FModels.Count)) or
+       (LPair.Key < 0) or (LPair.Key > High(LM.Tree.Nodes)) then
+      Continue;
+    LU := FModels[LPair.Value.UnitId];
+    if (LU = nil) or not LU.HasHints or (LPair.Value.Sym < 0) or
+       (LPair.Value.Sym >= LU.SymCount) then
+      Continue;
+    if (LU.Symbols[LPair.Value.Sym].Flags * SemaHintFlags <> []) or
+       ((LU.Symbols[LPair.Value.Sym].Kind = skRoutine) and
+        ((LU.Symbols[LPair.Value.Sym].NextOverload <> NIL_SYM) or
+         (sfOverload in LU.Symbols[LPair.Value.Sym].Flags))) then
+      UseAt(LPair.Key, LPair.Value.UnitId, LPair.Value.Sym);
+    if FHintPropModels[LPair.Value.UnitId] and
+       (LU.Symbols[LPair.Value.Sym].Kind = skProperty) then
+      PropertyUse(LPair.Key, LPair.Value.UnitId, LPair.Value.Sym);
+  end;
+  Overrides;
+  InterfaceImpls;
+  UsedUnits;
+  if LHitN = 0 then
+    Exit;
+  SetLength(LHits, LHitN);
+  // In source order, a name's kinds in the order of their numbers: the two
+  // maps are walked in no order of the text.
+  TArray.Sort<THintHit>(LHits, TComparer<THintHit>.Construct(
+    function(const ALeft, ARight: THintHit): Integer
+    begin
+      Result := ALeft.Tok - ARight.Tok;
+      if Result = 0 then
+        Result := ALeft.Rank - ARight.Rank;
+      if Result = 0 then
+        Result := CompareStr(ALeft.Msg, ARight.Msg);
+    end));
+  for LIdx := 0 to LHitN - 1 do
+  begin
+    // The same row twice (two dispatched calls reported at one `end`).
+    if (LIdx > 0) and (LHits[LIdx].Tok = LHits[LIdx - 1].Tok) and
+       (LHits[LIdx].Msg = LHits[LIdx - 1].Msg) then
+      Continue;
+    EmitWarnAtToken(LM, LHits[LIdx].Node, LHits[LIdx].Tok,
+      LHits[LIdx].StateTok, LHits[LIdx].Code, LHits[LIdx].Msg);
+  end;
+end;
+
+// The names of the virtual methods that carry a hint, over every model: what
+// lets CheckHintUses pass by an `override` no such name could concern.
+procedure TPasSemaProject.CollectHintVirtuals;
+var
+  LMid, LSym, LDecl, LSpec, LName: Integer;
+  LU: TPasSemaModel;
+  LAnyVirtual: Boolean;
+  LAcc: TPasHintAccessors;
+  LTarget: TPasExtRef;
+begin
+  if FHintVirtuals = nil then
+    FHintVirtuals := TDictionary<string, Byte>.Create
+  else
+    FHintVirtuals.Clear;
+  if FHintProps = nil then
+    FHintProps := TDictionary<Int64, TPasHintAccessors>.Create
+  else
+    FHintProps.Clear;
+  if FHintMethods = nil then
+    FHintMethods := TDictionary<string, Byte>.Create
+  else
+    FHintMethods.Clear;
+  FHintPropModels := nil;
+  SetLength(FHintPropModels, FModels.Count);
+  FAnyHints := False;
+  for LMid := 0 to FModels.Count - 1 do
+  begin
+    LU := FModels[LMid];
+    if (LU = nil) or not LU.HasHints then
+      Continue;
+    FAnyHints := True;
+    LAnyVirtual := False;
+    for LSym := 0 to LU.SymCount - 1 do
+      if (LU.Symbols[LSym].Kind = skRoutine) and
+         (LU.Symbols[LSym].Flags * SemaHintFlags <> []) then
+      begin
+        if sfClassMember in LU.Symbols[LSym].Flags then
+          FHintMethods.AddOrSetValue(LU.Symbols[LSym].NameLower, 0);
+        if sfVirtual in LU.Symbols[LSym].Flags then
+        begin
+          FHintVirtuals.AddOrSetValue(LU.Symbols[LSym].NameLower, 0);
+          LAnyVirtual := True;
+        end;
+      end;
+    // The properties of this unit over such an accessor: the specifier's
+    // name is bound where the property is declared.
+    if not LAnyVirtual or (LU.Tree.Nodes = nil) then
+      Continue;
+    for LSym := 0 to LU.SymCount - 1 do
+    begin
+      if (LU.Symbols[LSym].Kind <> skProperty) or
+         (LU.Symbols[LSym].DeclNode = NIL_NODE) then
+        Continue;
+      LDecl := LU.Tree.Nodes[LU.Symbols[LSym].DeclNode].Parent;
+      if (LDecl = NIL_NODE) or
+         (LU.Tree.Nodes[LDecl].Kind <> nkPropertyDecl) then
+        Continue;
+      LAcc.Read.UnitId := LMid;
+      LAcc.Read.Sym := NIL_SYM;
+      LAcc.Write := LAcc.Read;
+      LSpec := LU.Tree.Nodes[LDecl].FirstChild;
+      while LSpec <> NIL_NODE do
+      begin
+        if LU.Tree.Nodes[LSpec].Kind = nkPropSpec then
+        begin
+          LName := LU.Tree.Nodes[LSpec].FirstChild;
+          if (LName <> NIL_NODE) and (LU.Tree.Nodes[LName].Kind = nkIdent) and
+             (LName <= High(LU.RefMap)) then
+          begin
+            LTarget.UnitId := LMid;
+            LTarget.Sym := LU.RefMap[LName];
+            if LTarget.Sym = NIL_SYM then
+              if not LU.ExtRefMap.TryGetValue(LName, LTarget) then
+                LTarget.Sym := NIL_SYM;
+            if (LTarget.Sym <> NIL_SYM) and
+               (Cardinal(LTarget.UnitId) < Cardinal(FModels.Count)) and
+               (FModels[LTarget.UnitId] <> nil) and
+               (LTarget.Sym < FModels[LTarget.UnitId].SymCount) and
+               (sfVirtual in FModels[LTarget.UnitId].Symbols[
+                  LTarget.Sym].Flags) and
+               (FModels[LTarget.UnitId].Symbols[LTarget.Sym].Flags *
+                  SemaHintFlags <> []) then
+            begin
+              if LU.Tree.NodeTextEquals(LSpec, 'read') then
+                LAcc.Read := LTarget
+              else if LU.Tree.NodeTextEquals(LSpec, 'write') then
+                LAcc.Write := LTarget;
+            end;
+          end;
+        end;
+        LSpec := LU.Tree.Nodes[LSpec].NextSibling;
+      end;
+      if (LAcc.Read.Sym <> NIL_SYM) or (LAcc.Write.Sym <> NIL_SYM) then
+      begin
+        FHintProps.AddOrSetValue((Int64(LMid) shl 32) or Cardinal(LSym), LAcc);
+        FHintPropModels[LMid] := True;
+      end;
+    end;
+  end;
+end;
+
+procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>);
+begin
+  if not (roWarnings in FReportOptions) or (Length(AIds) = 0) then
+    Exit;
+  CollectHintVirtuals;
+  ForEachIndex(High(AIds), 'hintuse',
+    procedure(ASlot: Integer)
+    begin
+      CheckHintUses(AIds[ASlot]);
+    end,
+    function(ASlot: Integer): Integer
+    begin
+      Result := AIds[ASlot];
+    end);
+end;
+
 { 1.2.3 (dcc64 37.0): the deferred half of ReportMissingUnitMember, once the
   with and inherited passes have bound what they bind - the candidates
   CrossResolve left (TPasSemaModel.LateUnitMembers), not a walk over the
@@ -40747,6 +42013,7 @@ begin
   RunCallChecksOver(AIds);
   Lap('calls');
   RunCrossTypeOver(AIds);
+  RunHintUseOver(AIds);
   for LId in AIds do
     FModels[LId].TrimDiags;
   ReleaseCrossWork;
@@ -41032,6 +42299,14 @@ begin
       end;
     end;
   AAnyChange := (LNChanged > 0) or (LNRemoved > 0) or (LNAdded > 0);
+  // The unit heading's hint directives (`unit U deprecated;`, spec 1.2.1)
+  // are no symbol's: every `uses` entry naming the unit is their use, so
+  // the change takes the full reach, as a helper does.
+  if AOld.UnitHints <> ANew.UnitHints then
+  begin
+    AAnyChange := True;
+    AHelpers := True;
+  end;
   ACounts := Format('changed=%d;removed=%d;added=%d;names=%s/%s/%s',
     [LNChanged, LNRemoved, LNAdded, LChangedNames, LRemovedNames, LAddedNames]);
 end;
@@ -43909,6 +45184,13 @@ begin
     Exit;
   RunCrossTypePass(ALN);
   Result := AStep('xtype');
+  // Last: the hint-directive warnings read the bindings every pass above
+  // made (2.5.2). No stage of its own, and no work, with warnings off.
+  if Result and (roWarnings in FReportOptions) then
+  begin
+    RunHintUseOver(IdsUpTo(ALN));
+    Result := AStep('hintuse');
+  end;
 end;
 
 { The releases ran on the driver alone at 0.7 busy threads, ~50 ms of a

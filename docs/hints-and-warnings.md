@@ -5,10 +5,11 @@ under the settings the project gives the compiler. The language-side rules
 are spec 1.3.6; this file is what the library does with them and how a
 checker plugs in. The first target is parity with dcc 37.0.
 
-**Status: the machinery.** What is reported today is the three warnings
-PasTree already emitted (`W1011`, `W1074` with its `W1025` twin, `W1078`) and
-`{$MESSAGE}`; the individual messages are added by later stages, each through
-the one helper below.
+**Status: the machinery and the first messages.** Reported today: the three
+warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
+`W1078`), `{$MESSAGE}`, and the hint-directive warnings `W1000`-`W1007`
+(below). The other messages are added by later stages, each through the one
+helper below.
 
 ## The option
 
@@ -106,6 +107,50 @@ raised to an error marked as such. `-codes:W1000,H2164` narrows both sides
 to the messages a stage has implemented; `-dccmsg` compares the text too.
 `-hints` / `-warnings` also run the harness's incremental comparison with the
 option on.
+
+## Hint directives: W1000 - W1007
+
+A use of a symbol declared `deprecated`, `library`, `platform` or
+`experimental` (W1000-W1003) and a `uses` entry naming a unit whose heading
+carries one (W1004-W1007). The rules are spec 2.5.2 and 1.2.1, each a dcc64
+37.0 probe; `tests/HintDirectiveSmoke` holds the probes with dcc's own rows
+(`tests/fixtures/hintdir/probes.txt`).
+
+- **Kept only when asked for.** A model built under `roWarnings` reads the
+  directives once (`TPasSemaModel.StampHintFlags`): four symbol flags
+  (`sfHintDeprecated` .. `sfHintExperimental`, `SemaHintFlags`), the
+  text of a `deprecated '...'` (`HintTexts`), the unit heading's
+  (`UnitHints`, `UnitHintName`), and `sfVirtual`. The flag set is still
+  four bytes; with the option off no symbol carries one and nothing is read.
+  A class's, interface's, object's and helper's members take the type's
+  flags, as in dcc.
+- **One pass, last.** `TPasSemaProject.CheckHintUses` runs after the
+  cross-type pass (the `hintuse` stage, absent with warnings off; the module
+  path runs it over the redone set): every binding in `RefMap` /
+  `ExtRefMap` whose target carries a flag is a candidate, then 2.5.2's
+  rules decide - the declaration's own name, the order rule inside the
+  declaring unit, a type named through its unit, the place that silences its
+  own kind, the overload a call chose. It also reports the uses no name
+  stands for: an `override` of a marked method, a bare `inherited`, the
+  second message of a dispatched call and of a property's virtual accessor
+  at the routine's `end`, a class's method bound to an interface's.
+- **Libraries.** A light unit is read for its interface, where the
+  directives are, so a project unit's uses of library symbols are reported
+  in light mode as in full; nothing is reported INSIDE a light unit or a
+  `.dcu` (dcc compiles neither). The `.dcu` / `.dcp` printer writes the
+  directives it finds - of symbols, of a type (`end deprecated 'x';`), of
+  the unit heading - so a unit known only as a `.dcu` reports the same.
+- **Incremental.** A directive added or removed is an interface change of
+  the symbol (its flags are compared); a class's reaches its members; a unit
+  heading's takes the full reach, every `uses` entry being its use. The
+  harness scenario `hintdir` (`PasTreeDiffHarness -scenario:hintdir -module
+  -warnings`) is the gate.
+- **Cost** (frozen client, 3,750 units): the pass is ~100 ms of a 2.7 s
+  multi-threaded full analysis and ~20 ms of a 1.3 s light one; ~30 KB held.
+  With the option off: nothing beyond 130 bytes of empty fields per model.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+2.5.2.
 
 ## Not done
 

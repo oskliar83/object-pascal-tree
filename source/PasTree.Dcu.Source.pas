@@ -186,7 +186,8 @@ type
     procedure PrintTypeDecl(ADecl: TPasDcuDecl; AInBody: Boolean);
     function OwnsDefinition(ADecl: TPasDcuDecl; AType: TPasDcuType): Boolean;
     function DefText(AType: TPasDcuType): string;
-    procedure PrintStructured(AType: TPasDcuType; const AHead: string);
+    procedure PrintStructured(AType: TPasDcuType; const AHead: string;
+      const AHints: string = ''; AOwnCai: Integer = 0);
     procedure PrintMembers(AType: TPasDcuType);
     function ParamsText(AList: TList<TPasDcuDecl>;
       const AOpen: string = '('; const AClose: string = ')'): string;
@@ -204,6 +205,10 @@ type
     procedure PrintVar(ADecl: TPasDcuDecl; ASection: TSection);
     procedure CollectEnumMembers;
     function Modifiers(ADecl: TPasDcuDecl): string;
+  private
+    // The hint flags of the type whose members are being printed.
+    FOwnerCai: Integer;
+  private
     function CallKindWord(AKind: TPasDcuCallKind): string;
     function OperatorName(const AName: string): string;
   public
@@ -2038,22 +2043,31 @@ begin
   end;
 end;
 
-// `deprecated 'msg' platform library` from the ConstAddInfo flags.
+// `deprecated 'msg' platform library experimental` from the ConstAddInfo
+// flags.
 function TPasDcuPrinter.Modifiers(ADecl: TPasDcuDecl): string;
+var
+  LCai: Integer;
 begin
   Result := '';
   if ADecl = nil then
     Exit;
-  if ADecl.HasDeprecated or ((ADecl.CaiFlags and caiDeprecated) <> 0) then
+  // Inside a type that carries a hint, a member's flag of that kind is the
+  // type's own, spread (see PrintStructured).
+  LCai := ADecl.CaiFlags and not FOwnerCai;
+  if (ADecl.HasDeprecated and ((FOwnerCai and caiDeprecated) = 0)) or
+     ((LCai and caiDeprecated) <> 0) then
   begin
     Result := Result + ' deprecated';
     if ADecl.DeprecatedMsg <> '' then
       Result := Result + ' ' + StringLiteral(ADecl.DeprecatedMsg);
   end;
-  if (ADecl.CaiFlags and caiPlatform) <> 0 then
+  if (LCai and caiPlatform) <> 0 then
     Result := Result + ' platform';
-  if (ADecl.CaiFlags and caiLibrary) <> 0 then
+  if (LCai and caiLibrary) <> 0 then
     Result := Result + ' library';
+  if (LCai and caiExperimental) <> 0 then
+    Result := Result + ' experimental';
 end;
 
 // The compiler names operator methods the C++ way (`&op_Addition`); the
@@ -2644,8 +2658,10 @@ begin
 end;
 
 // A class, record, object, interface or helper: head line, members, `end`.
-procedure TPasDcuPrinter.PrintStructured(AType: TPasDcuType; const AHead: string);
+procedure TPasDcuPrinter.PrintStructured(AType: TPasDcuType;
+  const AHead, AHints: string; AOwnCai: Integer);
 var
+  LOuterCai: Integer;
   LHead, LWord, LParent, LGuid: string;
   LParentType, LHelped: TPasDcuType;
   LHelpedUnit: TPasDcuUnit;
@@ -2684,7 +2700,10 @@ begin
           // A class with no members of its own is complete on its head line.
           if (AType.Members = nil) or (AType.Members.Count = 0) then
           begin
-            Line(LHead + ';');
+            if AHints <> '' then
+              Line(LHead + ' end' + AHints + ';')
+            else
+              Line(LHead + ';');
             Exit;
           end;
         end;
@@ -2756,8 +2775,22 @@ begin
       LGuid := GUIDToString(AType.Guid);
       Line(StringOfChar(' ', cIndentStep) + '[''' + LGuid + ''']');
     end;
-    PrintMembers(AType);
-    Line('end;');
+    // A class's, an interface's, an object's and a helper's members carry
+    // the type's hint flags in the file (the compiler spreads them, spec
+    // 2.5.2); written once, on the type - a member's own `deprecated` there
+    // would spread again from a nested type.
+    LOuterCai := FOwnerCai;
+    if AType.Kind = tkRecord then
+      FOwnerCai := 0
+    else
+      FOwnerCai := AOwnCai;
+    try
+      PrintMembers(AType);
+    finally
+      FOwnerCai := LOuterCai;
+    end;
+    // The type's own hint directives (`end deprecated 'text';`).
+    Line('end' + AHints + ';');
   finally
     FPrinting.Remove(AType.Index);
   end;
@@ -2885,7 +2918,8 @@ begin
               Continue;
             Visibility(LActual);
             SubBlock(subNone);
-            Line('class var ' + Esc(LActual.Name) + ': ' + TypeRef(LActual.TypeIdx) + ';');
+            Line('class var ' + Esc(LActual.Name) + ': ' +
+              TypeRef(LActual.TypeIdx) + Modifiers(LActual) + ';');
           end;
         dkMethod, dkConstructor, dkDestructor:
           begin
@@ -2947,7 +2981,8 @@ begin
       // on each side; a run of one-line aliases stays compact.
       if not AInBody and not TailIsBlankOrSectionWord then
         Blank;
-      PrintStructured(LType, LHead);
+      PrintStructured(LType, LHead, Modifiers(ADecl),
+        ADecl.CaiFlags and cCaiHints);
       if not AInBody then
         Blank;
     end
@@ -2959,9 +2994,9 @@ begin
       // word keeps it distinct for overloads and helpers (audit B1-22).
       if SameText(LType.Name, LName) and
          not SameText(LType.ImportName, LName) then
-        Line(LHead + ' = type ' + ImportRef(LType) + ';')
+        Line(LHead + ' = type ' + ImportRef(LType) + Modifiers(ADecl) + ';')
       else
-        Line(LHead + ' = ' + ImportRef(LType) + ';');
+        Line(LHead + ' = ' + ImportRef(LType) + Modifiers(ADecl) + ';');
     end
     else if (LType.Kind = tkFloat) and
        not SameText(DefText(LType), StripArity(LName)) then
@@ -3127,7 +3162,7 @@ end;
 function TPasDcuPrinter.Print: string;
 var
   LDecl: TPasDcuDecl;
-  LPlatform, LNote: string;
+  LPlatform, LNote, LHeadName: string;
   LHeaderEnd: Integer;
   LNotes: string;
   LType: TPasDcuType;
@@ -3141,7 +3176,21 @@ begin
     LPlatform := 'Win64'
   else
     LPlatform := 'Win32';
-  Line('unit ' + FUnit.UnitName + ';');
+  // The heading's hint directives are the ConstAddInfo of the unit's own
+  // entry - the declaration named after the unit.
+  // With them the name is written as that entry spells it - the heading's
+  // own case, which W1004-W1007 print (the file's name may differ in case).
+  LNote := '';
+  LHeadName := FUnit.UnitName;
+  for LDecl in FUnit.Decls do
+    if (LDecl <> nil) and SameText(LDecl.Name, FUnit.UnitName) and
+       (Modifiers(LDecl) <> '') then
+    begin
+      LNote := Modifiers(LDecl);
+      LHeadName := LDecl.Name;
+      Break;
+    end;
+  Line('unit ' + LHeadName + LNote + ';');
   Blank;
   Line('{ Interface section reconstructed by PasTree from');
   // Braces would close the comment (A1-41): `C:\libs\{vendor}\X.dcu`.

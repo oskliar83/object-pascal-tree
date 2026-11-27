@@ -188,6 +188,7 @@ var
   GDemoteLib: Boolean;        // -demotelib
   GFp: string;                // -fp:<file>
   GFpDetail: Boolean;         // -fpdetail
+  GRows: string;              // -rows:<file>: every diagnostic, a line each
   GFpAfter: string;           // -fpafter:<file>, the fingerprint after -promote
   GFpUnits: TArray<string>;  // -fpunit:<file>, repeatable: a library unit in -fp too
   GLintPromote: Boolean;      // -lintpromote: LintPromotions + PromoteUnit before -unused
@@ -305,6 +306,43 @@ begin
   if not ACounts.TryGetValue(AName, LN) then
     LN := 0;
   ACounts.AddOrSetValue(AName, LN + 1);
+end;
+
+{ -rows:<file>: every diagnostic of every model, `<file>(<line>,<col>) <the
+  message, its code first>`, sorted - what a gate diffs against a compiler's
+  own log (the histograms count, they do not say where). }
+procedure WriteDiagRows(const AFile: string);
+var
+  LRows: TList<string>;
+  LId, LIdx: Integer;
+  LM: TPasSemaModel;
+  LPath: string;
+begin
+  LRows := TList<string>.Create;
+  try
+    for LId := 0 to GProj.ModelCount - 1 do
+    begin
+      LM := GProj.Model(LId);
+      if LM = nil then
+        Continue;
+      for LIdx := 0 to High(LM.Diags) do
+      begin
+        if (LM.Diags[LIdx].FileId >= 0) and
+           (LM.Diags[LIdx].FileId <= High(LM.Tree.Source.FileNames)) then
+          LPath := LM.Tree.Source.FileNames[LM.Diags[LIdx].FileId]
+        else
+          LPath := GProj.ModelFile(LId);
+        LRows.Add(Format('%s(%d,%d) %s', [LPath, LM.Diags[LIdx].Line,
+          LM.Diags[LIdx].Col, LM.Diags[LIdx].Msg]));
+      end;
+    end;
+    LRows.Sort;
+    TFile.WriteAllLines(AFile, LRows.ToArray, TEncoding.UTF8);
+    Writeln(ErrOutput, Format('rows: %d diagnostic(s) -> %s',
+      [LRows.Count, AFile]));
+  finally
+    LRows.Free;
+  end;
 end;
 
 { Descending by count, then by name so equal counts print stably.
@@ -1262,6 +1300,10 @@ begin
       Writeln(ErrOutput, Format('analysis: %d units in %.1f s, %s held (%s)',
         [GProj.ModelCount, GSW.ElapsedMilliseconds / 1000,
          MemoryText(AllocatedBytes), GMode]));
+      // The exact figure, for a before / after of a change: the line above
+      // rounds to a tenth of a gigabyte.
+      if GStats then
+        Writeln(ErrOutput, Format('  held: %d bytes', [AllocatedBytes]));
       if GLightSpecs <> nil then
         Writeln(ErrOutput, Format('light: %d units', [GProj.LightCount]));
       if GProj.StageTimings <> '' then
@@ -1489,6 +1531,8 @@ begin
       Writeln(ErrOutput, Format(
         'diagnostics: %d total - %d in project files, %d in library units',
         [LListed + LOther, LListed, LOther]));
+      if GRows <> '' then
+        WriteDiagRows(GRows);
       ReportLoadFailures;
       ReportHistogram('--- unresolvable `uses` names, by import count ---',
         LMissing, 25, LSites);
@@ -1586,6 +1630,8 @@ begin
         GDemoteLib := True
       else if SameText(ParamStr(GIdx), '-fpdetail') then
         GFpDetail := True
+      else if ParamStr(GIdx).StartsWith('-rows:', True) then
+        GRows := TPath.GetFullPath(Copy(ParamStr(GIdx), 7, MaxInt))
       else if ParamStr(GIdx).StartsWith('-fpafter:', True) then
         GFpAfter := TPath.GetFullPath(Copy(ParamStr(GIdx), 10, MaxInt))
       else if ParamStr(GIdx).StartsWith('-fp:', True) then

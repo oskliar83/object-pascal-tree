@@ -120,8 +120,8 @@ of less work, not a gap in following the language; its consequences are in
 - the machinery is whole (the settings stack, the journal by position, the
   verdict, error promotion - `docs/hints-and-warnings.md`), the messages are
   not: with the option on PasTree reports W1011, W1074 (W1025 where its
-  identifier is off), W1078 and `{$MESSAGE}`, and no other hint or warning
-  yet.
+  identifier is off), W1078, `{$MESSAGE}` and the hint-directive warnings
+  W1000-W1007 (2.5.2 below), and no other hint or warning yet.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
   nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
@@ -178,6 +178,44 @@ of less work, not a gap in following the language; its consequences are in
   character target (`Ch := #256` is dcc's W1061). Variant-part labels have
   their own check (CheckVariantLabels). W1012 and the other warnings of a
   constant (W1021-W1023 comparisons, W1058) are not reported.
+
+### 2.5.2 Hint directives (W1000-W1007)
+Reported at parity with dcc 37.0 over the probe set
+(`tests/fixtures/hintdir`), with these differences:
+- *uses dcc makes itself, not reported:* a marked class operator (`A + B`,
+  an `Implicit` / `Explicit` conversion - dcc's `'&op_Addition'`), the
+  `GetEnumerator` / `MoveNext` / `Current` of a `for ... in`, a name in
+  a `{$IF}` expression (`{$IF Declared(OldProc)}`), and the abstract
+  method W1020 names when a class with one is constructed.
+- *the overload is PasTree's choice.* A name of an overloaded set is judged
+  by the routine the passes chose for the call. Where they recorded no
+  choice, or weighed an argument they could not type - a variable of an
+  array type written in place (`Buf: array[0..255] of Char`), an
+  expression with no type - the name is reported only for the kinds EVERY
+  routine of the set carries: `Printer.GetPrinter(Device, Driver, Port,
+  Mode)` over such buffers, which dcc binds to the deprecated PChar
+  overload, is silent. And where the typer's ranking differs from dcc's the
+  warning follows the typer: a static Char array between `string` and
+  `PChar` parameters, a descendant's `override` of one overload against
+  the ancestor's set.
+- *a directive written on an implementation heading alone*
+  (`procedure P; deprecated;` in the implementation, none in the
+  interface) is read from a fully analyzed unit and from a `.dcu`, not
+  from a LIGHT unit, whose implementation is never parsed. In the declaring
+  unit it holds from the end of that routine, where dcc starts at the
+  heading's own end (the routine's body is silent either way).
+- *the number of rows.* dcc prints a use in a type position, a member named
+  through its type and a dispatched call's second message once per
+  occurrence, often twice with the same line and text; PasTree reports a row
+  once.
+- *a unit's row* stands on the name when the token after it is on the
+  name's line (dcc gives no column), on that token otherwise.
+- *library units compiled from source.* Nothing is reported inside a light
+  unit or a `.dcu`; a library unit analyzed in FULL reports its own uses
+  like a project unit - dcc says nothing there only because it reads the
+  library's `.dcu`.
+- `deprecated ''` read from a `.dcu` is `deprecated` (the file does not
+  tell them apart, and dcc prints no text then either).
 
 ## 03-variables-constants.md
 
