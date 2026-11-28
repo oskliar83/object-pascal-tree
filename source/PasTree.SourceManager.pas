@@ -1973,7 +1973,7 @@ end;
 function TPasSourceManager.ResolveUnit(const AUnitName, AInPath, AFromFile: string;
   out AResolved, AKey: string): Boolean;
 var
-  LKey, LFile: string;
+  LKey: string;
   LMemo: TUnitMemo;
   LFrom: TDictionary<string, string>;
   LLast: Integer;
@@ -2054,8 +2054,9 @@ begin
   if LMemo.DirNames <> nil then
   begin
     LFrom := FromDirIndex(AFromFile);
-    for LFile in LMemo.DirNames do
-      if LFrom.TryGetValue(LFile, AResolved) then
+    // Indexed: `for ... in` copies each name into a string local.
+    for var LIdx := 0 to High(LMemo.DirNames) do
+      if LFrom.TryGetValue(LMemo.DirNames[LIdx], AResolved) then
       begin
         // The referring file's directory, full when the referring file is
         // - every TPasSemaProject caller's is; a host's may not be.

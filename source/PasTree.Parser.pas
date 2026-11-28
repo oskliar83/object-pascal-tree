@@ -172,6 +172,20 @@ type
     procedure SkipCaret;
     procedure SkipStringElements;
     procedure Error(const AMsg: string);
+    // Error with its two commonest texts, built HERE: `AWhat expected` and
+    // `AWhat expected, found "<the cursor's token>"`. A caller that
+    // concatenates its own message keeps string temporaries to clear on
+    // every call, error or not - and the callers are Expect, ParseFactor,
+    // ParseBlockUntil.
+    procedure ErrorExpected(const AWhat: string);
+    procedure ErrorFound(const AWhat: string);
+    // Rare reports with a built text, kept out of the hot routines they
+    // belong to for the same reason (ParseAttrGroups, ParseTypeExpr,
+    // ParseRoutineBody).
+    procedure ReportBareResultAttr;
+    function AttrMagicAuxHere: Integer;
+    procedure ReportMisplacedReference;
+    procedure ReportNoBody(ANameVis: Integer);
     // An error at the visible token AVis, not the cursor; no stall guard -
     // the caller moves on.
     procedure ErrorAt(AVis: Integer; const AMsg: string);
@@ -487,7 +501,7 @@ begin
   else
   begin
     Result := False;
-    Error(AWhat + ' expected');
+    ErrorExpected(AWhat);
   end;
 end;
 
@@ -537,7 +551,7 @@ begin
   if Result then
     Next
   else
-    Error(AWhat + ' expected');
+    ErrorExpected(AWhat);
 end;
 
 // F8: an `end` where the module's `end.` belongs, with no `.` after it and
@@ -688,7 +702,7 @@ begin
   if LE2066 then
     ErrorCode('E2066', 'Missing operator or semicolon', ANode)
   else
-    Error(AWant + ' expected');
+    ErrorExpected(AWant);
 end;
 
 { B.x (DeclSection): a `var`, `threadvar`, `const`, `resourcestring` or
@@ -703,7 +717,7 @@ end;
 procedure TPasParser.EmptySectionCheck;
 begin
   if not (CurKind in [tkIdentifier, tkLBracket]) then
-    Error('identifier expected, found "' + CurText + '"');
+    ErrorFound('identifier');
 end;
 
 procedure TPasParser.Error(const AMsg: string);
@@ -731,6 +745,16 @@ begin
     FStuckPos := FPos;
     FStuckCount := 0;
   end;
+end;
+
+procedure TPasParser.ErrorExpected(const AWhat: string);
+begin
+  Error(AWhat + ' expected');
+end;
+
+procedure TPasParser.ErrorFound(const AWhat: string);
+begin
+  Error(AWhat + ' expected, found "' + CurText + '"');
 end;
 
 { TPasParser - expressions --------------------------------------------------- }
@@ -1050,7 +1074,7 @@ begin
         // (`const CI =` above it) - not consumed.
         if (PeekKind(1) = tkIdentifier) and not IsDirectiveWord(FPos + 1) then
         begin
-          Error('expression expected, found "' + CurText + '"');
+          ErrorFound('expression');
           Exit(FB.AddNode(nkError, NIL_NODE, FPos));
         end;
         LNode := FB.AddNode(nkAnonMethod, NIL_NODE, LStart);
@@ -1083,7 +1107,7 @@ begin
         Exit(ParseSelectors(LNode));
       end;
   else
-    Error('expression expected, found "' + CurText + '"');
+    ErrorFound('expression');
     Result := FB.AddNode(nkError, NIL_NODE, LStart);
     // Progress, unless the token is the next construct's: see FACTOR_KEEPS.
     if not (CurKind in FACTOR_KEEPS) then
@@ -1264,7 +1288,7 @@ begin
   begin
     if CurKind = tkComma then
     begin
-      Error('expression expected, found "' + CurText + '"');
+      ErrorFound('expression');
       FB.Adopt(ACall, FB.AddNode(nkError, NIL_NODE, FPos));
       Next;
       Continue;
@@ -1674,7 +1698,6 @@ var
   LAfterSemi: Boolean;
   LKind, LTerm: TPasTokenKind;
   LStop, LStray: set of TPasTokenKind;
-  LWant: string;
 begin
   // Everything that ends the list, as one set: a test below reads CurKind
   // once, not once per terminator (AtAny) and once per other word.
@@ -1687,14 +1710,11 @@ begin
   // finally` 'UNTIL' expected. The list reads on past the word, so the
   // statements after it keep their nodes. Not in a try's own body, where
   // `finally` / `except` end the list and a stray `until` is the try's error.
+  // The word wanted is `until` when the list ends at one, else `end` - a
+  // test of LStop where it is reported, not a string kept per call.
   LStray := [];
-  LWant := '';
-  if not (tkFinally in LStop) then
-    if tkUntil in LStop then
-      LWant := 'until'
-    else if tkEnd in LStop then
-      LWant := 'end';
-  if LWant <> '' then
+  if not (tkFinally in LStop) and
+     ((tkUntil in LStop) or (tkEnd in LStop)) then
     LStray := [tkFinally, tkExcept, tkUntil] - LStop;
   Inc(FBlockDepth);
   try
@@ -1709,7 +1729,10 @@ begin
       Break;
     if LKind in LStray then
     begin
-      Error('"' + LWant + '" expected, found "' + CurText + '"');
+      if tkUntil in LStop then
+        ErrorFound('"until"')
+      else
+        ErrorFound('"end"');
       Next;
       Continue;
     end;
@@ -2051,7 +2074,7 @@ begin
         FB.SetLast(LPart, FPos - 1);
         FB.Adopt(LNode, LPart);
         LPart := NIL_NODE;
-        Error('"end" expected, found "' + CurText + '"');
+        ErrorFound('"end"');
         Next;
         LElse := FB.AddNode(nkBlock, NIL_NODE, FPos);
         ParseBlockUntil(LElse, [tkEnd]);
@@ -2536,11 +2559,31 @@ begin
   Result := PeekKind(LOff) in [tkRBracket, tkPlus];
 end;
 
+// `[Result]` with no `:` after it - see ParseAttrGroups, which reports
+// through here so that the texts' temporaries are not its own.
+procedure TPasParser.ReportBareResultAttr;
+begin
+  ErrorAt(FPos + 1, Format('%s expected but %s found',
+    [QuotedStr(':'), QuotedStr(FSrc.VisibleText(FPos + 1))]));
+  if PeekKind(1) = tkDot then
+    ErrorAt(FPos + 1, Format('%s or %s expected but %s found',
+      [QuotedStr(','), QuotedStr(']'), QuotedStr('.')]));
+end;
+
+// The Aux of the compiler-recognized attribute name at the cursor (19.3.3),
+// amaNone for any other token.
+function TPasParser.AttrMagicAuxHere: Integer;
+begin
+  if CurKind = tkIdentifier then
+    Result := PasAttrMagicAux(LowerCase(CurText))
+  else
+    Result := PasAttrMagicAux('');
+end;
+
 function TPasParser.ParseAttrGroups: Integer;
 var
-  LAttr: Integer;
+  LAttr, LMagic: Integer;
   LTarget: Boolean;
-  LNameLower: string;
 begin
   // 19.3.2: one node collecting all adjacent [ ... ] groups.
   if CurKind <> tkLBracket then
@@ -2571,11 +2614,7 @@ begin
         // token, and the attribute is dropped (W1074, PasAttrIsName); a `.`
         // after it is a second E2029 (dcc64 37.0, 2026-11-13). Read as one
         // expression, as a dropped attribute is.
-        ErrorAt(FPos + 1, Format('%s expected but %s found',
-          [QuotedStr(':'), QuotedStr(FSrc.VisibleText(FPos + 1))]));
-        if PeekKind(1) = tkDot then
-          ErrorAt(FPos + 1, Format('%s or %s expected but %s found',
-            [QuotedStr(','), QuotedStr(']'), QuotedStr('.')]));
+        ReportBareResultAttr;
         FB.Adopt(LAttr, ParseRangeElem);
         FB.SetAux(LAttr, amaNone);
       end
@@ -2585,13 +2624,11 @@ begin
         // only (none of the compiler-recognized names is ever realistically
         // written dotted-qualified, so a qualified spelling just misses the
         // tag rather than mis-tagging something else).
-        LNameLower := '';
-        if CurKind = tkIdentifier then
-          LNameLower := LowerCase(CurText);
+        LMagic := AttrMagicAuxHere;
         FB.Adopt(LAttr, ParseTypeRef);
         if CurKind = tkLParen then
           ParseArgList(LAttr);
-        FB.SetAux(LAttr, PasAttrMagicAux(LNameLower));
+        FB.SetAux(LAttr, LMagic);
       end
       else
       begin
@@ -2636,6 +2673,18 @@ begin
     FB.Adopt(ANode, LHint);
   end;
   FB.SetLast(ANode, FPos - 1);
+end;
+
+// `reference to` where no type declaration's right side stands: the two
+// errors ParseTypeExpr describes at its call. Here, so that the text's
+// temporaries are not ParseTypeExpr's own - it is entered for every type.
+procedure TPasParser.ReportMisplacedReference;
+begin
+  ErrorAt(FPos, 'Undeclared identifier: ''reference''');
+  FDiags[FDiagCount - 1].Code := 'E2003';
+  ErrorAt(FPos + 3, Format('Identifier expected but ''%s'' found',
+    [FSrc.VisibleText(FPos + 3)]));
+  FDiags[FDiagCount - 1].Code := 'E2029';
 end;
 
 { Where a subrange's upper bound ends (2.2.5, dcc64 37.0 probed 2026-09-27):
@@ -2795,13 +2844,7 @@ begin
           // its name (dcc64 37.0, spec audit g3 NestP, local/probe-park/
           // sa4-flow RT1-RT14). The type stays in the tree as written.
           if not LRefOk then
-          begin
-            ErrorAt(FPos, 'Undeclared identifier: ''reference''');
-            FDiags[FDiagCount - 1].Code := 'E2003';
-            ErrorAt(FPos + 3, Format('Identifier expected but ''%s'' found',
-              [FSrc.VisibleText(FPos + 3)]));
-            FDiags[FDiagCount - 1].Code := 'E2029';
-          end;
+            ReportMisplacedReference;
           Next; // reference
           Next; // to
           // No directive run after a `;` (`reference to procedure; stdcall;`
@@ -3365,7 +3408,7 @@ begin
       // rest of the file). It falls through to the default now: one error,
       // one token consumed, the parse continues.
     else
-      Error('member declaration expected, found "' + CurText + '"');
+      ErrorFound('member declaration');
       Next;
     end;
   end;
@@ -3564,7 +3607,7 @@ begin
       if not (CurKind in [tkEnd, tkSemicolon, tkEndOfFile]) then
         FB.Adopt(LBranch, ParseTypeExpr);
       if CurKind <> tkSemicolon then
-        Error('"," or ":" expected, found "' + CurText + '"')
+        ErrorFound('"," or ":"')
       else
       begin
         Next;
@@ -3975,15 +4018,15 @@ const
     'stdcall', 'safecall', 'winapi', 'far', 'near');
 var
   LText: PChar;
-  LLen: Integer;
-  LWord: string;
+  LLen, LIdx: Integer;
 begin
   if (AVisIndex > FLast) or
      (VisKind(AVisIndex) <> tkIdentifier) then
     Exit(False);
   FSrc.VisibleSlice(AVisIndex, LText, LLen);
-  for LWord in STARTERS do
-    if SliceEqualsWord(LText, LLen, LWord) then
+  // Indexed: `for ... in` copies each word into a string local.
+  for LIdx := Low(STARTERS) to High(STARTERS) do
+    if SliceEqualsWord(LText, LLen, STARTERS[LIdx]) then
       Exit(True);
   Result := False;
 end;
@@ -4269,17 +4312,19 @@ end;
 function TPasParser.TokenStartsLine(AVisIndex: Integer): Boolean;
 var
   LVis: TPasVisibleToken;
-  LSrc: string;
+  LSrc: PChar;
   LPos: Integer;
 begin
   if (AVisIndex < 0) or (AVisIndex > FLast) then
     Exit(False);
   LVis := FSrc.Visible[AVisIndex];
-  LSrc := FSrc.Files[LVis.FileId].Source;
+  // Pointer(): a string local would take a reference to the file's text -
+  // an include's is shared by every worker - once per declaration head.
+  LSrc := PChar(Pointer(FSrc.Files[LVis.FileId].Source));
   LPos := FSrc.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start;   // 0-based
   while LPos > 0 do
   begin
-    case LSrc[LPos] of   // the character BEFORE offset LPos, 1-based string
+    case LSrc[LPos - 1] of   // the character BEFORE offset LPos
       ' ', #9: Dec(LPos);
       #10, #13: Exit(True);
     else
@@ -4723,6 +4768,17 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
+// A routine with neither `begin` nor `asm` - ParseRoutineBody's error, with
+// the routine's name token (NIL_NODE: an anonymous method). Here, so that the
+// text's temporaries are not ParseRoutineBody's own.
+procedure TPasParser.ReportNoBody(ANameVis: Integer);
+begin
+  if ANameVis = NIL_NODE then
+    Error('"begin" expected (anonymous method)')
+  else
+    Error('"begin" expected (routine ' + FSrc.VisibleText(ANameVis) + ')');
+end;
+
 function TPasParser.ParseRoutineBody(ANameVis: Integer): Integer;
 var
   LBlock: Integer;
@@ -4764,10 +4820,7 @@ begin
     // ANameVis is the routine's name token, passed in: the field it was
     // read from was overwritten by a nested routine parsed in between, and
     // an anonymous method never set it (audit B2-06).
-    if ANameVis = NIL_NODE then
-      Error('"begin" expected (anonymous method)')
-    else
-      Error('"begin" expected (routine ' + FSrc.VisibleText(ANameVis) + ')');
+    ReportNoBody(ANameVis);
   FB.SetLast(Result, FPos - 1);
   LeaveGuard;
 end;
@@ -5352,7 +5405,7 @@ begin
         // the next keyword, which lost the rest of the section.
         if AtDeclHead then
         begin
-          Error('declaration expected, found "' + CurText + '"');
+          ErrorFound('declaration');
           if PeekKind(1) in [tkColon, tkComma] then
           begin
             if LResume in [tkConst, tkResourcestring] then
@@ -5369,7 +5422,7 @@ begin
         end
         else
         begin
-          Error('declaration expected, found "' + CurText + '"');
+          ErrorFound('declaration');
           Next;
         end;
       tkLabel:
@@ -5438,7 +5491,7 @@ begin
           // are not used (`uses NoSuch;` there is no F1026, a name of a unit
           // it lists is E2003). Reported token by token it was four E2029 on
           // one line (spec audit g1 TwoUses, UsesLate).
-          Error('declaration expected, found "' + CurText + '"');
+          ErrorFound('declaration');
           Next;
           while not (CurKind in SECTION_WORDS + [tkSemicolon, tkEndOfFile,
             tkBegin, tkType, tkConst, tkResourcestring, tkVar, tkThreadvar,
@@ -5448,7 +5501,7 @@ begin
             Next;
         end;
     else
-      Error('declaration expected, found "' + CurText + '"');
+      ErrorFound('declaration');
       Next;
     end;
 end;

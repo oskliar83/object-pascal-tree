@@ -704,6 +704,7 @@ function KeywordKind(AText: PChar; ALen: Integer): TPasTokenKind;
 var
   LIdx, LHi, LSlot, LPos: Integer;
   LCh: Char;
+  LWord: PChar;   // the candidate's characters, fetched once per candidate
   LMatch: Boolean;
 begin
   // All keywords are 2..14 chars long.
@@ -724,12 +725,13 @@ begin
     begin
       // First char already matched by the bucket - compare from index 1.
       LMatch := True;
+      LWord := PChar(Pointer(KEYWORDS[LIdx]));
       for LPos := 1 to ALen - 1 do
       begin
         LCh := AText[LPos];
         if (LCh >= 'A') and (LCh <= 'Z') then
           Inc(LCh, 32);
-        if LCh <> KEYWORDS[LIdx][LPos + 1] then
+        if LCh <> LWord[LPos] then
         begin
           LMatch := False;
           Break;
@@ -793,9 +795,11 @@ begin
   while LPos <= LLen do
   begin
     LCh := ASource[LPos];
-    // Two direct compares rather than a `case` over every character: this loop
-    // sees every char of every file, and only these two start a line.
-    if (LCh = #10) or (LCh = #13) then
+    // Direct compares rather than a `case` over every character: this loop
+    // sees every char of every file, and only these two start a line. The
+    // range test first - one compare settles every character but the few
+    // control ones.
+    if (LCh <= #13) and ((LCh = #10) or (LCh = #13)) then
     begin
       if (LCh = #13) and (LPos < LLen) and (ASource[LPos + 1] = #10) then
         Inc(LPos);   // CRLF - one break
