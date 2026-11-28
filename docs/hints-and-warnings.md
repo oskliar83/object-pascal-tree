@@ -11,8 +11,8 @@ warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
 declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
 `H2365`, `H2509`, the string and character conversion warnings `W1014`,
 `W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
-warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073` (all
-below). The other messages are added by later stages, each through the one
+warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073` and the
+unused hints `H2164`, `H2219` (all below). The other messages are added by later stages, each through the one
 helper below.
 
 ## The option
@@ -105,7 +105,9 @@ EmitWarnAtToken(LM, LNode, ANameTok, ANameTok + 1, 'W1000',
 message names (spec 1.3.6's table): the token after the name for the
 deprecated / platform warnings, the token after the right operand for the
 signed / unsigned ones, the token after a routine's final `end` for
-everything the flow analysis reports (`H2164`, `H2077`, `W1035`, `W1036`).
+everything the flow analysis reports (`H2077`, `W1035`, `W1036`) - `H2164`
+at the OUTERMOST routine's - and for `H2219` the member's name and the
+unit's final `.`, both.
 
 Underneath, `TPasPreprocessed` carries the journal (`WarnStart`, `WarnRefs`,
 `Messages`) with `WarnAt`, `MessageAt` and their by-row-count twins for a
@@ -371,11 +373,93 @@ a statement per pair of operand types or per (target, constant) pair).
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 chapter 4.
 
+## Unused: H2164, H2219
+
+A variable no generated code names, and a private member no name in the
+unit is bound to. The rules are spec 3.3.1 (H2164) and 11.2.1 (H2219), the
+tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
+`tests/UnusedHintSmoke` holds the probes with dcc's own rows
+(`tests/fixtures/unusedhint/probes.txt`: 94 programs, 2,356 rows).
+
+- **Not the lint.** `PasTree.Sema.Lint`'s `FindUnusedSymbols` answers a
+  wider question on demand - what could be deleted, with doubts, across
+  units. These two hints are dcc's narrower set, said during analysis from
+  what one unit's own model holds: nothing is searched, no other unit's
+  body is read.
+- **One pass, with the other hint passes.** `TPasSemaProject.CheckUnusedHints`
+  runs in the `hintuse` stage (hints on): the unit's symbols give the
+  candidates - a `var` of a routine, of a statement part, of the
+  implementation section or of a program; a field, class variable, method
+  or property of a private section - one walk over `RefMap` marks the ones
+  a name is bound to, and what is left is reported. A unit with no
+  candidate left ends there, which is nearly every unit.
+- **Two notions of a use**, as in dcc. H2219 counts every bound name -
+  inside `SizeOf`, in dead code, in an unused method, in the method's own
+  body. H2164 counts generated code: a name inside `SizeOf` / `Low` /
+  `NameOf` / `IsManagedType` / `GetTypeKind`, `High` / `Length` of a
+  variable whose answer is a constant, the branch a constant condition does
+  not take (`FoldBool` / `FoldInt`: literals, true constants, `not` /
+  `and` / `or`, comparisons, `SizeOf` of a fundamental type), a `for`
+  over an empty constant range and a `with` target whose body reads no
+  member are no uses. An assignment IS one: `V := 1` alone is H2077's
+  variable (batch 8), never H2164's.
+- **Uses no name shows** keep a private member: a method an interface of
+  the class - or of a descendant in the unit - names; a member of a
+  `private` (not `strict private`) section whose name a descendant in the
+  unit declares a method or property under. An `override`, a `message`
+  method, a class constructor / destructor are never candidates. A default
+  array property reached by `[ ]` alone is NOT kept - dcc reports it.
+- **No verdict rather than a guess.** A candidate whose name is written
+  anywhere in the unit where the analysis bound nothing (an untyped
+  `with`, a member of an expression it could not type, `asm`) is withheld;
+  so is every class operator (their uses carry no name here), a unit
+  variable of a unit that links object files (`{$L}`), a local of a routine
+  written in assembler, an inline variable of a type parameter.
+- **Position and state.** H2164 at the variable's name - an inline
+  variable's at the token ending its body - under the state of the token
+  after the OUTERMOST routine's final `end` (a unit's or program's own at
+  its closing `end`, a unit with no initialization part at the `.`).
+  H2219 at the member's name, under the name's state AND the final `.`'s.
+  The routine named in H2164 is dcc's: `TType.Method`, a nested routine's
+  own name, `Unit.TGen<T>.M` under a generic type, `Routine.[N]` for an
+  anonymous method, the unit's name, `Finalization`. Both messages name a
+  generic method with the constraints of its declaration
+  (`G<T:Unit.TBase>`), whatever the implementation heading writes.
+- **After an error** in the unit (an error diagnostic of PasTree's own)
+  H2164 stops as dcc's does: routines ending before its line are reported,
+  later ones and the unit's own variables are not. H2219 is not affected.
+- **dcc32's limit is modelled** for `pfWin32`: H2164 is said of the first
+  31 variables the 32-bit code generator numbers in a routine and from the
+  128th on (`Win32UsedSlots`: Self, parameters, Result, used locals of a
+  simple type first, then the unused ones). The code generator's own
+  temporaries are numbered too; the ones probed are counted (a `for`
+  bound, a `with` target, an anonymous method, a default property's inline
+  getter, `Length` / `High`), the rest is not known - in a routine dense
+  with inline expansions dcc32 can be silent where PasTree, like dcc64,
+  reports. Win64 has no limit.
+- **Libraries.** Nothing is reported inside a light unit or a `.dcu`.
+- **Incremental.** Both rows are the unit's own, redone with it; the facts
+  of other units behind them - an interface's methods, a type's
+  managedness, a record's lifecycle operators, a constant in a condition -
+  are symbols the unit already pairs with. The harness scenario
+  `unusedhint` (`PasTreeDiffHarness -scenario:unusedhint -module -hints`)
+  is the gate.
+- **Cost** (hints on, beside the other passes; frozen client, 3,750
+  units): +30 ms of a 1.3 s multi-threaded light analysis (the `hintuse`
+  stage from ~40 to ~60 ms), within the noise of a 3.7 s full one (the
+  stage from ~180 to ~230 ms); single-threaded over the 665-unit library
+  corpus +90 ms (+1.4%). Everything that reads a type is asked of the
+  unused candidates alone - a handful per project. With hints off: nothing.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+3.3.1 and 11.2.1.
+
 ## Not done
 
 - `E1030` for a hints / warnings directive dcc rejects (an unknown
   identifier, a missing state word): such a directive changes nothing, as in
   dcc, but is not reported.
 - `W1079` (a `{$PUSHOPT}` still open at the end of the unit).
-- dcc stops reporting the routine-end messages after a unit's first error;
-  nothing models that yet, and no such message is implemented yet.
+- dcc stops reporting the routine-end messages after a unit's first error:
+  modelled for H2164 alone (the first error PasTree itself reports); a
+  program whose used unit failed (`F2063`) is still judged.

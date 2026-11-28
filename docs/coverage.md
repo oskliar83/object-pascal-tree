@@ -125,8 +125,9 @@ of less work, not a gap in following the language; its consequences are in
   W1020, W1029, W1055, H2269, H2365, H2509 (chapter 12 below) and the
   string and character conversion warnings W1014, W1044, W1050,
   W1057-W1064, W1068 (chapter 7 below), the integer sign and range warnings
-  W1012, W1013, W1018, W1021-W1024, W1071-W1073 (chapter 4 below), and no
-  other hint or warning yet.
+  W1012, W1013, W1018, W1021-W1024, W1071-W1073 (chapter 4 below), the
+  unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), and no other hint
+  or warning yet.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
   nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
@@ -265,6 +266,33 @@ Reported at parity with dcc 37.0 over the probe set
   constant stays untyped there and is the project level's.
 - a set constructor (`[1, 2]`, `[meA, meB]`) and `nil` give a constant no
   type: dcc's are anonymous, and nothing in PasTree can name them.
+
+### 3.3.1 A variable never used (H2164)
+H2164 is reported at parity with dcc for the probed shapes
+(local/warnings/probe-b6: 85 programs, both compilers). Narrower:
+- a use dcc folds away that is not folded here still counts, so the row is
+  missing: `Initialize(V)` / `Finalize(V)` of a type that needs none
+  (H2243), `Assert` under `{$C-}`, a `case` over a constant selector, a
+  condition whose constant needs typing (`SizeOf` of a record, `High` of a
+  type, a typed constant under `{$J-}`), a `with V, W do X := 1` for the
+  target X is not a member of, `with V[0] do` over a constant index, a
+  `with` whose body names a member only inside `SizeOf`.
+- a variable whose name is written where the analysis bound nothing is not
+  reported (an untyped `with`, an unresolved unit); nor is a unit variable
+  of a unit with a `{$L}` directive, used or not.
+- after an error the cut-off follows PasTree's own first error, not dcc's;
+  the routines of a program whose used unit failed are still reported.
+- dcc32's limit of 31 is modelled from the probed shapes (k01, x_k02: 61
+  routines' kinds). What its code generator numbers beyond them is not
+  known: a local passed to an intrinsic's `var` parameter (`Val`) or used
+  only as the Self of an inline helper call (`I.ToString`) counts as a
+  register variable here and not there (the 31st row may differ by one
+  variable), and in a routine dense with inline expansions dcc32 numbers
+  temporaries that are not counted - one unused variable of the Studio's
+  samples is reported here, and by dcc64, where dcc32 is silent. Not
+  modelled for the other 32-bit compilers.
+- the name of an anonymous method inside a method of a NESTED generic type
+  is not probed (`Unit.TGen`1.M<T>.[0]` is, for one level).
 
 ### 3.3.2 Name resolution order
 - an implementation heading is checked against its declaration (E2037) only
@@ -788,6 +816,14 @@ dcc reports and PasTree does not, unless it says otherwise:
   of a same-unit with target or ancestor that dcc passes over (strict
   private, strict protected) is bound there; the project's with and
   inherited passes filter all four kinds.
+- H2219 (a private symbol never used) is reported at parity for fields,
+  class variables, methods and properties. Never for a class operator:
+  dcc reports one no operator symbol applies (`Implicit`, `Assign`), and
+  the uses of an operator carry no name here. A member whose name is
+  written where the analysis bound nothing is not reported. The order of a
+  generic method's constraints in the message is probed for `class` /
+  `record`, `constructor` and one type; a constraint that is itself a
+  generic instance is printed as written.
 
 ## 12-inheritance-polymorphism.md
 

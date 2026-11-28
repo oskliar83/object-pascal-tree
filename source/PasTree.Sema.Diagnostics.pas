@@ -124,7 +124,11 @@ const
     'lower visibility (%s) than base class ''%s'' (%s)';
   SH2365_OverrideCase = 'H2365 Override method %s.%s should match case of ' +
     'ancestor %s.%s';
-  SH2509_TypeParamConflict = 'H2509 Identifier ''%s'' conflicts with type ' +
+  SH2164_VariableUnused = 'H2164 Variable ''%s'' is declared but never ' +
+    'used in ''%s''';
+  SH2219_PrivateUnused = 'H2219 Private symbol ''%s'' declared but never ' +
+    'used';
+  SH2509_TypeParamConflict ='H2509 Identifier ''%s'' conflicts with type ' +
     'parameters of container type';
   // A method's implementation heading whose parameter types are not its
   // declaration's (3 sec. 3.3.2): the routine's name.

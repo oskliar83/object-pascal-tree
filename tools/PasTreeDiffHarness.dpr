@@ -1324,10 +1324,10 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..14] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..15] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
     'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir',
-    'declwarn');
+    'declwarn', 'unusedhint');
 
 var
   GScenarioDir: string;
@@ -1714,6 +1714,68 @@ begin
     begin
       ScenarioStep('HubD.pas', LHubD(LBit));
       ScenarioStep('HubD.pas', LHubD(0));
+    end;
+  end
+  // H2164 / H2219 (spec 3.3.1, 11.2.1), run with -hints. The rows are a
+  // unit's own, but four facts behind them are another unit's: an interface
+  // gains the method a private one then implements (H2219 goes), an alias
+  // turns managed (an inline variable's H2164 goes), a record gains a
+  // lifecycle operator (its variable's goes), a constant condition turns
+  // true (the branch is code again). Then the consumer's own edits: the
+  // last use of a local and of a private field added and removed.
+  else if SameText(AName, 'unusedhint') then
+  begin
+    var LHubU: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LGo, LAlias, LOp, LOpBody, LDebug: string;
+      begin
+        LGo := ''; LAlias := 'Integer'; LOp := ''; LOpBody := '';
+        LDebug := 'False';
+        if AMask and 1 <> 0 then LGo := '    procedure Go;';
+        if AMask and 2 <> 0 then LAlias := 'string';
+        if AMask and 4 <> 0 then
+        begin
+          LOp := '    class operator Initialize(out D: TRec);';
+          LOpBody := 'class operator TRec.Initialize(out D: TRec); begin end;';
+        end;
+        if AMask and 8 <> 0 then LDebug := 'True';
+        Result := Lines(['unit HubU;', 'interface', 'type',
+          '  IHub = interface', '    procedure A;', LGo, '  end;',
+          '  TAlias = ' + LAlias + ';', '  TRec = record', '    X: Integer;',
+          LOp, '  end;', 'const', '  Debug = ' + LDebug + ';',
+          'implementation', LOpBody, 'end.']);
+      end;
+    var LConsU: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LW, LF: string;
+      begin
+        LW := ''; LF := '';
+        if AMask and 1 <> 0 then LW := '  W := 1;';
+        if AMask and 2 <> 0 then LF := '  FUsed := 2;';
+        Result := Lines(['unit ConsU;', 'interface', 'uses HubU;', 'type',
+          '  TImp = class(TInterfacedObject, IHub)', '  private',
+          '    FUsed: Integer;', '    procedure A;', '    procedure Go;',
+          '  public', '    procedure Run;', '  end;', 'implementation',
+          'procedure TImp.A; begin end;', 'procedure TImp.Go; begin end;',
+          'procedure TImp.Run;', 'var V, W: Integer; R: TRec;', 'begin',
+          '  var Q: TAlias;', '  if Debug then V := 1;', LW, LF, 'end;',
+          'end.']);
+      end;
+    ScenarioFile('HubU.pas', LHubU(0));
+    ScenarioFile('ConsU.pas', LConsU(0));
+    ScenarioFile('AppU.dpr', Lines(['program AppU;', 'uses HubU, ConsU;',
+      'begin', 'end.']));
+    for var LBit in [1, 2, 4, 8, 15] do
+    begin
+      ScenarioStep('HubU.pas', LHubU(LBit));
+      ScenarioStep('HubU.pas', LHubU(0));
+    end;
+    for var LBit in [1, 2, 3] do
+    begin
+      ScenarioStep('ConsU.pas', LConsU(LBit));
+      ScenarioStep('ConsU.pas', LConsU(0));
     end;
   end;
 
