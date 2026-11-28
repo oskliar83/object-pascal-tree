@@ -372,6 +372,9 @@ type
     // A bare constant name whose inference from its initializer the CALLER
     // makes (InitDesignatorTypeX): the walk leaves it out at this node.
     FNoInferAt: Integer;
+    { Back to the state Create leaves: what a probe taken from the project's
+      pool again starts from (TPasSemaProject.RentProbe). }
+    procedure Reset;
   public
     constructor Create;
     destructor Destroy; override;
@@ -777,6 +780,15 @@ type
     // Phase 3c: cross-model typing.
     FInstances: TList<TSemaInstance>;
     FInstKeys: TDictionary<TSemaInstance, Integer>;
+    // Guards both (see the note at FHelperPos below): many readers or one
+    // writer. A read - InstanceRead, Instantiate finding its instance - is
+    // nearly every access, and under one monitor the parallel passes took
+    // turns for them.
+    FInstLock: TLightweightMREW;
+    // Spare probes for the questions that bring none (RentProbe): a probe is
+    // eight objects, and a constant fold asks one per unbound member name.
+    // A slot per thread bucket, swapped atomically; freed with the project.
+    FProbePool: array[0..31] of TPasXProbe;
     // Cross-unit helper injection (15.3). FModelHelpers is the raw per-model
     // list of DECLARED helpers; FHelperIdx is what the hot path reads: per
     // REFERRING model, extended-type key -> the single ACTIVE helper, with
@@ -797,8 +809,8 @@ type
     // ...and where in the referring unit that answer is not yet the one
     // (15.3.4) - same slots, same lifetime, same writers (PublishHelpersFor).
     FHelperPos: TArray<TPasHelperPos>;
-    // ALL FInstances/FInstKeys access is guarded by TMonitor on FInstances
-    // (alive from the constructor to the destructor): the parallel
+    // ALL FInstances/FInstKeys access is guarded by FInstLock - shared for a
+    // read, exclusive for a write, never taken twice by one thread: the parallel
     // inherited-member pass instantiates generics from heritage clauses
     // concurrently (see Instantiate); a bare TList read during another
     // thread's Add is unsafe.
@@ -2310,6 +2322,8 @@ type
       generic-method frames, generic instantiations, `inherited`, `Self`,
       members with helpers and ancestors. AProbe lets a caller type many nodes
       of one unit through one memoized session. }
+    function RentProbe: TPasXProbe;
+    procedure ReturnProbe(AProbe: TPasXProbe);
     function WithTargetTypeX(AId, ANode: Integer;
       AProbe: TPasXProbe = nil): TSemaXType;
     { Does a `with` over a value of type AX open a scope (5.7)? A record, an
@@ -3734,6 +3748,8 @@ begin
 {$ENDIF}
   FInstKeys.Free;
   FInstances.Free;
+  for var LSlot := 0 to High(FProbePool) do
+    FProbePool[LSlot].Free;
   FByPath.Free;
   FLoadFailedPaths.Free;
   FLoadFailLock.Free;
@@ -12011,7 +12027,7 @@ begin
 end;
 
 // Dedup-registers one generic instantiation; returns its instance-table index.
-// LOCKED (TMonitor on FInstances): the parallel inherited-member pass reaches here through
+// LOCKED (FInstLock): the parallel inherited-member pass reaches here through
 // FindMemberX -> ResolveTypeExpr on generic heritage (TList<T> = class(
 // TEnumerable<T>)) with one worker per unit - unguarded, concurrent
 // FInstances.Add corrupted the list (AV on the full-RTL scan). Every other
@@ -12051,25 +12067,36 @@ begin
         LInst.Args[LIdx].Sym := LCanon;
       end;
     end;
-  TMonitor.Enter(FInstances);
+  // Found - nearly every call - under the shared lock; a new one under the
+  // exclusive lock, looked up again there: another thread may have added it
+  // between the two.
+  FInstLock.BeginRead;
+  try
+    if FInstKeys.TryGetValue(LInst, Result) then
+      Exit;
+  finally
+    FInstLock.EndRead;
+  end;
+  FInstLock.BeginWrite;
   try
     if FInstKeys.TryGetValue(LInst, Result) then
       Exit;
     Result := FInstances.Add(LInst);
     FInstKeys.Add(LInst, Result);
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndWrite;
   end;
 end;
 
-// Locked FInstances[AInst] snapshot - see the Instantiate comment.
+// FInstances[AInst] snapshot under the shared lock - see the Instantiate
+// comment.
 function TPasSemaProject.InstanceRead(AInst: Integer): TSemaInstance;
 begin
-  TMonitor.Enter(FInstances);
+  FInstLock.BeginRead;
   try
     Result := FInstances[AInst];
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndRead;
   end;
 end;
 
@@ -22829,6 +22856,20 @@ begin
   FNewSymType := TDictionary<Integer, TSemaXType>.Create;
   FUsesHeads := TDictionary<string, TArray<TPasExtRef>>.Create;
   FAmbig := TDictionary<Integer, Boolean>.Create;
+  FNoInferAt := NIL_NODE;
+end;
+
+procedure TPasXProbe.Reset;
+begin
+  // Only the tables written: Clear gives a table's storage back, and most
+  // probes touch two or three of the seven.
+  if FX.Count > 0 then FX.Clear;
+  if FCtx.Count > 0 then FCtx.Clear;
+  if FRef.Count > 0 then FRef.Clear;
+  if FNewExt.Count > 0 then FNewExt.Clear;
+  if FNewSymType.Count > 0 then FNewSymType.Clear;
+  if FUsesHeads.Count > 0 then FUsesHeads.Clear;
+  if FAmbig.Count > 0 then FAmbig.Clear;
   FNoInferAt := NIL_NODE;
 end;
 
@@ -36660,11 +36701,11 @@ end;
 
 function TPasSemaProject.InstanceCount: Integer;
 begin
-  TMonitor.Enter(FInstances);
+  FInstLock.BeginRead;
   try
     Result := FInstances.Count;
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndRead;
   end;
 end;
 
@@ -42835,7 +42876,7 @@ begin
   if (AMid < 0) or (ANode = NIL_NODE) then
     Exit;
   LM := FModels[AMid];
-  LProbe := TPasXProbe.Create;
+  LProbe := RentProbe;
   try
     // A bare constant name is inferred below, once, with AFollowForeign; the
     // walk's own fallback would infer it first without (audit C2-09).
@@ -42906,7 +42947,7 @@ begin
           Result := XNil;
     end;
   finally
-    LProbe.Free;
+    ReturnProbe(LProbe);
   end;
 end;
 
@@ -43405,13 +43446,35 @@ begin
     CrossType(AId, AProbe, ANode);
     Exit(AProbe.XOf(ANode));
   end;
-  LOwn := TPasXProbe.Create;
+  LOwn := RentProbe;
   try
     CrossType(AId, LOwn, ANode);
     Result := LOwn.XOf(ANode);
   finally
-    LOwn.Free;
+    ReturnProbe(LOwn);
   end;
+end;
+
+{ A probe in the state Create leaves, for one question: the spare of this
+  thread's slot when there is one, else a new one. A slot is emptied while its
+  probe is out, so a question asked inside another (the walk re-enters
+  WithTargetTypeX) and a second thread of the same bucket each get their own. }
+function TPasSemaProject.RentProbe: TPasXProbe;
+begin
+  Result := TInterlocked.Exchange<TPasXProbe>(
+    FProbePool[(TThread.CurrentThread.ThreadID shr 2) and High(FProbePool)],
+    nil);
+  if Result = nil then
+    Result := TPasXProbe.Create;
+end;
+
+{ Gives a rented probe back, emptied; the one it displaces is freed. }
+procedure TPasSemaProject.ReturnProbe(AProbe: TPasXProbe);
+begin
+  AProbe.Reset;
+  TInterlocked.Exchange<TPasXProbe>(
+    FProbePool[(TThread.CurrentThread.ThreadID shr 2) and High(FProbePool)],
+    AProbe).Free;
 end;
 
 { 5.7: the targets dcc opens are of a record, `object`, class, interface or
@@ -45254,7 +45317,7 @@ var
   LList: TArray<TSemaInstance>;
 begin
   ASym := NIL_SYM;
-  TMonitor.Enter(FInstances);
+  FInstLock.BeginRead;
   try
     LList := FInstances.List;
     for LIdx := 0 to FInstances.Count - 1 do
@@ -45274,7 +45337,7 @@ begin
     end;
     Result := False;
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndRead;
   end;
 end;
 
@@ -45463,7 +45526,7 @@ var
   LTouched: Boolean;
 begin
   Result := 0;
-  TMonitor.Enter(FInstances);
+  FInstLock.BeginWrite;
   try
     for LIdx := 0 to FInstances.Count - 1 do
     begin
@@ -45495,7 +45558,7 @@ begin
     for LIdx := 0 to FInstances.Count - 1 do
       FInstKeys.Add(FInstances[LIdx], LIdx);
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndWrite;
   end;
 end;
 
@@ -46495,9 +46558,9 @@ begin
   // Instances tainted by a changed symbol - as the generic, as an argument,
   // or through an argument that is itself a tainted instance. The table is
   // append-only but an argument may name a LATER entry, so iterate to a
-  // fixpoint; two rounds in practice. One monitor entry for the fixpoint and
+  // fixpoint; two rounds in practice. One lock entry for the fixpoint and
   // the entries read in place (InstanceBlocker's reason, audit C2-21).
-  TMonitor.Enter(FInstances);
+  FInstLock.BeginRead;
   try
     LInsts := FInstances.List;
     SetLength(LInstChanged, FInstances.Count);
@@ -46529,7 +46592,7 @@ begin
       Inc(LRound);
     until not LAny or (LRound > 8);
   finally
-    TMonitor.Exit(FInstances);
+    FInstLock.EndRead;
   end;
   LInsts := nil;
   SetLength(LNamesByLen, 256);

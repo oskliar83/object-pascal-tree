@@ -3798,10 +3798,32 @@ begin
 end;
 
 function StrLitUnitsUpTo(const ATree: TPasTree; ANode, ACap: Integer): Integer;
+
+  // The units of the escape token AText (`#nnn`, `#$hh`, `#%bbb`): one,
+  // two when the value needs a surrogate pair, -1 when it is no number. By
+  // its text, and out of line: the string is a managed local, and a quoted
+  // token - nearly every one - is counted where it stands.
+  function EscapeUnits(AText: PChar; ALen: Integer): Integer;
+  var
+    LTxt: string;
+    LU: UInt64;
+  begin
+    SetString(LTxt, AText, ALen);
+    LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
+    LTxt := Copy(LTxt, 2, MaxInt);
+    if (LTxt <> '') and (LTxt[1] = '%') then
+      Result := 1   // a binary escape is at most 8 bits in practice
+    else if not TryStrToUInt64(LTxt, LU) then
+      Result := -1
+    else if LU > $FFFF then
+      Result := 2
+    else
+      Result := 1;
+  end;
+
 var
-  LTxt: string;
-  LTok, LIdx: Integer;
-  LU: UInt64;
+  LText: PChar;
+  LTok, LLen, LIdx, LUnits: Integer;
   LSkipLetter: Boolean;
 begin
   Result := 0;
@@ -3815,41 +3837,32 @@ begin
       LSkipLetter := False;
       Continue;
     end;
-    LTxt := ATree.Source.VisibleText(LTok);
-    if LTxt = '' then
+    // The token's own characters (0-based), no copy of them.
+    ATree.Source.VisibleSlice(LTok, LText, LLen);
+    if LLen <= 0 then
       Exit(-1);
-    if LTxt[1] = '^' then
+    if LText[0] = '^' then
     begin
       // Caret char (B.6.2): `^[` is one token, `^M` is `^` plus a one-letter
       // identifier token - one unit either way.
-      LSkipLetter := Length(LTxt) = 1;
+      LSkipLetter := LLen = 1;
       Inc(Result);
     end
-    else if LTxt[1] = '#' then
+    else if LText[0] = '#' then
     begin
-      // #nnn / #$hh / #%bbb - one unit unless the value needs a surrogate
-      // pair.
-      LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
-      LTxt := Copy(LTxt, 2, MaxInt);
-      if (LTxt <> '') and (LTxt[1] = '%') then
-        Inc(Result)   // a binary escape is at most 8 bits in practice
-      else if TryStrToUInt64(LTxt, LU) then
-      begin
-        if LU > $FFFF then
-          Inc(Result, 2)
-        else
-          Inc(Result);
-      end
-      else
+      LUnits := EscapeUnits(LText, LLen);
+      if LUnits < 0 then
         Exit(-1);
+      Inc(Result, LUnits);
     end
-    else if (Length(LTxt) >= 2) and (LTxt[1] = '''') then
+    else if (LLen >= 2) and (LText[0] = '''') then
     begin
-      // Quoted: each character one unit, a doubled quote one unit.
-      LIdx := 2;
-      while LIdx < Length(LTxt) do
+      // Quoted: each character between the quotes one unit, a doubled quote
+      // one unit.
+      LIdx := 1;
+      while LIdx < LLen - 1 do
       begin
-        if LTxt[LIdx] = '''' then
+        if LText[LIdx] = '''' then
           Inc(LIdx);   // the escape's second quote
         Inc(Result);
         Inc(LIdx);
