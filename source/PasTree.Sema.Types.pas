@@ -6965,7 +6965,7 @@ var
     LL, LR: TSemaOpFacts;
     LLeft, LRank: Integer;
     LShR: Byte;
-    LUns: Boolean;
+    LUns, LMix: Boolean;
     A, B: Int64;
     LU: UInt64;
   begin
@@ -6985,6 +6985,52 @@ var
           if not IntAnswerShape(OperatorAnswer(LOp, False, LL, LR, False,
              False), LShR, LUns) then
             Exit;
+          // An answer of UInt64 (4.2.1). A UInt64 operand past High(Int64)
+          // (`UInt64(-1)`) is a value an Int64 does not hold: no value. A
+          // UInt64 with another unsigned operand or a constant that adapts
+          // to it (one of Cardinal's values) computes in UInt64 - only a result outside 0 ..
+          // High(UInt64) is E2099, and `UInt64(High(Int64)) + 1` is a value
+          // not held here: none, and no overflow either. Beside a signed
+          // operand or a negative constant (W1073) it computes in Int64,
+          // below, and the result is not asked to be a UInt64: `UInt64(5) +
+          // (-6)` is -1, `UInt64(High(Int64)) + High(Int64)` E2099.
+          LMix := (LShR = 4) and LUns;
+          if LMix and
+             ((not LL.IntConst and LL.Unsigned and (LL.Rank = 4) and (A < 0)) or
+              (not LR.IntConst and LR.Unsigned and (LR.Rank = 4) and (B < 0))) then
+            Exit;
+          if LMix and (A >= 0) and (B >= 0) and
+             (LL.Unsigned or (LL.IntConst and (A <= High(Cardinal)))) and
+             (LR.Unsigned or (LR.IntConst and (B <= High(Cardinal)))) then
+          begin
+            case LOp of
+              tkPlus:
+                LU := UInt64(A) + UInt64(B);   // both below 2^63: no wrap
+              tkMinus:
+                begin
+                  if A < B then
+                    Exit(Overflow);
+                  LU := UInt64(A - B);
+                end;
+              tkStar:
+                begin
+                  if (B <> 0) and (UInt64(A) > High(UInt64) div UInt64(B)) then
+                    Exit(Overflow);
+                  LU := UInt64(A) * UInt64(B);
+                end;
+            else
+              if B = 0 then
+                Exit;
+              if LOp = tkDiv then
+                LU := UInt64(A div B)
+              else
+                LU := UInt64(A mod B);
+            end;
+            if LU > UInt64(High(Int64)) then
+              Exit;   // past High(Int64): a UInt64 value, not held here
+            AF := ByValueFacts(Int64(LU));
+            Exit(True);
+          end;
           case LOp of
             tkPlus:
               begin
@@ -7028,7 +7074,7 @@ var
             else
               LV := A mod B;
           end;
-          if not OpFits(LV, LShR, LUns) then
+          if not LMix and not OpFits(LV, LShR, LUns) then
             Exit(Overflow);
         end;
       tkAnd:

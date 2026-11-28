@@ -21337,6 +21337,53 @@ begin
       Length(LM.Diags) = 20);
     Ok('fold: the string named first [' + DiagText(LM, 'E2010') + ']',
       Pos('''string'' and ''Integer''', DiagText(LM, 'E2010')) > 0);
+    // 4.2.1: two UInt64 operands - or one beside an unsigned operand or a
+    // constant of Cardinal's values - fold in UInt64, where only a result
+    // outside 0 .. High(UInt64) is E2099; beside a signed operand or a
+    // larger / negative constant in Int64 (dcc64 and dcc32 37.0, 2026-11-28,
+    // local/warnings/probe-b4 x_u1, x_u2).
+    LM := Run('KU',
+      'program KU;'#10 +                                                      // 1
+      'const KUH = UInt64(High(Int64)); KC = Cardinal(5); KN = -1; K5G = ' +
+      '5000000000;'#10 +                                                      // 2
+      'var U: UInt64; I64: Int64; I: Integer;'#10 +                           // 3
+      'procedure L4; begin U := UInt64(5) - 6; end;'#10 +                     // 4
+      'procedure L5; begin U := UInt64(0) - 1; end;'#10 +                     // 5
+      'procedure L6; begin U := UInt64(High(Int64)) * 3; end;'#10 +           // 6
+      'procedure L7; begin U := KUH * 3; end;'#10 +                           // 7
+      'procedure L8; begin U := UInt64(High(Int64)) + High(Int64); end;'#10 + // 8
+      'procedure L9; begin U := High(Int64) + UInt64(1); end;'#10 +           // 9
+      'procedure L10; begin U := UInt64(High(Int64)) + Int64(1); end;'#10 +   // 10
+      'procedure L11; begin U := UInt64(High(Int64)) + K5G; end;'#10 +        // 11
+      'procedure L12; begin U := UInt64(High(Int64)) + Integer(1); end;'#10 + // 12
+      'procedure L13; begin U := KC * KUH; end;'#10 +                         // 13
+      'procedure L14; begin U := UInt64(4294967296) * UInt64(4294967296); ' +
+      'end;'#10 +                                                             // 14
+      'procedure L15; begin U := UInt64(5) + (-6); end;'#10 +                 // 15
+      'procedure L16; begin U := UInt64(5) * (-1); end;'#10 +                 // 16
+      'procedure L17; begin U := UInt64(5) - K5G; end;'#10 +                  // 17
+      'procedure L18; begin U := UInt64(5) - Integer(6); end;'#10 +           // 18
+      'procedure OK1; begin U := UInt64(High(Int64)) + 1; U := ' +
+      'UInt64(High(Int64)) * 2; U := UInt64(High(Int64)) * 2 + 1; U := ' +
+      'UInt64(High(Int64)) + UInt64(High(Int64)); U := KUH + 1; U := KUH ' +
+      '* 2; U := KC + KUH; U := Cardinal(5) + UInt64(High(Int64)); end;'#10 + // 19
+      'procedure OK2; begin U := UInt64(High(Int64)) + 1 - 1; U := ' +
+      '(UInt64(High(Int64)) + 1) div 2; U := UInt64(-1) - 1; U := ' +
+      'UInt64(High(Int64)) + 4294967295; U := UInt64(High(Int64)) + ' +
+      'High(Cardinal); U := UInt64(High(Int64)) + Byte(1); end;'#10 +         // 20
+      'procedure OK3; begin U := UInt64(5) + KN; U := UInt64(5) + (-5); ' +
+      'U := UInt64(7) - 7; U := UInt64(7) div 2; U := UInt64(5) * K5G; U ' +
+      ':= UInt64(High(Int64)) - Integer(1); I64 := UInt64(5) + (-6); I64 ' +
+      ':= Int64(UInt64(High(Int64)) + 1); end;'#10 +                          // 21
+      'procedure OK4; begin if U <= UInt64(High(Int64)) + 1 then ; if U ' +
+      '<> UInt64(High(Int64)) + 1 then ; if I64 <= UInt64(High(Int64)) + ' +
+      '1 then ; if I <= UInt64(High(Int64)) + 1 then ; end;'#10 +             // 22
+      'begin'#10 +                                                            // 23
+      'end.'#10);                                                             // 24
+    Expect('uint64 fold', 'E2099', '4 5 6 7 8 9 10 11 12 13 14');
+    Expect('uint64 fold', 'E1012', '15 16 17 18');
+    Ok('uint64 fold: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
+      Length(LM.Diags) = 15);
   finally
     FreeAndNil(GProj);
     if TDirectory.Exists(LDir) then

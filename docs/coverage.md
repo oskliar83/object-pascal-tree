@@ -304,7 +304,11 @@ Reported at parity with dcc 37.0 over the probe set
   / `Swap` / `Succ` / `Pred` of one, or a true constant naming any of
   them. Not folded: `SizeOf` of a type other than an integer one, a value
   past High(Int64), a chain of more than 8 constants or 64 nested
-  operators. A constant expression over a TYPECAST constant is typed by
+  operators. A UInt64 constant expression is folded while its value stays
+  within Int64's: `UInt64(High(Int64)) + 1` is a value not held here, so
+  an operator over it has no value and its E2099 is not reported
+  (`UInt64(High(Int64)) * 2 + 2`, `High(UInt64) + 1`, `UInt64(-1) + 1`,
+  `-(UInt64(High(Int64)) + 2)`), nor the W1073 of two constants (spec 4.2.1). A constant expression over a TYPECAST constant is typed by
   the cast here, by its folded value in dcc (`KC + 0` of `KC =
   Cardinal($200)`, `(Cardinal(1) shl 31) - 1` Integer; spec 4.2.1, local/
   cov-exprs-2026-11 tc, tc2) - beside a variable both keep the cast's type.
