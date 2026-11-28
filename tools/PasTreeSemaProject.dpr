@@ -56,6 +56,11 @@ program PasTreeSemaProject;
          ConsoleTarget). With -dproj they go on top of the .dproj's DCC_*
          switch properties and DCC_ConsoleTarget, which are always read.
 
+  --codepage:<N>  dcc's own switch: the compiler's code page (TPasSemaProject.
+         CodePage; spec 7.3.2), what the string conversion warnings compare
+         two 1-byte strings and narrow constants by. With -dproj it goes over
+         the .dproj's DCC_CodePage; with neither, the system's ANSI code page.
+
   -hints, -warnings  turn ON dcc's hints / warnings (TPasSemaProject.
          ReportOptions; spec 1.3.6) - off by default, and with both off the
          output is what it was before the option existed. They are reported
@@ -160,6 +165,7 @@ var
   GExtraPaths: TArray<string>;   // -L<dir>, repeatable; see the arg loop
   GSwitches: TArray<string>;     // -$X+ / -$A4 ..., dcc's command-line switches
   GReport: TPasReportOptions;    // -hints / -warnings
+  GCodePage: Cardinal;           // --codepage:N, dcc's own switch (0: none)
   GConsole: Boolean;             // -CC, dcc's console target
   // -overrides:TClass.Method / -impls:IIntf.Method, repeatable: Find
   // Overrides / Find Implementations queries to run over the analyzed closure
@@ -1097,6 +1103,10 @@ begin
       AProj.SwitchStart := PasStartOptState(LD.Switches + LD.WarnSwitches +
         GSwitches);
       AProj.ReportOptions := GReport;
+      if GCodePage <> 0 then
+        AProj.CodePage := GCodePage
+      else
+        AProj.CodePage := LD.CodePage;
       AProj.ConsoleTarget := LD.ConsoleTarget or GConsole;
       // A package's `requires`: units only inside their .dcp files resolve.
       AProj.SetPackages(LD.Requires);
@@ -1653,6 +1663,8 @@ begin
         Include(GReport, roHints)
       else if SameText(ParamStr(GIdx), '-warnings') then
         Include(GReport, roWarnings)
+      else if ParamStr(GIdx).StartsWith('--codepage:', True) then
+        GCodePage := Cardinal(StrToIntDef(Copy(ParamStr(GIdx), 12, MaxInt), 0))
       else if SameText(ParamStr(GIdx), '-CC') then
         GConsole := True
       else if ParamStr(GIdx).StartsWith('-p:', True) then
@@ -1709,6 +1721,7 @@ begin
       GProj.ReportGuessedIfs := GIfs;
       GProj.SwitchStart := PasStartOptState(GSwitches);
       GProj.ReportOptions := GReport;
+      GProj.CodePage := GCodePage;
       GProj.ConsoleTarget := GConsole;
       GProj.LightPaths := LightTrees;
       // Same reasoning as the -dproj driver: a directory or bare-file run has

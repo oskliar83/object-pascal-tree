@@ -56,6 +56,27 @@ const
   // name it found; an expression or an undeclared name, none.
   SW1074_UnknownCustomAttributeName = 'W1074 Unknown custom attribute: ''%s''';
   SW1074_UnknownCustomAttribute = 'W1074 Unknown custom attribute';
+  // The string and character conversion warnings (spec 7.3.2), dcc's texts.
+  SW1014_StringTruncated = 'W1014 String constant truncated to fit STRING[%d]';
+  SW1044_SuspiciousTypecast = 'W1044 Suspicious typecast of %s to %s';
+  SW1050_WideCharReduced = 'W1050 WideChar reduced to byte char in set ' +
+    'expressions.  Consider using ''CharInSet'' function in ''SysUtils'' unit.';
+  SW1057_ImplicitStringCast = 'W1057 Implicit string cast from ''%s'' to ''%s''';
+  SW1058_ImplicitStringCastLoss = 'W1058 Implicit string cast with potential ' +
+    'data loss from ''%s'' to ''%s''';
+  SW1059_ExplicitStringCast = 'W1059 Explicit string cast from ''%s'' to ''%s''';
+  SW1060_ExplicitStringCastLoss = 'W1060 Explicit string cast with potential ' +
+    'data loss from ''%s'' to ''%s''';
+  SW1061_NarrowingChar = 'W1061 Narrowing given WideChar constant (#$%.4X) ' +
+    'to AnsiChar lost information';
+  SW1062_NarrowingString = 'W1062 Narrowing given wide string constant lost ' +
+    'information';
+  SW1063_WideningChar = 'W1063 Widening given AnsiChar constant (#$%.2X) to ' +
+    'WideChar lost information';
+  SW1064_WideningString = 'W1064 Widening given AnsiString constant lost ' +
+    'information';
+  SW1068_ImmutableStrings = 'W1068 Modifying strings in place may not be ' +
+    'supported in the future';
   // A use of a symbol declared with a hint directive, a `uses` entry naming
   // a unit whose heading carries one (2 sec. 2.5.2, 1 sec. 1.2.1). W1000 with
   // a `deprecated 'text'` ends in `: 'text'`.

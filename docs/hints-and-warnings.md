@@ -9,8 +9,9 @@ checker plugs in. The first target is parity with dcc 37.0.
 warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
 `W1078`), `{$MESSAGE}`, the hint-directive warnings `W1000`-`W1007` and the
 declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
-`H2365`, `H2509` (both below). The other messages are added by later stages,
-each through the one helper below.
+`H2365`, `H2509` and the string and character conversion warnings `W1014`,
+`W1044`, `W1050`, `W1057`-`W1064`, `W1068` (all below). The other messages
+are added by later stages, each through the one helper below.
 
 ## The option
 
@@ -54,6 +55,15 @@ from where it applies.
    after it, a dead branch's not at all, a program's not in the units it
    uses. `{$PUSHOPT}` / `{$POPOPT}` save and restore the lot. `DEFAULT` goes
    back to the project's state.
+
+4. **The code page** - not a warning setting, but what the string
+   conversion warnings are decided by: `TPasSemaProject.CodePage`
+   (`TPasAsyncSession.SetCodePage`; the CLIs take dcc's own
+   `--codepage:N`), a `.dproj`'s `DCC_CodePage` through
+   `TPasDProj.CodePage`. 0, the default, is the system's ANSI code page -
+   what dcc assumes with no switch, so the same sources report differently
+   on two machines, as they do under dcc. A host that wants one answer
+   everywhere names the code page.
 
 Two levels, as in dcc: `{$WARNINGS OFF}` silences a warning its own
 `{$WARN X ON}` names, and `{$WARNINGS ERROR}` raises every warning not
@@ -222,6 +232,61 @@ rows (`tests/fixtures/declwarn/probes.txt`).
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 chapter 12.
+
+## Strings and characters: W1014, W1044, W1050, W1057 - W1064, W1068
+
+A value of one string kind where another is expected, a string cast, a
+WideChar in a set expression, a constant its target cannot hold. The rules
+are spec 7.3.2 (the classes, the matrix, the names, constants, the code
+page), 4.7 (the operands of `+` and of a comparison), 4.10 (casts), 2.4.1
+(W1050), 2.2.3 (W1061 / W1063), 7.1.3 (W1014) and 7.2.1 (W1068) - each a
+dcc64 / dcc32 37.0 probe; `tests/StrConvSmoke` holds the probes with dcc's
+own rows (`tests/fixtures/strconv/probes.txt`: 44 programs, 4,439 rows,
+most of them matrices of a statement per (target, source) pair).
+
+- **One rule set, no model behind it.** `PasTree.Warnings` decides:
+  `PasStrConvSteps` (a value for a target), `PasStrCastSteps` (a cast),
+  `PasStrOpSteps` (two operands: their rows and the common type),
+  `PasCodePageHolds` / `PasAnsiBytesValid` (what a code page holds) over
+  `TPasStrCls` - a kind, a code page, a capacity. The project only
+  classifies its types and names them.
+- **Where the conversion is already decided.** The check sits in the
+  cross-type pass's `CheckAssigns`, on the walk's own types: at an
+  assignment, the arguments of a bound call against the CHOSEN overload's
+  parameters, `Exit(V)`, an initializer, a typed constant and its
+  aggregate's leaves, a default parameter value, a for-in element, a case
+  label, the operands of `+` / a comparison / `in`, a cast, a set type.
+  Nothing is typed for it: it reads the types the walk left, a `+` chain
+  once, bottom up (no recursion along a 10,000-term chain), and a type's
+  class once per unit.
+- **Constants are judged by their characters**, not their type: a literal,
+  a true constant, a `+` of them is read as text (`StrLitText`), a cast of
+  a constant or a constant naming one (System's `sLineBreak`) is a
+  compile-time value with no row. What the target's code page lacks is
+  asked of Windows (`WideCharToMultiByte` with no best fit).
+- **Position.** Every row stands at the token AFTER the converted
+  expression - dcc's line, and where it reads the state - with the
+  expression's node as `TSemaDiag.Node`: a host takes the range from the
+  node, never from the line and column.
+- **No verdict** rather than a guess where the binding is one: a call
+  chosen among overloads with an argument the walk did not type (a variable
+  of an array type written in place) or with a character constant typed by
+  a cast, a statement inside a `with` whose target is untyped, an open
+  generic type. Outside the option two typing rules changed with the batch,
+  both dcc's: a `+` over string constants infers `string` for an inline
+  variable (3.1.3), and a static array of characters prefers the string
+  overload of its own character (6.3.1).
+- **Libraries.** As for the other messages: nothing is reported inside a
+  light unit or a `.dcu`.
+- **Cost** (the option on, beside the other warning passes; frozen client,
+  3,750 units): +40 ms of a 1.5 s multi-threaded light analysis and +180 ms
+  of a 3.1 s full one, all in the cross-type stage - the client is string
+  code throughout; single-threaded over the 665-unit library corpus +0.3%
+  CPU. A call with no text argument and a target of no text type end at
+  their first test. With the option off: nothing.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+chapter 7.
 
 ## Not done
 

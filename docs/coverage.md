@@ -121,9 +121,10 @@ of less work, not a gap in following the language; its consequences are in
   verdict, error promotion - `docs/hints-and-warnings.md`), the messages are
   not: with the option on PasTree reports W1011, W1074 (W1025 where its
   identifier is off), W1078, `{$MESSAGE}`, the hint-directive warnings
-  W1000-W1007 (2.5.2 below) and the declaration messages W1009, W1010,
-  W1020, W1029, W1055, H2269, H2365, H2509 (chapter 12 below), and no
-  other hint or warning yet.
+  W1000-W1007 (2.5.2 below), the declaration messages W1009, W1010,
+  W1020, W1029, W1055, H2269, H2365, H2509 (chapter 12 below) and the
+  string and character conversion warnings W1014, W1044, W1050,
+  W1057-W1064, W1068 (chapter 7 below), and no other hint or warning yet.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
   nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
@@ -600,6 +601,47 @@ Reported at parity with dcc 37.0 over the probe set
 - `AnsiString(codepage)` declarations parse via the
   generic call-selector path (an nkCall in type position); there is no
   dedicated AST shape for the codepage clause.
+
+### String and character conversion warnings (7.3.2, 4.7, 4.10, 2.4.1, 2.2.3, 7.1.3, 7.2.1)
+W1014, W1044, W1050, W1057-W1064 and W1068 are reported at parity with dcc
+37.0 over the probe set (`tests/fixtures/strconv`) and over 37 library
+units compiled with their own `{$WARN ... OFF}` blanked (682 rows of dcc's,
+681 shared, none of PasTree's alone), with these differences - each a row
+dcc reports and PasTree does not, unless it says otherwise:
+- *a user conversion.* The leg of a record's `class operator Implicit`
+  (`R := U` through `Implicit(const S: AnsiString)`, `U := R`), the
+  operands of a record's own operators and a cast to such a record are not
+  judged.
+- *an indexed property's index arguments* (`C.ByKey[U]` for a `const K:
+  AnsiString` index), the elements of a `[...]` for a DYNAMIC array
+  (`TA := [U, A]`, `TArray<AnsiString>.Create(U)`, `TA + [U]`) and a
+  generic method called with written type arguments
+  (`Make<AnsiString>(U)`); an open array's `[...]` is judged.
+- *a guessed overload is no verdict.* A call bound among overloads with an
+  argument the walk did not type - a variable of an array type written in
+  place, `UpperCase(Buf)` - or with a character constant typed by a cast
+  (`F(S, AnsiChar('/'))`) reports neither its arguments' conversions nor
+  its result's; so does anything inside a `with` whose target is untyped.
+- *types with no class:* a value of a character SUBRANGE type (`TSub =
+  'a'..'z'`), a field of an array type written in place reached through a
+  dereference (`P^.Name` of an `array[0..15] of AnsiChar`), a
+  `type AnsiString(N)` whose N is no constant PasTree folds.
+- *W1014 for a field of a constant record* declared `string[N]` in place
+  (the capacity is read for a named `string[N]` type and for a variable's
+  own).
+- *`{$HIGHCHARUNICODE ON}` is not read:* `#$80`..`#$FF` are AnsiChar
+  constants of the compiler code page whatever the directive.
+- *intrinsics:* `Concat`, `Insert`, `Str`, `Val`, `Inc` / `Dec` and
+  `Exit` are judged; the other compiler routines by the types the walk
+  gives their values (`Copy`, `StringOfChar`), their own argument
+  conversions not.
+- *one row PasTree reports and dcc does not:* an inline variable
+  initialized from a named constant that is itself a `+` of 1-byte
+  constants (`const KL = 'x' + sLineBreak; var X := KL`) is typed
+  AnsiString where dcc types `string`, so its uses convert.
+- W1068's row for a `var` argument and for `Inc` stands at the token after
+  the argument; dcc's line is the same, the state position was probed for
+  the assignment alone.
 
 ### 7.2.1 String indexing
 - an element of a PAnsiChar, of a `string[N]` or of a code-page AnsiString

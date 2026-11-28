@@ -151,6 +151,9 @@ type
     { Which hints and warnings the session's project reports - see
       TPasSemaProject.ReportOptions. Before SetParseDonor. }
     procedure SetReportOptions(AValue: TPasReportOptions);
+    { TPasSemaProject.CodePage (a .dproj's TPasDProj.CodePage; 0 the
+      system's). Before SetParseDonor. }
+    procedure SetCodePage(AValue: Cardinal);
     { Parse reuse - forwarded to TPasSemaProject.AdoptParseDonor (see there
       for the config gate and what a hit reuses). Call BEFORE Start, after
       the other configuration calls (the gate compares namespaces/aliases):
@@ -330,6 +333,12 @@ procedure TPasAsyncSession.SetSwitchStart(const AState: TPasOptState);
 begin
   CheckNotStarted('SetSwitchStart');
   FProject.SwitchStart := AState;
+end;
+
+procedure TPasAsyncSession.SetCodePage(AValue: Cardinal);
+begin
+  CheckNotStarted('SetCodePage');
+  FProject.CodePage := AValue;
 end;
 
 procedure TPasAsyncSession.SetReportOptions(AValue: TPasReportOptions);

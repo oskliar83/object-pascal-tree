@@ -888,6 +888,13 @@ type
 // (Length('abc'), 4.11.4); -1 when it cannot be read.
 function StrLitUnitsUpTo(const ATree: TPasTree; ANode, ACap: Integer): Integer;
 function StrLitUnits(const ATree: TPasTree; ANode: Integer): Integer;
+{ The code units of the string literal ANode (nkStrLit, nkCaretChar; B.6)
+  appended to AText. AHigh: a `#` escape in #$80..#$FF - an AnsiChar of the
+  compiler's code page unless the literal holds a wider character; AWide: an
+  escape above #$FF or a quoted character above #$7F. False for a literal
+  not read here (a multiline string, a binary or surrogate escape). }
+function StrLitText(const ATree: TPasTree; ANode: Integer; var AText: string;
+  var AHigh, AWide: Boolean): Boolean;
 function IsOneCharLiteralNode(const ATree: TPasTree; ANode: Integer): Boolean;
 function IsCharLiteralExpr(const ATree: TPasTree; ANode: Integer): Boolean;
 function PeelParens(const ATree: TPasTree; ANode: Integer): Integer;
@@ -2809,6 +2816,21 @@ begin
   Result := ArrayArgFit(AParCat, AArgCat, LPDyn, LPStatic, LADyn, LAStatic,
     LCharArr, LCharPtr,
     (AParCat = tcPointer) and IsUntypedPointer(ACanonPar), LIdent, ARank);
+  // Among string parameters of both widths a character array takes the
+  // string of its own character (6.3.1): an `array[0..N] of Char` the
+  // `string` overload of UpperCase / Trim beside System.AnsiStrings'
+  // AnsiString one, an array of AnsiChar the AnsiString one (dcc64 37.0,
+  // local/warnings/probe-b3 r02).
+  if (Result = 1) and LCharArr and LAStatic and (AParCat = tcString) then
+    case ParConvKind(Canon(LElem)) of
+      cnkChar:
+        if ParConvKind(ACanonPar) in [cnkAnsiString, cnkCodePage,
+             cnkRawByteString, cnkShortString] then
+          Dec(ARank, 2);
+      cnkAnsiChar:
+        if ParConvKind(ACanonPar) in [cnkUString, cnkWideString] then
+          Dec(ARank, 2);
+    end;
 end;
 
 { Do the set types ADst and ASrc meet (SetsMeet over SetBase)? True when
@@ -3830,6 +3852,68 @@ end;
 function StrLitUnits(const ATree: TPasTree; ANode: Integer): Integer;
 begin
   Result := StrLitUnitsUpTo(ATree, ANode, 2);
+end;
+
+function StrLitText(const ATree: TPasTree; ANode: Integer; var AText: string;
+  var AHigh, AWide: Boolean): Boolean;
+var
+  LTxt: string;
+  LTok, LIdx: Integer;
+  LU: UInt64;
+  LSkipLetter: Boolean;
+begin
+  Result := False;
+  LSkipLetter := False;
+  for LTok := ATree.Nodes[ANode].FirstToken to ATree.Nodes[ANode].LastToken do
+  begin
+    if (LTok < 0) or (LTok > High(ATree.Source.Visible)) then
+      Exit;
+    if LSkipLetter then
+    begin
+      LSkipLetter := False;
+      Continue;
+    end;
+    LTxt := ATree.Source.VisibleText(LTok);
+    if LTxt = '' then
+      Exit;
+    if LTxt[1] = '^' then
+    begin
+      // A control character: below #$80 whatever the letter.
+      LSkipLetter := Length(LTxt) = 1;
+      AText := AText + #1;
+    end
+    else if LTxt[1] = '#' then
+    begin
+      LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
+      LTxt := Copy(LTxt, 2, MaxInt);
+      if (LTxt = '') or (LTxt[1] = '%') or not TryStrToUInt64(LTxt, LU) or
+         (LU > $FFFF) then
+        Exit;
+      if LU > $FF then
+        AWide := True
+      else if LU > $7F then
+        AHigh := True;
+      AText := AText + Char(LU);
+    end
+    else if (Length(LTxt) >= 2) and (LTxt[1] = '''') then
+    begin
+      LIdx := 2;
+      while LIdx < Length(LTxt) do
+      begin
+        if LTxt[LIdx] = '''' then
+          Inc(LIdx);
+        if LIdx > Length(LTxt) then
+          Break;
+        if Ord(LTxt[LIdx]) > $7F then
+          AWide := True;
+        AText := AText + LTxt[LIdx];
+        Inc(LIdx);
+      end;
+    end
+    else
+      Exit;
+  end;
+  Result := True;
 end;
 
 function IsOneCharLiteralNode(const ATree: TPasTree; ANode: Integer): Boolean;

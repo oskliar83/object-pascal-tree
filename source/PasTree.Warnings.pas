@@ -317,10 +317,104 @@ function PasSeverityOfCode(const ACode: string): TPasSeverity;
   Symbol...'). Anything not starting with 'W' is returned as it is. }
 function PasPromoted(const AText: string): string;
 
+{ The string and character conversion warnings (W1057 - W1060, W1044, spec
+  7.3.2, 4.7): the rule set over what a value and a target ARE, with no
+  model behind it - the project classifies its types (TPasStrCls) and names
+  them, this decides which conversions dcc reports. Every row is a dcc64 /
+  dcc32 37.0 probe (local/warnings/probe-b3 matrices). }
+type
+  // pskAnsi: a long 1-byte string - AnsiString, `type AnsiString(N)`,
+  // UTF8String, RawByteString, a distinct `type AnsiString`. pskShort:
+  // ShortString and `string[N]`. The two array kinds are STATIC arrays of
+  // the character.
+  TPasStrKind = (pskNone, pskUni, pskWide, pskAnsi, pskShort, pskChar,
+    pskAnsiChar, pskPChar, pskPAnsiChar, pskCharArr, pskAnsiCharArr,
+    pskVariant);
+
+  TPasStrCls = record
+    Kind: TPasStrKind;
+    // pskAnsi: the code page the type declares; 0 the compiler's own
+    // (AnsiString), CPasRawCodePage RawByteString's.
+    CodePage: Word;
+    // pskShort: the capacity; pskAnsiChar: 1.
+    MaxLen: Integer;
+  end;
+
+  // The name a row prints: the source's / the target's own, or a fixed one.
+  TPasStrName = (psnSrc, psnDst, psnString, psnWideString, psnShortString,
+    psnAnsiString);
+
+  // One reported conversion: Loss says W1058 (W1060 for a cast), else W1057
+  // (W1059).
+  TPasStrStep = record
+    Loss: Boolean;
+    From, Into: TPasStrName;
+  end;
+
+  TPasStrSteps = record
+    Count: Integer;
+    Items: array[0..1] of TPasStrStep;
+  end;
+
+  // `L + R` or a comparison of two text operands: each operand's rows (a
+  // step's psnSrc is that operand), the value's class and name - psnSrc the
+  // left operand's own name, psnDst the right's. Value.Kind = pskNone: no
+  // verdict.
+  TPasStrOp = record
+    Left, Right: TPasStrSteps;
+    Value: TPasStrCls;
+    ValueName: TPasStrName;
+  end;
+
+const
+  CPasRawCodePage = $FFFF;
+  CPasUtf8CodePage = 65001;
+  PAS_STR_WIDE = [pskUni, pskWide, pskChar, pskPChar];
+  PAS_STR_ANSI = [pskAnsi, pskShort, pskAnsiChar, pskPAnsiChar];
+
+function PasStrCls(AKind: TPasStrKind; ACodePage: Word = 0;
+  AMaxLen: Integer = 0): TPasStrCls;
+
+{ A value of ASrc where ADst is expected - an assignment, a value or const
+  argument, a result, an initializer: the conversions dcc reports, in its
+  order. ADefCP is the compiler's code page, what the 0 of AnsiString means. }
+function PasStrConvSteps(const ASrc, ADst: TPasStrCls;
+  ADefCP: Cardinal): TPasStrSteps;
+
+{ The cast ADst(ASrc): what W1059 / W1060 report (psnDst is the type of the
+  cast as written). }
+function PasStrCastSteps(const ASrc, ADst: TPasStrCls): TPasStrSteps;
+
+{ `AL + AR` (AConcat) or a comparison: the common type of 4.7 and the
+  conversions of the operands. }
+function PasStrOpSteps(const AL, AR: TPasStrCls; ADefCP: Cardinal;
+  AConcat: Boolean): TPasStrOp;
+
+{ Does the code page hold every character of AText (W1061 / W1062)?
+  ASingle: as ONE byte each (an AnsiChar). A best-fit substitute is a loss;
+  UTF-8 holds everything but a lone surrogate. An unknown code page holds
+  (no verdict). }
+function PasCodePageHolds(ACodePage: Cardinal; const AText: string;
+  ASingle: Boolean): Boolean;
+
+{ The code page dcc assumes with no `--codepage`: the ANSI one of the
+  system. }
+function PasDefaultCodePage: Cardinal;
+
+{ ABytes - one byte a character - read in the code page: the characters an
+  AnsiChar / AnsiString constant stands for. }
+function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;
+
+{ Do ABytes - one byte a character - read as text of the code page (W1063 /
+  W1064)? Always in a single-byte code page; in a multi-byte one (UTF-8,
+  932) a lone lead byte does not, and dcc then keeps the constant a 1-byte
+  one. }
+function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;
+
 implementation
 
 uses
-  System.SysUtils;
+  Winapi.Windows, System.SysUtils;
 
 function TPasWarnSettings.Id(AIndex: Integer): TPasWarnState;
 begin
@@ -551,6 +645,315 @@ begin
   Result := AText;
   if (Result <> '') and (Result[1] = 'W') then
     Result[1] := 'E';
+end;
+
+function PasStrCls(AKind: TPasStrKind; ACodePage: Word;
+  AMaxLen: Integer): TPasStrCls;
+begin
+  Result.Kind := AKind;
+  Result.CodePage := ACodePage;
+  Result.MaxLen := AMaxLen;
+end;
+
+procedure AddStep(var ASteps: TPasStrSteps; ALoss: Boolean; AFrom,
+  AInto: TPasStrName);
+begin
+  ASteps.Items[ASteps.Count].Loss := ALoss;
+  ASteps.Items[ASteps.Count].From := AFrom;
+  ASteps.Items[ASteps.Count].Into := AInto;
+  Inc(ASteps.Count);
+end;
+
+// Do two long 1-byte strings hold different code pages? RawByteString
+// meets every one.
+function CodePagesDiffer(const A, B: TPasStrCls; ADefCP: Cardinal): Boolean;
+var
+  LA, LB: Cardinal;
+begin
+  if (A.CodePage = CPasRawCodePage) or (B.CodePage = CPasRawCodePage) then
+    Exit(False);
+  LA := A.CodePage;
+  if LA = 0 then
+    LA := ADefCP;
+  LB := B.CodePage;
+  if LB = 0 then
+    LB := ADefCP;
+  Result := LA <> LB;
+end;
+
+function PasStrConvSteps(const ASrc, ADst: TPasStrCls;
+  ADefCP: Cardinal): TPasStrSteps;
+var
+  LLoss: Boolean;
+begin
+  Result.Count := 0;
+  case ADst.Kind of
+    pskUni:
+      if ASrc.Kind in PAS_STR_ANSI + [pskAnsiCharArr] then
+        AddStep(Result, False, psnSrc, psnString);
+    pskWide:
+      if ASrc.Kind in PAS_STR_ANSI + [pskAnsiCharArr] then
+        AddStep(Result, False, psnSrc, psnWideString);
+    pskAnsi:
+      begin
+        // UTF-8 holds every character: no loss, W1057.
+        LLoss := ADst.CodePage <> CPasUtf8CodePage;
+        if ASrc.Kind in PAS_STR_WIDE + [pskCharArr, pskVariant] then
+          AddStep(Result, LLoss, psnSrc, psnDst)
+        // Two code pages: through a UnicodeString, both legs reported.
+        else if (ASrc.Kind = pskAnsi) and
+                CodePagesDiffer(ASrc, ADst, ADefCP) then
+        begin
+          AddStep(Result, False, psnSrc, psnString);
+          AddStep(Result, LLoss, psnString, psnDst);
+        end;
+      end;
+    pskShort:
+      case ASrc.Kind of
+        pskUni, pskWide, pskVariant:
+          AddStep(Result, True, psnSrc, psnShortString);
+        // A Char goes through a string; a PChar is read in place, silent.
+        pskChar:
+          AddStep(Result, True, psnString, psnShortString);
+      end;
+  end;
+end;
+
+function PasStrCastSteps(const ASrc, ADst: TPasStrCls): TPasStrSteps;
+begin
+  Result.Count := 0;
+  case ADst.Kind of
+    pskUni, pskWide:
+      if ASrc.Kind in PAS_STR_ANSI then
+        AddStep(Result, False, psnSrc, psnDst);
+    pskAnsi:
+      if ASrc.Kind in PAS_STR_WIDE + [pskVariant] then
+        AddStep(Result, ADst.CodePage <> CPasUtf8CodePage, psnSrc, psnDst);
+    pskShort:
+      if ASrc.Kind in PAS_STR_WIDE + [pskVariant] then
+        AddStep(Result, True, psnSrc, psnDst);
+    pskVariant:
+      if ASrc.Kind in [pskAnsi, pskShort, pskAnsiChar] then
+        AddStep(Result, False, psnSrc, psnDst);
+  end;
+end;
+
+function PasStrOpSteps(const AL, AR: TPasStrCls; ADefCP: Cardinal;
+  AConcat: Boolean): TPasStrOp;
+var
+  LLP, LRP: TPasStrCls;
+  LLOwn, LROwn: Boolean;
+
+  function FromOf(AOwn: Boolean): TPasStrName;
+  begin
+    if AOwn then
+      Result := psnSrc
+    else
+      Result := psnAnsiString;
+  end;
+
+begin
+  Result.Left.Count := 0;
+  Result.Right.Count := 0;
+  Result.Value := PasStrCls(pskNone);
+  Result.ValueName := psnString;
+  if (AL.Kind = pskNone) or (AR.Kind = pskNone) or
+     (AL.Kind in [pskCharArr, pskAnsiCharArr]) or
+     (AR.Kind in [pskCharArr, pskAnsiCharArr]) then
+    Exit;
+  // Two pointers: a comparison of addresses, no text.
+  if (AL.Kind in [pskPChar, pskPAnsiChar]) and
+     (AR.Kind in [pskPChar, pskPAnsiChar]) then
+    Exit;
+  // A Variant operand: the operation is the Variant's own. Beside a pointer
+  // the Variant narrows to a ShortString instead, and in a concatenation a
+  // PChar to an AnsiString - the value is an AnsiString.
+  if (AL.Kind = pskVariant) or (AR.Kind = pskVariant) then
+  begin
+    if (AL.Kind in [pskPChar, pskPAnsiChar]) or
+       (AR.Kind in [pskPChar, pskPAnsiChar]) then
+    begin
+      if AL.Kind = pskVariant then
+      begin
+        AddStep(Result.Left, True, psnSrc, psnShortString);
+        if AConcat and (AR.Kind = pskPChar) then
+          AddStep(Result.Right, True, psnString, psnAnsiString);
+      end
+      else
+      begin
+        AddStep(Result.Right, True, psnSrc, psnShortString);
+        if AConcat and (AL.Kind = pskPChar) then
+          AddStep(Result.Left, True, psnString, psnAnsiString);
+      end;
+      Result.Value := PasStrCls(pskAnsi);
+      Result.ValueName := psnAnsiString;
+      Exit;
+    end;
+    Result.Value := PasStrCls(pskVariant);
+    if AL.Kind = pskVariant then
+      Result.ValueName := psnSrc
+    else
+      Result.ValueName := psnDst;
+    Exit;
+  end;
+  if (AL.Kind in PAS_STR_WIDE) and (AR.Kind in PAS_STR_WIDE) then
+  begin
+    if (AL.Kind = pskWide) and (AR.Kind = pskWide) then
+    begin
+      Result.Value := PasStrCls(pskWide);
+      Result.ValueName := psnWideString;
+    end
+    else
+      Result.Value := PasStrCls(pskUni);
+    Exit;
+  end;
+  if (AL.Kind in PAS_STR_WIDE) or (AR.Kind in PAS_STR_WIDE) then
+  begin
+    // A Char beside a PAnsiChar: the Char narrows (through a string to a
+    // ShortString), the value an AnsiString.
+    if ((AL.Kind = pskChar) and (AR.Kind = pskPAnsiChar)) or
+       ((AR.Kind = pskChar) and (AL.Kind = pskPAnsiChar)) then
+    begin
+      if AL.Kind = pskChar then
+        AddStep(Result.Left, True, psnString, psnShortString)
+      else
+        AddStep(Result.Right, True, psnString, psnShortString);
+      Result.Value := PasStrCls(pskAnsi);
+      Result.ValueName := psnAnsiString;
+      Exit;
+    end;
+    // The 1-byte side widens to the string of the other: WideString beside
+    // a WideString, `string` beside anything else.
+    if (AL.Kind = pskWide) or (AR.Kind = pskWide) then
+    begin
+      Result.Value := PasStrCls(pskWide);
+      Result.ValueName := psnWideString;
+    end
+    else
+      Result.Value := PasStrCls(pskUni);
+    if AL.Kind in PAS_STR_ANSI then
+      AddStep(Result.Left, False, psnSrc, Result.ValueName)
+    else
+      AddStep(Result.Right, False, psnSrc, Result.ValueName);
+    Exit;
+  end;
+  if not (AL.Kind in PAS_STR_ANSI) or not (AR.Kind in PAS_STR_ANSI) then
+    Exit;
+  // Two short values that fit one ShortString together.
+  if (AL.Kind in [pskShort, pskAnsiChar]) and
+     (AR.Kind in [pskShort, pskAnsiChar]) and
+     (AL.MaxLen + AR.MaxLen <= 255) then
+  begin
+    Result.Value := PasStrCls(pskShort, 0, AL.MaxLen + AR.MaxLen);
+    Result.ValueName := psnShortString;
+    Exit;
+  end;
+  // Anything short joins as an AnsiString; two code pages meet in `string`.
+  LLOwn := AL.Kind = pskAnsi;
+  LROwn := AR.Kind = pskAnsi;
+  if LLOwn then
+    LLP := AL
+  else
+    LLP := PasStrCls(pskAnsi);
+  if LROwn then
+    LRP := AR
+  else
+    LRP := PasStrCls(pskAnsi);
+  if CodePagesDiffer(LLP, LRP, ADefCP) then
+  begin
+    AddStep(Result.Left, False, FromOf(LLOwn), psnString);
+    AddStep(Result.Right, False, FromOf(LROwn), psnString);
+    Result.Value := PasStrCls(pskUni);
+    Exit;
+  end;
+  Result.Value := LLP;
+  Result.ValueName := FromOf(LLOwn);
+end;
+
+function PasDefaultCodePage: Cardinal;
+begin
+  Result := GetACP;
+end;
+
+function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;
+var
+  LInfo: TCPInfo;
+  LRaw: TBytes;
+  LIdx: Integer;
+begin
+  if (ABytes = '') or not GetCPInfo(ACodePage, LInfo) or
+     (LInfo.MaxCharSize <= 1) then
+    Exit(True);
+  // A double-byte code page: a lead byte needs its trail byte, every other
+  // byte is a character (`#$FF` under 932 is one, `#$E9` alone is not).
+  if LInfo.LeadByte[0] <> 0 then
+  begin
+    LIdx := 1;
+    while LIdx <= Length(ABytes) do
+    begin
+      if IsDBCSLeadByteEx(ACodePage, Byte(Ord(ABytes[LIdx]))) then
+      begin
+        if LIdx = Length(ABytes) then
+          Exit(False);
+        Inc(LIdx);
+      end;
+      Inc(LIdx);
+    end;
+    Exit(True);
+  end;
+  SetLength(LRaw, Length(ABytes));
+  for LIdx := 1 to Length(ABytes) do
+    LRaw[LIdx - 1] := Byte(Ord(ABytes[LIdx]));
+  Result := MultiByteToWideChar(ACodePage, MB_ERR_INVALID_CHARS,
+    PAnsiChar(@LRaw[0]), Length(LRaw), nil, 0) > 0;
+end;
+
+function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;
+var
+  LRaw: TBytes;
+  LIdx, LLen: Integer;
+begin
+  Result := '';
+  if ABytes = '' then
+    Exit;
+  SetLength(LRaw, Length(ABytes));
+  for LIdx := 1 to Length(ABytes) do
+    LRaw[LIdx - 1] := Byte(Ord(ABytes[LIdx]));
+  SetLength(Result, Length(LRaw));
+  LLen := MultiByteToWideChar(ACodePage, 0, PAnsiChar(@LRaw[0]), Length(LRaw),
+    PWideChar(Result), Length(Result));
+  if LLen <= 0 then
+    Exit(ABytes);   // not a code page of this machine: as written
+  SetLength(Result, LLen);
+end;
+
+function PasCodePageHolds(ACodePage: Cardinal; const AText: string;
+  ASingle: Boolean): Boolean;
+var
+  LUsed: LongBool;
+  LLen, LIdx: Integer;
+begin
+  if AText = '' then
+    Exit(True);
+  if (ACodePage = CPasUtf8CodePage) or (ACodePage = 65000) then
+  begin
+    if ASingle then
+    begin
+      for LIdx := 1 to Length(AText) do
+        if Ord(AText[LIdx]) > $7F then
+          Exit(False);
+      Exit(True);
+    end;
+    LLen := WideCharToMultiByte(ACodePage, 8 {WC_ERR_INVALID_CHARS},
+      PWideChar(AText), Length(AText), nil, 0, nil, nil);
+    Exit((LLen > 0) or (ACodePage = 65000));
+  end;
+  LUsed := False;
+  LLen := WideCharToMultiByte(ACodePage, WC_NO_BEST_FIT_CHARS,
+    PWideChar(AText), Length(AText), nil, 0, nil, @LUsed);
+  if LLen = 0 then
+    Exit(True);   // not a code page of this machine: no verdict
+  Result := not LUsed and (not ASingle or (LLen = Length(AText)));
 end;
 
 end.

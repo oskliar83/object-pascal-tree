@@ -50,6 +50,7 @@ type
     FUnitAliases: TArray<TPasUnitAlias>;
     FSwitches: TArray<string>;
     FWarnSwitches: TArray<string>;
+    FCodePage: Cardinal;
     FConsoleTarget: Boolean;
     FRequires: TArray<string>;
     function ResolvePath(const ARelOrAbs: string): string;
@@ -99,6 +100,10 @@ type
       chain as every other property here. PasStartOptState reads them
       beside Switches: `PasStartOptState(D.Switches + D.WarnSwitches)`. }
     property WarnSwitches: TArray<string> read FWarnSwitches;
+    { DCC_CodePage - dcc's `--codepage:N`, the code page AnsiString holds
+      and constants are narrowed to (TPasSemaProject.CodePage; spec 7.3.2).
+      0: the project names none - the system's ANSI code page. }
+    property CodePage: Cardinal read FCodePage;
     { DCC_ConsoleTarget = true, which the DCC task passes as -CC
       (TPasSemaProject.ConsoleTarget). }
     property ConsoleTarget: Boolean read FConsoleTarget;
@@ -1042,6 +1047,9 @@ begin
            not LVars.TryGetValue(PAS_WARN_IDS[LWarnId].Prop, LIdVals[LWarnId]) then
           LIdVals[LWarnId] := '';
       FWarnSwitches := PasWarnSwitchesOfProps(LHints, LWarnings, LIdVals);
+      FCodePage := 0;
+      if LVars.TryGetValue('DCC_CodePage', LVal) then
+        FCodePage := Cardinal(StrToIntDef(Trim(LVal), 0));
 
       FRequires := LRequires.ToArray;
       FConfigurations := LConfigs.ToArray;

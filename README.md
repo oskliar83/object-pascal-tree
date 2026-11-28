@@ -243,7 +243,15 @@ one (W1010), a property hiding an inherited member (W1009), `published`
 without RTTI (W1055), constructing a class with an abstract method (W1020),
 duplicate constructors (W1029, Win64), an override in another letter case
 (H2365) or a lower visibility (H2269), a type parameter named like its
-container's (H2509) - and the messages PasTree already had; the catalogue is
+container's (H2509) - the string and character conversion warnings - an
+implicit string cast and one with potential data loss (W1057, W1058) at
+every site a value converts and for the operands of `+` and of a
+comparison, explicit casts (W1059, W1060, off by default), a string cast to
+the pointer of the other character width (W1044), a WideChar in a set
+expression (W1050), a constant truncated or narrowed with loss (W1014,
+W1061-W1064) and a string's element written (W1068, off by default), under
+the compiler's code page (`CodePage`, a `.dproj`'s `DCC_CodePage`, else
+the system's) - and the messages PasTree already had; the catalogue is
 being filled in.
 
 **Project loading**: `.dpr`, `.dpk` or `.dproj` (a bare main source redirects

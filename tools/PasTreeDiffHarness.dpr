@@ -180,6 +180,7 @@ var
   GMembers: Boolean;          // -members: ReportUnresolvedMembers, both sides
   GVisibility: Boolean;       // -visibility: ReportVisibility, both sides
   GReport: TPasReportOptions; // -hints / -warnings, both sides
+  GCodePage: Cardinal;        // --codepage:N, dcc's own switch (0: none)
   GSwitches: TArray<string>;  // dcc's -W / -H / -$ switches, both sides
   GDccLog: string;            // -dcc:<log>: compare H / W rows with dcc's
   GDccCodes: TArray<string>;  // -codes:<list>, upper case; empty = all
@@ -202,6 +203,7 @@ begin
     Result.SwitchStart := PasStartOptState(GSwitches);
     Result.ReportOptions := GReport;
   end;
+  Result.CodePage := GCodePage;
   if GRedoLimit <> 0 then
     Result.ModuleRedoLimit := GRedoLimit;
   Result.SetNamespaces(PasDefaultNamespaces(GPlatform));
@@ -1774,6 +1776,8 @@ begin
       Include(GReport, roHints)
     else if SameText(ParamStr(GIdx), '-warnings') then
       Include(GReport, roWarnings)
+    else if ParamStr(GIdx).StartsWith('--codepage:', True) then
+      GCodePage := Cardinal(StrToIntDef(Copy(ParamStr(GIdx), 12, MaxInt), 0))
     else if ParamStr(GIdx).StartsWith('-$') or
             PasIsWarnSwitch(ParamStr(GIdx)) then
       GSwitches := GSwitches + [ParamStr(GIdx)]
