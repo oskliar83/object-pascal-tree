@@ -124,7 +124,9 @@ of less work, not a gap in following the language; its consequences are in
   W1000-W1007 (2.5.2 below), the declaration messages W1009, W1010,
   W1020, W1029, W1055, H2269, H2365, H2509 (chapter 12 below) and the
   string and character conversion warnings W1014, W1044, W1050,
-  W1057-W1064, W1068 (chapter 7 below), and no other hint or warning yet.
+  W1057-W1064, W1068 (chapter 7 below), the integer sign and range warnings
+  W1012, W1013, W1018, W1021-W1024, W1071-W1073 (chapter 4 below), and no
+  other hint or warning yet.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
   nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
@@ -179,8 +181,10 @@ of less work, not a gap in following the language; its consequences are in
   the fold does not read - a cast inside an operator (`TSub(3) + 10`),
   `Low` / `High` of a static array variable (`A[Low(A) - 1]`) - nor a
   character target (`Ch := #256` is dcc's W1061). Variant-part labels have
-  their own check (CheckVariantLabels). W1012 and the other warnings of a
-  constant (W1021-W1023 comparisons, W1058) are not reported.
+  their own check (CheckVariantLabels). The split between E1012 and W1012
+  for an integer target is dcc's (PasIntBounds, 2.6.1); a constant typed by
+  a cast or an intrinsic (`B := Word(300)`) and a literal above High(Int64)
+  are judged for W1012 alone - their E1012 is not reported.
 
 ### 2.5.2 Hint directives (W1000-W1007)
 Reported at parity with dcc 37.0 over the probe set
@@ -307,6 +311,40 @@ Reported at parity with dcc 37.0 over the probe set
   The intra-unit typer cannot tell a code-page string declared
   in another unit (UTF8String, RawByteString) from a plain AnsiString-kind
   type it does not see, so those joins are the project level's.
+
+### Integer sign and range warnings (2.6.1, 4.2.1, 4.5, 5.3.2, 10.1.2)
+W1012, W1013, W1018, W1021-W1024 and W1071-W1073 are reported at parity
+with dcc 37.0 over the probe set (`tests/fixtures/intwarn`; the whole set,
+201 programs on dcc64 and dcc32, is the gate of local/warnings/probe-b4),
+with these differences - each a row dcc reports and PasTree does not,
+unless it says otherwise:
+- *two constants compared or combined* (`if K5 < 300`, `-1 + 4294967295`,
+  `I64 := 18446744073709551615 + 0`): dcc judges each constant against the
+  other's value-sized type and folds with W1024 / W1012 of its own; nothing
+  is reported.
+- *a constant written with a sign or a `not` at the very left* of a
+  comparison or an operator (`-1 < Sh` is W1023 in dcc, `-2147483648 + C`
+  and `not 0 + C` are silent where the parenthesized forms warn): no
+  verdict.
+- *an operand whose sign is not known here*: an Integer operator one of
+  whose operands is a call that is no cast (`(Length(S) - 1) < C`,
+  `C + Ord(Ch) * 2`), or an operand the walk did not type; a value an
+  overload choice typed (`Max(I, J) < C`, `B := Pos('a', S)`,
+  `B := Random(10)`).
+- *a constant read by its value that does not fold here* (`SizeOf` of a
+  record, a constant naming one, `High` / `Low` of a static array) beside a
+  variable: it would adapt by its value - no verdict, where dcc reports what
+  the value decides (`B >= Low(A)` is W1022).
+- *W1071 / W1072*: the value of `and` / `or` / `xor` over a subrange
+  operand (dcc computes it in a type no rule gives, 4.2.1); the value of an
+  intrinsic other than `Length`, `High`, `Ord`, `Abs`, `Succ`, `Pred`,
+  `Trunc`, `Round`, `Sqr`, `Hi`, `Lo` (`Swap`); a for-in element; a
+  target of an in-place subrange type (it has no name to print).
+- *W1012*: `High(UInt64)` is read, but no other typed intrinsic of a value
+  above High(Int64); the folded form above; an enumeration element given a
+  value above High(Integer) (`eX = $A0000001`).
+- *W1013*: a dynamic-array or class-reference target is not judged (dcc:
+  E2010 for both).
 
 ### 4.9 Type-test & type-cast operators (`is`, `as`)
 - a type name on the right of `is` ends that operand (`O is TFoo and C` is

@@ -9,9 +9,11 @@ checker plugs in. The first target is parity with dcc 37.0.
 warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
 `W1078`), `{$MESSAGE}`, the hint-directive warnings `W1000`-`W1007` and the
 declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
-`H2365`, `H2509` and the string and character conversion warnings `W1014`,
-`W1044`, `W1050`, `W1057`-`W1064`, `W1068` (all below). The other messages
-are added by later stages, each through the one helper below.
+`H2365`, `H2509`, the string and character conversion warnings `W1014`,
+`W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
+warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073` (all
+below). The other messages are added by later stages, each through the one
+helper below.
 
 ## The option
 
@@ -287,6 +289,87 @@ most of them matrices of a statement per (target, source) pair).
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 chapter 7.
+
+## Integers: W1012, W1013, W1018, W1021 - W1024, W1071 - W1073
+
+A signed and an unsigned operand compared or combined, a comparison a
+constant decides, a constant outside a 32- or 64-bit target, a literal 0
+for a pointer, a value going to a target that does not hold its range. The
+rules are spec 2.2.5 (the host of a subrange), 4.5 (W1023, W1021 / W1022),
+4.2.1 (W1024 / W1073), 2.6.1 (W1012 beside E1012, W1071 / W1072), 5.3.2
+(case labels, W1018) and 10.1.2 (W1013) - each a dcc64 / dcc32 37.0 probe
+matrix; `tests/IntWarnSmoke` holds a share of them with dcc's own rows
+(`tests/fixtures/intwarn/probes.txt`: 27 programs, 7,182 rows, most of them
+a statement per pair of operand types or per (target, constant) pair).
+
+| Message | What | Spec |
+|---|---|---|
+| `W1023` | a comparison of an unsigned host with an operand that can be negative in a host no larger | 4.5 |
+| `W1024` | `+ - * div mod` of a 4-byte unsigned host with an operand of 4 bytes or less that can be negative; `or` / `xor` by the comparison's rule | 4.2.1 |
+| `W1073` | `+ - * div mod` of a UInt64 with an operand that can be negative or is a signed 64-bit one | 4.2.1 |
+| `W1021` / `W1022` | a comparison a constant decides for every value of the other operand's host | 4.5 |
+| `W1012` | a constant outside its target that dcc lets through (the rest is E1012) | 2.6.1 |
+| `W1018` | a case label outside a subrange selector | 5.3.2 |
+| `W1013` | a literal 0 where a pointer is expected | 10.1.2 |
+| `W1071` / `W1072` | a value for an integer target that does not hold its range (off by default) | 2.6.1 |
+
+- **One rule set, no model behind it.** `PasTree.Warnings` decides over
+  `TPasIntOpnd` - a host (size and sign), the values taken, a constant's
+  value: `PasIntBeside` (a constant beside a variable adapts),
+  `PasIntMix` (what two operands do to each other under a comparison, an
+  arithmetic operator, `or` / `xor`), `PasIntCompareDecided`,
+  `PasIntLoss`, `PasIntBounds` (E1012 or W1012). The project only reads
+  its values into operands.
+- **Where the types already are.** The checks sit in the cross-type pass's
+  `CheckAssigns`, beside the string ones: `IntCheckOp` at every binary
+  operator, `IntConvAt` at every place a value goes to a target (the same
+  hook as `StrConvAt`: an assignment, the arguments of a bound call
+  against the chosen overload's parameters, an element for an open array,
+  `Exit(V)`, an initializer, a `for` bound), and W1012 inside
+  `ConstOutside`, the one test E1012 already went through - so the split
+  between the error and the warning is one decision, at every site E1012
+  had. An operand is read from the typer's own facts (`OpFactsX`: a
+  constant's value, a folded intrinsic's row of 4.2.1) and its type's
+  range; an Integer operator from its operands' ranges (`B + B2` cannot be
+  negative), the same reading the typer makes beside a Cardinal.
+- **E1012 changed with it**, in the direction of dcc: the verdict for an
+  integer target is now `PasIntBounds`', so a 64-bit constant into a
+  4-byte target (`C := -2147483649`) and a Cardinal value into a signed
+  target that holds it as an Integer (`Sh := $FFFFFFFF`) are no longer
+  E1012 (dcc: W1012), and a `case` label over a 64-bit selector is never
+  one. This is the one change with the option off; the frozen client and
+  the library corpus hold no such line.
+- **No verdict rather than a guess.** An operand this walk did not type; a
+  value an overload choice typed; an Integer operator one of whose operands
+  is a call that is no cast, or untyped (its sign is then unknown); a
+  constant read by its value that does not fold here (`SizeOf` of a
+  record of another unit, a constant naming one, `High` of a static array
+  - it would adapt by a value not known); two constants compared or
+  combined (dcc folds them by
+  rules of its own); a constant written with a sign at the very left of the
+  expression; `and` / `or` / `xor` over a subrange operand as the source
+  of W1071 / W1072. These are the false-positive classes the library
+  oracle found, each closed by withholding.
+- **Position.** Every row stands at the token after the expression - an
+  operator's after its right operand, a constant's or a value's after
+  itself - with the expression's node as `TSemaDiag.Node`, as for the
+  string warnings.
+- **W1071 / W1072 cost nothing unless asked for.** Both are off by default,
+  and the values of every assignment and call argument are theirs to read:
+  a unit is checked for them only when its start state or one of its own
+  directives switches either on (`LIntLoss`).
+- **Libraries.** As for the other messages: nothing is reported inside a
+  light unit or a `.dcu`.
+- **Cost** (the option on, beside the other warning passes; frozen client,
+  3,750 units): +20 ms of a 1.8 s multi-threaded light analysis and +150 ms
+  of a 3.6 s full one, in the cross-type stage - two operands read at every
+  integer comparison and operator; single-threaded over the 665-unit
+  library corpus +1.8% CPU. The reliability tests run only where a row
+  would be said, and a constant inside its target's range ends at its
+  first test. With the option off: nothing.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+chapter 4.
 
 ## Not done
 

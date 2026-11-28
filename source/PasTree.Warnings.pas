@@ -411,6 +411,89 @@ function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;
   one. }
 function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;
 
+{ Integers: the sign and range warnings (spec 2.2.1, 2.6.1, 4.2.1, 4.5) -
+  W1012 / E1012, W1021 / W1022, W1023, W1024, W1073, W1071 / W1072. The rules
+  over an operand read as TPasIntOpnd; the project only classifies its
+  values. Each a dcc64 / dcc32 37.0 probe matrix (PasTree local/warnings/
+  probe-b4).
+
+  The HOST of an integer value is the first of ShortInt, Byte, SmallInt,
+  Word, Integer, Cardinal, Int64 that holds its range - a builtin type its
+  own, a subrange by its bounds (`0..127` a ShortInt, `0..128` a Byte,
+  `0..300` a SmallInt) - and UInt64 is its own. Size and Uns are the host's;
+  Lo .. Hi the values the type takes (a subrange's own bounds). Full64: the
+  whole of UInt64, which Hi cannot hold. IsConst: a constant read by its
+  value (a literal, a true constant naming one, an operator over them): its
+  host is the ladder's for the value, and beside a variable it takes the
+  variable's host when that holds it (PasIntBeside). }
+type
+  TPasIntOpnd = record
+    Ok: Boolean;
+    Size: Byte;
+    Uns: Boolean;
+    Full64: Boolean;
+    IsConst: Boolean;
+    Lo, Hi: Int64;
+    Value: Int64;
+  end;
+
+  // What the operands of an operator do to each other: nothing, both
+  // widened (W1023 under a comparison, W1024 under an operator), the signed
+  // one read as unsigned beside a UInt64 (W1073).
+  TPasIntMix = (pimNone, pimWiden, pimUnsigned64);
+  // The operators by the rule they follow: a comparison; `+ - * div mod`;
+  // `or` / `xor`; the rest (`and`, the shifts: never a row).
+  TPasIntOpKind = (piokCompare, piokArith, piokOrXor, piokOther);
+  TPasIntRel = (pirEQ, pirNE, pirLT, pirLE, pirGT, pirGE);
+  // A value for a target it may not fit: W1071 (a host no larger than the
+  // target's), W1072 (a larger one).
+  TPasIntLoss = (pilNone, pilSign, pilNarrow);
+  // A constant for a target (2.6.1): it fits, W1012, E1012.
+  TPasIntBounds = (pibFits, pibWarn, pibError);
+
+{ A builtin integer type of ASize bytes. }
+function PasIntOpndType(ASize: Byte; AUns: Boolean): TPasIntOpnd;
+{ A subrange ALo .. AHi: its host by the ladder. }
+function PasIntOpndRange(ALo, AHi: Int64): TPasIntOpnd;
+{ A constant read by its value: the ladder's host for it. }
+function PasIntOpndConst(AValue: Int64): TPasIntOpnd;
+{ The constant AK as it computes beside AOther (4.2.1): AOther's host when
+  that holds the value, unless the value needs 64 bits (`U64 + 4294967296`
+  is a signed 64-bit operand); else its own. Anything else is itself. }
+function PasIntBeside(const AK, AOther: TPasIntOpnd): TPasIntOpnd;
+{ Operands AL and AR - constants already through PasIntBeside - under an
+  operator of kind AKind:
+  - a comparison, `or`, `xor`: widened when one host is unsigned and the
+    other operand can be negative in a host no larger (`Sh < B`, `Sm < W`,
+    `I < C`; `Sm < B` and `I < W` are not: the signed host holds the other),
+    never with a 64-bit operand;
+  - `+ - * div mod`: widened when a 4-byte unsigned host meets an operand
+    of 4 bytes or less that can be negative; pimUnsigned64 when a UInt64
+    meets one that can be negative or a signed 64-bit host. }
+function PasIntMix(AKind: TPasIntOpKind; const AL, AR: TPasIntOpnd): TPasIntMix;
+{ Is `V ARel K` (AConstLeft: `K ARel V`) the same for every value of the
+  variable operand AV (4.5)? AResult: what it always is. AV's values are
+  its HOST's, not its subrange's - but a subrange with no negative value
+  in a SmallInt or Integer host starts at 0 (`0..300`: 0 .. 32767; `0..9`
+  stays -128 .. 127). Never for a 64-bit operand. }
+function PasIntCompareDecided(ARel: TPasIntRel; const AV: TPasIntOpnd;
+  AK: Int64; AConstLeft: Boolean; out AResult: Boolean): Boolean;
+{ A value of ASrc going to a target of ADst (W1071 / W1072): none when the
+  target's values hold the source's. }
+function PasIntLoss(const ASrc, ADst: TPasIntOpnd): TPasIntLoss;
+{ The constant AValue for the target ADst (2.6.1). A64: the constant's own
+  type is 64-bit (its value needs it, or a cast / an intrinsic says so);
+  ABig: a UInt64 above High(Int64), AValue its bits.
+  - a 64-bit constant: E1012 for a target under 4 bytes and for a UInt64
+    (a negative value), W1012 for the rest;
+  - a 32-bit one: W1012 only for a Cardinal value in a signed target that
+    holds it read as an Integer (`I := $FFFFFFFF`, `Sh := $FFFFFFFF`),
+    E1012 otherwise. }
+function PasIntBounds(AValue: Int64; A64, ABig: Boolean;
+  const ADst: TPasIntOpnd): TPasIntBounds;
+{ dcc's name for the value of an integer operator in W1071 / W1072. }
+function PasIntOpName(ASize: Byte; AUns: Boolean): string;
+
 implementation
 
 uses
@@ -954,6 +1037,245 @@ begin
   if LLen = 0 then
     Exit(True);   // not a code page of this machine: no verdict
   Result := not LUsed and (not ASingle or (LLen = Length(AText)));
+end;
+
+const
+  CIntLo32 = -2147483648;
+  CIntHi32 = 2147483647;
+  CCardHi = 4294967295;
+
+procedure IntHostRange(ASize: Byte; AUns: Boolean; out ALo, AHi: Int64);
+begin
+  case ASize of
+    1:
+      if AUns then begin ALo := 0; AHi := 255; end
+      else begin ALo := -128; AHi := 127; end;
+    2:
+      if AUns then begin ALo := 0; AHi := 65535; end
+      else begin ALo := -32768; AHi := 32767; end;
+    4:
+      if AUns then begin ALo := 0; AHi := CCardHi; end
+      else begin ALo := CIntLo32; AHi := CIntHi32; end;
+  else
+    if AUns then begin ALo := 0; AHi := High(Int64); end
+    else begin ALo := Low(Int64); AHi := High(Int64); end;
+  end;
+end;
+
+function PasIntOpndType(ASize: Byte; AUns: Boolean): TPasIntOpnd;
+begin
+  Result := Default(TPasIntOpnd);
+  Result.Ok := ASize in [1, 2, 4, 8];
+  Result.Size := ASize;
+  Result.Uns := AUns;
+  Result.Full64 := (ASize = 8) and AUns;
+  IntHostRange(ASize, AUns, Result.Lo, Result.Hi);
+end;
+
+function PasIntOpndRange(ALo, AHi: Int64): TPasIntOpnd;
+const
+  CSize: array[0..6] of Byte = (1, 1, 2, 2, 4, 4, 8);
+  CUns: array[0..6] of Boolean = (False, True, False, True, False, True,
+    False);
+var
+  LIdx: Integer;
+  LLo, LHi: Int64;
+begin
+  Result := Default(TPasIntOpnd);
+  if ALo > AHi then
+    Exit;
+  for LIdx := 0 to 6 do
+  begin
+    IntHostRange(CSize[LIdx], CUns[LIdx], LLo, LHi);
+    if (ALo >= LLo) and (AHi <= LHi) then
+    begin
+      Result.Ok := True;
+      Result.Size := CSize[LIdx];
+      Result.Uns := CUns[LIdx];
+      Result.Lo := ALo;
+      Result.Hi := AHi;
+      Exit;
+    end;
+  end;
+end;
+
+function PasIntOpndConst(AValue: Int64): TPasIntOpnd;
+begin
+  Result := PasIntOpndRange(AValue, AValue);
+  Result.IsConst := True;
+  Result.Value := AValue;
+end;
+
+function PasIntBeside(const AK, AOther: TPasIntOpnd): TPasIntOpnd;
+var
+  LLo, LHi: Int64;
+begin
+  Result := AK;
+  if not AK.Ok or not AK.IsConst or (AK.Size = 8) or not AOther.Ok or
+     AOther.IsConst then
+    Exit;
+  if AOther.Full64 then
+  begin
+    if AK.Value < 0 then
+      Exit;
+  end
+  else
+  begin
+    IntHostRange(AOther.Size, AOther.Uns, LLo, LHi);
+    if (AK.Value < LLo) or (AK.Value > LHi) then
+      Exit;
+  end;
+  Result.Size := AOther.Size;
+  Result.Uns := AOther.Uns;
+end;
+
+function IntNeg(const A: TPasIntOpnd): Boolean; inline;
+begin
+  Result := not A.Uns and (A.Lo < 0);
+end;
+
+function PasIntMix(AKind: TPasIntOpKind; const AL, AR: TPasIntOpnd): TPasIntMix;
+
+  function Narrow(const AUn, ASg: TPasIntOpnd): Boolean;
+  begin
+    Result := AUn.Uns and IntNeg(ASg) and (ASg.Size <= AUn.Size);
+  end;
+
+  function Arith32(const AUn, ASg: TPasIntOpnd): Boolean;
+  begin
+    Result := AUn.Uns and (AUn.Size = 4) and IntNeg(ASg) and (ASg.Size <= 4);
+  end;
+
+  function Arith64(const AUn, ASg: TPasIntOpnd): Boolean;
+  begin
+    Result := AUn.Uns and (AUn.Size = 8) and not ASg.Uns and
+      (IntNeg(ASg) or (ASg.Size = 8));
+  end;
+
+begin
+  Result := pimNone;
+  if not AL.Ok or not AR.Ok then
+    Exit;
+  case AKind of
+    piokCompare, piokOrXor:
+      if (AL.Size <= 4) and (AR.Size <= 4) and
+         (Narrow(AL, AR) or Narrow(AR, AL)) then
+        Result := pimWiden;
+    piokArith:
+      if Arith64(AL, AR) or Arith64(AR, AL) then
+        Result := pimUnsigned64
+      else if Arith32(AL, AR) or Arith32(AR, AL) then
+        Result := pimWiden;
+  end;
+end;
+
+function PasIntCompareDecided(ARel: TPasIntRel; const AV: TPasIntOpnd;
+  AK: Int64; AConstLeft: Boolean; out AResult: Boolean): Boolean;
+const
+  CMirror: array[TPasIntRel] of TPasIntRel = (pirEQ, pirNE, pirGT, pirGE,
+    pirLT, pirLE);
+var
+  LLo, LHi: Int64;
+  LAtLo, LAtHi: Boolean;
+
+  function Rel(AV: Int64): Boolean;
+  begin
+    case ARel of
+      pirLT: Result := AV < AK;
+      pirLE: Result := AV <= AK;
+      pirGT: Result := AV > AK;
+    else
+      Result := AV >= AK;
+    end;
+  end;
+
+begin
+  Result := False;
+  AResult := False;
+  if not AV.Ok or (AV.Size > 4) then
+    Exit;
+  if AConstLeft then
+    ARel := CMirror[ARel];
+  IntHostRange(AV.Size, AV.Uns, LLo, LHi);
+  if not AV.Uns and (AV.Size in [2, 4]) and (AV.Lo >= 0) then
+    LLo := 0;
+  case ARel of
+    pirEQ, pirNE:
+      begin
+        Result := (AK < LLo) or (AK > LHi);
+        AResult := ARel = pirNE;
+      end;
+  else
+    LAtLo := Rel(LLo);
+    LAtHi := Rel(LHi);
+    Result := LAtLo = LAtHi;
+    AResult := LAtLo;
+  end;
+end;
+
+function PasIntLoss(const ASrc, ADst: TPasIntOpnd): TPasIntLoss;
+var
+  LHeld: Boolean;
+begin
+  Result := pilNone;
+  if not ASrc.Ok or not ADst.Ok then
+    Exit;
+  if ASrc.Full64 then
+    LHeld := ADst.Full64
+  else if ADst.Full64 then
+    LHeld := ASrc.Lo >= 0
+  else
+    LHeld := (ASrc.Lo >= ADst.Lo) and (ASrc.Hi <= ADst.Hi);
+  if LHeld then
+    Exit;
+  if ASrc.Size > ADst.Size then
+    Result := pilNarrow
+  else
+    Result := pilSign;
+end;
+
+function PasIntBounds(AValue: Int64; A64, ABig: Boolean;
+  const ADst: TPasIntOpnd): TPasIntBounds;
+var
+  LFits: Boolean;
+  LWrap: Int64;
+begin
+  Result := pibFits;
+  if not ADst.Ok then
+    Exit;
+  if ABig then
+    // 9223372036854775808 goes to an Int64 unsaid (the literal of
+    // Low(Int64) without its sign).
+    LFits := ADst.Full64 or ((AValue = Low(Int64)) and (ADst.Size = 8) and
+      (ADst.Lo = Low(Int64)))
+  else if ADst.Full64 then
+    LFits := AValue >= 0
+  else
+    LFits := (AValue >= ADst.Lo) and (AValue <= ADst.Hi);
+  if LFits then
+    Exit;
+  if A64 or ABig or (AValue < CIntLo32) or (AValue > CCardHi) then
+  begin
+    if (ADst.Size < 4) or ADst.Full64 then
+      Result := pibError
+    else
+      Result := pibWarn;
+    Exit;
+  end;
+  Result := pibError;
+  if (AValue > CIntHi32) and not ADst.Uns then
+  begin
+    LWrap := AValue - 4294967296;
+    if (LWrap >= ADst.Lo) and (LWrap <= ADst.Hi) then
+      Result := pibWarn;
+  end;
+end;
+
+function PasIntOpName(ASize: Byte; AUns: Boolean): string;
+const
+  CSign: array[Boolean] of string = ('signed', 'unsigned');
+begin
+  Result := Format('%s %d-bit integer', [CSign[AUns], ASize * 8]);
 end;
 
 end.

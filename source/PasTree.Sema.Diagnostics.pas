@@ -77,6 +77,25 @@ const
     'information';
   SW1068_ImmutableStrings = 'W1068 Modifying strings in place may not be ' +
     'supported in the future';
+  // The integer sign and range warnings (spec 2.6.1, 4.2.1, 4.5, 5.3.2,
+  // 10.1.2), dcc's texts.
+  SW1012_ConstViolatesBounds =
+    'W1012 Constant expression violates subrange bounds';
+  SW1013_ZeroToNil = 'W1013 Constant 0 converted to NIL';
+  SW1018_CaseLabelRange =
+    'W1018 Case label outside of range of case expression';
+  SW1021_ComparisonFalse = 'W1021 Comparison always evaluates to False';
+  SW1022_ComparisonTrue = 'W1022 Comparison always evaluates to True';
+  SW1023_ComparingSigned = 'W1023 Comparing signed and unsigned types - ' +
+    'widened both operands';
+  SW1024_CombiningSigned = 'W1024 Combining signed and unsigned types - ' +
+    'widened both operands';
+  SW1071_IntegerCastLoss = 'W1071 Implicit integer cast with potential data ' +
+    'loss from ''%s'' to ''%s''';
+  SW1072_ConversionLoss = 'W1072 Implicit conversion may lose significant ' +
+    'digits from ''%s'' to ''%s''';
+  SW1073_CombiningSigned64 = 'W1073 Combining signed type and unsigned ' +
+    '64-bit type - treated as an unsigned type';
   // A use of a symbol declared with a hint directive, a `uses` entry naming
   // a unit whose heading carries one (2 sec. 2.5.2, 1 sec. 1.2.1). W1000 with
   // a `deprecated 'text'` ends in `: 'text'`.
