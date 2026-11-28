@@ -1795,18 +1795,21 @@ end;
 
 function TPasTreeBuilder.AddNode(AKind: TPasNodeKind; AParent,
   AFirstToken: Integer): Integer;
+var
+  LNode: ^TPasNode;   // the new slot, addressed once - AddNode runs per node
 begin
   Grow;
   Result := FCount;
   Inc(FCount);
-  FNodes[Result].Kind := AKind;
-  FNodes[Result].Flags := [];
-  FNodes[Result].FirstToken := AFirstToken;
-  FNodes[Result].LastToken := AFirstToken;
-  FNodes[Result].Parent := AParent;
-  FNodes[Result].FirstChild := NIL_NODE;
-  FNodes[Result].NextSibling := NIL_NODE;
-  FNodes[Result].Aux := NIL_NODE;
+  LNode := @FNodes[Result];   // after Grow, which moves the array
+  LNode.Kind := AKind;
+  LNode.Flags := [];
+  LNode.FirstToken := AFirstToken;
+  LNode.LastToken := AFirstToken;
+  LNode.Parent := AParent;
+  LNode.FirstChild := NIL_NODE;
+  LNode.NextSibling := NIL_NODE;
+  LNode.Aux := NIL_NODE;
   FLastChild[Result] := NIL_NODE;
   if AParent <> NIL_NODE then
   begin

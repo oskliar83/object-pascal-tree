@@ -241,8 +241,10 @@ begin
   FPos := LFrom;
   // Room for the tokens kept and about as many again as the rest had.
   SetLength(FTokens, Length(AStream.Tokens) + 16);
-  for LIdx := 0 to AIndex - 1 do
-    FTokens[LIdx] := AStream.Tokens[LIdx];
+  // One block move (a token holds nothing managed): a light run resumes
+  // every unit at its `implementation`, the whole interface kept.
+  if AIndex > 0 then
+    Move(AStream.Tokens[0], FTokens[0], AIndex * SizeOf(TPasToken));
   FTokenCount := AIndex;
   for LIdx := 0 to High(AStream.Diagnostics) do
     if AStream.Diagnostics[LIdx].Start < LFrom then
@@ -312,16 +314,19 @@ end;
 
 procedure TPasLexer.Emit(AKind: TPasTokenKind; AStart: Integer;
   AFlags: TPasTokenFlags);
+var
+  LTok: ^TPasToken;   // the slot, addressed once - Emit runs per token
 begin
   if FTokenCount = Length(FTokens) then
     SetLength(FTokens, (Length(FTokens) * 3) div 2 + 16);
-  FTokens[FTokenCount].Kind := AKind;
+  LTok := @FTokens[FTokenCount];   // after the growth, which moves the array
+  LTok.Kind := AKind;
   if FInAsm then
-    FTokens[FTokenCount].Flags := AFlags + [tfAsm]
+    LTok.Flags := AFlags + [tfAsm]
   else
-    FTokens[FTokenCount].Flags := AFlags;
-  FTokens[FTokenCount].Start := AStart;
-  FTokens[FTokenCount].Len := FPos - AStart;
+    LTok.Flags := AFlags;
+  LTok.Start := AStart;
+  LTok.Len := FPos - AStart;
   Inc(FTokenCount);
 end;
 

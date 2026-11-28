@@ -659,7 +659,11 @@ type
     // The kind of the last live visible token: an `asm` after a dot is a
     // member name, not a block (spec B.8, the lexer's rule).
     FLastVisKind: TPasTokenKind;
-    FVisible: TList<TPasVisibleToken>;
+    // The visible stream being built: FVisibleCount tokens in an array kept,
+    // capacity and all, for the next file. An array and a count, not a list:
+    // a list's Add is a call per visible token (AddVisible).
+    FVisible: TArray<TPasVisibleToken>;
+    FVisibleCount: Integer;
     FSkipped: TObjectList<TList<TPasSkippedRegion>>;
     FDeadDirectives: TObjectList<TList<TPasSkippedRegion>>;
     FDiags: TList<TPasPPDiagnostic>;
@@ -688,6 +692,8 @@ type
       const ADetail: string;
       const AUnanswered: TArray<TPasUnresolvedSymbol>);
     procedure MarkSkipped(AFileId, AStart, AEnd: Integer);
+    procedure GrowVisible;
+    procedure AddVisible(AFileId, ATokenIndex: Integer); inline;
     procedure ProcessFile(AFileId: Integer);
     procedure HandleDirective(AFileId: Integer; const AToken: TPasToken);
     procedure HandleInclude(AFileId: Integer; const AToken: TPasToken;
@@ -1329,7 +1335,6 @@ begin
   FIfNameRefs := TList<TPasIfNameRef>.Create;
   FFileNames := TList<string>.Create;
   FFiles := TList<TPasTokenStream>.Create;
-  FVisible := TList<TPasVisibleToken>.Create;
   FSkipped := TObjectList<TList<TPasSkippedRegion>>.Create(True);
   FDeadDirectives := TObjectList<TList<TPasSkippedRegion>>.Create(True);
   FDiags := TList<TPasPPDiagnostic>.Create;
@@ -1596,7 +1601,6 @@ begin
   FDiags.Free;
   FDeadDirectives.Free;
   FSkipped.Free;
-  FVisible.Free;
   FFiles.Free;
   FFileNames.Free;
   FScopedEnumsEvents.Free;
@@ -1669,6 +1673,21 @@ begin
   end;
 end;
 
+procedure TPasPreprocessor.GrowVisible;
+begin
+  SetLength(FVisible, Length(FVisible) * 2 + 16);
+end;
+
+// Before ProcessText and ProcessFile, its two callers: inlined there.
+procedure TPasPreprocessor.AddVisible(AFileId, ATokenIndex: Integer);
+begin
+  if FVisibleCount = Length(FVisible) then
+    GrowVisible;
+  FVisible[FVisibleCount].FileId := AFileId;
+  FVisible[FVisibleCount].TokenIndex := ATokenIndex;
+  Inc(FVisibleCount);
+end;
+
 function TPasPreprocessor.Process(const AFileName: string): TPasPreprocessed;
 begin
   Result := ProcessText(AFileName, FSourceManager.LoadText(AFileName));
@@ -1679,7 +1698,6 @@ function TPasPreprocessor.ProcessText(const AFileName,
 var
   LStream: TPasTokenStream;
   LIdx: Integer;
-  LEof: TPasVisibleToken;
 begin
   // Reset per-run state. $DEFINE/$UNDEF are LOCAL to the unit being
   // processed (matching dcc): work on a fresh clone of the project
@@ -1694,10 +1712,11 @@ begin
   ResetOptions;
   FFileNames.Clear;
   FFiles.Clear;
-  // Count := 0, not Clear: Clear drops CAPACITY, and this instance is reused
-  // across files (the project driver pools preprocessors) - a 100k-token unit
-  // would otherwise re-grow the list through ~17 doublings every time.
-  FVisible.Count := 0;
+  // The count alone: the array keeps its CAPACITY, and this instance is
+  // reused across files (the project driver pools preprocessors) - a
+  // 100k-token unit would otherwise re-grow it through ~13 doublings every
+  // time.
+  FVisibleCount := 0;
   FSkipped.Clear;
   FDeadDirectives.Clear;
   FDiags.Clear;
@@ -1735,9 +1754,12 @@ begin
 
   LStream := TPasLexer.Tokenize(ASource, FStopAtImpl, FTokScratch);
   // Visible tokens <= the main file's raw tokens (trivia and skipped regions
-  // only subtract; includes add, and then the list grows the ordinary way).
-  if FVisible.Capacity < Length(LStream.Tokens) then
-    FVisible.Capacity := Length(LStream.Tokens);
+  // only subtract; includes add, and then the array grows the ordinary way).
+  if Length(FVisible) < Length(LStream.Tokens) then
+  begin
+    FVisible := nil;   // nothing in it to keep: a fresh block, no copy
+    SetLength(FVisible, Length(LStream.Tokens));
+  end;
   FFileNames.Add(AFileName);
   FFiles.Add(LStream);
   FSkipped.Add(TList<TPasSkippedRegion>.Create);
@@ -1760,15 +1782,14 @@ begin
     end;
 
   // Terminate the visible stream with the main file's EOF sentinel.
-  LEof.FileId := 0;
-  LEof.TokenIndex := High(FFiles[0].Tokens);
-  FVisible.Add(LEof);
+  AddVisible(0, High(FFiles.List[0].Tokens));
 
   Result.FileNames := FFileNames.ToArray;
   Result.Files := FFiles.ToArray;
-  // Copy, not ToArray: ToArray's SetLength zero-fills an array the size of
-  // the unit's visible tokens before filling it (perf audit 2026-10, C16).
-  Result.Visible := Copy(FVisible.List, 0, FVisible.Count);
+  // Copy, not SetLength and a loop: SetLength zero-fills an array the size
+  // of the unit's visible tokens before it is filled (perf audit 2026-10,
+  // C16).
+  Result.Visible := Copy(FVisible, 0, FVisibleCount);
   Result.Diagnostics := FDiags.ToArray;
   Result.ScopedEnumsEvents := FScopedEnumsEvents.ToArray;
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
@@ -1817,7 +1838,6 @@ var
   LTokens: TArray<TPasToken>;
   LTok: TPasToken;
   LIdx, LLast: Integer;
-  LVis: TPasVisibleToken;
   LSkipStart: Integer;
   LLexer: TPasLexer;
   LPull, LWantAsm: Boolean;
@@ -1826,7 +1846,10 @@ var
   // this is exact without a list read per raw token (audit C1-04).
   LActive: Boolean;
 begin
-  LTokens := FFiles[AFileId].Tokens;
+  // FFiles.List, here and below: the indexer copies the whole stream record
+  // to read one field, and an include's stream is shared by every worker -
+  // four reference counts taken and dropped on memory they all write.
+  LTokens := FFiles.List[AFileId].Tokens;
   LLast := High(LTokens);
   LSkipStart := -1;
   LPull := False;
@@ -1856,7 +1879,7 @@ begin
       if (LTok.Kind <> tkEndOfFile) and ((tfAsm in LTok.Flags) <> LWantAsm)
       then
       begin
-        LLexer.Resume(FFiles[AFileId], LIdx);
+        LLexer.Resume(FFiles.List[AFileId], LIdx);
         LPull := True;
         Continue;
       end;
@@ -1882,9 +1905,9 @@ begin
         // an `implementation` this run has not stopped at - a dead one, or
         // the live one whose `uses` clause is still to come. Lex on, in pull
         // mode, from the end of the truncated stream.
-        if FStopAtImpl and not LPull and FFiles[AFileId].Truncated then
+        if FStopAtImpl and not LPull and FFiles.List[AFileId].Truncated then
         begin
-          LLexer.Resume(FFiles[AFileId], LIdx);
+          LLexer.Resume(FFiles.List[AFileId], LIdx);
           LPull := True;
           Continue;
         end;
@@ -1911,9 +1934,7 @@ begin
                   Break;
                 end;
             end;
-          LVis.FileId := AFileId;
-          LVis.TokenIndex := LIdx;
-          FVisible.Add(LVis);
+          AddVisible(AFileId, LIdx);
           if FLiveAsm then
             FLiveAsm := LTok.Kind <> tkEnd
           else
@@ -1938,7 +1959,7 @@ begin
     FFiles[AFileId] := LLexer.Finish((AFileId = 0) and FLiveAsm and
       not FStopped);
   if LSkipStart >= 0 then
-    MarkSkipped(AFileId, LSkipStart, Length(FFiles[AFileId].Source));
+    MarkSkipped(AFileId, LSkipStart, Length(FFiles.List[AFileId].Source));
 end;
 
 procedure TPasPreprocessor.HandleDirective(AFileId: Integer;
@@ -2321,7 +2342,7 @@ procedure TPasPreprocessor.AddWarnRef(AFileId: Integer;
 var
   LRef: TPasWarnRef;
 begin
-  LRef.VisIndex := FVisible.Count;
+  LRef.VisIndex := FVisibleCount;
   LRef.FileId := AFileId;
   LRef.Start := AToken.Start;
   LRef.Len := AToken.Len;
@@ -2484,7 +2505,7 @@ begin
   LRef.Arg := AArg;
   LRef.Path := '';
   LRef.IncludedFileId := -1;
-  LRef.VisIndex := FVisible.Count;
+  LRef.VisIndex := FVisibleCount;
   LRefIdx := FIncludeRefs.Add(LRef);
   // Looked up beside the MAIN file (id 0), whichever file names it - dcc's
   // rule; the naming file is only the manager's last-resort tolerance. A
@@ -2663,7 +2684,7 @@ begin
     if SameText(AArg, 'CONSOLE') or SameText(AArg, 'GUI') then
     begin
       var LApp: TPasAppTypeEvent;
-      LApp.VisIndex := FVisible.Count;
+      LApp.VisIndex := FVisibleCount;
       LApp.Console := SameText(AArg, 'CONSOLE');
       FAppTypeEvents.Add(LApp);
     end;
@@ -2856,7 +2877,7 @@ begin
   LLen := Length(AArg);
   LPos := 1;
   LReported := False;
-  LBefore := (AFileId = 0) and (FVisible.Count = 0);
+  LBefore := (AFileId = 0) and (FVisibleCount = 0);
   if LBefore then
     Report(ppRttiBeforeHeader);
   SkipWs;
@@ -3077,7 +3098,7 @@ procedure TPasPreprocessor.Journal(AEvents: TList<TPasStateEvent>;
 var
   LEvent: TPasStateEvent;
 begin
-  LEvent.VisIndex := FVisible.Count;
+  LEvent.VisIndex := FVisibleCount;
   LEvent.Value := AValue;
   AEvents.Add(LEvent);
 end;

@@ -110,6 +110,10 @@ type
     // Does the tree hold an `inherited` at all (InheritedNameSym)? 0 not
     // looked yet, 1 no, 2 yes - asked of every unbound name, answered once.
     FInheritedSeen: Byte;
+    // RoutineBodyOf's last answer: FBodyMemoFor is 1 + the node asked for,
+    // 0 for none yet; FBodyMemoNode its nkRoutineBody child or NIL_NODE.
+    FBodyMemoFor: Integer;
+    FBodyMemoNode: Integer;
     // The routine declarations an implementation header has completed, by
     // symbol (CompletionOf): a declaration is completed once, so a second
     // header of the name is another overload.
@@ -197,6 +201,11 @@ type
       ADeclNode's own token (NodeText), read as a slice. }
     function DeclareSym(AScope: Integer; AKind: TSemaSymbolKind;
       ADeclNode: Integer; AOverloadOnClash: Boolean = False): Integer;
+    { DeclareSym for a caller that already holds ADeclNode's key (NodeKey):
+      the token is sliced and hashed once per declaration, not twice. }
+    function DeclareSymKeyed(AScope: Integer; AKind: TSemaSymbolKind;
+      ADeclNode: Integer; const AKey: TSemaKey;
+      AOverloadOnClash: Boolean = False): Integer;
     function MethodResolutionArity(ANode: Integer): Integer;
     function GenericArityOfParamsNode(ANode: Integer): Integer;
     function GenericArityOfDecl(ATypeDeclNode: Integer): Integer;
@@ -229,6 +238,9 @@ type
     procedure CheckImplHeaderMember(ATypeSym, ANameNode: Integer);
     procedure CollectRoutine(ANode, AScope: Integer);
     function DeclaresInOwnScope(ANode: Integer): Boolean;
+    procedure CollectInlineDecl(ANode, AScope: Integer);
+    procedure CollectMethodResolution(ANode, AScope: Integer);
+    procedure CollectExceptOn(ANode, AScope: Integer);
     procedure Collect(ANode, AScope: Integer);
     // helpers (ch.15 sec. 15.3) - see JoinHelperScopes for why this is its own
     // pass rather than something CollectStruct could do inline.
@@ -236,6 +248,9 @@ type
     procedure JoinHelperScopes;
     // resolve
     function DesignatorHead(ANode: Integer): Integer;
+    function RoutineBodyOf(ARoutine: Integer): Integer;
+    function AttributeSuffixedSym(ANode, AScope, AAtToken: Integer): Integer;
+    procedure ResolveMethodResolution(ANode: Integer);
     procedure ResolveNode(ANode: Integer);
     procedure BindTypes;
     // structured typed-const/var initializers (3.2.2) - see ResolveAggregates
@@ -247,7 +262,7 @@ type
     // with (ch.05 sec. 5.7) - see ResolveWithStmts for why this runs as its own
     // pass, after BindTypes, rather than inline in Collect/ResolveNode.
     function FindMemberUpChain(ATypeSym: Integer;
-      const ANameLower: string): Integer;
+      const AKey: TSemaKey): Integer;
     function AncestorTypeSym(ATypeSym: Integer): Integer;
     function AncestryLeavesUnit(ATypeSym: Integer): Boolean;
     function IsArrayPropDesignator(ABaseNode: Integer): Boolean;
@@ -1242,20 +1257,25 @@ end;
 function TPasSemaResolver.HeldParam(ARoutine: Integer;
   const AKey: TSemaKey): Integer;
 var
-  LAdd: TArray<Integer>;
-  LIdx: Integer;
+  LScope: PSemaScope;
+  LIdx, LJoined: Integer;
 begin
   Result := FModel.FindLocal(ARoutine, AKey);
   if (Result <> NIL_SYM) and (FModel.Symbols[Result].Kind = skParam) then
     Exit;
-  LAdd := FModel.Scopes[ARoutine].Additional;
-  for LIdx := 0 to High(LAdd) do
-    if FModel.Scopes[LAdd[LIdx]].Kind = sckRoutine then
+  // The joins read through the scope's pointer, not a TArray local (a
+  // refcount pair and a finalization per call): the loop only looks up.
+  LScope := FModel.Scopes[ARoutine];
+  for LIdx := 0 to High(LScope.Additional) do
+  begin
+    LJoined := LScope.Additional[LIdx];
+    if FModel.Scopes[LJoined].Kind = sckRoutine then
     begin
-      Result := FModel.FindLocal(LAdd[LIdx], AKey);
+      Result := FModel.FindLocal(LJoined, AKey);
       if (Result <> NIL_SYM) and (FModel.Symbols[Result].Kind = skParam) then
         Exit;
     end;
+  end;
   Result := NIL_SYM;
 end;
 
@@ -1590,14 +1610,19 @@ end;
 function TPasSemaResolver.RoutineHolds(ARoutine: Integer;
   const AKey: TSemaKey): Boolean;
 var
-  LAdd: TArray<Integer>;
-  LIdx, LGen, LSym, LOwn: Integer;
+  LScope: PSemaScope;
+  LIdx, LJoined, LGen, LSym, LOwn: Integer;
 begin
-  LAdd := FModel.Scopes[ARoutine].Additional;
-  for LIdx := 0 to High(LAdd) do
-    if (FModel.Scopes[LAdd[LIdx]].Kind = sckRoutine) and
-       HoldsName(LAdd[LIdx], AKey) then
+  // The joins read through the scope's pointer, as HeldParam reads them:
+  // HoldsName only looks up, so no scope is added while it is held.
+  LScope := FModel.Scopes[ARoutine];
+  for LIdx := 0 to High(LScope.Additional) do
+  begin
+    LJoined := LScope.Additional[LIdx];
+    if (FModel.Scopes[LJoined].Kind = sckRoutine) and
+       HoldsName(LJoined, AKey) then
       Exit(True);
+  end;
   if SemaKeyEquals('self', AKey) and MethodHasSelf(ARoutine) then
     Exit(True);
   LGen := FModel.Scopes[ARoutine].Parent;
@@ -1734,22 +1759,28 @@ end;
 
 function TPasSemaResolver.DeclareSym(AScope: Integer; AKind: TSemaSymbolKind;
   ADeclNode: Integer; AOverloadOnClash: Boolean): Integer;
-var
-  LExisting, LTail: Integer;
-  LKey: TSemaKey;
-  LOwnName: Boolean;
 begin
   // One key off the token for both the clash lookup and the symbol's stored
   // key - this runs per declared symbol, and a spelling the unit already
   // declared costs no string at all (AddSymbol's pool takes the slice).
-  LKey := NodeKey(ADeclNode);
+  Result := DeclareSymKeyed(AScope, AKind, ADeclNode, NodeKey(ADeclNode),
+    AOverloadOnClash);
+end;
+
+function TPasSemaResolver.DeclareSymKeyed(AScope: Integer;
+  AKind: TSemaSymbolKind; ADeclNode: Integer; const AKey: TSemaKey;
+  AOverloadOnClash: Boolean): Integer;
+var
+  LExisting, LTail: Integer;
+  LOwnName: Boolean;
+begin
   // One E2004 per declaration: when it redeclares the module's name, a
   // same-scope clash below adds nothing.
-  LOwnName := RedeclaresOwnName(AScope, AKind, ADeclNode, LKey);
+  LOwnName := RedeclaresOwnName(AScope, AKind, ADeclNode, AKey);
   if LOwnName then
     ReportRedeclared(ADeclNode);
-  LExisting := FModel.FindLocal(AScope, LKey);
-  Result := FModel.AddSymbol(AScope, AKind, ADeclNode, ADeclNode, LKey);
+  LExisting := FModel.FindLocal(AScope, AKey);
+  Result := FModel.AddSymbol(AScope, AKind, ADeclNode, ADeclNode, AKey);
   if (AKind = skRoutine) and (FModel.RoutineHead(Result) = rhOperator) then
     // A `class operator` name is not a member name (9.3.1), and no name ever
     // means the operator - not a member access (`R.Negative(A)` is E2003)
@@ -1761,11 +1792,11 @@ begin
     FModel.AddToOrder(AScope, Result)
   else if LExisting = NIL_SYM then
   begin
-    FModel.BindNameH(AScope, Result, LKey.Hash);
+    FModel.BindNameH(AScope, Result, AKey.Hash);
     // No clash in its own scope, but one beyond it: an inline declaration
     // against its body, a routine's local against its implicit names.
-    if not LOwnName and (RedeclaresBodyName(AScope, ADeclNode, LKey) or
-       RedeclaresOuterName(AScope, AKind, ADeclNode, LKey)) then
+    if not LOwnName and (RedeclaresBodyName(AScope, ADeclNode, AKey) or
+       RedeclaresOuterName(AScope, AKind, ADeclNode, AKey)) then
       ReportRedeclared(ADeclNode);
   end
   else if ((AKind = skRoutine) and
@@ -2100,7 +2131,7 @@ begin
      (not IsForwardTypeSym(LMatch) or
       (FTree.Nodes[FTree.Nodes[FModel.Symbols[LMatch].DeclNode].Parent].Parent
        <> FTree.Nodes[ANode].Parent)) then
-    LSym := DeclareSym(AScope, skType, LName)
+    LSym := DeclareSymKeyed(AScope, skType, LName, LNameKey)
   else if LMatch <> NIL_SYM then
   begin
     LSym := LMatch;
@@ -2130,10 +2161,10 @@ begin
     // by argument count; without this the second declaration reused the
     // first's symbol and silently overwrote its member scope, orphaning the
     // first type's members.
-    LSym := DeclareSym(AScope, skType, LName,
+    LSym := DeclareSymKeyed(AScope, skType, LName, LNameKey,
       {AOverloadOnClash} True)
   else
-    LSym := DeclareSym(AScope, skType, LName);
+    LSym := DeclareSymKeyed(AScope, skType, LName, LNameKey);
   if (LSym <> NIL_SYM) and (FModel.Symbols[LSym].DeclNode = LName) and
      IsForwardTypeSym(LSym) then
   begin
@@ -2563,13 +2594,14 @@ begin
         // `var C := cRed` inferred nothing and `Pred(cBlue)` could not apply
         // the ordinal rule (4.11). An anonymous enum's values keep no type -
         // the type has no symbol to name.
-        LSym := DeclareSym(LEnum, skEnumValue, LName);
+        // One key off the token for the declaration and both checks below.
+        var LKey := NodeKey(LName);
+        LSym := DeclareSymKeyed(LEnum, skEnumValue, LName, LKey);
         if ATypeSym <> NIL_SYM then
           FModel.Symbols[LSym].TypeSym := ATypeSym;
         // Into the aggregate the name the enum's own scope holds - a
         // duplicate in one enum stays behind its first, as it did there.
-        if (LAgg <> NIL_SCOPE) and
-           (FModel.FindLocal(LEnum, NodeKey(LName)) = LSym) then
+        if (LAgg <> NIL_SCOPE) and (FModel.FindLocal(LEnum, LKey) = LSym) then
           FModel.BindName(LAgg, LSym);
         // Where the value counts, it clashes with the module's own name and
         // with whatever is there already - a declaration or another value
@@ -2578,7 +2610,6 @@ begin
         // DeclareSym.
         if LOwnScope <> NIL_SCOPE then
         begin
-          var LKey := NodeKey(LName);
           if RedeclaresOwnName(LOwnScope, skEnumValue, LName, LKey) or
              HoldsName(LOwnScope, LKey) or ((LOwnScope = FImpl) and
              InterfaceHolds(skEnumValue, LName, LKey)) then
@@ -2996,8 +3027,8 @@ begin
     end
     else
     begin
-      LRoutineSym := DeclareSym(AScope, skRoutine,
-        LNameNode);
+      LRoutineSym := DeclareSymKeyed(AScope, skRoutine, LNameNode,
+        LNameKey);
       // Parameter scope, so the typer can enumerate this routine's params
       // for overload selection / arity checks.
       FModel.Symbols[LRoutineSym].MemberScope := LRoutine;
@@ -3117,6 +3148,170 @@ begin
   Result := False;
 end;
 
+{ Collect's nkInlineVar / nkInlineConst, nkMethodResolution and nkExceptOn
+  cases. Routines of their own for what they hold - a name array, a string:
+  as locals of Collect each was set up and finalized for every node of the
+  tree, and Collect runs once per node. }
+
+procedure TPasSemaResolver.CollectInlineDecl(ANode, AScope: Integer);
+var
+  LName: Integer;
+begin
+  // 3.1.3: an inline var may declare SEVERAL names - `var V, S: string;`
+  // (10.3+, dcc-verified) - and the parser already emits one nkIdent per
+  // name. Only the FIRST was ever declared, so every other name read as
+  // an undeclared identifier and the shared type bound to none of them
+  // (real bug: System.SysUtils' `var V, S: string`, System.TypInfo's
+  // `var sType, sEnum: string`).
+  //
+  // Same names-then-type walk DeclareNamesAndType does for a var
+  // section, deliberately NOT reusing it: an inline var's tail may be
+  // an INITIALIZER with no type at all (`var Name := Expr;`), and that
+  // routine anchors its tail walk on the type node, so the initializer
+  // would go uncollected.
+  // The SOLE statement of an if / else, while, with or case branch is a
+  // block of its own: `if B then var A := 1;` scopes A to that
+  // statement, so a later `var A` in the enclosing block is no
+  // redeclaration and a later `A` does not bind the dead one (dcc64
+  // 37.0; audit B4-10).
+  if (FTree.Nodes[ANode].Parent <> NIL_NODE) and
+     (KindOf(FTree.Nodes[ANode].Parent) in [nkIfStmt, nkWhileStmt,
+      nkWithStmt, nkCaseSel]) then
+  begin
+    AScope := FModel.AddScope(sckBlock, AScope, ANode);
+    FNodeScope[ANode] := AScope;
+  end;
+  var LKind := skVar;
+  if KindOf(ANode) = nkInlineConst then
+    LKind := skConst;
+  var LSyms: TArray<Integer> := nil;
+  var LSymCount := 0;
+  var LType := NIL_NODE;
+  // The names carry nfName; LName ends on the first child after them.
+  // A leading attribute group (`var [A] I := 1`) is visited, as a var
+  // section's (DeclareNamesAndType).
+  LName := FirstChild(ANode);
+  while (LName <> NIL_NODE) and (KindOf(LName) = nkAttrGroup) do
+  begin
+    Collect(LName, AScope);
+    LName := NextSib(LName);
+  end;
+  while (LName <> NIL_NODE) and IsDeclName(LName) do
+  begin
+    if LSymCount = Length(LSyms) then
+      SetLength(LSyms, LSymCount * 2 + 4);
+    LSyms[LSymCount] := DeclareSym(AScope, LKind, LName);
+    Inc(LSymCount);
+    LName := NextSib(LName);
+  end;
+  // The type, unless that child is the initializer: Aux 1 says the
+  // last child is one, so a single child after the names is the type
+  // only without it (`var X: K` / `var X := K`).
+  if (LName <> NIL_NODE) and not ((FTree.Nodes[ANode].Aux = 1) and
+     (NextSib(LName) = NIL_NODE)) then
+    LType := LName;
+  for var LIdx := 0 to LSymCount - 1 do
+    FModel.Symbols[LSyms[LIdx]].TypeNode := LType;
+  NotePendingAggregate(LType);
+  if LKind = skVar then
+    DeclareAnonValueType(AScope, LType);
+  // Everything after the last NAME - the type expression and/or the
+  // initializer - is ordinary content of this scope.
+  while LName <> NIL_NODE do
+  begin
+    Collect(LName, AScope);
+    LName := NextSib(LName);
+  end;
+end;
+
+procedure TPasSemaResolver.CollectMethodResolution(ANode, AScope: Integer);
+var
+  LChild: Integer;
+begin
+  { 14.2.2 `function IPersistStreamInit.Load = PersistStreamLoad;`.
+
+    The name segments arrive as a FLAT sibling list (the routine-header
+    convention, not an nkMember), and their roles are NOT the ones a
+    qualified implementation header has:
+
+      [interface] [<type args>]? [the INTERFACE's method] [class method]
+
+    Only the first and last are names in THIS scope. The middle segment
+    names a member of the interface, so resolving it here as an ordinary
+    unqualified reference is guaranteed to fail - that was 6 false E2003 in
+    Vcl.AxCtrls alone (`IPersistStorage.Load`, `.Save`, ...).
+
+    It is left WITHOUT A SCOPE, the same device the unit's own name node
+    uses, so no pass - intra-unit or cross - tries to resolve or report it.
+    ResolveNode binds it against the interface's member scope where it can,
+    which is the navigable case.
+
+    The <...> segment is a type ARGUMENT of the implemented interface, not
+    a generic parameter declaration (sec. 14.2.2's own warning), so its idents
+    stay plain references. }
+  var LIdents: TArray<Integer> := nil;
+  LChild := FirstChild(ANode);
+  while LChild <> NIL_NODE do
+  begin
+    if KindOf(LChild) = nkGenericParams then
+    begin
+      var LParam := FirstChild(LChild);
+      while LParam <> NIL_NODE do
+      begin
+        var LP := FirstChild(LParam);   // idents + optional constraint
+        while LP <> NIL_NODE do
+        begin
+          Collect(LP, AScope);
+          LP := NextSib(LP);
+        end;
+        LParam := NextSib(LParam);
+      end;
+    end
+    else if KindOf(LChild) = nkIdent then
+      LIdents := LIdents + [LChild]
+    else
+      Collect(LChild, AScope);
+    LChild := NextSib(LChild);
+  end;
+  for var LI := 0 to High(LIdents) do
+    // First = the interface, last = this class's method: both are names in
+    // AScope. Anything between belongs to the interface.
+    if (LI = 0) or (LI = High(LIdents)) or (Length(LIdents) < 3) then
+      Collect(LIdents[LI], AScope);
+end;
+
+procedure TPasSemaResolver.CollectExceptOn(ANode, AScope: Integer);
+var
+  LChild: Integer;
+begin
+  // 18.1.2 `on [E:] Type do stmt` - the handler variable (named form:
+  // 3 children = ident, type, body) is scoped to THIS handler alone.
+  // The unnamed form declares nothing and, like a block, gets no scope.
+  LChild := FirstChild(ANode);
+  var LNamed := (LChild <> NIL_NODE) and (KindOf(LChild) = nkIdent) and
+    (NextSib(LChild) <> NIL_NODE) and
+    (NextSib(NextSib(LChild)) <> NIL_NODE);
+  var LOn := AScope;
+  if LNamed or DeclaresInOwnScope(ANode) then
+  begin
+    LOn := FModel.AddScope(sckBlock, AScope, ANode);
+    FNodeScope[ANode] := LOn;
+  end;
+  if LNamed then
+  begin
+    var LVar := FModel.AddSymbol(LOn, skVar, NodeText(LChild), LChild);
+    FModel.Symbols[LVar].TypeNode := NextSib(LChild);
+    FModel.BindName(LOn, LVar);
+    MarkDeclName(LChild, LVar);
+    LChild := NextSib(LChild);   // resolve from the TYPE on
+  end;
+  while LChild <> NIL_NODE do
+  begin
+    Collect(LChild, LOn);
+    LChild := NextSib(LChild);
+  end;
+end;
+
 procedure TPasSemaResolver.Collect(ANode, AScope: Integer);
 var
   LChild, LName: Integer;
@@ -3206,73 +3401,7 @@ begin
       end;
 
     nkInlineVar, nkInlineConst:
-      begin
-        // 3.1.3: an inline var may declare SEVERAL names - `var V, S: string;`
-        // (10.3+, dcc-verified) - and the parser already emits one nkIdent per
-        // name. Only the FIRST was ever declared, so every other name read as
-        // an undeclared identifier and the shared type bound to none of them
-        // (real bug: System.SysUtils' `var V, S: string`, System.TypInfo's
-        // `var sType, sEnum: string`).
-        //
-        // Same names-then-type walk DeclareNamesAndType does for a var
-        // section, deliberately NOT reusing it: an inline var's tail may be
-        // an INITIALIZER with no type at all (`var Name := Expr;`), and that
-        // routine anchors its tail walk on the type node, so the initializer
-        // would go uncollected.
-        // The SOLE statement of an if / else, while, with or case branch is a
-        // block of its own: `if B then var A := 1;` scopes A to that
-        // statement, so a later `var A` in the enclosing block is no
-        // redeclaration and a later `A` does not bind the dead one (dcc64
-        // 37.0; audit B4-10).
-        if (FTree.Nodes[ANode].Parent <> NIL_NODE) and
-           (KindOf(FTree.Nodes[ANode].Parent) in [nkIfStmt, nkWhileStmt,
-            nkWithStmt, nkCaseSel]) then
-        begin
-          AScope := FModel.AddScope(sckBlock, AScope, ANode);
-          FNodeScope[ANode] := AScope;
-        end;
-        var LKind := skVar;
-        if LNodeKind = nkInlineConst then
-          LKind := skConst;
-        var LSyms: TArray<Integer> := nil;
-        var LSymCount := 0;
-        var LType := NIL_NODE;
-        // The names carry nfName; LName ends on the first child after them.
-        // A leading attribute group (`var [A] I := 1`) is visited, as a var
-        // section's (DeclareNamesAndType).
-        LName := FirstChild(ANode);
-        while (LName <> NIL_NODE) and (KindOf(LName) = nkAttrGroup) do
-        begin
-          Collect(LName, AScope);
-          LName := NextSib(LName);
-        end;
-        while (LName <> NIL_NODE) and IsDeclName(LName) do
-        begin
-          if LSymCount = Length(LSyms) then
-            SetLength(LSyms, LSymCount * 2 + 4);
-          LSyms[LSymCount] := DeclareSym(AScope, LKind, LName);
-          Inc(LSymCount);
-          LName := NextSib(LName);
-        end;
-        // The type, unless that child is the initializer: Aux 1 says the
-        // last child is one, so a single child after the names is the type
-        // only without it (`var X: K` / `var X := K`).
-        if (LName <> NIL_NODE) and not ((FTree.Nodes[ANode].Aux = 1) and
-           (NextSib(LName) = NIL_NODE)) then
-          LType := LName;
-        for var LIdx := 0 to LSymCount - 1 do
-          FModel.Symbols[LSyms[LIdx]].TypeNode := LType;
-        NotePendingAggregate(LType);
-        if LKind = skVar then
-          DeclareAnonValueType(AScope, LType);
-        // Everything after the last NAME - the type expression and/or the
-        // initializer - is ordinary content of this scope.
-        while LName <> NIL_NODE do
-        begin
-          Collect(LName, AScope);
-          LName := NextSib(LName);
-        end;
-      end;
+      CollectInlineDecl(ANode, AScope);
 
     nkLabelSec:
       begin
@@ -3351,58 +3480,7 @@ begin
       end;
 
     nkMethodResolution:
-      begin
-        { 14.2.2 `function IPersistStreamInit.Load = PersistStreamLoad;`.
-
-          The name segments arrive as a FLAT sibling list (the routine-header
-          convention, not an nkMember), and their roles are NOT the ones a
-          qualified implementation header has:
-
-            [interface] [<type args>]? [the INTERFACE's method] [class method]
-
-          Only the first and last are names in THIS scope. The middle segment
-          names a member of the interface, so resolving it here as an ordinary
-          unqualified reference is guaranteed to fail - that was 6 false E2003 in
-          Vcl.AxCtrls alone (`IPersistStorage.Load`, `.Save`, ...).
-
-          It is left WITHOUT A SCOPE, the same device the unit's own name node
-          uses, so no pass - intra-unit or cross - tries to resolve or report it.
-          ResolveNode binds it against the interface's member scope where it can,
-          which is the navigable case.
-
-          The <...> segment is a type ARGUMENT of the implemented interface, not
-          a generic parameter declaration (sec. 14.2.2's own warning), so its idents
-          stay plain references. }
-        var LIdents: TArray<Integer> := nil;
-        LChild := FirstChild(ANode);
-        while LChild <> NIL_NODE do
-        begin
-          if KindOf(LChild) = nkGenericParams then
-          begin
-            var LParam := FirstChild(LChild);
-            while LParam <> NIL_NODE do
-            begin
-              var LP := FirstChild(LParam);   // idents + optional constraint
-              while LP <> NIL_NODE do
-              begin
-                Collect(LP, AScope);
-                LP := NextSib(LP);
-              end;
-              LParam := NextSib(LParam);
-            end;
-          end
-          else if KindOf(LChild) = nkIdent then
-            LIdents := LIdents + [LChild]
-          else
-            Collect(LChild, AScope);
-          LChild := NextSib(LChild);
-        end;
-        for var LI := 0 to High(LIdents) do
-          // First = the interface, last = this class's method: both are names in
-          // AScope. Anything between belongs to the interface.
-          if (LI = 0) or (LI = High(LIdents)) or (Length(LIdents) < 3) then
-            Collect(LIdents[LI], AScope);
-      end;
+      CollectMethodResolution(ANode, AScope);
 
     nkRecordType, nkClassType, nkInterfaceType, nkObjectType, nkHelperType:
       // An ANONYMOUS structured type - written inline in a declaration's type
@@ -3476,34 +3554,7 @@ begin
       end;
 
     nkExceptOn:
-      begin
-        // 18.1.2 `on [E:] Type do stmt` - the handler variable (named form:
-        // 3 children = ident, type, body) is scoped to THIS handler alone.
-        // The unnamed form declares nothing and, like a block, gets no scope.
-        LChild := FirstChild(ANode);
-        var LNamed := (LChild <> NIL_NODE) and (KindOf(LChild) = nkIdent) and
-          (NextSib(LChild) <> NIL_NODE) and
-          (NextSib(NextSib(LChild)) <> NIL_NODE);
-        var LOn := AScope;
-        if LNamed or DeclaresInOwnScope(ANode) then
-        begin
-          LOn := FModel.AddScope(sckBlock, AScope, ANode);
-          FNodeScope[ANode] := LOn;
-        end;
-        if LNamed then
-        begin
-          var LVar := FModel.AddSymbol(LOn, skVar, NodeText(LChild), LChild);
-          FModel.Symbols[LVar].TypeNode := NextSib(LChild);
-          FModel.BindName(LOn, LVar);
-          MarkDeclName(LChild, LVar);
-          LChild := NextSib(LChild);   // resolve from the TYPE on
-        end;
-        while LChild <> NIL_NODE do
-        begin
-          Collect(LChild, LOn);
-          LChild := NextSib(LChild);
-        end;
-      end;
+      CollectExceptOn(ANode, AScope);
 
     nkEnumType:
       CollectEnum(ANode, AScope, NIL_SYM);
@@ -3827,6 +3878,84 @@ begin
   end;
 end;
 
+{ The nkRoutineBody child of the node ARoutine (never NIL_NODE), NIL_NODE
+  when it has none. ResolveNode asks per reference to a parameter or a local,
+  and those come in runs of one routine, so the last answer is kept: the tree
+  does not change under a resolver, and one resolver runs on one thread. }
+function TPasSemaResolver.RoutineBodyOf(ARoutine: Integer): Integer;
+begin
+  if FBodyMemoFor <> ARoutine + 1 then
+  begin
+    FBodyMemoNode := FindChildKind(ARoutine, nkRoutineBody);
+    FBodyMemoFor := ARoutine + 1;
+  end;
+  Result := FBodyMemoNode;
+end;
+
+{ 19.3.2, for ResolveNode: what the attribute name ANode means with the
+  `Attribute` suffix its class carries, looked up as the bare name is - from
+  AScope at AAtToken; NIL_SYM when nothing is named so. A routine of its own
+  for the string it builds: ResolveNode runs once per node. }
+function TPasSemaResolver.AttributeSuffixedSym(ANode, AScope,
+  AAtToken: Integer): Integer;
+begin
+  Result := FModel.ResolveAt(AScope, NodeNameLower(ANode) + 'attribute',
+    AAtToken);
+end;
+
+{ ResolveNode's nkMethodResolution case - a routine of its own for the
+  segment array it holds, as AttributeSuffixedSym is. }
+procedure TPasSemaResolver.ResolveMethodResolution(ANode: Integer);
+var
+  LChild, LHead: Integer;
+begin
+  // Segments are flat siblings; see Collect's own case for the roles. The
+  // middle one has no scope, so the generic child walk of ResolveNode would
+  // leave it unbound - bind it against the interface's members when the
+  // interface is same-unit, which is what makes it navigable.
+  var LSegs: TArray<Integer> := nil;
+  LChild := FirstChild(ANode);
+  while LChild <> NIL_NODE do
+  begin
+    if KindOf(LChild) = nkIdent then
+      LSegs := LSegs + [LChild]
+    else
+      ResolveNode(LChild);
+    LChild := NextSib(LChild);
+  end;
+  for var LI := 0 to High(LSegs) do
+    if (LI = 0) or (LI = High(LSegs)) or (Length(LSegs) < 3) then
+      ResolveNode(LSegs[LI]);
+  // `function IFoo<Integer>.Get = GetInt;` - the `<...>` is a sibling
+  // list, so the bare-name rule of ResolveNode took the non-generic IFoo
+  // beside IFoo<T>. Arity is part of the identity (16.1.2): the type of the
+  // written argument count (audit A4-04).
+  if (Length(LSegs) >= 2) and (NextSib(LSegs[0]) <> NIL_NODE) and
+     (KindOf(NextSib(LSegs[0])) = nkGenericParams) then
+  begin
+    var LWant := MethodResolutionArity(NextSib(LSegs[0]));
+    var LAlt := ArityOnChain(
+      FModel.Resolve(FNodeScope[LSegs[0]], NodeKey(LSegs[0])), LWant);
+    if LAlt <> NIL_SYM then
+      FModel.RefMap[LSegs[0]] := LAlt;
+    // None of that arity here: the project's pass binds it across the
+    // uses (FixCrossArity), which a wrong local binding would block.
+    if (FModel.RefMap[LSegs[0]] <> NIL_SYM) and
+       (GenericArityOfSym(FModel.RefMap[LSegs[0]]) <> LWant) then
+      FModel.RefMap[LSegs[0]] := NIL_SYM;
+  end;
+  if Length(LSegs) >= 3 then
+  begin
+    LHead := FModel.RefMap[LSegs[0]];
+    if (LHead <> NIL_SYM) and
+       (FModel.Symbols[LHead].MemberScope <> NIL_SCOPE) then
+      for var LI := 1 to High(LSegs) - 1 do
+        FModel.RefMap[LSegs[LI]] := FModel.FindLocalDeep(
+          FModel.Symbols[LHead].MemberScope, NodeKey(LSegs[LI]), 0,
+          FTree.Nodes[LSegs[LI]].FirstToken);
+  end;
+end;
+
 procedure TPasSemaResolver.ResolveNode(ANode: Integer);
 var
   LChild, LBase, LName, LHead, LMemScope: Integer;
@@ -3963,8 +4092,9 @@ begin
                (FModel.Scopes[LOwner].Kind <> sckStruct) or
                (FModel.Scopes[LOwner].Parent = NIL_SCOPE) then
               Break;
-            LLater := FModel.ResolveAt(FModel.Scopes[LOwner].Parent,
-              NodeNameLower(ANode), LTok);
+            // By the key: the same name as NodeNameLower's, and no string.
+            LLater := FModel.ResolveAt(FModel.Scopes[LOwner].Parent, LKey,
+              LTok);
             if LLater = NIL_SYM then
               Break;
             if not DeclaredAfter(LLater, ANode) then
@@ -4007,7 +4137,7 @@ begin
             var LRoutine := FTree.Nodes[LList].Parent;
             if LRoutine <> NIL_NODE then
             begin
-              var LBody := FindChildKind(LRoutine, nkRoutineBody);
+              var LBody := RoutineBodyOf(LRoutine);
               if LBody <> NIL_NODE then
                 LHeadEnd := FTree.Nodes[LBody].FirstToken - 1
               else
@@ -4042,7 +4172,7 @@ begin
           var LRoutine := FModel.Scopes[LScope].OwnerNode;
           if (LRoutine <> NIL_NODE) and (KindOf(LRoutine) = nkRoutine) then
           begin
-            var LBody := FindChildKind(LRoutine, nkRoutineBody);
+            var LBody := RoutineBodyOf(LRoutine);
             if (LBody <> NIL_NODE) and
                (LTok < FTree.Nodes[LBody].FirstToken) and
                (FModel.Scopes[LScope].Parent <> NIL_SCOPE) then
@@ -4066,8 +4196,7 @@ begin
         // System's suffixed name over it.
         if IsAttributeTypeRef(ANode) then
         begin
-          LHead := FModel.ResolveAt(LScope,
-            NodeNameLower(ANode) + 'attribute', LTok);
+          LHead := AttributeSuffixedSym(ANode, LScope, LTok);
           if LHead <> NIL_SYM then
             LSym := LHead;
         end;
@@ -4075,53 +4204,7 @@ begin
       end;
 
     nkMethodResolution:
-      begin
-        // Segments are flat siblings; see Collect's own case for the roles. The
-        // middle one has no scope, so the generic child walk below would leave
-        // it unbound - bind it against the interface's members when the
-        // interface is same-unit, which is what makes it navigable.
-        var LSegs: TArray<Integer> := nil;
-        LChild := FirstChild(ANode);
-        while LChild <> NIL_NODE do
-        begin
-          if KindOf(LChild) = nkIdent then
-            LSegs := LSegs + [LChild]
-          else
-            ResolveNode(LChild);
-          LChild := NextSib(LChild);
-        end;
-        for var LI := 0 to High(LSegs) do
-          if (LI = 0) or (LI = High(LSegs)) or (Length(LSegs) < 3) then
-            ResolveNode(LSegs[LI]);
-        // `function IFoo<Integer>.Get = GetInt;` - the `<...>` is a sibling
-        // list, so the bare-name rule above took the non-generic IFoo beside
-        // IFoo<T>. Arity is part of the identity (16.1.2): the type of the
-        // written argument count (audit A4-04).
-        if (Length(LSegs) >= 2) and (NextSib(LSegs[0]) <> NIL_NODE) and
-           (KindOf(NextSib(LSegs[0])) = nkGenericParams) then
-        begin
-          var LWant := MethodResolutionArity(NextSib(LSegs[0]));
-          var LAlt := ArityOnChain(
-            FModel.Resolve(FNodeScope[LSegs[0]], NodeKey(LSegs[0])), LWant);
-          if LAlt <> NIL_SYM then
-            FModel.RefMap[LSegs[0]] := LAlt;
-          // None of that arity here: the project's pass binds it across the
-          // uses (FixCrossArity), which a wrong local binding would block.
-          if (FModel.RefMap[LSegs[0]] <> NIL_SYM) and
-             (GenericArityOfSym(FModel.RefMap[LSegs[0]]) <> LWant) then
-            FModel.RefMap[LSegs[0]] := NIL_SYM;
-        end;
-        if Length(LSegs) >= 3 then
-        begin
-          LHead := FModel.RefMap[LSegs[0]];
-          if (LHead <> NIL_SYM) and
-             (FModel.Symbols[LHead].MemberScope <> NIL_SCOPE) then
-            for var LI := 1 to High(LSegs) - 1 do
-              FModel.RefMap[LSegs[LI]] := FModel.FindLocalDeep(
-                FModel.Symbols[LHead].MemberScope, NodeKey(LSegs[LI]), 0,
-                FTree.Nodes[LSegs[LI]].FirstToken);
-        end;
-      end;
+      ResolveMethodResolution(ANode);
 
     nkMember:
       begin
@@ -4148,11 +4231,13 @@ begin
             // A class constructor or destructor is never what a name means
             // (15.1.5): `TFoo.Create` past TFoo's private `class constructor
             // Create` to the next overload, unbound when none is left so the
-            // project walk climbs to an ancestor's (audit E3-12).
+            // project walk climbs to an ancestor's (audit E3-12). `class`
+            // is asked first: the cheaper test, and the one most routines
+            // fail.
             while (LCc <> NIL_SYM) and
                   (FModel.Symbols[LCc].Kind = skRoutine) and
-                  (FModel.RoutineHead(LCc) in [rhConstructor, rhDestructor]) and
-                  FModel.IsClassRoutine(LCc) do
+                  FModel.IsClassRoutine(LCc) and
+                  (FModel.RoutineHead(LCc) in [rhConstructor, rhDestructor]) do
               LCc := FModel.Symbols[LCc].NextOverload;
             FModel.RefMap[LName] := LCc;
             // `TOuter.TInner<T>` beside a nested `TOuter.TInner`: the member
@@ -4429,17 +4514,16 @@ begin
   end;
 end;
 
-// ANameLower on ATypeSym's OWN member scope, or (same-unit only) an
+// The name AKey on ATypeSym's OWN member scope, or (same-unit only) an
 // ancestor's - see AncestorTypeSym. Depth-capped defensively; real
-// hierarchies are nowhere near this deep.
+// hierarchies are nowhere near this deep. A key off the name's token
+// (NodeKey): hashed once for the whole ancestor climb, and no string built.
 function TPasSemaResolver.FindMemberUpChain(ATypeSym: Integer;
-  const ANameLower: string): Integer;
+  const AKey: TSemaKey): Integer;
 var
   LScope, LDepth: Integer;
-  LHash: Cardinal;
 begin
   Result := NIL_SYM;
-  LHash := PasNameHash(ANameLower);   // once for the whole ancestor climb
   LDepth := 0;
   while (ATypeSym <> NIL_SYM) and (LDepth < 32) do
   begin
@@ -4447,7 +4531,7 @@ begin
     LScope := FModel.Symbols[ATypeSym].MemberScope;
     if LScope <> NIL_SCOPE then
     begin
-      Result := FModel.FindLocalH(LScope, ANameLower, LHash);
+      Result := FModel.FindLocal(LScope, AKey);
       if Result <> NIL_SYM then
         Exit;
     end;
@@ -4591,7 +4675,7 @@ begin
     Exit;
   LAnc := AncestorTypeSym(FModel.Scopes[LScope].StructSym);
   if LAnc <> NIL_SYM then
-    Result := FindMemberUpChain(LAnc, NodeNameLower(ANode));
+    Result := FindMemberUpChain(LAnc, NodeKey(ANode));
 end;
 
 function TPasSemaResolver.WithTargetTypeSym(ANode: Integer): Integer;
@@ -4637,7 +4721,7 @@ begin
         LHead := AncestorTypeSym(FModel.Scopes[LScope].StructSym);
         if LHead = NIL_SYM then
           Exit;
-        LHead := FindMemberUpChain(LHead, NodeNameLower(LName));
+        LHead := FindMemberUpChain(LHead, NodeKey(LName));
         if LHead <> NIL_SYM then
           Result := FModel.Symbols[LHead].TypeSym;
       end;
@@ -4672,7 +4756,7 @@ begin
           LBaseType := WithTargetTypeSym(LBase);
           if LBaseType = NIL_SYM then
             Exit;
-          LHead := FindMemberUpChain(LBaseType, NodeNameLower(LName));
+          LHead := FindMemberUpChain(LBaseType, NodeKey(LName));
           if LHead = NIL_SYM then
             Exit;
           // Retroactively record it - the same thing CrossType would do
@@ -5375,6 +5459,10 @@ var
   begin
     // One report per offending node: nested loops mean the same assignment is
     // reached by more than one enclosing walk, and dcc reports it once.
+    // Sized on the first, as FReported is: nearly every unit flags none, and
+    // the array is as long as the tree.
+    if LFlagged = nil then
+      SetLength(LFlagged, Length(FTree.Nodes));
     if LFlagged[ANode] then
       Exit;
     LFlagged[ANode] := True;
@@ -5425,7 +5513,6 @@ var
   end;
 
 begin
-  SetLength(LFlagged, Length(FTree.Nodes));
   for LIdx := 0 to High(FTree.Nodes) do
   begin
     if not (KindOf(LIdx) in [nkForStmt, nkForInStmt]) then

@@ -644,6 +644,16 @@ type
     // last: what SelectOverload compares two candidates by (CompareArgCodes).
     FArgCls: Integer;
     FCandCodes: TSemaArgCodes;
+    // What ConstFacts, OrdNameValue and ArgFacts answer: one closure each
+    // per typer, made on first use. They capture Self alone, so one serves
+    // every call - a new one per call was a heap object each time. A typer
+    // works on one thread, and its closures are not kept past it.
+    FConstFacts: TSemaConstFactsFunc;
+    FOrdNameValue: TSemaOrdNameValue;
+    FArgFacts: TSemaArgFactsProc;
+    function MakeConstFacts: TSemaConstFactsFunc;
+    function MakeOrdNameValue: TSemaOrdNameValue;
+    function MakeArgFacts: TSemaArgFactsProc;
     function Kind(N: Integer): TPasNodeKind; inline;
     function Child(N: Integer): Integer; inline;
     function Sib(N: Integer): Integer; inline;
@@ -2992,6 +3002,7 @@ var
   LUser: TSemaConv;
   LOps: Boolean;
   LPLo, LPHi: Int64;
+  LParKind: TSemaConvKind;
 begin
   Result := 0;
   ARank := 0;
@@ -3124,15 +3135,18 @@ begin
             AConv.Facts.RealLit or AConv.OpRange or AConv.AnsiElem) and
        (Same(AParX, AArgX) or Same(ACanonParX, ACanonArgX)) then
       Exit(2);
-    LRank := ConvRank(AConv^, ParConvKind(ACanonParX), FWideExt);
-    if AConv.AnsiElem and (ParConvKind(ACanonParX) = cnkAnsiChar) then
+    // The parameter's kind, read once for the rules of this block: it is
+    // the type's alone (its category and operator facts), and not cheap.
+    LParKind := ParConvKind(ACanonParX);
+    LRank := ConvRank(AConv^, LParKind, FWideExt);
+    if AConv.AnsiElem and (LParKind = cnkAnsiChar) then
       LRank := (ConvRank(AConv^, cnkAnsiString, FWideExt) +
         ConvRank(AConv^, cnkShortString, FWideExt)) div 2;
     // A parameter of a SUBRANGE type has no conversion kind of its own: an
     // integer one ranks with the integers of its size (SubrangeParRawRank),
     // a character one as a Char - `F(C)` for a Char takes F(TSubC) for
     // `'a'..'z'` over F(string) (lane-d Sets D, P).
-    if (LRank < 0) and (ParConvKind(ACanonParX) = cnkNone) then
+    if (LRank < 0) and (LParKind = cnkNone) then
       case Cat(ACanonParX) of
         tcInteger:
           if OrdRange(ACanonParX, LPLo, LPHi) then
@@ -3144,13 +3158,12 @@ begin
     // A PChar reaches no ShortString parameter in an overload set, though a
     // lone one takes it; a PAnsiChar does (6.3.1; n1 Set S, m2 Set N, lane-d
     // Set S).
-    if (AConv.Kind = cnkPChar) and
-       (ParConvKind(ACanonParX) = cnkShortString) then
+    if (AConv.Kind = cnkPChar) and (LParKind = cnkShortString) then
       Exit(-1);
     // A ShortString for a `string[N]` may lose characters: below Variant,
     // an untyped parameter and the other string kinds (lane-d Set S).
     if (AConv.Kind = cnkShortString) and (LRank > 0) and
-       (ParConvKind(ACanonParX) = cnkShortString) and
+       (LParKind = cnkShortString) and
        not Same(ACanonParX, ACanonArgX) and XValid(ACanonArgX) and
        (Model(ACanonArgX).Symbols[ACanonArgX.Sym].Kind = skBuiltinType) and
        (Model(ACanonParX).Symbols[ACanonParX.Sym].Kind <> skBuiltinType) then
@@ -6336,12 +6349,70 @@ begin
   Result := oaNone;
 end;
 
+{ The value of the decimal integer literal ANode, read off its token's own
+  characters with the `_` separators skipped - no string is made of it:
+  TryStrToUInt64's answer without its conversion setup. False when the
+  literal is not decimal digits alone (a `$`, `%` or `&` spelling, anything
+  unexpected) or runs past High(UInt64) - the caller's reading of the text
+  answers those. }
+function DecimalLiteralValue(const ATree: TPasTree; ANode: Integer;
+  out AValue: UInt64): Boolean;
+var
+  LText: PChar;
+  LLen, LIdx: Integer;
+  LDigit: UInt64;
+begin
+  Result := False;
+  AValue := 0;
+  ATree.NodeSlice(ANode, LText, LLen);
+  for LIdx := 0 to LLen - 1 do
+    if LText[LIdx] <> '_' then
+    begin
+      if (LText[LIdx] < '0') or (LText[LIdx] > '9') then
+        Exit(False);
+      LDigit := UInt64(Ord(LText[LIdx]) - Ord('0'));
+      if AValue > (High(UInt64) - LDigit) div 10 then
+        Exit(False);
+      AValue := AValue * 10 + LDigit;
+      Result := True;   // a digit at least
+    end;
+end;
+
 function IntLiteralValue(const ATree: TPasTree; ANode: Integer;
   out AValue: Int64): Boolean;
 var
-  LTxt: string;
   LU: UInt64;
-  LIdx: Integer;
+
+  // A `%` or `$` literal, by its text. A decimal one is
+  // DecimalLiteralValue's: one it refused has a stray character or is past
+  // High(UInt64), and is no value.
+  function Spelled(out AU: UInt64): Boolean;
+  var
+    LTxt: string;
+    LIdx: Integer;
+  begin
+    Result := False;
+    AU := 0;
+    LTxt := ATree.NodeText(ANode);
+    if Pos('_', LTxt) > 0 then
+      LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
+    if (LTxt = '') or CharInSet(LTxt[1], ['0'..'9']) then
+      Exit;
+    if LTxt[1] = '%' then
+    begin
+      for LIdx := 2 to Length(LTxt) do
+      begin
+        if not CharInSet(LTxt[LIdx], ['0', '1']) or
+           (AU > High(UInt64) shr 1) then
+          Exit;
+        AU := (AU shl 1) or UInt64(Ord(LTxt[LIdx]) - Ord('0'));
+      end;
+    end
+    else if not TryStrToUInt64(LTxt, AU) then
+      Exit;
+    Result := True;
+  end;
+
 begin
   Result := False;
   AValue := 0;
@@ -6362,36 +6433,9 @@ begin
   end;
   if ATree.Nodes[ANode].Kind <> nkIntLit then
     Exit;
-  LTxt := ATree.NodeText(ANode);
-  if Pos('_', LTxt) > 0 then
-    LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
-  if LTxt = '' then
-    Exit;
-  if CharInSet(LTxt[1], ['0'..'9']) then
-  begin
-    // Decimal, the usual literal, read here: TryStrToUInt64's answer
-    // without its conversion setup (a digit past High(UInt64) is none).
-    LU := 0;
-    for LIdx := 1 to Length(LTxt) do
-    begin
-      if not CharInSet(LTxt[LIdx], ['0'..'9']) or
-         (LU > (High(UInt64) - UInt64(Ord(LTxt[LIdx]) - Ord('0'))) div 10) then
-        Exit;
-      LU := LU * 10 + UInt64(Ord(LTxt[LIdx]) - Ord('0'));
-    end;
-  end
-  else if LTxt[1] = '%' then
-  begin
-    LU := 0;
-    for LIdx := 2 to Length(LTxt) do
-    begin
-      if not CharInSet(LTxt[LIdx], ['0', '1']) or
-         (LU > High(UInt64) shr 1) then
-        Exit;
-      LU := (LU shl 1) or UInt64(Ord(LTxt[LIdx]) - Ord('0'));
-    end;
-  end
-  else if not TryStrToUInt64(LTxt, LU) then
+  // Decimal, the usual literal, straight off the token; the text - a string
+  // made, a managed local - only for another spelling (Spelled).
+  if not DecimalLiteralValue(ATree, ANode, LU) and not Spelled(LU) then
     Exit;
   if LU > UInt64(High(Int64)) then
     Exit;
@@ -6401,8 +6445,40 @@ end;
 
 function OrdinalNodeValue(const ATree: TPasTree; ANode, ADepth: Integer;
   const AName: TSemaOrdNameValue; out AValue: Int64): Boolean;
-var
-  LTxt: string;
+
+  // A character literal's ordinal (`'a'`, `''''`, `#65`, `^M`), by its text
+  // - out of line: the string is a managed local, and a name or a number,
+  // the usual node, makes none.
+  function CharLiteral: Boolean;
+  var
+    LTxt: string;
+  begin
+    Result := False;
+    LTxt := ATree.NodeText(ANode);
+    if ATree.Nodes[ANode].Kind = nkCaretChar then
+    begin
+      if Length(LTxt) = 2 then
+      begin
+        AValue := Ord(UpCase(LTxt[2])) xor $40;
+        Result := True;
+      end;
+    end
+    else if (Length(LTxt) = 3) and (LTxt[1] = '''') and (LTxt[3] = '''') then
+    begin
+      AValue := Ord(LTxt[2]);
+      Result := True;
+    end
+    else if LTxt = '''''''''' then
+    begin
+      AValue := Ord('''');
+      Result := True;
+    end
+    else if (Length(LTxt) > 1) and (LTxt[1] = '#') and
+            (Pos('#', LTxt, 2) = 0) and (Pos('''', LTxt) = 0) then
+      Result := TryStrToInt64(StringReplace(Copy(LTxt, 2, MaxInt), '_',
+        '', [rfReplaceAll]), AValue);
+  end;
+
 begin
   Result := False;
   AValue := 0;
@@ -6428,33 +6504,8 @@ begin
           Result := True;
         end;
       end;
-    nkStrLit:
-      begin
-        LTxt := ATree.NodeText(ANode);
-        if (Length(LTxt) = 3) and (LTxt[1] = '''') and (LTxt[3] = '''') then
-        begin
-          AValue := Ord(LTxt[2]);
-          Result := True;
-        end
-        else if LTxt = '''''''''' then
-        begin
-          AValue := Ord('''');
-          Result := True;
-        end
-        else if (Length(LTxt) > 1) and (LTxt[1] = '#') and
-                (Pos('#', LTxt, 2) = 0) and (Pos('''', LTxt) = 0) then
-          Result := TryStrToInt64(StringReplace(Copy(LTxt, 2, MaxInt), '_',
-            '', [rfReplaceAll]), AValue);
-      end;
-    nkCaretChar:
-      begin
-        LTxt := ATree.NodeText(ANode);
-        if Length(LTxt) = 2 then
-        begin
-          AValue := Ord(UpCase(LTxt[2])) xor $40;
-          Result := True;
-        end;
-      end;
+    nkStrLit, nkCaretChar:
+      Result := CharLiteral;
     nkIdent, nkMember:
       Result := Assigned(AName) and AName(ANode, ADepth + 1, AValue);
   end;
@@ -6480,9 +6531,98 @@ function ConstExprKind(const ATree: TPasTree; ANode, ADepth: Integer;
     end;
   end;
 
-var
-  LCallee, LArg: Integer;
-  LF, LA: TSemaConstFacts;
+  // A name: a constant by its facts. Out of line, as Call is: the facts are
+  // managed records, and the literals and operators most of a constant
+  // expression is made of ask for none.
+  function Name(N: Integer): TSemaConstKind;
+  var
+    LF: TSemaConstFacts;
+  begin
+    Result := sckNone;
+    LF := AFacts(N, ADepth);
+    if LF.Role = scrConst then
+    begin
+      if LF.Typed then
+        Result := sckTyped
+      else
+        Result := sckValue;
+    end
+    // A bare parameterless intrinsic: Pi.
+    else if (LF.Role = scrIntrinsic) and
+            (PasIntrinsicFold(LF.Intrinsic) = ifAlways) then
+      Result := sckValue;
+  end;
+
+  // A typecast or an intrinsic over constants.
+  function Call(N: Integer): TSemaConstKind;
+  var
+    LCallee, LArg: Integer;
+    LF, LA: TSemaConstFacts;
+  begin
+    Result := sckNone;
+    LCallee := ATree.Nodes[N].FirstChild;
+    if LCallee = NIL_NODE then
+      Exit;
+    LArg := ATree.Nodes[LCallee].NextSibling;
+    LF := AFacts(LCallee, ADepth);
+    case LF.Role of
+      scrType:
+        // A typecast of one constant - a string or a character one to
+        // a pointer type is an address, no constant (`PChar('abc')`,
+        // `PChar(KC)`); what the argument is must be known for that.
+        if (LArg <> NIL_NODE) and
+           (ATree.Nodes[LArg].NextSibling = NIL_NODE) and IsConst(LArg) then
+        begin
+          if LF.Cat <> tcPointer then
+            Exit(sckTyped);
+          LA := AFacts(LArg, ADepth);
+          if not (LA.Cat in [tcUnknown, tcString, tcChar]) then
+            Result := sckTyped;
+        end;
+      scrIntrinsic:
+        case PasIntrinsicFold(LF.Intrinsic) of
+          ifAlways:
+            Result := sckValue;
+          ifSizeOf:
+            if (LArg <> NIL_NODE) and
+               not AFacts(LArg, ADepth).OpenArray then
+              Result := sckValue;
+          ifArgs:
+            if AllConst(LArg) then
+              Result := sckValue;
+          ifPtr:
+            if AllConst(LArg) then
+              Result := sckTyped;
+          ifIntArg:
+            if (LArg <> NIL_NODE) and IsConst(LArg) and
+               (AFacts(LArg, ADepth).Cat = tcInteger) then
+              Result := sckValue;
+          ifHigh:
+            if LArg <> NIL_NODE then
+            begin
+              LA := AFacts(LArg, ADepth);
+              if (LA.Role = scrType) or
+                 ((LA.Role in [scrConst, scrValue]) and
+                  (LA.Cat <> tcUnknown) and not LA.RunTime and
+                  not LA.OpenArray) then
+                Result := sckValue;
+            end;
+          ifLength:
+            if (LArg <> NIL_NODE) and
+               (AFacts(LArg, ADepth).StaticArray or IsConst(LArg)) then
+              Result := sckValue;
+          ifDefault:
+            if LArg <> NIL_NODE then
+            begin
+              LA := AFacts(LArg, ADepth);
+              if (LA.Role = scrType) and not LA.StaticArray and
+                 not (LA.Cat in [tcUnknown, tcRecord, tcVariant]) then
+                Result := sckTyped;
+            end;
+        end;
+    end;
+  end;
+
 begin
   Result := sckNone;
   if ADepth > 8 then
@@ -6510,84 +6650,9 @@ begin
          AllConst(ATree.Nodes[ANode].FirstChild) then
         Result := sckValue;
     nkIdent, nkMember:
-      begin
-        LF := AFacts(ANode, ADepth);
-        if LF.Role = scrConst then
-        begin
-          if LF.Typed then
-            Result := sckTyped
-          else
-            Result := sckValue;
-        end
-        // A bare parameterless intrinsic: Pi.
-        else if (LF.Role = scrIntrinsic) and
-                (PasIntrinsicFold(LF.Intrinsic) = ifAlways) then
-          Result := sckValue;
-      end;
+      Result := Name(ANode);
     nkCall:
-      begin
-        LCallee := ATree.Nodes[ANode].FirstChild;
-        if LCallee = NIL_NODE then
-          Exit;
-        LArg := ATree.Nodes[LCallee].NextSibling;
-        LF := AFacts(LCallee, ADepth);
-        case LF.Role of
-          scrType:
-            // A typecast of one constant - a string or a character one to
-            // a pointer type is an address, no constant (`PChar('abc')`,
-            // `PChar(KC)`); what the argument is must be known for that.
-            if (LArg <> NIL_NODE) and
-               (ATree.Nodes[LArg].NextSibling = NIL_NODE) and IsConst(LArg) then
-            begin
-              if LF.Cat <> tcPointer then
-                Exit(sckTyped);
-              LA := AFacts(LArg, ADepth);
-              if not (LA.Cat in [tcUnknown, tcString, tcChar]) then
-                Result := sckTyped;
-            end;
-          scrIntrinsic:
-            case PasIntrinsicFold(LF.Intrinsic) of
-              ifAlways:
-                Result := sckValue;
-              ifSizeOf:
-                if (LArg <> NIL_NODE) and
-                   not AFacts(LArg, ADepth).OpenArray then
-                  Result := sckValue;
-              ifArgs:
-                if AllConst(LArg) then
-                  Result := sckValue;
-              ifPtr:
-                if AllConst(LArg) then
-                  Result := sckTyped;
-              ifIntArg:
-                if (LArg <> NIL_NODE) and IsConst(LArg) and
-                   (AFacts(LArg, ADepth).Cat = tcInteger) then
-                  Result := sckValue;
-              ifHigh:
-                if LArg <> NIL_NODE then
-                begin
-                  LA := AFacts(LArg, ADepth);
-                  if (LA.Role = scrType) or
-                     ((LA.Role in [scrConst, scrValue]) and
-                      (LA.Cat <> tcUnknown) and not LA.RunTime and
-                      not LA.OpenArray) then
-                    Result := sckValue;
-                end;
-              ifLength:
-                if (LArg <> NIL_NODE) and
-                   (AFacts(LArg, ADepth).StaticArray or IsConst(LArg)) then
-                  Result := sckValue;
-              ifDefault:
-                if LArg <> NIL_NODE then
-                begin
-                  LA := AFacts(LArg, ADepth);
-                  if (LA.Role = scrType) and not LA.StaticArray and
-                     not (LA.Cat in [tcUnknown, tcRecord, tcVariant]) then
-                    Result := sckTyped;
-                end;
-            end;
-        end;
-      end;
+      Result := Call(ANode);
   end;
 end;
 
@@ -7184,12 +7249,31 @@ var
     Result := True;
   end;
 
-var
-  LF: TSemaConstFacts;
+  // The name N, of value LV, as an operator's operand: an integer constant
+  // - one initialized by a typecast a value of its type (`not KC` of `KC =
+  // Cardinal(5)` is 4294967290). Out of line: its facts are a managed
+  // record, and a literal, an operator or a name read by its value alone
+  // asks for none.
+  function NameOperand(N: Integer): Boolean;
+  var
+    LF: TSemaConstFacts;
+  begin
+    LF := AFacts(N, ADepth);
+    Result := (LF.Role = scrConst) and (LF.Cat = tcInteger);
+    if not Result then
+      Exit;
+    AF := ByValueFacts(LV);
+    if LF.Typed and (LF.Rank > 0) then
+    begin
+      AF.IntConst := False;
+      AF.Rank := LF.Rank;
+      AF.Unsigned := LF.Unsigned;
+    end;
+  end;
+
 begin
   Result := False;
   AF := Default(TSemaOpFacts);
-  LF := Default(TSemaConstFacts);
   if (ADepth > 8) or (ANest > 64) then
     Exit;
   ANode := PeelParens(ATree, ANode);
@@ -7224,28 +7308,16 @@ begin
     nkCall:
       Result := Call(ANode);
     nkIdent, nkMember:
-      begin
-        // The value first: a chain of constants past the depth cap then
-        // fails without asking each link's facts as well.
-        if not OrdinalNodeValue(ATree, ANode, ADepth, AName, LV) then
-          Exit;
+      // The value first: a chain of constants past the depth cap then
+      // fails without asking each link's facts as well.
+      if OrdinalNodeValue(ATree, ANode, ADepth, AName, LV) then
         if AOperand then
+          Result := NameOperand(ANode)
+        else
         begin
-          LF := AFacts(ANode, ADepth);
-          if (LF.Role <> scrConst) or (LF.Cat <> tcInteger) then
-            Exit;
+          AF := ByValueFacts(LV);
+          Result := True;
         end;
-        AF := ByValueFacts(LV);
-        // A true constant initialized by a typecast is a value of its type
-        // (`not KC` of `KC = Cardinal(5)` is 4294967290).
-        if AOperand and LF.Typed and (LF.Rank > 0) then
-        begin
-          AF.IntConst := False;
-          AF.Rank := LF.Rank;
-          AF.Unsigned := LF.Unsigned;
-        end;
-        Result := True;
-      end;
     nkStrLit, nkCaretChar:
       if not AOperand and OrdinalNodeValue(ATree, ANode, ADepth, AName, LV) then
       begin
@@ -7441,12 +7513,77 @@ end;
 
 function PasLiteralTypeName(const ATree: TPasTree; ANode: Integer;
   ANegated, AIs64: Boolean): string;
+
+  // An integer literal's value by its text: a `$`, `%` or `&` spelling, and
+  // whatever DecimalLiteralValue refused. Out of line, as ReadsAsCurrency
+  // is: the text is a managed local, and the usual literal makes none.
+  function Spelled(out AU: UInt64): Boolean;
+  var
+    LTxt: string;
+    LIdx: Integer;
+  begin
+    Result := False;
+    AU := 0;
+    LTxt := PasNumLiteralText(ATree.NodeText(ANode));
+    if LTxt = '' then
+      Exit;
+    if LTxt[1] = '%' then
+    begin
+      // Binary: TryStrToUInt64 knows `$` but not `%`.
+      for LIdx := 2 to Length(LTxt) do
+      begin
+        if not CharInSet(LTxt[LIdx], ['0', '1']) or (AU > High(UInt64) shr 1) then
+          Exit;
+        AU := (AU shl 1) or UInt64(Ord(LTxt[LIdx]) - Ord('0'));
+      end;
+    end
+    else if not TryStrToUInt64(LTxt, AU) then
+      Exit;
+    Result := True;
+  end;
+
+  // Is the real literal one a 64-bit target reads as Currency: written
+  // without an exponent, with at most four fractional digits, inside
+  // Currency's range?
+  function ReadsAsCurrency: Boolean;
+  var
+    LTxt: string;
+    LIdx, LFrac: Integer;
+    LHasExp, LInFrac: Boolean;
+    LVal: Extended;
+  begin
+    Result := False;
+    LTxt := StringReplace(ATree.NodeText(ANode), '_', '',
+      [rfReplaceAll]);
+    LHasExp := False;
+    LInFrac := False;
+    LFrac := 0;
+    for LIdx := 1 to Length(LTxt) do
+      case LTxt[LIdx] of
+        'e', 'E':
+          LHasExp := True;
+        '.':
+          LInFrac := True;
+      else
+        if LInFrac and not LHasExp then
+          Inc(LFrac);
+      end;
+    if LHasExp or (LFrac > 4) then
+      Exit;
+    // Currency's range: |v| <= 922337203685477.5807. The text is decimal
+    // with at most four fractional digits, so an Extended reads it
+    // exactly enough for this comparison (the boundary itself has 19
+    // significant digits, within Extended's 64-bit mantissa on Win32;
+    // on a Double-sized Extended it rounds, and dcc's own comparison is
+    // over the same Double - probed at the boundary both ways).
+    if not TryStrToFloat(LTxt, LVal, TFormatSettings.Invariant) then
+      Exit;
+    Result := not (Abs(LVal) > 922337203685477.5807);
+  end;
+
 var
-  LTxt: string;
-  LIdx, LUnits, LFrac: Integer;
+  LUnits: Integer;
   LU: UInt64;
-  LHasExp, LInFrac: Boolean;
-  LVal: Extended;
 begin
   Result := '';
   if ANode = NIL_NODE then
@@ -7454,21 +7591,7 @@ begin
   case ATree.Nodes[ANode].Kind of
     nkIntLit:
       begin
-        LTxt := PasNumLiteralText(ATree.NodeText(ANode));
-        if LTxt = '' then
-          Exit;
-        if LTxt[1] = '%' then
-        begin
-          // Binary: TryStrToUInt64 knows `$` but not `%`.
-          LU := 0;
-          for LIdx := 2 to Length(LTxt) do
-          begin
-            if not CharInSet(LTxt[LIdx], ['0', '1']) or (LU > High(UInt64) shr 1) then
-              Exit;
-            LU := (LU shl 1) or UInt64(Ord(LTxt[LIdx]) - Ord('0'));
-          end;
-        end
-        else if not TryStrToUInt64(LTxt, LU) then
+        if not DecimalLiteralValue(ATree, ANode, LU) and not Spelled(LU) then
           Exit;
         if ANegated then
         begin
@@ -7489,39 +7612,10 @@ begin
       end;
 
     nkRealLit:
-      begin
+      if AIs64 and ReadsAsCurrency then
+        Result := 'currency'
+      else
         Result := 'extended';
-        if not AIs64 then
-          Exit;
-        LTxt := StringReplace(ATree.NodeText(ANode), '_', '',
-          [rfReplaceAll]);
-        LHasExp := False;
-        LInFrac := False;
-        LFrac := 0;
-        for LIdx := 1 to Length(LTxt) do
-          case LTxt[LIdx] of
-            'e', 'E':
-              LHasExp := True;
-            '.':
-              LInFrac := True;
-          else
-            if LInFrac and not LHasExp then
-              Inc(LFrac);
-          end;
-        if LHasExp or (LFrac > 4) then
-          Exit;
-        // Currency's range: |v| <= 922337203685477.5807. The text is decimal
-        // with at most four fractional digits, so an Extended reads it
-        // exactly enough for this comparison (the boundary itself has 19
-        // significant digits, within Extended's 64-bit mantissa on Win32;
-        // on a Double-sized Extended it rounds, and dcc's own comparison is
-        // over the same Double - probed at the boundary both ways).
-        if not TryStrToFloat(LTxt, LVal, TFormatSettings.Invariant) then
-          Exit;
-        if Abs(LVal) > 922337203685477.5807 then
-          Exit;
-        Result := 'currency';
-      end;
 
     nkCaretChar:
       Result := 'char';
@@ -8565,6 +8659,15 @@ end;
 // FoldedCallOpFacts' view of an intrinsic's argument here: its ExprType, a
 // one-character literal a Char (`Ord('A')` is Ord of a Char).
 function TPasSemaTyper.ArgFacts: TSemaArgFactsProc;
+begin
+  // Made apart (MakeArgFacts): a routine that holds an anonymous method
+  // allocates its frame on every entry, whichever branch runs.
+  if not Assigned(FArgFacts) then
+    FArgFacts := MakeArgFacts();
+  Result := FArgFacts;
+end;
+
+function TPasSemaTyper.MakeArgFacts: TSemaArgFactsProc;
 begin
   Result :=
     procedure(AArg: Integer; out AOrd: TSemaOrdFacts; out AOp: TSemaOpFacts)
@@ -10556,6 +10659,13 @@ end;
 // False.
 function TPasSemaTyper.OrdNameValue: TSemaOrdNameValue;
 begin
+  if not Assigned(FOrdNameValue) then
+    FOrdNameValue := MakeOrdNameValue();   // apart, as ArgFacts' is
+  Result := FOrdNameValue;
+end;
+
+function TPasSemaTyper.MakeOrdNameValue: TSemaOrdNameValue;
+begin
   Result :=
     function(ANode, ADepth: Integer; out AValue: Int64): Boolean
     var
@@ -10602,6 +10712,13 @@ end;
   inline at a declaration (`A: array of Integer`, `S: string[10]`) by that
   declaration's type node. }
 function TPasSemaTyper.ConstFacts: TSemaConstFactsFunc;
+begin
+  if not Assigned(FConstFacts) then
+    FConstFacts := MakeConstFacts();   // apart, as ArgFacts' is
+  Result := FConstFacts;
+end;
+
+function TPasSemaTyper.MakeConstFacts: TSemaConstFactsFunc;
 begin
   Result :=
     function(ANode, ADepth: Integer): TSemaConstFacts

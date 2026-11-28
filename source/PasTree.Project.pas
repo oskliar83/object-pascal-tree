@@ -100,6 +100,7 @@ begin
       var
         LPP: TPasPreprocessor;
         LPre: TPasPreprocessed;
+        LRes: ^TPasFileResult;
       begin
         LPP := TPasPreprocessor.Create(FSourceManager, LBaseDefines,
           DEFAULT_COMPILER_VERSION,
@@ -107,9 +108,11 @@ begin
           LInfo.ExtendedAlign, LInfo.Extended80Align);
         try
           LPre := LPP.Process(AFiles[AIndex]);
-          LResults[AIndex].FileName := AFiles[AIndex];
-          LResults[AIndex].Tree :=
-            TPasParser.ParseFile(LPre, LResults[AIndex].ParseDiags);
+          // One element address: LResults is sized before the loop and never
+          // resized inside it, and each index belongs to one worker.
+          LRes := @LResults[AIndex];
+          LRes.FileName := AFiles[AIndex];
+          LRes.Tree := TPasParser.ParseFile(LPre, LRes.ParseDiags);
         finally
           LPP.Free;
         end;

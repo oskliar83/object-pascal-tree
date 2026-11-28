@@ -2239,8 +2239,17 @@ begin
 end;
 
 procedure TPasSemaModel.JoinScope(AScope, AAdditional: Integer);
+var
+  LScope: PSemaScope;
+  LCount: Integer;
 begin
-  Scopes[AScope].Additional := Scopes[AScope].Additional + [AAdditional];
+  // Grown in place, not `Additional + [AAdditional]`: that built a
+  // one-element array and a concatenation per join. SetLength copies a
+  // shared array first, so a holder of the old one keeps it as it was.
+  LScope := Scopes[AScope];
+  LCount := Length(LScope.Additional);
+  SetLength(LScope.Additional, LCount + 1);
+  LScope.Additional[LCount] := AAdditional;
 end;
 
 procedure TPasSemaModel.JoinScopeShadowing(AScope, AShadowing,
@@ -2307,27 +2316,30 @@ end;
 
 function TPasSemaModel.NewSymbol(AScope: Integer; AKind: TSemaSymbolKind;
   ADeclNode: Integer): Integer;
+var
+  LS: ^TSemaSymbol;   // the new slot, addressed once: nothing below grows the arena
 begin
   GrowSyms;
   Result := FSymCount;
   Inc(FSymCount);
-  Symbols[Result].Kind := AKind;
-  Symbols[Result].DeclNode := ADeclNode;
-  Symbols[Result].Scope := AScope;
-  Symbols[Result].TypeSym := NIL_SYM;
-  Symbols[Result].TypeNode := NIL_NODE;
+  LS := @Symbols[Result];
+  LS.Kind := AKind;
+  LS.DeclNode := ADeclNode;
+  LS.Scope := AScope;
+  LS.TypeSym := NIL_SYM;
+  LS.TypeNode := NIL_NODE;
   // sfClassMember: declared in a struct's member scope - the one place every
   // symbol is made, so no collector can miss it.
   if (AScope >= 0) and (AScope < Scopes.Count) and
      (Scopes[AScope].Kind = sckStruct) then
-    Symbols[Result].Flags := [sfClassMember]
+    LS.Flags := [sfClassMember]
   else
-    Symbols[Result].Flags := [];
-  Symbols[Result].Visibility := svDefault;
-  Symbols[Result].NextOverload := NIL_SYM;
-  Symbols[Result].MemberScope := NIL_SCOPE;
-  Symbols[Result].TypeCat := tcUnknown;
-  Symbols[Result].NumRank := 0;
+    LS.Flags := [];
+  LS.Visibility := svDefault;
+  LS.NextOverload := NIL_SYM;
+  LS.MemberScope := NIL_SCOPE;
+  LS.TypeCat := tcUnknown;
+  LS.NumRank := 0;
 end;
 
 function TPasSemaModel.AddSymbol(AScope: Integer; AKind: TSemaSymbolKind;
