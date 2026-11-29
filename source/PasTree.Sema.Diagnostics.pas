@@ -128,6 +128,14 @@ const
     'used in ''%s''';
   SH2219_PrivateUnused = 'H2219 Private symbol ''%s'' declared but never ' +
     'used';
+  // The flow analysis of a routine's body (spec 5.8).
+  SH2077_ValueNeverUsed = 'H2077 Value assigned to ''%s'' never used';
+  SW1035_ReturnUndefined = 'W1035 Return value of function ''%s'' might ' +
+    'be undefined';
+  SW1036_NotInitialized = 'W1036 Variable ''%s'' might not have been ' +
+    'initialized';
+  SW1037_ForVarUndefined = 'W1037 FOR-Loop variable ''%s'' may be ' +
+    'undefined after loop';
   SH2509_TypeParamConflict ='H2509 Identifier ''%s'' conflicts with type ' +
     'parameters of container type';
   // A method's implementation heading whose parameter types are not its

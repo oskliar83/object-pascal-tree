@@ -99,14 +99,17 @@ type
   // `dynamic` or `override` (a call dispatched through it is reported a
   // second time, 2.5.2). All five are stamped by StampHintFlags and ONLY for
   // a model that reports warnings (ReportOptions): with the option off no
-  // symbol carries one and nothing is read for them. 22 flags - the set is
-  // still four bytes, the record still 48.
+  // symbol carries one and nothing is read for them. sfNoReturn: a routine
+  // declared `noreturn` (6.8.1) - what follows a call of it is not reached;
+  // stamped with them, for a model that reports hints too (the flow
+  // analysis reads it of a callee in whatever unit declares it). 23 flags -
+  // the set is still four bytes, the record still 48.
   TSemaSymbolFlag = (sfBuiltin, sfExternalUnresolved, sfStrict, sfOverload,
     sfClassMember, sfForward, sfHasBody, sfHasDefault, sfGeneric, sfVarArgs,
     sfDefaultArrayProp, sfInline, sfOverloadDirective, sfOverrideDirective,
     sfCompletesForward, sfWriteableConst, sfFixedString,
     sfHintDeprecated, sfHintLibrary, sfHintPlatform, sfHintExperimental,
-    sfVirtual);
+    sfVirtual, sfNoReturn);
   TSemaSymbolFlags = set of TSemaSymbolFlag;
 
 const
@@ -632,6 +635,12 @@ type
     // or a real overload choice) - the future overload-precise navigation
     // jump reads this.
     CallTargetX: TPasIntMap<TPasExtRef>;
+    // A `case` statement with no `else` whose labels the checks read (spec
+    // 5.3.2), for the flow analysis (5.8): 1 they list every value the
+    // selector's storage holds (a Boolean's two, a Byte's 256), 2 every
+    // value of its enumeration or subrange, 3 not every one. Filled only
+    // for a model that reports hints or warnings; no entry: not known.
+    CaseTotals: TPasIntMap<Byte>;
     // Phase 3c: cross-model typing (filled by the project driver; empty in a
     // standalone per-unit analysis). Entries exist only where they ADD to the
     // intra-unit result: a declared type / expression type that lives in
@@ -4023,7 +4032,9 @@ var
         else if Tree.NodeTextEquals(LChild, 'virtual') or
                 Tree.NodeTextEquals(LChild, 'dynamic') or
                 Tree.NodeTextEquals(LChild, 'override') then
-          Include(LFlags, sfVirtual);
+          Include(LFlags, sfVirtual)
+        else if Tree.NodeTextEquals(LChild, 'noreturn') then
+          Include(LFlags, sfNoReturn);
       end;
       LChild := Tree.Nodes[LChild].NextSibling;
     end;
@@ -4168,7 +4179,7 @@ var
   LVis: TPasVisibleToken;
   LDiag: TPasPPDiagnostic;
 begin
-  if roWarnings in ReportOptions then
+  if ReportOptions * [roWarnings, roHints] <> [] then
     StampHintFlags;
   ParseDiags := ParseDiags + ADiags;   // for a parse-donor hit - see ParseDiags
   for LIdx := 0 to High(ADiags) do

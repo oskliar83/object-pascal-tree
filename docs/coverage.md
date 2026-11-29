@@ -489,6 +489,45 @@ unless it says otherwise:
   ancestor, is completed by the project pass. Navigation before the project
   pass has run therefore sees a subset.
 
+### 5.8 Flow analysis of a body (H2077, W1035, W1036, W1037)
+
+Implemented with the option on (`docs/hints-and-warnings.md`). Every item
+below is a row dcc says and PasTree does not - never the reverse; the probes
+are `local/warnings/probe-b8` `x_*`.
+
+- **A body that numbers more than 31 variables is not judged.** dcc judges
+  the 31 heaviest (by reference count, more inside a loop); the weights and
+  the code generator's own temporaries are not modelled.
+- **A body with a label / `goto`, or with an `asm` statement, is not
+  judged** (dcc follows the jumps; the 32-bit compiler judges around an
+  `asm` statement).
+- **Not judged variables**: one of a type parameter `T` (and a Result of
+  one), the `E` of an `on` clause.
+- **H2077**: the store after `Assert(False)` (the assertions switch is not
+  read); the store before `V := V` (the optimization switch is not read:
+  the copy's read is kept); an in-place store through a cast (`V :=
+  Integer(V) + 1` in a loop); the stores feeding a dead right side whose
+  call-or-not is not known here (a property not read to its getter, `Pos`
+  for the 32-bit compiler); stores inside a branch of a condition that may
+  be a constant.
+- **W1036**: a read after an `Exit` inside a loop (dcc reports it at the
+  routine's `end` line); the element variable of a `for .. in` read after
+  the loop; a cast of a pointer to a string type, of a `Comp` / `Real48`
+  through `Double`; a variable assigned in every branch of a `case` whose
+  labels the checks did not read.
+- **W1035 / W1036 after a noreturn call nested inside a `try`** (`try if C
+  then V := 1 else Fatal; finally .. end; Use(V);` - dcc reads the code
+  after it as reached and reports, W1036 at the routine's `end` line).
+- **`repeat .. Continue .. until`**: dcc does not read the `Continue` as a
+  way to the `until`; a store after such a loop it calls dead is not
+  reported.
+- **W1037**: a counter undefined on one of two ways to the read (dcc
+  reports at the `for` line); a row dcc prints twice is said once.
+- **No verdict by design**: a variable passed to a callee no pass settled
+  (an overload not chosen, a procedural value, a late-bound call), written
+  to a property whose setter cannot be read, cast to a record or array
+  type, the Self of a helper call.
+
 ## 06-routines.md
 
 ### 6.2.6 Open array & `array of const` parameters

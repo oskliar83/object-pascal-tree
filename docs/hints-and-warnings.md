@@ -11,9 +11,10 @@ warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
 declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
 `H2365`, `H2509`, the string and character conversion warnings `W1014`,
 `W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
-warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073` and the
-unused hints `H2164`, `H2219` (all below). The other messages are added by later stages, each through the one
-helper below.
+warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073`, the
+unused hints `H2164`, `H2219` and the flow analysis's `H2077`, `W1035`,
+`W1036`, `W1037` (all below). The other messages are added by later
+stages, each through the one helper below.
 
 ## The option
 
@@ -454,6 +455,86 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 3.3.1 and 11.2.1.
 
+## Flow analysis: H2077, W1035, W1036, W1037
+
+A value stored that nothing reads, a function's Result that an exit leaves
+unassigned, a variable read that some way never assigned, a `for` counter
+read after its loop. The rules are spec 5.8 - each a dcc64 / dcc32 37.0
+probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
+(`tests/fixtures/flowwarn/probes.txt`: 44 programs, 1,984 rows).
+
+- **One analysis per body**, in the `hintuse` stage beside the unused
+  hints (`FlowPass` inside `TPasSemaProject.CheckUnusedHints`), for a
+  routine, an anonymous method, an initialization / finalization part, a
+  program's main block - when hints or warnings are on and the state after
+  the body's `end` reports one of the four. One scan of the body finds the
+  variables and what each of their names does; then two walks over the
+  statement tree with sets of variables as 32 bits - backward for the
+  stores nothing reads, forward for what is assigned on every way. No
+  graph is built and nothing is allocated per statement.
+- **The variables** are dcc's: locals, inline variables and constants,
+  value parameters and Result of a simple type - ordinal, real, pointer,
+  class, class reference, procedural - and a unit's or program's variable
+  whose every name stands in one initialization part or main block (never
+  one of a finalization part). A variable whose address is taken anywhere in the body (`@`, a
+  `var` / `out` / untyped / `const [Ref]` argument, a cast to a record or
+  array type, a property whose setter takes `var`, a helper method's Self)
+  or that a nested routine or an anonymous method names is not judged at
+  all, as in dcc.
+- **dcc's own reading, not a textbook's.** The folding of constant
+  conditions comes first (`if False`, `while True`, a `for` over constant
+  bounds runs at least once). A dead store whose right side makes no call
+  is removed with its reads - the cascade (`W := 1; V := W;` reports
+  both) - but not across a loop's back edge. `Inc(V)` and `V := V + X`
+  do not read `V` unless something reads it later; `V := F(V)` and
+  `N := N.Parent` do. A `case` listing every value of an enumeration is
+  read as complete at the read and as open afterwards: its W1036 stands at
+  the routine's `end` line, as dcc's does. Statements after an `Exit` in
+  its own list are read on. Result is read at the body's end only when the
+  end is reached (`Abort; Result := 0; end` is a dead store). A noreturn
+  call nested inside a `try` statement does not end the flow for dcc (only
+  one that is a statement of the try block itself does): here the code
+  after it is read on for the dead stores and nothing is said of what is
+  unassigned at that point.
+- **Facts of other units**: a callee's parameter modes, `noreturn`
+  (`sfNoReturn`, stamped with the hint flags from the declaration - a
+  light unit's interface carries it; for a `.dcu`, which keeps none, the
+  RTL's own noreturn routines by name), a property's setter, a local's
+  type. A `case` statement's completeness comes from the checks that read
+  its labels (`TPasSemaModel.CaseTotals`, filled only with the option on).
+- **No verdict rather than a guess.** A call whose callee no pass settled,
+  a condition that may be a constant dcc folds (it names no variable and
+  is not folded here), a right side that may or may not call, a property
+  that cannot be read to its setter: nothing is said of the variables
+  involved. A body with a label or an `asm` statement is not judged; nor
+  is one that numbers more than 31 variables - dcc judges the 31 heaviest
+  only, on both platforms, and which they are is not followed.
+- **Position and state.** W1036 / W1037 at the line the reading statement
+  begins on (a `case` at its selector, `Exit(V)` at the argument,
+  `until` at the condition), one row per variable - its first read;
+  H2077 at each dead store's first line; W1035 at the token after the
+  function's `end`. `TSemaDiag.Node` is the name read or stored - a host
+  takes the range from it. All under the state of the token after the
+  OUTERMOST routine's final `end`; none after the unit's first error.
+  Result is named as dcc names the routine (`TCls.M`, `Unit.TGen<T>.M`,
+  `Outer.[0]`).
+- **Libraries.** Nothing is reported inside a light unit or a `.dcu`.
+- **Incremental.** The rows are the unit's own, redone with it; the facts
+  behind them are declarations the unit already pairs with. The harness
+  scenario `flowwarn` (`PasTreeDiffHarness -scenario:flowwarn -module
+  -hints -warnings`: a callee turns noreturn, a parameter var then out, an
+  alias managed; an assignment and a use added and removed) is the gate.
+- **Cost** (hints and warnings on, beside the other passes):
+  single-threaded over the 665-unit library corpus +340 ms of 7.3 s
+  (+4.6%; the `hintuse` stage from ~650 to ~990 ms - half of it the scan
+  that finds each body's variables and reads their types, the rest the two
+  walks); the frozen client multi-threaded: the stage from ~90 to ~135 ms of
+  a 2.2 s light analysis, from ~550 to ~600 ms of a 5 s full one. With the
+  option off: nothing - the outputs are byte-identical.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+5.8.
+
 ## Not done
 
 - `E1030` for a hints / warnings directive dcc rejects (an unknown
@@ -461,5 +542,5 @@ Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
   dcc, but is not reported.
 - `W1079` (a `{$PUSHOPT}` still open at the end of the unit).
 - dcc stops reporting the routine-end messages after a unit's first error:
-  modelled for H2164 alone (the first error PasTree itself reports); a
-  program whose used unit failed (`F2063`) is still judged.
+  modelled for H2164 and the flow analysis (the first error PasTree itself
+  reports); a program whose used unit failed (`F2063`) is still judged.

@@ -1324,10 +1324,10 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..15] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..16] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
     'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir',
-    'declwarn', 'unusedhint');
+    'declwarn', 'unusedhint', 'flowwarn');
 
 var
   GScenarioDir: string;
@@ -1776,6 +1776,62 @@ begin
     begin
       ScenarioStep('ConsU.pas', LConsU(LBit));
       ScenarioStep('ConsU.pas', LConsU(0));
+    end;
+  end
+  // H2077 / W1035 / W1036 / W1037 (spec 5.8, run with -hints -warnings): the
+  // rows of a body are its own, but the facts behind them are another
+  // unit's: a callee turns noreturn (the function's W1035 goes), a parameter
+  // turns var, then out (the read's W1036 goes: the variable is passed by
+  // reference), an alias turns managed (the dead store's H2077 goes). Then
+  // the consumer's own edits: an assignment and a use added and removed.
+  else if SameText(AName, 'flowwarn') then
+  begin
+    var LHubF: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LStop, LMode, LAlias: string;
+      begin
+        LStop := ''; LMode := ''; LAlias := 'Integer';
+        if AMask and 1 <> 0 then LStop := ' noreturn;';
+        if AMask and 2 <> 0 then LMode := 'var ';
+        if AMask and 4 <> 0 then LMode := 'out ';
+        if AMask and 8 <> 0 then LAlias := 'string';
+        Result := Lines(['unit HubU;', 'interface', 'type',
+          '  TAlias = ' + LAlias + ';', 'procedure Stop;' + LStop,
+          'procedure Take(' + LMode + 'A: Integer);', 'implementation',
+          'procedure Stop; begin Halt; end;',
+          'procedure Take(' + LMode + 'A: Integer); begin end;', 'end.']);
+      end;
+    var LConsF: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LSet, LUse: string;
+      begin
+        LSet := ''; LUse := '';
+        if AMask and 1 <> 0 then LSet := '  V := 1;';
+        if AMask and 2 <> 0 then LUse := '  if W > 0 then Stop;';
+        Result := Lines(['unit ConsU;', 'interface', 'uses HubU;',
+          'implementation', 'function F(B: Boolean): Integer;', 'begin',
+          '  if B then Exit(1);', '  Stop;', 'end;', 'procedure P1;',
+          'var V: Integer;', 'begin', '  Take(V);', 'end;', 'procedure P2;',
+          'var A: TAlias;', 'begin', '  A := Default(TAlias);', 'end;',
+          'procedure P3;', 'var V, W, I: Integer;', 'begin', LSet,
+          '  W := V;', LUse, '  for I := 0 to 3 do Take(I);', '  W := I;',
+          'end;', 'end.']);
+      end;
+    ScenarioFile('HubU.pas', LHubF(0));
+    ScenarioFile('ConsU.pas', LConsF(0));
+    ScenarioFile('AppU.dpr', Lines(['program AppU;', 'uses HubU, ConsU;',
+      'begin', 'end.']));
+    for var LBit in [1, 2, 4, 8, 11] do
+    begin
+      ScenarioStep('HubU.pas', LHubF(LBit));
+      ScenarioStep('HubU.pas', LHubF(0));
+    end;
+    for var LBit in [1, 2, 3] do
+    begin
+      ScenarioStep('ConsU.pas', LConsF(LBit));
+      ScenarioStep('ConsU.pas', LConsF(0));
     end;
   end;
 
