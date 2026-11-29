@@ -42,9 +42,10 @@ program PasTreeDiffHarness;
     (b) interface edit - a new routine declared at the end of the interface
         section, with its body appended.
   A -script file replaces the synthetic sampling: one edit per line,
-  `body|intf|blank|comment|const|type|implvar|implvartop|intfuses|member|parent
+  `body|intf|blank|comment|tail|const|type|implvar|implvartop|intfuses|member|parent
   <full-path>`, applied in order (blank/comment/const/type land at the end of
-  the interface section, intfuses appends a unit to the interface uses,
+  the interface section, tail is a comment at the end of the file's last line
+  - the one kind a program takes, intfuses appends a unit to the interface uses,
   member adds a method to the first interface class, parent gives the first
   parentless class an explicit `(TObject)`). `newunit <program>|<Name>[|<uses>]`
   is the IDE's File > New > Unit: a unit that exists only as an editor buffer
@@ -83,6 +84,9 @@ program PasTreeDiffHarness;
   never demoted, and ExtRefMap lines then take their node text from the
   truth model on both sides (it only names the node; a demoted model has
   none).
+
+  -light makes every -L tree a LIGHT one on both sides (LightPaths: the units
+  under it analyzed interface-only) - with -demotetext, a host's setup.
 
   -hints and -warnings turn dcc's hints / warnings on for both sides
   (TPasSemaProject.ReportOptions, spec 1.3.6), under dcc's own switches given
@@ -138,7 +142,7 @@ uses
 type
   TEditKind = (ekBody, ekIntf, ekBlank, ekComment, ekConst, ekType,
     ekImplVar, ekImplVarTop, ekIntfUses, ekMember, ekParent, ekMidType,
-    ekRecField, ekOverload, ekInsert, ekReplace, ekNewUnit, ekText);
+    ekRecField, ekOverload, ekInsert, ekReplace, ekNewUnit, ekText, ekTail);
   TEditStep = record
     Kind: TEditKind;
     Path: string;    // full path of the unit to edit
@@ -180,6 +184,7 @@ var
   GMembers: Boolean;          // -members: ReportUnresolvedMembers, both sides
   GVisibility: Boolean;       // -visibility: ReportVisibility, both sides
   GReport: TPasReportOptions; // -hints / -warnings, both sides
+  GLight: Boolean;            // -light: every -L tree is a light one, both sides
   GCodePage: Cardinal;        // --codepage:N, dcc's own switch (0: none)
   GSwitches: TArray<string>;  // dcc's -W / -H / -$ switches, both sides
   GDccLog: string;            // -dcc:<log>: compare H / W rows with dcc's
@@ -204,6 +209,8 @@ begin
     Result.ReportOptions := GReport;
   end;
   Result.CodePage := GCodePage;
+  if GLight then
+    Result.LightPaths := GPaths;
   if GRedoLimit <> 0 then
     Result.ModuleRedoLimit := GRedoLimit;
   Result.SetNamespaces(PasDefaultNamespaces(GPlatform));
@@ -578,6 +585,21 @@ begin
   LArr := AText.Split([#10]);
   for var LIdx := 0 to High(LArr) do
     LArr[LIdx] := LArr[LIdx].TrimRight([#13]);
+  // A comment at the end of the last line with text: no line moves, and a
+  // PROGRAM or a library takes it too - the other kinds need a unit's
+  // sections, so no other step ever sent a project's root down the module
+  // path.
+  if AKind = ekTail then
+  begin
+    for var LIdx := High(LArr) downto 0 do
+      if LArr[LIdx].Trim <> '' then
+      begin
+        LArr[LIdx] := LArr[LIdx] + Format(' // __DiffTail%d', [ASeq]);
+        ANewText := string.Join(#13#10, LArr);
+        Exit(True);
+      end;
+    Exit;
+  end;
   LImpl := LineIndexOf(LArr, 'implementation');
   LTail := LineIndexOf(LArr, 'end.', True);
   if (LImpl < 0) or (LTail < 0) or (LTail < LImpl) then
@@ -1155,6 +1177,7 @@ begin
     ekReplace: Result := 'replace';
     ekNewUnit: Result := 'newunit';
     ekText: Result := 'text';
+    ekTail: Result := 'tail';
   else
     Result := 'type';
   end;
@@ -1255,6 +1278,8 @@ begin
       LStep.Kind := ekIntf
     else if SameText(LKindWord, 'blank') then
       LStep.Kind := ekBlank
+    else if SameText(LKindWord, 'tail') then
+      LStep.Kind := ekTail
     else if SameText(LKindWord, 'comment') then
       LStep.Kind := ekComment
     else if SameText(LKindWord, 'const') then
@@ -2020,6 +2045,8 @@ begin
       Include(GReport, roHints)
     else if SameText(ParamStr(GIdx), '-warnings') then
       Include(GReport, roWarnings)
+    else if SameText(ParamStr(GIdx), '-light') then
+      GLight := True
     else if ParamStr(GIdx).StartsWith('--codepage:', True) then
       GCodePage := Cardinal(StrToIntDef(Copy(ParamStr(GIdx), 12, MaxInt), 0))
     else if ParamStr(GIdx).StartsWith('-$') or
@@ -2272,7 +2299,7 @@ begin
          LHow.StartsWith('module') then
         Inc(GAcceptedIntf)
       else if (LStep.Kind in [ekBody, ekBlank, ekComment, ekImplVar,
-                             ekImplVarTop, ekNewUnit]) and
+                             ekImplVarTop, ekNewUnit, ekTail]) and
               not LHow.StartsWith('module') then
       begin
         LVerdict := LVerdict + ' (unexpected fallback)';

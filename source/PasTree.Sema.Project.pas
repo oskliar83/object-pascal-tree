@@ -403,6 +403,9 @@ type
 
   // Raised only by TPasSemaProject.InjectModuleFault (tests).
   EPasInjectedFault = class(Exception);
+  // TPasSemaProject.HintText: a check of the hintuse stage met a text-demoted
+  // model. Caught by RunHintUseOver alone.
+  EPasHintNeedsText = class(Exception);
 
   { One step up a struct's ancestry (TPasSemaProject.HeritageHopX):
     hhNext - ANext is the ancestor (written or the implicit root);
@@ -561,6 +564,11 @@ type
     // the models declaring one.
     FHintProps: TDictionary<Int64, TPasHintAccessors>;
     FHintPropModels: TArray<Boolean>;
+    // HintText: the text-demoted models a hint or warning check wanted the
+    // text of in this round of RunHintUseOver (under the list's monitor),
+    // and the ones that could not be rehydrated in this run.
+    FHintTextWanted: TList<Integer>;
+    FHintTextFailed: TDictionary<Integer, Boolean>;
     FConsoleTarget: Boolean;
     FUnitsConsole: Boolean;
     FProgramDefines: TPasDefines;
@@ -1300,6 +1308,8 @@ type
       after their cross-type pass; nothing without roWarnings. }
     procedure CheckHintUses(AId: Integer);
     procedure CollectHintVirtuals;
+    procedure SnapshotTypeArgs(AMid: Integer);
+    function HintText(AModel: TPasSemaModel): Boolean;
     procedure RunHintUseOver(const AIds: TArray<Integer>);
     procedure CheckVisibility(AId, ANameNode, ABaseNode, AMemMid,
       AMemSym: Integer);
@@ -1613,7 +1623,8 @@ type
       out ADirs: TPasMethodDirs; out AAbstract, AFinal,
       AStatic: Integer): Boolean;
     function SameMethodSig(AMid, ASym, BMid, BSym: Integer): TPasSigMatch;
-    function ClassTypeInfoX(const AX: TSemaXType; ADepth: Integer): Integer;
+    function ClassTypeInfoX(const AX: TSemaXType; ADepth: Integer;
+      AHint: Boolean = False): Integer;
     function ClassMFlag(AModel: TPasSemaModel; ASym, ADef: Integer): Boolean;
     procedure CheckClassDecls(AId: Integer);
     { The declaration hints and warnings of one model - W1009, W1010, W1020,
@@ -3733,6 +3744,8 @@ begin
   FHintVirtuals.Free;
   FHintMethods.Free;
   FHintProps.Free;
+  FHintTextWanted.Free;
+  FHintTextFailed.Free;
   FWordIdx.Free;
   FVocab.Free;
   FVocabFiles.Free;
@@ -16235,7 +16248,7 @@ end;
   text, a .dcu's class). ADepth 0: the class asked about, whose own
   `published` section is not its RTTI yet. }
 function TPasSemaProject.ClassTypeInfoX(const AX: TSemaXType;
-  ADepth: Integer): Integer;
+  ADepth: Integer; AHint: Boolean): Integer;
 var
   LM: TPasSemaModel;
   LDef, LKid: Integer;
@@ -16245,7 +16258,9 @@ begin
   if not XValid(AX) or (ADepth > 40) then
     Exit;
   LM := FModels[AX.UnitId];
-  if LM.Demoted then
+  // AHint: asked by a check of the hintuse stage, which gets a text-demoted
+  // ancestor its text back (HintText) - not known otherwise.
+  if LM.Demoted and not (AHint and HintText(LM)) then
     Exit;
   LDef := TypeDefNodeOf(AX.UnitId, AX.Sym);
   if (LDef = NIL_NODE) or (LM.Tree.Nodes[LDef].Kind <> nkClassType) then
@@ -16271,7 +16286,7 @@ begin
     Exit;
   case HeritageHopX(AX.UnitId, AX.Sym, LDef, LNext) of
     hhNone: Result := 0;
-    hhNext: Result := ClassTypeInfoX(LNext, ADepth + 1);
+    hhNext: Result := ClassTypeInfoX(LNext, ADepth + 1, AHint);
   end;
 end;
 
@@ -17182,6 +17197,8 @@ var
   // method of the instance or of the class.
   function ClassCtorDtor(AModel: TPasSemaModel; ARoutine: Integer): Boolean;
   begin
+    if not HintText(AModel) then
+      Exit(False);
     Result := ((AModel.Tree.Nodes[ARoutine].Aux = 1) and
       (AModel.Tree.NodeTextEquals(ARoutine, 'constructor') or
        AModel.Tree.NodeTextEquals(ARoutine, 'destructor'))) or
@@ -17308,7 +17325,8 @@ var
            LM.Symbols[ASym].NameLower, LMid, LMem, LCtx, LTok) then
         Exit;
       LT := FModels[LMid];
-      if LT.Demoted or (LT.Symbols[LMem].Kind <> skRoutine) or
+      if (LT.Demoted and not HintText(LT)) or
+         (LT.Symbols[LMem].Kind <> skRoutine) or
          (LT.Symbols[LMem].Scope = NIL_SCOPE) then
         Exit;
       LOwner := LT.Scopes[LT.Symbols[LMem].Scope].StructSym;
@@ -17384,13 +17402,16 @@ var
       if not XValid(LCur) then
         Exit;
       LCm := FModels[LCur.UnitId];
-      if LCm.Demoted or (LCm.Symbols[LCur.Sym].Kind <> skType) or
+      if (LCm.Symbols[LCur.Sym].Kind <> skType) or
          (LCm.Symbols[LCur.Sym].MemberScope = NIL_SCOPE) then
         Exit;
       LFound := LCm.FindLocal(LCm.Symbols[LCur.Sym].MemberScope,
         FModels[AMid].Symbols[ASym].NameLower);
       if LFound = NIL_SYM then
         Continue;
+      // The candidates' directives are text: see HintText.
+      if LCm.Demoted and not HintText(LCm) then
+        Exit;
       if LCm.Symbols[LFound].Kind <> skRoutine then
         Exit;
       LUnknown := NIL_SYM;
@@ -17791,7 +17812,7 @@ var
       LNoRtti := False;
       case HeritageHopX(AId, ASym, ADef, LNext) of
         hhNone: LNoRtti := True;
-        hhNext: LNoRtti := ClassTypeInfoX(LNext, 1) = 0;
+        hhNext: LNoRtti := ClassTypeInfoX(LNext, 1, True) = 0;
       end;
       if LNoRtti then
         AddHit(LPub, LM.Tree.Nodes[LPub].FirstToken,
@@ -17894,7 +17915,8 @@ var
       if not XValid(LCur) then
         Break;
       LCm := FModels[LCur.UnitId];
-      if LCm.Demoted or (LCm.Symbols[LCur.Sym].Kind <> skType) then
+      if (LCm.Demoted and not HintText(LCm)) or
+         (LCm.Symbols[LCur.Sym].Kind <> skType) then
         Break;
       LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
       if (LDef = NIL_NODE) or (LCm.Tree.Nodes[LDef].Kind <> nkClassType) then
@@ -18916,7 +18938,7 @@ var
     AValue := 0;
     LT := FModels[AMid];
     if (ANode = NIL_NODE) or (ADepth > 6) or (LT = nil) or
-       (ANode > High(LT.Tree.Nodes)) then
+       (ANode > High(LT.Tree.Nodes)) or not HintText(LT) then
       Exit;
     case LT.Tree.Nodes[ANode].Kind of
       nkIntLit:
@@ -19053,7 +19075,7 @@ var
     AValue := False;
     LT := FModels[AMid];
     if (ANode = NIL_NODE) or (ADepth > 6) or (LT = nil) or
-       (ANode > High(LT.Tree.Nodes)) then
+       (ANode > High(LT.Tree.Nodes)) or not HintText(LT) then
       Exit;
     case LT.Tree.Nodes[ANode].Kind of
       nkParen:
@@ -19750,14 +19772,9 @@ var
                  (LM.Tree.Nodes[LKid].Kind = nkIdent) then
               begin
                 LT := FModels[LX.UnitId];
-                if (LT.Tree.Nodes <> nil) and
-                   (LT.Tree.Nodes[0].FirstChild <> NIL_NODE) then
+                LUnit := LT.DeclUnitName;
+                if LUnit <> '' then
                 begin
-                  LUnit := '';
-                  for var LTok :=
-                      LT.Tree.NodeLeftmostVis(LT.Tree.Nodes[0].FirstChild) to
-                      LT.Tree.Nodes[LT.Tree.Nodes[0].FirstChild].LastToken do
-                    LUnit := LUnit + LT.Tree.Source.VisibleText(LTok);
                   // The unit System itself is not written.
                   if not SameText(LUnit, 'System') then
                     LGroup := LUnit + '.' + LT.Symbols[LX.Sym].Name;
@@ -20871,8 +20888,7 @@ var
               end;
             end;
           nkPropSpec:
-            if not AIndex and (LT.Tree.Source.Visible <> nil) and
-               LT.Tree.NodeTextEquals(LKid, 'write') then
+            if not AIndex and (LT.PropSpecWord(LKid) = 2) then
             begin
               LWrite := True;
               LName := LT.Tree.Nodes[LKid].FirstChild;
@@ -21675,7 +21691,8 @@ var
     begin
       Result := 2;
       LT := FModels[AMid];
-      if (LT.Tree.Nodes = nil) or (LT.Tree.Source.Visible = nil) or
+      if (LT.Tree.Nodes = nil) or
+         (not LT.Demoted and (LT.Tree.Source.Visible = nil)) or
          (LT.Symbols[ASym].DeclNode = NIL_NODE) or
          (LT.Symbols[ASym].DeclNode > High(LT.Tree.Nodes)) then
         Exit;
@@ -21685,8 +21702,7 @@ var
       LSpec := LT.Tree.Nodes[LDecl].FirstChild;
       while LSpec <> NIL_NODE do
       begin
-        if (LT.Tree.Nodes[LSpec].Kind = nkPropSpec) and
-           LT.Tree.NodeTextEquals(LSpec, 'read') then
+        if LT.PropSpecWord(LSpec) = 1 then
         begin
           LName := LT.Tree.Nodes[LSpec].FirstChild;
           if (LName = NIL_NODE) or (LT.Tree.Nodes[LName].Kind <> nkIdent) then
@@ -24487,8 +24503,7 @@ var
         out AAMid, AASym: Integer): Integer;
       var
         LT: TPasSemaModel;
-        LDecl, LSpec, LName: Integer;
-        LWord: string;
+        LDecl, LSpec, LName, LWord: Integer;
       begin
         Result := 0;
         AAMid := -1;
@@ -24501,17 +24516,12 @@ var
         if (LDecl = NIL_NODE) or
            (LT.Tree.Nodes[LDecl].Kind <> nkPropertyDecl) then
           Exit;
-        if AWrite then
-          LWord := 'write'
-        else
-          LWord := 'read';
+        LWord := 1 + Ord(AWrite);
         LSpec := LT.Tree.Nodes[LDecl].FirstChild;
         while LSpec <> NIL_NODE do
         begin
           LName := LT.Tree.Nodes[LSpec].FirstChild;
-          if (LT.Tree.Nodes[LSpec].Kind = nkPropSpec) and
-             LT.Tree.Source.VisibleTextEquals(LT.Tree.Nodes[LSpec].FirstToken,
-               LWord) and (LName <> NIL_NODE) and
+          if (LT.PropSpecWord(LSpec) = LWord) and (LName <> NIL_NODE) and
              (LT.Tree.Nodes[LName].Kind = nkIdent) and
              (LT.Tree.Nodes[LName].NextSibling = NIL_NODE) and
              BoundIn(LT, AMid, LName, AAMid, AASym) then
@@ -24616,8 +24626,8 @@ var
         Result := -1;
         LT := FModels[AMid];
         if (LT = nil) or (LT.Tree.Nodes = nil) or
-           (LT.Tree.Source.Visible = nil) or
-           not LT.InlineImpl.TryGetValue(ASym, LImpl) then
+           not LT.InlineImpl.TryGetValue(ASym, LImpl) or
+           not HintText(LT) then
           Exit;
         LBodyN := LT.Tree.LastChild(LImpl);
         if (LBodyN = NIL_NODE) or
@@ -24909,7 +24919,7 @@ var
         begin
           Result := False;
           if (AB.Tree.Nodes = nil) or
-             (AB.Symbols[ABSym].DeclNode = NIL_NODE) then
+             (AB.Symbols[ABSym].DeclNode = NIL_NODE) or not HintText(AB) then
             Exit;
           LSec := AB.Tree.Nodes[AB.Symbols[ABSym].DeclNode].Parent;
           if LSec <> NIL_NODE then
@@ -25098,10 +25108,11 @@ var
         if (ADepth > 4) or (AMid < 0) or (AMid >= FModels.Count) then
           Exit;
         LT := FModels[AMid];
-        if (LT = nil) or LT.Light or LT.Demoted or (LT.Tree.Nodes = nil) or
+        if (LT = nil) or LT.Light or (LT.Tree.Nodes = nil) or
            ((Length(LT.Tree.Source.FileNames) > 0) and
             TPasSourceManager.IsDcuPath(LT.Tree.Source.FileNames[0])) or
            not LT.InlineImpl.TryGetValue(ASym, LImpl) or
+           (LT.Demoted and not HintText(LT)) or
            (LImpl > High(LT.Tree.Nodes)) or
            (nfError in LT.Tree.Nodes[LImpl].Flags) then
           Exit;
@@ -25153,7 +25164,7 @@ var
       begin
         Result := '';
         LT := FModels[AMid];
-        if not LT.InlineImpl.TryGetValue(ASym, LImpl) then
+        if not LT.InlineImpl.TryGetValue(ASym, LImpl) or not HintText(LT) then
           Exit;
         LKid := LT.Tree.Nodes[LImpl].FirstChild;
         while LKid <> NIL_NODE do
@@ -25175,9 +25186,8 @@ var
       begin
         Result := '';
         LT := FModels[AMid];
-        if (LT <> nil) and (LT.Tree.Nodes <> nil) and
-           (LT.Tree.Nodes[0].FirstChild <> NIL_NODE) then
-          Result := LT.Tree.DottedText(LT.Tree.Nodes[0].FirstChild);
+        if LT <> nil then
+          Result := LT.DeclUnitName;
       end;
 
       // The statement the node stands in, and the token its row is at: the
@@ -36545,11 +36555,19 @@ var
       if LT.Nodes[LDef].Kind <> nkCall then
         Exit;
       LArg := CallFirstArg(LT, LDef);
-      if (LArg = NIL_NODE) or
-         (not IntLiteralValue(LT, LArg, LV) and
-          not FoldedIntValue(LT, LArg, 0, ConstFactsX(LB.UnitId),
-            OrdNameValueX(LB.UnitId), LV)) or
-         (LV < 0) or (LV > $FFFF) then
+      if LArg = NIL_NODE then
+        Exit;
+      // A text-demoted declaring unit: the snapshot, never its text.
+      if FModels[LB.UnitId].Demoted then
+      begin
+        if not FModels[LB.UnitId].DemotedIntArg(LArg, LV) then
+          Exit;
+      end
+      else if not IntLiteralValue(LT, LArg, LV) and
+              not FoldedIntValue(LT, LArg, 0, ConstFactsX(LB.UnitId),
+                OrdNameValueX(LB.UnitId), LV) then
+        Exit;
+      if (LV < 0) or (LV > $FFFF) then
         Exit;
       ACP := Word(LV);
       Result := True;
@@ -36574,11 +36592,18 @@ var
       if LT.Nodes[LDef].Kind <> nkStringType then
         Exit;
       LArg := LT.Nodes[LDef].FirstChild;
-      if (LArg <> NIL_NODE) and
-         (IntLiteralValue(LT, LArg, LV) or
-          FoldedIntValue(LT, LArg, 0, ConstFactsX(LB.UnitId),
-            OrdNameValueX(LB.UnitId), LV)) and
-         (LV >= 0) and (LV <= 255) then
+      if LArg = NIL_NODE then
+        Exit;
+      if FModels[LB.UnitId].Demoted then
+      begin
+        if not FModels[LB.UnitId].DemotedIntArg(LArg, LV) then
+          Exit;
+      end
+      else if not IntLiteralValue(LT, LArg, LV) and
+              not FoldedIntValue(LT, LArg, 0, ConstFactsX(LB.UnitId),
+                OrdNameValueX(LB.UnitId), LV) then
+        Exit;
+      if (LV >= 0) and (LV <= 255) then
         Result := LV;
     end;
 
@@ -38477,10 +38502,7 @@ var
           Exit('');
         if (LX.UnitId = AId) or (LT.UnitNameLower = 'system') then
           Exit;
-        LUnit := '';
-        if (LT.Tree.Nodes <> nil) and
-           (LT.Tree.Nodes[0].FirstChild <> NIL_NODE) then
-          LUnit := LT.Tree.DottedText(LT.Tree.Nodes[0].FirstChild);
+        LUnit := LT.DeclUnitName;
         if LUnit = '' then
           Result := ''
         else
@@ -46152,10 +46174,11 @@ begin
                (FModels[LTarget.UnitId].Symbols[LTarget.Sym].Flags *
                   SemaHintFlags <> []) then
             begin
-              if LU.Tree.NodeTextEquals(LSpec, 'read') then
-                LAcc.Read := LTarget
-              else if LU.Tree.NodeTextEquals(LSpec, 'write') then
-                LAcc.Write := LTarget;
+              // PropSpecWord: a text-demoted unit answers too.
+              case LU.PropSpecWord(LSpec) of
+                1: LAcc.Read := LTarget;
+                2: LAcc.Write := LTarget;
+              end;
             end;
           end;
         end;
@@ -46170,23 +46193,100 @@ begin
   end;
 end;
 
+{ The text of another unit's declaration, wanted by a hint or warning check
+  (a constant's initializer a condition folds, a property's specifiers, an
+  inline routine's body). A model with no text at all - a .dcu's - has none,
+  as before. A text-demoted one (DemoteText: every library unit of a memory-
+  lean host, on each module run after it) is NOT read - its token layer is
+  gone and the read is an access violation - and is NOT answered "not known"
+  either, which would make a module run's rows differ from a rebuild's: it is
+  noted, the check of this unit is abandoned (EPasHintNeedsText), and
+  RunHintUseOver rehydrates what was noted on the driver thread and checks
+  the unit again. False for a demoted model that could not be rehydrated. }
+function TPasSemaProject.HintText(AModel: TPasSemaModel): Boolean;
+var
+  LMid: Integer;
+begin
+  if AModel = nil then
+    Exit(False);
+  if not AModel.Demoted then
+    Exit(AModel.Tree.Source.Visible <> nil);
+  LMid := FModels.IndexOf(AModel);
+  if LMid < 0 then
+    Exit(False);
+  TMonitor.Enter(FHintTextWanted);
+  try
+    if FHintTextFailed.ContainsKey(LMid) then
+      Exit(False);
+    if not FHintTextWanted.Contains(LMid) then
+      FHintTextWanted.Add(LMid);
+  finally
+    TMonitor.Exit(FHintTextWanted);
+  end;
+  raise EPasHintNeedsText.Create('');
+end;
+
 procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>);
+var
+  LIds, LNext, LWanted: TArray<Integer>;
+  LAgain: TArray<Boolean>;
+  LSlot: Integer;
 begin
   if (FReportOptions * [roWarnings, roHints] = []) or (Length(AIds) = 0) then
     Exit;
+  if FHintTextWanted = nil then
+  begin
+    FHintTextWanted := TList<Integer>.Create;
+    FHintTextFailed := TDictionary<Integer, Boolean>.Create;
+  end;
+  FHintTextWanted.Clear;
+  FHintTextFailed.Clear;
   if roWarnings in FReportOptions then
     CollectHintVirtuals;
-  ForEachIndex(High(AIds), 'hintuse',
-    procedure(ASlot: Integer)
-    begin
-      CheckHintUses(AIds[ASlot]);
-      CheckDeclWarnings(AIds[ASlot]);
-      CheckUnusedHints(AIds[ASlot]);
-    end,
-    function(ASlot: Integer): Integer
-    begin
-      Result := AIds[ASlot];
-    end);
+  LIds := AIds;
+  // A round per set of demoted models some check wanted the text of: none in
+  // a build (nothing is demoted yet), one or two in a module run. Every
+  // round rehydrates at least one model or gives one up, so it ends.
+  repeat
+    LAgain := nil;
+    SetLength(LAgain, Length(LIds));
+    ForEachIndex(High(LIds), 'hintuse',
+      procedure(ASlot: Integer)
+      var
+        LCount: Integer;
+      begin
+        LCount := FModels[LIds[ASlot]].DiagCount;
+        try
+          CheckHintUses(LIds[ASlot]);
+          CheckDeclWarnings(LIds[ASlot]);
+          CheckUnusedHints(LIds[ASlot]);
+        except
+          on EPasHintNeedsText do
+          begin
+            // The rows said so far are said again by the next round.
+            FModels[LIds[ASlot]].TruncateDiags(LCount);
+            LAgain[ASlot] := True;
+          end;
+        end;
+      end,
+      function(ASlot: Integer): Integer
+      begin
+        Result := LIds[ASlot];
+      end);
+    LWanted := FHintTextWanted.ToArray;
+    FHintTextWanted.Clear;
+    if Length(LWanted) = 0 then
+      Break;
+    HydrateModels(LWanted);
+    for LSlot := 0 to High(LWanted) do
+      if FModels[LWanted[LSlot]].Demoted then
+        FHintTextFailed.AddOrSetValue(LWanted[LSlot], True);
+    LNext := nil;
+    for LSlot := 0 to High(LIds) do
+      if LAgain[LSlot] then
+        LNext := LNext + [LIds[LSlot]];
+    LIds := LNext;
+  until Length(LIds) = 0;
 end;
 
 { 1.2.3 (dcc64 37.0): the deferred half of ReportMissingUnitMember, once the
@@ -49456,9 +49556,16 @@ var
   // on every call of the routine that mentions them - a builtin asks none.
   procedure ReadRange(const AB: TSemaXType; var AFacts: TSemaOrdFacts);
   begin
-    AFacts.HasRange := OrdinalDefRange(FModels[AB.UnitId].Tree,
-      TypeDefNodeOf(AB.UnitId, AB.Sym), OrdNameValueX(AB.UnitId), AFacts.Lo,
-      AFacts.Hi, ConstFactsX(AB.UnitId));
+    // A text-demoted unit's declaration is not read: the bounds DemoteText
+    // kept (SnapshotTypeArgs), so a module run over a demoted closure types
+    // as a rebuild does.
+    if FModels[AB.UnitId].Demoted then
+      AFacts.HasRange := FModels[AB.UnitId].DemotedRange(AB.Sym, AFacts.Lo,
+        AFacts.Hi)
+    else
+      AFacts.HasRange := OrdinalDefRange(FModels[AB.UnitId].Tree,
+        TypeDefNodeOf(AB.UnitId, AB.Sym), OrdNameValueX(AB.UnitId), AFacts.Lo,
+        AFacts.Hi, ConstFactsX(AB.UnitId));
   end;
 
 begin
@@ -57131,9 +57238,87 @@ var
   LIdx: Integer;
 begin
   LKeep := KeepSetOf(AKeepFiles);
+  // Every snapshot first: a bound written as another unit's constant is
+  // folded through that unit's text.
+  for LIdx := 0 to FModels.Count - 1 do
+    if not LKeep[LIdx] and Demotable(LIdx) then
+      SnapshotTypeArgs(LIdx);
   for LIdx := 0 to FModels.Count - 1 do
     if not LKeep[LIdx] and Demotable(LIdx) then
       FModels[LIdx].DemoteText;
+end;
+
+{ What the string conversion checks of ANOTHER unit read in this one's text
+  (7.1.2): the N of a `type AnsiString(N)` and of a `string[N]`. Kept for a
+  model about to be text-demoted - TPasSemaModel.DemotedIntArg - so a module
+  run over a demoted closure says the rows a rebuild says. A literal N only.
+  And what the typer reads there for any unit (OrdFactsX): the bounds of its
+  enumeration and subrange types - TPasSemaModel.DemotedRange. }
+procedure TPasSemaProject.SnapshotTypeArgs(AMid: Integer);
+var
+  LM: TPasSemaModel;
+  LSym, LDef, LArg, LCount, LRanges: Integer;
+  LV, LLo, LHi: Int64;
+  LNames: TSemaOrdNameValue;
+  LFacts: TSemaConstFactsFunc;
+begin
+  LM := FModels[AMid];
+  if (LM = nil) or LM.Demoted then
+    Exit;
+  LM.DemotedArgNodes := nil;
+  LM.DemotedArgVals := nil;
+  LM.DemotedRangeSyms := nil;
+  LM.DemotedRangeLo := nil;
+  LM.DemotedRangeHi := nil;
+  if (LM.Tree.Nodes = nil) or (LM.Tree.Source.Visible = nil) then
+    Exit;
+  LCount := 0;
+  LRanges := 0;
+  LNames := OrdNameValueX(AMid);
+  LFacts := ConstFactsX(AMid);
+  for LSym := 0 to LM.SymCount - 1 do
+  begin
+    if LM.Symbols[LSym].Kind <> skType then
+      Continue;
+    LDef := TypeDefNodeOf(AMid, LSym);
+    if (LDef = NIL_NODE) or (LDef > High(LM.Tree.Nodes)) then
+      Continue;
+    if OrdinalDefRange(LM.Tree, LDef, LNames, LLo, LHi, LFacts) then
+    begin
+      if LRanges = Length(LM.DemotedRangeSyms) then
+      begin
+        SetLength(LM.DemotedRangeSyms, LRanges * 2 + 8);
+        SetLength(LM.DemotedRangeLo, LRanges * 2 + 8);
+        SetLength(LM.DemotedRangeHi, LRanges * 2 + 8);
+      end;
+      LM.DemotedRangeSyms[LRanges] := LSym;
+      LM.DemotedRangeLo[LRanges] := LLo;
+      LM.DemotedRangeHi[LRanges] := LHi;
+      Inc(LRanges);
+      Continue;
+    end;
+    case LM.Tree.Nodes[LDef].Kind of
+      nkCall: LArg := CallFirstArg(LM.Tree, LDef);
+      nkStringType: LArg := LM.Tree.Nodes[LDef].FirstChild;
+    else
+      Continue;
+    end;
+    if (LArg = NIL_NODE) or not IntLiteralValue(LM.Tree, LArg, LV) then
+      Continue;
+    if LCount = Length(LM.DemotedArgNodes) then
+    begin
+      SetLength(LM.DemotedArgNodes, LCount * 2 + 4);
+      SetLength(LM.DemotedArgVals, LCount * 2 + 4);
+    end;
+    LM.DemotedArgNodes[LCount] := LArg;
+    LM.DemotedArgVals[LCount] := LV;
+    Inc(LCount);
+  end;
+  SetLength(LM.DemotedArgNodes, LCount);
+  SetLength(LM.DemotedArgVals, LCount);
+  SetLength(LM.DemotedRangeSyms, LRanges);
+  SetLength(LM.DemotedRangeLo, LRanges);
+  SetLength(LM.DemotedRangeHi, LRanges);
 end;
 
 // Rehydrates every demoted model among AIds, in parallel - distinct models,

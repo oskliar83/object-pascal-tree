@@ -816,6 +816,19 @@ type
       (audit C1-35). A new model starts without one. }
     HydrateFailStamp: string;
     DemotedHeads: TArray<Byte>;           // per symbol: Ord(TPasRoutineHead)
+    // PropSpecWord's answers: every `read` / `write` nkPropSpec node, in
+    // node order, as node * 2 + Ord(it is a write).
+    DemotedPropSpecs: TArray<Integer>;
+    DemotedUnitName: string;              // DeclUnitName's answer
+    // DemotedIntArg: the literal N of every `type AnsiString(N)` and
+    // `string[N]` this unit declares, by N's node - filled by the project
+    // (TPasSemaProject.DemoteText) before the text goes.
+    DemotedArgNodes: TArray<Integer>;
+    DemotedArgVals: TArray<Int64>;
+    // DemotedRange: the bounds of every enumeration and subrange type this
+    // unit declares, by symbol, ascending - filled by the project too.
+    DemotedRangeSyms: TArray<Integer>;
+    DemotedRangeLo, DemotedRangeHi: TArray<Int64>;
     { RoutineScopeName's snapshot: the routine scopes that own a named
       declaration (NamedDeclRoot), ascending, and their names. Only those -
       most routine scopes own none. }
@@ -1217,6 +1230,29 @@ type
     procedure DropHiddenE2029;
     // How many Diags are filled (Length(Diags) is capacity until TrimDiags).
     property DiagCount: Integer read FDiagCount;
+    // Drops the rows after the first ACount: a pass that abandons a unit to
+    // run it again (TPasSemaProject.RunHintUseOver) takes back what it said.
+    procedure TruncateDiags(ACount: Integer);
+    { Which accessor a property specifier node (nkPropSpec) is: 1 `read`,
+      2 `write`, 0 any other word, a node of another kind or a model with
+      no text. Asked of the unit declaring a property by the hint and
+      warning checks of the units that use it, so a text-demoted model
+      answers too, from the snapshot DemoteText took. }
+    function PropSpecWord(ANode: Integer): Integer;
+    { The unit's name as its heading writes it (`System.SysUtils`), '' for
+      a tree with no name node. A hint or warning that names a type of
+      another unit asks the declaring model, so a text-demoted one answers
+      too, from the snapshot DemoteText took. }
+    function DeclUnitName: string;
+    { The value of the literal at ANode, for a text-demoted model: the N of
+      a `type AnsiString(N)` or a `string[N]` declared here, which the
+      string conversion checks of another unit ask for. False for any other
+      node - an N written as a constant's name is not kept. }
+    function DemotedIntArg(ANode: Integer; out AValue: Int64): Boolean;
+    { The bounds of the enumeration or subrange type ASym of a text-demoted
+      model (TPasSemaProject.OrdFactsX reads them off the declaration's
+      text otherwise). False for a type with no range read. }
+    function DemotedRange(ASym: Integer; out ALo, AHi: Int64): Boolean;
     { Is a diagnostic already anchored at this CST node? For a pass that can
       reach the same failure twice (the cross-type pass runs per driver path and
       a node can be visited from more than one expression) and wants dcc's one
@@ -3626,7 +3662,7 @@ end;
 
 procedure TPasSemaModel.DemoteText;
 var
-  LIdx: Integer;
+  LIdx, LSpecs, LWord: Integer;
 begin
   TMonitor.Enter(Self);   // a donor reader copies these fields - see TakeDonorView
   try
@@ -3639,6 +3675,21 @@ begin
     for LIdx := 0 to SymCount - 1 do
       DemotedHeads[LIdx] := Byte(RoutineHead(LIdx));
     SnapshotRoutineScopeNames;
+    DemotedUnitName := DeclUnitName;
+    LSpecs := 0;
+    SetLength(DemotedPropSpecs, 64);
+    for LIdx := 0 to High(Tree.Nodes) do
+      if Tree.Nodes[LIdx].Kind = nkPropSpec then
+      begin
+        LWord := PropSpecWord(LIdx);
+        if LWord = 0 then
+          Continue;
+        if LSpecs = Length(DemotedPropSpecs) then
+          SetLength(DemotedPropSpecs, LSpecs * 2);
+        DemotedPropSpecs[LSpecs] := LIdx * 2 + (LWord - 1);
+        Inc(LSpecs);
+      end;
+    SetLength(DemotedPropSpecs, LSpecs);
     DemotedVisCount := Length(Tree.Source.Visible);
     SetLength(DemotedFileSizes, Length(Tree.Source.Files));
     SetLength(DemotedTokenCounts, Length(Tree.Source.Files));
@@ -3731,6 +3782,13 @@ begin
     DemotedTokenCounts := nil;
     DemotedFileHashes := nil;
     DemotedHeads := nil;
+    DemotedPropSpecs := nil;
+    DemotedUnitName := '';
+    DemotedArgNodes := nil;
+    DemotedArgVals := nil;
+    DemotedRangeSyms := nil;
+    DemotedRangeLo := nil;
+    DemotedRangeHi := nil;
     DemotedRoutineScopes := nil;
     DemotedRoutineNames := nil;
     DemotedVisCount := 0;
@@ -3908,6 +3966,100 @@ begin
     SetLength(Diags, FDiagCount * 2 + 8);
   Diags[FDiagCount] := ADiag;
   Inc(FDiagCount);
+end;
+
+function TPasSemaModel.DemotedRange(ASym: Integer;
+  out ALo, AHi: Int64): Boolean;
+var
+  LLo, LHi, LAt: Integer;
+begin
+  ALo := 0;
+  AHi := 0;
+  LLo := 0;
+  LHi := High(DemotedRangeSyms);
+  while LLo <= LHi do
+  begin
+    LAt := (LLo + LHi) shr 1;
+    if DemotedRangeSyms[LAt] = ASym then
+    begin
+      ALo := DemotedRangeLo[LAt];
+      AHi := DemotedRangeHi[LAt];
+      Exit(True);
+    end
+    else if DemotedRangeSyms[LAt] < ASym then
+      LLo := LAt + 1
+    else
+      LHi := LAt - 1;
+  end;
+  Result := False;
+end;
+
+function TPasSemaModel.DemotedIntArg(ANode: Integer;
+  out AValue: Int64): Boolean;
+var
+  LIdx: Integer;
+begin
+  AValue := 0;
+  for LIdx := 0 to High(DemotedArgNodes) do
+    if DemotedArgNodes[LIdx] = ANode then
+    begin
+      AValue := DemotedArgVals[LIdx];
+      Exit(True);
+    end;
+  Result := False;
+end;
+
+function TPasSemaModel.DeclUnitName: string;
+begin
+  if Demoted then
+    Exit(DemotedUnitName);
+  Result := '';
+  if (Tree.Nodes <> nil) and (Tree.Nodes[0].FirstChild <> NIL_NODE) and
+     (Tree.Source.Visible <> nil) then
+    Result := Tree.DottedText(Tree.Nodes[0].FirstChild);
+end;
+
+function TPasSemaModel.PropSpecWord(ANode: Integer): Integer;
+var
+  LLo, LHi, LMidIdx, LAt: Integer;
+begin
+  Result := 0;
+  if (ANode < 0) or (ANode > High(Tree.Nodes)) or
+     (Tree.Nodes[ANode].Kind <> nkPropSpec) then
+    Exit;
+  if Demoted then
+  begin
+    LLo := 0;
+    LHi := High(DemotedPropSpecs);
+    while LLo <= LHi do
+    begin
+      LMidIdx := (LLo + LHi) shr 1;
+      LAt := DemotedPropSpecs[LMidIdx] shr 1;
+      if LAt = ANode then
+        Exit(1 + (DemotedPropSpecs[LMidIdx] and 1))
+      else if LAt < ANode then
+        LLo := LMidIdx + 1
+      else
+        LHi := LMidIdx - 1;
+    end;
+    Exit;
+  end;
+  if Tree.Source.Visible = nil then
+    Exit;
+  if Tree.NodeTextEquals(ANode, 'read') then
+    Result := 1
+  else if Tree.NodeTextEquals(ANode, 'write') then
+    Result := 2;
+end;
+
+procedure TPasSemaModel.TruncateDiags(ACount: Integer);
+var
+  LIdx: Integer;
+begin
+  for LIdx := ACount to FDiagCount - 1 do
+    Diags[LIdx] := Default(TSemaDiag);
+  if ACount < FDiagCount then
+    FDiagCount := ACount;
 end;
 
 procedure TPasSemaModel.CopyLoadState(AFrom: TPasSemaModel);

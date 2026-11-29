@@ -260,6 +260,8 @@ end;
 
 { ---- every probe, from source ---- }
 
+{$I WarnModuleRun.inc}
+
 procedure TestProbes;
 var
   LProbe: TProbe;
@@ -285,6 +287,10 @@ begin
       Ok(Format('%s: dcc''s %d row(s)%s', [LProbe.Name, Length(LProbe.Rows),
         IfThen(Same(Expected(LProbe, ''), ProjectRows(LProj, ''), LDiff), '',
         LDiff)]), LDiff = '');
+      LDiff := ModuleRunDiff(LProj, TPath.Combine(LDir,
+        LProbe.Files[0].Key));
+      Ok(Format('%s: the same rows after an edit and a module run%s',
+        [LProbe.Name, LDiff]), LDiff = '');
     finally
       LProj.Free;
     end;

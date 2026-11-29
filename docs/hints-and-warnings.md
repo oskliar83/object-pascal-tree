@@ -770,6 +770,40 @@ project build does not compile - a library present as source beside its
   unit uses it) comes in with `EnsureFull` or that rebuild. This is the
   light mode's existing contract, nothing added for the messages.
 
+## A module run over text-demoted units
+
+A host that keeps memory low drops the library units' text after a build
+(`DemoteText`), and every edit after that is a module run
+(`AnalyzeModuleOnly`) over a closure whose other units have symbols and
+trees and no tokens. The checks read those units' text - a constant's
+initializer a condition folds, a property's `read` / `write`, a method's
+directives, an inline routine's body, a type's unit name and bounds. The
+rows of a module run are the rows of a rebuild all the same:
+
+- **Kept when the text goes** (`TPasSemaModel.PropSpecWord`, `DeclUnitName`,
+  `DemotedIntArg`, `DemotedRange`): which accessor a property specifier is,
+  the unit's name as written, the literal `N` of a `type AnsiString(N)` and
+  a `string[N]`, the bounds of every enumeration and subrange type - the
+  last read by the typer for every unit (`OrdFactsX`), hints and warnings or
+  not.
+- **Got back when a check needs more** (`TPasSemaProject.HintText`): the
+  check of the unit is abandoned, the units whose text it wanted are
+  rehydrated on the driver thread, and the unit is checked again
+  (`RunHintUseOver`). The rehydrated units stay so until the host demotes
+  again: the first edit after a build pays for the units the edited one
+  reads (31 of 166 for a form unit of the demo, about 160 ms), the next
+  ones pay nothing.
+- **Not known still**: an `N` or a bound written as a constant's name in a
+  demoted unit is kept only where it folded when the text went; a demoted
+  unit that cannot be rehydrated (its file changed on disk) answers as a
+  unit with no text.
+
+Every probe of the hints and warnings suites takes this step after its full
+analysis (`tests/WarnModuleRun.inc`: the other units demoted, the root
+edited, a module run, the same rows required), and the differential harness
+has it as `-light -demotetext` with a `tail` edit, the one kind a program
+takes.
+
 ## Known differences
 
 Where an emitted message is not matched, the row is one dcc says and
