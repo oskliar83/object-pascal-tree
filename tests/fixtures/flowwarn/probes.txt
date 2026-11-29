@@ -8323,16 +8323,16 @@ end.
 == f02.dpr(81) W1036 Variable 'ALiquid' might not have been initialized
 == f02.dpr(94) W1036 Variable 'AUnits' might not have been initialized
 
-### k03 rtl
-@@ k03.dpr
-program k03;
+### k04 rtl
+@@ k04.dpr
+program k04;
 type
   TC = class
-    procedure C_self30;
+    procedure C_self19;
   end;
 procedure Use(A: Integer); overload; begin end;
 procedure Use(const A: string); overload; begin end;
-procedure A31;
+procedure A20;
 var
   V1: Integer;
   V2: Integer;
@@ -8354,17 +8354,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -8386,19 +8375,8 @@ begin
   V18 := 18;
   V19 := 19;
   V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
-procedure B31;
+procedure B20;
 var
   V1: Integer;
   V2: Integer;
@@ -8420,17 +8398,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   Use(V1);
   Use(V2);
@@ -8452,19 +8419,8 @@ begin
   Use(V18);
   Use(V19);
   Use(V20);
-  Use(V21);
-  Use(V22);
-  Use(V23);
-  Use(V24);
-  Use(V25);
-  Use(V26);
-  Use(V27);
-  Use(V28);
-  Use(V29);
-  Use(V30);
-  Use(V31);
 end;
-procedure TC.C_self30;
+procedure TC.C_self19;
 var
   V1: Integer;
   V2: Integer;
@@ -8485,17 +8441,6 @@ var
   V17: Integer;
   V18: Integer;
   V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -8516,19 +8461,8 @@ begin
   V17 := 17;
   V18 := 18;
   V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
 end;
-function D_res28: Integer;
+function D_res19: Integer;
 var
   V1: Integer;
   V2: Integer;
@@ -8549,15 +8483,6 @@ var
   V17: Integer;
   V18: Integer;
   V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -8578,145 +8503,6 @@ begin
   V17 := 17;
   V18 := 18;
   V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-end;
-function E_res30: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-end;
-function F_res31: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
 procedure G_params(A, B, C: Integer);
 var
@@ -8737,17 +8523,6 @@ var
   V15: Integer;
   V16: Integer;
   V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
 begin
   Use(A); Use(B); Use(C);
   V1 := 1;
@@ -8767,82 +8542,6 @@ begin
   V15 := 15;
   V16 := 16;
   V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-end;
-function H_resset: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  Result := 1;
 end;
 procedure I_strs;
 var
@@ -8867,17 +8566,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   S1 := 'a'; S2 := S1; Use(S2);
   V1 := 1;
@@ -8900,303 +8588,136 @@ begin
   V18 := 18;
   V19 := 19;
   V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
 begin
 end.
-== k03.dpr(108) W1036 Variable 'V1' might not have been initialized
-== k03.dpr(109) W1036 Variable 'V2' might not have been initialized
-== k03.dpr(110) W1036 Variable 'V3' might not have been initialized
-== k03.dpr(111) W1036 Variable 'V4' might not have been initialized
-== k03.dpr(112) W1036 Variable 'V5' might not have been initialized
-== k03.dpr(113) W1036 Variable 'V6' might not have been initialized
-== k03.dpr(114) W1036 Variable 'V7' might not have been initialized
-== k03.dpr(115) W1036 Variable 'V8' might not have been initialized
-== k03.dpr(116) W1036 Variable 'V9' might not have been initialized
-== k03.dpr(117) W1036 Variable 'V10' might not have been initialized
-== k03.dpr(118) W1036 Variable 'V11' might not have been initialized
-== k03.dpr(119) W1036 Variable 'V12' might not have been initialized
-== k03.dpr(120) W1036 Variable 'V13' might not have been initialized
-== k03.dpr(121) W1036 Variable 'V14' might not have been initialized
-== k03.dpr(122) W1036 Variable 'V15' might not have been initialized
-== k03.dpr(123) W1036 Variable 'V16' might not have been initialized
-== k03.dpr(124) W1036 Variable 'V17' might not have been initialized
-== k03.dpr(125) W1036 Variable 'V18' might not have been initialized
-== k03.dpr(126) W1036 Variable 'V19' might not have been initialized
-== k03.dpr(127) W1036 Variable 'V20' might not have been initialized
-== k03.dpr(128) W1036 Variable 'V21' might not have been initialized
-== k03.dpr(129) W1036 Variable 'V22' might not have been initialized
-== k03.dpr(130) W1036 Variable 'V23' might not have been initialized
-== k03.dpr(131) W1036 Variable 'V24' might not have been initialized
-== k03.dpr(132) W1036 Variable 'V25' might not have been initialized
-== k03.dpr(133) W1036 Variable 'V26' might not have been initialized
-== k03.dpr(134) W1036 Variable 'V27' might not have been initialized
-== k03.dpr(135) W1036 Variable 'V28' might not have been initialized
-== k03.dpr(136) W1036 Variable 'V29' might not have been initialized
-== k03.dpr(137) W1036 Variable 'V30' might not have been initialized
-== k03.dpr(138) W1036 Variable 'V31' might not have been initialized
-== k03.dpr(173) H2077 Value assigned to 'V1' never used
-== k03.dpr(174) H2077 Value assigned to 'V2' never used
-== k03.dpr(175) H2077 Value assigned to 'V3' never used
-== k03.dpr(176) H2077 Value assigned to 'V4' never used
-== k03.dpr(177) H2077 Value assigned to 'V5' never used
-== k03.dpr(178) H2077 Value assigned to 'V6' never used
-== k03.dpr(179) H2077 Value assigned to 'V7' never used
-== k03.dpr(180) H2077 Value assigned to 'V8' never used
-== k03.dpr(181) H2077 Value assigned to 'V9' never used
-== k03.dpr(182) H2077 Value assigned to 'V10' never used
-== k03.dpr(183) H2077 Value assigned to 'V11' never used
-== k03.dpr(184) H2077 Value assigned to 'V12' never used
-== k03.dpr(185) H2077 Value assigned to 'V13' never used
-== k03.dpr(186) H2077 Value assigned to 'V14' never used
-== k03.dpr(187) H2077 Value assigned to 'V15' never used
-== k03.dpr(188) H2077 Value assigned to 'V16' never used
-== k03.dpr(189) H2077 Value assigned to 'V17' never used
-== k03.dpr(190) H2077 Value assigned to 'V18' never used
-== k03.dpr(191) H2077 Value assigned to 'V19' never used
-== k03.dpr(192) H2077 Value assigned to 'V20' never used
-== k03.dpr(193) H2077 Value assigned to 'V21' never used
-== k03.dpr(194) H2077 Value assigned to 'V22' never used
-== k03.dpr(195) H2077 Value assigned to 'V23' never used
-== k03.dpr(196) H2077 Value assigned to 'V24' never used
-== k03.dpr(197) H2077 Value assigned to 'V25' never used
-== k03.dpr(198) H2077 Value assigned to 'V26' never used
-== k03.dpr(199) H2077 Value assigned to 'V27' never used
-== k03.dpr(200) H2077 Value assigned to 'V28' never used
-== k03.dpr(201) H2077 Value assigned to 'V29' never used
-== k03.dpr(202) H2077 Value assigned to 'V30' never used
-== k03.dpr(235) H2077 Value assigned to 'V1' never used
-== k03.dpr(236) H2077 Value assigned to 'V2' never used
-== k03.dpr(237) H2077 Value assigned to 'V3' never used
-== k03.dpr(238) H2077 Value assigned to 'V4' never used
-== k03.dpr(239) H2077 Value assigned to 'V5' never used
-== k03.dpr(240) H2077 Value assigned to 'V6' never used
-== k03.dpr(241) H2077 Value assigned to 'V7' never used
-== k03.dpr(242) H2077 Value assigned to 'V8' never used
-== k03.dpr(243) H2077 Value assigned to 'V9' never used
-== k03.dpr(244) H2077 Value assigned to 'V10' never used
-== k03.dpr(245) H2077 Value assigned to 'V11' never used
-== k03.dpr(246) H2077 Value assigned to 'V12' never used
-== k03.dpr(247) H2077 Value assigned to 'V13' never used
-== k03.dpr(248) H2077 Value assigned to 'V14' never used
-== k03.dpr(249) H2077 Value assigned to 'V15' never used
-== k03.dpr(250) H2077 Value assigned to 'V16' never used
-== k03.dpr(251) H2077 Value assigned to 'V17' never used
-== k03.dpr(252) H2077 Value assigned to 'V18' never used
-== k03.dpr(253) H2077 Value assigned to 'V19' never used
-== k03.dpr(254) H2077 Value assigned to 'V20' never used
-== k03.dpr(255) H2077 Value assigned to 'V21' never used
-== k03.dpr(256) H2077 Value assigned to 'V22' never used
-== k03.dpr(257) H2077 Value assigned to 'V23' never used
-== k03.dpr(258) H2077 Value assigned to 'V24' never used
-== k03.dpr(259) H2077 Value assigned to 'V25' never used
-== k03.dpr(260) H2077 Value assigned to 'V26' never used
-== k03.dpr(261) H2077 Value assigned to 'V27' never used
-== k03.dpr(262) H2077 Value assigned to 'V28' never used
-== k03.dpr(263) W1035 Return value of function 'D_res28' might be undefined
-== k03.dpr(297) H2077 Value assigned to 'V1' never used
-== k03.dpr(298) H2077 Value assigned to 'V2' never used
-== k03.dpr(299) H2077 Value assigned to 'V3' never used
-== k03.dpr(300) H2077 Value assigned to 'V4' never used
-== k03.dpr(301) H2077 Value assigned to 'V5' never used
-== k03.dpr(302) H2077 Value assigned to 'V6' never used
-== k03.dpr(303) H2077 Value assigned to 'V7' never used
-== k03.dpr(304) H2077 Value assigned to 'V8' never used
-== k03.dpr(305) H2077 Value assigned to 'V9' never used
-== k03.dpr(306) H2077 Value assigned to 'V10' never used
-== k03.dpr(307) H2077 Value assigned to 'V11' never used
-== k03.dpr(308) H2077 Value assigned to 'V12' never used
-== k03.dpr(309) H2077 Value assigned to 'V13' never used
-== k03.dpr(310) H2077 Value assigned to 'V14' never used
-== k03.dpr(311) H2077 Value assigned to 'V15' never used
-== k03.dpr(312) H2077 Value assigned to 'V16' never used
-== k03.dpr(313) H2077 Value assigned to 'V17' never used
-== k03.dpr(314) H2077 Value assigned to 'V18' never used
-== k03.dpr(315) H2077 Value assigned to 'V19' never used
-== k03.dpr(316) H2077 Value assigned to 'V20' never used
-== k03.dpr(317) H2077 Value assigned to 'V21' never used
-== k03.dpr(318) H2077 Value assigned to 'V22' never used
-== k03.dpr(319) H2077 Value assigned to 'V23' never used
-== k03.dpr(320) H2077 Value assigned to 'V24' never used
-== k03.dpr(321) H2077 Value assigned to 'V25' never used
-== k03.dpr(322) H2077 Value assigned to 'V26' never used
-== k03.dpr(323) H2077 Value assigned to 'V27' never used
-== k03.dpr(324) H2077 Value assigned to 'V28' never used
-== k03.dpr(325) H2077 Value assigned to 'V29' never used
-== k03.dpr(326) H2077 Value assigned to 'V30' never used
-== k03.dpr(327) W1035 Return value of function 'E_res30' might be undefined
-== k03.dpr(362) H2077 Value assigned to 'V1' never used
-== k03.dpr(363) H2077 Value assigned to 'V2' never used
-== k03.dpr(364) H2077 Value assigned to 'V3' never used
-== k03.dpr(365) H2077 Value assigned to 'V4' never used
-== k03.dpr(366) H2077 Value assigned to 'V5' never used
-== k03.dpr(367) H2077 Value assigned to 'V6' never used
-== k03.dpr(368) H2077 Value assigned to 'V7' never used
-== k03.dpr(369) H2077 Value assigned to 'V8' never used
-== k03.dpr(370) H2077 Value assigned to 'V9' never used
-== k03.dpr(371) H2077 Value assigned to 'V10' never used
-== k03.dpr(372) H2077 Value assigned to 'V11' never used
-== k03.dpr(373) H2077 Value assigned to 'V12' never used
-== k03.dpr(374) H2077 Value assigned to 'V13' never used
-== k03.dpr(375) H2077 Value assigned to 'V14' never used
-== k03.dpr(376) H2077 Value assigned to 'V15' never used
-== k03.dpr(377) H2077 Value assigned to 'V16' never used
-== k03.dpr(378) H2077 Value assigned to 'V17' never used
-== k03.dpr(379) H2077 Value assigned to 'V18' never used
-== k03.dpr(380) H2077 Value assigned to 'V19' never used
-== k03.dpr(381) H2077 Value assigned to 'V20' never used
-== k03.dpr(382) H2077 Value assigned to 'V21' never used
-== k03.dpr(383) H2077 Value assigned to 'V22' never used
-== k03.dpr(384) H2077 Value assigned to 'V23' never used
-== k03.dpr(385) H2077 Value assigned to 'V24' never used
-== k03.dpr(386) H2077 Value assigned to 'V25' never used
-== k03.dpr(387) H2077 Value assigned to 'V26' never used
-== k03.dpr(388) H2077 Value assigned to 'V27' never used
-== k03.dpr(389) H2077 Value assigned to 'V28' never used
-== k03.dpr(390) H2077 Value assigned to 'V29' never used
-== k03.dpr(391) H2077 Value assigned to 'V30' never used
-== k03.dpr(392) H2077 Value assigned to 'V31' never used
-== k03.dpr(42) H2077 Value assigned to 'V1' never used
-== k03.dpr(426) H2077 Value assigned to 'V1' never used
-== k03.dpr(427) H2077 Value assigned to 'V2' never used
-== k03.dpr(428) H2077 Value assigned to 'V3' never used
-== k03.dpr(429) H2077 Value assigned to 'V4' never used
-== k03.dpr(43) H2077 Value assigned to 'V2' never used
-== k03.dpr(430) H2077 Value assigned to 'V5' never used
-== k03.dpr(431) H2077 Value assigned to 'V6' never used
-== k03.dpr(432) H2077 Value assigned to 'V7' never used
-== k03.dpr(433) H2077 Value assigned to 'V8' never used
-== k03.dpr(434) H2077 Value assigned to 'V9' never used
-== k03.dpr(435) H2077 Value assigned to 'V10' never used
-== k03.dpr(436) H2077 Value assigned to 'V11' never used
-== k03.dpr(437) H2077 Value assigned to 'V12' never used
-== k03.dpr(438) H2077 Value assigned to 'V13' never used
-== k03.dpr(439) H2077 Value assigned to 'V14' never used
-== k03.dpr(44) H2077 Value assigned to 'V3' never used
-== k03.dpr(440) H2077 Value assigned to 'V15' never used
-== k03.dpr(441) H2077 Value assigned to 'V16' never used
-== k03.dpr(442) H2077 Value assigned to 'V17' never used
-== k03.dpr(443) H2077 Value assigned to 'V18' never used
-== k03.dpr(444) H2077 Value assigned to 'V19' never used
-== k03.dpr(445) H2077 Value assigned to 'V20' never used
-== k03.dpr(446) H2077 Value assigned to 'V21' never used
-== k03.dpr(447) H2077 Value assigned to 'V22' never used
-== k03.dpr(448) H2077 Value assigned to 'V23' never used
-== k03.dpr(449) H2077 Value assigned to 'V24' never used
-== k03.dpr(45) H2077 Value assigned to 'V4' never used
-== k03.dpr(450) H2077 Value assigned to 'V25' never used
-== k03.dpr(451) H2077 Value assigned to 'V26' never used
-== k03.dpr(452) H2077 Value assigned to 'V27' never used
-== k03.dpr(453) H2077 Value assigned to 'V28' never used
-== k03.dpr(46) H2077 Value assigned to 'V5' never used
-== k03.dpr(47) H2077 Value assigned to 'V6' never used
-== k03.dpr(48) H2077 Value assigned to 'V7' never used
-== k03.dpr(488) H2077 Value assigned to 'V1' never used
-== k03.dpr(489) H2077 Value assigned to 'V2' never used
-== k03.dpr(49) H2077 Value assigned to 'V8' never used
-== k03.dpr(490) H2077 Value assigned to 'V3' never used
-== k03.dpr(491) H2077 Value assigned to 'V4' never used
-== k03.dpr(492) H2077 Value assigned to 'V5' never used
-== k03.dpr(493) H2077 Value assigned to 'V6' never used
-== k03.dpr(494) H2077 Value assigned to 'V7' never used
-== k03.dpr(495) H2077 Value assigned to 'V8' never used
-== k03.dpr(496) H2077 Value assigned to 'V9' never used
-== k03.dpr(497) H2077 Value assigned to 'V10' never used
-== k03.dpr(498) H2077 Value assigned to 'V11' never used
-== k03.dpr(499) H2077 Value assigned to 'V12' never used
-== k03.dpr(50) H2077 Value assigned to 'V9' never used
-== k03.dpr(500) H2077 Value assigned to 'V13' never used
-== k03.dpr(501) H2077 Value assigned to 'V14' never used
-== k03.dpr(502) H2077 Value assigned to 'V15' never used
-== k03.dpr(503) H2077 Value assigned to 'V16' never used
-== k03.dpr(504) H2077 Value assigned to 'V17' never used
-== k03.dpr(505) H2077 Value assigned to 'V18' never used
-== k03.dpr(506) H2077 Value assigned to 'V19' never used
-== k03.dpr(507) H2077 Value assigned to 'V20' never used
-== k03.dpr(508) H2077 Value assigned to 'V21' never used
-== k03.dpr(509) H2077 Value assigned to 'V22' never used
-== k03.dpr(51) H2077 Value assigned to 'V10' never used
-== k03.dpr(510) H2077 Value assigned to 'V23' never used
-== k03.dpr(511) H2077 Value assigned to 'V24' never used
-== k03.dpr(512) H2077 Value assigned to 'V25' never used
-== k03.dpr(513) H2077 Value assigned to 'V26' never used
-== k03.dpr(514) H2077 Value assigned to 'V27' never used
-== k03.dpr(515) H2077 Value assigned to 'V28' never used
-== k03.dpr(516) H2077 Value assigned to 'V29' never used
-== k03.dpr(517) H2077 Value assigned to 'V30' never used
-== k03.dpr(52) H2077 Value assigned to 'V11' never used
-== k03.dpr(53) H2077 Value assigned to 'V12' never used
-== k03.dpr(54) H2077 Value assigned to 'V13' never used
-== k03.dpr(55) H2077 Value assigned to 'V14' never used
-== k03.dpr(556) H2077 Value assigned to 'V1' never used
-== k03.dpr(557) H2077 Value assigned to 'V2' never used
-== k03.dpr(558) H2077 Value assigned to 'V3' never used
-== k03.dpr(559) H2077 Value assigned to 'V4' never used
-== k03.dpr(56) H2077 Value assigned to 'V15' never used
-== k03.dpr(560) H2077 Value assigned to 'V5' never used
-== k03.dpr(561) H2077 Value assigned to 'V6' never used
-== k03.dpr(562) H2077 Value assigned to 'V7' never used
-== k03.dpr(563) H2077 Value assigned to 'V8' never used
-== k03.dpr(564) H2077 Value assigned to 'V9' never used
-== k03.dpr(565) H2077 Value assigned to 'V10' never used
-== k03.dpr(566) H2077 Value assigned to 'V11' never used
-== k03.dpr(567) H2077 Value assigned to 'V12' never used
-== k03.dpr(568) H2077 Value assigned to 'V13' never used
-== k03.dpr(569) H2077 Value assigned to 'V14' never used
-== k03.dpr(57) H2077 Value assigned to 'V16' never used
-== k03.dpr(570) H2077 Value assigned to 'V15' never used
-== k03.dpr(571) H2077 Value assigned to 'V16' never used
-== k03.dpr(572) H2077 Value assigned to 'V17' never used
-== k03.dpr(573) H2077 Value assigned to 'V18' never used
-== k03.dpr(574) H2077 Value assigned to 'V19' never used
-== k03.dpr(575) H2077 Value assigned to 'V20' never used
-== k03.dpr(576) H2077 Value assigned to 'V21' never used
-== k03.dpr(577) H2077 Value assigned to 'V22' never used
-== k03.dpr(578) H2077 Value assigned to 'V23' never used
-== k03.dpr(579) H2077 Value assigned to 'V24' never used
-== k03.dpr(58) H2077 Value assigned to 'V17' never used
-== k03.dpr(580) H2077 Value assigned to 'V25' never used
-== k03.dpr(581) H2077 Value assigned to 'V26' never used
-== k03.dpr(582) H2077 Value assigned to 'V27' never used
-== k03.dpr(583) H2077 Value assigned to 'V28' never used
-== k03.dpr(584) H2077 Value assigned to 'V29' never used
-== k03.dpr(585) H2077 Value assigned to 'V30' never used
-== k03.dpr(586) H2077 Value assigned to 'V31' never used
-== k03.dpr(59) H2077 Value assigned to 'V18' never used
-== k03.dpr(60) H2077 Value assigned to 'V19' never used
-== k03.dpr(61) H2077 Value assigned to 'V20' never used
-== k03.dpr(62) H2077 Value assigned to 'V21' never used
-== k03.dpr(63) H2077 Value assigned to 'V22' never used
-== k03.dpr(64) H2077 Value assigned to 'V23' never used
-== k03.dpr(65) H2077 Value assigned to 'V24' never used
-== k03.dpr(66) H2077 Value assigned to 'V25' never used
-== k03.dpr(67) H2077 Value assigned to 'V26' never used
-== k03.dpr(68) H2077 Value assigned to 'V27' never used
-== k03.dpr(69) H2077 Value assigned to 'V28' never used
-== k03.dpr(70) H2077 Value assigned to 'V29' never used
-== k03.dpr(71) H2077 Value assigned to 'V30' never used
-== k03.dpr(72) H2077 Value assigned to 'V31' never used
+== k04.dpr(118) H2077 Value assigned to 'V1' never used
+== k04.dpr(119) H2077 Value assigned to 'V2' never used
+== k04.dpr(120) H2077 Value assigned to 'V3' never used
+== k04.dpr(121) H2077 Value assigned to 'V4' never used
+== k04.dpr(122) H2077 Value assigned to 'V5' never used
+== k04.dpr(123) H2077 Value assigned to 'V6' never used
+== k04.dpr(124) H2077 Value assigned to 'V7' never used
+== k04.dpr(125) H2077 Value assigned to 'V8' never used
+== k04.dpr(126) H2077 Value assigned to 'V9' never used
+== k04.dpr(127) H2077 Value assigned to 'V10' never used
+== k04.dpr(128) H2077 Value assigned to 'V11' never used
+== k04.dpr(129) H2077 Value assigned to 'V12' never used
+== k04.dpr(130) H2077 Value assigned to 'V13' never used
+== k04.dpr(131) H2077 Value assigned to 'V14' never used
+== k04.dpr(132) H2077 Value assigned to 'V15' never used
+== k04.dpr(133) H2077 Value assigned to 'V16' never used
+== k04.dpr(134) H2077 Value assigned to 'V17' never used
+== k04.dpr(135) H2077 Value assigned to 'V18' never used
+== k04.dpr(136) H2077 Value assigned to 'V19' never used
+== k04.dpr(160) H2077 Value assigned to 'V1' never used
+== k04.dpr(161) H2077 Value assigned to 'V2' never used
+== k04.dpr(162) H2077 Value assigned to 'V3' never used
+== k04.dpr(163) H2077 Value assigned to 'V4' never used
+== k04.dpr(164) H2077 Value assigned to 'V5' never used
+== k04.dpr(165) H2077 Value assigned to 'V6' never used
+== k04.dpr(166) H2077 Value assigned to 'V7' never used
+== k04.dpr(167) H2077 Value assigned to 'V8' never used
+== k04.dpr(168) H2077 Value assigned to 'V9' never used
+== k04.dpr(169) H2077 Value assigned to 'V10' never used
+== k04.dpr(170) H2077 Value assigned to 'V11' never used
+== k04.dpr(171) H2077 Value assigned to 'V12' never used
+== k04.dpr(172) H2077 Value assigned to 'V13' never used
+== k04.dpr(173) H2077 Value assigned to 'V14' never used
+== k04.dpr(174) H2077 Value assigned to 'V15' never used
+== k04.dpr(175) H2077 Value assigned to 'V16' never used
+== k04.dpr(176) H2077 Value assigned to 'V17' never used
+== k04.dpr(177) H2077 Value assigned to 'V18' never used
+== k04.dpr(178) H2077 Value assigned to 'V19' never used
+== k04.dpr(179) W1035 Return value of function 'D_res19' might be undefined
+== k04.dpr(201) H2077 Value assigned to 'V1' never used
+== k04.dpr(202) H2077 Value assigned to 'V2' never used
+== k04.dpr(203) H2077 Value assigned to 'V3' never used
+== k04.dpr(204) H2077 Value assigned to 'V4' never used
+== k04.dpr(205) H2077 Value assigned to 'V5' never used
+== k04.dpr(206) H2077 Value assigned to 'V6' never used
+== k04.dpr(207) H2077 Value assigned to 'V7' never used
+== k04.dpr(208) H2077 Value assigned to 'V8' never used
+== k04.dpr(209) H2077 Value assigned to 'V9' never used
+== k04.dpr(210) H2077 Value assigned to 'V10' never used
+== k04.dpr(211) H2077 Value assigned to 'V11' never used
+== k04.dpr(212) H2077 Value assigned to 'V12' never used
+== k04.dpr(213) H2077 Value assigned to 'V13' never used
+== k04.dpr(214) H2077 Value assigned to 'V14' never used
+== k04.dpr(215) H2077 Value assigned to 'V15' never used
+== k04.dpr(216) H2077 Value assigned to 'V16' never used
+== k04.dpr(217) H2077 Value assigned to 'V17' never used
+== k04.dpr(244) H2077 Value assigned to 'V1' never used
+== k04.dpr(245) H2077 Value assigned to 'V2' never used
+== k04.dpr(246) H2077 Value assigned to 'V3' never used
+== k04.dpr(247) H2077 Value assigned to 'V4' never used
+== k04.dpr(248) H2077 Value assigned to 'V5' never used
+== k04.dpr(249) H2077 Value assigned to 'V6' never used
+== k04.dpr(250) H2077 Value assigned to 'V7' never used
+== k04.dpr(251) H2077 Value assigned to 'V8' never used
+== k04.dpr(252) H2077 Value assigned to 'V9' never used
+== k04.dpr(253) H2077 Value assigned to 'V10' never used
+== k04.dpr(254) H2077 Value assigned to 'V11' never used
+== k04.dpr(255) H2077 Value assigned to 'V12' never used
+== k04.dpr(256) H2077 Value assigned to 'V13' never used
+== k04.dpr(257) H2077 Value assigned to 'V14' never used
+== k04.dpr(258) H2077 Value assigned to 'V15' never used
+== k04.dpr(259) H2077 Value assigned to 'V16' never used
+== k04.dpr(260) H2077 Value assigned to 'V17' never used
+== k04.dpr(261) H2077 Value assigned to 'V18' never used
+== k04.dpr(262) H2077 Value assigned to 'V19' never used
+== k04.dpr(263) H2077 Value assigned to 'V20' never used
+== k04.dpr(31) H2077 Value assigned to 'V1' never used
+== k04.dpr(32) H2077 Value assigned to 'V2' never used
+== k04.dpr(33) H2077 Value assigned to 'V3' never used
+== k04.dpr(34) H2077 Value assigned to 'V4' never used
+== k04.dpr(35) H2077 Value assigned to 'V5' never used
+== k04.dpr(36) H2077 Value assigned to 'V6' never used
+== k04.dpr(37) H2077 Value assigned to 'V7' never used
+== k04.dpr(38) H2077 Value assigned to 'V8' never used
+== k04.dpr(39) H2077 Value assigned to 'V9' never used
+== k04.dpr(40) H2077 Value assigned to 'V10' never used
+== k04.dpr(41) H2077 Value assigned to 'V11' never used
+== k04.dpr(42) H2077 Value assigned to 'V12' never used
+== k04.dpr(43) H2077 Value assigned to 'V13' never used
+== k04.dpr(44) H2077 Value assigned to 'V14' never used
+== k04.dpr(45) H2077 Value assigned to 'V15' never used
+== k04.dpr(46) H2077 Value assigned to 'V16' never used
+== k04.dpr(47) H2077 Value assigned to 'V17' never used
+== k04.dpr(48) H2077 Value assigned to 'V18' never used
+== k04.dpr(49) H2077 Value assigned to 'V19' never used
+== k04.dpr(50) H2077 Value assigned to 'V20' never used
+== k04.dpr(75) W1036 Variable 'V1' might not have been initialized
+== k04.dpr(76) W1036 Variable 'V2' might not have been initialized
+== k04.dpr(77) W1036 Variable 'V3' might not have been initialized
+== k04.dpr(78) W1036 Variable 'V4' might not have been initialized
+== k04.dpr(79) W1036 Variable 'V5' might not have been initialized
+== k04.dpr(80) W1036 Variable 'V6' might not have been initialized
+== k04.dpr(81) W1036 Variable 'V7' might not have been initialized
+== k04.dpr(82) W1036 Variable 'V8' might not have been initialized
+== k04.dpr(83) W1036 Variable 'V9' might not have been initialized
+== k04.dpr(84) W1036 Variable 'V10' might not have been initialized
+== k04.dpr(85) W1036 Variable 'V11' might not have been initialized
+== k04.dpr(86) W1036 Variable 'V12' might not have been initialized
+== k04.dpr(87) W1036 Variable 'V13' might not have been initialized
+== k04.dpr(88) W1036 Variable 'V14' might not have been initialized
+== k04.dpr(89) W1036 Variable 'V15' might not have been initialized
+== k04.dpr(90) W1036 Variable 'V16' might not have been initialized
+== k04.dpr(91) W1036 Variable 'V17' might not have been initialized
+== k04.dpr(92) W1036 Variable 'V18' might not have been initialized
+== k04.dpr(93) W1036 Variable 'V19' might not have been initialized
+== k04.dpr(94) W1036 Variable 'V20' might not have been initialized
 
-### k03_dcc32 rtl
-@@ k03.dpr
-program k03;
+### k04_dcc32 rtl
+@@ k04.dpr
+program k04;
 type
   TC = class
-    procedure C_self30;
+    procedure C_self19;
   end;
 procedure Use(A: Integer); overload; begin end;
 procedure Use(const A: string); overload; begin end;
-procedure A31;
+procedure A20;
 var
   V1: Integer;
   V2: Integer;
@@ -9218,17 +8739,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -9250,19 +8760,8 @@ begin
   V18 := 18;
   V19 := 19;
   V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
-procedure B31;
+procedure B20;
 var
   V1: Integer;
   V2: Integer;
@@ -9284,17 +8783,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   Use(V1);
   Use(V2);
@@ -9316,19 +8804,8 @@ begin
   Use(V18);
   Use(V19);
   Use(V20);
-  Use(V21);
-  Use(V22);
-  Use(V23);
-  Use(V24);
-  Use(V25);
-  Use(V26);
-  Use(V27);
-  Use(V28);
-  Use(V29);
-  Use(V30);
-  Use(V31);
 end;
-procedure TC.C_self30;
+procedure TC.C_self19;
 var
   V1: Integer;
   V2: Integer;
@@ -9349,17 +8826,6 @@ var
   V17: Integer;
   V18: Integer;
   V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -9380,19 +8846,8 @@ begin
   V17 := 17;
   V18 := 18;
   V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
 end;
-function D_res28: Integer;
+function D_res19: Integer;
 var
   V1: Integer;
   V2: Integer;
@@ -9413,15 +8868,6 @@ var
   V17: Integer;
   V18: Integer;
   V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
 begin
   V1 := 1;
   V2 := 2;
@@ -9442,145 +8888,6 @@ begin
   V17 := 17;
   V18 := 18;
   V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-end;
-function E_res30: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-end;
-function F_res31: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
 procedure G_params(A, B, C: Integer);
 var
@@ -9601,17 +8908,6 @@ var
   V15: Integer;
   V16: Integer;
   V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
 begin
   Use(A); Use(B); Use(C);
   V1 := 1;
@@ -9631,82 +8927,6 @@ begin
   V15 := 15;
   V16 := 16;
   V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-end;
-function H_resset: Integer;
-var
-  V1: Integer;
-  V2: Integer;
-  V3: Integer;
-  V4: Integer;
-  V5: Integer;
-  V6: Integer;
-  V7: Integer;
-  V8: Integer;
-  V9: Integer;
-  V10: Integer;
-  V11: Integer;
-  V12: Integer;
-  V13: Integer;
-  V14: Integer;
-  V15: Integer;
-  V16: Integer;
-  V17: Integer;
-  V18: Integer;
-  V19: Integer;
-  V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-begin
-  V1 := 1;
-  V2 := 2;
-  V3 := 3;
-  V4 := 4;
-  V5 := 5;
-  V6 := 6;
-  V7 := 7;
-  V8 := 8;
-  V9 := 9;
-  V10 := 10;
-  V11 := 11;
-  V12 := 12;
-  V13 := 13;
-  V14 := 14;
-  V15 := 15;
-  V16 := 16;
-  V17 := 17;
-  V18 := 18;
-  V19 := 19;
-  V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  Result := 1;
 end;
 procedure I_strs;
 var
@@ -9731,17 +8951,6 @@ var
   V18: Integer;
   V19: Integer;
   V20: Integer;
-  V21: Integer;
-  V22: Integer;
-  V23: Integer;
-  V24: Integer;
-  V25: Integer;
-  V26: Integer;
-  V27: Integer;
-  V28: Integer;
-  V29: Integer;
-  V30: Integer;
-  V31: Integer;
 begin
   S1 := 'a'; S2 := S1; Use(S2);
   V1 := 1;
@@ -9764,292 +8973,125 @@ begin
   V18 := 18;
   V19 := 19;
   V20 := 20;
-  V21 := 21;
-  V22 := 22;
-  V23 := 23;
-  V24 := 24;
-  V25 := 25;
-  V26 := 26;
-  V27 := 27;
-  V28 := 28;
-  V29 := 29;
-  V30 := 30;
-  V31 := 31;
 end;
 begin
 end.
-== k03.dpr(108) W1036 Variable 'V1' might not have been initialized
-== k03.dpr(109) W1036 Variable 'V2' might not have been initialized
-== k03.dpr(110) W1036 Variable 'V3' might not have been initialized
-== k03.dpr(111) W1036 Variable 'V4' might not have been initialized
-== k03.dpr(112) W1036 Variable 'V5' might not have been initialized
-== k03.dpr(113) W1036 Variable 'V6' might not have been initialized
-== k03.dpr(114) W1036 Variable 'V7' might not have been initialized
-== k03.dpr(115) W1036 Variable 'V8' might not have been initialized
-== k03.dpr(116) W1036 Variable 'V9' might not have been initialized
-== k03.dpr(117) W1036 Variable 'V10' might not have been initialized
-== k03.dpr(118) W1036 Variable 'V11' might not have been initialized
-== k03.dpr(119) W1036 Variable 'V12' might not have been initialized
-== k03.dpr(120) W1036 Variable 'V13' might not have been initialized
-== k03.dpr(121) W1036 Variable 'V14' might not have been initialized
-== k03.dpr(122) W1036 Variable 'V15' might not have been initialized
-== k03.dpr(123) W1036 Variable 'V16' might not have been initialized
-== k03.dpr(124) W1036 Variable 'V17' might not have been initialized
-== k03.dpr(125) W1036 Variable 'V18' might not have been initialized
-== k03.dpr(126) W1036 Variable 'V19' might not have been initialized
-== k03.dpr(127) W1036 Variable 'V20' might not have been initialized
-== k03.dpr(128) W1036 Variable 'V21' might not have been initialized
-== k03.dpr(129) W1036 Variable 'V22' might not have been initialized
-== k03.dpr(130) W1036 Variable 'V23' might not have been initialized
-== k03.dpr(131) W1036 Variable 'V24' might not have been initialized
-== k03.dpr(132) W1036 Variable 'V25' might not have been initialized
-== k03.dpr(133) W1036 Variable 'V26' might not have been initialized
-== k03.dpr(134) W1036 Variable 'V27' might not have been initialized
-== k03.dpr(135) W1036 Variable 'V28' might not have been initialized
-== k03.dpr(136) W1036 Variable 'V29' might not have been initialized
-== k03.dpr(137) W1036 Variable 'V30' might not have been initialized
-== k03.dpr(138) W1036 Variable 'V31' might not have been initialized
-== k03.dpr(173) H2077 Value assigned to 'V1' never used
-== k03.dpr(174) H2077 Value assigned to 'V2' never used
-== k03.dpr(175) H2077 Value assigned to 'V3' never used
-== k03.dpr(176) H2077 Value assigned to 'V4' never used
-== k03.dpr(177) H2077 Value assigned to 'V5' never used
-== k03.dpr(178) H2077 Value assigned to 'V6' never used
-== k03.dpr(179) H2077 Value assigned to 'V7' never used
-== k03.dpr(180) H2077 Value assigned to 'V8' never used
-== k03.dpr(181) H2077 Value assigned to 'V9' never used
-== k03.dpr(182) H2077 Value assigned to 'V10' never used
-== k03.dpr(183) H2077 Value assigned to 'V11' never used
-== k03.dpr(184) H2077 Value assigned to 'V12' never used
-== k03.dpr(185) H2077 Value assigned to 'V13' never used
-== k03.dpr(186) H2077 Value assigned to 'V14' never used
-== k03.dpr(187) H2077 Value assigned to 'V15' never used
-== k03.dpr(188) H2077 Value assigned to 'V16' never used
-== k03.dpr(189) H2077 Value assigned to 'V17' never used
-== k03.dpr(190) H2077 Value assigned to 'V18' never used
-== k03.dpr(191) H2077 Value assigned to 'V19' never used
-== k03.dpr(192) H2077 Value assigned to 'V20' never used
-== k03.dpr(193) H2077 Value assigned to 'V21' never used
-== k03.dpr(194) H2077 Value assigned to 'V22' never used
-== k03.dpr(195) H2077 Value assigned to 'V23' never used
-== k03.dpr(196) H2077 Value assigned to 'V24' never used
-== k03.dpr(197) H2077 Value assigned to 'V25' never used
-== k03.dpr(198) H2077 Value assigned to 'V26' never used
-== k03.dpr(199) H2077 Value assigned to 'V27' never used
-== k03.dpr(200) H2077 Value assigned to 'V28' never used
-== k03.dpr(201) H2077 Value assigned to 'V29' never used
-== k03.dpr(202) H2077 Value assigned to 'V30' never used
-== k03.dpr(235) H2077 Value assigned to 'V1' never used
-== k03.dpr(236) H2077 Value assigned to 'V2' never used
-== k03.dpr(237) H2077 Value assigned to 'V3' never used
-== k03.dpr(238) H2077 Value assigned to 'V4' never used
-== k03.dpr(239) H2077 Value assigned to 'V5' never used
-== k03.dpr(240) H2077 Value assigned to 'V6' never used
-== k03.dpr(241) H2077 Value assigned to 'V7' never used
-== k03.dpr(242) H2077 Value assigned to 'V8' never used
-== k03.dpr(243) H2077 Value assigned to 'V9' never used
-== k03.dpr(244) H2077 Value assigned to 'V10' never used
-== k03.dpr(245) H2077 Value assigned to 'V11' never used
-== k03.dpr(246) H2077 Value assigned to 'V12' never used
-== k03.dpr(247) H2077 Value assigned to 'V13' never used
-== k03.dpr(248) H2077 Value assigned to 'V14' never used
-== k03.dpr(249) H2077 Value assigned to 'V15' never used
-== k03.dpr(250) H2077 Value assigned to 'V16' never used
-== k03.dpr(251) H2077 Value assigned to 'V17' never used
-== k03.dpr(252) H2077 Value assigned to 'V18' never used
-== k03.dpr(253) H2077 Value assigned to 'V19' never used
-== k03.dpr(254) H2077 Value assigned to 'V20' never used
-== k03.dpr(255) H2077 Value assigned to 'V21' never used
-== k03.dpr(256) H2077 Value assigned to 'V22' never used
-== k03.dpr(257) H2077 Value assigned to 'V23' never used
-== k03.dpr(258) H2077 Value assigned to 'V24' never used
-== k03.dpr(259) H2077 Value assigned to 'V25' never used
-== k03.dpr(260) H2077 Value assigned to 'V26' never used
-== k03.dpr(261) H2077 Value assigned to 'V27' never used
-== k03.dpr(262) H2077 Value assigned to 'V28' never used
-== k03.dpr(263) W1035 Return value of function 'D_res28' might be undefined
-== k03.dpr(297) H2077 Value assigned to 'V1' never used
-== k03.dpr(298) H2077 Value assigned to 'V2' never used
-== k03.dpr(299) H2077 Value assigned to 'V3' never used
-== k03.dpr(300) H2077 Value assigned to 'V4' never used
-== k03.dpr(301) H2077 Value assigned to 'V5' never used
-== k03.dpr(302) H2077 Value assigned to 'V6' never used
-== k03.dpr(303) H2077 Value assigned to 'V7' never used
-== k03.dpr(304) H2077 Value assigned to 'V8' never used
-== k03.dpr(305) H2077 Value assigned to 'V9' never used
-== k03.dpr(306) H2077 Value assigned to 'V10' never used
-== k03.dpr(307) H2077 Value assigned to 'V11' never used
-== k03.dpr(308) H2077 Value assigned to 'V12' never used
-== k03.dpr(309) H2077 Value assigned to 'V13' never used
-== k03.dpr(310) H2077 Value assigned to 'V14' never used
-== k03.dpr(311) H2077 Value assigned to 'V15' never used
-== k03.dpr(312) H2077 Value assigned to 'V16' never used
-== k03.dpr(313) H2077 Value assigned to 'V17' never used
-== k03.dpr(314) H2077 Value assigned to 'V18' never used
-== k03.dpr(315) H2077 Value assigned to 'V19' never used
-== k03.dpr(316) H2077 Value assigned to 'V20' never used
-== k03.dpr(317) H2077 Value assigned to 'V21' never used
-== k03.dpr(318) H2077 Value assigned to 'V22' never used
-== k03.dpr(319) H2077 Value assigned to 'V23' never used
-== k03.dpr(320) H2077 Value assigned to 'V24' never used
-== k03.dpr(321) H2077 Value assigned to 'V25' never used
-== k03.dpr(322) H2077 Value assigned to 'V26' never used
-== k03.dpr(323) H2077 Value assigned to 'V27' never used
-== k03.dpr(324) H2077 Value assigned to 'V28' never used
-== k03.dpr(325) H2077 Value assigned to 'V29' never used
-== k03.dpr(326) H2077 Value assigned to 'V30' never used
-== k03.dpr(327) W1035 Return value of function 'E_res30' might be undefined
-== k03.dpr(362) H2077 Value assigned to 'V1' never used
-== k03.dpr(363) H2077 Value assigned to 'V2' never used
-== k03.dpr(364) H2077 Value assigned to 'V3' never used
-== k03.dpr(365) H2077 Value assigned to 'V4' never used
-== k03.dpr(366) H2077 Value assigned to 'V5' never used
-== k03.dpr(367) H2077 Value assigned to 'V6' never used
-== k03.dpr(368) H2077 Value assigned to 'V7' never used
-== k03.dpr(369) H2077 Value assigned to 'V8' never used
-== k03.dpr(370) H2077 Value assigned to 'V9' never used
-== k03.dpr(371) H2077 Value assigned to 'V10' never used
-== k03.dpr(372) H2077 Value assigned to 'V11' never used
-== k03.dpr(373) H2077 Value assigned to 'V12' never used
-== k03.dpr(374) H2077 Value assigned to 'V13' never used
-== k03.dpr(375) H2077 Value assigned to 'V14' never used
-== k03.dpr(376) H2077 Value assigned to 'V15' never used
-== k03.dpr(377) H2077 Value assigned to 'V16' never used
-== k03.dpr(378) H2077 Value assigned to 'V17' never used
-== k03.dpr(379) H2077 Value assigned to 'V18' never used
-== k03.dpr(380) H2077 Value assigned to 'V19' never used
-== k03.dpr(381) H2077 Value assigned to 'V20' never used
-== k03.dpr(382) H2077 Value assigned to 'V21' never used
-== k03.dpr(383) H2077 Value assigned to 'V22' never used
-== k03.dpr(384) H2077 Value assigned to 'V23' never used
-== k03.dpr(385) H2077 Value assigned to 'V24' never used
-== k03.dpr(386) H2077 Value assigned to 'V25' never used
-== k03.dpr(387) H2077 Value assigned to 'V26' never used
-== k03.dpr(388) H2077 Value assigned to 'V27' never used
-== k03.dpr(389) H2077 Value assigned to 'V28' never used
-== k03.dpr(390) H2077 Value assigned to 'V29' never used
-== k03.dpr(391) H2077 Value assigned to 'V30' never used
-== k03.dpr(392) H2077 Value assigned to 'V31' never used
-== k03.dpr(42) H2077 Value assigned to 'V1' never used
-== k03.dpr(426) H2077 Value assigned to 'V1' never used
-== k03.dpr(427) H2077 Value assigned to 'V2' never used
-== k03.dpr(428) H2077 Value assigned to 'V3' never used
-== k03.dpr(429) H2077 Value assigned to 'V4' never used
-== k03.dpr(43) H2077 Value assigned to 'V2' never used
-== k03.dpr(430) H2077 Value assigned to 'V5' never used
-== k03.dpr(431) H2077 Value assigned to 'V6' never used
-== k03.dpr(432) H2077 Value assigned to 'V7' never used
-== k03.dpr(433) H2077 Value assigned to 'V8' never used
-== k03.dpr(434) H2077 Value assigned to 'V9' never used
-== k03.dpr(435) H2077 Value assigned to 'V10' never used
-== k03.dpr(436) H2077 Value assigned to 'V11' never used
-== k03.dpr(437) H2077 Value assigned to 'V12' never used
-== k03.dpr(438) H2077 Value assigned to 'V13' never used
-== k03.dpr(439) H2077 Value assigned to 'V14' never used
-== k03.dpr(44) H2077 Value assigned to 'V3' never used
-== k03.dpr(440) H2077 Value assigned to 'V15' never used
-== k03.dpr(441) H2077 Value assigned to 'V16' never used
-== k03.dpr(442) H2077 Value assigned to 'V17' never used
-== k03.dpr(443) H2077 Value assigned to 'V18' never used
-== k03.dpr(444) H2077 Value assigned to 'V19' never used
-== k03.dpr(445) H2077 Value assigned to 'V20' never used
-== k03.dpr(446) H2077 Value assigned to 'V21' never used
-== k03.dpr(447) H2077 Value assigned to 'V22' never used
-== k03.dpr(448) H2077 Value assigned to 'V23' never used
-== k03.dpr(449) H2077 Value assigned to 'V24' never used
-== k03.dpr(45) H2077 Value assigned to 'V4' never used
-== k03.dpr(450) H2077 Value assigned to 'V25' never used
-== k03.dpr(451) H2077 Value assigned to 'V26' never used
-== k03.dpr(452) H2077 Value assigned to 'V27' never used
-== k03.dpr(453) H2077 Value assigned to 'V28' never used
-== k03.dpr(46) H2077 Value assigned to 'V5' never used
-== k03.dpr(47) H2077 Value assigned to 'V6' never used
-== k03.dpr(48) H2077 Value assigned to 'V7' never used
-== k03.dpr(488) H2077 Value assigned to 'V1' never used
-== k03.dpr(489) H2077 Value assigned to 'V2' never used
-== k03.dpr(49) H2077 Value assigned to 'V8' never used
-== k03.dpr(490) H2077 Value assigned to 'V3' never used
-== k03.dpr(491) H2077 Value assigned to 'V4' never used
-== k03.dpr(492) H2077 Value assigned to 'V5' never used
-== k03.dpr(493) H2077 Value assigned to 'V6' never used
-== k03.dpr(494) H2077 Value assigned to 'V7' never used
-== k03.dpr(495) H2077 Value assigned to 'V8' never used
-== k03.dpr(496) H2077 Value assigned to 'V9' never used
-== k03.dpr(497) H2077 Value assigned to 'V10' never used
-== k03.dpr(498) H2077 Value assigned to 'V11' never used
-== k03.dpr(499) H2077 Value assigned to 'V12' never used
-== k03.dpr(50) H2077 Value assigned to 'V9' never used
-== k03.dpr(500) H2077 Value assigned to 'V13' never used
-== k03.dpr(501) H2077 Value assigned to 'V14' never used
-== k03.dpr(502) H2077 Value assigned to 'V15' never used
-== k03.dpr(503) H2077 Value assigned to 'V16' never used
-== k03.dpr(504) H2077 Value assigned to 'V17' never used
-== k03.dpr(505) H2077 Value assigned to 'V18' never used
-== k03.dpr(506) H2077 Value assigned to 'V19' never used
-== k03.dpr(507) H2077 Value assigned to 'V20' never used
-== k03.dpr(508) H2077 Value assigned to 'V21' never used
-== k03.dpr(509) H2077 Value assigned to 'V22' never used
-== k03.dpr(51) H2077 Value assigned to 'V10' never used
-== k03.dpr(510) H2077 Value assigned to 'V23' never used
-== k03.dpr(511) H2077 Value assigned to 'V24' never used
-== k03.dpr(512) H2077 Value assigned to 'V25' never used
-== k03.dpr(513) H2077 Value assigned to 'V26' never used
-== k03.dpr(514) H2077 Value assigned to 'V27' never used
-== k03.dpr(515) H2077 Value assigned to 'V28' never used
-== k03.dpr(516) H2077 Value assigned to 'V29' never used
-== k03.dpr(517) H2077 Value assigned to 'V30' never used
-== k03.dpr(52) H2077 Value assigned to 'V11' never used
-== k03.dpr(53) H2077 Value assigned to 'V12' never used
-== k03.dpr(54) H2077 Value assigned to 'V13' never used
-== k03.dpr(55) H2077 Value assigned to 'V14' never used
-== k03.dpr(556) H2077 Value assigned to 'V1' never used
-== k03.dpr(557) H2077 Value assigned to 'V2' never used
-== k03.dpr(558) H2077 Value assigned to 'V3' never used
-== k03.dpr(559) H2077 Value assigned to 'V4' never used
-== k03.dpr(56) H2077 Value assigned to 'V15' never used
-== k03.dpr(560) H2077 Value assigned to 'V5' never used
-== k03.dpr(561) H2077 Value assigned to 'V6' never used
-== k03.dpr(562) H2077 Value assigned to 'V7' never used
-== k03.dpr(563) H2077 Value assigned to 'V8' never used
-== k03.dpr(564) H2077 Value assigned to 'V9' never used
-== k03.dpr(565) H2077 Value assigned to 'V10' never used
-== k03.dpr(566) H2077 Value assigned to 'V11' never used
-== k03.dpr(567) H2077 Value assigned to 'V12' never used
-== k03.dpr(568) H2077 Value assigned to 'V13' never used
-== k03.dpr(569) H2077 Value assigned to 'V14' never used
-== k03.dpr(57) H2077 Value assigned to 'V16' never used
-== k03.dpr(570) H2077 Value assigned to 'V15' never used
-== k03.dpr(571) H2077 Value assigned to 'V16' never used
-== k03.dpr(572) H2077 Value assigned to 'V17' never used
-== k03.dpr(573) H2077 Value assigned to 'V18' never used
-== k03.dpr(574) H2077 Value assigned to 'V19' never used
-== k03.dpr(575) H2077 Value assigned to 'V20' never used
-== k03.dpr(576) H2077 Value assigned to 'V21' never used
-== k03.dpr(577) H2077 Value assigned to 'V22' never used
-== k03.dpr(578) H2077 Value assigned to 'V23' never used
-== k03.dpr(579) H2077 Value assigned to 'V24' never used
-== k03.dpr(58) H2077 Value assigned to 'V17' never used
-== k03.dpr(580) H2077 Value assigned to 'V25' never used
-== k03.dpr(581) H2077 Value assigned to 'V26' never used
-== k03.dpr(582) H2077 Value assigned to 'V27' never used
-== k03.dpr(583) H2077 Value assigned to 'V28' never used
-== k03.dpr(584) H2077 Value assigned to 'V29' never used
-== k03.dpr(585) H2077 Value assigned to 'V30' never used
-== k03.dpr(586) H2077 Value assigned to 'V31' never used
-== k03.dpr(59) H2077 Value assigned to 'V18' never used
-== k03.dpr(60) H2077 Value assigned to 'V19' never used
-== k03.dpr(61) H2077 Value assigned to 'V20' never used
-== k03.dpr(62) H2077 Value assigned to 'V21' never used
-== k03.dpr(63) H2077 Value assigned to 'V22' never used
-== k03.dpr(64) H2077 Value assigned to 'V23' never used
-== k03.dpr(65) H2077 Value assigned to 'V24' never used
-== k03.dpr(66) H2077 Value assigned to 'V25' never used
-== k03.dpr(67) H2077 Value assigned to 'V26' never used
-== k03.dpr(68) H2077 Value assigned to 'V27' never used
-== k03.dpr(69) H2077 Value assigned to 'V28' never used
-== k03.dpr(70) H2077 Value assigned to 'V29' never used
-== k03.dpr(71) H2077 Value assigned to 'V30' never used
-== k03.dpr(72) H2077 Value assigned to 'V31' never used
+== k04.dpr(118) H2077 Value assigned to 'V1' never used
+== k04.dpr(119) H2077 Value assigned to 'V2' never used
+== k04.dpr(120) H2077 Value assigned to 'V3' never used
+== k04.dpr(121) H2077 Value assigned to 'V4' never used
+== k04.dpr(122) H2077 Value assigned to 'V5' never used
+== k04.dpr(123) H2077 Value assigned to 'V6' never used
+== k04.dpr(124) H2077 Value assigned to 'V7' never used
+== k04.dpr(125) H2077 Value assigned to 'V8' never used
+== k04.dpr(126) H2077 Value assigned to 'V9' never used
+== k04.dpr(127) H2077 Value assigned to 'V10' never used
+== k04.dpr(128) H2077 Value assigned to 'V11' never used
+== k04.dpr(129) H2077 Value assigned to 'V12' never used
+== k04.dpr(130) H2077 Value assigned to 'V13' never used
+== k04.dpr(131) H2077 Value assigned to 'V14' never used
+== k04.dpr(132) H2077 Value assigned to 'V15' never used
+== k04.dpr(133) H2077 Value assigned to 'V16' never used
+== k04.dpr(134) H2077 Value assigned to 'V17' never used
+== k04.dpr(135) H2077 Value assigned to 'V18' never used
+== k04.dpr(136) H2077 Value assigned to 'V19' never used
+== k04.dpr(160) H2077 Value assigned to 'V1' never used
+== k04.dpr(161) H2077 Value assigned to 'V2' never used
+== k04.dpr(162) H2077 Value assigned to 'V3' never used
+== k04.dpr(163) H2077 Value assigned to 'V4' never used
+== k04.dpr(164) H2077 Value assigned to 'V5' never used
+== k04.dpr(165) H2077 Value assigned to 'V6' never used
+== k04.dpr(166) H2077 Value assigned to 'V7' never used
+== k04.dpr(167) H2077 Value assigned to 'V8' never used
+== k04.dpr(168) H2077 Value assigned to 'V9' never used
+== k04.dpr(169) H2077 Value assigned to 'V10' never used
+== k04.dpr(170) H2077 Value assigned to 'V11' never used
+== k04.dpr(171) H2077 Value assigned to 'V12' never used
+== k04.dpr(172) H2077 Value assigned to 'V13' never used
+== k04.dpr(173) H2077 Value assigned to 'V14' never used
+== k04.dpr(174) H2077 Value assigned to 'V15' never used
+== k04.dpr(175) H2077 Value assigned to 'V16' never used
+== k04.dpr(176) H2077 Value assigned to 'V17' never used
+== k04.dpr(177) H2077 Value assigned to 'V18' never used
+== k04.dpr(178) H2077 Value assigned to 'V19' never used
+== k04.dpr(179) W1035 Return value of function 'D_res19' might be undefined
+== k04.dpr(201) H2077 Value assigned to 'V1' never used
+== k04.dpr(202) H2077 Value assigned to 'V2' never used
+== k04.dpr(203) H2077 Value assigned to 'V3' never used
+== k04.dpr(204) H2077 Value assigned to 'V4' never used
+== k04.dpr(205) H2077 Value assigned to 'V5' never used
+== k04.dpr(206) H2077 Value assigned to 'V6' never used
+== k04.dpr(207) H2077 Value assigned to 'V7' never used
+== k04.dpr(208) H2077 Value assigned to 'V8' never used
+== k04.dpr(209) H2077 Value assigned to 'V9' never used
+== k04.dpr(210) H2077 Value assigned to 'V10' never used
+== k04.dpr(211) H2077 Value assigned to 'V11' never used
+== k04.dpr(212) H2077 Value assigned to 'V12' never used
+== k04.dpr(213) H2077 Value assigned to 'V13' never used
+== k04.dpr(214) H2077 Value assigned to 'V14' never used
+== k04.dpr(215) H2077 Value assigned to 'V15' never used
+== k04.dpr(216) H2077 Value assigned to 'V16' never used
+== k04.dpr(217) H2077 Value assigned to 'V17' never used
+== k04.dpr(244) H2077 Value assigned to 'V1' never used
+== k04.dpr(245) H2077 Value assigned to 'V2' never used
+== k04.dpr(246) H2077 Value assigned to 'V3' never used
+== k04.dpr(247) H2077 Value assigned to 'V4' never used
+== k04.dpr(248) H2077 Value assigned to 'V5' never used
+== k04.dpr(249) H2077 Value assigned to 'V6' never used
+== k04.dpr(250) H2077 Value assigned to 'V7' never used
+== k04.dpr(251) H2077 Value assigned to 'V8' never used
+== k04.dpr(252) H2077 Value assigned to 'V9' never used
+== k04.dpr(253) H2077 Value assigned to 'V10' never used
+== k04.dpr(254) H2077 Value assigned to 'V11' never used
+== k04.dpr(255) H2077 Value assigned to 'V12' never used
+== k04.dpr(256) H2077 Value assigned to 'V13' never used
+== k04.dpr(257) H2077 Value assigned to 'V14' never used
+== k04.dpr(258) H2077 Value assigned to 'V15' never used
+== k04.dpr(259) H2077 Value assigned to 'V16' never used
+== k04.dpr(260) H2077 Value assigned to 'V17' never used
+== k04.dpr(261) H2077 Value assigned to 'V18' never used
+== k04.dpr(262) H2077 Value assigned to 'V19' never used
+== k04.dpr(263) H2077 Value assigned to 'V20' never used
+== k04.dpr(31) H2077 Value assigned to 'V1' never used
+== k04.dpr(32) H2077 Value assigned to 'V2' never used
+== k04.dpr(33) H2077 Value assigned to 'V3' never used
+== k04.dpr(34) H2077 Value assigned to 'V4' never used
+== k04.dpr(35) H2077 Value assigned to 'V5' never used
+== k04.dpr(36) H2077 Value assigned to 'V6' never used
+== k04.dpr(37) H2077 Value assigned to 'V7' never used
+== k04.dpr(38) H2077 Value assigned to 'V8' never used
+== k04.dpr(39) H2077 Value assigned to 'V9' never used
+== k04.dpr(40) H2077 Value assigned to 'V10' never used
+== k04.dpr(41) H2077 Value assigned to 'V11' never used
+== k04.dpr(42) H2077 Value assigned to 'V12' never used
+== k04.dpr(43) H2077 Value assigned to 'V13' never used
+== k04.dpr(44) H2077 Value assigned to 'V14' never used
+== k04.dpr(45) H2077 Value assigned to 'V15' never used
+== k04.dpr(46) H2077 Value assigned to 'V16' never used
+== k04.dpr(47) H2077 Value assigned to 'V17' never used
+== k04.dpr(48) H2077 Value assigned to 'V18' never used
+== k04.dpr(49) H2077 Value assigned to 'V19' never used
+== k04.dpr(50) H2077 Value assigned to 'V20' never used
+== k04.dpr(75) W1036 Variable 'V1' might not have been initialized
+== k04.dpr(76) W1036 Variable 'V2' might not have been initialized
+== k04.dpr(77) W1036 Variable 'V3' might not have been initialized
+== k04.dpr(78) W1036 Variable 'V4' might not have been initialized
+== k04.dpr(79) W1036 Variable 'V5' might not have been initialized
+== k04.dpr(80) W1036 Variable 'V6' might not have been initialized
+== k04.dpr(81) W1036 Variable 'V7' might not have been initialized
+== k04.dpr(82) W1036 Variable 'V8' might not have been initialized
+== k04.dpr(83) W1036 Variable 'V9' might not have been initialized
+== k04.dpr(84) W1036 Variable 'V10' might not have been initialized
+== k04.dpr(85) W1036 Variable 'V11' might not have been initialized
+== k04.dpr(86) W1036 Variable 'V12' might not have been initialized
+== k04.dpr(87) W1036 Variable 'V13' might not have been initialized
+== k04.dpr(88) W1036 Variable 'V14' might not have been initialized
+== k04.dpr(89) W1036 Variable 'V15' might not have been initialized
+== k04.dpr(90) W1036 Variable 'V16' might not have been initialized
+== k04.dpr(91) W1036 Variable 'V17' might not have been initialized
+== k04.dpr(92) W1036 Variable 'V18' might not have been initialized
+== k04.dpr(93) W1036 Variable 'V19' might not have been initialized
+== k04.dpr(94) W1036 Variable 'V20' might not have been initialized
 
 ### o01 rtl -$O-
 @@ o01.dpr
@@ -12856,3 +11898,249 @@ end.
 == t01.dpr(68) H2077 Value assigned to 'E10' never used
 == t01.dpr(85) H2077 Value assigned to 'V' never used
 == t01.dpr(87) H2077 Value assigned to 'V' never used
+
+### t02 rtl
+@@ t02.dpr
+program t02;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+function Fn: Integer; begin Result := 1; end;
+procedure Use(A: Integer); begin end;
+procedure X01; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      case Fn of
+        1: F := False;
+        2: F := True;
+        else F := False;
+      end;
+    except
+      on EAccessViolation do begin
+        F := True;
+        Cond;
+      end;
+    end;
+  until F;
+end;
+procedure X02; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      F := Cond;
+    except
+      on E: EAccessViolation do F := True;
+    end;
+  until F;
+end;
+procedure X03; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      F := Cond;
+    except
+      F := True;
+    end;
+  until F;
+end;
+procedure X04; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on EAccessViolation do F := True;
+  end;
+  if F then Use(1);
+end;
+procedure X05; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on E: Exception do F := True;
+  end;
+  if F then Use(1);
+end;
+procedure X06; var F: Boolean;
+begin
+  F := False;
+  repeat
+    Cond;
+    F := Cond;
+  until F;
+end;
+procedure X07; var F: Boolean;
+begin
+  F := False;
+  while Cond do
+  begin
+    try
+      Cond;
+      F := Cond;
+    except
+      on EAccessViolation do F := True;
+    end;
+    if F then Use(1);
+  end;
+end;
+procedure X08; var V: Integer;
+begin
+  try
+    V := Fn;
+  except
+    on EAccessViolation do V := 2;
+  end;
+  Use(V);
+end;
+procedure X09; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on EAccessViolation do F := True;
+    else F := False;
+  end;
+  if F then Use(1);
+end;
+begin
+end.
+== t02.dpr(104) H2077 Value assigned to 'F' never used
+== t02.dpr(39) H2077 Value assigned to 'F' never used
+== t02.dpr(51) H2077 Value assigned to 'F' never used
+== t02.dpr(62) H2077 Value assigned to 'F' never used
+== t02.dpr(73) H2077 Value assigned to 'F' never used
+
+### t02_dcc32 rtl
+@@ t02.dpr
+program t02;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+function Fn: Integer; begin Result := 1; end;
+procedure Use(A: Integer); begin end;
+procedure X01; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      case Fn of
+        1: F := False;
+        2: F := True;
+        else F := False;
+      end;
+    except
+      on EAccessViolation do begin
+        F := True;
+        Cond;
+      end;
+    end;
+  until F;
+end;
+procedure X02; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      F := Cond;
+    except
+      on E: EAccessViolation do F := True;
+    end;
+  until F;
+end;
+procedure X03; var F: Boolean;
+begin
+  F := False;
+  repeat
+    try
+      Cond;
+      F := Cond;
+    except
+      F := True;
+    end;
+  until F;
+end;
+procedure X04; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on EAccessViolation do F := True;
+  end;
+  if F then Use(1);
+end;
+procedure X05; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on E: Exception do F := True;
+  end;
+  if F then Use(1);
+end;
+procedure X06; var F: Boolean;
+begin
+  F := False;
+  repeat
+    Cond;
+    F := Cond;
+  until F;
+end;
+procedure X07; var F: Boolean;
+begin
+  F := False;
+  while Cond do
+  begin
+    try
+      Cond;
+      F := Cond;
+    except
+      on EAccessViolation do F := True;
+    end;
+    if F then Use(1);
+  end;
+end;
+procedure X08; var V: Integer;
+begin
+  try
+    V := Fn;
+  except
+    on EAccessViolation do V := 2;
+  end;
+  Use(V);
+end;
+procedure X09; var F: Boolean;
+begin
+  F := False;
+  try
+    Cond;
+    F := Cond;
+  except
+    on EAccessViolation do F := True;
+    else F := False;
+  end;
+  if F then Use(1);
+end;
+begin
+end.
+== t02.dpr(104) H2077 Value assigned to 'F' never used
+== t02.dpr(39) H2077 Value assigned to 'F' never used
+== t02.dpr(51) H2077 Value assigned to 'F' never used
+== t02.dpr(62) H2077 Value assigned to 'F' never used
+== t02.dpr(73) H2077 Value assigned to 'F' never used

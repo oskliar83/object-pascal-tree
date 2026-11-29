@@ -434,29 +434,29 @@ begin
   Ok('-H-: on from the unit''s own {$HINTS ON} of line 23 - P1''s hint ' +
     'gone, P3''s said', (Pos('opt.dpr(7)', LRows) = 0) and
     (Pos('opt.dpr(23) H2077', LRows) > 0));
-  // The 31 numbers: at the limit every variable is judged, past it none
-  // (dcc judges the 31 heaviest; which they are is not followed).
+  // dcc judges the 31 heaviest variables it numbers, its own temporaries
+  // among them: here a body is judged while it numbers at most 20.
   LSrc := MANY_SRC_HEAD;
-  for LIdx := 1 to 31 do
+  for LIdx := 1 to 20 do
     LSrc := LSrc + Format('  V%d: Integer;'#13#10, [LIdx]);
   LSrc := LSrc + 'begin'#13#10;
-  for LIdx := 1 to 31 do
+  for LIdx := 1 to 20 do
     LSrc := LSrc + Format('  V%d := %d;'#13#10, [LIdx, LIdx]);
   LSrc := LSrc + 'end;'#13#10'begin'#13#10'end.'#13#10;
   LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin64);
-  Ok(Format('31 variables: every dead store (%d)', [Count(LRows, 'H2077')]),
-    Count(LRows, 'H2077') = 31);
+  Ok(Format('20 variables: every dead store (%d)', [Count(LRows, 'H2077')]),
+    Count(LRows, 'H2077') = 20);
   LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin32);
-  Ok('the same for Win32', Count(LRows, 'H2077') = 31);
+  Ok('the same for Win32', Count(LRows, 'H2077') = 20);
   LSrc := MANY_SRC_HEAD;
-  for LIdx := 1 to 32 do
+  for LIdx := 1 to 21 do
     LSrc := LSrc + Format('  V%d: Integer;'#13#10, [LIdx]);
   LSrc := LSrc + 'begin'#13#10;
-  for LIdx := 1 to 32 do
+  for LIdx := 1 to 21 do
     LSrc := LSrc + Format('  V%d := %d;'#13#10, [LIdx, LIdx]);
   LSrc := LSrc + 'end;'#13#10'begin'#13#10'end.'#13#10;
   LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin64);
-  Ok(Format('32 variables: the body is not judged (%d)',
+  Ok(Format('21 variables: the body is not judged (%d)',
     [Count(LRows, 'H2077')]), Count(LRows, 'H2077') = 0);
 end;
 

@@ -495,9 +495,11 @@ Implemented with the option on (`docs/hints-and-warnings.md`). Every item
 below is a row dcc says and PasTree does not - never the reverse; the probes
 are `local/warnings/probe-b8` `x_*`.
 
-- **A body that numbers more than 31 variables is not judged.** dcc judges
-  the 31 heaviest (by reference count, more inside a loop); the weights and
-  the code generator's own temporaries are not modelled.
+- **A body that numbers more than 20 variables is not judged.** dcc judges
+  the 31 heaviest of what it numbers (by reference count, more inside a
+  loop); the weights and the code generator's own temporaries are not
+  modelled, and a library routine counted at 26 here had already lost
+  variables to them - hence the margin.
 - **A body with a label / `goto`, or with an `asm` statement, is not
   judged** (dcc follows the jumps; the 32-bit compiler judges around an
   `asm` statement).

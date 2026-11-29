@@ -19992,6 +19992,11 @@ var
   procedure FlowPass;
   const
     cMaxVars = 31;
+    // dcc judges the 31 heaviest variables it numbers, its own temporaries
+    // among them - and those are not all counted here (casts, `is`, string
+    // operations: a library routine counted at 26 had lost variables to
+    // them). A body is judged only well below the limit.
+    cJudgeMax = 20;
     cAll = Cardinal($FFFFFFFF);
     // What a name of a judged variable does where it stands (LRole).
     frRead = 1;
@@ -20073,7 +20078,7 @@ var
     LGlobBuilt: Boolean;
     // Live
     LBrk, LCnt, LExitLive, LHand: Cardinal;
-    LHold: Integer;
+    LHold, LLoopDepth: Integer;
     LDead: TArray<TDeadRow>;
     LDeadN: Integer;
     // Fwd
@@ -22201,6 +22206,8 @@ var
           end;
         nkWhileStmt:
           begin
+            Inc(LLoopDepth);
+            try
             LA := Kid(ANode);
             LB := NIL_NODE;
             if LA <> NIL_NODE then
@@ -22240,9 +22247,14 @@ var
             LBrk := LSaveBrk;
             LCnt := LSaveCnt;
             Result := LHead;
+            finally
+              Dec(LLoopDepth);
+            end;
           end;
         nkRepeatStmt:
           begin
+            Inc(LLoopDepth);
+            try
             LA := Kid(ANode);           // the body
             LB := NIL_NODE;
             if LA <> NIL_NODE then
@@ -22283,9 +22295,14 @@ var
             LBrk := LSaveBrk;
             LCnt := LSaveCnt;
             Result := LHead;
+            finally
+              Dec(LLoopDepth);
+            end;
           end;
         nkForStmt:
           begin
+            Inc(LLoopDepth);
+            try
             LRange := ForRange(ANode, LA, LB, LC);
             if LRange = 2 then
               Exit(AOut);
@@ -22318,9 +22335,14 @@ var
             if LRange = 1 then
               LHead := LIn;
             Result := UsesMask(LA) or UsesMask(LB) or (LHead and not LBit);
+            finally
+              Dec(LLoopDepth);
+            end;
           end;
         nkForInStmt:
           begin
+            Inc(LLoopDepth);
+            try
             LA := Kid(ANode);
             LB := NIL_NODE;
             LC := NIL_NODE;
@@ -22354,6 +22376,9 @@ var
             LBrk := LSaveBrk;
             LCnt := LSaveCnt;
             Result := UsesMask(LB) or LHead;
+            finally
+              Dec(LLoopDepth);
+            end;
           end;
         nkWithStmt:
           begin
@@ -22426,7 +22451,15 @@ var
               else
                 LHandIn := LiveList(LC, AOut, AStrong);
               if not LCatchAll then
+              begin
                 LHandIn := LHandIn or LHand;
+                // Inside a loop dcc reads an exception no `on` clause
+                // takes as going on around the loop: what is read after the
+                // statement or at the loop's head is read from every point
+                // of the block.
+                if LLoopDepth > 0 then
+                  LHandIn := LHandIn or AOut or LCnt or LBrk;
+              end;
               LHand := LHandIn;
               Result := Live(LA, AOut, AStrong) or LHandIn;
             end
@@ -23216,7 +23249,7 @@ var
            (StructSymOfNode(LM, BodyOf(ACtx)) <> NIL_SYM) then
           LMethod := True;
         Inc(LNum, Ord(LMethod) + LTemps + Ord(LAnonTemp));
-        if LNum > cMaxVars then
+        if LNum > cJudgeMax then
           Exit;
         LJudged := 0;
         LParamMask := 0;
@@ -23263,7 +23296,7 @@ var
             LIdx := LFlowIdx[LSymI] - 1;
             if (LIdx >= 0) and LVars[LIdx].Poison then
               // named where the analysis does not follow
-            else if (LIdx >= 0) and (LNum <= cMaxVars) then
+            else if (LIdx >= 0) and (LNum <= cJudgeMax) then
             begin
               LResIdx := LIdx;
               LResBit := Cardinal(1) shl LIdx;
@@ -23280,6 +23313,7 @@ var
         LCnt := 0;
         LHand := 0;
         LHold := 0;
+        LLoopDepth := 0;
         LExitLive := LResBit;
         LTop := 0;
         // Result is read where the body ends - when its end is reached: a

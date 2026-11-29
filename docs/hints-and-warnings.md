@@ -461,7 +461,7 @@ A value stored that nothing reads, a function's Result that an exit leaves
 unassigned, a variable read that some way never assigned, a `for` counter
 read after its loop. The rules are spec 5.8 - each a dcc64 / dcc32 37.0
 probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
-(`tests/fixtures/flowwarn/probes.txt`: 44 programs, 1,984 rows).
+(`tests/fixtures/flowwarn/probes.txt`: 46 programs, 1,682 rows).
 
 - **One analysis per body**, in the `hintuse` stage beside the unused
   hints (`FlowPass` inside `TPasSemaProject.CheckUnusedHints`), for a
@@ -506,9 +506,10 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   a condition that may be a constant dcc folds (it names no variable and
   is not folded here), a right side that may or may not call, a property
   that cannot be read to its setter: nothing is said of the variables
-  involved. A body with a label or an `asm` statement is not judged; nor
-  is one that numbers more than 31 variables - dcc judges the 31 heaviest
-  only, on both platforms, and which they are is not followed.
+  involved. A body with a label or an `asm` statement is not judged. dcc
+  judges only the 31 heaviest variables it numbers in a body, on both
+  platforms, its own temporaries among them; those are not all counted
+  here, so a body is judged only while it numbers at most 20.
 - **Position and state.** W1036 / W1037 at the line the reading statement
   begins on (a `case` at its selector, `Exit(V)` at the argument,
   `until` at the condition), one row per variable - its first read;
