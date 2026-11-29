@@ -456,6 +456,29 @@ unless it says otherwise:
   condition the project level re-types inside a `with` body
   (RecheckWithBodies) is re-checked only when it is a statement's own.
 
+### 5.5.1 / 5.5.3 The for counter's warnings, the zero-times loop (W1015, W1019, H2135)
+
+Implemented with the option on (`docs/hints-and-warnings.md`). Every item
+is a row dcc says and PasTree does not, unless marked.
+- `E1019` for a counter that is another unit's variable, a `threadvar` or
+  an `absolute` variable is not reported (dcc: an error whatever the
+  settings); such a loop gets no W1019 either.
+- `E2250` for a loop counter passed to a `var` / `out` parameter of an
+  OVERLOADED routine is not reported; where an overload was chosen the
+  W1015 dcc64 prints beside its error is said.
+- W1015: a callee no pass settled (one of several overloads, the result of
+  a call that returns a procedural value) and a compiler routine outside
+  the probed list (`FillChar`, `Move`, `Val`, `BlockRead`, `BlockWrite`,
+  `Initialize`, `Finalize`) say nothing.
+- H2135, the `for` half: bounds the fold does not read - `High` / `Low` of
+  an enumeration or a subrange type, a cast to an enumeration, `SizeOf` of
+  a declared type.
+- H2135, the `while` half: a condition the fold does not read - a
+  comparison of characters, enumeration values or `nil`, a Boolean
+  constant compared with `True`, `Assigned(nil)`, a cast; a loop standing
+  in a branch whose condition may be a constant dcc folds, or in a `case`
+  over a constant selector, is withheld (dcc reports the branch it keeps).
+
 ### 5.5.2 `for … in` (for-in loop)
 - an untyped `for var E in C` element is typed from the collection at the
   project level only (arrays incl. `TArray<T>`, strings, sets, and a
@@ -1122,6 +1145,18 @@ these differences:
   array's `[...]` and a `var` / `out` parameter's variable of its type
   (`Length(GS)` passes; E2192, E2197 and E2033 are not reported). dcc
   reports one error a line; two failing attributes on one line are two diagnostics here.
+
+## 20-memory-management.md
+
+### 20.3.2 `Initialize` / `Finalize` of a value that needs none (H2243, H2244)
+
+Implemented with the option on (`docs/hints-and-warnings.md`). Rows dcc
+says and PasTree does not:
+- an argument the analysis gives no type: `P^` of an untyped pointer, an
+  element of an array type written in place, a field reached through a
+  closed generic instance (`TG<Integer>`'s `F: T`).
+- a record or static array one of whose fields' types does not resolve is
+  not judged at all.
 
 ## B-lexical-grammar.md
 

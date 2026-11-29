@@ -136,6 +136,16 @@ const
     'initialized';
   SW1037_ForVarUndefined = 'W1037 FOR-Loop variable ''%s'' may be ' +
     'undefined after loop';
+  // What a statement is told where it stands (spec 5.5.1, 5.5.3, 20.3.2).
+  SW1015_ForVarAsVarParam = 'W1015 FOR-Loop variable ''%s'' cannot be ' +
+    'passed as var parameter';
+  SW1019_ForCounterNotLocal = 'W1019 For loop control variable must be ' +
+    'simple local variable';
+  SH2135_LoopZeroTimes = 'H2135 FOR or WHILE loop executes zero times - ' +
+    'deleted';
+  SH2243_NeedsNoFinal = 'H2243 Expression needs no Initialize/Finalize';
+  SH2244_PointerNeedsNoFinal = 'H2244 Pointer expression needs no ' +
+    'Initialize/Finalize - need ^ operator?';
   SH2509_TypeParamConflict ='H2509 Identifier ''%s'' conflicts with type ' +
     'parameters of container type';
   // A method's implementation heading whose parameter types are not its

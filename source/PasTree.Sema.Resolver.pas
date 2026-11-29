@@ -5416,8 +5416,8 @@ end;
   `Inc(I)` / `Dec(I)`, `Read(I)` / `ReadLn(F, I)`, `Val(S, I, C)`, a nested
   `for I` or `for I in`, the intrinsics bare or `System.`-qualified - against
   a counter named in the header or an inline `for var K`. Passing the counter
-  to a var, out or untyped var parameter is only dcc's warning W1015, not
-  reported here.
+  to a var, out or untyped var parameter is only dcc's warning W1015 - the
+  project's, with the option on (TPasSemaProject.CheckUnusedHints, StmtRows).
 
   Runs after ResolveNode because it works on BINDINGS, not names: the point is
   that the assignment target is the same SYMBOL the header declared or named,
@@ -5539,7 +5539,8 @@ end;
   F1): a local variable, `Result` or a value parameter of the innermost
   routine - an anonymous method is a routine of its own here. A const
   parameter is E2064; a unit- or program-level variable only dcc's W1019
-  inside a routine (not reported) and silent in a main block; anything else
+  inside a routine (the project's StmtRows, with the option on) and silent
+  in a main block; anything else
   is E1019 - a designator (`R.F`, `A[0]`, `P^`, `O.FI`), a field (a method's
   own, a `with` target's), a class var, a typed constant, a var, out or
   untyped parameter, an enclosing routine's local. A unit-qualified name

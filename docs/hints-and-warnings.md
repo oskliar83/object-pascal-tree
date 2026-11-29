@@ -12,8 +12,9 @@ declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
 `H2365`, `H2509`, the string and character conversion warnings `W1014`,
 `W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
 warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073`, the
-unused hints `H2164`, `H2219` and the flow analysis's `H2077`, `W1035`,
-`W1036`, `W1037` (all below). The other messages are added by later
+unused hints `H2164`, `H2219`, the flow analysis's `H2077`, `W1035`,
+`W1036`, `W1037` and the statement messages `W1015`, `W1019`, `H2135`,
+`H2243`, `H2244` (all below). The other messages are added by later
 stages, each through the one helper below.
 
 ## The option
@@ -535,6 +536,72 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 5.8.
+
+## Statements: W1015, W1019, H2135, H2243, H2244
+
+What a statement is told where it stands: a `for` loop's counter passed to a
+`var` parameter, a unit's variable as a counter inside a routine, a loop
+that runs zero times, `Initialize` / `Finalize` of a value with nothing
+managed in it. The rules are spec 5.5.1 (W1015, W1019, the `for` half of
+H2135), 5.5.3 (the `while` half) and 20.3.2 (H2243 / H2244) - each a dcc64 /
+dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
+(`tests/fixtures/stmtwarn/probes.txt`: 24 programs, 816 rows).
+
+| Message | What | Spec |
+|---|---|---|
+| `W1019` | a variable of the unit or the program as the counter of a `for` / `for in` loop in a routine, an anonymous method or a finalization part | 5.5.1 |
+| `W1015` | the counter of an enclosing loop as an argument for a `var`, `out` or untyped `var` parameter - a row per argument | 5.5.1 |
+| `H2135` | a `for` loop over an empty constant range; a `while` loop whose condition folds to False | 5.5.1, 5.5.3 |
+| `H2243` | `Initialize` / `Finalize` of a value whose type has nothing managed and is no pointer | 20.3.2 |
+| `H2244` | `Initialize` / `Finalize` of a pointer | 20.3.2 |
+
+- **One walk, in the pass that is already there.** `StmtRows`, beside the
+  flow analysis inside `TPasSemaProject.CheckUnusedHints` (the `hintuse`
+  stage): one scan of the unit's nodes for the loops and the two
+  intrinsics, a second one over its calls only when a loop named a counter.
+  Nothing is typed for it - an argument's type is the one the cross-type
+  pass left, a callee the one it bound.
+- **Two kinds of row under one number.** dcc says the `for` half of H2135,
+  W1015, W1019 and H2243 / H2244 as it reads the statement: under the state
+  of the token after the construct (the `do`, the token after the
+  argument, after the counter, after the call), in dead code, in a generic
+  routine, after an earlier error. The `while` half of H2135 is its dead
+  code pass's: under the state after the OUTERMOST routine's `end`, not in
+  code a fold already removed, not in a generic routine, not after the
+  unit's first error - the flow rows' manners, and the same helpers
+  (`StateTokOf`, `PastError`, `CondOf`).
+- **Constants** are the typer's own fold (`FoldedIntValueOver`: operators,
+  casts, `SizeOf`, `Ord`, `High` / `Low` of a numeric type, an
+  enumeration's values) beside the hint pass's `FoldInt` / `FoldBool`; a
+  `while` condition also folds through an `and` whose other operand
+  computes nothing (`B and False`).
+- **By reference** is read from the callee the call was bound to: a
+  routine's parameter (`var`, `out`), a procedural type's when the callee is
+  a variable, a field or a property of one, and the compiler's own routines
+  from the probed list (`FillChar`, `Move`'s destination, `Val`'s code,
+  `BlockRead` / `BlockWrite`, `Initialize` / `Finalize`).
+- **Nothing to finalize** is `IsManagedTypeX` turned strict (`FinalKindX`):
+  a record or a static array is told only when every field's type resolved
+  and none is managed; a type parameter, a pointer to one and anything
+  built on one say nothing, as in dcc.
+- **No verdict rather than a guess.** A callee no pass settled; a bound or a
+  condition the folds do not read; a `while` loop in a branch whose
+  condition may be a constant; a counter that is another unit's variable, a
+  `threadvar` or `absolute` (dcc: the error `E1019`, not reported here).
+- **Libraries.** Nothing is reported inside a light unit or a `.dcu`; a
+  library routine's parameter modes and a library record's fields are read
+  from the interface a light unit keeps.
+- **Incremental.** The rows are the unit's own, redone with it; the facts
+  behind them - a parameter's mode, a record's fields, a constant - are
+  declarations the unit already pairs with. The harness scenario `stmtwarn`
+  (`PasTreeDiffHarness -scenario:stmtwarn -module -hints -warnings`) is the
+  gate.
+- **Cost**: not measured for this batch (the performance gate of the
+  hints and warnings work is run once, at its end). With the option off
+  nothing runs; with it on, two linear scans of a unit's nodes.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+5.5.1 / 5.5.3 and 20.3.2.
 
 ## Not done
 

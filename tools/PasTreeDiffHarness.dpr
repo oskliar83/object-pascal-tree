@@ -1324,10 +1324,10 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..16] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..17] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
     'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir',
-    'declwarn', 'unusedhint', 'flowwarn');
+    'declwarn', 'unusedhint', 'flowwarn', 'stmtwarn');
 
 var
   GScenarioDir: string;
@@ -1832,6 +1832,62 @@ begin
     begin
       ScenarioStep('ConsU.pas', LConsF(LBit));
       ScenarioStep('ConsU.pas', LConsF(0));
+    end;
+  end
+  // W1015 / W1019 / H2135 / H2243 (spec 5.5.1, 5.5.3, 20.3.2, run with
+  // -hints -warnings): the rows are a statement's own, the facts behind them
+  // another unit's - a routine's parameter turns var (the loop counter passed
+  // to it is W1015), a record gains a managed field (Finalize's H2243 goes),
+  // a constant bound makes a for loop's range empty and a constant condition
+  // turns False (H2135 comes). Then the consumer's own edits: a counter
+  // passed by reference and a loop over a unit's variable added and removed.
+  else if SameText(AName, 'stmtwarn') then
+  begin
+    var LHubS: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LMode, LField, LHi, LOn: string;
+      begin
+        LMode := ''; LField := ''; LHi := '3'; LOn := 'True';
+        if AMask and 1 <> 0 then LMode := 'var ';
+        if AMask and 2 <> 0 then LField := '    S: string;';
+        if AMask and 4 <> 0 then LHi := '0';
+        if AMask and 8 <> 0 then LOn := 'False';
+        Result := Lines(['unit HubU;', 'interface', 'type',
+          '  TRec = record', '    X: Integer;', LField, '  end;', 'const',
+          '  KHi = ' + LHi + ';', '  KOn = ' + LOn + ';',
+          'procedure Take(' + LMode + 'A: Integer);', 'implementation',
+          'procedure Take(' + LMode + 'A: Integer); begin end;', 'end.']);
+      end;
+    var LConsS: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LPass, LLoop: string;
+      begin
+        LPass := ''; LLoop := '';
+        if AMask and 1 <> 0 then LPass := '  for I := 1 to 3 do Own(I);';
+        if AMask and 2 <> 0 then LLoop := '  for G := 1 to 3 do Take(1);';
+        Result := Lines(['unit ConsU;', 'interface', 'uses HubU;',
+          'implementation', 'var G: Integer;',
+          'procedure Own(var A: Integer); begin end;', 'procedure P;',
+          'var I: Integer; R: TRec;', 'begin',
+          '  for I := 1 to 3 do Take(I);', '  for I := 1 to KHi do Take(1);',
+          '  while KOn do Break;', '  Finalize(R);', LPass, LLoop, 'end;',
+          'end.']);
+      end;
+    ScenarioFile('HubU.pas', LHubS(0));
+    ScenarioFile('ConsU.pas', LConsS(0));
+    ScenarioFile('AppU.dpr', Lines(['program AppU;', 'uses HubU, ConsU;',
+      'begin', 'end.']));
+    for var LBit in [1, 2, 4, 8, 15] do
+    begin
+      ScenarioStep('HubU.pas', LHubS(LBit));
+      ScenarioStep('HubU.pas', LHubS(0));
+    end;
+    for var LBit in [1, 2, 3] do
+    begin
+      ScenarioStep('ConsU.pas', LConsS(LBit));
+      ScenarioStep('ConsU.pas', LConsS(0));
     end;
   end;
 

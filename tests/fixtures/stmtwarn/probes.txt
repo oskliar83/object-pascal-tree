@@ -1,0 +1,2969 @@
+; What a statement is told where it stands - W1015 (a for loop's counter for a
+; var parameter), W1019 (a unit's variable as a for loop's counter in a
+; routine), H2135 (a loop that runs zero times), H2243 / H2244 (Initialize /
+; Finalize of a value that needs none) - spec 5.5.1, 5.5.3, 20.3.2, 1.3.6: probe
+; programs and the rows dcc 37.0 printed for them (a row dcc prints twice is
+; listed once). A probe named *_dcc32 holds the 32-bit compiler's rows and is
+; analyzed for Win32, the others the 64-bit compiler's for Win64. Read by
+; StmtWarnSmoke. Format:
+;   ### <name> [rtl] [<switch>...]   a probe; its first file is the root;
+;                      rtl: analyzed with the Studio's RTL sources on the
+;                      path; the switches are dcc's
+;   @@ <file>          a source file, its text following
+;   == <file>(<line>) <code> <message>   a row dcc reports
+
+### f01 rtl
+@@ f01.dpr
+program f01;
+{$APPTYPE CONSOLE}
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TObj = class
+    FI: Integer;
+    procedure MV(var X: Integer);
+    procedure Run;
+    class procedure CV(var X: Integer); static;
+    property PI: Integer read FI write FI;
+  end;
+  TPV = procedure(var X: Integer);
+  TMV = procedure(var X: Integer) of object;
+  TRV = reference to procedure(var X: Integer);
+procedure PV(var X: Integer); begin end;
+procedure PO(out X: Integer); begin X := 0; end;
+procedure PU(var X); begin end;
+procedure PC(const X: Integer); begin end;
+procedure PCU(const X); begin end;
+procedure PR(const [Ref] X: Integer); begin end;
+procedure P2(var X, Y: Integer); begin end;
+procedure PE(var X: TE); begin end;
+procedure PCh(var X: Char); begin end;
+procedure PVal(X: Integer); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+type TGen = class class procedure PG<T>(var X: T); static; end;
+class procedure TGen.PG<T>(var X: T); begin end;
+procedure POv(var X: Integer); overload; begin end;
+procedure POv(const S: string); overload; begin end;
+procedure TObj.MV(var X: Integer); begin end;
+class procedure TObj.CV(var X: Integer); begin end;
+procedure TObj.Run;
+var I: Integer;
+begin
+  for I := 1 to 3 do MV(I);
+  for I := 1 to 3 do Self.MV(I);
+  for I := 1 to 3 do CV(I);
+  for I := 1 to 3 do TObj.CV(I);
+end;
+procedure T1;
+var I, J, K, Code: Integer; E: TE; Ch: Char; S: string; PP: TPV; O: TObj; MM: TMV; RR: TRV; P: Pointer;
+  F: file;
+begin
+  for I := 1 to 3 do PV(I);
+  for I := 1 to 3 do PO(I);
+  for I := 1 to 3 do PU(I);
+  for I := 1 to 3 do PC(I);
+  for I := 1 to 3 do PCU(I);
+  for I := 1 to 3 do PR(I);
+  for I := 1 to 3 do PVal(I);
+  for I := 1 to 3 do P2(I, I);
+  for I := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do P2(J, I);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do for J := 1 to 3 do P2(J, I);
+  for E := ea to ec do PE(E);
+  for Ch := 'a' to 'c' do PCh(Ch);
+  for I := 1 to 3 do J := FV(I);
+  for I := 1 to 3 do PV(J);
+  for I := 1 to 3 do FillChar(I, 4, 0);
+  for I := 1 to 3 do Move(I, J, 4);
+  for I := 1 to 3 do Move(J, I, 4);
+  for I := 1 to 3 do Val(S, J, I);
+  for I := 1 to 3 do P := @I;
+  for I := 1 to 3 do P := Addr(I);
+  for I := 1 to 3 do PP(I);
+  for I := 1 to 3 do O.MV(I);
+  for I := 1 to 3 do MM(I);
+  for I := 1 to 3 do RR(I);
+  for I := 1 to 3 do TGen.PG<Integer>(I);
+  for I := 1 to 3 do PV(Integer(I));
+  for I := 1 to 3 do PU(Byte(I));
+  for I := 1 to 3 do PV((I));
+  for I := 1 to 3 do AtomicIncrement(I);
+  for I := 1 to 3 do AtomicExchange(I, 1);
+  for I := 1 to 3 do AtomicCmpExchange(I, 1, 2);
+  for I := 1 to 3 do BlockRead(F, I, 4);
+  for I := 1 to 3 do BlockWrite(F, I, 4);
+  for I := 1 to 3 do Str(I, S);
+  for I := 1 to 3 do Insert('a', S, I);
+  for I := 1 to 3 do Delete(S, I, 1);
+  for I := 1 to 3 do SetLength(S, I);
+  for I := 1 to 3 do J := Swap(I);
+  for I := 1 to 3 do Initialize(I);
+  for I := 1 to 3 do Finalize(I);
+  for I := 1 to 3 do
+  begin
+    PV(I); PV(I);
+    PV(
+      I
+      );
+    for J := 1 to 2 do PV(I);
+  end;
+  PV(I);
+  for I := 1 to 3 do ;
+  PV(I);
+  for i := 1 to 3 do PV(i);
+  for I := 1 to 3 do PV(K);
+  for var N := 1 to 3 do PV(N);
+  for var N: Integer := 1 to 3 do begin PV(N); PO(N); end;
+  for I := 1 downto 0 do PV(I);
+  for I in [1, 2] do PV(I);
+  for var M in [1, 2] do PV(M);
+  for I := 1 to 3 do with O do MV(I);
+  for I := 1 to 3 do
+    RR := procedure(var X: Integer) begin PV(X); end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$WARN FOR_LOOP_VAR_VARPAR OFF}
+  for I := 1 to 3 do PV(I);
+  {$WARN FOR_LOOP_VAR_VARPAR ON}
+  for I := 1 to 3 do PV({$WARN FOR_LOOP_VAR_VARPAR OFF}I{$WARN FOR_LOOP_VAR_VARPAR ON});
+  for I := 1 to 3 do PV(I{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+  for I := 1 to 3 do PV(I){$WARN FOR_LOOP_VAR_VARPAR OFF};{$WARN FOR_LOOP_VAR_VARPAR ON}
+  for I := 1 to 3 do {$WARN FOR_LOOP_VAR_VARPAR OFF}PV{$WARN FOR_LOOP_VAR_VARPAR ON}(I);
+  for I := 1 to 3 do PV{$WARN FOR_LOOP_VAR_VARPAR OFF}({$WARN FOR_LOOP_VAR_VARPAR ON}I);
+  for I := 1 to 3 do P2(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} I);
+  {$WARN FOR_LOOP_VAR_VARPAR ERROR}
+  for I := 1 to 3 do PV(I);
+  {$WARN FOR_LOOP_VAR_VARPAR DEFAULT}
+  {$WARNINGS OFF}
+  for I := 1 to 3 do PV(I);
+  {$WARNINGS ON}
+end;
+var G: Integer;
+begin
+  for G := 1 to 3 do PV(G);
+  for G := 1 to 3 do FillChar(G, 4, 0);
+end.
+== f01.dpr(100) W1015 FOR-Loop variable 'N' cannot be passed as var parameter
+== f01.dpr(101) W1015 FOR-Loop variable 'N' cannot be passed as var parameter
+== f01.dpr(102) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(103) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(104) W1015 FOR-Loop variable 'M' cannot be passed as var parameter
+== f01.dpr(105) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(115) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(117) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(118) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(119) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(120) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(122) W1015 FOR-Loop variable 'I' cannot be passed as var parameter !
+== f01.dpr(130) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== f01.dpr(131) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== f01.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(37) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(38) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(39) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(45) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(46) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(47) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(52) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(53) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(54) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(55) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(55) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== f01.dpr(56) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(56) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== f01.dpr(57) W1015 FOR-Loop variable 'E' cannot be passed as var parameter
+== f01.dpr(58) W1015 FOR-Loop variable 'Ch' cannot be passed as var parameter
+== f01.dpr(59) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(61) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(63) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(64) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(67) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(68) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(69) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(70) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(71) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(72) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(73) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(74) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(78) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(85) H2243 Expression needs no Initialize/Finalize
+== f01.dpr(85) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(86) H2243 Expression needs no Initialize/Finalize
+== f01.dpr(86) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(89) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(92) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(93) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(98) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+
+### f01_dcc32 rtl
+@@ f01.dpr
+program f01;
+{$APPTYPE CONSOLE}
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TObj = class
+    FI: Integer;
+    procedure MV(var X: Integer);
+    procedure Run;
+    class procedure CV(var X: Integer); static;
+    property PI: Integer read FI write FI;
+  end;
+  TPV = procedure(var X: Integer);
+  TMV = procedure(var X: Integer) of object;
+  TRV = reference to procedure(var X: Integer);
+procedure PV(var X: Integer); begin end;
+procedure PO(out X: Integer); begin X := 0; end;
+procedure PU(var X); begin end;
+procedure PC(const X: Integer); begin end;
+procedure PCU(const X); begin end;
+procedure PR(const [Ref] X: Integer); begin end;
+procedure P2(var X, Y: Integer); begin end;
+procedure PE(var X: TE); begin end;
+procedure PCh(var X: Char); begin end;
+procedure PVal(X: Integer); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+type TGen = class class procedure PG<T>(var X: T); static; end;
+class procedure TGen.PG<T>(var X: T); begin end;
+procedure POv(var X: Integer); overload; begin end;
+procedure POv(const S: string); overload; begin end;
+procedure TObj.MV(var X: Integer); begin end;
+class procedure TObj.CV(var X: Integer); begin end;
+procedure TObj.Run;
+var I: Integer;
+begin
+  for I := 1 to 3 do MV(I);
+  for I := 1 to 3 do Self.MV(I);
+  for I := 1 to 3 do CV(I);
+  for I := 1 to 3 do TObj.CV(I);
+end;
+procedure T1;
+var I, J, K, Code: Integer; E: TE; Ch: Char; S: string; PP: TPV; O: TObj; MM: TMV; RR: TRV; P: Pointer;
+  F: file;
+begin
+  for I := 1 to 3 do PV(I);
+  for I := 1 to 3 do PO(I);
+  for I := 1 to 3 do PU(I);
+  for I := 1 to 3 do PC(I);
+  for I := 1 to 3 do PCU(I);
+  for I := 1 to 3 do PR(I);
+  for I := 1 to 3 do PVal(I);
+  for I := 1 to 3 do P2(I, I);
+  for I := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do P2(J, I);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do for J := 1 to 3 do P2(J, I);
+  for E := ea to ec do PE(E);
+  for Ch := 'a' to 'c' do PCh(Ch);
+  for I := 1 to 3 do J := FV(I);
+  for I := 1 to 3 do PV(J);
+  for I := 1 to 3 do FillChar(I, 4, 0);
+  for I := 1 to 3 do Move(I, J, 4);
+  for I := 1 to 3 do Move(J, I, 4);
+  for I := 1 to 3 do Val(S, J, I);
+  for I := 1 to 3 do P := @I;
+  for I := 1 to 3 do P := Addr(I);
+  for I := 1 to 3 do PP(I);
+  for I := 1 to 3 do O.MV(I);
+  for I := 1 to 3 do MM(I);
+  for I := 1 to 3 do RR(I);
+  for I := 1 to 3 do TGen.PG<Integer>(I);
+  for I := 1 to 3 do PV(Integer(I));
+  for I := 1 to 3 do PU(Byte(I));
+  for I := 1 to 3 do PV((I));
+  for I := 1 to 3 do AtomicIncrement(I);
+  for I := 1 to 3 do AtomicExchange(I, 1);
+  for I := 1 to 3 do AtomicCmpExchange(I, 1, 2);
+  for I := 1 to 3 do BlockRead(F, I, 4);
+  for I := 1 to 3 do BlockWrite(F, I, 4);
+  for I := 1 to 3 do Str(I, S);
+  for I := 1 to 3 do Insert('a', S, I);
+  for I := 1 to 3 do Delete(S, I, 1);
+  for I := 1 to 3 do SetLength(S, I);
+  for I := 1 to 3 do J := Swap(I);
+  for I := 1 to 3 do Initialize(I);
+  for I := 1 to 3 do Finalize(I);
+  for I := 1 to 3 do
+  begin
+    PV(I); PV(I);
+    PV(
+      I
+      );
+    for J := 1 to 2 do PV(I);
+  end;
+  PV(I);
+  for I := 1 to 3 do ;
+  PV(I);
+  for i := 1 to 3 do PV(i);
+  for I := 1 to 3 do PV(K);
+  for var N := 1 to 3 do PV(N);
+  for var N: Integer := 1 to 3 do begin PV(N); PO(N); end;
+  for I := 1 downto 0 do PV(I);
+  for I in [1, 2] do PV(I);
+  for var M in [1, 2] do PV(M);
+  for I := 1 to 3 do with O do MV(I);
+  for I := 1 to 3 do
+    RR := procedure(var X: Integer) begin PV(X); end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$WARN FOR_LOOP_VAR_VARPAR OFF}
+  for I := 1 to 3 do PV(I);
+  {$WARN FOR_LOOP_VAR_VARPAR ON}
+  for I := 1 to 3 do PV({$WARN FOR_LOOP_VAR_VARPAR OFF}I{$WARN FOR_LOOP_VAR_VARPAR ON});
+  for I := 1 to 3 do PV(I{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+  for I := 1 to 3 do PV(I){$WARN FOR_LOOP_VAR_VARPAR OFF};{$WARN FOR_LOOP_VAR_VARPAR ON}
+  for I := 1 to 3 do {$WARN FOR_LOOP_VAR_VARPAR OFF}PV{$WARN FOR_LOOP_VAR_VARPAR ON}(I);
+  for I := 1 to 3 do PV{$WARN FOR_LOOP_VAR_VARPAR OFF}({$WARN FOR_LOOP_VAR_VARPAR ON}I);
+  for I := 1 to 3 do P2(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} I);
+  {$WARN FOR_LOOP_VAR_VARPAR ERROR}
+  for I := 1 to 3 do PV(I);
+  {$WARN FOR_LOOP_VAR_VARPAR DEFAULT}
+  {$WARNINGS OFF}
+  for I := 1 to 3 do PV(I);
+  {$WARNINGS ON}
+end;
+var G: Integer;
+begin
+  for G := 1 to 3 do PV(G);
+  for G := 1 to 3 do FillChar(G, 4, 0);
+end.
+== f01.dpr(100) W1015 FOR-Loop variable 'N' cannot be passed as var parameter
+== f01.dpr(101) W1015 FOR-Loop variable 'N' cannot be passed as var parameter
+== f01.dpr(102) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(103) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(104) W1015 FOR-Loop variable 'M' cannot be passed as var parameter
+== f01.dpr(105) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(115) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(117) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(118) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(119) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(120) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(122) W1015 FOR-Loop variable 'I' cannot be passed as var parameter !
+== f01.dpr(130) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== f01.dpr(131) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== f01.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(37) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(38) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(39) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(45) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(46) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(47) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(52) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(53) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(54) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(55) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(55) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== f01.dpr(56) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(56) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== f01.dpr(57) W1015 FOR-Loop variable 'E' cannot be passed as var parameter
+== f01.dpr(58) W1015 FOR-Loop variable 'Ch' cannot be passed as var parameter
+== f01.dpr(59) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(61) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(63) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(64) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(67) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(68) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(69) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(70) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(71) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(72) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(73) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(74) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(78) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(85) H2243 Expression needs no Initialize/Finalize
+== f01.dpr(85) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(86) H2243 Expression needs no Initialize/Finalize
+== f01.dpr(86) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(89) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(92) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(93) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== f01.dpr(98) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+
+### f02 rtl
+@@ f02.dpr
+program f02;
+{$APPTYPE CONSOLE}
+uses f02u;
+type
+  TObj = class
+    procedure Run;
+    class procedure CRun;
+  end;
+  TRef = reference to procedure;
+var G, G2: Integer;
+  GE: (ga, gb);
+  GC: Char;
+threadvar TV: Integer;
+procedure R1;
+var L: Integer; LA: Integer absolute G; LL: Integer absolute L;
+begin
+  for G := 1 to 3 do ;
+  for f02.G := 1 to 3 do ;
+  for GE := ga to gb do ;
+  for GC := 'a' to 'b' do ;
+  for G := 3 downto 1 do ;
+  for G := 1 to 0 do ;
+  for G in [1, 2] do ;
+  for G := 1 to 3 do for G2 := 1 to 3 do ;
+  for L := 1 to 3 do for G := 1 to 3 do ;
+  for G
+    := 1
+    to 3 do
+      ;
+end;
+procedure R2;
+  procedure N;
+  begin
+    for G := 1 to 3 do ;
+  end;
+var R: TRef;
+begin
+  N;
+  R := procedure begin for G := 1 to 3 do ; end;
+end;
+procedure TObj.Run;
+begin
+  for G := 1 to 3 do ;
+end;
+class procedure TObj.CRun;
+begin
+  for G := 1 to 3 do ;
+end;
+procedure R3;
+begin
+  {$WARN FOR_VARIABLE OFF}
+  for G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE ON}
+  for {$WARN FOR_VARIABLE OFF}G{$WARN FOR_VARIABLE ON} := 1 to 3 do ;
+  for G{$WARN FOR_VARIABLE OFF} :={$WARN FOR_VARIABLE ON} 1 to 3 do ;
+  for G :={$WARN FOR_VARIABLE OFF} 1{$WARN FOR_VARIABLE ON} to 3 do ;
+  for G := 1{$WARN FOR_VARIABLE OFF} to{$WARN FOR_VARIABLE ON} 3 do ;
+  for G := 1 to{$WARN FOR_VARIABLE OFF} 3{$WARN FOR_VARIABLE ON} do ;
+  for G := 1 to 3{$WARN FOR_VARIABLE OFF} do{$WARN FOR_VARIABLE ON} ;
+  for G := 1 to 3 do{$WARN FOR_VARIABLE OFF} ;{$WARN FOR_VARIABLE ON}
+  {$WARN FOR_VARIABLE OFF}for{$WARN FOR_VARIABLE ON} G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE ERROR}
+  for G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE DEFAULT}
+  {$WARNINGS OFF}
+  for G := 1 to 3 do ;
+  {$WARNINGS ON}
+end;
+var RR: TRef;
+begin
+  for G := 1 to 3 do ;
+  RR := procedure begin for G := 1 to 3 do ; end;
+end.
+@@ f02u.pas
+unit f02u;
+interface
+var UG: Integer;
+procedure UR;
+implementation
+var IG: Integer;
+procedure UR;
+begin
+  for UG := 1 to 3 do ;
+  for IG := 1 to 3 do ;
+end;
+initialization
+  for UG := 1 to 3 do ;
+  for IG := 1 to 3 do ;
+finalization
+  for IG := 1 to 3 do ;
+end.
+== f02.dpr(17) W1019 For loop control variable must be simple local variable
+== f02.dpr(18) W1019 For loop control variable must be simple local variable
+== f02.dpr(19) W1019 For loop control variable must be simple local variable
+== f02.dpr(20) W1019 For loop control variable must be simple local variable
+== f02.dpr(21) W1019 For loop control variable must be simple local variable
+== f02.dpr(22) H2135 FOR or WHILE loop executes zero times - deleted
+== f02.dpr(22) W1019 For loop control variable must be simple local variable
+== f02.dpr(23) W1019 For loop control variable must be simple local variable
+== f02.dpr(24) W1019 For loop control variable must be simple local variable
+== f02.dpr(25) W1019 For loop control variable must be simple local variable
+== f02.dpr(27) W1019 For loop control variable must be simple local variable
+== f02.dpr(34) W1019 For loop control variable must be simple local variable
+== f02.dpr(39) W1019 For loop control variable must be simple local variable
+== f02.dpr(43) W1019 For loop control variable must be simple local variable
+== f02.dpr(47) W1019 For loop control variable must be simple local variable
+== f02.dpr(54) W1019 For loop control variable must be simple local variable
+== f02.dpr(56) W1019 For loop control variable must be simple local variable
+== f02.dpr(57) W1019 For loop control variable must be simple local variable
+== f02.dpr(58) W1019 For loop control variable must be simple local variable
+== f02.dpr(59) W1019 For loop control variable must be simple local variable
+== f02.dpr(60) W1019 For loop control variable must be simple local variable
+== f02.dpr(61) W1019 For loop control variable must be simple local variable
+== f02.dpr(63) W1019 For loop control variable must be simple local variable !
+== f02.dpr(72) W1019 For loop control variable must be simple local variable
+== f02u.pas(10) W1019 For loop control variable must be simple local variable
+== f02u.pas(16) W1019 For loop control variable must be simple local variable
+== f02u.pas(9) W1019 For loop control variable must be simple local variable
+
+### f02_dcc32 rtl
+@@ f02.dpr
+program f02;
+{$APPTYPE CONSOLE}
+uses f02u;
+type
+  TObj = class
+    procedure Run;
+    class procedure CRun;
+  end;
+  TRef = reference to procedure;
+var G, G2: Integer;
+  GE: (ga, gb);
+  GC: Char;
+threadvar TV: Integer;
+procedure R1;
+var L: Integer; LA: Integer absolute G; LL: Integer absolute L;
+begin
+  for G := 1 to 3 do ;
+  for f02.G := 1 to 3 do ;
+  for GE := ga to gb do ;
+  for GC := 'a' to 'b' do ;
+  for G := 3 downto 1 do ;
+  for G := 1 to 0 do ;
+  for G in [1, 2] do ;
+  for G := 1 to 3 do for G2 := 1 to 3 do ;
+  for L := 1 to 3 do for G := 1 to 3 do ;
+  for G
+    := 1
+    to 3 do
+      ;
+end;
+procedure R2;
+  procedure N;
+  begin
+    for G := 1 to 3 do ;
+  end;
+var R: TRef;
+begin
+  N;
+  R := procedure begin for G := 1 to 3 do ; end;
+end;
+procedure TObj.Run;
+begin
+  for G := 1 to 3 do ;
+end;
+class procedure TObj.CRun;
+begin
+  for G := 1 to 3 do ;
+end;
+procedure R3;
+begin
+  {$WARN FOR_VARIABLE OFF}
+  for G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE ON}
+  for {$WARN FOR_VARIABLE OFF}G{$WARN FOR_VARIABLE ON} := 1 to 3 do ;
+  for G{$WARN FOR_VARIABLE OFF} :={$WARN FOR_VARIABLE ON} 1 to 3 do ;
+  for G :={$WARN FOR_VARIABLE OFF} 1{$WARN FOR_VARIABLE ON} to 3 do ;
+  for G := 1{$WARN FOR_VARIABLE OFF} to{$WARN FOR_VARIABLE ON} 3 do ;
+  for G := 1 to{$WARN FOR_VARIABLE OFF} 3{$WARN FOR_VARIABLE ON} do ;
+  for G := 1 to 3{$WARN FOR_VARIABLE OFF} do{$WARN FOR_VARIABLE ON} ;
+  for G := 1 to 3 do{$WARN FOR_VARIABLE OFF} ;{$WARN FOR_VARIABLE ON}
+  {$WARN FOR_VARIABLE OFF}for{$WARN FOR_VARIABLE ON} G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE ERROR}
+  for G := 1 to 3 do ;
+  {$WARN FOR_VARIABLE DEFAULT}
+  {$WARNINGS OFF}
+  for G := 1 to 3 do ;
+  {$WARNINGS ON}
+end;
+var RR: TRef;
+begin
+  for G := 1 to 3 do ;
+  RR := procedure begin for G := 1 to 3 do ; end;
+end.
+@@ f02u.pas
+unit f02u;
+interface
+var UG: Integer;
+procedure UR;
+implementation
+var IG: Integer;
+procedure UR;
+begin
+  for UG := 1 to 3 do ;
+  for IG := 1 to 3 do ;
+end;
+initialization
+  for UG := 1 to 3 do ;
+  for IG := 1 to 3 do ;
+finalization
+  for IG := 1 to 3 do ;
+end.
+== f02.dpr(17) W1019 For loop control variable must be simple local variable
+== f02.dpr(18) W1019 For loop control variable must be simple local variable
+== f02.dpr(19) W1019 For loop control variable must be simple local variable
+== f02.dpr(20) W1019 For loop control variable must be simple local variable
+== f02.dpr(21) W1019 For loop control variable must be simple local variable
+== f02.dpr(22) H2135 FOR or WHILE loop executes zero times - deleted
+== f02.dpr(22) W1019 For loop control variable must be simple local variable
+== f02.dpr(23) W1019 For loop control variable must be simple local variable
+== f02.dpr(24) W1019 For loop control variable must be simple local variable
+== f02.dpr(25) W1019 For loop control variable must be simple local variable
+== f02.dpr(27) W1019 For loop control variable must be simple local variable
+== f02.dpr(34) W1019 For loop control variable must be simple local variable
+== f02.dpr(39) W1019 For loop control variable must be simple local variable
+== f02.dpr(43) W1019 For loop control variable must be simple local variable
+== f02.dpr(47) W1019 For loop control variable must be simple local variable
+== f02.dpr(54) W1019 For loop control variable must be simple local variable
+== f02.dpr(56) W1019 For loop control variable must be simple local variable
+== f02.dpr(57) W1019 For loop control variable must be simple local variable
+== f02.dpr(58) W1019 For loop control variable must be simple local variable
+== f02.dpr(59) W1019 For loop control variable must be simple local variable
+== f02.dpr(60) W1019 For loop control variable must be simple local variable
+== f02.dpr(61) W1019 For loop control variable must be simple local variable
+== f02.dpr(63) W1019 For loop control variable must be simple local variable !
+== f02.dpr(72) W1019 For loop control variable must be simple local variable
+== f02u.pas(10) W1019 For loop control variable must be simple local variable
+== f02u.pas(16) W1019 For loop control variable must be simple local variable
+== f02u.pas(9) W1019 For loop control variable must be simple local variable
+
+### f03 rtl
+@@ f03.dpr
+program f03;
+{$APPTYPE CONSOLE}
+uses f03u;
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True;
+  TC: Integer = 0;
+var G: Integer; GB: Boolean;
+procedure T1;
+var I, N: Integer; E: TE; Ch: Char; B: Boolean; By: Byte; I64: Int64; S: TSub; C: Cardinal;
+begin
+  N := 0; B := False;
+  for I := 1 to 0 do Writeln;
+  for I := 5 downto 6 do Writeln;
+  for I := 1 to 1 do Writeln;
+  for I := 1 downto 1 do Writeln;
+  for I := K1 to K0 do Writeln;
+  for I := K0 to K1 do Writeln;
+  for I := 1 to N do Writeln;
+  for I := 1 to TC do Writeln;
+  for I := 1 to SizeOf(Byte) - 1 do Writeln;
+  for I := 0 to SizeOf(Byte) - 2 do Writeln;
+  for I := 0 to -1 do Writeln;
+  for I := 1 to Length('') do Writeln;
+  for I := 1 to High(Byte) - 255 do Writeln;
+  for I := Ord('b') to Ord('a') do Writeln;
+  for I := 1 to Integer(0) do Writeln;
+  for E := ec to ea do Writeln;
+  for E := eb downto ec do Writeln;
+  for E := Succ(ea) to ea do Writeln;
+  for Ch := 'b' to 'a' do Writeln;
+  for Ch := #1 to #0 do Writeln;
+  for B := True to False do Writeln;
+  for B := KT to KF do Writeln;
+  for By := 10 to 1 do Writeln;
+  for I64 := 1 to 0 do Writeln;
+  for C := 1 to 0 do Writeln;
+  for S := 5 to 3 do Writeln;
+  for var J := 1 to 0 do Writeln;
+  for var J: Integer := 1 to 0 do Writeln;
+  for I in [] do Writeln;
+  while False do Writeln;
+  while KF do Writeln;
+  while not True do Writeln;
+  while not KT do Writeln;
+  while 1 > 2 do Writeln;
+  while K1 < K0 do Writeln;
+  while SizeOf(Char) = 1 do Writeln;
+  while False and B do Writeln;
+  while B and False do Writeln;
+  while False or False do Writeln;
+  while B do Writeln;
+  while (False) do Writeln;
+  while TC = 1 do Writeln;
+  repeat Writeln until True;
+  if False then Writeln;
+  if False then for I := 1 to 0 do Writeln;
+  if False then while False do Writeln;
+  while False do while False do Writeln;
+  for I := 1 to 0 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do while False do Writeln;
+  while False do for I := 1 to 0 do Writeln;
+  for I := 1 to 3 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do ;
+  while False do ;
+  for I := 1 to 0 do begin end;
+  for I := 1 to 0 do
+  begin
+    Writeln;
+    Writeln;
+  end;
+  for I := 1
+    to 0
+    do
+      Writeln;
+  while
+    False
+    do
+      Writeln;
+  for G := 1 to 0 do Writeln;
+  case 1 of 2: for I := 1 to 0 do Writeln; end;
+  with TObject.Create do for I := 1 to 0 do Writeln;
+  try for I := 1 to 0 do Writeln; finally end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  {$HINTS ON}
+  {$HINTS OFF}for{$HINTS ON} I := 1 to 0 do Writeln;
+  for{$HINTS OFF} I{$HINTS ON} := 1 to 0 do Writeln;
+  for I := 1 to{$HINTS OFF} 0{$HINTS ON} do Writeln;
+  for I := 1 to 0{$HINTS OFF} do{$HINTS ON} Writeln;
+  for I := 1 to 0 do{$HINTS OFF} Writeln{$HINTS ON};
+  for I := 1 to 0 do Writeln{$HINTS OFF};{$HINTS ON}
+  for I := 1 to 0 do Writeln;{$HINTS OFF}
+  {$HINTS ON}
+  {$HINTS OFF}while{$HINTS ON} False do Writeln;
+  while{$HINTS OFF} False{$HINTS ON} do Writeln;
+  while False{$HINTS OFF} do{$HINTS ON} Writeln;
+  while False do{$HINTS OFF} Writeln{$HINTS ON};
+  while False do Writeln{$HINTS OFF};{$HINTS ON}
+end;
+procedure Unused;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+procedure T4;
+var I: Integer; R: TProc;
+begin
+  R := procedure var J: Integer; begin for J := 1 to 0 do Writeln; while False do Writeln; end;
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T5;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+{$HINTS OFF}
+{$HINTS ON}
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  for G := 1 to 0 do Writeln;
+end.
+@@ f03u.pas
+unit f03u;
+interface
+type TProc = reference to procedure;
+procedure UR;
+implementation
+var UI: Integer;
+procedure UR;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+end;
+initialization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+finalization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+end.
+== f03.dpr(100) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(102) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(103) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(105) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(106) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(111) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(116) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(117) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(124) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(130) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(131) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(132) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(16) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(19) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(35) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(45) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(59) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(61) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(63) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(64) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(65) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(66) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(67) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(68) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(69) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(76) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(82) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(82) W1019 For loop control variable must be simple local variable
+== f03.dpr(83) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(84) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(85) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(92) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(94) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(95) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(96) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(98) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(99) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(10) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(11) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(14) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(15) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) W1019 For loop control variable must be simple local variable
+== f03u.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+
+### f03_dcc32 rtl
+@@ f03.dpr
+program f03;
+{$APPTYPE CONSOLE}
+uses f03u;
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True;
+  TC: Integer = 0;
+var G: Integer; GB: Boolean;
+procedure T1;
+var I, N: Integer; E: TE; Ch: Char; B: Boolean; By: Byte; I64: Int64; S: TSub; C: Cardinal;
+begin
+  N := 0; B := False;
+  for I := 1 to 0 do Writeln;
+  for I := 5 downto 6 do Writeln;
+  for I := 1 to 1 do Writeln;
+  for I := 1 downto 1 do Writeln;
+  for I := K1 to K0 do Writeln;
+  for I := K0 to K1 do Writeln;
+  for I := 1 to N do Writeln;
+  for I := 1 to TC do Writeln;
+  for I := 1 to SizeOf(Byte) - 1 do Writeln;
+  for I := 0 to SizeOf(Byte) - 2 do Writeln;
+  for I := 0 to -1 do Writeln;
+  for I := 1 to Length('') do Writeln;
+  for I := 1 to High(Byte) - 255 do Writeln;
+  for I := Ord('b') to Ord('a') do Writeln;
+  for I := 1 to Integer(0) do Writeln;
+  for E := ec to ea do Writeln;
+  for E := eb downto ec do Writeln;
+  for E := Succ(ea) to ea do Writeln;
+  for Ch := 'b' to 'a' do Writeln;
+  for Ch := #1 to #0 do Writeln;
+  for B := True to False do Writeln;
+  for B := KT to KF do Writeln;
+  for By := 10 to 1 do Writeln;
+  for I64 := 1 to 0 do Writeln;
+  for C := 1 to 0 do Writeln;
+  for S := 5 to 3 do Writeln;
+  for var J := 1 to 0 do Writeln;
+  for var J: Integer := 1 to 0 do Writeln;
+  for I in [] do Writeln;
+  while False do Writeln;
+  while KF do Writeln;
+  while not True do Writeln;
+  while not KT do Writeln;
+  while 1 > 2 do Writeln;
+  while K1 < K0 do Writeln;
+  while SizeOf(Char) = 1 do Writeln;
+  while False and B do Writeln;
+  while B and False do Writeln;
+  while False or False do Writeln;
+  while B do Writeln;
+  while (False) do Writeln;
+  while TC = 1 do Writeln;
+  repeat Writeln until True;
+  if False then Writeln;
+  if False then for I := 1 to 0 do Writeln;
+  if False then while False do Writeln;
+  while False do while False do Writeln;
+  for I := 1 to 0 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do while False do Writeln;
+  while False do for I := 1 to 0 do Writeln;
+  for I := 1 to 3 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do ;
+  while False do ;
+  for I := 1 to 0 do begin end;
+  for I := 1 to 0 do
+  begin
+    Writeln;
+    Writeln;
+  end;
+  for I := 1
+    to 0
+    do
+      Writeln;
+  while
+    False
+    do
+      Writeln;
+  for G := 1 to 0 do Writeln;
+  case 1 of 2: for I := 1 to 0 do Writeln; end;
+  with TObject.Create do for I := 1 to 0 do Writeln;
+  try for I := 1 to 0 do Writeln; finally end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  {$HINTS ON}
+  {$HINTS OFF}for{$HINTS ON} I := 1 to 0 do Writeln;
+  for{$HINTS OFF} I{$HINTS ON} := 1 to 0 do Writeln;
+  for I := 1 to{$HINTS OFF} 0{$HINTS ON} do Writeln;
+  for I := 1 to 0{$HINTS OFF} do{$HINTS ON} Writeln;
+  for I := 1 to 0 do{$HINTS OFF} Writeln{$HINTS ON};
+  for I := 1 to 0 do Writeln{$HINTS OFF};{$HINTS ON}
+  for I := 1 to 0 do Writeln;{$HINTS OFF}
+  {$HINTS ON}
+  {$HINTS OFF}while{$HINTS ON} False do Writeln;
+  while{$HINTS OFF} False{$HINTS ON} do Writeln;
+  while False{$HINTS OFF} do{$HINTS ON} Writeln;
+  while False do{$HINTS OFF} Writeln{$HINTS ON};
+  while False do Writeln{$HINTS OFF};{$HINTS ON}
+end;
+procedure Unused;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+procedure T4;
+var I: Integer; R: TProc;
+begin
+  R := procedure var J: Integer; begin for J := 1 to 0 do Writeln; while False do Writeln; end;
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T5;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+{$HINTS OFF}
+{$HINTS ON}
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  for G := 1 to 0 do Writeln;
+end.
+@@ f03u.pas
+unit f03u;
+interface
+type TProc = reference to procedure;
+procedure UR;
+implementation
+var UI: Integer;
+procedure UR;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+end;
+initialization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+finalization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+end.
+== f03.dpr(100) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(102) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(103) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(105) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(106) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(111) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(116) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(117) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(124) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(130) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(131) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(132) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(16) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(19) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(35) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(45) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(59) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(61) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(63) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(64) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(65) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(66) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(67) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(68) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(69) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(76) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(82) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(82) W1019 For loop control variable must be simple local variable
+== f03.dpr(83) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(84) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(85) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(92) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(94) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(95) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(96) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(98) H2135 FOR or WHILE loop executes zero times - deleted
+== f03.dpr(99) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(10) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(11) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(14) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(15) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) W1019 For loop control variable must be simple local variable
+== f03u.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+
+### f04 rtl
+@@ f04.dpr
+program f04;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRP = record A, B: Integer; end;
+  TRS = record A: Integer; S: string; end;
+  TRV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TRN = record R: TRS; end;
+  TMR = record
+    A: Integer;
+    class operator Initialize(out D: TMR);
+    class operator Finalize(var D: TMR);
+  end;
+  TOb = object A: Integer; end;
+  TObS = object S: string; end;
+  TC = class F: Integer; FS: string; FR: TRP; procedure M; end;
+  TAI = array[0..3] of Integer;
+  TAS = array[0..3] of string;
+  TRef = reference to procedure;
+  TProc = procedure;
+  TMeth = procedure of object;
+  PS = ^string;
+  PRP = ^TRP;
+  PRS = ^TRS;
+  TG<T> = class
+    F: T;
+    procedure M;
+  end;
+class operator TMR.Initialize(out D: TMR); begin end;
+class operator TMR.Finalize(var D: TMR); begin end;
+procedure TC.M;
+begin
+  Finalize(F);
+  Finalize(FS);
+  Finalize(Self.F);
+  Finalize(FR);
+  Finalize(Self);
+end;
+procedure TG<T>.M;
+var L: T; P: ^T;
+begin
+  Finalize(F);
+  Initialize(L);
+  Finalize(L);
+  Finalize(P);
+  Finalize(P^);
+end;
+procedure T1(AV: Integer; var VV: Integer; out OV: Integer; var VS: string; var VU);
+var I: Integer; I64: Int64; D: Double; B: Boolean; Ch: Char; E: TE; St: set of Byte;
+  S: string; A: AnsiString; W: WideString; SS: ShortString; U: UnicodeString; RB: RawByteString;
+  V: Variant; OV2: OleVariant; Intf: IInterface; O: TObject; C: TC; CR: TClass;
+  RP: TRP; RS: TRS; RV: TRV; RN: TRN; MR: TMR; Ob: TOb; ObS: TObS;
+  AI: TAI; AS_: TAS; DA: TArray<Integer>; DS: TArray<string>;
+  Rf: TRef; Pr: TProc; Me: TMeth;
+  P: Pointer; PI_: PInteger; PStr: PS; PC: PChar; PRec: PRP; PRs_: PRS; PA: PAnsiChar;
+  F: file; T: Text;
+begin
+  Finalize(I);
+  Initialize(I);
+  Finalize(I64);
+  Finalize(D);
+  Finalize(B);
+  Finalize(Ch);
+  Finalize(E);
+  Finalize(St);
+  Finalize(S);
+  Initialize(S);
+  Finalize(A);
+  Finalize(W);
+  Finalize(SS);
+  Finalize(U);
+  Finalize(RB);
+  Finalize(V);
+  Finalize(OV2);
+  Finalize(Intf);
+  Finalize(O);
+  Finalize(C);
+  Finalize(CR);
+  Finalize(RP);
+  Initialize(RP);
+  Finalize(RS);
+  Finalize(RV);
+  Finalize(RN);
+  Finalize(MR);
+  Initialize(MR);
+  Finalize(Ob);
+  Finalize(ObS);
+  Finalize(AI);
+  Finalize(AS_);
+  Finalize(DA);
+  Finalize(DS);
+  Finalize(Rf);
+  Finalize(Pr);
+  Finalize(Me);
+  Finalize(P);
+  Initialize(P);
+  Finalize(PI_);
+  Finalize(PStr);
+  Initialize(PStr);
+  Finalize(PC);
+  Finalize(PRec);
+  Finalize(PRs_);
+  Finalize(PA);
+  Finalize(F);
+  Finalize(T);
+  Finalize(PStr^);
+  Finalize(PI_^);
+  Finalize(PRec^);
+  Finalize(PRs_^);
+  Finalize(RP.A);
+  Finalize(RS.S);
+  Finalize(RS.A);
+  Finalize(AI[0]);
+  Finalize(AS_[0]);
+  Finalize(DA[0]);
+  Finalize(DS[0]);
+  Finalize(C.F);
+  Finalize(C.FS);
+  Finalize(AV);
+  Finalize(VV);
+  Finalize(OV);
+  Finalize(VS);
+  Finalize(VU);
+  Finalize(I, 1);
+  Finalize(S, 1);
+  Finalize(PStr, 1);
+  Finalize(PStr^, 2);
+  Finalize(PI_^, 2);
+  Finalize(RP, 3);
+  Initialize(I, 1);
+  Initialize(PStr^, 2);
+  Finalize(Integer(P));
+  Finalize(string(P));
+  Finalize(PS(P)^);
+  Finalize(PInteger(P)^);
+  Finalize(TRP(P^));
+  Finalize(TRS(P^));
+  System.Finalize(I);
+  System.Initialize(PI_);
+  with RP do Finalize(A);
+  Finalize(
+    I
+    );
+  Finalize(I); Finalize(PI_);
+end;
+procedure T2;
+var I: Integer; P: PInteger;
+begin
+  {$HINTS OFF}
+  Finalize(I); Finalize(P);
+  {$HINTS ON}
+  {$HINTS OFF}Finalize{$HINTS ON}(I);
+  Finalize{$HINTS OFF}({$HINTS ON}I);
+  Finalize({$HINTS OFF}I{$HINTS ON});
+  Finalize(I{$HINTS OFF}){$HINTS ON};
+  Finalize(I){$HINTS OFF};{$HINTS ON}
+  Finalize(I);{$HINTS OFF}
+  {$HINTS ON}
+  Finalize(P{$HINTS OFF}){$HINTS ON};
+  Finalize(P){$HINTS OFF};{$HINTS ON}
+  Finalize(I{$HINTS OFF},{$HINTS ON} 1);
+  Finalize(I,{$HINTS OFF} 1{$HINTS ON});
+  Finalize(I, 1{$HINTS OFF}){$HINTS ON};
+end;
+var GI: Integer; GS: string; GP_: PInteger;
+begin
+  Finalize(GI);
+  Finalize(GS);
+  Finalize(GP_);
+end.
+== f04.dpr(100) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(101) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(102) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(103) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(104) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(105) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(107) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(108) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(110) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(112) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(113) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(115) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(117) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(119) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(120) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(121) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(123) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(124) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(126) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(128) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(129) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(130) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(132) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(135) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(136) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(138) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(139) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(140) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(143) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(144) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(144) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(152) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(153) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(154) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(155) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(157) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(159) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(161) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(162) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(163) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(167) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(169) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(33) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(35) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(36) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(37) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(58) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(59) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(60) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(61) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(62) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(63) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(64) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(65) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(70) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(76) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(77) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(78) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(79) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(80) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(82) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(86) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(88) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(93) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(94) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(95) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(96) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(97) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(98) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(99) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+
+### f04_dcc32 rtl
+@@ f04.dpr
+program f04;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRP = record A, B: Integer; end;
+  TRS = record A: Integer; S: string; end;
+  TRV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TRN = record R: TRS; end;
+  TMR = record
+    A: Integer;
+    class operator Initialize(out D: TMR);
+    class operator Finalize(var D: TMR);
+  end;
+  TOb = object A: Integer; end;
+  TObS = object S: string; end;
+  TC = class F: Integer; FS: string; FR: TRP; procedure M; end;
+  TAI = array[0..3] of Integer;
+  TAS = array[0..3] of string;
+  TRef = reference to procedure;
+  TProc = procedure;
+  TMeth = procedure of object;
+  PS = ^string;
+  PRP = ^TRP;
+  PRS = ^TRS;
+  TG<T> = class
+    F: T;
+    procedure M;
+  end;
+class operator TMR.Initialize(out D: TMR); begin end;
+class operator TMR.Finalize(var D: TMR); begin end;
+procedure TC.M;
+begin
+  Finalize(F);
+  Finalize(FS);
+  Finalize(Self.F);
+  Finalize(FR);
+  Finalize(Self);
+end;
+procedure TG<T>.M;
+var L: T; P: ^T;
+begin
+  Finalize(F);
+  Initialize(L);
+  Finalize(L);
+  Finalize(P);
+  Finalize(P^);
+end;
+procedure T1(AV: Integer; var VV: Integer; out OV: Integer; var VS: string; var VU);
+var I: Integer; I64: Int64; D: Double; B: Boolean; Ch: Char; E: TE; St: set of Byte;
+  S: string; A: AnsiString; W: WideString; SS: ShortString; U: UnicodeString; RB: RawByteString;
+  V: Variant; OV2: OleVariant; Intf: IInterface; O: TObject; C: TC; CR: TClass;
+  RP: TRP; RS: TRS; RV: TRV; RN: TRN; MR: TMR; Ob: TOb; ObS: TObS;
+  AI: TAI; AS_: TAS; DA: TArray<Integer>; DS: TArray<string>;
+  Rf: TRef; Pr: TProc; Me: TMeth;
+  P: Pointer; PI_: PInteger; PStr: PS; PC: PChar; PRec: PRP; PRs_: PRS; PA: PAnsiChar;
+  F: file; T: Text;
+begin
+  Finalize(I);
+  Initialize(I);
+  Finalize(I64);
+  Finalize(D);
+  Finalize(B);
+  Finalize(Ch);
+  Finalize(E);
+  Finalize(St);
+  Finalize(S);
+  Initialize(S);
+  Finalize(A);
+  Finalize(W);
+  Finalize(SS);
+  Finalize(U);
+  Finalize(RB);
+  Finalize(V);
+  Finalize(OV2);
+  Finalize(Intf);
+  Finalize(O);
+  Finalize(C);
+  Finalize(CR);
+  Finalize(RP);
+  Initialize(RP);
+  Finalize(RS);
+  Finalize(RV);
+  Finalize(RN);
+  Finalize(MR);
+  Initialize(MR);
+  Finalize(Ob);
+  Finalize(ObS);
+  Finalize(AI);
+  Finalize(AS_);
+  Finalize(DA);
+  Finalize(DS);
+  Finalize(Rf);
+  Finalize(Pr);
+  Finalize(Me);
+  Finalize(P);
+  Initialize(P);
+  Finalize(PI_);
+  Finalize(PStr);
+  Initialize(PStr);
+  Finalize(PC);
+  Finalize(PRec);
+  Finalize(PRs_);
+  Finalize(PA);
+  Finalize(F);
+  Finalize(T);
+  Finalize(PStr^);
+  Finalize(PI_^);
+  Finalize(PRec^);
+  Finalize(PRs_^);
+  Finalize(RP.A);
+  Finalize(RS.S);
+  Finalize(RS.A);
+  Finalize(AI[0]);
+  Finalize(AS_[0]);
+  Finalize(DA[0]);
+  Finalize(DS[0]);
+  Finalize(C.F);
+  Finalize(C.FS);
+  Finalize(AV);
+  Finalize(VV);
+  Finalize(OV);
+  Finalize(VS);
+  Finalize(VU);
+  Finalize(I, 1);
+  Finalize(S, 1);
+  Finalize(PStr, 1);
+  Finalize(PStr^, 2);
+  Finalize(PI_^, 2);
+  Finalize(RP, 3);
+  Initialize(I, 1);
+  Initialize(PStr^, 2);
+  Finalize(Integer(P));
+  Finalize(string(P));
+  Finalize(PS(P)^);
+  Finalize(PInteger(P)^);
+  Finalize(TRP(P^));
+  Finalize(TRS(P^));
+  System.Finalize(I);
+  System.Initialize(PI_);
+  with RP do Finalize(A);
+  Finalize(
+    I
+    );
+  Finalize(I); Finalize(PI_);
+end;
+procedure T2;
+var I: Integer; P: PInteger;
+begin
+  {$HINTS OFF}
+  Finalize(I); Finalize(P);
+  {$HINTS ON}
+  {$HINTS OFF}Finalize{$HINTS ON}(I);
+  Finalize{$HINTS OFF}({$HINTS ON}I);
+  Finalize({$HINTS OFF}I{$HINTS ON});
+  Finalize(I{$HINTS OFF}){$HINTS ON};
+  Finalize(I){$HINTS OFF};{$HINTS ON}
+  Finalize(I);{$HINTS OFF}
+  {$HINTS ON}
+  Finalize(P{$HINTS OFF}){$HINTS ON};
+  Finalize(P){$HINTS OFF};{$HINTS ON}
+  Finalize(I{$HINTS OFF},{$HINTS ON} 1);
+  Finalize(I,{$HINTS OFF} 1{$HINTS ON});
+  Finalize(I, 1{$HINTS OFF}){$HINTS ON};
+end;
+var GI: Integer; GS: string; GP_: PInteger;
+begin
+  Finalize(GI);
+  Finalize(GS);
+  Finalize(GP_);
+end.
+== f04.dpr(100) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(101) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(102) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(103) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(104) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(105) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(107) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(108) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(110) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(112) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(113) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(115) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(117) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(119) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(120) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(121) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(123) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(124) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(126) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(128) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(129) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(130) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(132) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(135) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(136) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(138) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(139) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(140) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(143) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(144) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(144) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(152) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(153) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(154) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(155) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(157) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(159) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(161) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(162) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(163) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(167) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(169) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(33) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(35) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(36) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(37) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(58) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(59) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(60) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(61) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(62) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(63) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(64) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(65) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(70) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(76) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(77) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(78) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(79) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(80) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(82) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(86) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(88) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(93) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(94) H2243 Expression needs no Initialize/Finalize
+== f04.dpr(95) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(96) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(97) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(98) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== f04.dpr(99) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+
+### g01 rtl
+@@ g01.dpr
+program g01;
+{$APPTYPE CONSOLE}
+uses System.SyncObjs, Winapi.Windows;
+type
+  TRV = reference to procedure(var X: Integer);
+  TPV = procedure(var X: Integer);
+  TRec = record
+    FP: TPV;
+    procedure MV(var X: Integer);
+  end;
+  TBase = class
+    procedure MV(var X: Integer); virtual;
+    constructor Create(var X: Integer);
+  end;
+  TObj = class(TBase)
+    FP: TPV;
+    procedure MV(var X: Integer); override;
+    procedure Run;
+    property PP: TPV read FP;
+  end;
+  TGen = class class procedure PG<T>(var X: T); static; end;
+  IV = interface procedure MV(var X: Integer); end;
+procedure PV(var X: Integer); begin end;
+procedure P2(var X, Y: Integer); begin end;
+procedure PVal(X: Integer); begin end;
+procedure PA(var A: array of Integer); begin end;
+procedure PW(var X: Word); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+procedure TRec.MV(var X: Integer); begin end;
+procedure TBase.MV(var X: Integer); begin end;
+constructor TBase.Create(var X: Integer); begin end;
+class procedure TGen.PG<T>(var X: T); begin end;
+procedure TObj.MV(var X: Integer);
+var I: Integer;
+begin
+  for I := 1 to 3 do inherited MV(I);
+  for I := 1 to 3 do inherited;
+end;
+procedure TObj.Run;
+var I: Integer;
+begin
+  for I := 1 to 3 do FP(I);
+  for I := 1 to 3 do PP(I);
+  for I := 1 to 3 do TBase.Create(I).Free;
+end;
+procedure T1;
+var I, J: Integer; R: TRec; O: TObj; RR: TRV; Intf: IV; A: array[0..3] of Integer; S: string; F: file; L: LongInt;
+begin
+  for I := 1 to 3 do for J := 1 to 3 do P2(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} J);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+  for I := 1 to 3 do PVal(FV(I) + FV(I));
+  for I := 1 to 3 do PVal(FV(I));
+  for I := 1 to 3 do J := FV(I) + FV(I);
+  for I := 1 to 3 do if FV(I) = FV(I) then PV(I);
+  for I := 1 to 3 do R.MV(I);
+  for I := 1 to 3 do R.FP(I);
+  for I := 1 to 3 do O.FP(I);
+  for I := 1 to 3 do O.PP(I);
+  for I := 1 to 3 do Intf.MV(I);
+  for I := 1 to 3 do TGen.PG(I);
+  for I := 1 to 3 do PV(A[I]);
+  for I := 1 to 3 do PV(PInteger(@I)^);
+  for I := 1 to 3 do PA(A);
+  for I := 1 to 3 do RR := procedure(var X: Integer) begin PV(I); end;
+  for I := 1 to 3 do InterlockedIncrement(I);
+  for I := 1 to 3 do BlockRead(F, J, 1, I);
+  for I := 1 to 3 do BlockWrite(F, J, 1, I);
+  for I := 1 to 3 do Insert('a', S, I);
+  for L := 1 to 3 do PV(L);
+  for I := 1 to 3 do
+    with R do MV(I);
+  for I := 1 to 3 do
+  begin
+    for J := 1 to 3 do ;
+    PV(J);
+  end;
+  for I := 1 to 3 do PV(I
+    );
+  for I := 1 to 3 do P2(
+    I
+    ,
+    J
+    );
+end;
+var G: Integer;
+procedure T2;
+begin
+  for G := 1 to 3 do PV(G);
+end;
+begin
+end.
+== g01.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(42) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(43) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(44) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(49) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== g01.dpr(50) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(51) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(52) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(53) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(54) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(55) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(56) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(57) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(58) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(59) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(60) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(64) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(65) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(66) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(67) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(69) W1015 FOR-Loop variable 'L' cannot be passed as var parameter
+== g01.dpr(71) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(78) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(81) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(88) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== g01.dpr(88) W1019 For loop control variable must be simple local variable
+
+### g01_dcc32 rtl
+@@ g01.dpr
+program g01;
+{$APPTYPE CONSOLE}
+uses System.SyncObjs, Winapi.Windows;
+type
+  TRV = reference to procedure(var X: Integer);
+  TPV = procedure(var X: Integer);
+  TRec = record
+    FP: TPV;
+    procedure MV(var X: Integer);
+  end;
+  TBase = class
+    procedure MV(var X: Integer); virtual;
+    constructor Create(var X: Integer);
+  end;
+  TObj = class(TBase)
+    FP: TPV;
+    procedure MV(var X: Integer); override;
+    procedure Run;
+    property PP: TPV read FP;
+  end;
+  TGen = class class procedure PG<T>(var X: T); static; end;
+  IV = interface procedure MV(var X: Integer); end;
+procedure PV(var X: Integer); begin end;
+procedure P2(var X, Y: Integer); begin end;
+procedure PVal(X: Integer); begin end;
+procedure PA(var A: array of Integer); begin end;
+procedure PW(var X: Word); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+procedure TRec.MV(var X: Integer); begin end;
+procedure TBase.MV(var X: Integer); begin end;
+constructor TBase.Create(var X: Integer); begin end;
+class procedure TGen.PG<T>(var X: T); begin end;
+procedure TObj.MV(var X: Integer);
+var I: Integer;
+begin
+  for I := 1 to 3 do inherited MV(I);
+  for I := 1 to 3 do inherited;
+end;
+procedure TObj.Run;
+var I: Integer;
+begin
+  for I := 1 to 3 do FP(I);
+  for I := 1 to 3 do PP(I);
+  for I := 1 to 3 do TBase.Create(I).Free;
+end;
+procedure T1;
+var I, J: Integer; R: TRec; O: TObj; RR: TRV; Intf: IV; A: array[0..3] of Integer; S: string; F: file; L: LongInt;
+begin
+  for I := 1 to 3 do for J := 1 to 3 do P2(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} J);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+  for I := 1 to 3 do PVal(FV(I) + FV(I));
+  for I := 1 to 3 do PVal(FV(I));
+  for I := 1 to 3 do J := FV(I) + FV(I);
+  for I := 1 to 3 do if FV(I) = FV(I) then PV(I);
+  for I := 1 to 3 do R.MV(I);
+  for I := 1 to 3 do R.FP(I);
+  for I := 1 to 3 do O.FP(I);
+  for I := 1 to 3 do O.PP(I);
+  for I := 1 to 3 do Intf.MV(I);
+  for I := 1 to 3 do TGen.PG(I);
+  for I := 1 to 3 do PV(A[I]);
+  for I := 1 to 3 do PV(PInteger(@I)^);
+  for I := 1 to 3 do PA(A);
+  for I := 1 to 3 do RR := procedure(var X: Integer) begin PV(I); end;
+  for I := 1 to 3 do InterlockedIncrement(I);
+  for I := 1 to 3 do BlockRead(F, J, 1, I);
+  for I := 1 to 3 do BlockWrite(F, J, 1, I);
+  for I := 1 to 3 do Insert('a', S, I);
+  for L := 1 to 3 do PV(L);
+  for I := 1 to 3 do
+    with R do MV(I);
+  for I := 1 to 3 do
+  begin
+    for J := 1 to 3 do ;
+    PV(J);
+  end;
+  for I := 1 to 3 do PV(I
+    );
+  for I := 1 to 3 do P2(
+    I
+    ,
+    J
+    );
+end;
+var G: Integer;
+procedure T2;
+begin
+  for G := 1 to 3 do PV(G);
+end;
+begin
+end.
+== g01.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(42) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(43) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(44) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(49) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== g01.dpr(50) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(51) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(52) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(53) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(54) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(55) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(56) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(57) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(58) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(59) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(60) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(64) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(65) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(66) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(67) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(69) W1015 FOR-Loop variable 'L' cannot be passed as var parameter
+== g01.dpr(71) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(78) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(81) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== g01.dpr(88) W1015 FOR-Loop variable 'G' cannot be passed as var parameter
+== g01.dpr(88) W1019 For loop control variable must be simple local variable
+
+### g02 rtl
+@@ g02.dpr
+program g02;
+{$APPTYPE CONSOLE}
+uses g02u;
+begin
+  var MI: Integer;
+  for MI := 1 to 3 do ;
+  for var Q := 1 to 3 do ;
+end.
+@@ g02u.pas
+unit g02u;
+interface
+type
+  TRef = reference to procedure;
+  TC = class
+    procedure M;
+    class procedure CM;
+  end;
+var UG: Integer;
+implementation
+var IG: Integer; R: TRef;
+procedure TC.M;
+begin
+  for IG := 1 to 3 do ;
+  for g02u.IG := 1 to 3 do ;
+  for UG := 1 to 3 do ;
+  for IG in [1, 2] do ;
+end;
+class procedure TC.CM;
+begin
+  for IG := 1 to 3 do ;
+end;
+procedure Outer;
+  procedure Inner;
+  begin
+    for IG := 1 to 3 do ;
+  end;
+begin
+  Inner;
+end;
+initialization
+  for IG := 1 to 3 do ;
+  for g02u.IG := 1 to 3 do ;
+  R := procedure begin for IG := 1 to 3 do ; end;
+finalization
+  for UG := 1 to 3 do ;
+  for g02u.UG := 1 to 3 do ;
+  for IG in [1, 2] do ;
+  R := procedure begin for IG := 1 to 3 do ; end;
+end.
+== g02u.pas(14) W1019 For loop control variable must be simple local variable
+== g02u.pas(15) W1019 For loop control variable must be simple local variable
+== g02u.pas(16) W1019 For loop control variable must be simple local variable
+== g02u.pas(17) W1019 For loop control variable must be simple local variable
+== g02u.pas(21) W1019 For loop control variable must be simple local variable
+== g02u.pas(26) W1019 For loop control variable must be simple local variable
+== g02u.pas(34) W1019 For loop control variable must be simple local variable
+== g02u.pas(36) W1019 For loop control variable must be simple local variable
+== g02u.pas(37) W1019 For loop control variable must be simple local variable
+== g02u.pas(38) W1019 For loop control variable must be simple local variable
+== g02u.pas(39) W1019 For loop control variable must be simple local variable
+
+### g02_dcc32 rtl
+@@ g02.dpr
+program g02;
+{$APPTYPE CONSOLE}
+uses g02u;
+begin
+  var MI: Integer;
+  for MI := 1 to 3 do ;
+  for var Q := 1 to 3 do ;
+end.
+@@ g02u.pas
+unit g02u;
+interface
+type
+  TRef = reference to procedure;
+  TC = class
+    procedure M;
+    class procedure CM;
+  end;
+var UG: Integer;
+implementation
+var IG: Integer; R: TRef;
+procedure TC.M;
+begin
+  for IG := 1 to 3 do ;
+  for g02u.IG := 1 to 3 do ;
+  for UG := 1 to 3 do ;
+  for IG in [1, 2] do ;
+end;
+class procedure TC.CM;
+begin
+  for IG := 1 to 3 do ;
+end;
+procedure Outer;
+  procedure Inner;
+  begin
+    for IG := 1 to 3 do ;
+  end;
+begin
+  Inner;
+end;
+initialization
+  for IG := 1 to 3 do ;
+  for g02u.IG := 1 to 3 do ;
+  R := procedure begin for IG := 1 to 3 do ; end;
+finalization
+  for UG := 1 to 3 do ;
+  for g02u.UG := 1 to 3 do ;
+  for IG in [1, 2] do ;
+  R := procedure begin for IG := 1 to 3 do ; end;
+end.
+== g02u.pas(14) W1019 For loop control variable must be simple local variable
+== g02u.pas(15) W1019 For loop control variable must be simple local variable
+== g02u.pas(16) W1019 For loop control variable must be simple local variable
+== g02u.pas(17) W1019 For loop control variable must be simple local variable
+== g02u.pas(21) W1019 For loop control variable must be simple local variable
+== g02u.pas(26) W1019 For loop control variable must be simple local variable
+== g02u.pas(34) W1019 For loop control variable must be simple local variable
+== g02u.pas(36) W1019 For loop control variable must be simple local variable
+== g02u.pas(37) W1019 For loop control variable must be simple local variable
+== g02u.pas(38) W1019 For loop control variable must be simple local variable
+== g02u.pas(39) W1019 For loop control variable must be simple local variable
+
+### g03 rtl
+@@ g03.dpr
+program g03;
+{$APPTYPE CONSOLE}
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRef = reference to procedure;
+  TGen = class
+    class procedure GM<T>; static;
+  end;
+const K1 = 1; KT = True;
+function F: Boolean; begin Result := True; end;
+class procedure TGen.GM<T>;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  while SizeOf(T) = 0 do Writeln;
+end;
+procedure T1;
+var I: Integer; B: Boolean; E: TE; Ch: Char;
+begin
+  B := F;
+  while F and False do Writeln('a');
+  while False and F do Writeln('b');
+  while (B) and (1 > 2) do Writeln('c');
+  while not (K1 = 1) do Writeln('d');
+  while B or False do Writeln('e');
+  while (1 > 2) or (2 > 3) do Writeln('f');
+  while B and B and False do Writeln('g');
+  while False and B and B do Writeln('h');
+  while B and False and B do Writeln('i');
+  while not KT do Writeln('j');
+  while True do begin while False do Writeln('k'); Break; end;
+  repeat while False do Writeln('l'); until True;
+  if KT then Writeln else while False do Writeln('m');
+  if KT then while False do Writeln('n');
+  try while False do Writeln('q'); finally while False do Writeln('r'); end;
+  try while False do Writeln('s'); except while False do Writeln('t'); end;
+  if B then while False do Writeln('u');
+  for I := 1 to 3 do while False do Writeln('v');
+  for I := Byte(1) to Byte(0) do Writeln;
+  for I := 1 to Ord(False) do Writeln;
+  for Ch := Chr(66) to Chr(65) do Writeln;
+  for I := High(Integer) to Low(Integer) do Writeln;
+  for I := Low(Integer) to High(Integer) do Writeln;
+  for I := K1 to K1 - 1 do Writeln;
+  for I := K1 + 1 to K1 do Writeln;
+  for I := 2 * K1 downto 3 * K1 do Writeln;
+  for I := 10 div 3 to 10 mod 3 do Writeln;
+  for I := 1 shl 2 to 1 shl 1 do Writeln;
+  for I := $10 to $F do Writeln;
+  for I := Succ(1) to Pred(2) do Writeln;
+  for I := Abs(-2) to 1 do Writeln;
+  for I := Length('ab') to 1 do Writeln;
+  for I := SizeOf(Integer) to SizeOf(Byte) do Writeln;
+  for I := Ord(eb) to Ord(ea) do Writeln;
+  for I := 1 to Low(Byte) do Writeln;
+end;
+procedure T2;
+begin
+  Exit;
+  while False do Writeln('a');
+end;
+procedure T3;
+begin
+  raise Exception.Create('x');
+  while False do Writeln('a');
+end;
+procedure T4;
+begin
+  Abort;
+  while False do Writeln('a');
+end;
+procedure T5;
+label L1;
+begin
+  while False do Writeln('a');
+  goto L1;
+L1:
+  while False do Writeln('b');
+end;
+procedure T6;
+  procedure N;
+  begin
+    while False do Writeln('a');
+  end;
+var R: TRef;
+begin
+  N;
+  R := procedure begin while False do Writeln('b'); end;
+  while False do Writeln('c');
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T7;
+  procedure N;
+  begin
+    while False do Writeln('a');
+  {$HINTS OFF}
+  end;
+  {$HINTS ON}
+begin
+  N;
+  while False do Writeln('c');
+end;
+procedure T8;
+var V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20,
+  V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32, V33, V34, V35: Integer;
+begin
+  V1 := 1; V2 := V1; V3 := V2; V4 := V3; V5 := V4; V6 := V5; V7 := V6; V8 := V7; V9 := V8; V10 := V9;
+  V11 := V10; V12 := V11; V13 := V12; V14 := V13; V15 := V14; V16 := V15; V17 := V16; V18 := V17; V19 := V18; V20 := V19;
+  V21 := V20; V22 := V21; V23 := V22; V24 := V23; V25 := V24; V26 := V25; V27 := V26; V28 := V27; V29 := V28; V30 := V29;
+  V31 := V30; V32 := V31; V33 := V32; V34 := V33; V35 := V34; Writeln(V35);
+  while False do Writeln('a');
+end;
+begin
+  while False do Writeln('a');
+  TGen.GM<Integer>;
+  {$HINTS OFF}
+end.
+== g03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(114) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(43) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(54) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(56) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(57) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(67) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(72) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(80) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(98) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g03_dcc32 rtl
+@@ g03.dpr
+program g03;
+{$APPTYPE CONSOLE}
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRef = reference to procedure;
+  TGen = class
+    class procedure GM<T>; static;
+  end;
+const K1 = 1; KT = True;
+function F: Boolean; begin Result := True; end;
+class procedure TGen.GM<T>;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  while SizeOf(T) = 0 do Writeln;
+end;
+procedure T1;
+var I: Integer; B: Boolean; E: TE; Ch: Char;
+begin
+  B := F;
+  while F and False do Writeln('a');
+  while False and F do Writeln('b');
+  while (B) and (1 > 2) do Writeln('c');
+  while not (K1 = 1) do Writeln('d');
+  while B or False do Writeln('e');
+  while (1 > 2) or (2 > 3) do Writeln('f');
+  while B and B and False do Writeln('g');
+  while False and B and B do Writeln('h');
+  while B and False and B do Writeln('i');
+  while not KT do Writeln('j');
+  while True do begin while False do Writeln('k'); Break; end;
+  repeat while False do Writeln('l'); until True;
+  if KT then Writeln else while False do Writeln('m');
+  if KT then while False do Writeln('n');
+  try while False do Writeln('q'); finally while False do Writeln('r'); end;
+  try while False do Writeln('s'); except while False do Writeln('t'); end;
+  if B then while False do Writeln('u');
+  for I := 1 to 3 do while False do Writeln('v');
+  for I := Byte(1) to Byte(0) do Writeln;
+  for I := 1 to Ord(False) do Writeln;
+  for Ch := Chr(66) to Chr(65) do Writeln;
+  for I := High(Integer) to Low(Integer) do Writeln;
+  for I := Low(Integer) to High(Integer) do Writeln;
+  for I := K1 to K1 - 1 do Writeln;
+  for I := K1 + 1 to K1 do Writeln;
+  for I := 2 * K1 downto 3 * K1 do Writeln;
+  for I := 10 div 3 to 10 mod 3 do Writeln;
+  for I := 1 shl 2 to 1 shl 1 do Writeln;
+  for I := $10 to $F do Writeln;
+  for I := Succ(1) to Pred(2) do Writeln;
+  for I := Abs(-2) to 1 do Writeln;
+  for I := Length('ab') to 1 do Writeln;
+  for I := SizeOf(Integer) to SizeOf(Byte) do Writeln;
+  for I := Ord(eb) to Ord(ea) do Writeln;
+  for I := 1 to Low(Byte) do Writeln;
+end;
+procedure T2;
+begin
+  Exit;
+  while False do Writeln('a');
+end;
+procedure T3;
+begin
+  raise Exception.Create('x');
+  while False do Writeln('a');
+end;
+procedure T4;
+begin
+  Abort;
+  while False do Writeln('a');
+end;
+procedure T5;
+label L1;
+begin
+  while False do Writeln('a');
+  goto L1;
+L1:
+  while False do Writeln('b');
+end;
+procedure T6;
+  procedure N;
+  begin
+    while False do Writeln('a');
+  end;
+var R: TRef;
+begin
+  N;
+  R := procedure begin while False do Writeln('b'); end;
+  while False do Writeln('c');
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T7;
+  procedure N;
+  begin
+    while False do Writeln('a');
+  {$HINTS OFF}
+  end;
+  {$HINTS ON}
+begin
+  N;
+  while False do Writeln('c');
+end;
+procedure T8;
+var V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20,
+  V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32, V33, V34, V35: Integer;
+begin
+  V1 := 1; V2 := V1; V3 := V2; V4 := V3; V5 := V4; V6 := V5; V7 := V6; V8 := V7; V9 := V8; V10 := V9;
+  V11 := V10; V12 := V11; V13 := V12; V14 := V13; V15 := V14; V16 := V15; V17 := V16; V18 := V17; V19 := V18; V20 := V19;
+  V21 := V20; V22 := V21; V23 := V22; V24 := V23; V25 := V24; V26 := V25; V27 := V26; V28 := V27; V29 := V28; V30 := V29;
+  V31 := V30; V32 := V31; V33 := V32; V34 := V33; V35 := V34; Writeln(V35);
+  while False do Writeln('a');
+end;
+begin
+  while False do Writeln('a');
+  TGen.GM<Integer>;
+  {$HINTS OFF}
+end.
+== g03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(114) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(43) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(54) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(56) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(57) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(67) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(72) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(80) H2135 FOR or WHILE loop executes zero times - deleted
+== g03.dpr(98) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g03b rtl
+@@ g03b.pas
+unit g03b;
+interface
+implementation
+var I: Integer;
+procedure P;
+begin
+  while False do Writeln('p');
+end;
+{$HINTS OFF}
+procedure Q;
+begin
+  while False do Writeln('q');
+end;
+{$HINTS ON}
+initialization
+  while False do Writeln('a');
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+finalization
+  {$HINTS ON}
+  while False do Writeln('b');
+  {$HINTS OFF}
+end.
+== g03b.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== g03b.pas(7) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g03b_dcc32 rtl
+@@ g03b.pas
+unit g03b;
+interface
+implementation
+var I: Integer;
+procedure P;
+begin
+  while False do Writeln('p');
+end;
+{$HINTS OFF}
+procedure Q;
+begin
+  while False do Writeln('q');
+end;
+{$HINTS ON}
+initialization
+  while False do Writeln('a');
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+finalization
+  {$HINTS ON}
+  while False do Writeln('b');
+  {$HINTS OFF}
+end.
+== g03b.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== g03b.pas(7) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g03e rtl
+@@ g03e.pas
+unit g03e;
+interface
+procedure UR;
+implementation
+procedure UR;
+begin
+  while False do Writeln('a');
+end;
+procedure Bad;
+begin
+  while False do Writeln('b');
+  Undeclared;
+end;
+procedure After;
+var I: Integer;
+begin
+  while False do Writeln('c');
+  for I := 1 to 0 do Writeln;
+end;
+end.
+== g03e.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+== g03e.pas(7) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g03e_dcc32 rtl
+@@ g03e.pas
+unit g03e;
+interface
+procedure UR;
+implementation
+procedure UR;
+begin
+  while False do Writeln('a');
+end;
+procedure Bad;
+begin
+  while False do Writeln('b');
+  Undeclared;
+end;
+procedure After;
+var I: Integer;
+begin
+  while False do Writeln('c');
+  for I := 1 to 0 do Writeln;
+end;
+end.
+== g03e.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+== g03e.pas(7) H2135 FOR or WHILE loop executes zero times - deleted
+
+### g04 rtl
+@@ g04.dpr
+program g04;
+{$APPTYPE CONSOLE}
+uses System.SysUtils, System.Rtti;
+type
+  TE = (ea, eb);
+  TStr = string;
+  TDStr = type string;
+  TRP = record A, B: Integer; end;
+  TRCV = record A: Integer; class var S: string; end;
+  TRW = record [weak] I: IInterface; end;
+  TRU = record [unsafe] I: IInterface; end;
+  TRI = record I: IInterface; end;
+  TRVar = record V: Variant; end;
+  TRArr = record A: array[0..1] of string; end;
+  TRDyn = record A: TArray<Integer>; end;
+  TRRef = record R: TProc; end;
+  TG<T> = class
+    F: T;
+    procedure M;
+    class procedure CM(var X: T); static;
+  end;
+  TGR<T: record> = class procedure M; end;
+  TGC<T: class> = class procedure M; end;
+  TFn = reference to function: Integer;
+  PProc = ^TProcedure;
+  TPF = function: Integer;
+procedure TG<T>.M;
+var L: T; P: ^T; A: array[0..1] of T; D: TArray<T>; I: Integer;
+begin
+  Finalize(F);
+  Initialize(L);
+  Finalize(L);
+  Finalize(P);
+  Finalize(P^);
+  Finalize(A);
+  Finalize(D);
+  Finalize(I);
+end;
+class procedure TG<T>.CM(var X: T);
+begin
+  Finalize(X);
+end;
+procedure TGR<T>.M;
+var L: T;
+begin
+  Finalize(L);
+end;
+procedure TGC<T>.M;
+var L: T;
+begin
+  Finalize(L);
+end;
+function T0: Integer;
+begin
+  Finalize(Result);
+  Result := 0;
+end;
+function T0s: string;
+begin
+  Finalize(Result);
+end;
+procedure T1(const CI: Integer; const CS: string; OA: array of Integer; OS: array of string; AC: array of const);
+var GI: TG<Integer>; GS: TG<string>; S: string; TS: TStr; DS: TDStr; W: WideString;
+  RCV: TRCV; RW: TRW; RU: TRU; RI: TRI; RVr: TRVar; RA: TRArr; RD: TRDyn; RR: TRRef; V: TValue; G: TGUID;
+  DT: TDateTime; Cu: Currency; Ex: Extended; Fn: TFn; PP: PProc; PF: TPF; VR: TVarRec; I: Integer; P: PInteger;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string; E: TE;
+begin
+  Finalize(GS.F);
+  Finalize(TS);
+  Finalize(DS);
+  Finalize(W);
+  Finalize(RCV);
+  Finalize(RW);
+  Finalize(RU);
+  Finalize(RI);
+  Finalize(RVr);
+  Finalize(RA);
+  Finalize(RD);
+  Finalize(RR);
+  Finalize(V);
+  Finalize(G);
+  Finalize(DT);
+  Finalize(Cu);
+  Finalize(Ex);
+  Finalize(Fn);
+  Finalize(PP);
+  Finalize(PF);
+  Finalize(VR);
+  Finalize(S[1]);
+  Finalize(OA);
+  Finalize(OS);
+  Finalize(AC);
+  Finalize(OA[0]);
+  Finalize(OS[0]);
+  Finalize(AA);
+  Finalize(AAS);
+  Finalize(AAS[0]);
+  Finalize(E);
+  Finalize(I)
+  ;
+  Finalize(P
+  )
+  ;
+  Finalize(I,
+    2)
+    ;
+  if I = 0 then Finalize(I) else Finalize(P);
+end;
+begin
+end.
+== g04.dpr(100) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(103) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(106) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(107) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(107) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(37) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(55) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(72) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(74) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(81) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(82) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(83) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(84) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(86) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(87) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(88) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(89) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(90) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(92) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(93) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(95) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(98) H2243 Expression needs no Initialize/Finalize
+
+### g04_dcc32 rtl
+@@ g04.dpr
+program g04;
+{$APPTYPE CONSOLE}
+uses System.SysUtils, System.Rtti;
+type
+  TE = (ea, eb);
+  TStr = string;
+  TDStr = type string;
+  TRP = record A, B: Integer; end;
+  TRCV = record A: Integer; class var S: string; end;
+  TRW = record [weak] I: IInterface; end;
+  TRU = record [unsafe] I: IInterface; end;
+  TRI = record I: IInterface; end;
+  TRVar = record V: Variant; end;
+  TRArr = record A: array[0..1] of string; end;
+  TRDyn = record A: TArray<Integer>; end;
+  TRRef = record R: TProc; end;
+  TG<T> = class
+    F: T;
+    procedure M;
+    class procedure CM(var X: T); static;
+  end;
+  TGR<T: record> = class procedure M; end;
+  TGC<T: class> = class procedure M; end;
+  TFn = reference to function: Integer;
+  PProc = ^TProcedure;
+  TPF = function: Integer;
+procedure TG<T>.M;
+var L: T; P: ^T; A: array[0..1] of T; D: TArray<T>; I: Integer;
+begin
+  Finalize(F);
+  Initialize(L);
+  Finalize(L);
+  Finalize(P);
+  Finalize(P^);
+  Finalize(A);
+  Finalize(D);
+  Finalize(I);
+end;
+class procedure TG<T>.CM(var X: T);
+begin
+  Finalize(X);
+end;
+procedure TGR<T>.M;
+var L: T;
+begin
+  Finalize(L);
+end;
+procedure TGC<T>.M;
+var L: T;
+begin
+  Finalize(L);
+end;
+function T0: Integer;
+begin
+  Finalize(Result);
+  Result := 0;
+end;
+function T0s: string;
+begin
+  Finalize(Result);
+end;
+procedure T1(const CI: Integer; const CS: string; OA: array of Integer; OS: array of string; AC: array of const);
+var GI: TG<Integer>; GS: TG<string>; S: string; TS: TStr; DS: TDStr; W: WideString;
+  RCV: TRCV; RW: TRW; RU: TRU; RI: TRI; RVr: TRVar; RA: TRArr; RD: TRDyn; RR: TRRef; V: TValue; G: TGUID;
+  DT: TDateTime; Cu: Currency; Ex: Extended; Fn: TFn; PP: PProc; PF: TPF; VR: TVarRec; I: Integer; P: PInteger;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string; E: TE;
+begin
+  Finalize(GS.F);
+  Finalize(TS);
+  Finalize(DS);
+  Finalize(W);
+  Finalize(RCV);
+  Finalize(RW);
+  Finalize(RU);
+  Finalize(RI);
+  Finalize(RVr);
+  Finalize(RA);
+  Finalize(RD);
+  Finalize(RR);
+  Finalize(V);
+  Finalize(G);
+  Finalize(DT);
+  Finalize(Cu);
+  Finalize(Ex);
+  Finalize(Fn);
+  Finalize(PP);
+  Finalize(PF);
+  Finalize(VR);
+  Finalize(S[1]);
+  Finalize(OA);
+  Finalize(OS);
+  Finalize(AC);
+  Finalize(OA[0]);
+  Finalize(OS[0]);
+  Finalize(AA);
+  Finalize(AAS);
+  Finalize(AAS[0]);
+  Finalize(E);
+  Finalize(I)
+  ;
+  Finalize(P
+  )
+  ;
+  Finalize(I,
+    2)
+    ;
+  if I = 0 then Finalize(I) else Finalize(P);
+end;
+begin
+end.
+== g04.dpr(100) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(103) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(106) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(107) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(107) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(37) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(55) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(72) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(74) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(81) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(82) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(83) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(84) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(86) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g04.dpr(87) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(88) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(89) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(90) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(92) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(93) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(95) H2243 Expression needs no Initialize/Finalize
+== g04.dpr(98) H2243 Expression needs no Initialize/Finalize
+
+### h01 rtl
+@@ h01.dpr
+program h01;
+{$APPTYPE CONSOLE}
+procedure P3(var X, Y, Z: Integer); begin end;
+procedure PM(X: Integer; var Y: Integer; Z: Integer; var W: Integer); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+procedure T1;
+var I, J, K, N: Integer;
+begin
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do
+  begin
+    P3(I, J, K);
+    P3(K, J, I);
+    P3(J, K, I);
+    P3(I, N, J);
+    P3(N, I, N);
+    P3(I, I, J);
+    P3(I, J, I);
+    P3(I, J, K{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+    P3(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF}, K){$WARN FOR_LOOP_VAR_VARPAR ON};
+    P3(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} K);
+    P3(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} J, K);
+    PM(I, J, K, N);
+    PM(I, J, K, K);
+    PM(I, N, K, J);
+    P3(
+      I,
+      J,
+      K);
+    N := FV(I) + FV(J);
+    PM(FV(I), J, FV(K), N);
+  end;
+end;
+begin
+end.
+== h01.dpr(11) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(11) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(11) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(14) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(14) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(15) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(16) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(16) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(17) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(17) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(18) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(18) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(19) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(20) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(20) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(21) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(21) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(22) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(23) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(23) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(24) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(26) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(27) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(28) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(29) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(29) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+
+### h01_dcc32 rtl
+@@ h01.dpr
+program h01;
+{$APPTYPE CONSOLE}
+procedure P3(var X, Y, Z: Integer); begin end;
+procedure PM(X: Integer; var Y: Integer; Z: Integer; var W: Integer); begin end;
+function FV(var X: Integer): Integer; begin Result := X; end;
+procedure T1;
+var I, J, K, N: Integer;
+begin
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do
+  begin
+    P3(I, J, K);
+    P3(K, J, I);
+    P3(J, K, I);
+    P3(I, N, J);
+    P3(N, I, N);
+    P3(I, I, J);
+    P3(I, J, I);
+    P3(I, J, K{$WARN FOR_LOOP_VAR_VARPAR OFF}){$WARN FOR_LOOP_VAR_VARPAR ON};
+    P3(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF}, K){$WARN FOR_LOOP_VAR_VARPAR ON};
+    P3(I, J{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} K);
+    P3(I{$WARN FOR_LOOP_VAR_VARPAR OFF},{$WARN FOR_LOOP_VAR_VARPAR ON} J, K);
+    PM(I, J, K, N);
+    PM(I, J, K, K);
+    PM(I, N, K, J);
+    P3(
+      I,
+      J,
+      K);
+    N := FV(I) + FV(J);
+    PM(FV(I), J, FV(K), N);
+  end;
+end;
+begin
+end.
+== h01.dpr(11) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(11) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(11) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(12) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(13) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(14) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(14) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(15) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(16) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(16) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(17) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(17) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(18) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(18) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(19) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(20) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(20) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(21) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(21) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(22) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(23) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(23) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(24) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(26) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(27) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(28) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h01.dpr(29) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(29) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h01.dpr(30) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+
+### h02 rtl
+@@ h02.dpr
+program h02;
+{$APPTYPE CONSOLE}
+procedure P2(var X, Y: Integer); begin end;
+procedure P3(var X, Y, Z: Integer); begin end;
+procedure PV(var X: Integer); begin end;
+procedure T1;
+var I, J, K, N: Integer;
+begin
+  for I := 1 to 3 do P2(I, I);
+  for I := 1 to 3 do begin P2(I, I); end;
+  for I := 1 to 3 do begin P2(I, I) end;
+  for I := 1 to 3 do
+    P2(I, I);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do for J := 1 to 3 do begin P2(I, J); end;
+  for I := 1 to 3 do begin for J := 1 to 3 do P2(I, J); end;
+  for I := 1 to 3 do for J := 1 to 3 do P2(J, I);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do P3(I, J, K);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do P3(K, J, I);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do begin P3(I, J, K); end;
+  for I := 1 to 3 do if N = 0 then P2(I, I);
+  for I := 1 to 3 do if N = 0 then P2(I, I) else P2(I, I);
+  for I := 1 to 3 do begin PV(I); P2(I, I); end;
+  for I := 1 to 3 do begin P2(I, I); PV(I); end;
+  for I := 1 to 3 do P3(I, I, I);
+  for I := 1 to 3 do P3(I, N, I);
+  for I := 1 to 3 do P3(N, I, I);
+  for I := 1 to 3 do while N > 0 do P2(I, I);
+  for I := 1 to 3 do with TObject.Create do P2(I, I);
+  for I := 1 to 3 do try P2(I, I); finally end;
+  for I := 1 to 3 do repeat P2(I, I) until True;
+  for I := 1 to 3 do case N of 0: P2(I, I); end;
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, N);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, N, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, I, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(J, I, I);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, I);
+end;
+begin
+end.
+== h02.dpr(10) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(11) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(13) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(14) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(14) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(15) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(15) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(16) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(16) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(17) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(17) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(21) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(22) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(23) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(24) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(25) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(26) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(27) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(28) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(29) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(30) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(31) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(32) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(33) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(33) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(34) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(34) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(35) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(35) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(36) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(37) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(37) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(38) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(38) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(9) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+
+### h02_dcc32 rtl
+@@ h02.dpr
+program h02;
+{$APPTYPE CONSOLE}
+procedure P2(var X, Y: Integer); begin end;
+procedure P3(var X, Y, Z: Integer); begin end;
+procedure PV(var X: Integer); begin end;
+procedure T1;
+var I, J, K, N: Integer;
+begin
+  for I := 1 to 3 do P2(I, I);
+  for I := 1 to 3 do begin P2(I, I); end;
+  for I := 1 to 3 do begin P2(I, I) end;
+  for I := 1 to 3 do
+    P2(I, I);
+  for I := 1 to 3 do for J := 1 to 3 do P2(I, J);
+  for I := 1 to 3 do for J := 1 to 3 do begin P2(I, J); end;
+  for I := 1 to 3 do begin for J := 1 to 3 do P2(I, J); end;
+  for I := 1 to 3 do for J := 1 to 3 do P2(J, I);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do P3(I, J, K);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do P3(K, J, I);
+  for I := 1 to 3 do for J := 1 to 3 do for K := 1 to 3 do begin P3(I, J, K); end;
+  for I := 1 to 3 do if N = 0 then P2(I, I);
+  for I := 1 to 3 do if N = 0 then P2(I, I) else P2(I, I);
+  for I := 1 to 3 do begin PV(I); P2(I, I); end;
+  for I := 1 to 3 do begin P2(I, I); PV(I); end;
+  for I := 1 to 3 do P3(I, I, I);
+  for I := 1 to 3 do P3(I, N, I);
+  for I := 1 to 3 do P3(N, I, I);
+  for I := 1 to 3 do while N > 0 do P2(I, I);
+  for I := 1 to 3 do with TObject.Create do P2(I, I);
+  for I := 1 to 3 do try P2(I, I); finally end;
+  for I := 1 to 3 do repeat P2(I, I) until True;
+  for I := 1 to 3 do case N of 0: P2(I, I); end;
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, N);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, N, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, I, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(J, I, I);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, J);
+  for I := 1 to 3 do for J := 1 to 3 do P3(I, J, I);
+end;
+begin
+end.
+== h02.dpr(10) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(11) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(13) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(14) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(14) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(15) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(15) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(16) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(16) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(17) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(17) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(18) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(19) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(20) W1015 FOR-Loop variable 'K' cannot be passed as var parameter
+== h02.dpr(21) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(22) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(23) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(24) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(25) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(26) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(27) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(28) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(29) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(30) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(31) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(32) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(33) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(33) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(34) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(34) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(35) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(35) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(36) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(36) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(37) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(37) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(38) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+== h02.dpr(38) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
+== h02.dpr(9) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
