@@ -571,7 +571,7 @@ What a statement is told where it stands: a `for` loop's counter passed to a
 `var` parameter, a unit's variable as a counter inside a routine, a loop
 that runs zero times, `Initialize` / `Finalize` of a value with nothing
 managed in it. The rules are spec 5.5.1 (W1015, W1019, the `for` half of
-H2135), 5.5.3 (the `while` half) and 20.3.2 (H2243 / H2244) - each a dcc64 /
+H2135), 5.5.3 (the `while` half) and 20.3.4 (H2243 / H2244) - each a dcc64 /
 dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
 (`tests/fixtures/stmtwarn/probes.txt`: 24 programs, 816 rows).
 
@@ -580,8 +580,8 @@ dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
 | `W1019` | a variable of the unit or the program as the counter of a `for` / `for in` loop in a routine, an anonymous method or a finalization part | 5.5.1 |
 | `W1015` | the counter of an enclosing loop as an argument for a `var`, `out` or untyped `var` parameter - a row per argument | 5.5.1 |
 | `H2135` | a `for` loop over an empty constant range; a `while` loop whose condition folds to False | 5.5.1, 5.5.3 |
-| `H2243` | `Initialize` / `Finalize` of a value whose type has nothing managed and is no pointer | 20.3.2 |
-| `H2244` | `Initialize` / `Finalize` of a pointer | 20.3.2 |
+| `H2243` | `Initialize` / `Finalize` of a value whose type has nothing managed and is no pointer | 20.3.4 |
+| `H2244` | `Initialize` / `Finalize` of a pointer | 20.3.4 |
 
 - **One walk, in the pass that is already there.** `StmtRows`, beside the
   flow analysis inside `TPasSemaProject.CheckUnusedHints` (the `hintuse`
@@ -629,7 +629,7 @@ dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
   nothing runs; with it on, two linear scans of a unit's nodes.
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
-5.5.1 / 5.5.3 and 20.3.2.
+5.5.1 / 5.5.3 and 20.3.4.
 
 ## The rest: H2443, H2445, W1075, W1076, W1077, W1048, W1046, W1079, E1030
 

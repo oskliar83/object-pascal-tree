@@ -128,7 +128,7 @@ of less work, not a gap in following the language; its consequences are in
   W1012, W1013, W1018, W1021-W1024, W1071-W1073 (chapter 4 below), the
   unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), the flow analysis's
   H2077, W1035, W1036, W1037 (5.8), the statement messages W1015, W1019,
-  H2135, H2243, H2244 (5.5.1, 20.3.2), and the last batch: H2443, H2445
+  H2135, H2243, H2244 (5.5.1, 20.3.4), and the last batch: H2443, H2445
   (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079.
 - NOT emitted, of what dcc 37.0 can be made to say about source code:
   W1047 `Unsafe code` (off by default; the constructs and where each is
@@ -1206,7 +1206,7 @@ these differences:
 
 ## 20-memory-management.md
 
-### 20.3.2 `Initialize` / `Finalize` of a value that needs none (H2243, H2244)
+### 20.3.4 `Initialize` / `Finalize` of a value that needs none (H2243, H2244)
 
 Implemented with the option on (`docs/hints-and-warnings.md`). Rows dcc
 says and PasTree does not:
