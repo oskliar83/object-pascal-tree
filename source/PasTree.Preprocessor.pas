@@ -457,6 +457,13 @@ type
     // default (PAS_SEMA_SWITCH_DEFAULT). Empty for nearly every unit. Read
     // through SwitchAt.
     SwitchEvents: TArray<TPasStateEvent>;
+    // The two switches the flow analysis reads - assertions ($C, bit 0) and
+    // optimization ($O, bit 1) -, Value a mask, ascending by VisIndex: an
+    // event wherever one changes, and one at the first token when the start
+    // state is not both on (a project built with optimization off: one event
+    // a unit). Read through AssertionsAt / OptimizationAt, by the flow
+    // analysis alone (hints and warnings on).
+    FlowEvents: TArray<TPasStateEvent>;
     // {$APPTYPE} directives taken, ascending by VisIndex - see
     // TPasAppTypeEvent. Retained across DemoteText (it is not text).
     AppTypeEvents: TArray<TPasAppTypeEvent>;
@@ -511,6 +518,13 @@ type
     // AVisIndex? `@X` reads $T at the `@`, a typed constant $J at its name,
     // a parameter $P at its name, a routine's Result $X at its block.
     function SwitchAt(AVisIndex: Integer; AOption: TPasOption): Boolean;
+    // Are assertions on ($C+) at visible token AVisIndex? An Assert reads
+    // the switch at the token after its call (spec 5.8.2).
+    function AssertionsAt(AVisIndex: Integer): Boolean;
+    // Is optimization on ($O+) at visible token AVisIndex? A body reads it
+    // at the token after the outermost routine's final end, where its hints
+    // state is read (spec 5.8.7).
+    function OptimizationAt(AVisIndex: Integer): Boolean;
     // The last {$APPTYPE} taken before visible position AVisIndex: False
     // when there is none, else AConsole says which.
     function AppTypeBefore(AVisIndex: Integer; out AConsole: Boolean): Boolean;
@@ -651,6 +665,10 @@ type
     // change; FSemaSwitches is the mask last journaled.
     FSwitchEvents: TList<TPasStateEvent>;
     FSemaSwitches: Integer;
+    // $C and $O - journaled by AddOptionRef as the mask above; FFlowSwitches
+    // the mask last journaled.
+    FFlowEvents: TList<TPasStateEvent>;
+    FFlowSwitches: Integer;
     FDefineRefs: TList<TPasDefineRef>;
     FDefineNames: TPasSpellingPool;   // DefineRefs' Name, across runs
     FIncludeRefs: TList<TPasIncludeRef>;
@@ -1137,6 +1155,16 @@ begin
     (1 shl Ord(AOption)) <> 0;
 end;
 
+function TPasPreprocessed.AssertionsAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 1 <> 0;   // {$C+}
+end;
+
+function TPasPreprocessed.OptimizationAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 2 <> 0;   // {$O+}
+end;
+
 function TPasPreprocessed.WarnSeqAt(AVisIndex: Integer): Integer;
 var
   LLo, LHi, LMid: Integer;
@@ -1356,6 +1384,7 @@ begin
   FMinEnumEvents := TList<TPasStateEvent>.Create;
   FAlignEvents := TList<TPasStateEvent>.Create;
   FSwitchEvents := TList<TPasStateEvent>.Create;
+  FFlowEvents := TList<TPasStateEvent>.Create;
   FDefineRefs := TList<TPasDefineRef>.Create;
   FIncludeRefs := TList<TPasIncludeRef>.Create;
   FIfNameRefs := TList<TPasIfNameRef>.Create;
@@ -1634,6 +1663,7 @@ begin
   FMinEnumEvents.Free;
   FAlignEvents.Free;
   FSwitchEvents.Free;
+  FFlowEvents.Free;
   FAppTypeEvents.Free;
   FDefineRefs.Free;
   FIncludeRefs.Free;
@@ -1760,6 +1790,7 @@ begin
   FMinEnumEvents.Clear;
   FAlignEvents.Clear;
   FSwitchEvents.Clear;
+  FFlowEvents.Clear;
   FDefineRefs.Clear;
   FIncludeRefs.Clear;
   FIfNameRefs.Clear;
@@ -1777,6 +1808,9 @@ begin
   FSemaSwitches := PasSemaSwitchMask(FOpt.Switches);
   if FSemaSwitches <> PAS_SEMA_SWITCH_DEFAULT then
     Journal(FSwitchEvents, FSemaSwitches);
+  FFlowSwitches := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1);
+  if FFlowSwitches <> 3 then
+    Journal(FFlowEvents, FFlowSwitches);
   FLiveAsm := False;
   FLastVisKind := tkEndOfFile;
   FStopped := False;
@@ -1833,6 +1867,7 @@ begin
   Result.MinEnumEvents := FMinEnumEvents.ToArray;
   Result.AlignEvents := FAlignEvents.ToArray;
   Result.SwitchEvents := FSwitchEvents.ToArray;
+  Result.FlowEvents := FFlowEvents.ToArray;
   Result.AppTypeEvents := FAppTypeEvents.ToArray;
   Result.DefineRefs := FDefineRefs.ToArray;
   Result.IncludeRefs := FIncludeRefs.ToArray;
@@ -2375,6 +2410,12 @@ begin
   begin
     FSemaSwitches := LMask;
     Journal(FSwitchEvents, LMask);
+  end;
+  LMask := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1);
+  if LMask <> FFlowSwitches then
+  begin
+    FFlowSwitches := LMask;
+    Journal(FFlowEvents, LMask);
   end;
 end;
 

@@ -376,6 +376,10 @@ unless it says otherwise:
   record, a constant naming one, `High` / `Low` of a static array) beside a
   variable: it would adapt by its value - no verdict, where dcc reports what
   the value decides (`B >= Low(A)` is W1022).
+- *an arithmetic operator typed as a 64-bit signed value with no 64-bit
+  operand* (`C * SizeOf(TRec)`, a Cardinal for dcc) beside a UInt64: read
+  by its operands - unsigned when one of them is and they do not widen, no
+  verdict when they do not say.
 - *W1071 / W1072*: the value of `and` / `or` / `xor` over a subrange
   operand (dcc computes it in a type no rule gives, 4.2.1); the value of an
   intrinsic other than `Length`, `High`, `Ord`, `Abs`, `Succ`, `Pred`,
@@ -552,24 +556,23 @@ about (each one dcc's own once the body is cut down to the variable).
   `asm` statement).
 - **Not judged variables**: one of a type parameter `T` (and a Result of
   one), the `E` of an `on` clause.
-- **H2077**: the store after `Assert(False)` (the assertions switch is not
-  read); the store before `V := V` (the optimization switch is not read:
-  the copy's read is kept); an in-place store through a cast (`V :=
+- **H2077**: the store before `V := V` (the copy's read is kept, dcc's
+  reading with optimization off; with it on dcc drops the copy); an in-place
+  store through a cast (`V :=
   Integer(V) + 1` in a loop); the stores feeding a dead right side whose
   call-or-not is not known here (a property not read to its getter, `Pos`
   for the 32-bit compiler); stores inside a branch of a condition that may
-  be a constant.
+  be a constant (one that names no variable, field or call and is not
+  folded here; `Length` of a string is a run-time value).
 - **W1036**: a read after an `Exit` inside a loop (dcc reports it at the
   routine's `end` line); the element variable of a `for .. in` read after
   the loop; a cast of a pointer to a string type, of a `Comp` / `Real48`
   through `Double`; a variable assigned in every branch of a `case` whose
   labels the checks did not read.
-- **W1035 / W1036 after a noreturn call nested inside a `try`** (`try if C
-  then V := 1 else Fatal; finally .. end; Use(V);` - dcc reads the code
-  after it as reached and reports, W1036 at the routine's `end` line).
-- **W1035 for an `Exit` inside a `try .. finally`** with Result unassigned
-  (dcc reports at the `Exit`): the finally part may assign it, nothing is
-  said.
+- **W1035 / W1036 after a noreturn call - or a failing assertion - nested
+  inside a `try`** (`try if C then V := 1 else Fatal; finally .. end;
+  Use(V);` - dcc reads the code after it as reached and reports, W1036 at
+  the routine's `end` line).
 - **`repeat .. Continue .. until`**: dcc does not read the `Continue` as a
   way to the `until`; a store after such a loop it calls dead is not
   reported.

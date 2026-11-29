@@ -6773,7 +6773,7 @@ var
   LRoutine, LND, LNI, LSkip, LCanon, LP, LFi, LLine, LCol: Integer;
   LKey, LRKey: Int64;
   LSyms: TDictionary<Integer, Boolean>;
-  LWritable, LLive, LUnboundSeen, LDeferred: Boolean;
+  LWritable, LLive, LDeferred: Boolean;
   LLazySkip: Integer;
   LName, LOwnerName: string;
   LRes: TUnusedValue;
@@ -7063,7 +7063,6 @@ begin
           + 'call) - removing the declaration drops it'];
     end;
     LLive := False;
-    LUnboundSeen := False;
     LName := LS.NameLower;
     // The body walked once for every parameter and local of it (BodyOf); its
     // nodes visited here in the walk's order, as one walk per value did.
@@ -7090,13 +7089,10 @@ begin
         var LN := LBody.Seq[LUnboundSeq];
         LUnboundSeq := -1;
         if VisPos(LM, LM.Tree.NodeLeftmostVis(LN), LFi, LLine, LCol) then
-        begin
-          LUnboundSeen := True;
           LRes.Doubts := LRes.Doubts + [Format('the name is written where '
             + 'the index bound nothing (%s:%d) - it may be a use of this '
             + 'one', [ExtractFileName(LM.Tree.Source.FileNames[LFi]),
             LLine])];
-        end;
         Continue;
       end;
       var LN := LBody.Seq[LSeqs[LSi]];

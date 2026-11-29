@@ -20033,7 +20033,6 @@ var
     scIncDec = 15;
     scRead = 16;
     scNew = 17;
-    scAssertFalse = 18;
     scNoReturn = 19;
     scWeakEnd = 20;   // a noreturn call or Halt nested inside a try statement
     // Marks of a statement (LMark).
@@ -20103,6 +20102,10 @@ var
     // Fwd
     LLoop: PFwdLoop;
     LFinDepth: Integer;
+    // The Exits met inside a try .. finally with Result unassigned: each is
+    // W1035's place unless a finally part on its way out assigns Result.
+    LFinPend: TArray<Integer>;
+    LFinPendN: Integer;
     LLate, LHasLate, LNoRet, LResHeld: Boolean;
     LNoRetTok: Integer;         // W1035's place: the first Exit or read
     LReported, LReported37, LHeldU: TFlowSet;
@@ -20173,6 +20176,8 @@ var
            LM.Tree.NodeTextEquals(ANode, 'continue') or
            LM.Tree.NodeTextEquals(ANode, 'exit') or
            LM.Tree.NodeTextEquals(ANode, 'halt') or
+           LM.Tree.NodeTextEquals(ANode, 'runerror') or
+           LM.Tree.NodeTextEquals(ANode, 'assert') or
            LM.Tree.NodeTextEquals(ANode, 'inc') or
            LM.Tree.NodeTextEquals(ANode, 'dec') then
           Exit(LM.Tree.NodeNameLower(ANode));
@@ -21258,6 +21263,22 @@ var
       Result := Result and LJudged;
     end;
 
+    // Is the expression ANode typed as a string?
+    function StrAt(ANode: Integer): Boolean;
+    var
+      LX: TSemaXType;
+    begin
+      Result := False;
+      if not (LM.ExprTypeX.TryGetValue(ANode, LX) and XValid(LX)) then
+      begin
+        if (ANode < 0) or (ANode > High(LM.ExprType)) or
+           (LM.ExprType[ANode] = NIL_SYM) then
+          Exit;
+        LX := XPlain(AId, LM.ExprType[ANode]);
+      end;
+      Result := TypeCatOfX(LX) = tcString;
+    end;
+
     // Is the expression one whose value hangs on something that runs - a
     // variable, a field, a call? What is not may be a constant dcc folds.
     function RunsAt(AExpr: Integer): Boolean;
@@ -21276,6 +21297,11 @@ var
           nkCall:
             begin
               LWord := BuiltinIdent(Kid(LNode));
+              // The length of a string is its value's: a variable's runs
+              // (a static array's is a constant).
+              if (LWord = 'length') and (Sib(Kid(LNode)) <> NIL_NODE) and
+                 StrAt(Sib(Kid(LNode))) then
+                LWord := '';
               if (LWord = 'sizeof') or (LWord = 'high') or (LWord = 'low') or
                  (LWord = 'length') or (LWord = 'typeinfo') or
                  (LWord = 'default') or (LWord = 'ismanagedtype') or
@@ -21399,7 +21425,7 @@ var
     // What an expression statement is.
     function StmtClass(ANode: Integer): Integer;
     var
-      LExpr, LCallee, LArg: Integer;
+      LExpr, LCallee, LArg, LFirst, LLast: Integer;
       LWord: string;
       LB: Boolean;
     begin
@@ -21441,8 +21467,15 @@ var
                 Result := scNew;
             end
             else if (LWord = 'assert') and (LArg <> NIL_NODE) and
-                    FoldBool(AId, LArg, 0, LB) and not LB then
-              Result := scAssertFalse;
+                    FoldBool(AId, LArg, 0, LB) and not LB and
+                    LM.Tree.NodeVisRange(LExpr, LFirst, LLast) and
+                    LM.Tree.Source.AssertionsAt(LLast + 1) and
+                    LM.Tree.Source.OptimizationAt(LFStateTok) then
+              // An assertion that always fails, with assertions on ($C+,
+              // read at the token after the call) and optimization on
+              // ($O+, read where the body's hints state is): a call that
+              // does not return. Otherwise a call like any other.
+              Result := scNoReturn;
           end;
         end
         else if (KindOf(LExpr) in [nkCall, nkIdent, nkMember]) and
@@ -22124,7 +22157,7 @@ var
                   end;
                   Result := Result or LUses;
                 end;
-              scAssertFalse, scWeakEnd:
+              scWeakEnd:
                 Result := AOut or UsesMask(LA) or LHand;
               scNoReturn:
                 Result := UsesMask(LA) or LHand;
@@ -22614,9 +22647,15 @@ var
       if not AState.Live or (LResBit = 0) or
          (AState.Init and LResBit <> 0) then
         Exit;
-      // A finally part on the way may still assign it.
+      // A finally part on the way may still assign it: said when the
+      // parts are read.
       if LFinDepth > 0 then
-        LResHeld := True
+      begin
+        if LFinPendN >= Length(LFinPend) then
+          SetLength(LFinPend, LFinPendN * 2 + 8);
+        LFinPend[LFinPendN] := ATok;
+        Inc(LFinPendN);
+      end
       else
         NoRetAt(ATok);
     end;
@@ -22709,6 +22748,7 @@ var
     procedure FwdStmt(ANode: Integer; var AState: TFwd);
     var
       LA, LB, LC, LD, LIdx, LCls, LCond, LRange, LTok, LTotal: Integer;
+      LPend: Integer;
       LOne, LTwo, LStart: TFwd;
       LMine: TFwdLoop;
       LOuter: PFwdLoop;
@@ -22775,7 +22815,7 @@ var
                     Meet(LLoop.Cnt, AState);
                   Kill(AState);
                 end;
-              scHalt, scNoReturn, scAssertFalse:
+              scHalt, scNoReturn:
                 begin
                   FwdUses(LA, LTok, AState);
                   Kill(AState);
@@ -23108,12 +23148,28 @@ var
             LStart := AState;
             if KindOf(LB) = nkFinallyPart then
             begin
+              LPend := LFinPendN;
               Inc(LFinDepth);
               FwdStmt(LA, AState);
               Dec(LFinDepth);
               // The part starts from what was assigned before the try.
               LOne := LStart;
               FwdList(Kid(LB), LOne);
+              // The Exits of the block run the part: one that assigns
+              // Result on every way (or never completes) answers them, an
+              // enclosing try .. finally may still, otherwise each is a
+              // place Result leaves unassigned.
+              if LFinPendN > LPend then
+              begin
+                if not LOne.Live or (LOne.Init and LResBit <> 0) then
+                  LFinPendN := LPend
+                else if LFinDepth = 0 then
+                begin
+                  for LD := LPend to LFinPendN - 1 do
+                    NoRetAt(LFinPend[LD]);
+                  LFinPendN := LPend;
+                end;
+              end;
               if not LOne.Live then
                 Kill(AState)
               else if AState.Live then
@@ -23308,6 +23364,7 @@ var
         // Forward: the reads of what may not be assigned.
         LLoop := nil;
         LFinDepth := 0;
+        LFinPendN := 0;
         LLate := False;
         LHasLate := False;
         LNoRet := False;
@@ -37835,7 +37892,7 @@ var
       LArg, LConv: TSemaArgConv;
       LX: TSemaXType;
       LIdx, LNode, LHead: Integer;
-      LLo, LHi: Int64;
+      LLo, LHi, LV: Int64;
       LKnown, LGuess: Boolean;
     begin
       Result := False;
@@ -37866,6 +37923,19 @@ var
             LKnown := (LHead <> NIL_NODE) and
               (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) and
               IsTypeDesignator(LHead);
+          end;
+          // A constant read by its value that the facts did not fold (a
+          // SizeOf of a record, a constant naming one): its value where the
+          // walk folds it, else not known - never its type's whole range.
+          if not LConv.Facts.IntConst and ConstAt(LNode) then
+          begin
+            LKnown := FoldValue(LNode, LV);
+            if LKnown then
+            begin
+              LLeaves.Lo[LIdx] := LV;
+              LLeaves.Hi[LIdx] := LV;
+              LLeaves.Known[LIdx] := True;
+            end;
           end;
         end
         else if LLeaves.IsOp[LIdx] then
@@ -37900,6 +37970,8 @@ var
       LIntr, LBig, LNonNeg, LArrBound, LDynArr: Boolean;
       LV: Int64;
       LAX: TSemaXType;
+      LKidL, LKidR: Integer;
+      LOpL, LOpR: TPasIntOpnd;
     begin
       Result := Default(TPasIntOpnd);
       LCore := PeelParens(LM.Tree, ANode);
@@ -38009,6 +38081,39 @@ var
           Exit(Default(TPasIntOpnd));
         if LNonNeg then
           Result.Lo := 0;
+      end
+      else if Result.Ok and (Result.Size = 8) and not Result.Uns and
+         (LM.Tree.Nodes[LCore].Kind = nkBinaryOp) and
+         (LM.Tree.Nodes[LCore].Aux >= 0) and
+         (LM.Tree.Nodes[LCore].Aux <= High(LM.Tree.Source.Visible)) and
+         (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCore].Aux) in
+           [tkPlus, tkMinus, tkStar, tkDiv, tkMod]) then
+      begin
+        // An arithmetic operator typed Int64 with no 64-bit operand: dcc
+        // computes it there only where its operands widen (`C + I`, the
+        // W1024 mix). A constant beside an unsigned operand takes that
+        // operand's host (`C * SizeOf(TRec)` is a Cardinal - 4.2.1), and
+        // where the operands do not say, there is no verdict.
+        LKidL := LM.Tree.Nodes[LCore].FirstChild;
+        LKidR := NIL_NODE;
+        if LKidL <> NIL_NODE then
+          LKidR := LM.Tree.Nodes[LKidL].NextSibling;
+        if (LKidL = NIL_NODE) or (LKidR = NIL_NODE) then
+          Exit(Default(TPasIntOpnd));
+        LOpL := IntOpndOf(LKidL);
+        LOpR := IntOpndOf(LKidR);
+        if not (LOpL.Ok and LOpR.Ok) then
+          Exit(Default(TPasIntOpnd));
+        LOpL := PasIntBeside(LOpL, LOpR);
+        LOpR := PasIntBeside(LOpR, LOpL);
+        if (LOpL.Size <= 4) and (LOpR.Size <= 4) and
+           (PasIntMix(piokArith, LOpL, LOpR) = pimNone) then
+        begin
+          if LOpL.Uns or LOpR.Uns then
+            Result := PasIntOpndType(4, True)
+          else
+            Exit(Default(TPasIntOpnd));
+        end;
       end;
     end;
 

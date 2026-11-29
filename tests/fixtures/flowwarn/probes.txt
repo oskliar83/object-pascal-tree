@@ -7807,6 +7807,1738 @@ end.
 == c01.dpr(88) H2077 Value assigned to 'R59' never used
 == c01.dpr(93) W1035 Return value of function 'R64' might be undefined
 
+### d01 rtl
+@@ d01.dpr
+program d01;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function A01: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+function A02: Integer;
+begin
+  {$C-}
+  Assert(False, 'x');
+  {$C+}
+  Result := -1;
+end;
+{$C-}
+function A03: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+{$C+}
+function A04: Integer;
+begin
+  {$C-}
+  Assert(False, 'x'); {$C+}
+  Result := -1;
+end;
+function A05: Integer;
+begin
+  Assert(False, 'x'
+  {$C-}
+  );
+  {$C+}
+  Result := -1;
+end;
+function A06: Integer;
+begin
+  Assert(
+  {$C-}
+  False, 'x');
+  {$C+}
+  Result := -1;
+end;
+function A07: Integer;
+begin
+  {$C-}
+  Assert
+  {$C+}
+  (False, 'x');
+  Result := -1;
+end;
+function A08: Integer;
+begin
+  Assert(False);
+end;
+function A09: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+end;
+function A10: Integer;
+var V: Integer;
+begin
+  V := 1;
+  Assert(False);
+  Use(V);
+  Result := 2;
+end;
+function A11: Integer;
+begin
+  if Cond then
+    Result := 1
+  else
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+end;
+function A12: Integer;
+begin
+  Result := 0;
+  {$ASSERTIONS OFF}
+  Assert(False);
+  {$ASSERTIONS ON}
+end;
+function A13: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+function A14: Integer;
+var V: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+  Use(V);
+  Result := 0;
+end;
+function A15: Integer;
+var V: Integer;
+begin
+  Assert(False);
+  Use(V);
+  Result := 0;
+end;
+function V01(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  S := Trim(S);
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V02(const S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V03(const S: string): Boolean;
+var
+  ACode: Integer; D: Double;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V04(const S: string): Boolean;
+var
+  ACode: Integer; D: Int64;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V05(const S: string): Boolean;
+var
+  ACode: Integer; D: Byte;
+begin
+  if Cond then
+    Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V06(const S: AnsiString): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(string(S), AValue, ACode);
+  Result := ACode = 0;
+end;
+function E01(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.Error(reInvalidOp);
+      end;
+  end;
+end;
+function E02(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        Error(reInvalidOp);
+      end;
+  end;
+end;
+function E03(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(1);
+      end;
+  end;
+end;
+function E04(R: Byte): Boolean;
+begin
+  if R = 0 then
+    Result := True
+  else
+  begin
+    Result := False;
+    System.Error(reInvalidOp);
+  end;
+end;
+function E05(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Error(reInvalidOp);
+end;
+function E06(R: Byte): Boolean;
+begin
+  Result := False;
+  System.SysUtils.Abort;
+end;
+function E07(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Halt(1);
+end;
+function A16: Integer;
+begin
+  Assert(False, 'x') {$C-} ; {$C+}
+  Result := -1;
+end;
+function A17: Integer;
+begin
+  Assert(False, 'x' {$C-} ) {$C+} ;
+  Result := -1;
+end;
+function A19: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Result := 1
+    else
+      Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A20: Integer;
+begin
+  Result := 0;
+  try
+    Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A21: Integer;
+const KF = False;
+begin
+  Result := 0;
+  Assert(KF);
+end;
+function A22: Integer;
+begin
+  Result := 0;
+  Assert(1 > 2, 'm');
+end;
+function A23: Integer;
+begin
+  Result := 0;
+  System.Assert(False);
+end;
+function A24: Integer;
+begin
+  Result := 0;
+  Assert(Cond);
+end;
+function V07(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  S := Trim(S);
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V08(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V09(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+begin
+  V07(''); V08(''); V09('');
+  Use(A16 + A17 + A19 + A20 + A21 + A22 + A23 + A24 + A01 + A02 + A03 + A04 + A05 + A06 + A07 + A08 + A09 + A10 + A11 + A12 + A13 + A14 + A15);
+  V01(''); V02(''); V03(''); V04(''); V05(''); V06('');
+  E01(0); E02(0); E03(0); E04(0); E05(0); E06(0); E07(0);
+end.
+== d01.dpr(100) W1036 Variable 'V' might not have been initialized
+== d01.dpr(108) H2077 Value assigned to 'A15' never used
+== d01.dpr(118) H2077 Value assigned to 'AValue' never used
+== d01.dpr(126) H2077 Value assigned to 'AValue' never used
+== d01.dpr(133) H2077 Value assigned to 'D' never used
+== d01.dpr(140) H2077 Value assigned to 'D' never used
+== d01.dpr(148) H2077 Value assigned to 'D' never used
+== d01.dpr(155) H2077 Value assigned to 'AValue' never used
+== d01.dpr(165) H2077 Value assigned to 'E01' never used
+== d01.dpr(177) H2077 Value assigned to 'E02' never used
+== d01.dpr(189) H2077 Value assigned to 'E03' never used
+== d01.dpr(200) H2077 Value assigned to 'E04' never used
+== d01.dpr(206) H2077 Value assigned to 'E05' never used
+== d01.dpr(211) H2077 Value assigned to 'E06' never used
+== d01.dpr(216) H2077 Value assigned to 'E07' never used
+== d01.dpr(227) H2077 Value assigned to 'A17' never used
+== d01.dpr(243) H2077 Value assigned to 'A20' never used
+== d01.dpr(253) H2077 Value assigned to 'A21' never used
+== d01.dpr(258) H2077 Value assigned to 'A22' never used
+== d01.dpr(263) H2077 Value assigned to 'A23' never used
+== d01.dpr(276) H2077 Value assigned to 'AValue' never used
+== d01.dpr(286) H2077 Value assigned to 'AValue' never used
+== d01.dpr(294) H2077 Value assigned to 'AValue' never used
+== d01.dpr(52) H2077 Value assigned to 'A07' never used
+== d01.dpr(63) W1035 Return value of function 'A09' might be undefined
+== d01.dpr(67) H2077 Value assigned to 'V' never used
+== d01.dpr(70) H2077 Value assigned to 'A10' never used
+== d01.dpr(78) H2077 Value assigned to 'A11' never used
+== d01.dpr(8) H2077 Value assigned to 'A01' never used
+== d01.dpr(91) H2077 Value assigned to 'A13' never used
+
+### d01_dcc32 rtl
+@@ d01.dpr
+program d01;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function A01: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+function A02: Integer;
+begin
+  {$C-}
+  Assert(False, 'x');
+  {$C+}
+  Result := -1;
+end;
+{$C-}
+function A03: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+{$C+}
+function A04: Integer;
+begin
+  {$C-}
+  Assert(False, 'x'); {$C+}
+  Result := -1;
+end;
+function A05: Integer;
+begin
+  Assert(False, 'x'
+  {$C-}
+  );
+  {$C+}
+  Result := -1;
+end;
+function A06: Integer;
+begin
+  Assert(
+  {$C-}
+  False, 'x');
+  {$C+}
+  Result := -1;
+end;
+function A07: Integer;
+begin
+  {$C-}
+  Assert
+  {$C+}
+  (False, 'x');
+  Result := -1;
+end;
+function A08: Integer;
+begin
+  Assert(False);
+end;
+function A09: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+end;
+function A10: Integer;
+var V: Integer;
+begin
+  V := 1;
+  Assert(False);
+  Use(V);
+  Result := 2;
+end;
+function A11: Integer;
+begin
+  if Cond then
+    Result := 1
+  else
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+end;
+function A12: Integer;
+begin
+  Result := 0;
+  {$ASSERTIONS OFF}
+  Assert(False);
+  {$ASSERTIONS ON}
+end;
+function A13: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+function A14: Integer;
+var V: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+  Use(V);
+  Result := 0;
+end;
+function A15: Integer;
+var V: Integer;
+begin
+  Assert(False);
+  Use(V);
+  Result := 0;
+end;
+function V01(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  S := Trim(S);
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V02(const S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V03(const S: string): Boolean;
+var
+  ACode: Integer; D: Double;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V04(const S: string): Boolean;
+var
+  ACode: Integer; D: Int64;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V05(const S: string): Boolean;
+var
+  ACode: Integer; D: Byte;
+begin
+  if Cond then
+    Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V06(const S: AnsiString): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(string(S), AValue, ACode);
+  Result := ACode = 0;
+end;
+function E01(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.Error(reInvalidOp);
+      end;
+  end;
+end;
+function E02(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        Error(reInvalidOp);
+      end;
+  end;
+end;
+function E03(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(1);
+      end;
+  end;
+end;
+function E04(R: Byte): Boolean;
+begin
+  if R = 0 then
+    Result := True
+  else
+  begin
+    Result := False;
+    System.Error(reInvalidOp);
+  end;
+end;
+function E05(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Error(reInvalidOp);
+end;
+function E06(R: Byte): Boolean;
+begin
+  Result := False;
+  System.SysUtils.Abort;
+end;
+function E07(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Halt(1);
+end;
+function A16: Integer;
+begin
+  Assert(False, 'x') {$C-} ; {$C+}
+  Result := -1;
+end;
+function A17: Integer;
+begin
+  Assert(False, 'x' {$C-} ) {$C+} ;
+  Result := -1;
+end;
+function A19: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Result := 1
+    else
+      Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A20: Integer;
+begin
+  Result := 0;
+  try
+    Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A21: Integer;
+const KF = False;
+begin
+  Result := 0;
+  Assert(KF);
+end;
+function A22: Integer;
+begin
+  Result := 0;
+  Assert(1 > 2, 'm');
+end;
+function A23: Integer;
+begin
+  Result := 0;
+  System.Assert(False);
+end;
+function A24: Integer;
+begin
+  Result := 0;
+  Assert(Cond);
+end;
+function V07(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  S := Trim(S);
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V08(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V09(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+begin
+  V07(''); V08(''); V09('');
+  Use(A16 + A17 + A19 + A20 + A21 + A22 + A23 + A24 + A01 + A02 + A03 + A04 + A05 + A06 + A07 + A08 + A09 + A10 + A11 + A12 + A13 + A14 + A15);
+  V01(''); V02(''); V03(''); V04(''); V05(''); V06('');
+  E01(0); E02(0); E03(0); E04(0); E05(0); E06(0); E07(0);
+end.
+== d01.dpr(100) W1036 Variable 'V' might not have been initialized
+== d01.dpr(108) H2077 Value assigned to 'A15' never used
+== d01.dpr(118) H2077 Value assigned to 'AValue' never used
+== d01.dpr(126) H2077 Value assigned to 'AValue' never used
+== d01.dpr(133) H2077 Value assigned to 'D' never used
+== d01.dpr(140) H2077 Value assigned to 'D' never used
+== d01.dpr(148) H2077 Value assigned to 'D' never used
+== d01.dpr(155) H2077 Value assigned to 'AValue' never used
+== d01.dpr(165) H2077 Value assigned to 'E01' never used
+== d01.dpr(177) H2077 Value assigned to 'E02' never used
+== d01.dpr(189) H2077 Value assigned to 'E03' never used
+== d01.dpr(200) H2077 Value assigned to 'E04' never used
+== d01.dpr(206) H2077 Value assigned to 'E05' never used
+== d01.dpr(211) H2077 Value assigned to 'E06' never used
+== d01.dpr(216) H2077 Value assigned to 'E07' never used
+== d01.dpr(227) H2077 Value assigned to 'A17' never used
+== d01.dpr(243) H2077 Value assigned to 'A20' never used
+== d01.dpr(253) H2077 Value assigned to 'A21' never used
+== d01.dpr(258) H2077 Value assigned to 'A22' never used
+== d01.dpr(263) H2077 Value assigned to 'A23' never used
+== d01.dpr(276) H2077 Value assigned to 'AValue' never used
+== d01.dpr(286) H2077 Value assigned to 'AValue' never used
+== d01.dpr(294) H2077 Value assigned to 'AValue' never used
+== d01.dpr(52) H2077 Value assigned to 'A07' never used
+== d01.dpr(63) W1035 Return value of function 'A09' might be undefined
+== d01.dpr(67) H2077 Value assigned to 'V' never used
+== d01.dpr(70) H2077 Value assigned to 'A10' never used
+== d01.dpr(78) H2077 Value assigned to 'A11' never used
+== d01.dpr(8) H2077 Value assigned to 'A01' never used
+== d01.dpr(91) H2077 Value assigned to 'A13' never used
+
+### d02 rtl
+@@ d02.dpr
+program d02;
+const
+  reInvalidOp = 217;
+  cLockByteAvailable = 107;
+  cLockByteLocked = 109;
+function Get: Byte; begin Result := 107; end;
+function M01: Boolean;
+var
+  R: Byte;
+begin
+  R := Get;
+  case R of
+    cLockByteAvailable: Result := True;
+    cLockByteLocked: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(reInvalidOp);
+      end;
+  end;
+end;
+function M02: Boolean;
+var
+  R: Byte;
+begin
+  R := Get;
+  case R of
+    107: Result := True;
+    109: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(217);
+      end;
+  end;
+end;
+function M03: Boolean;
+begin
+  Result := False;
+  System.RunError(reInvalidOp);
+end;
+function M04: Boolean;
+begin
+  Result := False;
+  RunError(reInvalidOp);
+end;
+function M05: Boolean;
+begin
+  Result := False;
+  RunError;
+end;
+function M06: Boolean;
+begin
+  Result := False;
+  System.RunError;
+end;
+function M07: Boolean;
+begin
+  Result := False;
+  Halt;
+end;
+function M08: Boolean;
+begin
+  Result := False;
+  System.Halt;
+end;
+begin
+  M01; M02; M03; M04; M05; M06; M07; M08;
+end.
+== d02.dpr(17) H2077 Value assigned to 'M01' never used
+== d02.dpr(32) H2077 Value assigned to 'M02' never used
+== d02.dpr(39) H2077 Value assigned to 'M03' never used
+== d02.dpr(44) H2077 Value assigned to 'M04' never used
+== d02.dpr(49) H2077 Value assigned to 'M05' never used
+== d02.dpr(54) H2077 Value assigned to 'M06' never used
+== d02.dpr(59) H2077 Value assigned to 'M07' never used
+== d02.dpr(64) H2077 Value assigned to 'M08' never used
+
+### d02_dcc32 rtl
+@@ d02.dpr
+program d02;
+const
+  reInvalidOp = 217;
+  cLockByteAvailable = 107;
+  cLockByteLocked = 109;
+function Get: Byte; begin Result := 107; end;
+function M01: Boolean;
+var
+  R: Byte;
+begin
+  R := Get;
+  case R of
+    cLockByteAvailable: Result := True;
+    cLockByteLocked: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(reInvalidOp);
+      end;
+  end;
+end;
+function M02: Boolean;
+var
+  R: Byte;
+begin
+  R := Get;
+  case R of
+    107: Result := True;
+    109: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(217);
+      end;
+  end;
+end;
+function M03: Boolean;
+begin
+  Result := False;
+  System.RunError(reInvalidOp);
+end;
+function M04: Boolean;
+begin
+  Result := False;
+  RunError(reInvalidOp);
+end;
+function M05: Boolean;
+begin
+  Result := False;
+  RunError;
+end;
+function M06: Boolean;
+begin
+  Result := False;
+  System.RunError;
+end;
+function M07: Boolean;
+begin
+  Result := False;
+  Halt;
+end;
+function M08: Boolean;
+begin
+  Result := False;
+  System.Halt;
+end;
+begin
+  M01; M02; M03; M04; M05; M06; M07; M08;
+end.
+== d02.dpr(17) H2077 Value assigned to 'M01' never used
+== d02.dpr(32) H2077 Value assigned to 'M02' never used
+== d02.dpr(39) H2077 Value assigned to 'M03' never used
+== d02.dpr(44) H2077 Value assigned to 'M04' never used
+== d02.dpr(49) H2077 Value assigned to 'M05' never used
+== d02.dpr(54) H2077 Value assigned to 'M06' never used
+== d02.dpr(59) H2077 Value assigned to 'M07' never used
+== d02.dpr(64) H2077 Value assigned to 'M08' never used
+
+### d03 rtl -$O-
+@@ d03.dpr
+program d03;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function A01: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+function A02: Integer;
+begin
+  {$C-}
+  Assert(False, 'x');
+  {$C+}
+  Result := -1;
+end;
+{$C-}
+function A03: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+{$C+}
+function A04: Integer;
+begin
+  {$C-}
+  Assert(False, 'x'); {$C+}
+  Result := -1;
+end;
+function A05: Integer;
+begin
+  Assert(False, 'x'
+  {$C-}
+  );
+  {$C+}
+  Result := -1;
+end;
+function A06: Integer;
+begin
+  Assert(
+  {$C-}
+  False, 'x');
+  {$C+}
+  Result := -1;
+end;
+function A07: Integer;
+begin
+  {$C-}
+  Assert
+  {$C+}
+  (False, 'x');
+  Result := -1;
+end;
+function A08: Integer;
+begin
+  Assert(False);
+end;
+function A09: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+end;
+function A10: Integer;
+var V: Integer;
+begin
+  V := 1;
+  Assert(False);
+  Use(V);
+  Result := 2;
+end;
+function A11: Integer;
+begin
+  if Cond then
+    Result := 1
+  else
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+end;
+function A12: Integer;
+begin
+  Result := 0;
+  {$ASSERTIONS OFF}
+  Assert(False);
+  {$ASSERTIONS ON}
+end;
+function A13: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+function A14: Integer;
+var V: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+  Use(V);
+  Result := 0;
+end;
+function A15: Integer;
+var V: Integer;
+begin
+  Assert(False);
+  Use(V);
+  Result := 0;
+end;
+function V01(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  S := Trim(S);
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V02(const S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V03(const S: string): Boolean;
+var
+  ACode: Integer; D: Double;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V04(const S: string): Boolean;
+var
+  ACode: Integer; D: Int64;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V05(const S: string): Boolean;
+var
+  ACode: Integer; D: Byte;
+begin
+  if Cond then
+    Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V06(const S: AnsiString): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(string(S), AValue, ACode);
+  Result := ACode = 0;
+end;
+function E01(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.Error(reInvalidOp);
+      end;
+  end;
+end;
+function E02(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        Error(reInvalidOp);
+      end;
+  end;
+end;
+function E03(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(1);
+      end;
+  end;
+end;
+function E04(R: Byte): Boolean;
+begin
+  if R = 0 then
+    Result := True
+  else
+  begin
+    Result := False;
+    System.Error(reInvalidOp);
+  end;
+end;
+function E05(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Error(reInvalidOp);
+end;
+function E06(R: Byte): Boolean;
+begin
+  Result := False;
+  System.SysUtils.Abort;
+end;
+function E07(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Halt(1);
+end;
+function A16: Integer;
+begin
+  Assert(False, 'x') {$C-} ; {$C+}
+  Result := -1;
+end;
+function A17: Integer;
+begin
+  Assert(False, 'x' {$C-} ) {$C+} ;
+  Result := -1;
+end;
+function A19: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Result := 1
+    else
+      Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A20: Integer;
+begin
+  Result := 0;
+  try
+    Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A21: Integer;
+const KF = False;
+begin
+  Result := 0;
+  Assert(KF);
+end;
+function A22: Integer;
+begin
+  Result := 0;
+  Assert(1 > 2, 'm');
+end;
+function A23: Integer;
+begin
+  Result := 0;
+  System.Assert(False);
+end;
+function A24: Integer;
+begin
+  Result := 0;
+  Assert(Cond);
+end;
+function V07(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  S := Trim(S);
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V08(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V09(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+begin
+  V07(''); V08(''); V09('');
+  Use(A16 + A17 + A19 + A20 + A21 + A22 + A23 + A24 + A01 + A02 + A03 + A04 + A05 + A06 + A07 + A08 + A09 + A10 + A11 + A12 + A13 + A14 + A15);
+  V01(''); V02(''); V03(''); V04(''); V05(''); V06('');
+  E01(0); E02(0); E03(0); E04(0); E05(0); E06(0); E07(0);
+end.
+== d03.dpr(100) W1036 Variable 'V' might not have been initialized
+== d03.dpr(107) W1036 Variable 'V' might not have been initialized
+== d03.dpr(118) H2077 Value assigned to 'AValue' never used
+== d03.dpr(126) H2077 Value assigned to 'AValue' never used
+== d03.dpr(133) H2077 Value assigned to 'D' never used
+== d03.dpr(140) H2077 Value assigned to 'D' never used
+== d03.dpr(148) H2077 Value assigned to 'D' never used
+== d03.dpr(155) H2077 Value assigned to 'AValue' never used
+== d03.dpr(165) H2077 Value assigned to 'E01' never used
+== d03.dpr(177) H2077 Value assigned to 'E02' never used
+== d03.dpr(189) H2077 Value assigned to 'E03' never used
+== d03.dpr(200) H2077 Value assigned to 'E04' never used
+== d03.dpr(206) H2077 Value assigned to 'E05' never used
+== d03.dpr(211) H2077 Value assigned to 'E06' never used
+== d03.dpr(216) H2077 Value assigned to 'E07' never used
+== d03.dpr(276) H2077 Value assigned to 'AValue' never used
+== d03.dpr(286) H2077 Value assigned to 'AValue' never used
+== d03.dpr(294) H2077 Value assigned to 'AValue' never used
+== d03.dpr(57) W1035 Return value of function 'A08' might be undefined
+== d03.dpr(63) W1035 Return value of function 'A09' might be undefined
+
+### d03_dcc32 rtl -$O-
+@@ d03.dpr
+program d03;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function A01: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+function A02: Integer;
+begin
+  {$C-}
+  Assert(False, 'x');
+  {$C+}
+  Result := -1;
+end;
+{$C-}
+function A03: Integer;
+begin
+  Assert(False, 'x');
+  Result := -1;
+end;
+{$C+}
+function A04: Integer;
+begin
+  {$C-}
+  Assert(False, 'x'); {$C+}
+  Result := -1;
+end;
+function A05: Integer;
+begin
+  Assert(False, 'x'
+  {$C-}
+  );
+  {$C+}
+  Result := -1;
+end;
+function A06: Integer;
+begin
+  Assert(
+  {$C-}
+  False, 'x');
+  {$C+}
+  Result := -1;
+end;
+function A07: Integer;
+begin
+  {$C-}
+  Assert
+  {$C+}
+  (False, 'x');
+  Result := -1;
+end;
+function A08: Integer;
+begin
+  Assert(False);
+end;
+function A09: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+end;
+function A10: Integer;
+var V: Integer;
+begin
+  V := 1;
+  Assert(False);
+  Use(V);
+  Result := 2;
+end;
+function A11: Integer;
+begin
+  if Cond then
+    Result := 1
+  else
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+end;
+function A12: Integer;
+begin
+  Result := 0;
+  {$ASSERTIONS OFF}
+  Assert(False);
+  {$ASSERTIONS ON}
+end;
+function A13: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+function A14: Integer;
+var V: Integer;
+begin
+  {$C-}
+  Assert(False);
+  {$C+}
+  Use(V);
+  Result := 0;
+end;
+function A15: Integer;
+var V: Integer;
+begin
+  Assert(False);
+  Use(V);
+  Result := 0;
+end;
+function V01(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  S := Trim(S);
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V02(const S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V03(const S: string): Boolean;
+var
+  ACode: Integer; D: Double;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V04(const S: string): Boolean;
+var
+  ACode: Integer; D: Int64;
+begin
+  Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V05(const S: string): Boolean;
+var
+  ACode: Integer; D: Byte;
+begin
+  if Cond then
+    Val(S, D, ACode);
+  Result := ACode = 0;
+end;
+function V06(const S: AnsiString): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(string(S), AValue, ACode);
+  Result := ACode = 0;
+end;
+function E01(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.Error(reInvalidOp);
+      end;
+  end;
+end;
+function E02(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        Error(reInvalidOp);
+      end;
+  end;
+end;
+function E03(R: Byte): Boolean;
+begin
+  case R of
+    0: Result := True;
+    1: Result := False;
+    else
+      begin
+        Result := False;
+        System.RunError(1);
+      end;
+  end;
+end;
+function E04(R: Byte): Boolean;
+begin
+  if R = 0 then
+    Result := True
+  else
+  begin
+    Result := False;
+    System.Error(reInvalidOp);
+  end;
+end;
+function E05(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Error(reInvalidOp);
+end;
+function E06(R: Byte): Boolean;
+begin
+  Result := False;
+  System.SysUtils.Abort;
+end;
+function E07(R: Byte): Boolean;
+begin
+  Result := False;
+  System.Halt(1);
+end;
+function A16: Integer;
+begin
+  Assert(False, 'x') {$C-} ; {$C+}
+  Result := -1;
+end;
+function A17: Integer;
+begin
+  Assert(False, 'x' {$C-} ) {$C+} ;
+  Result := -1;
+end;
+function A19: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Result := 1
+    else
+      Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A20: Integer;
+begin
+  Result := 0;
+  try
+    Assert(False);
+  finally
+    Use(1);
+  end;
+end;
+function A21: Integer;
+const KF = False;
+begin
+  Result := 0;
+  Assert(KF);
+end;
+function A22: Integer;
+begin
+  Result := 0;
+  Assert(1 > 2, 'm');
+end;
+function A23: Integer;
+begin
+  Result := 0;
+  System.Assert(False);
+end;
+function A24: Integer;
+begin
+  Result := 0;
+  Assert(Cond);
+end;
+function V07(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  S := Trim(S);
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+function V08(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Result := False;
+  if Length(S) > 0 then
+  begin
+    Val(S, AValue, ACode);
+    Result := ACode = 0;
+  end;
+end;
+function V09(S: string): Boolean;
+var
+  ACode, AValue: Integer;
+begin
+  Val(S, AValue, ACode);
+  Result := ACode = 0;
+end;
+begin
+  V07(''); V08(''); V09('');
+  Use(A16 + A17 + A19 + A20 + A21 + A22 + A23 + A24 + A01 + A02 + A03 + A04 + A05 + A06 + A07 + A08 + A09 + A10 + A11 + A12 + A13 + A14 + A15);
+  V01(''); V02(''); V03(''); V04(''); V05(''); V06('');
+  E01(0); E02(0); E03(0); E04(0); E05(0); E06(0); E07(0);
+end.
+== d03.dpr(100) W1036 Variable 'V' might not have been initialized
+== d03.dpr(107) W1036 Variable 'V' might not have been initialized
+== d03.dpr(118) H2077 Value assigned to 'AValue' never used
+== d03.dpr(126) H2077 Value assigned to 'AValue' never used
+== d03.dpr(133) H2077 Value assigned to 'D' never used
+== d03.dpr(140) H2077 Value assigned to 'D' never used
+== d03.dpr(148) H2077 Value assigned to 'D' never used
+== d03.dpr(155) H2077 Value assigned to 'AValue' never used
+== d03.dpr(165) H2077 Value assigned to 'E01' never used
+== d03.dpr(177) H2077 Value assigned to 'E02' never used
+== d03.dpr(189) H2077 Value assigned to 'E03' never used
+== d03.dpr(200) H2077 Value assigned to 'E04' never used
+== d03.dpr(206) H2077 Value assigned to 'E05' never used
+== d03.dpr(211) H2077 Value assigned to 'E06' never used
+== d03.dpr(216) H2077 Value assigned to 'E07' never used
+== d03.dpr(276) H2077 Value assigned to 'AValue' never used
+== d03.dpr(286) H2077 Value assigned to 'AValue' never used
+== d03.dpr(294) H2077 Value assigned to 'AValue' never used
+== d03.dpr(57) W1035 Return value of function 'A08' might be undefined
+== d03.dpr(63) W1035 Return value of function 'A09' might be undefined
+
+### d04 rtl
+@@ d04.dpr
+program d04;
+function O01: Integer;
+begin
+  Result := 0;
+  {$O-}
+  Assert(False);
+  {$O+}
+end;
+{$O-}
+function O02: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+{$O+}
+function O03: Integer;
+begin
+  Result := 0;
+  Assert(False);
+{$O-}
+end;
+{$O+}
+function O04: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+{$O-}
+{$O+}
+function O05: Integer;
+{$O-}
+begin
+{$O+}
+  Result := 0;
+  Assert(False);
+end;
+function O06: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end {$O-} ; {$O+}
+function O07: Integer;
+begin
+  {$O-}
+  Result := 0;
+  {$O+}
+  Assert(False);
+end;
+function O08: Integer;
+  function N1: Integer;
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+begin
+  {$O-}
+  Result := N1;
+  {$O+}
+end;
+function O09: Integer;
+  function N1: Integer;
+  begin
+    Result := 0;
+    Assert(False);
+  {$O-}
+  end;
+  {$O+}
+begin
+  Result := N1;
+end;
+function O10: Integer;
+begin
+  Result := 0;
+  Assert(False
+  {$O-}
+  );
+  {$O+}
+end;
+{$O-}
+function O11: Integer;
+begin
+  Result := 0;
+  {$O+}
+  Assert(False);
+  {$O-}
+end;
+{$O+}
+{$O-}
+function O12: Integer;
+begin
+  Result := 0;
+  Assert(False);
+  {$O+}
+end;
+function O13: Integer;
+begin
+  Assert(False);
+end;
+{$O-}
+function O14: Integer;
+begin
+  Assert(False);
+end;
+function O15: Integer;
+begin
+  {$O+}
+  Assert(False);
+  {$O-}
+end;
+{$O+}
+begin
+  O01; O02; O03; O04; O05; O06; O07; O08; O09; O10; O11; O12; O13; O14; O15;
+end.
+== d04.dpr(103) W1035 Return value of function 'O14' might be undefined
+== d04.dpr(109) W1035 Return value of function 'O15' might be undefined
+== d04.dpr(25) H2077 Value assigned to 'O04' never used
+== d04.dpr(34) H2077 Value assigned to 'O05' never used
+== d04.dpr(4) H2077 Value assigned to 'O01' never used
+== d04.dpr(45) H2077 Value assigned to 'O07' never used
+== d04.dpr(52) H2077 Value assigned to 'N1' never used
+== d04.dpr(63) H2077 Value assigned to 'N1' never used
+== d04.dpr(73) H2077 Value assigned to 'O10' never used
+== d04.dpr(91) H2077 Value assigned to 'O12' never used
+
+### d04_dcc32 rtl
+@@ d04.dpr
+program d04;
+function O01: Integer;
+begin
+  Result := 0;
+  {$O-}
+  Assert(False);
+  {$O+}
+end;
+{$O-}
+function O02: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+{$O+}
+function O03: Integer;
+begin
+  Result := 0;
+  Assert(False);
+{$O-}
+end;
+{$O+}
+function O04: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end;
+{$O-}
+{$O+}
+function O05: Integer;
+{$O-}
+begin
+{$O+}
+  Result := 0;
+  Assert(False);
+end;
+function O06: Integer;
+begin
+  Result := 0;
+  Assert(False);
+end {$O-} ; {$O+}
+function O07: Integer;
+begin
+  {$O-}
+  Result := 0;
+  {$O+}
+  Assert(False);
+end;
+function O08: Integer;
+  function N1: Integer;
+  begin
+    Result := 0;
+    Assert(False);
+  end;
+begin
+  {$O-}
+  Result := N1;
+  {$O+}
+end;
+function O09: Integer;
+  function N1: Integer;
+  begin
+    Result := 0;
+    Assert(False);
+  {$O-}
+  end;
+  {$O+}
+begin
+  Result := N1;
+end;
+function O10: Integer;
+begin
+  Result := 0;
+  Assert(False
+  {$O-}
+  );
+  {$O+}
+end;
+{$O-}
+function O11: Integer;
+begin
+  Result := 0;
+  {$O+}
+  Assert(False);
+  {$O-}
+end;
+{$O+}
+{$O-}
+function O12: Integer;
+begin
+  Result := 0;
+  Assert(False);
+  {$O+}
+end;
+function O13: Integer;
+begin
+  Assert(False);
+end;
+{$O-}
+function O14: Integer;
+begin
+  Assert(False);
+end;
+function O15: Integer;
+begin
+  {$O+}
+  Assert(False);
+  {$O-}
+end;
+{$O+}
+begin
+  O01; O02; O03; O04; O05; O06; O07; O08; O09; O10; O11; O12; O13; O14; O15;
+end.
+== d04.dpr(103) W1035 Return value of function 'O14' might be undefined
+== d04.dpr(109) W1035 Return value of function 'O15' might be undefined
+== d04.dpr(25) H2077 Value assigned to 'O04' never used
+== d04.dpr(34) H2077 Value assigned to 'O05' never used
+== d04.dpr(4) H2077 Value assigned to 'O01' never used
+== d04.dpr(45) H2077 Value assigned to 'O07' never used
+== d04.dpr(52) H2077 Value assigned to 'N1' never used
+== d04.dpr(63) H2077 Value assigned to 'N1' never used
+== d04.dpr(73) H2077 Value assigned to 'O10' never used
+== d04.dpr(91) H2077 Value assigned to 'O12' never used
+
 ### f01 rtl
 @@ f01.dpr
 program f01;
@@ -22454,6 +24186,662 @@ end.
 == n02.dpr(87) W1035 Return value of function 'G12' might be undefined
 == n02.dpr(9) W1035 Return value of function 'G01' might be undefined
 == n02.dpr(96) W1035 Return value of function 'G13' might be undefined
+
+### n03 rtl
+@@ n03.dpr
+program n03;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function F01: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F02: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Result := 2;
+  end;
+end;
+function F03: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F04: Integer;
+begin
+  try
+    Result := 1;
+    if Cond then
+      Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F05: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  finally
+    Result := 3;
+  end;
+end;
+function F06: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+  finally
+    if Cond then
+      Result := 1;
+  end;
+end;
+function F07: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  except
+    Result := 2;
+  end;
+end;
+function F08: Integer;
+begin
+  try
+    Use(1);
+  except
+    if Cond then
+      Exit;
+    Result := 2;
+  end;
+  Result := 3;
+end;
+function F09: Integer;
+begin
+  while Cond do
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  Result := 4;
+end;
+function F10: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F11: Integer;
+begin
+  try
+    Use(Result);
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F12: Integer;
+begin
+  try
+    if Cond then
+      Exit(5);
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F13: Integer;
+begin
+  try
+    if Cond then
+      Result := 7
+    else
+      Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F14: Integer;
+begin
+  if Cond then
+    Exit;
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F15: Integer;
+begin
+  try
+    Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F16: Integer;
+begin
+  try
+    if Cond then
+      raise Exception.Create('x');
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F17: Integer;
+var I: Integer;
+begin
+  for I := 0 to 3 do
+    try
+      if Cond then
+        Break;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+end;
+function F18: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    except
+      Result := 2;
+    end;
+  finally
+    Use(1);
+  end;
+end;
+procedure P19;
+var V: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    V := 1;
+  finally
+    Use(V);
+  end;
+end;
+function F20: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(Result);
+  end;
+end;
+function F21: Integer;
+var I: Integer;
+begin
+  for I := 0 to 3 do
+    try
+      if Cond then
+        Break;
+    finally
+      Result := 1;
+    end;
+end;
+function F22: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  finally
+    if Cond then
+      Result := 3;
+  end;
+end;
+function F23: Integer;
+begin
+  try
+    try
+      Use(1);
+    except
+      Exit;
+    end;
+    Result := 1;
+  finally
+    Use(2);
+  end;
+end;
+function F24: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    try
+      Result := 5;
+    finally
+      Use(1);
+    end;
+  end;
+end;
+function F25: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    raise Exception.Create('x');
+  end;
+end;
+function F26: Integer;
+begin
+  while Cond do
+    try
+      if Cond then
+        Continue;
+      Result := 1;
+      Exit;
+    finally
+      Use(1);
+    end;
+end;
+begin
+  Use(F21 + F22 + F23 + F24 + F25 + F26 + F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 + F10 + F11 + F12 + F13 + F14 + F15 + F16 + F17 + F18 + F20);
+  P19;
+end.
+== n03.dpr(107) W1035 Return value of function 'F10' might be undefined
+== n03.dpr(118) W1035 Return value of function 'F11' might be undefined
+== n03.dpr(142) W1035 Return value of function 'F13' might be undefined
+== n03.dpr(150) W1035 Return value of function 'F14' might be undefined
+== n03.dpr(162) W1035 Return value of function 'F15' might be undefined
+== n03.dpr(188) W1035 Return value of function 'F17' might be undefined
+== n03.dpr(194) W1035 Return value of function 'F18' might be undefined
+== n03.dpr(20) H2077 Value assigned to 'F02' never used
+== n03.dpr(211) W1036 Variable 'V' might not have been initialized
+== n03.dpr(218) W1035 Return value of function 'F20' might be undefined
+== n03.dpr(234) W1035 Return value of function 'F21' might be undefined
+== n03.dpr(240) W1035 Return value of function 'F22' might be undefined
+== n03.dpr(256) W1035 Return value of function 'F23' might be undefined
+== n03.dpr(268) H2077 Value assigned to 'F24' never used
+== n03.dpr(282) H2077 Value assigned to 'F25' never used
+== n03.dpr(298) W1035 Return value of function 'F26' might be undefined
+== n03.dpr(52) H2077 Value assigned to 'F05' never used
+== n03.dpr(64) W1035 Return value of function 'F06' might be undefined
+== n03.dpr(74) W1035 Return value of function 'F07' might be undefined
+== n03.dpr(86) W1035 Return value of function 'F08' might be undefined
+== n03.dpr(87) H2077 Value assigned to 'F08' never used
+== n03.dpr(9) W1035 Return value of function 'F01' might be undefined
+== n03.dpr(96) W1035 Return value of function 'F09' might be undefined
+
+### n03_dcc32 rtl
+@@ n03.dpr
+program n03;
+uses System.SysUtils;
+function Cond: Boolean; begin Result := True; end;
+procedure Use(A: Integer); begin end;
+function F01: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F02: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Result := 2;
+  end;
+end;
+function F03: Integer;
+begin
+  Result := 0;
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F04: Integer;
+begin
+  try
+    Result := 1;
+    if Cond then
+      Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F05: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  finally
+    Result := 3;
+  end;
+end;
+function F06: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+  finally
+    if Cond then
+      Result := 1;
+  end;
+end;
+function F07: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  except
+    Result := 2;
+  end;
+end;
+function F08: Integer;
+begin
+  try
+    Use(1);
+  except
+    if Cond then
+      Exit;
+    Result := 2;
+  end;
+  Result := 3;
+end;
+function F09: Integer;
+begin
+  while Cond do
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  Result := 4;
+end;
+function F10: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F11: Integer;
+begin
+  try
+    Use(Result);
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F12: Integer;
+begin
+  try
+    if Cond then
+      Exit(5);
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F13: Integer;
+begin
+  try
+    if Cond then
+      Result := 7
+    else
+      Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F14: Integer;
+begin
+  if Cond then
+    Exit;
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F15: Integer;
+begin
+  try
+    Exit;
+  finally
+    Use(1);
+  end;
+end;
+function F16: Integer;
+begin
+  try
+    if Cond then
+      raise Exception.Create('x');
+    Result := 1;
+  finally
+    Use(1);
+  end;
+end;
+function F17: Integer;
+var I: Integer;
+begin
+  for I := 0 to 3 do
+    try
+      if Cond then
+        Break;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+end;
+function F18: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    except
+      Result := 2;
+    end;
+  finally
+    Use(1);
+  end;
+end;
+procedure P19;
+var V: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    V := 1;
+  finally
+    Use(V);
+  end;
+end;
+function F20: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    Use(Result);
+  end;
+end;
+function F21: Integer;
+var I: Integer;
+begin
+  for I := 0 to 3 do
+    try
+      if Cond then
+        Break;
+    finally
+      Result := 1;
+    end;
+end;
+function F22: Integer;
+begin
+  try
+    try
+      if Cond then
+        Exit;
+      Result := 1;
+    finally
+      Use(1);
+    end;
+  finally
+    if Cond then
+      Result := 3;
+  end;
+end;
+function F23: Integer;
+begin
+  try
+    try
+      Use(1);
+    except
+      Exit;
+    end;
+    Result := 1;
+  finally
+    Use(2);
+  end;
+end;
+function F24: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    try
+      Result := 5;
+    finally
+      Use(1);
+    end;
+  end;
+end;
+function F25: Integer;
+begin
+  try
+    if Cond then
+      Exit;
+    Result := 1;
+  finally
+    raise Exception.Create('x');
+  end;
+end;
+function F26: Integer;
+begin
+  while Cond do
+    try
+      if Cond then
+        Continue;
+      Result := 1;
+      Exit;
+    finally
+      Use(1);
+    end;
+end;
+begin
+  Use(F21 + F22 + F23 + F24 + F25 + F26 + F01 + F02 + F03 + F04 + F05 + F06 + F07 + F08 + F09 + F10 + F11 + F12 + F13 + F14 + F15 + F16 + F17 + F18 + F20);
+  P19;
+end.
+== n03.dpr(107) W1035 Return value of function 'F10' might be undefined
+== n03.dpr(118) W1035 Return value of function 'F11' might be undefined
+== n03.dpr(142) W1035 Return value of function 'F13' might be undefined
+== n03.dpr(150) W1035 Return value of function 'F14' might be undefined
+== n03.dpr(162) W1035 Return value of function 'F15' might be undefined
+== n03.dpr(188) W1035 Return value of function 'F17' might be undefined
+== n03.dpr(194) W1035 Return value of function 'F18' might be undefined
+== n03.dpr(20) H2077 Value assigned to 'F02' never used
+== n03.dpr(211) W1036 Variable 'V' might not have been initialized
+== n03.dpr(218) W1035 Return value of function 'F20' might be undefined
+== n03.dpr(234) W1035 Return value of function 'F21' might be undefined
+== n03.dpr(240) W1035 Return value of function 'F22' might be undefined
+== n03.dpr(256) W1035 Return value of function 'F23' might be undefined
+== n03.dpr(268) H2077 Value assigned to 'F24' never used
+== n03.dpr(282) H2077 Value assigned to 'F25' never used
+== n03.dpr(298) W1035 Return value of function 'F26' might be undefined
+== n03.dpr(52) H2077 Value assigned to 'F05' never used
+== n03.dpr(64) W1035 Return value of function 'F06' might be undefined
+== n03.dpr(74) W1035 Return value of function 'F07' might be undefined
+== n03.dpr(86) W1035 Return value of function 'F08' might be undefined
+== n03.dpr(87) H2077 Value assigned to 'F08' never used
+== n03.dpr(9) W1035 Return value of function 'F01' might be undefined
+== n03.dpr(96) W1035 Return value of function 'F09' might be undefined
 
 ### o01 rtl -$O-
 @@ o01.dpr

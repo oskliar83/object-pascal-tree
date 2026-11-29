@@ -29409,3 +29409,256 @@ end.
 == t1.dpr(7) W1023 Comparing signed and unsigned types - widened both operands
 == t1.dpr(9) W1022 Comparison always evaluates to True
 == t1.dpr(9) W1023 Comparing signed and unsigned types - widened both operands
+
+### q_u3
+@@ u01.dpr
+program u01;
+type
+  TRec = record A, B: Integer; C: Double; end;
+  PRec = ^TRec;
+  TMyNU = NativeUInt;
+  TMyU64 = UInt64;
+const
+  KOff = 16;
+  UBit = NativeUInt(1);
+  KGran = UBit shl 8;
+  KMask = NativeUInt(-NativeInt(KGran));
+  KHdr = SizeOf(TRec);
+  KPer = 12;
+var
+  P: Pointer; I: Integer; C: Cardinal; I64: Int64; U64: UInt64; NU: NativeUInt; NI: NativeInt; Sh: ShortInt; W: Word;
+  MU: TMyNU; M64: TMyU64; R: PRec; B: Byte; Sm: SmallInt;
+begin
+  NU := NU + I;
+  NU := NU - I;
+  NU := NU * I;
+  NU := NU div I;
+  NU := NU mod I;
+  NU := NU + I64;
+  NU := NU + NI;
+  NU := NU + Sh;
+  NU := NU + Sm;
+  NU := NU + C;
+  NU := NU + I * SizeOf(Double);
+  NU := NU + I * 8;
+  NU := NU + C * SizeOf(TRec);
+  NU := NativeUInt(P) + I;
+  NU := NativeUInt(P) + I * SizeOf(Double);
+  NU := NativeUInt(@R^.B) + C * SizeOf(TRec);
+  P := Pointer(NativeUInt(P) + I * SizeOf(Double));
+  P := Pointer(NativeUInt(P) + (I * SizeOf(Pointer)));
+  NU := I + NU;
+  NU := MU + I;
+  U64 := U64 + I;
+  U64 := UInt64(P) + I;
+  U64 := UInt64(NU) + I;
+  U64 := M64 + I;
+  U64 := U64 + NI;
+  U64 := U64 + I * 8;
+  U64 := NU + I;
+  NU := U64 + I;
+  NU := NU + U64 + I;
+  NU := (NU + U64) * I;
+  NU := NativeUInt(U64) + I;
+  NU := NU + (-1);
+  NU := NU + 4294967296;
+  NU := NU + KOff;
+  NU := NU + Int64(5);
+  NU := NU + Integer(5);
+  NU := (NU * I + 5 + 16 - 1 - KOff) and 255 + KOff;
+  NU := (I * NU + 5 + 16 - 1 - KOff) and 255 + KOff;
+  NI := NI + C;
+  NI := NI + U64;
+  NI := NI + NU;
+  I64 := NU + I;
+  if NU > I then ;
+  if NU > I64 then ;
+  if NU = NI then ;
+  if U64 > I then ;
+  NU := NU or I;
+  NU := NU xor I64;
+  Inc(NU, I);
+  Dec(NU, I);
+  Inc(U64, I);
+  NU := Abs(I) + NU;
+  NU := NU + Ord(B) - I;
+  NU := NU + B * I;
+  C := ((W * KPer + KHdr + KGran - 1 - KOff) and KMask) + KOff;
+  C := ((C * W + KHdr + KGran - 1 - KOff) and KMask) + KOff;
+  NU := W * KPer + KHdr + KGran;
+  NU := I * KPer + KHdr + KGran;
+  NU := KGran + (W + KHdr);
+  NU := KGran + (I + KHdr);
+  NU := KGran - W * SizeOf(TRec);
+  U64 := U64 + W * SizeOf(Pointer);
+  U64 := U64 + Sm * SizeOf(Pointer);
+end.
+== u01.dpr(18) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(19) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(20) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(21) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(22) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(23) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(24) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(25) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(26) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(28) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(29) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(31) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(32) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(34) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(35) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(36) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(37) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(38) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(39) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(40) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(41) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(42) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(43) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(44) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(45) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(46) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(47) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(48) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(49) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(50) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(52) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(53) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(54) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(55) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(57) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(58) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(59) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(69) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(70) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(71) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(75) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(77) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(80) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+
+### q_u3_dcc32
+@@ u01.dpr
+program u01;
+type
+  TRec = record A, B: Integer; C: Double; end;
+  PRec = ^TRec;
+  TMyNU = NativeUInt;
+  TMyU64 = UInt64;
+const
+  KOff = 16;
+  UBit = NativeUInt(1);
+  KGran = UBit shl 8;
+  KMask = NativeUInt(-NativeInt(KGran));
+  KHdr = SizeOf(TRec);
+  KPer = 12;
+var
+  P: Pointer; I: Integer; C: Cardinal; I64: Int64; U64: UInt64; NU: NativeUInt; NI: NativeInt; Sh: ShortInt; W: Word;
+  MU: TMyNU; M64: TMyU64; R: PRec; B: Byte; Sm: SmallInt;
+begin
+  NU := NU + I;
+  NU := NU - I;
+  NU := NU * I;
+  NU := NU div I;
+  NU := NU mod I;
+  NU := NU + I64;
+  NU := NU + NI;
+  NU := NU + Sh;
+  NU := NU + Sm;
+  NU := NU + C;
+  NU := NU + I * SizeOf(Double);
+  NU := NU + I * 8;
+  NU := NU + C * SizeOf(TRec);
+  NU := NativeUInt(P) + I;
+  NU := NativeUInt(P) + I * SizeOf(Double);
+  NU := NativeUInt(@R^.B) + C * SizeOf(TRec);
+  P := Pointer(NativeUInt(P) + I * SizeOf(Double));
+  P := Pointer(NativeUInt(P) + (I * SizeOf(Pointer)));
+  NU := I + NU;
+  NU := MU + I;
+  U64 := U64 + I;
+  U64 := UInt64(P) + I;
+  U64 := UInt64(NU) + I;
+  U64 := M64 + I;
+  U64 := U64 + NI;
+  U64 := U64 + I * 8;
+  U64 := NU + I;
+  NU := U64 + I;
+  NU := NU + U64 + I;
+  NU := (NU + U64) * I;
+  NU := NativeUInt(U64) + I;
+  NU := NU + (-1);
+  NU := NU + 4294967296;
+  NU := NU + KOff;
+  NU := NU + Int64(5);
+  NU := NU + Integer(5);
+  NU := (NU * I + 5 + 16 - 1 - KOff) and 255 + KOff;
+  NU := (I * NU + 5 + 16 - 1 - KOff) and 255 + KOff;
+  NI := NI + C;
+  NI := NI + U64;
+  NI := NI + NU;
+  I64 := NU + I;
+  if NU > I then ;
+  if NU > I64 then ;
+  if NU = NI then ;
+  if U64 > I then ;
+  NU := NU or I;
+  NU := NU xor I64;
+  Inc(NU, I);
+  Dec(NU, I);
+  Inc(U64, I);
+  NU := Abs(I) + NU;
+  NU := NU + Ord(B) - I;
+  NU := NU + B * I;
+  C := ((W * KPer + KHdr + KGran - 1 - KOff) and KMask) + KOff;
+  C := ((C * W + KHdr + KGran - 1 - KOff) and KMask) + KOff;
+  NU := W * KPer + KHdr + KGran;
+  NU := I * KPer + KHdr + KGran;
+  NU := KGran + (W + KHdr);
+  NU := KGran + (I + KHdr);
+  NU := KGran - W * SizeOf(TRec);
+  U64 := U64 + W * SizeOf(Pointer);
+  U64 := U64 + Sm * SizeOf(Pointer);
+end.
+== u01.dpr(18) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(19) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(20) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(21) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(22) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(24) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(25) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(26) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(28) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(29) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(31) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(32) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(34) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(35) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(36) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(37) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(38) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(39) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(40) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(41) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(42) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(43) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(44) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(45) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(46) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(47) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(48) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(49) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(53) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(54) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(55) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(56) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(57) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+== u01.dpr(58) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(59) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(60) W1023 Comparing signed and unsigned types - widened both operands
+== u01.dpr(62) W1023 Comparing signed and unsigned types - widened both operands
+== u01.dpr(64) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(69) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(70) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(71) W1024 Combining signed and unsigned types - widened both operands
+== u01.dpr(80) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type

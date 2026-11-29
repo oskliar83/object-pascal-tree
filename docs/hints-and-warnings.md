@@ -5,19 +5,25 @@ under the settings the project gives the compiler. The language-side rules
 are spec 1.3.6; this file is what the library does with them and how a
 checker plugs in. The first target is parity with dcc 37.0.
 
-**Status: the machinery and the first messages.** Reported today: the three
-warnings PasTree already emitted (`W1011`, `W1074` with its `W1025` twin,
-`W1078`), `{$MESSAGE}`, the hint-directive warnings `W1000`-`W1007` and the
-declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
-`H2365`, `H2509`, the string and character conversion warnings `W1014`,
-`W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
-warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073`, the
-unused hints `H2164`, `H2219`, the flow analysis's `H2077`, `W1035`,
-`W1036`, `W1037`, the statement messages `W1015`, `W1019`, `H2135`,
-`H2243`, `H2244` and the last batch - the inline hints `H2443`, `H2445`,
-`W1075`, the pointer casts `W1076`, `W1077`, `W1048`, `W1046`, `W1079` and
-`E1030` for a refused directive (all below). What is still not emitted is
-listed under "Not done".
+**Status: complete for the messages a source analysis can decide.** 62 of
+the 130 hint and warning numbers of dcc 37.0 are reported (51 warnings, 11
+hints), and `W1030` as the error `E1030` it is:
+
+| Family | Numbers |
+|---|---|
+| hint directives | `W1000` - `W1007` |
+| declarations | `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`, `H2365`, `H2509` |
+| strings and characters | `W1014`, `W1044`, `W1050`, `W1057` - `W1064`, `W1068` |
+| integers | `W1012`, `W1013`, `W1018`, `W1021` - `W1024`, `W1071` - `W1073` |
+| unused | `H2164`, `H2219` |
+| flow analysis | `H2077`, `W1035`, `W1036`, `W1037` |
+| statements | `W1015`, `W1019`, `H2135`, `H2243`, `H2244` |
+| inline, casts, the rest | `H2443`, `H2445`, `W1075`, `W1076`, `W1077`, `W1048`, `W1046`, `W1079`, `E1030` |
+| emitted before the option existed | `W1011`, `W1074` (with its `W1025` twin), `W1078`, `{$MESSAGE}` (`W1054` / `H1054`) |
+
+The other 68 and why are under "Not emitted"; the shapes of an emitted
+message that PasTree does not match are in `docs/coverage.md` under the
+section that governs each, and summed up under "Known differences".
 
 ## The option
 
@@ -461,7 +467,7 @@ A value stored that nothing reads, a function's Result that an exit leaves
 unassigned, a variable read that some way never assigned, a `for` counter
 read after its loop. The rules are spec 5.8 - each a dcc64 / dcc32 37.0
 probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
-(`tests/fixtures/flowwarn/probes.txt`: 46 programs, 1,682 rows).
+(`tests/fixtures/flowwarn/probes.txt`: 66 programs, 6,112 rows).
 
 - **One analysis per body**, in the `hintuse` stage beside the unused
   hints (`FlowPass` inside `TPasSemaProject.CheckUnusedHints`), for a
@@ -496,6 +502,21 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   one that is a statement of the try block itself does): here the code
   after it is read on for the dead stores and nothing is said of what is
   unassigned at that point.
+- **A failing assertion** - `Assert(False)`, `Assert(False, 'text')`, a
+  constant condition that folds to False - is a call that does not return
+  when assertions AND optimization are on, and an ordinary call otherwise:
+  `Result := 0; Assert(False);` is a dead store only then. The assertions
+  switch is read at the token after the call, the optimization switch
+  where the body's hints state is read (the token after the outermost
+  routine's final `end`); both are journaled per unit
+  (`TPasPreprocessed.AssertionsAt`, `OptimizationAt` - one event a unit for
+  a project built with optimization off, none otherwise) and start from
+  the project's `DCC_AssertionsAtRuntime` / `DCC_Optimize`. A debug build
+  therefore has none of these rows, as under dcc.
+- **`Exit` inside `try .. finally`.** An `Exit` reached with Result
+  unassigned is W1035's place unless a finally part on its way out assigns
+  Result on every way (`finally Result := X; end`, an enclosing part too);
+  a `Break` does not take the part's assignment along.
 - **Facts of other units**: a callee's parameter modes, `noreturn`
   (`sfNoReturn`, stamped with the hint flags from the declaration - a
   light unit's interface carries it; for a `.dcu`, which keeps none, the
