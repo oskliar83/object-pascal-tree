@@ -31,6 +31,7 @@ uses
   PasTree.Ast,
   PasTree.Ast.Json, PasTree.Ast.Check, PasTree.Printer,
   PasTree.Parser, PasTree.Project, PasTree.DProj,
+  PasTree.Warnings,
   PasTree.Sema.Diagnostics, PasTree.Sema.Model, PasTree.Sema.Builtins,
   PasTree.Sema.Types, PasTree.Sema.Resolver, PasTree.Sema.Project,
   PasTree.Sema.Nav, PasTree.Sema.Lint, PasTree.Sema.Async,
@@ -214,6 +215,13 @@ type
       query makes the library bodies its answer needs full first, through
       the workspace (RunQuery). Persisted, default off. }
     chkLightLibs: TCheckBox;
+    { The compiler's hints and warnings (TPasSemaProject.ReportOptions), one
+      box per kind - ReportOpts reads them. Analyzer options, not display
+      filters: a toggle is a rebuild. Persisted, default on - the demo shows
+      what the analyzer says. The rows are diagnostics like the others
+      (chkShowErrors gates their display). }
+    chkHints: TCheckBox;
+    chkWarnings: TCheckBox;
     cbHighlightColor: TColorBox; // background color for "same identifier" highlight
     cbTypeColor: TColorBox;      // foreground color of a TYPE name (semantic)
     splLeft: TSplitter;
@@ -344,6 +352,7 @@ type
     procedure cbHighlightColorGetColors(Sender: TCustomColorBox; Items: TStrings);
     procedure cbTypeColorChange(Sender: TObject);
     procedure chkLightLibsClick(Sender: TObject);
+    procedure chkReportClick(Sender: TObject);
     procedure cbTypeColorGetColors(Sender: TCustomColorBox; Items: TStrings);
     procedure FindActionUpdate(Sender: TObject);
     procedure FindActionExecute(Sender: TObject);
@@ -728,6 +737,8 @@ type
     function TryModuleReanalyze(const APath: string): Boolean;
     // The light trees for the next analysis: none unless chkLightLibs.
     function LightTrees: TArray<string>;
+    // The kinds the next analysis reports: chkHints, chkWarnings.
+    function ReportOpts: TPasReportOptions;
     { What a compiled unit's generated interface text goes through, for the
       analysis (TPasSemaProject.DcuTextFilter) and for a .dcu tab
       (LoadFileTolerant) alike: PasFormatText with FFormatOptions, or nil
@@ -4906,6 +4917,7 @@ begin
     Result.ReportUnresolvedMembers := True;
     Result.ReportGuessedIfs := True;   // same philosophy: show the guesses
     Result.LightPaths := LightTrees;   // chkLightLibs
+    Result.ReportOptions := ReportOpts;   // chkHints, chkWarnings
     // Every project - the analysis and the workspace's rebuilds - is new, so
     // its source manager has no text cached: the filter set here is the one
     // every .dcu text of this run goes through.
@@ -4914,7 +4926,11 @@ begin
     // to dcc: $IFOPT and CONSOLE read them.
     if Assigned(FDProj) then
     begin
-      Result.SwitchStart := PasStartOptState(FDProj.Switches);
+      // WarnSwitches: DCC_Hints, DCC_Warnings, the per-id settings and
+      // --inline:off - what the hints and warnings are reported under.
+      Result.SwitchStart :=
+        PasStartOptState(FDProj.Switches + FDProj.WarnSwitches);
+      Result.CodePage := FDProj.CodePage;
       Result.ConsoleTarget := FDProj.ConsoleTarget;
       // A package's `requires`: a unit only inside one of their .dcp files
       // (designide's DockForm) resolves, as dcc links it.
@@ -5076,7 +5092,7 @@ begin
           LDiagNote := ' - ' + LDiagNote;
         LogError(LDiagFile, LModel.Diags[LDIdx].Line, LModel.Diags[LDIdx].Col,
           Format('[%s] %s(%d,%d): %s%s',
-            [DiagSeverityLabel(LModel.Diags[LDIdx].Code),
+            [DiagSeverityLabel(LModel.Diags[LDIdx]),
              TPath.GetFileName(LDiagFile), LModel.Diags[LDIdx].Line,
              LModel.Diags[LDIdx].Col, LModel.Diags[LDIdx].Msg, LDiagNote]),
           LModel.Diags[LDIdx].Code);
@@ -5261,9 +5277,12 @@ begin
   FAsyncSession.SetReportUnresolvedMembers(True);   // see the synchronous path
   FAsyncSession.SetReportGuessedIfs(True);
   FAsyncSession.SetLightPaths(LightTrees);   // chkLightLibs
+  FAsyncSession.SetReportOptions(ReportOpts);   // chkHints, chkWarnings
   if Assigned(FDProj) then   // see the synchronous path
   begin
-    FAsyncSession.SetSwitchStart(PasStartOptState(FDProj.Switches));
+    FAsyncSession.SetSwitchStart(
+      PasStartOptState(FDProj.Switches + FDProj.WarnSwitches));
+    FAsyncSession.SetCodePage(FDProj.CodePage);
     FAsyncSession.SetConsoleTarget(FDProj.ConsoleTarget);
     FAsyncSession.SetPackages(FDProj.Requires);
   end;
@@ -5453,6 +5472,22 @@ begin
   FStayFull := False;   // Light libraries means light again, escalated or not
   // Another closure: a rebuild, loud - its Done line says how many units are
   // light now.
+  if Assigned(FSemaProject) and (FMainSource <> '') then
+    StartAsyncAnalyze('', {ALoud} True);
+end;
+
+function TfrmMain.ReportOpts: TPasReportOptions;
+begin
+  Result := [];
+  if chkHints.Checked then
+    Include(Result, roHints);
+  if chkWarnings.Checked then
+    Include(Result, roWarnings);
+end;
+
+procedure TfrmMain.chkReportClick(Sender: TObject);
+begin
+  // A configuration change, like a change of defines: a rebuild.
   if Assigned(FSemaProject) and (FMainSource <> '') then
     StartAsyncAnalyze('', {ALoud} True);
 end;
@@ -6379,6 +6414,8 @@ const
   // the kind of friction that gets a box left unticked and a row unseen.
   SET_SHOWERRORS = 'ShowErrors';
   SET_SHOWSYNTAX = 'ShowSyntax';
+  SET_REPORTHINTS = 'ReportHints';
+  SET_REPORTWARNINGS = 'ReportWarnings';
 
 procedure TfrmMain.LoadSettings;
 begin
@@ -6408,6 +6445,15 @@ begin
   finally
     chkLightLibs.OnClick := chkLightLibsClick;
   end;
+  chkHints.OnClick := nil;
+  chkWarnings.OnClick := nil;
+  try
+    chkHints.Checked := FSettings.ReadInt(SET_REPORTHINTS, 1) <> 0;
+    chkWarnings.Checked := FSettings.ReadInt(SET_REPORTWARNINGS, 1) <> 0;
+  finally
+    chkHints.OnClick := chkReportClick;
+    chkWarnings.OnClick := chkReportClick;
+  end;
   // The remembered RAD Studio, matched by BDS version so a stale .ini (the
   // install was removed) falls back to PopulateStudios' default silently.
   var LStudio := FSettings.ReadString(SET_STUDIO, '');
@@ -6434,6 +6480,8 @@ begin
   FSettings.WriteInt(SET_SHOWERRORS, Ord(chkShowErrors.Checked));
   FSettings.WriteInt(SET_SHOWSYNTAX, Ord(chkShowSyntax.Checked));
   FSettings.LightLibraries := chkLightLibs.Checked;
+  FSettings.WriteInt(SET_REPORTHINTS, Ord(chkHints.Checked));
+  FSettings.WriteInt(SET_REPORTWARNINGS, Ord(chkWarnings.Checked));
   // Written back unchanged, so the section is there to hand-edit after the
   // first run - the only way to change the style until the plugin has one.
   FSettings.WriteFormatOptions(FFormatOptions);

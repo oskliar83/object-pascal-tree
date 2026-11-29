@@ -3,7 +3,7 @@ object frmMain: TfrmMain
   Top = 0
   Caption = 'PasTree Demo'
   ClientHeight = 720
-  ClientWidth = 1180
+  ClientWidth = 1300
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -236,6 +236,40 @@ object frmMain: TfrmMain
       ShowHint = True
       TabOrder = 16
       OnClick = chkLightLibsClick
+    end
+    object chkHints: TCheckBox
+      Left = 1184
+      Top = 12
+      Width = 110
+      Height = 17
+      Hint =
+        'Report the compiler'#39's hints (H2xxx) as dcc would, under the proj' +
+        'ect'#39's settings and the directives in the source. Re-analyzes whe' +
+        'n toggled.'
+      Caption = 'Hints'
+      Checked = True
+      ParentShowHint = False
+      ShowHint = True
+      State = cbChecked
+      TabOrder = 17
+      OnClick = chkReportClick
+    end
+    object chkWarnings: TCheckBox
+      Left = 1184
+      Top = 44
+      Width = 110
+      Height = 17
+      Hint =
+        'Report the compiler'#39's warnings (W1xxx) as dcc would, under the p' +
+        'roject'#39's settings and the directives in the source. Re-analyzes ' +
+        'when toggled.'
+      Caption = 'Warnings'
+      Checked = True
+      ParentShowHint = False
+      ShowHint = True
+      State = cbChecked
+      TabOrder = 18
+      OnClick = chkReportClick
     end
   end
   object vstFiles: TVirtualStringTree
