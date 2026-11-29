@@ -432,15 +432,12 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
 - **After an error** in the unit (an error diagnostic of PasTree's own)
   H2164 stops as dcc's does: routines ending before its line are reported,
   later ones and the unit's own variables are not. H2219 is not affected.
-- **dcc32's limit is modelled** for `pfWin32`: H2164 is said of the first
-  31 variables the 32-bit code generator numbers in a routine and from the
-  128th on (`Win32UsedSlots`: Self, parameters, Result, used locals of a
-  simple type first, then the unused ones). The code generator's own
-  temporaries are numbered too; the ones probed are counted (a `for`
-  bound, a `with` target, an anonymous method, a default property's inline
-  getter, `Length` / `High`), the rest is not known - in a routine dense
-  with inline expansions dcc32 can be silent where PasTree, like dcc64,
-  reports. Win64 has no limit.
+- **dcc32's limit is not kept** - a deliberate departure from parity. The
+  32-bit compiler says H2164 of the first 31 variables its code generator
+  numbers in a routine alone (and again from the 128th on); an unused
+  variable is unused on either platform, so for `pfWin32` PasTree reports
+  every one, as dcc64 does for the same source (spec 3.3.1). A comparison
+  with a dcc32 log shows such rows as PasTree's alone: they are dcc64's.
 - **Libraries.** Nothing is reported inside a light unit or a `.dcu`.
 - **Incremental.** Both rows are the unit's own, redone with it; the facts
   of other units behind them - an interface's methods, a type's
@@ -509,15 +506,26 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   a condition that may be a constant dcc folds (it names no variable and
   is not folded here), a right side that may or may not call, a property
   that cannot be read to its setter: nothing is said of the variables
-  involved. A body with a label or an `asm` statement is not judged. dcc
-  judges only the 31 heaviest variables it numbers in a body, on both
-  platforms, its own temporaries among them; those are not all counted
-  here, so a body is judged only while it numbers at most 20.
+  involved. A body with a label or an `asm` statement is not judged.
+- **No limit on a body's variables** - a deliberate departure from parity.
+  dcc judges only the 31 heaviest variables it numbers in a body, on both
+  platforms, its own temporaries among them, and is silent about the
+  rest. PasTree judges every variable of every body (the sets are sized to
+  the body: 64 variables in place, a block of words past that), so in a
+  large routine it reports rows dcc does not. Each is a row dcc says once
+  the body is cut down until the variable is among its 31 (spec 5.8.1) -
+  that, not dcc's silence, is the test of such a row. The project's
+  settings are honoured for these rows as for any other: where the
+  project promotes the number to an error (`DCC_NO_RETVAL`,
+  `DCC_USE_BEFORE_DEF`), a row past dcc's limit is an error too, in code
+  dcc builds.
 - **Position and state.** W1036 / W1037 at the line the reading statement
   begins on (a `case` at its selector, `Exit(V)` at the argument,
   `until` at the condition), one row per variable - its first read;
-  H2077 at each dead store's first line; W1035 at the token after the
-  function's `end`. `TSemaDiag.Node` is the name read or stored - a host
+  H2077 at each dead store's first line; W1035 once, at the first place
+  Result is found unassigned - an `Exit` (its own line), the statement
+  that reads Result, or the token after the function's `end` when the end
+  is the first. `TSemaDiag.Node` is the name read or stored - a host
   takes the range from it. All under the state of the token after the
   OUTERMOST routine's final `end`; none after the unit's first error.
   Result is named as dcc names the routine (`TCls.M`, `Unit.TGen<T>.M`,

@@ -434,30 +434,37 @@ begin
   Ok('-H-: on from the unit''s own {$HINTS ON} of line 23 - P1''s hint ' +
     'gone, P3''s said', (Pos('opt.dpr(7)', LRows) = 0) and
     (Pos('opt.dpr(23) H2077', LRows) > 0));
-  // dcc judges the 31 heaviest variables it numbers, its own temporaries
-  // among them: here a body is judged while it numbers at most 20.
+  // dcc judges the 31 heaviest variables it numbers in a body; no limit
+  // is kept here - every variable of a body of any size is judged.
   LSrc := MANY_SRC_HEAD;
-  for LIdx := 1 to 20 do
+  for LIdx := 1 to 300 do
     LSrc := LSrc + Format('  V%d: Integer;'#13#10, [LIdx]);
   LSrc := LSrc + 'begin'#13#10;
-  for LIdx := 1 to 20 do
+  for LIdx := 1 to 300 do
     LSrc := LSrc + Format('  V%d := %d;'#13#10, [LIdx, LIdx]);
   LSrc := LSrc + 'end;'#13#10'begin'#13#10'end.'#13#10;
   LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin64);
-  Ok(Format('20 variables: every dead store (%d)', [Count(LRows, 'H2077')]),
-    Count(LRows, 'H2077') = 20);
+  Ok(Format('300 variables: every dead store (%d)',
+    [Count(LRows, 'H2077')]), (Count(LRows, 'H2077') = 300) and
+    (Pos('''V300''', LRows) > 0));
   LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin32);
-  Ok('the same for Win32', Count(LRows, 'H2077') = 20);
+  Ok('the same for Win32', Count(LRows, 'H2077') = 300);
+  // ... and what may not be assigned, past the 64th and the 128th.
   LSrc := MANY_SRC_HEAD;
-  for LIdx := 1 to 21 do
+  for LIdx := 1 to 200 do
     LSrc := LSrc + Format('  V%d: Integer;'#13#10, [LIdx]);
-  LSrc := LSrc + 'begin'#13#10;
-  for LIdx := 1 to 21 do
-    LSrc := LSrc + Format('  V%d := %d;'#13#10, [LIdx, LIdx]);
-  LSrc := LSrc + 'end;'#13#10'begin'#13#10'end.'#13#10;
-  LRows := RowsOf(LSrc, 'many.dpr', [], [roHints], pfWin64);
-  Ok(Format('21 variables: the body is not judged (%d)',
-    [Count(LRows, 'H2077')]), Count(LRows, 'H2077') = 0);
+  LSrc := LSrc + '  A: Integer;'#13#10'begin'#13#10'  A := 0;'#13#10;
+  for LIdx := 1 to 200 do
+    if LIdx mod 2 = 0 then
+      LSrc := LSrc + Format('  V%d := %d;'#13#10, [LIdx, LIdx]);
+  for LIdx := 1 to 200 do
+    LSrc := LSrc + Format('  A := A + V%d;'#13#10, [LIdx]);
+  LSrc := LSrc + '  Writeln(A);'#13#10'end;'#13#10'begin'#13#10'end.'#13#10;
+  LRows := RowsOf(LSrc, 'many.dpr', [], [roHints, roWarnings], pfWin64);
+  Ok(Format('200 variables, every second one unassigned: W1036 x100 (%d), ' +
+    'no dead store (%d)', [Count(LRows, 'W1036'), Count(LRows, 'H2077')]),
+    (Count(LRows, 'W1036') = 100) and (Pos('''V199''', LRows) > 0) and
+    (Pos('''V200''', LRows) = 0) and (Count(LRows, 'H2077') = 0));
 end;
 
 { A library unit read for its interface alone says nothing of its insides;

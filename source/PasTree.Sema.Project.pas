@@ -18139,6 +18139,178 @@ begin
   end;
 end;
 
+{ A set of a body's judged variables, by index (the flow pass of
+  CheckUnusedHints): the first 64 in place, the rest in a block made only
+  for a body that numbers more - a body of any size is judged, and each
+  operation costs the body's size in words. A value is never changed in
+  place, so two sets may share one block; a missing block or word is zeros.
+  `A and not B` is one operation (TFlowNot is only its right side). }
+type
+  TFlowNot = record
+    Lo: UInt64;
+    Hi: TArray<UInt64>;
+  end;
+
+  TFlowSet = record
+    Lo: UInt64;
+    Hi: TArray<UInt64>;
+    class function Bit(AIdx: Integer): TFlowSet; static;
+    class function FirstN(ACount: Integer): TFlowSet; static;
+    // Only of 0: the empty set.
+    class operator Implicit(AZero: Integer): TFlowSet; inline;
+    class operator BitwiseAnd(const ALeft, ARight: TFlowSet): TFlowSet;
+    class operator BitwiseAnd(const ALeft: TFlowSet;
+      const ARight: TFlowNot): TFlowSet;
+    class operator BitwiseOr(const ALeft, ARight: TFlowSet): TFlowSet;
+    class operator LogicalNot(const AValue: TFlowSet): TFlowNot; inline;
+    class operator Equal(const ALeft, ARight: TFlowSet): Boolean;
+    class operator NotEqual(const ALeft, ARight: TFlowSet): Boolean; inline;
+  end;
+
+class function TFlowSet.Bit(AIdx: Integer): TFlowSet;
+begin
+  Result.Hi := nil;
+  if AIdx < 64 then
+    Result.Lo := UInt64(1) shl AIdx
+  else
+  begin
+    Result.Lo := 0;
+    SetLength(Result.Hi, AIdx shr 6);
+    Result.Hi[(AIdx shr 6) - 1] := UInt64(1) shl (AIdx and 63);
+  end;
+end;
+
+class function TFlowSet.FirstN(ACount: Integer): TFlowSet;
+var
+  LIdx: Integer;
+begin
+  Result.Hi := nil;
+  if ACount >= 64 then
+    Result.Lo := High(UInt64)
+  else
+    Result.Lo := (UInt64(1) shl ACount) - 1;
+  if ACount > 64 then
+  begin
+    SetLength(Result.Hi, (ACount - 1) shr 6);
+    for LIdx := 0 to High(Result.Hi) do
+      Result.Hi[LIdx] := High(UInt64);
+    if ACount and 63 <> 0 then
+      Result.Hi[High(Result.Hi)] := (UInt64(1) shl (ACount and 63)) - 1;
+  end;
+end;
+
+class operator TFlowSet.Implicit(AZero: Integer): TFlowSet;
+begin
+  Assert(AZero = 0);
+  Result.Lo := 0;
+  Result.Hi := nil;
+end;
+
+class operator TFlowSet.BitwiseAnd(const ALeft, ARight: TFlowSet): TFlowSet;
+var
+  LIdx, LLen: Integer;
+  LHi: TArray<UInt64>;
+begin
+  Result.Lo := ALeft.Lo and ARight.Lo;
+  LLen := Length(ALeft.Hi);
+  if Length(ARight.Hi) < LLen then
+    LLen := Length(ARight.Hi);
+  if LLen = 0 then
+  begin
+    Result.Hi := nil;
+    Exit;
+  end;
+  SetLength(LHi, LLen);
+  for LIdx := 0 to LLen - 1 do
+    LHi[LIdx] := ALeft.Hi[LIdx] and ARight.Hi[LIdx];
+  Result.Hi := LHi;
+end;
+
+class operator TFlowSet.BitwiseAnd(const ALeft: TFlowSet;
+  const ARight: TFlowNot): TFlowSet;
+var
+  LIdx: Integer;
+  LHi: TArray<UInt64>;
+begin
+  Result.Lo := ALeft.Lo and not ARight.Lo;
+  if (ALeft.Hi = nil) or (ARight.Hi = nil) then
+  begin
+    Result.Hi := ALeft.Hi;
+    Exit;
+  end;
+  SetLength(LHi, Length(ALeft.Hi));
+  for LIdx := 0 to High(LHi) do
+    if LIdx < Length(ARight.Hi) then
+      LHi[LIdx] := ALeft.Hi[LIdx] and not ARight.Hi[LIdx]
+    else
+      LHi[LIdx] := ALeft.Hi[LIdx];
+  Result.Hi := LHi;
+end;
+
+class operator TFlowSet.BitwiseOr(const ALeft, ARight: TFlowSet): TFlowSet;
+var
+  LIdx: Integer;
+  LHi: TArray<UInt64>;
+begin
+  Result.Lo := ALeft.Lo or ARight.Lo;
+  if ARight.Hi = nil then
+  begin
+    Result.Hi := ALeft.Hi;
+    Exit;
+  end;
+  if ALeft.Hi = nil then
+  begin
+    Result.Hi := ARight.Hi;
+    Exit;
+  end;
+  if Length(ALeft.Hi) >= Length(ARight.Hi) then
+  begin
+    LHi := Copy(ALeft.Hi);
+    for LIdx := 0 to High(ARight.Hi) do
+      LHi[LIdx] := LHi[LIdx] or ARight.Hi[LIdx];
+  end
+  else
+  begin
+    LHi := Copy(ARight.Hi);
+    for LIdx := 0 to High(ALeft.Hi) do
+      LHi[LIdx] := LHi[LIdx] or ALeft.Hi[LIdx];
+  end;
+  Result.Hi := LHi;
+end;
+
+class operator TFlowSet.LogicalNot(const AValue: TFlowSet): TFlowNot;
+begin
+  Result.Lo := AValue.Lo;
+  Result.Hi := AValue.Hi;
+end;
+
+class operator TFlowSet.Equal(const ALeft, ARight: TFlowSet): Boolean;
+var
+  LIdx: Integer;
+begin
+  if ALeft.Lo <> ARight.Lo then
+    Exit(False);
+  if Pointer(ALeft.Hi) = Pointer(ARight.Hi) then
+    Exit(True);
+  for LIdx := 0 to Length(ALeft.Hi) - 1 do
+    if LIdx < Length(ARight.Hi) then
+    begin
+      if ALeft.Hi[LIdx] <> ARight.Hi[LIdx] then
+        Exit(False);
+    end
+    else if ALeft.Hi[LIdx] <> 0 then
+      Exit(False);
+  for LIdx := Length(ALeft.Hi) to Length(ARight.Hi) - 1 do
+    if ARight.Hi[LIdx] <> 0 then
+      Exit(False);
+  Result := True;
+end;
+
+class operator TFlowSet.NotEqual(const ALeft, ARight: TFlowSet): Boolean;
+begin
+  Result := not (ALeft = ARight);
+end;
+
 { H2164 and H2219 of one model (dcc64 / dcc32 37.0, 2026-11-28,
   local/warnings/probe-b6; the rules are spec 3.3.1 and 11.2.1):
   - H2164: a variable of a routine, of a statement part (inline), of a
@@ -18153,9 +18325,10 @@ end;
     managed type, a variable of a record with a lifecycle operator, a local
     of a routine written in assembler. At the name - an inline variable's
     at the token ending its body - with the state of the token after the
-    outermost routine's final `end`; not after the unit's first error. For
-    Win32 dcc32's limit holds: the first 31 variables its code generator
-    numbers, and from the 128th on (Win32UsedSlots).
+    outermost routine's final `end`; not after the unit's first error.
+    dcc32 says it of the first 31 variables its code generator numbers in a
+    routine alone (and again from the 128th on): that limit is not kept -
+    every unused variable is said, for both platforms.
   - H2219: a field, class variable, method or property of a `private` or
     `strict private` section that no name in the unit refers to. Never said
     of an override, a message method, a class constructor / destructor, a
@@ -19686,286 +19859,6 @@ var
     end;
   end;
 
-  // dcc32 alone (probe-b6 k01, a13): it says H2164 of the first 31
-  // variables its code generator numbers in a routine, and again from the
-  // 128th on. The numbers go first to what is used and may live in a
-  // register - Self (a constructor's twice, a static method's not), every
-  // parameter, a function's Result that is no record, each used local of a
-  // simple type whose address is not taken - then to the unused locals in
-  // declaration order. The count of the first group, for the routine or
-  // anonymous method ACtx.
-  function Win32UsedSlots(ACtx: Integer; out ATemps: Integer): Integer;
-  var
-    LStack: TArray<Integer>;
-    LTop, LNode, LKid, LSym, LUp, LCtx, LNames, LCall, LCallee, LArgIdx,
-      LArg, LDef, LResult, LDeclSym, LDeclNode, LA, LF, LS, LLenN: Integer;
-    LForTemp, LAnonTemp: Boolean;
-    LSeen: TDictionary<Integer, Boolean>;   // local -> may live in a register
-    LX: TSemaXType;
-    LOk: Boolean;
-    LExt: TPasExtRef;
-    LParams: TArray<Integer>;
-    LCm: TPasSemaModel;
-    LDirs: TPasMethodDirs;
-  begin
-    Result := 0;
-    ATemps := 0;
-    LForTemp := False;
-    LAnonTemp := False;
-    LLenN := 0;
-    // The heading: name segments, parameters, result.
-    LNames := 0;
-    LResult := NIL_NODE;
-    LDeclSym := NIL_SYM;
-    LDeclNode := NIL_NODE;
-    LKid := LM.Tree.Nodes[ACtx].FirstChild;
-    while LKid <> NIL_NODE do
-    begin
-      case LM.Tree.Nodes[LKid].Kind of
-        nkIdent:
-          if nfName in LM.Tree.Nodes[LKid].Flags then
-          begin
-            Inc(LNames);
-            LDeclNode := LKid;
-          end
-          else
-            LResult := LKid;
-        nkParams:
-          begin
-            LArg := LM.Tree.Nodes[LKid].FirstChild;
-            while LArg <> NIL_NODE do
-            begin
-              if LM.Tree.Nodes[LArg].Kind = nkParam then
-              begin
-                LNode := LM.Tree.Nodes[LArg].FirstChild;
-                while LNode <> NIL_NODE do
-                begin
-                  if (LM.Tree.Nodes[LNode].Kind = nkIdent) and
-                     (nfName in LM.Tree.Nodes[LNode].Flags) then
-                    Inc(Result);
-                  LNode := LM.Tree.Nodes[LNode].NextSibling;
-                end;
-              end;
-              LArg := LM.Tree.Nodes[LArg].NextSibling;
-            end;
-          end;
-        nkAttrGroup, nkGenericParams, nkDirective, nkRoutineBody: ;
-      else
-        LResult := LKid;
-      end;
-      LKid := LM.Tree.Nodes[LKid].NextSibling;
-    end;
-    if LM.Tree.Nodes[ACtx].Kind = nkAnonMethod then
-      Inc(Result)
-    else if LNames > 1 then
-    begin
-      Inc(Result);
-      // The method's declaration in its type: `static` is written there.
-      LA := NIL_SYM;
-      if BodyOf(ACtx) <> NIL_NODE then
-        LA := StructSymOfNode(LM, BodyOf(ACtx));
-      if (LA <> NIL_SYM) and (LM.Symbols[LA].MemberScope <> NIL_SCOPE) then
-        LDeclSym := LM.FindLocal(LM.Symbols[LA].MemberScope,
-          LM.Tree.NodeNameLower(LDeclNode));
-      if LM.Tree.NodeTextEquals(ACtx, 'constructor') then
-        Inc(Result)
-      else if (LDeclSym <> NIL_SYM) and
-              (LM.Symbols[LDeclSym].Kind = skRoutine) then
-      begin
-        LDeclNode := LM.Symbols[LDeclSym].DeclNode;
-        while (LDeclNode <> NIL_NODE) and
-              (LM.Tree.Nodes[LDeclNode].Kind <> nkRoutine) do
-          LDeclNode := LM.Tree.Nodes[LDeclNode].Parent;
-        if (LDeclNode <> NIL_NODE) and
-           MethodDirs(LM, LDeclNode, LDirs, LA, LF, LS) and
-           (mdStatic in LDirs) then
-          Dec(Result);
-      end;
-    end;
-    if LResult <> NIL_NODE then
-    begin
-      LOk := True;
-      LX := CanonTypeX(ResolveTypeExpr(AId, LResult));
-      if XValid(LX) and (FModels[LX.UnitId] <> nil) and
-         (FModels[LX.UnitId].Symbols[LX.Sym].Kind = skType) then
-      begin
-        LDef := TypeDefNodeOf(LX.UnitId, LX.Sym);
-        LOk := (LDef = NIL_NODE) or
-          (FModels[LX.UnitId].Tree.Nodes[LDef].Kind <> nkRecordType);
-      end;
-      if LOk then
-        Inc(Result);
-    end;
-    // The used locals of the body.
-    LSeen := TDictionary<Integer, Boolean>.Create;
-    try
-      SetLength(LStack, 64);
-      LStack[0] := ACtx;
-      LTop := 1;
-      while LTop > 0 do
-      begin
-        Dec(LTop);
-        LNode := LStack[LTop];
-        LSym := NIL_SYM;
-        if (LM.Tree.Nodes[LNode].Kind = nkIdent) and
-           not (nfName in LM.Tree.Nodes[LNode].Flags) and
-           (LNode <= High(LM.RefMap)) then
-          LSym := LM.RefMap[LNode];
-        if (LSym <> NIL_SYM) and (LM.Symbols[LSym].Kind = skVar) and
-           (LSym < Length(LCand)) and
-           ((LCand[LSym] <> 1) or LUsed[LSym]) and
-           (LM.Symbols[LSym].DeclNode <> NIL_NODE) and
-           (CtxOf(LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].Parent, LCtx) in
-             [ckRoutine, ckAnon]) and (LCtx = ACtx) then
-        begin
-          if not LSeen.TryGetValue(LSym, LOk) then
-          begin
-            LX := CanonTypeX(SymDeclTypeX(AId, LSym));
-            LOk := XValid(LX) and (FModels[LX.UnitId] <> nil) and
-              (FModels[LX.UnitId].Symbols[LX.Sym].TypeCat in [tcInteger,
-                tcFloat, tcBoolean, tcChar, tcPointer, tcEnum, tcClass,
-                tcClassOf]);
-          end;
-          if LOk then
-          begin
-            // Its address taken, or passed by reference: memory.
-            LUp := LM.Tree.Nodes[LNode].Parent;
-            if (KindOf(LUp) = nkUnaryOp) and
-               LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux,
-                 '@') then
-              LOk := False
-            else if (KindOf(LUp) = nkCall) and
-                    (LM.Tree.Nodes[LUp].FirstChild <> LNode) then
-            begin
-              LCall := LUp;
-              LArgIdx := -1;
-              LArg := LM.Tree.Nodes[LCall].FirstChild;
-              while (LArg <> NIL_NODE) and (LArg <> LNode) do
-              begin
-                Inc(LArgIdx);
-                LArg := LM.Tree.Nodes[LArg].NextSibling;
-              end;
-              LExt.UnitId := -1;
-              LExt.Sym := NIL_SYM;
-              if not LM.CallTargetX.TryGetValue(LCall, LExt) then
-              begin
-                if LM.CallTarget.TryGetValue(LCall, LKid) then
-                begin
-                  LExt.UnitId := AId;
-                  LExt.Sym := LKid;
-                end
-                else
-                begin
-                  LCallee := LM.Tree.Nodes[LCall].FirstChild;
-                  if KindOf(LCallee) = nkMember then
-                    LCallee := LM.Tree.LastChild(LCallee);
-                  if KindOf(LCallee) = nkIdent then
-                    if (LCallee <= High(LM.RefMap)) and
-                       (LM.RefMap[LCallee] <> NIL_SYM) then
-                    begin
-                      LExt.UnitId := AId;
-                      LExt.Sym := LM.RefMap[LCallee];
-                    end
-                    else if not LM.ExtRefMap.TryGetValue(LCallee, LExt) then
-                      LExt.UnitId := -1;
-                end;
-              end;
-              if (LExt.UnitId >= 0) and (LExt.UnitId < FModels.Count) and
-                 (FModels[LExt.UnitId] <> nil) and (LExt.Sym >= 0) and
-                 (LExt.Sym < FModels[LExt.UnitId].SymCount) and
-                 (FModels[LExt.UnitId].Symbols[LExt.Sym].Kind = skRoutine) then
-              begin
-                LCm := FModels[LExt.UnitId];
-                LParams := XParamSyms(LExt.UnitId, LExt.Sym);
-                if (LArgIdx >= 0) and (LArgIdx <= High(LParams)) and
-                   (LParams[LArgIdx] >= 0) and
-                   (LCm.Symbols[LParams[LArgIdx]].DeclNode <> NIL_NODE) and
-                   (LCm.Tree.Nodes <> nil) then
-                begin
-                  LDeclNode := LCm.Tree.Nodes[
-                    LCm.Symbols[LParams[LArgIdx]].DeclNode].Parent;
-                  if (LDeclNode <> NIL_NODE) and
-                     (LCm.Tree.Nodes[LDeclNode].Flags * [nfVar, nfOut] <> []) then
-                    LOk := False;
-                end;
-              end;
-            end;
-          end;
-          LSeen.AddOrSetValue(LSym, LOk);
-        end;
-        // What the code generator numbers of its own, as probe x_k02
-        // counts it: one for the bound of a `for` that is no literal (every
-        // such loop shares it), one for anonymous methods, one per `with`
-        // target that is no variable, one per default property reached by
-        // `[ ]` (its getter expanded inline), one per Length / High - and
-        // one more from the second on. An estimate, not a bound: what else
-        // dcc32 numbers in a routine is its own business.
-        case LM.Tree.Nodes[LNode].Kind of
-          nkForStmt:
-            begin
-              LArg := NIL_NODE;
-              LKid := LM.Tree.Nodes[LNode].FirstChild;
-              while (LKid <> NIL_NODE) and
-                    (LM.Tree.Nodes[LKid].NextSibling <> NIL_NODE) do
-              begin
-                LArg := LKid;
-                LKid := LM.Tree.Nodes[LKid].NextSibling;
-              end;
-              if (LArg <> NIL_NODE) and
-                 (LM.Tree.Nodes[LArg].Kind <> nkIntLit) then
-                LForTemp := True;
-            end;
-          nkForInStmt: LForTemp := True;
-          nkAnonMethod: LAnonTemp := True;
-          nkWithStmt:
-            begin
-              LKid := LM.Tree.Nodes[LNode].FirstChild;
-              while (LKid <> NIL_NODE) and
-                    (LM.Tree.Nodes[LKid].NextSibling <> NIL_NODE) do
-              begin
-                if not ((LM.Tree.Nodes[LKid].Kind = nkIdent) and
-                        (LKid <= High(LM.RefMap)) and
-                        (LM.RefMap[LKid] <> NIL_SYM) and
-                        (LM.Symbols[LM.RefMap[LKid]].Kind in [skVar, skParam,
-                          skField])) then
-                  Inc(ATemps);
-                LKid := LM.Tree.Nodes[LKid].NextSibling;
-              end;
-            end;
-          nkIndex:
-            if ((LNode <= High(LM.RefMap)) and
-                (LM.RefMap[LNode] <> NIL_SYM)) or
-               LM.ExtRefMap.ContainsKey(LNode) then
-              Inc(ATemps);
-          nkIdent:
-            if not (nfName in LM.Tree.Nodes[LNode].Flags) and
-               (LM.Tree.NodeTextEquals(LNode, 'length') or
-                LM.Tree.NodeTextEquals(LNode, 'high')) and
-               (KindOf(LM.Tree.Nodes[LNode].Parent) = nkCall) and
-               ((LNode > High(LM.RefMap)) or (LM.RefMap[LNode] = NIL_SYM) or
-                (sfBuiltin in LM.Symbols[LM.RefMap[LNode]].Flags)) and
-               not LM.ExtRefMap.ContainsKey(LNode) then
-              Inc(LLenN);
-        end;
-        LKid := LM.Tree.Nodes[LNode].FirstChild;
-        while LKid <> NIL_NODE do
-        begin
-          if LTop = Length(LStack) then
-            SetLength(LStack, LTop * 2);
-          LStack[LTop] := LKid;
-          Inc(LTop);
-          LKid := LM.Tree.Nodes[LKid].NextSibling;
-        end;
-      end;
-      for LOk in LSeen.Values do
-        if LOk then
-          Inc(Result);
-      Inc(ATemps, Ord(LForTemp) + Ord(LAnonTemp) + LLenN + Ord(LLenN >= 2));
-    finally
-      LSeen.Free;
-    end;
-  end;
-
   // The names written where the analysis bound nothing: a candidate of
   // such a name is withheld. A name after a dot can only be a member's.
   procedure WithholdUnbound;
@@ -20103,9 +19996,11 @@ var
     unit's or program's variable every name of which stands in that one
     body. Never: a variable whose address is taken anywhere in the body (@,
     a var / out / untyped argument), one named in a nested routine or an
-    anonymous method, a body with a label or an asm statement, a body that
-    numbers more than 31 variables (dcc judges the 31 heaviest alone).
-    Three walks over the statement tree, sets of variables as 32 bits:
+    anonymous method, a body with a label or an asm statement. dcc judges
+    the 31 heaviest variables of a body alone; that limit is not kept -
+    every variable of a body of any size is judged (a row dcc lacks for it
+    is wanted). Three walks over the statement tree, sets of variables as
+    TFlowSet:
     - Live: backward liveness. A store nothing reads is H2077; the names in
       its right side then are no uses when that side makes no call (the
       cascade), but a loop's back edge carries what a plain liveness leaves
@@ -20122,13 +20017,6 @@ var
     said of the variables it touches. }
   procedure FlowPass;
   const
-    cMaxVars = 31;
-    // dcc judges the 31 heaviest variables it numbers, its own temporaries
-    // among them - and those are not all counted here (casts, `is`, string
-    // operations: a library routine counted at 26 had lost variables to
-    // them). A body is judged only well below the limit.
-    cJudgeMax = 20;
-    cAll = Cardinal($FFFFFFFF);
     // What a name of a judged variable does where it stands (LRole).
     frRead = 1;
     frStore = 2;
@@ -20179,8 +20067,8 @@ var
       Refs: Integer;
     end;
     TFwd = record
-      Init: Cardinal;     // assigned on every way here
-      ForU: Cardinal;     // a finished for loop's counter on every way here
+      Init: TFlowSet;     // assigned on every way here
+      ForU: TFlowSet;     // a finished for loop's counter on every way here
       Live: Boolean;      // False: not reached
     end;
     PFwdLoop = ^TFwdLoop;
@@ -20192,23 +20080,23 @@ var
       Stmt, Target, Idx: Integer;
     end;
   var
-    LFlowIdx: TArray<ShortInt>;   // per symbol: 0 not met, -1 not judged, index + 1
+    LFlowIdx: TArray<Integer>;    // per symbol: 0 not met, -1 not judged, index + 1
     LRole: TArray<Byte>;          // per node
     LMark: TArray<Word>;          // per node
     LSeen: TArray<Integer>;
     LSeenN: Integer;
-    LVars: array[0..cMaxVars] of TFlowVar;
-    LVarN, LNum, LTemps: Integer;
-    LBail, LAnonTemp: Boolean;
+    LVars: TArray<TFlowVar>;
+    LVarN: Integer;
+    LBail: Boolean;
     LFKind: TCtxKind;
     LFCtx: Integer;
-    LJudged, LResBit: Cardinal;
+    LJudged, LResBit, LAll: TFlowSet;
     LStk: TArray<Integer>;
     LTop: Integer;
     LGlobRefs: TArray<Integer>;
     LGlobBuilt: Boolean;
     // Live
-    LBrk, LCnt, LExitLive, LHand: Cardinal;
+    LBrk, LCnt, LExitLive, LHand: TFlowSet;
     LHold, LLoopDepth: Integer;
     LDead: TArray<TDeadRow>;
     LDeadN: Integer;
@@ -20216,10 +20104,11 @@ var
     LLoop: PFwdLoop;
     LFinDepth: Integer;
     LLate, LHasLate, LNoRet, LResHeld: Boolean;
-    LReported, LReported37, LHeldU: Cardinal;
+    LNoRetTok: Integer;         // W1035's place: the first Exit or read
+    LReported, LReported37, LHeldU: TFlowSet;
     LEndTok, LFStateTok: Integer;
-    LHitOf: array[0..cMaxVars] of Integer;
-    LParamMask: Cardinal;       // the judged value parameters
+    LHitOf: TArray<Integer>;
+    LParamMask: TFlowSet;       // the judged value parameters
     LFuncName: string;
     LResSym, LFLinks, LFRoot, LFuncNode: Integer;
 
@@ -20695,10 +20584,7 @@ var
                 begin
                   LUp := ParentOf(LDecl);
                   if KindOf(LUp) in [nkForStmt, nkForInStmt] then
-                  begin
-                    Inc(LNum);
                     Exit;
-                  end;
                   if (CtxOf(LUp, LC) <> LFKind) or (LC <> LFCtx) then
                     Exit;
                 end;
@@ -20712,14 +20598,10 @@ var
       LCls := ClassOfSym(ASym, LFloat, LRef, LNarrow);
       if LCls = 0 then
         Exit;
-      Inc(LNum);
       if (LCls = 3) or LByRef or (LResult and (LCls <> 1)) then
         Exit;
-      if LVarN > cMaxVars then
-      begin
-        LBail := True;
-        Exit;
-      end;
+      if LVarN >= Length(LVars) then
+        SetLength(LVars, 2 * LVarN + 16);
       LVars[LVarN].Sym := ASym;
       LVars[LVarN].Uninit := not LParam and
         (LM.Symbols[ASym].Kind = skVar);
@@ -21201,7 +21083,7 @@ var
     const
       cNested = $40000000;
     var
-      LNode, LKid, LSym, LIdx, LRole2, LA, LB: Integer;
+      LNode, LKid, LSym, LIdx, LRole2: Integer;
       LNested: Boolean;
     begin
       LTop := 0;
@@ -21226,42 +21108,8 @@ var
           nkRoutine, nkAnonMethod:
             if LNode <> LFCtx then
             begin
-              if not LNested and
-                 (LM.Tree.Nodes[LNode].Kind = nkAnonMethod) then
-                LAnonTemp := True;
               LNested := True;
             end;
-          nkForStmt:
-            if not LNested then
-            begin
-              // counter, from, to, body: a bound that is no literal is kept
-              // in a number of its own.
-              LA := Kid(LNode);
-              if LA <> NIL_NODE then
-                LA := Sib(LA);
-              LB := NIL_NODE;
-              if LA <> NIL_NODE then
-                LB := Sib(LA);
-              if (KindOf(LA) <> nkIntLit) or (KindOf(LB) <> nkIntLit) then
-                Inc(LTemps);
-            end;
-          nkForInStmt:
-            if not LNested then
-              Inc(LTemps, 2);
-          nkWithStmt:
-            if not LNested then
-            begin
-              LKid := Kid(LNode);
-              while (LKid <> NIL_NODE) and (Sib(LKid) <> NIL_NODE) do
-              begin
-                if KindOf(LKid) <> nkIdent then
-                  Inc(LTemps);
-                LKid := Sib(LKid);
-              end;
-            end;
-          nkExceptOn:
-            if not LNested then
-              Inc(LTemps);
           nkInlineVar, nkInlineConst:
             if not LNested and (LM.Tree.Nodes[LNode].Aux = 1) then
             begin
@@ -21355,7 +21203,7 @@ var
       if (LSym = NIL_SYM) or (LSym >= Length(LFlowIdx)) then
         Exit;
       Result := LFlowIdx[LSym] - 1;
-      if (Result >= 0) and (LJudged and (Cardinal(1) shl Result) = 0) then
+      if (Result >= 0) and (LJudged and (TFlowSet.Bit(Result)) = 0) then
         Result := -1;
     end;
 
@@ -21367,7 +21215,7 @@ var
     end;
 
     // The judged variables an expression reads.
-    function UsesMask(AExpr: Integer): Cardinal;
+    function UsesMask(AExpr: Integer): TFlowSet;
     var
       LBase, LNode, LKid, LSym, LIdx: Integer;
     begin
@@ -21396,7 +21244,7 @@ var
               begin
                 LIdx := LFlowIdx[LSym] - 1;
                 if LIdx >= 0 then
-                  Result := Result or (Cardinal(1) shl LIdx);
+                  Result := Result or (TFlowSet.Bit(LIdx));
               end;
             end;
         end;
@@ -22003,7 +21851,7 @@ var
     function SelfStore(ANode, AIdx: Integer): Boolean;
     var
       LA, LB, LL, LR, LArg: Integer;
-      LBit: Cardinal;
+      LBit: TFlowSet;
       LWord: string;
 
       function IsVar(AExpr: Integer): Boolean;
@@ -22018,7 +21866,7 @@ var
       if LMark[ANode] and fmSelfKnown <> 0 then
         Exit(LMark[ANode] and fmSelf <> 0);
       Result := False;
-      LBit := Cardinal(1) shl AIdx;
+      LBit := TFlowSet.Bit(AIdx);
       if LVars[AIdx].Narrow then
         case LM.Tree.Nodes[ANode].Kind of
           nkExprStmt:
@@ -22105,15 +21953,15 @@ var
 
     // ---- backward: what is read later ----
 
-    function Live(ANode: Integer; AOut: Cardinal; AStrong: Boolean): Cardinal;
+    function Live(ANode: Integer; AOut: TFlowSet; AStrong: Boolean): TFlowSet;
       forward;
 
     // The statements AFirst .. of a list, last first.
-    function LiveList(AFirst: Integer; AOut: Cardinal;
-      AStrong: Boolean): Cardinal;
+    function LiveList(AFirst: Integer; AOut: TFlowSet;
+      AStrong: Boolean): TFlowSet;
     var
       LBase, LKid: Integer;
-      LAfter: Cardinal;
+      LAfter: TFlowSet;
     begin
       // An exception after any statement of a try block, the last one too,
       // reaches its handler.
@@ -22144,12 +21992,12 @@ var
     // A store of the variable AIdx by the statement ANode, its right side
     // AValue reading AUses.
     function LiveStore(ANode, ATarget, AIdx, AValue: Integer; AUses,
-      AOut: Cardinal; AStrong, APure: Boolean): Cardinal;
+      AOut: TFlowSet; AStrong, APure: Boolean): TFlowSet;
     var
-      LBit: Cardinal;
+      LBit: TFlowSet;
       LKind, LSame: Integer;
     begin
-      LBit := Cardinal(1) shl AIdx;
+      LBit := TFlowSet.Bit(AIdx);
       if (AOut and LBit <> 0) or not LVars[AIdx].Dead or
          (AStrong and (LHold > 0)) then
         Exit((AOut and not LBit) or AUses);
@@ -22189,11 +22037,11 @@ var
       end;
     end;
 
-    function Live(ANode: Integer; AOut: Cardinal; AStrong: Boolean): Cardinal;
+    function Live(ANode: Integer; AOut: TFlowSet; AStrong: Boolean): TFlowSet;
     var
       LA, LB, LC, LD, LIdx, LCls, LCond, LRange: Integer;
-      LUses, LHead, LNew, LIn, LBit, LExitL, LTail, LFin, LHandIn: Cardinal;
-      LSaveBrk, LSaveCnt, LSaveExit, LSaveHand: Cardinal;
+      LUses, LHead, LNew, LIn, LBit, LExitL, LTail, LFin, LHandIn: TFlowSet;
+      LSaveBrk, LSaveCnt, LSaveExit, LSaveHand: TFlowSet;
       LGuard: Integer;
       LCatchAll, LJump: Boolean;
     begin
@@ -22243,7 +22091,7 @@ var
                   LC := Sib(LB);
                   if LC <> NIL_NODE then
                     LUses := UsesMask(LC);
-                  LBit := Cardinal(1) shl LIdx;
+                  LBit := TFlowSet.Bit(LIdx);
                   if (AOut and LBit <> 0) or not LVars[LIdx].Dead or
                      (AStrong and (LHold > 0)) or
                      not SelfStore(ANode, LIdx) then
@@ -22264,7 +22112,7 @@ var
                     LIdx := VarAt(LC, frStore);
                     if LIdx >= 0 then
                     begin
-                      LBit := Cardinal(1) shl LIdx;
+                      LBit := TFlowSet.Bit(LIdx);
                       if AStrong and (AOut and LBit = 0) and
                          LVars[LIdx].Dead and (LHold = 0) then
                         AddDead(ANode, LC, LIdx);
@@ -22440,7 +22288,7 @@ var
             LIdx := VarAt(Kid(ANode), frForVar);
             LBit := 0;
             if LIdx >= 0 then
-              LBit := Cardinal(1) shl LIdx;
+              LBit := TFlowSet.Bit(LIdx);
             LSaveBrk := LBrk;
             LSaveCnt := LCnt;
             LHead := AOut;
@@ -22484,7 +22332,7 @@ var
             LIdx := VarAt(LA, frForVar);
             LBit := 0;
             if LIdx >= 0 then
-              LBit := Cardinal(1) shl LIdx;
+              LBit := TFlowSet.Bit(LIdx);
             LSaveBrk := LBrk;
             LSaveCnt := LCnt;
             LHead := AOut;
@@ -22623,7 +22471,7 @@ var
             begin
               LIdx := LFlowIdx[LM.RefMap[LA]] - 1;
               if (LIdx >= 0) and
-                 (LJudged and (Cardinal(1) shl LIdx) = 0) then
+                 (LJudged and (TFlowSet.Bit(LIdx)) = 0) then
                 LIdx := -1;
             end;
             if LIdx >= 0 then
@@ -22656,7 +22504,7 @@ var
     procedure Kill(var AState: TFwd);
     begin
       AState.Live := False;
-      AState.Init := cAll;
+      AState.Init := LAll;
       AState.ForU := 0;
     end;
 
@@ -22667,14 +22515,25 @@ var
 
     // A read of the variable AIdx by the name ANode, in a statement whose
     // row stands at ATok.
+    // Result is found unassigned at ATok: an Exit, a read, the body's end.
+    // dcc says its one row at the first such place of the source.
+    procedure NoRetAt(ATok: Integer);
+    begin
+      LNoRet := True;
+      if LLate then
+        ATok := LEndTok + 1;
+      if (LNoRetTok < 0) or (ATok < LNoRetTok) then
+        LNoRetTok := ATok;
+    end;
+
     procedure ReadVar(AIdx, ANode, ATok: Integer; const AState: TFwd;
       AHeld: Boolean);
     var
-      LBit: Cardinal;
+      LBit: TFlowSet;
     begin
       if not AState.Live then
         Exit;
-      LBit := Cardinal(1) shl AIdx;
+      LBit := TFlowSet.Bit(AIdx);
       if AState.Init and LBit = 0 then
       begin
         if LVars[AIdx].IsResult then
@@ -22682,7 +22541,7 @@ var
           if AHeld then
             LResHeld := True
           else
-            LNoRet := True;
+            NoRetAt(ATok);
         end
         else if AHeld then
           LHeldU := LHeldU or LBit
@@ -22727,7 +22586,7 @@ var
             begin
               LIdx := LFlowIdx[LSym] - 1;
               if (LIdx >= 0) and (LIdx <> ASkip) and
-                 (LJudged and (Cardinal(1) shl LIdx) <> 0) then
+                 (LJudged and (TFlowSet.Bit(LIdx)) <> 0) then
                 ReadVar(LIdx, AExpr, ATok, AState, AHeld);
             end;
           end;
@@ -22742,15 +22601,15 @@ var
 
     procedure Assigned1(AIdx: Integer; var AState: TFwd);
     var
-      LBit: Cardinal;
+      LBit: TFlowSet;
     begin
-      LBit := Cardinal(1) shl AIdx;
+      LBit := TFlowSet.Bit(AIdx);
       AState.Init := AState.Init or LBit;
       AState.ForU := AState.ForU and not LBit;
     end;
 
     // The body is left here: by its end or an Exit.
-    procedure LeaveBody(const AState: TFwd);
+    procedure LeaveBody(const AState: TFwd; ATok: Integer);
     begin
       if not AState.Live or (LResBit = 0) or
          (AState.Init and LResBit <> 0) then
@@ -22759,7 +22618,7 @@ var
       if LFinDepth > 0 then
         LResHeld := True
       else
-        LNoRet := True;
+        NoRetAt(ATok);
     end;
 
     procedure FwdStmt(ANode: Integer; var AState: TFwd); forward;
@@ -22853,7 +22712,7 @@ var
       LOne, LTwo, LStart: TFwd;
       LMine: TFwdLoop;
       LOuter: PFwdLoop;
-      LBit, LDiff: Cardinal;
+      LBit, LDiff: TFlowSet;
       LTotalB: Byte;
     begin
       if ANode = NIL_NODE then
@@ -22893,7 +22752,7 @@ var
                     FwdUses(LB, LM.Tree.NodeLeftmostVis(LB), AState);
                     AState.Init := AState.Init or LResBit;
                   end;
-                  LeaveBody(AState);
+                  LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
                   // What follows it in the same list dcc reads on - outside
                   // a loop at its own line.
                   if (Sib(ANode) = NIL_NODE) or (LLoop <> nil) or
@@ -22929,7 +22788,7 @@ var
                   FwdUses(LA, LTok, AState);
                   if AState.Live then
                   begin
-                    LHeldU := LHeldU or (not AState.Init and LJudged);
+                    LHeldU := LHeldU or (LJudged and not AState.Init);
                     if AState.Init and LResBit = 0 then
                       LResHeld := True;
                     AState.Init := AState.Init or LJudged;
@@ -22945,12 +22804,12 @@ var
                       FwdUses(LC, LTok, AState, LMark[ANode] and fmHeld <> 0);
                     // Its own read: of a finished loop's counter it leaves
                     // the counter what it was.
-                    LBit := Cardinal(1) shl LIdx;
+                    LBit := TFlowSet.Bit(LIdx);
                     if AState.Live and (AState.Init and LBit = 0) then
                       ReadVar(LIdx, LB, LTok, AState,
                         LMark[ANode] and fmDead <> 0);
                   end;
-                  AState.Init := AState.Init or (Cardinal(1) shl LIdx);
+                  AState.Init := AState.Init or (TFlowSet.Bit(LIdx));
                 end;
               scRead, scNew:
                 begin
@@ -23001,7 +22860,8 @@ var
                 // not said.
                 LDiff := 0;
                 if LOne.Live and LTwo.Live then
-                  LDiff := LOne.Init xor LTwo.Init
+                  LDiff := (LOne.Init and not LTwo.Init) or
+                    (LTwo.Init and not LOne.Init)
                 else if LOne.Live then
                   LDiff := LOne.Init and not AState.Init
                 else if LTwo.Live then
@@ -23187,9 +23047,9 @@ var
             if (LIdx >= 0) and AState.Live then
             begin
               if LMine.Broke or (LRange = 3) then
-                AState.ForU := AState.ForU and not (Cardinal(1) shl LIdx)
+                AState.ForU := AState.ForU and not (TFlowSet.Bit(LIdx))
               else
-                AState.ForU := AState.ForU or (Cardinal(1) shl LIdx);
+                AState.ForU := AState.ForU or (TFlowSet.Bit(LIdx));
             end;
             Meet(AState, LMine.Brk);
           end;
@@ -23310,7 +23170,7 @@ var
             begin
               LIdx := LFlowIdx[LM.RefMap[LA]] - 1;
               if (LIdx >= 0) and
-                 (LJudged and (Cardinal(1) shl LIdx) = 0) then
+                 (LJudged and (TFlowSet.Bit(LIdx)) = 0) then
                 LIdx := -1;
             end;
             if LIdx >= 0 then
@@ -23328,7 +23188,7 @@ var
       LIdx, LSymI, LBodyEnd, LResIdx: Integer;
       LState: TFwd;
       LSev: TPasSeverity;
-      LHints, LWarns, LRetWarn, LMethod: Boolean;
+      LHints, LWarns, LRetWarn: Boolean;
       LName: string;
       LRow: Integer;
     begin
@@ -23346,10 +23206,7 @@ var
       if not (LHints or LWarns) then
         Exit;
       LVarN := 0;
-      LNum := 0;
-      LTemps := 0;
       LBail := False;
-      LAnonTemp := False;
       LSeenN := 0;
       LDeadN := 0;
       LResSym := NIL_SYM - 1;
@@ -23374,14 +23231,8 @@ var
         Scan(AScanRoot);
         if LBail then
           Exit;
-        // The numbers: Self, the variables met, the code generator's own.
-        LMethod := AKind = ckAnon;
-        if (AKind = ckRoutine) and (BodyOf(ACtx) <> NIL_NODE) and
-           (StructSymOfNode(LM, BodyOf(ACtx)) <> NIL_SYM) then
-          LMethod := True;
-        Inc(LNum, Ord(LMethod) + LTemps + Ord(LAnonTemp));
-        if LNum > cJudgeMax then
-          Exit;
+        LAll := TFlowSet.FirstN(LVarN);
+        SetLength(LHitOf, LVarN);
         LJudged := 0;
         LParamMask := 0;
         LResBit := 0;
@@ -23400,13 +23251,13 @@ var
           end;
           if LVars[LIdx].Poison then
             Continue;
-          LJudged := LJudged or (Cardinal(1) shl LIdx);
+          LJudged := LJudged or (TFlowSet.Bit(LIdx));
           if not LVars[LIdx].Uninit and not LVars[LIdx].IsResult and
              (LM.Symbols[LVars[LIdx].Sym].Kind = skParam) then
-            LParamMask := LParamMask or (Cardinal(1) shl LIdx);
+            LParamMask := LParamMask or (TFlowSet.Bit(LIdx));
           if LVars[LIdx].IsResult then
           begin
-            LResBit := Cardinal(1) shl LIdx;
+            LResBit := TFlowSet.Bit(LIdx);
             LResIdx := LIdx;
           end;
         end;
@@ -23427,10 +23278,10 @@ var
             LIdx := LFlowIdx[LSymI] - 1;
             if (LIdx >= 0) and LVars[LIdx].Poison then
               // named where the analysis does not follow
-            else if (LIdx >= 0) and (LNum <= cJudgeMax) then
+            else if LIdx >= 0 then
             begin
               LResIdx := LIdx;
-              LResBit := Cardinal(1) shl LIdx;
+              LResBit := TFlowSet.Bit(LIdx);
               LJudged := LJudged or LResBit;
             end
             else if LIdx >= 0 then
@@ -23460,6 +23311,7 @@ var
         LLate := False;
         LHasLate := False;
         LNoRet := False;
+        LNoRetTok := -1;
         LResHeld := False;
         LReported := 0;
         LReported37 := 0;
@@ -23474,11 +23326,11 @@ var
           LState.Init := 0;
           for LIdx := 0 to LVarN - 1 do
             if not LVars[LIdx].Uninit then
-              LState.Init := LState.Init or (Cardinal(1) shl LIdx);
-          LState.Init := LState.Init or not LJudged;
+              LState.Init := LState.Init or (TFlowSet.Bit(LIdx));
+          LState.Init := LState.Init or (LAll and not LJudged);
           LRow := LHitN;
           FwdStmt(ARoot, LState);
-          LeaveBody(LState);
+          LeaveBody(LState, LBodyEnd + 1);
           if LHasLate and (AKind in [ckRoutine, ckAnon]) and
              (LBodyEnd >= 0) then
           begin
@@ -23486,26 +23338,27 @@ var
             // enumeration is open.
             LLate := True;
             LNoRet := False;
+            LNoRetTok := -1;
             LState.Live := True;
             LState.ForU := 0;
             LState.Init := 0;
             for LIdx := 0 to LVarN - 1 do
               if not LVars[LIdx].Uninit then
-                LState.Init := LState.Init or (Cardinal(1) shl LIdx);
-            LState.Init := LState.Init or not LJudged;
+                LState.Init := LState.Init or (TFlowSet.Bit(LIdx));
+            LState.Init := LState.Init or (LAll and not LJudged);
             FwdStmt(ARoot, LState);
-            LeaveBody(LState);
+            LeaveBody(LState, LBodyEnd + 1);
           end
           else if LHasLate then
             LResHeld := True;
           if LNoRet and not LResHeld and (LResIdx >= 0) and
              (LBodyEnd >= 0) and (AKind in [ckRoutine, ckAnon]) then
             FlowHit('W1035', Format(SW1035_ReturnUndefined,
-              [CtxName(AKind, ACtx, False)]), LFuncNode, LBodyEnd + 1);
+              [CtxName(AKind, ACtx, False)]), LFuncNode, LNoRetTok);
           // A row of a variable held after it was said goes.
           if LHeldU and LReported <> 0 then
             for LIdx := 0 to LVarN - 1 do
-              if (LHeldU and LReported and (Cardinal(1) shl LIdx) <> 0) and
+              if (LHeldU and LReported and (TFlowSet.Bit(LIdx)) <> 0) and
                  (LHitOf[LIdx] >= LRow) and (LHitOf[LIdx] < LHitN) and
                  (LHits[LHitOf[LIdx]].Code = 'W1036') then
                 LHits[LHitOf[LIdx]].Code := '';
@@ -25489,11 +25342,8 @@ var
     LBMid, LBSym, LBCtx: Integer;
   LKind: TCtxKind;
   LMain: Boolean;
-  LSlots, LSlotTemps: TDictionary<Integer, Integer>;
-  LSlot, LLinks, LTemps: Integer;
+  LLinks: Integer;
 begin
-  LSlots := nil;
-  LSlotTemps := nil;
   LLinks := 0;
   if (FReportOptions * [roHints, roWarnings] = []) or (AId < 0) or
      (AId >= FModels.Count) then
@@ -25637,25 +25487,6 @@ begin
       LStateTok := StateTokOf(LKind, LCtx, LEndTok);
       if (LStateTok < 0) or PastError(LEndTok) then
         Continue;
-      if (FPlatform = pfWin32) and (LKind in [ckRoutine, ckAnon]) then
-      begin
-        if LSlots = nil then
-        begin
-          LSlots := TDictionary<Integer, Integer>.Create;
-          LSlotTemps := TDictionary<Integer, Integer>.Create;
-        end;
-        if not LSlots.TryGetValue(LCtx, LSlot) then
-        begin
-          LSlot := Win32UsedSlots(LCtx, LTemps);
-          LSlotTemps.AddOrSetValue(LCtx, LTemps);
-        end;
-        LSlots.AddOrSetValue(LCtx, LSlot + 1);
-        LTemps := LSlotTemps[LCtx];
-        // Said when the number is among the first 31, the code
-        // generator's own (as estimated) included, or past the 127th.
-        if (LSlot + LTemps >= 31) and (LSlot < 127) then
-          Continue;
-      end;
       if KindOf(LDecl) = nkInlineVar then
         case LKind of
           ckRoutine, ckAnon: LTok := BodyEnd(LCtx);
@@ -25669,8 +25500,6 @@ begin
           CtxName(LKind, LCtx, False)]));
     end;
   finally
-    LSlots.Free;
-    LSlotTemps.Free;
     LAnonIdx.Free;
     if LIfaceNames <> nil then
       for var LHave in LIfaceNames.Values do

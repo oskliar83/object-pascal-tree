@@ -296,15 +296,10 @@ H2164 is reported at parity with dcc for the probed shapes
   of a unit with a `{$L}` directive, used or not.
 - after an error the cut-off follows PasTree's own first error, not dcc's;
   the routines of a program whose used unit failed are still reported.
-- dcc32's limit of 31 is modelled from the probed shapes (k01, x_k02: 61
-  routines' kinds). What its code generator numbers beyond them is not
-  known: a local passed to an intrinsic's `var` parameter (`Val`) or used
-  only as the Self of an inline helper call (`I.ToString`) counts as a
-  register variable here and not there (the 31st row may differ by one
-  variable), and in a routine dense with inline expansions dcc32 numbers
-  temporaries that are not counted - one unused variable of the Studio's
-  samples is reported here, and by dcc64, where dcc32 is silent. Not
-  modelled for the other 32-bit compilers.
+- dcc32's limit of 31 variables is NOT kept, on purpose: for Win32 PasTree
+  says H2164 of every unused variable, where the 32-bit compiler stops after
+  the first 31 it numbers in a routine (and resumes at the 128th). Each such
+  row is dcc64's row for the same source.
 - the name of an anonymous method inside a method of a NESTED generic type
   is not probed (`Unit.TGen`1.M<T>.[0]` is, for one level).
 
@@ -546,14 +541,12 @@ is a row dcc says and PasTree does not, unless marked.
 ### 5.8 Flow analysis of a body (H2077, W1035, W1036, W1037)
 
 Implemented with the option on (`docs/hints-and-warnings.md`). Every item
-below is a row dcc says and PasTree does not - never the reverse; the probes
-are `local/warnings/probe-b8` `x_*`.
+below is a row dcc says and PasTree does not; the probes are
+`local/warnings/probe-b8` `x_*`. The reverse happens in one place, on
+purpose: dcc judges the 31 heaviest variables of a body and PasTree every
+one, so in a body past that limit PasTree reports rows dcc is silent
+about (each one dcc's own once the body is cut down to the variable).
 
-- **A body that numbers more than 20 variables is not judged.** dcc judges
-  the 31 heaviest of what it numbers (by reference count, more inside a
-  loop); the weights and the code generator's own temporaries are not
-  modelled, and a library routine counted at 26 here had already lost
-  variables to them - hence the margin.
 - **A body with a label / `goto`, or with an `asm` statement, is not
   judged** (dcc follows the jumps; the 32-bit compiler judges around an
   `asm` statement).
@@ -574,6 +567,9 @@ are `local/warnings/probe-b8` `x_*`.
 - **W1035 / W1036 after a noreturn call nested inside a `try`** (`try if C
   then V := 1 else Fatal; finally .. end; Use(V);` - dcc reads the code
   after it as reached and reports, W1036 at the routine's `end` line).
+- **W1035 for an `Exit` inside a `try .. finally`** with Result unassigned
+  (dcc reports at the `Exit`): the finally part may assign it, nothing is
+  said.
 - **`repeat .. Continue .. until`**: dcc does not read the `Continue` as a
   way to the `until`; a store after such a loop it calls dead is not
   reported.
