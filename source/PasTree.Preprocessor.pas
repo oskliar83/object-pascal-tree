@@ -390,6 +390,24 @@ type
     WarnSeq: Integer;
   end;
 
+  // A hints / warnings directive dcc refuses (E1030: Text is the word it
+  // quotes) and a file's end with a {$PUSHOPT} still open (W1079: PushFile /
+  // PushStart is that directive, FileId the file that ended) - 1.3.4,
+  // 1.3.6. Read by a host that asked for hints or warnings alone.
+  TPasRejectRef = record
+    FileId: Integer;
+    Start: Integer;
+    Number: Integer;      // 1030 or 1079
+    Text: string;
+    PushFile: Integer;
+    PushStart: Integer;
+    // W1079 of the main file: every {$PUSHOPT} open at its end, the
+    // innermost last - a reader drops the ones written after the final
+    // `end.`, which dcc does not read.
+    Open: TArray<TPair<Integer, Integer>>;
+    WarnSeq: Integer;
+  end;
+
   TPasPreprocessed = record
   public
     FileNames: TArray<string>;              // [0] = main file
@@ -462,6 +480,7 @@ type
     WarnRefs: TArray<TPasWarnRef>;
     // Every live `{$MESSAGE}` - see TPasMessageRef.
     Messages: TArray<TPasMessageRef>;
+    Rejects: TArray<TPasRejectRef>;
     function VisibleToken(AIndex: Integer): TPasToken;
     { VisibleToken(AIndex).Kind without copying the token: the parser asks
       at every step (CurKind), and VisibleToken returns the whole record
@@ -640,6 +659,9 @@ type
     FOptionRefs: TList<TPasOptionRef>;
     FWarnRefs: TList<TPasWarnRef>;
     FMessages: TList<TPasMessageRef>;
+    FRejects: TList<TPasRejectRef>;
+    // The open {$PUSHOPT}s, beside FSwitchStack: file id, offset.
+    FPushSites: TList<TPair<Integer, Integer>>;
     FTouched: TPasOptions;   // what the directive being handled wrote
     FStartState: TPasOptState;
     FProgramFile: string;
@@ -710,6 +732,8 @@ type
     procedure AddOptionRef(AFileId: Integer; const AToken: TPasToken;
       AKind: TPasOptionRefKind);
     procedure AddWarnRef(AFileId: Integer; const AToken: TPasToken);
+    procedure AddReject(AFileId, AStart, ANumber: Integer; const AText: string);
+    procedure NoteOpenPush(AFileId: Integer);
     // The $WARN, $WARNINGS, $HINTS and $MESSAGE directives (spec 1.3.6):
     // AWord / AWordLen the directive word, AArg / AArgLen what follows it.
     // False when the word is none of them.
@@ -1325,6 +1349,8 @@ begin
   FOptionRefs := TList<TPasOptionRef>.Create;
   FWarnRefs := TList<TPasWarnRef>.Create;
   FMessages := TList<TPasMessageRef>.Create;
+  FRejects := TList<TPasRejectRef>.Create;
+  FPushSites := TList<TPair<Integer, Integer>>.Create;
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
@@ -1615,6 +1641,8 @@ begin
   FOptionRefs.Free;
   FWarnRefs.Free;
   FMessages.Free;
+  FRejects.Free;
+  FPushSites.Free;
   FSwitchStack.Free;
   FParseScratch.Free;
   inherited;
@@ -1738,6 +1766,8 @@ begin
   FOptionRefs.Clear;
   FWarnRefs.Clear;
   FMessages.Clear;
+  FRejects.Clear;
+  FPushSites.Clear;
   FAppTypeEvents.Clear;
   // The host's $A / $Z start (the project's -$A4, -$Z4): an event at the
   // first token when it is not dcc's default, so AlignAt / MinEnumSizeAt
@@ -1781,6 +1811,10 @@ begin
       Break;
     end;
 
+  // A {$PUSHOPT} the unit leaves open (W1079, 1.3.4).
+  if not FStopped and (FPushSites.Count > 0) then
+    NoteOpenPush(0);
+
   // Terminate the visible stream with the main file's EOF sentinel.
   AddVisible(0, High(FFiles.List[0].Tokens));
 
@@ -1813,6 +1847,10 @@ begin
     Result.Messages := FMessages.ToArray
   else
     Result.Messages := nil;
+  if FRejects.Count > 0 then
+    Result.Rejects := FRejects.ToArray
+  else
+    Result.Rejects := nil;
   SetLength(Result.Skipped, FSkipped.Count);
   for LIdx := 0 to FSkipped.Count - 1 do
     Result.Skipped[LIdx] := FSkipped[LIdx].ToArray;
@@ -2250,6 +2288,7 @@ begin
   else if LKind = pdPushopt then
   begin
     FSwitchStack.Push(FOpt);
+    FPushSites.Add(TPair<Integer, Integer>.Create(AFileId, AToken.Start));
     AddOptionRef(AFileId, AToken, orPush);
   end
   else if LKind = pdPopopt then
@@ -2259,6 +2298,8 @@ begin
       // The snapshot back whole; the positional options through their
       // setters first, which journal a change.
       var LOpt := FSwitchStack.Pop;
+      if FPushSites.Count > 0 then
+        FPushSites.Delete(FPushSites.Count - 1);
       SetScopedEnums(LOpt.ScopedEnums);
       SetPointerMath(LOpt.PointerMath);
       SetMinEnumSize(LOpt.MinEnumSize);
@@ -2293,7 +2334,7 @@ begin
       // The hints / warnings family (1.3.6) - a first-letter test, so the
       // passthrough words still cost nothing.
       case LText^ of
-        'W', 'w', 'H', 'h', 'M', 'm':
+        'W', 'w', 'H', 'h', 'M', 'm', 'I', 'i':
           begin
             var LArgP: PChar;
             var LArgN: Integer;
@@ -2335,6 +2376,41 @@ begin
     FSemaSwitches := LMask;
     Journal(FSwitchEvents, LMask);
   end;
+end;
+
+procedure TPasPreprocessor.AddReject(AFileId, AStart, ANumber: Integer;
+  const AText: string);
+var
+  LRef: TPasRejectRef;
+begin
+  LRef.FileId := AFileId;
+  LRef.Start := AStart;
+  LRef.Number := ANumber;
+  LRef.Text := AText;
+  LRef.PushFile := -1;
+  LRef.PushStart := 0;
+  LRef.WarnSeq := FWarnRefs.Count;
+  FRejects.Add(LRef);
+end;
+
+// The file AFileId ends with a {$PUSHOPT} open: one row a file, naming the
+// innermost one (dcc 37.0, local/warnings/probe-b7 m01, p01).
+procedure TPasPreprocessor.NoteOpenPush(AFileId: Integer);
+var
+  LRef: TPasRejectRef;
+begin
+  LRef.FileId := AFileId;
+  LRef.Start := 0;
+  LRef.Number := 1079;
+  LRef.Text := '';
+  LRef.PushFile := FPushSites[FPushSites.Count - 1].Key;
+  LRef.PushStart := FPushSites[FPushSites.Count - 1].Value;
+  if AFileId = 0 then
+    LRef.Open := FPushSites.ToArray
+  else
+    LRef.Open := nil;
+  LRef.WarnSeq := FWarnRefs.Count;
+  FRejects.Add(LRef);
 end;
 
 procedure TPasPreprocessor.AddWarnRef(AFileId: Integer;
@@ -2419,6 +2495,8 @@ begin
     case StateWord of
       swOn: FOpt.Warn.Hints := True;
       swOff: FOpt.Warn.Hints := False;
+    else
+      AddReject(AFileId, AToken.Start, 1030, 'HINTS');
     end;
     Changed(LBefore);
     Exit(True);
@@ -2429,6 +2507,8 @@ begin
       swOn: FOpt.Warn.Warnings := wsOn;
       swOff: FOpt.Warn.Warnings := wsOff;
       swError: FOpt.Warn.Warnings := wsError;
+    else
+      AddReject(AFileId, AToken.Start, 1030, 'WARNINGS');
     end;
     Changed(LBefore);
     Exit(True);
@@ -2443,7 +2523,29 @@ begin
         swOff: FOpt.Warn.SetId(LId, wsOff);
         swError: FOpt.Warn.SetId(LId, wsError);
         swDefault: FOpt.Warn.SetId(LId, FStartState.Warn.Id(LId));
-      end;
+      else
+        AddReject(AFileId, AToken.Start, 1030, 'WARN');
+      end
+    else
+    begin
+      // The word that is no identifier of the table, as written.
+      SetString(LText, LP, LN);
+      AddReject(AFileId, AToken.Start, 1030, LText);
+    end;
+    Changed(LBefore);
+    Exit(True);
+  end;
+  // {$INLINE ON | OFF | AUTO} (6.4.1): journaled with the hints state, which
+  // H2443 / H2445 are read beside.
+  if SliceEqualsWord(AWord, AWordLen, 'INLINE') then
+  begin
+    SkipBlanks;
+    WordAt(LP, LN);
+    if SliceEqualsWord(LP, LN, 'OFF') then
+      FOpt.Warn.NoInline := True
+    else if SliceEqualsWord(LP, LN, 'ON') or
+            SliceEqualsWord(LP, LN, 'AUTO') then
+      FOpt.Warn.NoInline := False;
     Changed(LBefore);
     Exit(True);
   end;
@@ -2458,11 +2560,26 @@ begin
     else if SliceEqualsWord(LP, LN, 'WARN') then LMsg.Kind := mkWarn
     else if SliceEqualsWord(LP, LN, 'ERROR') then LMsg.Kind := mkError
     else if SliceEqualsWord(LP, LN, 'FATAL') then LMsg.Kind := mkFatal
-    else Exit;   // E1030 naming the word
+    else
+    begin
+      // E1030 naming the word
+      SetString(LText, LP, LN);
+      AddReject(AFileId, AToken.Start, 1030, LText);
+      Exit;
+    end;
     SkipBlanks;
+  end
+  else if AArgLen = 0 then
+  begin
+    AddReject(AFileId, AToken.Start, 1030, '');
+    Exit;
   end;
   if (LPos >= AArgLen) or (AArg[LPos] <> '''') then
-    Exit;        // E1030 'MESSAGE': no quoted text
+  begin
+    // E1030 'MESSAGE': no quoted text
+    AddReject(AFileId, AToken.Start, 1030, 'MESSAGE');
+    Exit;
+  end;
   // One string literal, a doubled quote is a quote; the rest is ignored.
   Inc(LPos);
   LText := '';
@@ -2490,7 +2607,7 @@ procedure TPasPreprocessor.HandleInclude(AFileId: Integer;
   const AToken: TPasToken; const AArg: string);
 var
   LResolved, LKey: string;
-  LNewId, LRefIdx, LBase, LIdx: Integer;
+  LNewId, LRefIdx, LBase, LIdx, LPushDepth: Integer;
   LFound: Boolean;
   LStream: TPasTokenStream;
   LRef: TPasIncludeRef;
@@ -2568,11 +2685,16 @@ begin
   LBase := FCondBase;
   FCondBase := FCond.Count;
   FIncludePathStack.Add(LKey);
+  LPushDepth := FPushSites.Count;
   try
     ProcessFile(LNewId);
   finally
     FIncludePathStack.Delete(FIncludePathStack.Count - 1);
   end;
+  // A {$PUSHOPT} the include opened and left open: W1079 at its end, though
+  // the includer may still close it.
+  if not FStopped and (FPushSites.Count > LPushDepth) then
+    NoteOpenPush(LNewId);
   // A conditional the include opened and left open: dcc's E2280, at the
   // include (F22). It stays open here and the includer may close it. Not
   // after a stop inside the include (StopAtImplementation).

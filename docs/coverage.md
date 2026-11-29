@@ -126,12 +126,26 @@ of less work, not a gap in following the language; its consequences are in
   string and character conversion warnings W1014, W1044, W1050,
   W1057-W1064, W1068 (chapter 7 below), the integer sign and range warnings
   W1012, W1013, W1018, W1021-W1024, W1071-W1073 (chapter 4 below), the
-  unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), and no other hint
-  or warning yet.
+  unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), the flow analysis's
+  H2077, W1035, W1036, W1037 (5.8), the statement messages W1015, W1019,
+  H2135, H2243, H2244 (5.5.1, 20.3.2), and the last batch: H2443, H2445
+  (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079.
+- NOT emitted, of what dcc 37.0 can be made to say about source code:
+  W1047 `Unsafe code` (off by default; the constructs and where each is
+  read are known - spec C.2.48 -, the rule of its repeats inside a
+  statement is not), W1066 `Lost Extended floating point precision` (off
+  by default, Win64 alone; which constants it takes was not found), W1008
+  `Integer and HRESULT interchanged` (seen only beside the error E2291).
+  The rest of dcc's table - the linker's and the package builder's
+  messages, the XML documentation ones (W1201-W1208, under `--doc`), the
+  .NET-era and obsolete ones dcc 37.0 never printed in a probe - is listed
+  with the reason in spec appendix C.
 - a hints / warnings directive dcc rejects with E1030 (an unknown
   identifier or state word, `{$MESSAGE}` with no quoted text) changes
-  nothing, as in dcc, and is not reported; W1079 (an open `{$PUSHOPT}` at
-  the end of the unit) is not reported.
+  nothing, as in dcc, and is reported only to a host that asked for hints
+  or warnings - with the option off the output stays what it was. W1079
+  counts a `{$PUSHOPT}` written after the final `end.` as not read only in
+  the unit's main file.
 - with the option OFF, W1011, W1074 and W1078 are emitted whatever the
   directives and the project say - the behaviour older than the option,
   kept so that the default analysis does not change.
@@ -377,6 +391,23 @@ unless it says otherwise:
   value above High(Integer) (`eX = $A0000001`).
 - *W1013*: a dynamic-array or class-reference target is not judged (dcc:
   E2010 for both).
+
+### 4.10 Casts between pointers and whole numbers (W1076, W1077, W1048)
+
+Implemented with the option on, all three off by default. Rows dcc says and
+PasTree does not:
+- an enumeration cast to or from a pointer for a 32-bit target (its size is
+  `$Z`'s, which decides between W1076 and W1077); on Win64 it is reported.
+- a cast written through a generic instantiation (`TArray<Integer>(I)`).
+- a pointer value the analysis gives no named type (an `@X` under `{$T+}`).
+- W1048 where no cast between a class and a pointer or number is written -
+  most of its rows in working code: a class instance passed or assigned
+  where a `Pointer` is taken (`List.Add(Obj)`), a cast to a record type
+  (`TVarData(V)`, `TMethod(E)`), a cast of an untyped parameter, a cast to
+  an unrelated class.
+- W1048 for a type nested in another (dcc names it through its owner), for
+  an operator's value (`TObject(I + 1)`), and every row for a class's name
+  or a class method's `Self` used as the value (a class reference).
 
 ### 4.9 Type-test & type-cast operators (`is`, `as`)
 - a type name on the right of `is` ends that operand (`O is TFoo and C` is
@@ -693,6 +724,34 @@ are `local/warnings/probe-b8` `x_*`.
   the rule; for a used unit the check stays lenient, so `F(1.5)` beside a
   plain `F(D: Double)` of a used unit and the unit's own `F(X: Integer);
   overload;` is not reported.
+
+### 6.4.1 Inline calls that are not expanded (H2443, H2445)
+
+Implemented with hints on (`docs/hints-and-warnings.md`). dcc's decision
+hangs on another unit's body and on the order units were compiled in; a row
+is said only where both are certain. Rows dcc says and PasTree does not:
+- every call of an inline routine of a unit read for its interface alone -
+  in light mode all library callees (`MessageDlg`, `Point`), and any `.dcu`.
+- a callee whose body holds a name the analysis bound to nothing, a `with`,
+  `inherited`, a cast to another unit's type, an anonymous method, a local
+  `const` / `type` section, a member of a generic type's instance; an
+  overloaded callee whose implementation is not told apart by its
+  parameter types; an operator (`TRec.&op_Addition`) - its uses carry no
+  name.
+- a missing unit that only a declared type brings in - a class-typed
+  result or local, the type of a variable, field or property the body
+  touches, a called routine's parameter types (`TFont.GetStyle` needing
+  `System.UITypes`): dcc needs some of these and not others.
+- two units missing where the order between them is not the text's.
+- a caller and a callee whose units use each other through any chain.
+- H2445 for a call under `and` / `or`, and in a program (no implementation
+  `uses` there).
+- the row's LINE in three shapes dcc places elsewhere: a multi-line
+  assignment that is the first statement of its body, `with X do <one
+  statement>` calling X's method.
+- a nested inline routine's body two levels down is not followed by the
+  incremental path (a change there leaves the outer caller's row as it was
+  until the caller or the middle routine changes).
 
 ### 6.6.1 Procedure/function pointer types
 - a call statement of a bare designator whose set has nothing callable

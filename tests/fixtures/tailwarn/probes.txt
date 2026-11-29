@@ -1,0 +1,4098 @@
+; The last batch of dcc's hints and warnings - H2443 / H2445 (a call of an
+; inline routine that is not expanded), W1075 (an array property over an
+; inherited one with another whole-number index), W1076 / W1077 / W1048 (casts
+; between pointers and whole numbers), W1046 (a variant record), W1079 (a
+; {$PUSHOPT} left open) - spec 6.4.1, 13.1.4, 4.10, 9.1.3, 1.3.4, 1.3.6: probe
+; programs and the rows dcc 37.0 printed for them (a row dcc prints twice is
+; listed once). A probe named *_dcc32 holds the 32-bit compiler's rows and is
+; analyzed for Win32, the others the 64-bit compiler's for Win64. Read by
+; TailWarnSmoke. Format:
+;   ### <name> [rtl] [<switch>...]   a probe; its first file is the root;
+;                      rtl: analyzed with the Studio's RTL sources on the
+;                      path; the switches are dcc's
+;   @@ <file>          a source file, its text following
+;   == <file>(<line>) <code> <message>   a row dcc reports
+
+### i01 rtl
+@@ i01.dpr
+program i01;
+{$APPTYPE CONSOLE}
+uses UX;
+var I: Integer; S: string; H: THolder; R: TRecY2;
+begin
+  I := InlRoutine;
+  I := InlConst;
+  I := InlLocalType;
+  I := InlClassMember;
+  I := InlValueMember;
+  I := InlParamType(nil);
+  I := InlEnum;
+  I := InlVar;
+  I := InlImplUses;
+  I := InlCallsInl;
+  I := InlNone;
+  I := InlMemberOnly;
+  S := InlStrConst;
+  I := InlTypedConst;
+  I := InlCast;
+  I := InlSizeOf;
+  I := InlTwo;
+  I := InlTwoRev;
+  I := InlThree;
+  I := InlRealConst;
+  I := InlSetConst;
+  I := InlTypeOnlyIs(nil);
+  I := InlTypeOnlyAs(nil);
+  I := InlHigh;
+  I := InlLowEnum;
+  I := InlTypeInfo;
+  I := InlDefault;
+  I := InlAnon;
+  I := InlStrLen;
+  I := InlResString;
+  H := nil;
+  I := H.M;
+  I := H.Val;
+  I := THolder.CM;
+  H.Val := 1;
+  R := InlRec;
+  I := InlRoutine + InlRoutine;
+  I := InlRoutine
+    + InlVar;
+  I := UX.InlRoutine;
+  InlProc;
+  if I = 0 then InlProc else InlProc;
+  I := InlRoutine{$HINTS OFF};{$HINTS ON}
+  I := {$HINTS OFF}InlRoutine{$HINTS ON};
+  {$HINTS OFF}I{$HINTS ON} := InlRoutine;
+  I := InlParamType({$HINTS OFF}nil{$HINTS ON});
+  I := InlParamType(nil{$HINTS OFF}){$HINTS ON};
+  I := InlParamType(nil){$HINTS OFF};{$HINTS ON}
+  {$INLINE OFF}
+  I := InlRoutine;
+  {$INLINE ON}
+  {$INLINE AUTO}
+  I := InlRoutine;
+  I := NotInl;
+  {$INLINE ON}
+end.
+@@ UV.pas
+unit UV;
+interface
+function GV: Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+end.
+@@ UW.pas
+unit UW;
+interface
+function GW: Integer;
+implementation
+function GW: Integer; begin Result := 4; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV;
+type
+  THolder = class
+  private
+    function GetVal: Integer; inline;
+    procedure SetVal(V: Integer); inline;
+  public
+    property Val: Integer read GetVal write SetVal;
+    function M: Integer; inline;
+    class function CM: Integer; static; inline;
+  end;
+  TRecY2 = record A: Integer; end;
+function GetY: TY;
+function InlRoutine: Integer; inline;
+function InlConst: Integer; inline;
+function InlLocalType: Integer; inline;
+function InlClassMember: Integer; inline;
+function InlValueMember: Integer; inline;
+function InlParamType(O: TY): Integer; inline;
+function InlEnum: Integer; inline;
+function InlVar: Integer; inline;
+function InlImplUses: Integer; inline;
+function InlCallsInl: Integer; inline;
+function InlNone: Integer; inline;
+function InlMemberOnly: Integer; inline;
+function InlStrConst: string; inline;
+function InlTypedConst: Integer; inline;
+function InlCast: Integer; inline;
+function InlSizeOf: Integer; inline;
+function InlImplicitType: Integer; inline;
+function InlTwo: Integer; inline;
+function InlTwoRev: Integer; inline;
+function InlThree: Integer; inline;
+function InlRealConst: Integer; inline;
+function InlSetConst: Integer; inline;
+function InlTypeOnlyIs(O: TObject): Integer; inline;
+function InlTypeOnlyAs(O: TObject): Integer; inline;
+function InlHigh: Integer; inline;
+function InlLowEnum: Integer; inline;
+function InlTypeInfo: Integer; inline;
+function InlDefault: Integer; inline;
+function InlAnon: Integer; inline;
+function InlStrLen: Integer; inline;
+function InlResString: Integer; inline;
+function InlRec: TRecY2; inline;
+procedure InlProc; inline;
+function NotInl: Integer;
+implementation
+uses UW;
+function GetY: TY; begin Result := nil; end;
+function THolder.GetVal: Integer; begin Result := GY; end;
+procedure THolder.SetVal(V: Integer); begin GVY := V; end;
+function THolder.M: Integer; begin Result := GY; end;
+class function THolder.CM: Integer; begin Result := GY; end;
+function InlRoutine: Integer; begin Result := GY; end;
+function InlConst: Integer; begin Result := CY; end;
+function InlLocalType: Integer; var R: TRecY; begin R.A := 1; Result := R.A; end;
+function InlClassMember: Integer; begin Result := TY.F; end;
+function InlValueMember: Integer; begin Result := MakeY.V; end;
+function InlParamType(O: TY): Integer; begin Result := 7; end;
+function InlEnum: Integer; begin Result := Ord(eyB); end;
+function InlVar: Integer; begin Result := GVY; end;
+function InlImplUses: Integer; begin Result := GW; end;
+function InlCallsInl: Integer; begin Result := InlRoutine; end;
+function InlNone: Integer; begin Result := 9; end;
+function InlMemberOnly: Integer; begin Result := GetY.V; end;
+function InlStrConst: string; begin Result := SY; end;
+function InlTypedConst: Integer; begin Result := TCY; end;
+function InlCast: Integer; begin Result := NativeInt(TY(nil)); end;
+function InlSizeOf: Integer; begin Result := SizeOf(TRecY); end;
+function InlImplicitType: Integer; var O: TObject; begin O := GetY; Result := NativeInt(O); end;
+function InlTwo: Integer; begin Result := GY + GV; end;
+function InlTwoRev: Integer; begin Result := GV + GY; end;
+function InlThree: Integer; begin Result := GW + GV + GY; end;
+function InlRealConst: Integer; begin Result := Trunc(RY); end;
+function InlSetConst: Integer; begin if eyA in SetY then Result := 1 else Result := 0; end;
+function InlTypeOnlyIs(O: TObject): Integer; begin Result := Ord(O is TY); end;
+function InlTypeOnlyAs(O: TObject): Integer; begin Result := NativeInt(O as TY); end;
+function InlHigh: Integer; begin Result := High(TArrY); end;
+function InlLowEnum: Integer; begin Result := Ord(Low(TEnY)); end;
+function InlTypeInfo: Integer; begin Result := NativeInt(TypeInfo(TRecY)); end;
+function InlDefault: Integer; begin Result := Default(TRecY).A; end;
+function InlAnon: Integer; begin Result := GY * 2 + 1; end;
+function InlStrLen: Integer; begin Result := Length(SY); end;
+function InlResString: Integer; begin Result := Length(RSY); end;
+function InlRec: TRecY2; begin Result.A := GY; end;
+procedure InlProc; begin GVY := 1; end;
+function NotInl: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+type
+  TY = class
+    V: Integer;
+    class function F: Integer;
+  end;
+  TRecY = record A: Integer; end;
+  TEnY = (eyA, eyB);
+  TArrY = array[0..3] of Integer;
+const
+  CY = 5;
+  SY = 'xyz';
+  RY = 1.5;
+  SetY = [eyA];
+  TCY: Integer = 6;
+resourcestring
+  RSY = 'res';
+var
+  GVY: Integer;
+function GY: Integer;
+function MakeY: TY;
+implementation
+class function TY.F: Integer; begin Result := 1; end;
+function GY: Integer; begin Result := 2; end;
+function MakeY: TY; begin Result := TY.Create; end;
+end.
+== i01.dpr(10) H2443 Inline function 'InlValueMember' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(11) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(13) H2443 Inline function 'InlVar' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(14) H2443 Inline function 'InlImplUses' has not been expanded because unit 'UW' is not specified in USES list
+== i01.dpr(15) H2443 Inline function 'InlCallsInl' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(17) H2443 Inline function 'InlMemberOnly' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(18) H2443 Inline function 'InlStrConst' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(19) H2443 Inline function 'InlTypedConst' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(22) H2443 Inline function 'InlTwo' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(23) H2443 Inline function 'InlTwoRev' has not been expanded because unit 'UV' is not specified in USES list
+== i01.dpr(24) H2443 Inline function 'InlThree' has not been expanded because unit 'UW' is not specified in USES list
+== i01.dpr(27) H2443 Inline function 'InlTypeOnlyIs' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(28) H2443 Inline function 'InlTypeOnlyAs' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(31) H2443 Inline function 'InlTypeInfo' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(32) H2443 Inline function 'InlDefault' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(33) H2443 Inline function 'InlAnon' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(35) H2443 Inline function 'InlResString' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(37) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(38) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(39) H2443 Inline function 'THolder.CM' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(40) H2443 Inline function 'THolder.SetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(41) H2443 Inline function 'InlRec' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(42) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(43) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(43) H2443 Inline function 'InlVar' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(45) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(46) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(47) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(48) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(49) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(50) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(51) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(52) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(53) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(55) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(58) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(6) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(8) H2443 Inline function 'InlLocalType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(9) H2443 Inline function 'InlClassMember' has not been expanded because unit 'UY' is not specified in USES list
+
+### i01_dcc32 rtl
+@@ i01.dpr
+program i01;
+{$APPTYPE CONSOLE}
+uses UX;
+var I: Integer; S: string; H: THolder; R: TRecY2;
+begin
+  I := InlRoutine;
+  I := InlConst;
+  I := InlLocalType;
+  I := InlClassMember;
+  I := InlValueMember;
+  I := InlParamType(nil);
+  I := InlEnum;
+  I := InlVar;
+  I := InlImplUses;
+  I := InlCallsInl;
+  I := InlNone;
+  I := InlMemberOnly;
+  S := InlStrConst;
+  I := InlTypedConst;
+  I := InlCast;
+  I := InlSizeOf;
+  I := InlTwo;
+  I := InlTwoRev;
+  I := InlThree;
+  I := InlRealConst;
+  I := InlSetConst;
+  I := InlTypeOnlyIs(nil);
+  I := InlTypeOnlyAs(nil);
+  I := InlHigh;
+  I := InlLowEnum;
+  I := InlTypeInfo;
+  I := InlDefault;
+  I := InlAnon;
+  I := InlStrLen;
+  I := InlResString;
+  H := nil;
+  I := H.M;
+  I := H.Val;
+  I := THolder.CM;
+  H.Val := 1;
+  R := InlRec;
+  I := InlRoutine + InlRoutine;
+  I := InlRoutine
+    + InlVar;
+  I := UX.InlRoutine;
+  InlProc;
+  if I = 0 then InlProc else InlProc;
+  I := InlRoutine{$HINTS OFF};{$HINTS ON}
+  I := {$HINTS OFF}InlRoutine{$HINTS ON};
+  {$HINTS OFF}I{$HINTS ON} := InlRoutine;
+  I := InlParamType({$HINTS OFF}nil{$HINTS ON});
+  I := InlParamType(nil{$HINTS OFF}){$HINTS ON};
+  I := InlParamType(nil){$HINTS OFF};{$HINTS ON}
+  {$INLINE OFF}
+  I := InlRoutine;
+  {$INLINE ON}
+  {$INLINE AUTO}
+  I := InlRoutine;
+  I := NotInl;
+  {$INLINE ON}
+end.
+@@ UV.pas
+unit UV;
+interface
+function GV: Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+end.
+@@ UW.pas
+unit UW;
+interface
+function GW: Integer;
+implementation
+function GW: Integer; begin Result := 4; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV;
+type
+  THolder = class
+  private
+    function GetVal: Integer; inline;
+    procedure SetVal(V: Integer); inline;
+  public
+    property Val: Integer read GetVal write SetVal;
+    function M: Integer; inline;
+    class function CM: Integer; static; inline;
+  end;
+  TRecY2 = record A: Integer; end;
+function GetY: TY;
+function InlRoutine: Integer; inline;
+function InlConst: Integer; inline;
+function InlLocalType: Integer; inline;
+function InlClassMember: Integer; inline;
+function InlValueMember: Integer; inline;
+function InlParamType(O: TY): Integer; inline;
+function InlEnum: Integer; inline;
+function InlVar: Integer; inline;
+function InlImplUses: Integer; inline;
+function InlCallsInl: Integer; inline;
+function InlNone: Integer; inline;
+function InlMemberOnly: Integer; inline;
+function InlStrConst: string; inline;
+function InlTypedConst: Integer; inline;
+function InlCast: Integer; inline;
+function InlSizeOf: Integer; inline;
+function InlImplicitType: Integer; inline;
+function InlTwo: Integer; inline;
+function InlTwoRev: Integer; inline;
+function InlThree: Integer; inline;
+function InlRealConst: Integer; inline;
+function InlSetConst: Integer; inline;
+function InlTypeOnlyIs(O: TObject): Integer; inline;
+function InlTypeOnlyAs(O: TObject): Integer; inline;
+function InlHigh: Integer; inline;
+function InlLowEnum: Integer; inline;
+function InlTypeInfo: Integer; inline;
+function InlDefault: Integer; inline;
+function InlAnon: Integer; inline;
+function InlStrLen: Integer; inline;
+function InlResString: Integer; inline;
+function InlRec: TRecY2; inline;
+procedure InlProc; inline;
+function NotInl: Integer;
+implementation
+uses UW;
+function GetY: TY; begin Result := nil; end;
+function THolder.GetVal: Integer; begin Result := GY; end;
+procedure THolder.SetVal(V: Integer); begin GVY := V; end;
+function THolder.M: Integer; begin Result := GY; end;
+class function THolder.CM: Integer; begin Result := GY; end;
+function InlRoutine: Integer; begin Result := GY; end;
+function InlConst: Integer; begin Result := CY; end;
+function InlLocalType: Integer; var R: TRecY; begin R.A := 1; Result := R.A; end;
+function InlClassMember: Integer; begin Result := TY.F; end;
+function InlValueMember: Integer; begin Result := MakeY.V; end;
+function InlParamType(O: TY): Integer; begin Result := 7; end;
+function InlEnum: Integer; begin Result := Ord(eyB); end;
+function InlVar: Integer; begin Result := GVY; end;
+function InlImplUses: Integer; begin Result := GW; end;
+function InlCallsInl: Integer; begin Result := InlRoutine; end;
+function InlNone: Integer; begin Result := 9; end;
+function InlMemberOnly: Integer; begin Result := GetY.V; end;
+function InlStrConst: string; begin Result := SY; end;
+function InlTypedConst: Integer; begin Result := TCY; end;
+function InlCast: Integer; begin Result := NativeInt(TY(nil)); end;
+function InlSizeOf: Integer; begin Result := SizeOf(TRecY); end;
+function InlImplicitType: Integer; var O: TObject; begin O := GetY; Result := NativeInt(O); end;
+function InlTwo: Integer; begin Result := GY + GV; end;
+function InlTwoRev: Integer; begin Result := GV + GY; end;
+function InlThree: Integer; begin Result := GW + GV + GY; end;
+function InlRealConst: Integer; begin Result := Trunc(RY); end;
+function InlSetConst: Integer; begin if eyA in SetY then Result := 1 else Result := 0; end;
+function InlTypeOnlyIs(O: TObject): Integer; begin Result := Ord(O is TY); end;
+function InlTypeOnlyAs(O: TObject): Integer; begin Result := NativeInt(O as TY); end;
+function InlHigh: Integer; begin Result := High(TArrY); end;
+function InlLowEnum: Integer; begin Result := Ord(Low(TEnY)); end;
+function InlTypeInfo: Integer; begin Result := NativeInt(TypeInfo(TRecY)); end;
+function InlDefault: Integer; begin Result := Default(TRecY).A; end;
+function InlAnon: Integer; begin Result := GY * 2 + 1; end;
+function InlStrLen: Integer; begin Result := Length(SY); end;
+function InlResString: Integer; begin Result := Length(RSY); end;
+function InlRec: TRecY2; begin Result.A := GY; end;
+procedure InlProc; begin GVY := 1; end;
+function NotInl: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+type
+  TY = class
+    V: Integer;
+    class function F: Integer;
+  end;
+  TRecY = record A: Integer; end;
+  TEnY = (eyA, eyB);
+  TArrY = array[0..3] of Integer;
+const
+  CY = 5;
+  SY = 'xyz';
+  RY = 1.5;
+  SetY = [eyA];
+  TCY: Integer = 6;
+resourcestring
+  RSY = 'res';
+var
+  GVY: Integer;
+function GY: Integer;
+function MakeY: TY;
+implementation
+class function TY.F: Integer; begin Result := 1; end;
+function GY: Integer; begin Result := 2; end;
+function MakeY: TY; begin Result := TY.Create; end;
+end.
+== i01.dpr(10) H2443 Inline function 'InlValueMember' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(11) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(13) H2443 Inline function 'InlVar' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(14) H2443 Inline function 'InlImplUses' has not been expanded because unit 'UW' is not specified in USES list
+== i01.dpr(15) H2443 Inline function 'InlCallsInl' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(17) H2443 Inline function 'InlMemberOnly' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(18) H2443 Inline function 'InlStrConst' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(19) H2443 Inline function 'InlTypedConst' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(22) H2443 Inline function 'InlTwo' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(23) H2443 Inline function 'InlTwoRev' has not been expanded because unit 'UV' is not specified in USES list
+== i01.dpr(24) H2443 Inline function 'InlThree' has not been expanded because unit 'UW' is not specified in USES list
+== i01.dpr(27) H2443 Inline function 'InlTypeOnlyIs' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(28) H2443 Inline function 'InlTypeOnlyAs' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(31) H2443 Inline function 'InlTypeInfo' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(32) H2443 Inline function 'InlDefault' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(33) H2443 Inline function 'InlAnon' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(35) H2443 Inline function 'InlResString' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(37) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(38) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(39) H2443 Inline function 'THolder.CM' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(40) H2443 Inline function 'THolder.SetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(41) H2443 Inline function 'InlRec' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(42) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(43) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(43) H2443 Inline function 'InlVar' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(45) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(46) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(47) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(48) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(49) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(50) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(51) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(52) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(53) H2443 Inline function 'InlParamType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(55) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(58) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(6) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(8) H2443 Inline function 'InlLocalType' has not been expanded because unit 'UY' is not specified in USES list
+== i01.dpr(9) H2443 Inline function 'InlClassMember' has not been expanded because unit 'UY' is not specified in USES list
+
+### i02 rtl
+@@ i02.dpr
+program i02;
+{$APPTYPE CONSOLE}
+uses UX, UC;
+type
+  TRef = reference to procedure;
+var I: Integer; G: TG<Integer>; R: TRec; S: string; O: TObj; PF: function: Integer; A: TArray<Integer>;
+procedure T1;
+var I: Integer;
+begin
+  I := InlRoutine; Writeln(I);
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  I := InlRoutine; Writeln(I);
+  {$HINTS ON}
+end;
+procedure T3;
+  procedure N;
+  begin
+    Writeln(InlRoutine);
+  {$HINTS OFF}
+  end;
+  {$HINTS ON}
+var R: TRef;
+begin
+  N;
+  R := procedure begin Writeln(InlRoutine); end;
+end;
+procedure T4;
+var I: Integer;
+begin
+  Writeln(I);
+  if I = 0 then
+    Writeln(InlRoutine);
+  if (I = 0) or
+     (InlRoutine = 1) then
+    Writeln;
+  for I := 0 to
+    InlRoutine do
+    Writeln;
+  while I <
+    InlRoutine do
+    Inc(I);
+  repeat
+    Inc(I);
+  until I >
+    InlRoutine;
+  case
+    InlRoutine of
+    1: Writeln;
+  end;
+  Writeln(1,
+    InlRoutine,
+    InlRoutine);
+  begin
+    Writeln;
+    Writeln(InlRoutine);
+  end;
+  with TObject.Create do
+    Writeln(InlRoutine);
+  try
+    Writeln(InlRoutine);
+  finally
+    Writeln(InlRoutine);
+  end;
+  if False then Writeln(InlRoutine);
+  if True then Writeln else Writeln(InlRoutine);
+  while False do Writeln(InlRoutine);
+  Exit;
+  Writeln(InlRoutine);
+end;
+procedure Unused;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  I := InlPT(nil); Writeln(I);
+  I := InlLT; Writeln(I);
+  I := InlRT.A; Writeln(I);
+  I := InlRec(3); Writeln(I);
+  I := InlTry; Writeln(I);
+  InlVarP(I); Writeln(I);
+  S := InlStr('a'); Writeln(S);
+  I := InlBig; Writeln(I);
+  PF := InlRoutine; Writeln(PF);
+  PF := @InlRoutine; Writeln(PF);
+  O := TObj.Create;
+  I := O.Inh; Writeln(I);
+  G := TG<Integer>.Create;
+  I := G.M; Writeln(I);
+  I := TG<Integer>.CM; Writeln(I);
+  I := TGM.GM<Integer>(1); Writeln(I);
+  I := R.Hlp; Writeln(I);
+  I := OtherOwn; Writeln(I);
+  I := FromC; Writeln(I);
+  A := [1];
+  I := InlArr(A); Writeln(I);
+  I := InlUsesSys; Writeln(I);
+  T1; T2; T3; T4;
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UZ;
+function OtherOwn: Integer; inline;
+function FromC: Integer;
+implementation
+uses UY;
+function OtherOwn: Integer; begin Result := GZ; end;
+function FromC: Integer;
+begin
+  Result := InlZ + GY;
+end;
+end.
+@@ UV.pas
+unit UV;
+interface
+function GV: Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV;
+type
+  TObj = class
+    function Inh: Integer; inline;
+  end;
+  TG<T> = class
+    function M: Integer; inline;
+    class function CM: Integer; static; inline;
+  end;
+  TGM = class
+    class function GM<T>(A: T): Integer; static; inline;
+  end;
+  TRec = record
+    A: Integer;
+    class operator Add(const L, R: TRec): TRec; inline;
+    class operator Implicit(const L: TRec): Integer; inline;
+  end;
+  TRecHlp = record helper for TRec
+    function Hlp: Integer; inline;
+  end;
+  TIntHlp = record helper for Integer
+    function HlpI: Integer; inline;
+  end;
+function InlRoutine: Integer; inline;
+function InlPT(O: TY): Integer; inline;
+function InlLT: Integer; inline;
+function InlRT: TRecY; inline;
+function InlRec(N: Integer): Integer; inline;
+function InlTry: Integer; inline;
+procedure InlVarP(var X: Integer); inline;
+function InlStr(const S: string): string; inline;
+function InlBig: Integer; inline;
+function InlArr(const A: TArray<Integer>): Integer; inline;
+function InlUsesSys: Integer; inline;
+implementation
+uses System.SysUtils;
+function TObj.Inh: Integer; begin Result := GY; end;
+function TG<T>.M: Integer; begin Result := GY; end;
+class function TG<T>.CM: Integer; begin Result := GY; end;
+class function TGM.GM<T>(A: T): Integer; begin Result := GY; end;
+class operator TRec.Add(const L, R: TRec): TRec; begin Result.A := GY; end;
+class operator TRec.Implicit(const L: TRec): Integer; begin Result := GY; end;
+function TRecHlp.Hlp: Integer; begin Result := GY; end;
+function TIntHlp.HlpI: Integer; begin Result := GY; end;
+function InlRoutine: Integer; begin Result := GY; end;
+function InlPT(O: TY): Integer; begin Result := GV; end;
+function InlLT: Integer; var R: TRecY; begin Result := GV; R.A := Result; end;
+function InlRT: TRecY; begin Result.A := GV; end;
+function InlRec(N: Integer): Integer; begin if N = 0 then Result := GY else Result := InlRec(N - 1); end;
+function InlTry: Integer; begin try Result := GY; except Result := 0; end; end;
+procedure InlVarP(var X: Integer); begin X := GY; end;
+function InlStr(const S: string): string; begin Result := S + SY; end;
+function InlBig: Integer;
+var I, J: Integer;
+begin
+  Result := 0;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+end;
+function InlArr(const A: TArray<Integer>): Integer; begin Result := GY + Length(A); end;
+function InlUsesSys: Integer; begin Result := StrToInt('1'); end;
+end.
+@@ UY.pas
+unit UY;
+interface
+type
+  TY = class V: Integer; end;
+  TRecY = record A: Integer; end;
+const
+  SY = 'xyz';
+var
+  GVY: Integer;
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+@@ UZ.pas
+unit UZ;
+interface
+function GZ: Integer;
+function InlZ: Integer; inline;
+implementation
+uses UY;
+function GZ: Integer; begin Result := 1; end;
+function InlZ: Integer; begin Result := GY; end;
+end.
+== i02.dpr(101) H2443 Inline function 'InlArr' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(102) H2443 Inline function 'InlUsesSys' has not been expanded because unit 'System.SysUtils' is not specified in USES list
+== i02.dpr(18) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(24) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(31) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(38) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(39) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(42) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(45) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(48) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(52) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(56) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(61) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(64) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(66) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(68) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(72) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(74) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(78) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(81) H2443 Inline function 'InlPT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(82) H2443 Inline function 'InlLT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(83) H2443 Inline function 'InlRT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(84) H2443 Inline function 'InlRec' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(85) H2443 Inline function 'InlTry' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(86) H2443 Inline function 'InlVarP' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(87) H2443 Inline function 'InlStr' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(88) H2443 Inline function 'InlBig' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(92) H2443 Inline function 'TObj.Inh' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(97) H2443 Inline function 'TRecHlp.Hlp' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(98) H2443 Inline function 'OtherOwn' has not been expanded because unit 'UZ' is not specified in USES list
+
+### i02_dcc32 rtl
+@@ i02.dpr
+program i02;
+{$APPTYPE CONSOLE}
+uses UX, UC;
+type
+  TRef = reference to procedure;
+var I: Integer; G: TG<Integer>; R: TRec; S: string; O: TObj; PF: function: Integer; A: TArray<Integer>;
+procedure T1;
+var I: Integer;
+begin
+  I := InlRoutine; Writeln(I);
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  I := InlRoutine; Writeln(I);
+  {$HINTS ON}
+end;
+procedure T3;
+  procedure N;
+  begin
+    Writeln(InlRoutine);
+  {$HINTS OFF}
+  end;
+  {$HINTS ON}
+var R: TRef;
+begin
+  N;
+  R := procedure begin Writeln(InlRoutine); end;
+end;
+procedure T4;
+var I: Integer;
+begin
+  Writeln(I);
+  if I = 0 then
+    Writeln(InlRoutine);
+  if (I = 0) or
+     (InlRoutine = 1) then
+    Writeln;
+  for I := 0 to
+    InlRoutine do
+    Writeln;
+  while I <
+    InlRoutine do
+    Inc(I);
+  repeat
+    Inc(I);
+  until I >
+    InlRoutine;
+  case
+    InlRoutine of
+    1: Writeln;
+  end;
+  Writeln(1,
+    InlRoutine,
+    InlRoutine);
+  begin
+    Writeln;
+    Writeln(InlRoutine);
+  end;
+  with TObject.Create do
+    Writeln(InlRoutine);
+  try
+    Writeln(InlRoutine);
+  finally
+    Writeln(InlRoutine);
+  end;
+  if False then Writeln(InlRoutine);
+  if True then Writeln else Writeln(InlRoutine);
+  while False do Writeln(InlRoutine);
+  Exit;
+  Writeln(InlRoutine);
+end;
+procedure Unused;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  I := InlPT(nil); Writeln(I);
+  I := InlLT; Writeln(I);
+  I := InlRT.A; Writeln(I);
+  I := InlRec(3); Writeln(I);
+  I := InlTry; Writeln(I);
+  InlVarP(I); Writeln(I);
+  S := InlStr('a'); Writeln(S);
+  I := InlBig; Writeln(I);
+  PF := InlRoutine; Writeln(PF);
+  PF := @InlRoutine; Writeln(PF);
+  O := TObj.Create;
+  I := O.Inh; Writeln(I);
+  G := TG<Integer>.Create;
+  I := G.M; Writeln(I);
+  I := TG<Integer>.CM; Writeln(I);
+  I := TGM.GM<Integer>(1); Writeln(I);
+  I := R.Hlp; Writeln(I);
+  I := OtherOwn; Writeln(I);
+  I := FromC; Writeln(I);
+  A := [1];
+  I := InlArr(A); Writeln(I);
+  I := InlUsesSys; Writeln(I);
+  T1; T2; T3; T4;
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UZ;
+function OtherOwn: Integer; inline;
+function FromC: Integer;
+implementation
+uses UY;
+function OtherOwn: Integer; begin Result := GZ; end;
+function FromC: Integer;
+begin
+  Result := InlZ + GY;
+end;
+end.
+@@ UV.pas
+unit UV;
+interface
+function GV: Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV;
+type
+  TObj = class
+    function Inh: Integer; inline;
+  end;
+  TG<T> = class
+    function M: Integer; inline;
+    class function CM: Integer; static; inline;
+  end;
+  TGM = class
+    class function GM<T>(A: T): Integer; static; inline;
+  end;
+  TRec = record
+    A: Integer;
+    class operator Add(const L, R: TRec): TRec; inline;
+    class operator Implicit(const L: TRec): Integer; inline;
+  end;
+  TRecHlp = record helper for TRec
+    function Hlp: Integer; inline;
+  end;
+  TIntHlp = record helper for Integer
+    function HlpI: Integer; inline;
+  end;
+function InlRoutine: Integer; inline;
+function InlPT(O: TY): Integer; inline;
+function InlLT: Integer; inline;
+function InlRT: TRecY; inline;
+function InlRec(N: Integer): Integer; inline;
+function InlTry: Integer; inline;
+procedure InlVarP(var X: Integer); inline;
+function InlStr(const S: string): string; inline;
+function InlBig: Integer; inline;
+function InlArr(const A: TArray<Integer>): Integer; inline;
+function InlUsesSys: Integer; inline;
+implementation
+uses System.SysUtils;
+function TObj.Inh: Integer; begin Result := GY; end;
+function TG<T>.M: Integer; begin Result := GY; end;
+class function TG<T>.CM: Integer; begin Result := GY; end;
+class function TGM.GM<T>(A: T): Integer; begin Result := GY; end;
+class operator TRec.Add(const L, R: TRec): TRec; begin Result.A := GY; end;
+class operator TRec.Implicit(const L: TRec): Integer; begin Result := GY; end;
+function TRecHlp.Hlp: Integer; begin Result := GY; end;
+function TIntHlp.HlpI: Integer; begin Result := GY; end;
+function InlRoutine: Integer; begin Result := GY; end;
+function InlPT(O: TY): Integer; begin Result := GV; end;
+function InlLT: Integer; var R: TRecY; begin Result := GV; R.A := Result; end;
+function InlRT: TRecY; begin Result.A := GV; end;
+function InlRec(N: Integer): Integer; begin if N = 0 then Result := GY else Result := InlRec(N - 1); end;
+function InlTry: Integer; begin try Result := GY; except Result := 0; end; end;
+procedure InlVarP(var X: Integer); begin X := GY; end;
+function InlStr(const S: string): string; begin Result := S + SY; end;
+function InlBig: Integer;
+var I, J: Integer;
+begin
+  Result := 0;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+  for I := 0 to 10 do for J := 0 to 10 do begin Inc(Result, GY); Inc(Result, GVY); if Result > 100 then Result := Result div 2; end;
+end;
+function InlArr(const A: TArray<Integer>): Integer; begin Result := GY + Length(A); end;
+function InlUsesSys: Integer; begin Result := StrToInt('1'); end;
+end.
+@@ UY.pas
+unit UY;
+interface
+type
+  TY = class V: Integer; end;
+  TRecY = record A: Integer; end;
+const
+  SY = 'xyz';
+var
+  GVY: Integer;
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+@@ UZ.pas
+unit UZ;
+interface
+function GZ: Integer;
+function InlZ: Integer; inline;
+implementation
+uses UY;
+function GZ: Integer; begin Result := 1; end;
+function InlZ: Integer; begin Result := GY; end;
+end.
+== i02.dpr(101) H2443 Inline function 'InlArr' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(102) H2443 Inline function 'InlUsesSys' has not been expanded because unit 'System.SysUtils' is not specified in USES list
+== i02.dpr(18) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(24) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(31) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(38) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(39) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(42) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(45) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(48) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(52) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(56) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(61) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(64) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(66) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(68) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(72) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(74) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(78) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(81) H2443 Inline function 'InlPT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(82) H2443 Inline function 'InlLT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(83) H2443 Inline function 'InlRT' has not been expanded because unit 'UV' is not specified in USES list
+== i02.dpr(84) H2443 Inline function 'InlRec' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(85) H2443 Inline function 'InlTry' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(86) H2443 Inline function 'InlVarP' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(87) H2443 Inline function 'InlStr' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(88) H2443 Inline function 'InlBig' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(92) H2443 Inline function 'TObj.Inh' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(97) H2443 Inline function 'TRecHlp.Hlp' has not been expanded because unit 'UY' is not specified in USES list
+== i02.dpr(98) H2443 Inline function 'OtherOwn' has not been expanded because unit 'UZ' is not specified in USES list
+
+### i03 rtl
+@@ i03.dpr
+program i03;
+{$APPTYPE CONSOLE}
+uses UX, UC, System.SysUtils;
+var I: Integer; A: array[0..9] of Integer; H: THolder;
+function F1: Integer;
+begin
+  Exit(
+    InlRoutine);
+end;
+function F2: Integer;
+begin
+  Result := 0;
+  if I = 0 then
+    Result := InlRoutine
+  else
+    Result :=
+      InlRoutine;
+  case I of
+    1:
+      Result := InlRoutine;
+  end;
+  for I := 0 to 3 do
+    Result := Result +
+      InlRoutine;
+  A[
+    InlRoutine] := 1;
+  A[0] := A[1] +
+    InlRoutine;
+  Result := Abs(
+    InlRoutine);
+  var V :=
+    InlRoutine;
+  var W: Integer :=
+    InlRoutine;
+  Result := V + W;
+  if I > 5 then
+    raise Exception.Create(
+      IntToStr(InlRoutine));
+  Writeln(I,
+    InlRoutine);
+  Inc(I,
+    InlRoutine);
+  H.
+    Val := 1;
+  I := H.
+    Val;
+  I := H
+    .M;
+  InlProc(
+    1);
+  I := 1; I :=
+    InlRoutine;
+end;
+begin
+  I := O1; Writeln(I);
+  I := O2; Writeln(I);
+  I := O3; Writeln(I);
+  I := O4; Writeln(I);
+  I := O5; Writeln(I);
+  I := O6; Writeln(I);
+  I := O7; Writeln(I);
+  I := O8; Writeln(I);
+  I := O9; Writeln(I);
+  I := GetHolder.M; Writeln(I);
+  I := GetHolder.Plain; Writeln(I);
+  I := GetHolder.Val; Writeln(I);
+  Writeln(F1, F2);
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UX;
+function GetHolder: THolder;
+implementation
+function GetHolder: THolder; begin Result := nil; end;
+end.
+@@ UV.pas
+unit UV;
+interface
+type TRecV = record A: Integer; end;
+function GV: Integer;
+function FV(A: Integer): Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+function FV(A: Integer): Integer; begin Result := A; end;
+end.
+@@ UW.pas
+unit UW;
+interface
+function GW: Integer;
+function FW(A: Integer): Integer;
+implementation
+function GW: Integer; begin Result := 4; end;
+function FW(A: Integer): Integer; begin Result := A; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV, UW;
+type
+  THolder = class
+  private
+    function GetVal: Integer; inline;
+    procedure SetVal(V: Integer); inline;
+  public
+    function M: Integer; inline;
+    function Plain: Integer; inline;
+    property Val: Integer read GetVal write SetVal;
+  end;
+function InlRoutine: Integer; inline;
+procedure InlProc(A: Integer); inline;
+function O1: Integer; inline;
+function O2: Integer; inline;
+function O3: Integer; inline;
+function O4: Integer; inline;
+function O5: Integer; inline;
+function O6: Integer; inline;
+function O7: Integer; inline;
+function O8: Integer; inline;
+function O9: Integer; inline;
+implementation
+function THolder.GetVal: Integer; begin Result := GY; end;
+procedure THolder.SetVal(V: Integer); begin GVY := V; end;
+function THolder.M: Integer; begin Result := GY; end;
+function THolder.Plain: Integer; begin Result := 1; end;
+function InlRoutine: Integer; begin Result := GY; end;
+procedure InlProc(A: Integer); begin GVY := A; end;
+function O1: Integer; begin Result := FV(GW); end;
+function O2: Integer; begin Result := FV(1) + FW(GY); end;
+function O3: Integer; begin GVY := GW; Result := GV; end;
+function O4: Integer; begin if GW > 0 then Result := GV else Result := GY; end;
+function O5: Integer; begin Result := 1; if Result > 5 then Result := GV; Result := Result + GW; end;
+function O6: Integer; var R: TRecV; begin R.A := GW; Result := R.A; end;
+function O7: Integer; begin Result := FW(FV(GY)); end;
+function O8: Integer; begin Result := GW * (GV + GY); end;
+function O9: Integer; begin Result := -GV + GW; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+var
+  GVY: Integer;
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+== i03.dpr(14) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(16) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(20) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(23) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(25) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(27) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(29) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(32) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(34) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(37) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(39) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(41) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(43) H2443 Inline function 'THolder.SetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(45) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(47) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(49) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(51) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(55) H2443 Inline function 'O1' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(56) H2443 Inline function 'O2' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(57) H2443 Inline function 'O3' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(58) H2443 Inline function 'O4' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(59) H2443 Inline function 'O5' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(60) H2443 Inline function 'O6' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(61) H2443 Inline function 'O7' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(62) H2443 Inline function 'O8' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(63) H2443 Inline function 'O9' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(64) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(66) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(8) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+
+### i03_dcc32 rtl
+@@ i03.dpr
+program i03;
+{$APPTYPE CONSOLE}
+uses UX, UC, System.SysUtils;
+var I: Integer; A: array[0..9] of Integer; H: THolder;
+function F1: Integer;
+begin
+  Exit(
+    InlRoutine);
+end;
+function F2: Integer;
+begin
+  Result := 0;
+  if I = 0 then
+    Result := InlRoutine
+  else
+    Result :=
+      InlRoutine;
+  case I of
+    1:
+      Result := InlRoutine;
+  end;
+  for I := 0 to 3 do
+    Result := Result +
+      InlRoutine;
+  A[
+    InlRoutine] := 1;
+  A[0] := A[1] +
+    InlRoutine;
+  Result := Abs(
+    InlRoutine);
+  var V :=
+    InlRoutine;
+  var W: Integer :=
+    InlRoutine;
+  Result := V + W;
+  if I > 5 then
+    raise Exception.Create(
+      IntToStr(InlRoutine));
+  Writeln(I,
+    InlRoutine);
+  Inc(I,
+    InlRoutine);
+  H.
+    Val := 1;
+  I := H.
+    Val;
+  I := H
+    .M;
+  InlProc(
+    1);
+  I := 1; I :=
+    InlRoutine;
+end;
+begin
+  I := O1; Writeln(I);
+  I := O2; Writeln(I);
+  I := O3; Writeln(I);
+  I := O4; Writeln(I);
+  I := O5; Writeln(I);
+  I := O6; Writeln(I);
+  I := O7; Writeln(I);
+  I := O8; Writeln(I);
+  I := O9; Writeln(I);
+  I := GetHolder.M; Writeln(I);
+  I := GetHolder.Plain; Writeln(I);
+  I := GetHolder.Val; Writeln(I);
+  Writeln(F1, F2);
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UX;
+function GetHolder: THolder;
+implementation
+function GetHolder: THolder; begin Result := nil; end;
+end.
+@@ UV.pas
+unit UV;
+interface
+type TRecV = record A: Integer; end;
+function GV: Integer;
+function FV(A: Integer): Integer;
+implementation
+function GV: Integer; begin Result := 3; end;
+function FV(A: Integer): Integer; begin Result := A; end;
+end.
+@@ UW.pas
+unit UW;
+interface
+function GW: Integer;
+function FW(A: Integer): Integer;
+implementation
+function GW: Integer; begin Result := 4; end;
+function FW(A: Integer): Integer; begin Result := A; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY, UV, UW;
+type
+  THolder = class
+  private
+    function GetVal: Integer; inline;
+    procedure SetVal(V: Integer); inline;
+  public
+    function M: Integer; inline;
+    function Plain: Integer; inline;
+    property Val: Integer read GetVal write SetVal;
+  end;
+function InlRoutine: Integer; inline;
+procedure InlProc(A: Integer); inline;
+function O1: Integer; inline;
+function O2: Integer; inline;
+function O3: Integer; inline;
+function O4: Integer; inline;
+function O5: Integer; inline;
+function O6: Integer; inline;
+function O7: Integer; inline;
+function O8: Integer; inline;
+function O9: Integer; inline;
+implementation
+function THolder.GetVal: Integer; begin Result := GY; end;
+procedure THolder.SetVal(V: Integer); begin GVY := V; end;
+function THolder.M: Integer; begin Result := GY; end;
+function THolder.Plain: Integer; begin Result := 1; end;
+function InlRoutine: Integer; begin Result := GY; end;
+procedure InlProc(A: Integer); begin GVY := A; end;
+function O1: Integer; begin Result := FV(GW); end;
+function O2: Integer; begin Result := FV(1) + FW(GY); end;
+function O3: Integer; begin GVY := GW; Result := GV; end;
+function O4: Integer; begin if GW > 0 then Result := GV else Result := GY; end;
+function O5: Integer; begin Result := 1; if Result > 5 then Result := GV; Result := Result + GW; end;
+function O6: Integer; var R: TRecV; begin R.A := GW; Result := R.A; end;
+function O7: Integer; begin Result := FW(FV(GY)); end;
+function O8: Integer; begin Result := GW * (GV + GY); end;
+function O9: Integer; begin Result := -GV + GW; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+var
+  GVY: Integer;
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+== i03.dpr(14) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(16) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(20) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(23) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(25) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(27) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(29) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(32) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(34) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(37) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(39) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(41) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(43) H2443 Inline function 'THolder.SetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(45) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(47) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(49) H2443 Inline function 'InlProc' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(51) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(55) H2443 Inline function 'O1' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(56) H2443 Inline function 'O2' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(57) H2443 Inline function 'O3' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(58) H2443 Inline function 'O4' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(59) H2443 Inline function 'O5' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(60) H2443 Inline function 'O6' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(61) H2443 Inline function 'O7' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(62) H2443 Inline function 'O8' has not been expanded because unit 'UW' is not specified in USES list
+== i03.dpr(63) H2443 Inline function 'O9' has not been expanded because unit 'UV' is not specified in USES list
+== i03.dpr(64) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(66) H2443 Inline function 'THolder.GetVal' has not been expanded because unit 'UY' is not specified in USES list
+== i03.dpr(8) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+
+### i04 rtl
+@@ i04.dpr
+program i04;
+{$APPTYPE CONSOLE}
+uses UA, UB, UD, UE;
+begin
+  Writeln(HA, HB, CallsX, CallsX2, HD, HE);
+end.
+@@ UA.pas
+unit UA;
+interface
+function HA: Integer; inline;
+function HA2: Integer;
+function HA3: Integer; inline;
+implementation
+uses UG;
+function HA: Integer;
+begin
+  Result := G;
+  Result := Result + GN;
+end;
+function HA2: Integer;
+begin
+  Result := G;
+end;
+function HA3: Integer;
+begin
+  Result := G +
+    G;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+end.
+@@ UB.pas
+unit UB;
+interface
+uses UG;
+function HB: Integer; inline;
+implementation
+function HB: Integer;
+begin
+  Result := G;
+end;
+end.
+@@ UD.pas
+unit UD;
+interface
+type
+  TD = class
+    function M: Integer; inline;
+    function GetP: Integer; inline;
+    property P: Integer read GetP;
+  end;
+function HD: Integer; inline;
+function CallsX: Integer;
+function CallsX2: Integer;
+implementation
+uses UG, UX;
+function TD.M: Integer; begin Result := G; end;
+function TD.GetP: Integer; begin Result := TG.Create.Q; end;
+function HD: Integer;
+begin
+  Result := XF;
+end;
+function CallsX: Integer;
+begin
+  Result := XF;
+end;
+function CallsX2: Integer;
+begin
+  Result := XF2;
+end;
+end.
+@@ UE.pas
+unit UE;
+interface
+function HE: Integer;
+implementation
+uses UG;
+function HE: Integer; inline;
+begin
+  Result := G;
+end;
+function HE2: Integer; inline;
+begin
+  Result := G;
+end;
+end.
+@@ UG.pas
+unit UG;
+interface
+type
+  TG = class
+    function GetQ: Integer; inline;
+    property Q: Integer read GetQ;
+  end;
+function G: Integer; inline;
+function GN: Integer;
+implementation
+function TG.GetQ: Integer; begin Result := 1; end;
+function G: Integer; begin Result := 1; end;
+function GN: Integer; begin Result := 2; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+function XF: Integer; inline;
+function XF2: Integer; inline;
+implementation
+uses UG;
+function XF: Integer; begin Result := GN; end;
+function XF2: Integer; begin Result := 5; end;
+end.
+== UA.pas(12) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(14) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(15) H2445 Inline function 'TG.GetQ' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(19) H2445 Inline function 'XF' has not been expanded because its unit 'UX' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UE.pas(13) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UE.pas(9) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== i04.dpr(5) H2443 Inline function 'HA' has not been expanded because unit 'UG' is not specified in USES list
+== i04.dpr(5) H2443 Inline function 'HD' has not been expanded because unit 'UX' is not specified in USES list
+
+### i04_dcc32 rtl
+@@ i04.dpr
+program i04;
+{$APPTYPE CONSOLE}
+uses UA, UB, UD, UE;
+begin
+  Writeln(HA, HB, CallsX, CallsX2, HD, HE);
+end.
+@@ UA.pas
+unit UA;
+interface
+function HA: Integer; inline;
+function HA2: Integer;
+function HA3: Integer; inline;
+implementation
+uses UG;
+function HA: Integer;
+begin
+  Result := G;
+  Result := Result + GN;
+end;
+function HA2: Integer;
+begin
+  Result := G;
+end;
+function HA3: Integer;
+begin
+  Result := G +
+    G;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+end.
+@@ UB.pas
+unit UB;
+interface
+uses UG;
+function HB: Integer; inline;
+implementation
+function HB: Integer;
+begin
+  Result := G;
+end;
+end.
+@@ UD.pas
+unit UD;
+interface
+type
+  TD = class
+    function M: Integer; inline;
+    function GetP: Integer; inline;
+    property P: Integer read GetP;
+  end;
+function HD: Integer; inline;
+function CallsX: Integer;
+function CallsX2: Integer;
+implementation
+uses UG, UX;
+function TD.M: Integer; begin Result := G; end;
+function TD.GetP: Integer; begin Result := TG.Create.Q; end;
+function HD: Integer;
+begin
+  Result := XF;
+end;
+function CallsX: Integer;
+begin
+  Result := XF;
+end;
+function CallsX2: Integer;
+begin
+  Result := XF2;
+end;
+end.
+@@ UE.pas
+unit UE;
+interface
+function HE: Integer;
+implementation
+uses UG;
+function HE: Integer; inline;
+begin
+  Result := G;
+end;
+function HE2: Integer; inline;
+begin
+  Result := G;
+end;
+end.
+@@ UG.pas
+unit UG;
+interface
+type
+  TG = class
+    function GetQ: Integer; inline;
+    property Q: Integer read GetQ;
+  end;
+function G: Integer; inline;
+function GN: Integer;
+implementation
+function TG.GetQ: Integer; begin Result := 1; end;
+function G: Integer; begin Result := 1; end;
+function GN: Integer; begin Result := 2; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+function XF: Integer; inline;
+function XF2: Integer; inline;
+implementation
+uses UG;
+function XF: Integer; begin Result := GN; end;
+function XF2: Integer; begin Result := 5; end;
+end.
+== UA.pas(12) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(14) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(15) H2445 Inline function 'TG.GetQ' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UD.pas(19) H2445 Inline function 'XF' has not been expanded because its unit 'UX' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UE.pas(13) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UE.pas(9) H2445 Inline function 'G' has not been expanded because its unit 'UG' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== i04.dpr(5) H2443 Inline function 'HA' has not been expanded because unit 'UG' is not specified in USES list
+== i04.dpr(5) H2443 Inline function 'HD' has not been expanded because unit 'UX' is not specified in USES list
+
+### i05 rtl
+@@ i05.dpr
+program i05;
+{$APPTYPE CONSOLE}
+uses UC, UK;
+var I: Integer;
+function F1: Integer;
+var L: Integer; H: THolderAlias;
+begin
+  H := GetHolder;
+  L :=
+    H.Plain;
+  L := L +
+    H.Field;
+  Result :=
+    H.Own;
+  L :=
+    H.Glob + L;
+  with H do
+  begin
+    L := L + 1;
+    Result :=
+      Plain + L;
+  end;
+  L :=
+    KA;
+  Result := Result + L;
+  Result :=
+    KB;
+  I :=
+    KC;
+end;
+begin
+  I := GetHolder.Plain; Writeln(I);
+  I := GetHolder.Field; Writeln(I);
+  I := GetHolder.Own; Writeln(I);
+  I := GetHolder.Glob; Writeln(I);
+  I := GetHolder.Later; Writeln(I);
+  I := GetHolder.Early; Writeln(I);
+  I := GetHolder.PropF; Writeln(I);
+  I := GetHolder.Chain; Writeln(I);
+  I := KA + KB + KC + KD + KE + KF; Writeln(I);
+  Writeln(F1);
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UX;
+type THolderAlias = THolder;
+function GetHolder: THolder;
+implementation
+function GetHolder: THolder; begin Result := nil; end;
+end.
+@@ UK.pas
+unit UK;
+interface
+uses UM;
+function KA: Integer; inline;
+function KB: Integer; inline;
+function KC: Integer; inline;
+function KD: Integer; inline;
+function KE: Integer; inline;
+function KF: Integer; inline;
+implementation
+uses UN;
+function KA: Integer; begin Result := MInl; end;
+function KB: Integer; begin Result := MInlNeedsN; end;
+function KC: Integer; begin Result := NInl; end;
+function KD: Integer; begin Result := MInlSelf; end;
+function KE: Integer; begin Result := NInl + NInl + MInlNeedsN; end;
+function KF: Integer;
+begin
+  Result := NInl +
+    NPlain;
+  Result := Result + NInl;
+end;
+end.
+@@ UM.pas
+unit UM;
+interface
+function MPlain: Integer;
+function MInl: Integer; inline;
+function MInlNeedsN: Integer; inline;
+function MInlSelf: Integer; inline;
+implementation
+uses UN;
+function MPlain: Integer; begin Result := 1; end;
+function MInl: Integer; begin Result := 5; end;
+function MInlNeedsN: Integer; begin Result := NPlain; end;
+function MInlSelf: Integer; begin Result := MPlain; end;
+end.
+@@ UN.pas
+unit UN;
+interface
+function NPlain: Integer;
+function NInl: Integer; inline;
+implementation
+function NPlain: Integer; begin Result := 7; end;
+function NInl: Integer; begin Result := 8; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+type
+  THolder = class
+    FField: Integer;
+    function OwnPlain: Integer;
+    function EarlyInl: Integer; inline;
+    function Plain: Integer; inline;
+    function Field: Integer; inline;
+    function Own: Integer; inline;
+    function Glob: Integer; inline;
+    function Later: Integer; inline;
+    function Early: Integer; inline;
+    function Chain: Integer; inline;
+    function LaterInl: Integer; inline;
+    property PropF: Integer read FField;
+  end;
+var GX: Integer;
+implementation
+function THolder.OwnPlain: Integer; begin Result := 1; end;
+function THolder.EarlyInl: Integer; begin Result := 2; end;
+function THolder.Plain: Integer; begin Result := 1; end;
+function THolder.Field: Integer; begin Result := FField; end;
+function THolder.Own: Integer; begin Result := OwnPlain; end;
+function THolder.Glob: Integer; begin Result := GX; end;
+function THolder.Later: Integer; begin Result := LaterInl; end;
+function THolder.Early: Integer; begin Result := EarlyInl; end;
+function THolder.Chain: Integer; begin Result := Early + Plain; end;
+function THolder.LaterInl: Integer; begin Result := 3; end;
+end.
+== UK.pas(14) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UK.pas(16) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UK.pas(22) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== i05.dpr(11) H2443 Inline function 'THolder.Field' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(13) H2443 Inline function 'THolder.Own' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(15) H2443 Inline function 'THolder.Glob' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(20) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(26) H2443 Inline function 'KB' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(28) H2443 Inline function 'KC' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(32) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(33) H2443 Inline function 'THolder.Field' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(34) H2443 Inline function 'THolder.Own' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(35) H2443 Inline function 'THolder.Glob' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(36) H2443 Inline function 'THolder.Later' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(37) H2443 Inline function 'THolder.Early' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(39) H2443 Inline function 'THolder.Chain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KB' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KC' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KD' has not been expanded because unit 'UM' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KE' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KF' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(9) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+
+### i05_dcc32 rtl
+@@ i05.dpr
+program i05;
+{$APPTYPE CONSOLE}
+uses UC, UK;
+var I: Integer;
+function F1: Integer;
+var L: Integer; H: THolderAlias;
+begin
+  H := GetHolder;
+  L :=
+    H.Plain;
+  L := L +
+    H.Field;
+  Result :=
+    H.Own;
+  L :=
+    H.Glob + L;
+  with H do
+  begin
+    L := L + 1;
+    Result :=
+      Plain + L;
+  end;
+  L :=
+    KA;
+  Result := Result + L;
+  Result :=
+    KB;
+  I :=
+    KC;
+end;
+begin
+  I := GetHolder.Plain; Writeln(I);
+  I := GetHolder.Field; Writeln(I);
+  I := GetHolder.Own; Writeln(I);
+  I := GetHolder.Glob; Writeln(I);
+  I := GetHolder.Later; Writeln(I);
+  I := GetHolder.Early; Writeln(I);
+  I := GetHolder.PropF; Writeln(I);
+  I := GetHolder.Chain; Writeln(I);
+  I := KA + KB + KC + KD + KE + KF; Writeln(I);
+  Writeln(F1);
+end.
+@@ UC.pas
+unit UC;
+interface
+uses UX;
+type THolderAlias = THolder;
+function GetHolder: THolder;
+implementation
+function GetHolder: THolder; begin Result := nil; end;
+end.
+@@ UK.pas
+unit UK;
+interface
+uses UM;
+function KA: Integer; inline;
+function KB: Integer; inline;
+function KC: Integer; inline;
+function KD: Integer; inline;
+function KE: Integer; inline;
+function KF: Integer; inline;
+implementation
+uses UN;
+function KA: Integer; begin Result := MInl; end;
+function KB: Integer; begin Result := MInlNeedsN; end;
+function KC: Integer; begin Result := NInl; end;
+function KD: Integer; begin Result := MInlSelf; end;
+function KE: Integer; begin Result := NInl + NInl + MInlNeedsN; end;
+function KF: Integer;
+begin
+  Result := NInl +
+    NPlain;
+  Result := Result + NInl;
+end;
+end.
+@@ UM.pas
+unit UM;
+interface
+function MPlain: Integer;
+function MInl: Integer; inline;
+function MInlNeedsN: Integer; inline;
+function MInlSelf: Integer; inline;
+implementation
+uses UN;
+function MPlain: Integer; begin Result := 1; end;
+function MInl: Integer; begin Result := 5; end;
+function MInlNeedsN: Integer; begin Result := NPlain; end;
+function MInlSelf: Integer; begin Result := MPlain; end;
+end.
+@@ UN.pas
+unit UN;
+interface
+function NPlain: Integer;
+function NInl: Integer; inline;
+implementation
+function NPlain: Integer; begin Result := 7; end;
+function NInl: Integer; begin Result := 8; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+type
+  THolder = class
+    FField: Integer;
+    function OwnPlain: Integer;
+    function EarlyInl: Integer; inline;
+    function Plain: Integer; inline;
+    function Field: Integer; inline;
+    function Own: Integer; inline;
+    function Glob: Integer; inline;
+    function Later: Integer; inline;
+    function Early: Integer; inline;
+    function Chain: Integer; inline;
+    function LaterInl: Integer; inline;
+    property PropF: Integer read FField;
+  end;
+var GX: Integer;
+implementation
+function THolder.OwnPlain: Integer; begin Result := 1; end;
+function THolder.EarlyInl: Integer; begin Result := 2; end;
+function THolder.Plain: Integer; begin Result := 1; end;
+function THolder.Field: Integer; begin Result := FField; end;
+function THolder.Own: Integer; begin Result := OwnPlain; end;
+function THolder.Glob: Integer; begin Result := GX; end;
+function THolder.Later: Integer; begin Result := LaterInl; end;
+function THolder.Early: Integer; begin Result := EarlyInl; end;
+function THolder.Chain: Integer; begin Result := Early + Plain; end;
+function THolder.LaterInl: Integer; begin Result := 3; end;
+end.
+== UK.pas(14) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UK.pas(16) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== UK.pas(22) H2445 Inline function 'NInl' has not been expanded because its unit 'UN' is specified in USES statement of IMPLEMENTATION section and current function is inline function or being inline function
+== i05.dpr(11) H2443 Inline function 'THolder.Field' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(13) H2443 Inline function 'THolder.Own' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(15) H2443 Inline function 'THolder.Glob' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(20) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(26) H2443 Inline function 'KB' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(28) H2443 Inline function 'KC' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(32) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(33) H2443 Inline function 'THolder.Field' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(34) H2443 Inline function 'THolder.Own' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(35) H2443 Inline function 'THolder.Glob' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(36) H2443 Inline function 'THolder.Later' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(37) H2443 Inline function 'THolder.Early' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(39) H2443 Inline function 'THolder.Chain' has not been expanded because unit 'UX' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KB' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KC' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KD' has not been expanded because unit 'UM' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KE' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(40) H2443 Inline function 'KF' has not been expanded because unit 'UN' is not specified in USES list
+== i05.dpr(9) H2443 Inline function 'THolder.Plain' has not been expanded because unit 'UX' is not specified in USES list
+
+### j01 rtl
+@@ j01.dpr
+program j01;
+{$APPTYPE CONSOLE}
+uses System.Classes, System.Contnrs;
+type
+  TA1 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get; default;
+  end;
+  TA2 = class(TObjectList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get; default;
+  end;
+  TA3 = class(TList)
+    function Get(Index: NativeInt): TObject;
+    property Items[Index: NativeInt]: TObject read Get; default;
+  end;
+  TA4 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Other[Index: Integer]: TObject read Get; default;
+  end;
+  TA5 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get;
+  end;
+  TBase = class
+    function GetN(Index: NativeInt): Integer;
+    function GetI(Index: Integer): Integer;
+    function GetI64(Index: Int64): Integer;
+    function GetC(Index: Cardinal): Integer;
+    function GetB(Index: Byte): Integer;
+    function GetS(const Index: string): Integer;
+    function GetNU(Index: NativeUInt): Integer;
+    function GetE(Index: Boolean): Integer;
+  end;
+  TBN = class(TBase) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TBI = class(TBase) property Items[Index: Integer]: Integer read GetI; default; end;
+  TB64 = class(TBase) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TBC = class(TBase) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TBB = class(TBase) property Items[Index: Byte]: Integer read GetB; default; end;
+  TBS = class(TBase) property Items[const Index: string]: Integer read GetS; default; end;
+  TBNU = class(TBase) property Items[Index: NativeUInt]: Integer read GetNU; default; end;
+  TBnd = class(TBase) property Items[Index: NativeInt]: Integer read GetN; end;
+  TN_I = class(TBN) property Items[Index: Integer]: Integer read GetI; default; end;
+  TN_N = class(TBN) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TN_64 = class(TBN) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TN_C = class(TBN) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TN_B = class(TBN) property Items[Index: Byte]: Integer read GetB; default; end;
+  TN_S = class(TBN) property Items[const Index: string]: Integer read GetS; default; end;
+  TN_NU = class(TBN) property Items[Index: NativeUInt]: Integer read GetNU; default; end;
+  TN_E = class(TBN) property Items[Index: Boolean]: Integer read GetE; default; end;
+  TN_Io = class(TBN) property Other[Index: Integer]: Integer read GetI; default; end;
+  TN_Ind = class(TBN) property Items[Index: Integer]: Integer read GetI; end;
+  TI_N = class(TBI) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TI_I = class(TBI) property Items[Index: Integer]: Integer read GetI; default; end;
+  TI_64 = class(TBI) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TI_C = class(TBI) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TI_B = class(TBI) property Items[Index: Byte]: Integer read GetB; default; end;
+  T64_I = class(TB64) property Items[Index: Integer]: Integer read GetI; default; end;
+  T64_N = class(TB64) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TC_I = class(TBC) property Items[Index: Integer]: Integer read GetI; default; end;
+  TB_I = class(TBB) property Items[Index: Integer]: Integer read GetI; default; end;
+  TS_I = class(TBS) property Items[Index: Integer]: Integer read GetI; default; end;
+  TNU_I = class(TBNU) property Items[Index: Integer]: Integer read GetI; default; end;
+  TNU_N = class(TBNU) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  Tnd_I = class(TBnd) property Items[Index: Integer]: Integer read GetI; default; end;
+  TMid = class(TBN) end;
+  TMid_I = class(TMid) property Items[Index: Integer]: Integer read GetI; default; end;
+  {$WARN OVERLOADING_ARRAY_PROPERTY OFF}
+  TOff = class(TBN) property Items[Index: Integer]: Integer read GetI; default; end;
+  {$WARN OVERLOADING_ARRAY_PROPERTY ON}
+  TS1 = class(TBN) property {$WARN OVERLOADING_ARRAY_PROPERTY OFF}Items{$WARN OVERLOADING_ARRAY_PROPERTY ON}[Index: Integer]: Integer read GetI; default; end;
+  TS2 = class(TBN) property Items[Index: Integer]: Integer read GetI{$WARN OVERLOADING_ARRAY_PROPERTY OFF};{$WARN OVERLOADING_ARRAY_PROPERTY ON} default; end;
+  TS3 = class(TBN) property Items[Index: Integer]: Integer read GetI; {$WARN OVERLOADING_ARRAY_PROPERTY OFF}default{$WARN OVERLOADING_ARRAY_PROPERTY ON}; end;
+  TS4 = class(TBN) property Items[Index: Integer]: Integer read GetI; default{$WARN OVERLOADING_ARRAY_PROPERTY OFF};{$WARN OVERLOADING_ARRAY_PROPERTY ON} end;
+  TS5 = class(TBN) property Items[Index: Integer]: Integer read GetI; default; {$WARN OVERLOADING_ARRAY_PROPERTY OFF}end{$WARN OVERLOADING_ARRAY_PROPERTY ON};
+  TS6 = class(TBN)
+    property Items[Index: Integer]: Integer
+      read GetI;
+      default;
+  end;
+function TA1.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA2.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA3.Get(Index: NativeInt): TObject; begin Result := nil; end;
+function TA4.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA5.Get(Index: Integer): TObject; begin Result := nil; end;
+function TBase.GetN(Index: NativeInt): Integer; begin Result := 0; end;
+function TBase.GetI(Index: Integer): Integer; begin Result := 0; end;
+function TBase.GetI64(Index: Int64): Integer; begin Result := 0; end;
+function TBase.GetC(Index: Cardinal): Integer; begin Result := 0; end;
+function TBase.GetB(Index: Byte): Integer; begin Result := 0; end;
+function TBase.GetS(const Index: string): Integer; begin Result := 0; end;
+function TBase.GetNU(Index: NativeUInt): Integer; begin Result := 0; end;
+function TBase.GetE(Index: Boolean): Integer; begin Result := 0; end;
+begin
+end.
+== j01.dpr(12) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(24) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(43) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(46) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(47) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(49) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(52) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(53) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(55) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(56) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(57) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(58) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(60) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(61) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(63) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(64) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(65) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(67) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(71) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(72) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(73) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(74) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(8) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(80) W1075 Overloading a similar index type by declaring an array property 'Items'
+
+### j01_dcc32 rtl
+@@ j01.dpr
+program j01;
+{$APPTYPE CONSOLE}
+uses System.Classes, System.Contnrs;
+type
+  TA1 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get; default;
+  end;
+  TA2 = class(TObjectList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get; default;
+  end;
+  TA3 = class(TList)
+    function Get(Index: NativeInt): TObject;
+    property Items[Index: NativeInt]: TObject read Get; default;
+  end;
+  TA4 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Other[Index: Integer]: TObject read Get; default;
+  end;
+  TA5 = class(TList)
+    function Get(Index: Integer): TObject;
+    property Items[Index: Integer]: TObject read Get;
+  end;
+  TBase = class
+    function GetN(Index: NativeInt): Integer;
+    function GetI(Index: Integer): Integer;
+    function GetI64(Index: Int64): Integer;
+    function GetC(Index: Cardinal): Integer;
+    function GetB(Index: Byte): Integer;
+    function GetS(const Index: string): Integer;
+    function GetNU(Index: NativeUInt): Integer;
+    function GetE(Index: Boolean): Integer;
+  end;
+  TBN = class(TBase) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TBI = class(TBase) property Items[Index: Integer]: Integer read GetI; default; end;
+  TB64 = class(TBase) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TBC = class(TBase) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TBB = class(TBase) property Items[Index: Byte]: Integer read GetB; default; end;
+  TBS = class(TBase) property Items[const Index: string]: Integer read GetS; default; end;
+  TBNU = class(TBase) property Items[Index: NativeUInt]: Integer read GetNU; default; end;
+  TBnd = class(TBase) property Items[Index: NativeInt]: Integer read GetN; end;
+  TN_I = class(TBN) property Items[Index: Integer]: Integer read GetI; default; end;
+  TN_N = class(TBN) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TN_64 = class(TBN) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TN_C = class(TBN) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TN_B = class(TBN) property Items[Index: Byte]: Integer read GetB; default; end;
+  TN_S = class(TBN) property Items[const Index: string]: Integer read GetS; default; end;
+  TN_NU = class(TBN) property Items[Index: NativeUInt]: Integer read GetNU; default; end;
+  TN_E = class(TBN) property Items[Index: Boolean]: Integer read GetE; default; end;
+  TN_Io = class(TBN) property Other[Index: Integer]: Integer read GetI; default; end;
+  TN_Ind = class(TBN) property Items[Index: Integer]: Integer read GetI; end;
+  TI_N = class(TBI) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TI_I = class(TBI) property Items[Index: Integer]: Integer read GetI; default; end;
+  TI_64 = class(TBI) property Items[Index: Int64]: Integer read GetI64; default; end;
+  TI_C = class(TBI) property Items[Index: Cardinal]: Integer read GetC; default; end;
+  TI_B = class(TBI) property Items[Index: Byte]: Integer read GetB; default; end;
+  T64_I = class(TB64) property Items[Index: Integer]: Integer read GetI; default; end;
+  T64_N = class(TB64) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  TC_I = class(TBC) property Items[Index: Integer]: Integer read GetI; default; end;
+  TB_I = class(TBB) property Items[Index: Integer]: Integer read GetI; default; end;
+  TS_I = class(TBS) property Items[Index: Integer]: Integer read GetI; default; end;
+  TNU_I = class(TBNU) property Items[Index: Integer]: Integer read GetI; default; end;
+  TNU_N = class(TBNU) property Items[Index: NativeInt]: Integer read GetN; default; end;
+  Tnd_I = class(TBnd) property Items[Index: Integer]: Integer read GetI; default; end;
+  TMid = class(TBN) end;
+  TMid_I = class(TMid) property Items[Index: Integer]: Integer read GetI; default; end;
+  {$WARN OVERLOADING_ARRAY_PROPERTY OFF}
+  TOff = class(TBN) property Items[Index: Integer]: Integer read GetI; default; end;
+  {$WARN OVERLOADING_ARRAY_PROPERTY ON}
+  TS1 = class(TBN) property {$WARN OVERLOADING_ARRAY_PROPERTY OFF}Items{$WARN OVERLOADING_ARRAY_PROPERTY ON}[Index: Integer]: Integer read GetI; default; end;
+  TS2 = class(TBN) property Items[Index: Integer]: Integer read GetI{$WARN OVERLOADING_ARRAY_PROPERTY OFF};{$WARN OVERLOADING_ARRAY_PROPERTY ON} default; end;
+  TS3 = class(TBN) property Items[Index: Integer]: Integer read GetI; {$WARN OVERLOADING_ARRAY_PROPERTY OFF}default{$WARN OVERLOADING_ARRAY_PROPERTY ON}; end;
+  TS4 = class(TBN) property Items[Index: Integer]: Integer read GetI; default{$WARN OVERLOADING_ARRAY_PROPERTY OFF};{$WARN OVERLOADING_ARRAY_PROPERTY ON} end;
+  TS5 = class(TBN) property Items[Index: Integer]: Integer read GetI; default; {$WARN OVERLOADING_ARRAY_PROPERTY OFF}end{$WARN OVERLOADING_ARRAY_PROPERTY ON};
+  TS6 = class(TBN)
+    property Items[Index: Integer]: Integer
+      read GetI;
+      default;
+  end;
+function TA1.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA2.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA3.Get(Index: NativeInt): TObject; begin Result := nil; end;
+function TA4.Get(Index: Integer): TObject; begin Result := nil; end;
+function TA5.Get(Index: Integer): TObject; begin Result := nil; end;
+function TBase.GetN(Index: NativeInt): Integer; begin Result := 0; end;
+function TBase.GetI(Index: Integer): Integer; begin Result := 0; end;
+function TBase.GetI64(Index: Int64): Integer; begin Result := 0; end;
+function TBase.GetC(Index: Cardinal): Integer; begin Result := 0; end;
+function TBase.GetB(Index: Byte): Integer; begin Result := 0; end;
+function TBase.GetS(const Index: string): Integer; begin Result := 0; end;
+function TBase.GetNU(Index: NativeUInt): Integer; begin Result := 0; end;
+function TBase.GetE(Index: Boolean): Integer; begin Result := 0; end;
+begin
+end.
+== j01.dpr(45) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(46) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(47) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(49) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(55) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(56) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(57) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(58) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(59) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(60) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(61) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(63) W1075 Overloading a similar index type by declaring an array property 'Items'
+== j01.dpr(64) W1075 Overloading a similar index type by declaring an array property 'Items'
+
+### k01 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k01.dpr
+program k01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+  PRec = ^TRec;
+  TC = class end;
+  TCC = class of TC;
+  TProc = procedure;
+  TMeth = procedure of object;
+  TMyInt = type Integer;
+  TMyPtr = type Pointer;
+  TSub = 0..9;
+  IMy = interface end;
+var
+  P: Pointer; PI_: PInteger; PC: PChar; PA: PAnsiChar; PR: PRec; O: TObject; C: TC; CR: TClass; CC: TCC;
+  PrV: TProc; Me: TMeth; Intf: IInterface; IM: IMy; S: string; A: AnsiString; W: WideString; DA: TArray<Integer>;
+  I: Integer; Ca: Cardinal; I64: Int64; U64: UInt64; NI: NativeInt; NU: NativeUInt; B: Byte; Wo: Word; Sh: ShortInt; Sm: SmallInt;
+  Bo: Boolean; Ch: Char; E: TE; MI: TMyInt; MP: TMyPtr; Su: TSub; LW: LongWord; LI: LongInt; D: Double;
+begin
+  I := Integer(P);
+  Ca := Cardinal(P);
+  I64 := Int64(P);
+  U64 := UInt64(P);
+  NI := NativeInt(P);
+  NU := NativeUInt(P);
+  B := Byte(P);
+  Wo := Word(P);
+  Sh := ShortInt(P);
+  Sm := SmallInt(P);
+  LW := LongWord(P);
+  LI := LongInt(P);
+  MI := TMyInt(P);
+  Bo := Boolean(P);
+  Ch := Char(P);
+  Su := TSub(P);
+  P := Pointer(I);
+  P := Pointer(Ca);
+  P := Pointer(I64);
+  P := Pointer(U64);
+  P := Pointer(NI);
+  P := Pointer(NU);
+  P := Pointer(B);
+  P := Pointer(Wo);
+  P := Pointer(MI);
+  P := Pointer(Bo);
+  P := Pointer(Ch);
+  P := Pointer(Su);
+  P := Pointer(1);
+  P := Pointer(0);
+  P := Pointer($FFFFFFFF);
+  P := Pointer(-1);
+  P := Pointer(I + 1);
+  PI_ := PInteger(I);
+  PC := PChar(I);
+  PA := PAnsiChar(I);
+  PR := PRec(I);
+  MP := TMyPtr(I);
+  I := Integer(PI_);
+  I := Integer(PC);
+  I := Integer(PA);
+  I := Integer(PR);
+  I := Integer(MP);
+  I := Integer(O);
+  I := Integer(C);
+  I := Integer(CR);
+  I := Integer(CC);
+  I := Integer(@PrV);
+  I := Integer(DA);
+  I := Integer(@I);
+  I := Integer(nil);
+  O := TObject(I);
+  C := TC(I);
+  CR := TClass(I);
+  CC := TCC(I);
+  NI := NativeInt(O);
+  NI := NativeInt(CR);
+  NI := NativeInt(Intf);
+  NI := NativeInt(S);
+  O := TObject(NI);
+  O := TObject(P);
+  P := Pointer(O);
+  P := Pointer(CR);
+  P := Pointer(Intf);
+  P := Pointer(S);
+  P := Pointer(DA);
+  P := Pointer(PC);
+  P := Pointer(PR);
+  PC := PChar(P);
+  PC := PChar(S);
+  PC := PChar(PA);
+  PR := PRec(P);
+  PR := PRec(PI_);
+  C := TC(O);
+  C := TC(P);
+  O := TObject(C);
+  O := TObject(CR);
+  CR := TClass(O);
+  CR := TClass(P);
+  Intf := IInterface(P);
+  IM := IMy(Intf);
+  S := string(P);
+  S := string(PC);
+  I := Integer(Ca);
+  I := Integer(I64);
+  Ca := Cardinal(I);
+  D := Double(I64);
+  I := PInteger(P)^;
+  I := Integer(P^);
+  I := Integer(Pointer(I));
+  P := Pointer(Integer(P));
+  I := Integer(
+    P
+    );
+  I := Integer(P) + Integer(O);
+  I := Integer(P{$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF}){$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON};
+  I := Integer(P){$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF};{$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON}
+  I := Integer({$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF}P{$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON});
+end.
+== k01.dpr(110) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'Pointer'
+== k01.dpr(110) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(111) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'Pointer'
+== k01.dpr(111) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(114) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(115) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(115) W1076 Typecasting between pointer and narrower integer types: from 'TObject' to 'Integer'
+== k01.dpr(116) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(118) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(21) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(22) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Cardinal'
+== k01.dpr(27) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Byte'
+== k01.dpr(28) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Word'
+== k01.dpr(29) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'ShortInt'
+== k01.dpr(30) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'SmallInt'
+== k01.dpr(31) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Cardinal'
+== k01.dpr(32) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(33) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'TMyInt'
+== k01.dpr(35) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Char'
+== k01.dpr(36) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'TSub'
+== k01.dpr(37) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'Pointer'
+== k01.dpr(38) W1076 Typecasting between pointer and narrower integer types: from 'Cardinal' to 'Pointer'
+== k01.dpr(43) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'Pointer'
+== k01.dpr(44) W1076 Typecasting between pointer and narrower integer types: from 'Word' to 'Pointer'
+== k01.dpr(45) W1076 Typecasting between pointer and narrower integer types: from 'TMyInt' to 'Pointer'
+== k01.dpr(46) W1076 Typecasting between pointer and narrower integer types: from 'Boolean' to 'Pointer'
+== k01.dpr(47) W1076 Typecasting between pointer and narrower integer types: from 'Char' to 'Pointer'
+== k01.dpr(48) W1076 Typecasting between pointer and narrower integer types: from 'TSub' to 'Pointer'
+== k01.dpr(53) W1076 Typecasting between pointer and narrower integer types: from 'signed 32-bit integer' to 'Pointer'
+== k01.dpr(54) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PInteger'
+== k01.dpr(55) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PWideChar'
+== k01.dpr(56) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PAnsiChar'
+== k01.dpr(57) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PRec'
+== k01.dpr(58) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TMyPtr'
+== k01.dpr(59) W1076 Typecasting between pointer and narrower integer types: from 'PInteger' to 'Integer'
+== k01.dpr(60) W1076 Typecasting between pointer and narrower integer types: from 'PWideChar' to 'Integer'
+== k01.dpr(61) W1076 Typecasting between pointer and narrower integer types: from 'PAnsiChar' to 'Integer'
+== k01.dpr(62) W1076 Typecasting between pointer and narrower integer types: from 'PRec' to 'Integer'
+== k01.dpr(63) W1076 Typecasting between pointer and narrower integer types: from 'TMyPtr' to 'Integer'
+== k01.dpr(64) W1076 Typecasting between pointer and narrower integer types: from 'TObject' to 'Integer'
+== k01.dpr(65) W1076 Typecasting between pointer and narrower integer types: from 'TC' to 'Integer'
+== k01.dpr(66) W1076 Typecasting between pointer and narrower integer types: from 'TClass' to 'Integer'
+== k01.dpr(67) W1076 Typecasting between pointer and narrower integer types: from 'TCC' to 'Integer'
+== k01.dpr(68) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(69) W1076 Typecasting between pointer and narrower integer types: from 'TArray<Integer>' to 'Integer'
+== k01.dpr(70) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k01.dpr(72) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TObject'
+== k01.dpr(73) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TC'
+== k01.dpr(74) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TClass'
+== k01.dpr(75) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TCC'
+== k01.dpr(76) W1048 Unsafe typecast of 'TObject' to 'Int64'
+== k01.dpr(80) W1048 Unsafe typecast of 'Int64' to 'TObject'
+== k01.dpr(81) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k01.dpr(82) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== k01.dpr(95) W1048 Unsafe typecast of 'Pointer' to 'TC'
+== k01.dpr(97) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== k01.dpr(98) W1048 Unsafe typecast of 'TObject' to 'TClass'
+
+### k01_dcc32 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k01.dpr
+program k01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+  PRec = ^TRec;
+  TC = class end;
+  TCC = class of TC;
+  TProc = procedure;
+  TMeth = procedure of object;
+  TMyInt = type Integer;
+  TMyPtr = type Pointer;
+  TSub = 0..9;
+  IMy = interface end;
+var
+  P: Pointer; PI_: PInteger; PC: PChar; PA: PAnsiChar; PR: PRec; O: TObject; C: TC; CR: TClass; CC: TCC;
+  PrV: TProc; Me: TMeth; Intf: IInterface; IM: IMy; S: string; A: AnsiString; W: WideString; DA: TArray<Integer>;
+  I: Integer; Ca: Cardinal; I64: Int64; U64: UInt64; NI: NativeInt; NU: NativeUInt; B: Byte; Wo: Word; Sh: ShortInt; Sm: SmallInt;
+  Bo: Boolean; Ch: Char; E: TE; MI: TMyInt; MP: TMyPtr; Su: TSub; LW: LongWord; LI: LongInt; D: Double;
+begin
+  I := Integer(P);
+  Ca := Cardinal(P);
+  I64 := Int64(P);
+  U64 := UInt64(P);
+  NI := NativeInt(P);
+  NU := NativeUInt(P);
+  B := Byte(P);
+  Wo := Word(P);
+  Sh := ShortInt(P);
+  Sm := SmallInt(P);
+  LW := LongWord(P);
+  LI := LongInt(P);
+  MI := TMyInt(P);
+  Bo := Boolean(P);
+  Ch := Char(P);
+  Su := TSub(P);
+  P := Pointer(I);
+  P := Pointer(Ca);
+  P := Pointer(I64);
+  P := Pointer(U64);
+  P := Pointer(NI);
+  P := Pointer(NU);
+  P := Pointer(B);
+  P := Pointer(Wo);
+  P := Pointer(MI);
+  P := Pointer(Bo);
+  P := Pointer(Ch);
+  P := Pointer(Su);
+  P := Pointer(1);
+  P := Pointer(0);
+  P := Pointer($FFFFFFFF);
+  P := Pointer(-1);
+  P := Pointer(I + 1);
+  PI_ := PInteger(I);
+  PC := PChar(I);
+  PA := PAnsiChar(I);
+  PR := PRec(I);
+  MP := TMyPtr(I);
+  I := Integer(PI_);
+  I := Integer(PC);
+  I := Integer(PA);
+  I := Integer(PR);
+  I := Integer(MP);
+  I := Integer(O);
+  I := Integer(C);
+  I := Integer(CR);
+  I := Integer(CC);
+  I := Integer(@PrV);
+  I := Integer(DA);
+  I := Integer(@I);
+  I := Integer(nil);
+  O := TObject(I);
+  C := TC(I);
+  CR := TClass(I);
+  CC := TCC(I);
+  NI := NativeInt(O);
+  NI := NativeInt(CR);
+  NI := NativeInt(Intf);
+  NI := NativeInt(S);
+  O := TObject(NI);
+  O := TObject(P);
+  P := Pointer(O);
+  P := Pointer(CR);
+  P := Pointer(Intf);
+  P := Pointer(S);
+  P := Pointer(DA);
+  P := Pointer(PC);
+  P := Pointer(PR);
+  PC := PChar(P);
+  PC := PChar(S);
+  PC := PChar(PA);
+  PR := PRec(P);
+  PR := PRec(PI_);
+  C := TC(O);
+  C := TC(P);
+  O := TObject(C);
+  O := TObject(CR);
+  CR := TClass(O);
+  CR := TClass(P);
+  Intf := IInterface(P);
+  IM := IMy(Intf);
+  S := string(P);
+  S := string(PC);
+  I := Integer(Ca);
+  I := Integer(I64);
+  Ca := Cardinal(I);
+  D := Double(I64);
+  I := PInteger(P)^;
+  I := Integer(P^);
+  I := Integer(Pointer(I));
+  P := Pointer(Integer(P));
+  I := Integer(
+    P
+    );
+  I := Integer(P) + Integer(O);
+  I := Integer(P{$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF}){$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON};
+  I := Integer(P){$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF};{$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON}
+  I := Integer({$WARN POINTER_CAST_NARROWER OFF}{$WARN POINTER_CAST_MIGRATION OFF}{$WARN UNSAFE_CAST OFF}P{$WARN POINTER_CAST_NARROWER ON}{$WARN POINTER_CAST_MIGRATION ON}{$WARN UNSAFE_CAST ON});
+end.
+== k01.dpr(110) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'Pointer'
+== k01.dpr(110) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(111) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'Pointer'
+== k01.dpr(111) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(114) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(115) W1048 Unsafe typecast of 'TObject' to 'Integer'
+== k01.dpr(115) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(115) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TObject' to 'Integer'
+== k01.dpr(116) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(118) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(21) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(22) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Cardinal'
+== k01.dpr(25) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(26) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Cardinal'
+== k01.dpr(27) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Byte'
+== k01.dpr(28) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Word'
+== k01.dpr(29) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'ShortInt'
+== k01.dpr(30) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'SmallInt'
+== k01.dpr(31) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Cardinal'
+== k01.dpr(32) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(33) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'TMyInt'
+== k01.dpr(35) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Char'
+== k01.dpr(36) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'TSub'
+== k01.dpr(37) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'Pointer'
+== k01.dpr(38) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Cardinal' to 'Pointer'
+== k01.dpr(41) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'Pointer'
+== k01.dpr(42) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Cardinal' to 'Pointer'
+== k01.dpr(43) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'Pointer'
+== k01.dpr(44) W1076 Typecasting between pointer and narrower integer types: from 'Word' to 'Pointer'
+== k01.dpr(45) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TMyInt' to 'Pointer'
+== k01.dpr(46) W1076 Typecasting between pointer and narrower integer types: from 'Boolean' to 'Pointer'
+== k01.dpr(47) W1076 Typecasting between pointer and narrower integer types: from 'Char' to 'Pointer'
+== k01.dpr(48) W1076 Typecasting between pointer and narrower integer types: from 'TSub' to 'Pointer'
+== k01.dpr(53) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'signed 32-bit integer' to 'Pointer'
+== k01.dpr(54) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PInteger'
+== k01.dpr(55) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PWideChar'
+== k01.dpr(56) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PAnsiChar'
+== k01.dpr(57) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PRec'
+== k01.dpr(58) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TMyPtr'
+== k01.dpr(59) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'PInteger' to 'Integer'
+== k01.dpr(60) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'PWideChar' to 'Integer'
+== k01.dpr(61) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'PAnsiChar' to 'Integer'
+== k01.dpr(62) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'PRec' to 'Integer'
+== k01.dpr(63) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TMyPtr' to 'Integer'
+== k01.dpr(64) W1048 Unsafe typecast of 'TObject' to 'Integer'
+== k01.dpr(64) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TObject' to 'Integer'
+== k01.dpr(65) W1048 Unsafe typecast of 'TC' to 'Integer'
+== k01.dpr(65) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TC' to 'Integer'
+== k01.dpr(66) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TClass' to 'Integer'
+== k01.dpr(67) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TCC' to 'Integer'
+== k01.dpr(68) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(69) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TArray<Integer>' to 'Integer'
+== k01.dpr(70) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k01.dpr(72) W1048 Unsafe typecast of 'Integer' to 'TObject'
+== k01.dpr(72) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TObject'
+== k01.dpr(73) W1048 Unsafe typecast of 'Integer' to 'TC'
+== k01.dpr(73) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TC'
+== k01.dpr(74) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TClass'
+== k01.dpr(75) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TCC'
+== k01.dpr(76) W1048 Unsafe typecast of 'TObject' to 'Integer'
+== k01.dpr(76) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TObject' to 'Integer'
+== k01.dpr(77) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TClass' to 'Integer'
+== k01.dpr(80) W1048 Unsafe typecast of 'Integer' to 'TObject'
+== k01.dpr(80) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TObject'
+== k01.dpr(81) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k01.dpr(82) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== k01.dpr(95) W1048 Unsafe typecast of 'Pointer' to 'TC'
+== k01.dpr(97) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== k01.dpr(98) W1048 Unsafe typecast of 'TObject' to 'TClass'
+
+### k02 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k02.dpr
+program k02;
+{$APPTYPE CONSOLE}
+uses System.Classes, UK.Types, ukb;
+type
+  TOwn = class end;
+  TOwnClass = class of TOwn;
+  POwn = ^Integer;
+var
+  I: Integer; B: Byte; N: NativeInt; P: Pointer;
+  F: TFoo; FC: TFooClass; PR: PRecK; A: TArrK; E: TEnumK;
+  O: TObject; C: TClass; S: TStrings; L: TList; W: TOwn; WC: TOwnClass; PO: POwn;
+  LB: TLow; AL: TFooAlias; D: TDer; G: TGen<Integer>;
+begin
+  I := 0; B := 0; N := 0; P := nil;
+  F := TFoo(P);
+  P := Pointer(F);
+  F := TFoo(N);
+  N := NativeInt(F);
+  F := TFoo(I);
+  I := Integer(F);
+  F := TFoo(B);
+  FC := TFooClass(P);
+  FC := TFooClass(I);
+  FC := TFooClass(F);
+  F := TFoo(FC);
+  PR := PRecK(I);
+  I := Integer(PR);
+  PR := PRecK(B);
+  A := TArrK(I);
+  I := Integer(A);
+  O := TObject(P);
+  P := Pointer(O);
+  O := TObject(I);
+  C := TClass(O);
+  O := TObject(C);
+  C := TClass(I);
+  S := TStrings(P);
+  P := Pointer(S);
+  S := TStrings(N);
+  L := TList(I);
+  I := Integer(L);
+  W := TOwn(P);
+  P := Pointer(W);
+  W := TOwn(I);
+  WC := TOwnClass(W);
+  WC := TOwnClass(I);
+  PO := POwn(I);
+  I := Integer(PO);
+  LB := TLow(P);
+  P := Pointer(LB);
+  LB := TLow(I);
+  AL := TFooAlias(P);
+  AL := TFooAlias(I);
+  D := TDer(P);
+  D := TDer(I);
+  F := TFoo(O);
+  O := TObject(F);
+  I := Integer(P);
+  P := Pointer(I);
+  P := PByte(I);
+  P := PInteger(B);
+  P := PAnsiChar(I);
+  E := TEnumK(0);
+  if E = ekA then;
+end.
+@@ UK.Types.pas
+unit UK.Types;
+interface
+uses ukb;
+type
+  TFoo = class end;
+  TFooClass = class of TFoo;
+  TRecK = record A: Integer; end;
+  PRecK = ^TRecK;
+  TArrK = array of Integer;
+  TEnumK = (ekA, ekB);
+  TFooAlias = TFoo;
+  TDer = class(TLow) end;
+  TGen<T> = class end;
+procedure UseOwn;
+implementation
+var I: Integer; P: Pointer; F: TFoo; LB: TLow; PR: PRecK;
+procedure UseOwn;
+begin
+  I := 0; P := nil;
+  F := TFoo(P);
+  F := TFoo(I);
+  P := Pointer(F);
+  LB := TLow(P);
+  LB := TLow(I);
+  PR := PRecK(I);
+  I := Integer(LB);
+end;
+end.
+@@ ukb.pas
+unit ukb;
+interface
+type
+  TLow = class end;
+implementation
+end.
+== UK.Types.pas(20) W1048 Unsafe typecast of 'Pointer' to 'TFoo'
+== UK.Types.pas(21) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TFoo'
+== UK.Types.pas(22) W1048 Unsafe typecast of 'TFoo' to 'Pointer'
+== UK.Types.pas(23) W1048 Unsafe typecast of 'Pointer' to 'ukb.TLow'
+== UK.Types.pas(24) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TLow'
+== UK.Types.pas(25) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PRecK'
+== UK.Types.pas(26) W1076 Typecasting between pointer and narrower integer types: from 'TLow' to 'Integer'
+== k02.dpr(15) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TFoo'
+== k02.dpr(16) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'Pointer'
+== k02.dpr(17) W1048 Unsafe typecast of 'Int64' to 'UK.Types.TFoo'
+== k02.dpr(18) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'Int64'
+== k02.dpr(19) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TFoo'
+== k02.dpr(20) W1076 Typecasting between pointer and narrower integer types: from 'TFoo' to 'Integer'
+== k02.dpr(21) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'TFoo'
+== k02.dpr(23) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TFooClass'
+== k02.dpr(24) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'UK.Types.TFooClass'
+== k02.dpr(25) W1048 Unsafe typecast of 'UK.Types.TFooClass' to 'UK.Types.TFoo'
+== k02.dpr(26) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PRecK'
+== k02.dpr(27) W1076 Typecasting between pointer and narrower integer types: from 'PRecK' to 'Integer'
+== k02.dpr(28) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'PRecK'
+== k02.dpr(29) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TArrK'
+== k02.dpr(30) W1076 Typecasting between pointer and narrower integer types: from 'TArrK' to 'Integer'
+== k02.dpr(31) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k02.dpr(32) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== k02.dpr(33) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TObject'
+== k02.dpr(34) W1048 Unsafe typecast of 'TObject' to 'TClass'
+== k02.dpr(35) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== k02.dpr(36) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TClass'
+== k02.dpr(37) W1048 Unsafe typecast of 'Pointer' to 'System.Classes.TStrings'
+== k02.dpr(38) W1048 Unsafe typecast of 'System.Classes.TStrings' to 'Pointer'
+== k02.dpr(39) W1048 Unsafe typecast of 'Int64' to 'System.Classes.TStrings'
+== k02.dpr(40) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TList'
+== k02.dpr(41) W1076 Typecasting between pointer and narrower integer types: from 'TList' to 'Integer'
+== k02.dpr(42) W1048 Unsafe typecast of 'Pointer' to 'TOwn'
+== k02.dpr(43) W1048 Unsafe typecast of 'TOwn' to 'Pointer'
+== k02.dpr(44) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TOwn'
+== k02.dpr(45) W1048 Unsafe typecast of 'TOwn' to 'TOwnClass'
+== k02.dpr(46) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TOwnClass'
+== k02.dpr(47) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'POwn'
+== k02.dpr(48) W1076 Typecasting between pointer and narrower integer types: from 'POwn' to 'Integer'
+== k02.dpr(49) W1048 Unsafe typecast of 'Pointer' to 'ukb.TLow'
+== k02.dpr(50) W1048 Unsafe typecast of 'ukb.TLow' to 'Pointer'
+== k02.dpr(51) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TLow'
+== k02.dpr(52) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TFoo'
+== k02.dpr(53) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TFoo'
+== k02.dpr(54) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TDer'
+== k02.dpr(55) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'TDer'
+== k02.dpr(58) W1076 Typecasting between pointer and narrower integer types: from 'Pointer' to 'Integer'
+== k02.dpr(59) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'Pointer'
+== k02.dpr(60) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PByte'
+== k02.dpr(61) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'PInteger'
+== k02.dpr(62) W1076 Typecasting between pointer and narrower integer types: from 'Integer' to 'PAnsiChar'
+
+### k02_dcc32 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k02.dpr
+program k02;
+{$APPTYPE CONSOLE}
+uses System.Classes, UK.Types, ukb;
+type
+  TOwn = class end;
+  TOwnClass = class of TOwn;
+  POwn = ^Integer;
+var
+  I: Integer; B: Byte; N: NativeInt; P: Pointer;
+  F: TFoo; FC: TFooClass; PR: PRecK; A: TArrK; E: TEnumK;
+  O: TObject; C: TClass; S: TStrings; L: TList; W: TOwn; WC: TOwnClass; PO: POwn;
+  LB: TLow; AL: TFooAlias; D: TDer; G: TGen<Integer>;
+begin
+  I := 0; B := 0; N := 0; P := nil;
+  F := TFoo(P);
+  P := Pointer(F);
+  F := TFoo(N);
+  N := NativeInt(F);
+  F := TFoo(I);
+  I := Integer(F);
+  F := TFoo(B);
+  FC := TFooClass(P);
+  FC := TFooClass(I);
+  FC := TFooClass(F);
+  F := TFoo(FC);
+  PR := PRecK(I);
+  I := Integer(PR);
+  PR := PRecK(B);
+  A := TArrK(I);
+  I := Integer(A);
+  O := TObject(P);
+  P := Pointer(O);
+  O := TObject(I);
+  C := TClass(O);
+  O := TObject(C);
+  C := TClass(I);
+  S := TStrings(P);
+  P := Pointer(S);
+  S := TStrings(N);
+  L := TList(I);
+  I := Integer(L);
+  W := TOwn(P);
+  P := Pointer(W);
+  W := TOwn(I);
+  WC := TOwnClass(W);
+  WC := TOwnClass(I);
+  PO := POwn(I);
+  I := Integer(PO);
+  LB := TLow(P);
+  P := Pointer(LB);
+  LB := TLow(I);
+  AL := TFooAlias(P);
+  AL := TFooAlias(I);
+  D := TDer(P);
+  D := TDer(I);
+  F := TFoo(O);
+  O := TObject(F);
+  I := Integer(P);
+  P := Pointer(I);
+  P := PByte(I);
+  P := PInteger(B);
+  P := PAnsiChar(I);
+  E := TEnumK(0);
+  if E = ekA then;
+end.
+@@ UK.Types.pas
+unit UK.Types;
+interface
+uses ukb;
+type
+  TFoo = class end;
+  TFooClass = class of TFoo;
+  TRecK = record A: Integer; end;
+  PRecK = ^TRecK;
+  TArrK = array of Integer;
+  TEnumK = (ekA, ekB);
+  TFooAlias = TFoo;
+  TDer = class(TLow) end;
+  TGen<T> = class end;
+procedure UseOwn;
+implementation
+var I: Integer; P: Pointer; F: TFoo; LB: TLow; PR: PRecK;
+procedure UseOwn;
+begin
+  I := 0; P := nil;
+  F := TFoo(P);
+  F := TFoo(I);
+  P := Pointer(F);
+  LB := TLow(P);
+  LB := TLow(I);
+  PR := PRecK(I);
+  I := Integer(LB);
+end;
+end.
+@@ ukb.pas
+unit ukb;
+interface
+type
+  TLow = class end;
+implementation
+end.
+== UK.Types.pas(20) W1048 Unsafe typecast of 'Pointer' to 'TFoo'
+== UK.Types.pas(21) W1048 Unsafe typecast of 'Integer' to 'TFoo'
+== UK.Types.pas(21) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TFoo'
+== UK.Types.pas(22) W1048 Unsafe typecast of 'TFoo' to 'Pointer'
+== UK.Types.pas(23) W1048 Unsafe typecast of 'Pointer' to 'ukb.TLow'
+== UK.Types.pas(24) W1048 Unsafe typecast of 'Integer' to 'ukb.TLow'
+== UK.Types.pas(24) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TLow'
+== UK.Types.pas(25) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PRecK'
+== UK.Types.pas(26) W1048 Unsafe typecast of 'ukb.TLow' to 'Integer'
+== UK.Types.pas(26) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TLow' to 'Integer'
+== k02.dpr(15) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TFoo'
+== k02.dpr(16) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'Pointer'
+== k02.dpr(17) W1048 Unsafe typecast of 'Integer' to 'UK.Types.TFoo'
+== k02.dpr(17) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TFoo'
+== k02.dpr(18) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'Integer'
+== k02.dpr(18) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TFoo' to 'Integer'
+== k02.dpr(19) W1048 Unsafe typecast of 'Integer' to 'UK.Types.TFoo'
+== k02.dpr(19) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TFoo'
+== k02.dpr(20) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'Integer'
+== k02.dpr(20) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TFoo' to 'Integer'
+== k02.dpr(21) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'TFoo'
+== k02.dpr(23) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TFooClass'
+== k02.dpr(24) W1048 Unsafe typecast of 'UK.Types.TFoo' to 'UK.Types.TFooClass'
+== k02.dpr(25) W1048 Unsafe typecast of 'UK.Types.TFooClass' to 'UK.Types.TFoo'
+== k02.dpr(26) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PRecK'
+== k02.dpr(27) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'PRecK' to 'Integer'
+== k02.dpr(28) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'PRecK'
+== k02.dpr(29) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TArrK'
+== k02.dpr(30) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TArrK' to 'Integer'
+== k02.dpr(31) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k02.dpr(32) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== k02.dpr(33) W1048 Unsafe typecast of 'Integer' to 'TObject'
+== k02.dpr(33) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TObject'
+== k02.dpr(34) W1048 Unsafe typecast of 'TObject' to 'TClass'
+== k02.dpr(35) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== k02.dpr(36) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TClass'
+== k02.dpr(37) W1048 Unsafe typecast of 'Pointer' to 'System.Classes.TStrings'
+== k02.dpr(38) W1048 Unsafe typecast of 'System.Classes.TStrings' to 'Pointer'
+== k02.dpr(39) W1048 Unsafe typecast of 'Integer' to 'System.Classes.TStrings'
+== k02.dpr(39) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TStrings'
+== k02.dpr(40) W1048 Unsafe typecast of 'Integer' to 'System.Classes.TList'
+== k02.dpr(40) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TList'
+== k02.dpr(41) W1048 Unsafe typecast of 'System.Classes.TList' to 'Integer'
+== k02.dpr(41) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TList' to 'Integer'
+== k02.dpr(42) W1048 Unsafe typecast of 'Pointer' to 'TOwn'
+== k02.dpr(43) W1048 Unsafe typecast of 'TOwn' to 'Pointer'
+== k02.dpr(44) W1048 Unsafe typecast of 'Integer' to 'TOwn'
+== k02.dpr(44) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TOwn'
+== k02.dpr(45) W1048 Unsafe typecast of 'TOwn' to 'TOwnClass'
+== k02.dpr(46) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TOwnClass'
+== k02.dpr(47) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'POwn'
+== k02.dpr(48) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'POwn' to 'Integer'
+== k02.dpr(49) W1048 Unsafe typecast of 'Pointer' to 'ukb.TLow'
+== k02.dpr(50) W1048 Unsafe typecast of 'ukb.TLow' to 'Pointer'
+== k02.dpr(51) W1048 Unsafe typecast of 'Integer' to 'ukb.TLow'
+== k02.dpr(51) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TLow'
+== k02.dpr(52) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TFoo'
+== k02.dpr(53) W1048 Unsafe typecast of 'Integer' to 'UK.Types.TFoo'
+== k02.dpr(53) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TFoo'
+== k02.dpr(54) W1048 Unsafe typecast of 'Pointer' to 'UK.Types.TDer'
+== k02.dpr(55) W1048 Unsafe typecast of 'Integer' to 'UK.Types.TDer'
+== k02.dpr(55) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'TDer'
+== k02.dpr(58) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Pointer' to 'Integer'
+== k02.dpr(59) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'Pointer'
+== k02.dpr(60) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PByte'
+== k02.dpr(61) W1076 Typecasting between pointer and narrower integer types: from 'Byte' to 'PInteger'
+== k02.dpr(62) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'Integer' to 'PAnsiChar'
+
+### k03 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k03.dpr
+program k03;
+{$APPTYPE CONSOLE}
+uses System.Classes, System.UITypes, UK3;
+type
+  TOwn = class
+  type
+    TIn = class end;
+  end;
+var
+  I: Integer; N: NativeInt; P: Pointer; L: TList; S: TStringList;
+  F: TFoo3; O: TObject; W: TOwn.TIn; C: TColor; NI: TFoo3.TNest;
+begin
+  I := 0; P := nil; L := TList.Create; S := TStringList.Create; C := 0;
+  F := TFoo3(L[0]);
+  F := TFoo3(L.Items[0]);
+  O := TObject(L[0]);
+  F := TFoo3(S.Objects[0]);
+  P := Pointer(TFoo3);
+  O := TObject(C);
+  C := TColor(O);
+  if (F = nil) or (O = nil) or (N = 0) or (I = 0) then;
+end.
+@@ UK3.pas
+unit UK3;
+interface
+type
+  TFoo3 = class
+  type
+    TNest = class end;
+  end;
+implementation
+end.
+== k03.dpr(14) W1048 Unsafe typecast of 'Pointer' to 'UK3.TFoo3'
+== k03.dpr(15) W1048 Unsafe typecast of 'Pointer' to 'UK3.TFoo3'
+== k03.dpr(16) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k03.dpr(19) W1076 Typecasting between pointer and narrower integer types: from 'TColor' to 'TObject'
+== k03.dpr(20) W1076 Typecasting between pointer and narrower integer types: from 'TObject' to 'TColor'
+
+### k03_dcc32 rtl -W+POINTER_CAST_NARROWER -W+POINTER_CAST_MIGRATION -W+UNSAFE_CAST
+@@ k03.dpr
+program k03;
+{$APPTYPE CONSOLE}
+uses System.Classes, System.UITypes, UK3;
+type
+  TOwn = class
+  type
+    TIn = class end;
+  end;
+var
+  I: Integer; N: NativeInt; P: Pointer; L: TList; S: TStringList;
+  F: TFoo3; O: TObject; W: TOwn.TIn; C: TColor; NI: TFoo3.TNest;
+begin
+  I := 0; P := nil; L := TList.Create; S := TStringList.Create; C := 0;
+  F := TFoo3(L[0]);
+  F := TFoo3(L.Items[0]);
+  O := TObject(L[0]);
+  F := TFoo3(S.Objects[0]);
+  P := Pointer(TFoo3);
+  O := TObject(C);
+  C := TColor(O);
+  if (F = nil) or (O = nil) or (N = 0) or (I = 0) then;
+end.
+@@ UK3.pas
+unit UK3;
+interface
+type
+  TFoo3 = class
+  type
+    TNest = class end;
+  end;
+implementation
+end.
+== k03.dpr(14) W1048 Unsafe typecast of 'Pointer' to 'UK3.TFoo3'
+== k03.dpr(15) W1048 Unsafe typecast of 'Pointer' to 'UK3.TFoo3'
+== k03.dpr(16) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== k03.dpr(19) W1048 Unsafe typecast of 'System.UITypes.TColor' to 'TObject'
+== k03.dpr(19) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TColor' to 'TObject'
+== k03.dpr(20) W1048 Unsafe typecast of 'TObject' to 'System.UITypes.TColor'
+== k03.dpr(20) W1077 Typecasting between pointer and 32-bit integer types can cause problems on 64-bit target: from 'TObject' to 'TColor'
+
+### m01 rtl
+@@ m01.dpr
+program m01;
+{$APPTYPE CONSOLE}
+uses m01a, m01b, m01c, m01d;
+{$PUSHOPT}
+{$R+}
+{$PUSHOPT}
+{$POPOPT}
+begin
+  {$PUSHOPT}
+  Writeln;
+end.
+{$PUSHOPT}
+@@ m01a.pas
+unit m01a;
+interface
+{$PUSHOPT}
+implementation
+{$PUSHOPT} {$PUSHOPT}
+end.
+@@ m01b.pas
+unit m01b;
+interface
+{$PUSHOPT}
+implementation
+{$WARN MISSING_POPOPT OFF}
+end.
+@@ m01c.inc
+{$PUSHOPT}
+const CI = 1;
+@@ m01c.pas
+unit m01c;
+interface
+{$I m01c.inc}
+implementation
+end.
+@@ m01d.pas
+unit m01d;
+interface
+{$WARN MISSING_POPOPT OFF}
+{$PUSHOPT}
+{$WARN MISSING_POPOPT ON}
+implementation
+end.
+== m01.dpr(14) W1079 Previous {$PUSHOPT} on line 9 not restored
+== m01a.pas(8) W1079 Previous {$PUSHOPT} on line 5 not restored
+== m01c.inc(3) W1079 Previous {$PUSHOPT} on line 1 not restored
+== m01c.pas(7) W1079 Previous {$PUSHOPT} on line 1 not restored
+== m01d.pas(9) W1079 Previous {$PUSHOPT} on line 4 not restored
+
+### m01_dcc32 rtl
+@@ m01.dpr
+program m01;
+{$APPTYPE CONSOLE}
+uses m01a, m01b, m01c, m01d;
+{$PUSHOPT}
+{$R+}
+{$PUSHOPT}
+{$POPOPT}
+begin
+  {$PUSHOPT}
+  Writeln;
+end.
+{$PUSHOPT}
+@@ m01a.pas
+unit m01a;
+interface
+{$PUSHOPT}
+implementation
+{$PUSHOPT} {$PUSHOPT}
+end.
+@@ m01b.pas
+unit m01b;
+interface
+{$PUSHOPT}
+implementation
+{$WARN MISSING_POPOPT OFF}
+end.
+@@ m01c.inc
+{$PUSHOPT}
+const CI = 1;
+@@ m01c.pas
+unit m01c;
+interface
+{$I m01c.inc}
+implementation
+end.
+@@ m01d.pas
+unit m01d;
+interface
+{$WARN MISSING_POPOPT OFF}
+{$PUSHOPT}
+{$WARN MISSING_POPOPT ON}
+implementation
+end.
+== m01.dpr(14) W1079 Previous {$PUSHOPT} on line 9 not restored
+== m01a.pas(8) W1079 Previous {$PUSHOPT} on line 5 not restored
+== m01c.inc(3) W1079 Previous {$PUSHOPT} on line 1 not restored
+== m01c.pas(7) W1079 Previous {$PUSHOPT} on line 1 not restored
+== m01d.pas(9) W1079 Previous {$PUSHOPT} on line 4 not restored
+
+### m01e rtl
+@@ m01e.pas
+unit m01e;
+interface
+{$PUSHOPT}
+{$WARN MISSING_POPOPT ERROR}
+implementation
+{$IFDEF NOPE}
+{$PUSHOPT}
+{$ENDIF}
+end.
+== m01e.pas(11) W1079 Previous {$PUSHOPT} on line 3 not restored !
+
+### m01e_dcc32 rtl
+@@ m01e.pas
+unit m01e;
+interface
+{$PUSHOPT}
+{$WARN MISSING_POPOPT ERROR}
+implementation
+{$IFDEF NOPE}
+{$PUSHOPT}
+{$ENDIF}
+end.
+== m01e.pas(11) W1079 Previous {$PUSHOPT} on line 3 not restored !
+
+### m02 rtl
+@@ m02.dpr
+program m02;
+{$APPTYPE CONSOLE}
+{$WARN FOOBAR ON}
+{$WARN SYMBOL_PLATFORM}
+{$WARN SYMBOL_PLATFORM MAYBE}
+{$WARN 1002 OFF}
+{$WARN}
+{$WARNINGS MAYBE}
+{$WARNINGS}
+{$HINTS MAYBE}
+{$HINTS}
+{$HINTS ERROR}
+{$MESSAGE}
+{$MESSAGE FOO 'x'}
+{$MESSAGE HINT}
+{$MESSAGE 'ok'}
+{$MESSAGE WARN 'w' extra}
+{$MESSAGE HINT x}
+{$WARN SYMBOL_PLATFORM ON EXTRA}
+{$WARNINGS ON EXTRA}
+{$HINTS ON EXTRA}
+{$WARN SYMBOL_PLATFORM OFF,SYMBOL_DEPRECATED OFF}
+{$WARNINGS+}
+{$HINTS-}
+{$HINTS ON}
+{$WARN INVALID_DIRECTIVE OFF}
+{$WARN FOOBAR2 ON}
+{$WARN INVALID_DIRECTIVE ON}
+begin
+end.
+
+### m02_dcc32 rtl
+@@ m02.dpr
+program m02;
+{$APPTYPE CONSOLE}
+{$WARN FOOBAR ON}
+{$WARN SYMBOL_PLATFORM}
+{$WARN SYMBOL_PLATFORM MAYBE}
+{$WARN 1002 OFF}
+{$WARN}
+{$WARNINGS MAYBE}
+{$WARNINGS}
+{$HINTS MAYBE}
+{$HINTS}
+{$HINTS ERROR}
+{$MESSAGE}
+{$MESSAGE FOO 'x'}
+{$MESSAGE HINT}
+{$MESSAGE 'ok'}
+{$MESSAGE WARN 'w' extra}
+{$MESSAGE HINT x}
+{$WARN SYMBOL_PLATFORM ON EXTRA}
+{$WARNINGS ON EXTRA}
+{$HINTS ON EXTRA}
+{$WARN SYMBOL_PLATFORM OFF,SYMBOL_DEPRECATED OFF}
+{$WARNINGS+}
+{$HINTS-}
+{$HINTS ON}
+{$WARN INVALID_DIRECTIVE OFF}
+{$WARN FOOBAR2 ON}
+{$WARN INVALID_DIRECTIVE ON}
+begin
+end.
+
+### n01 rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n01.dpr
+program n01;
+{$APPTYPE CONSOLE}
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
+  TPR = record A: Integer; end;
+  PPR = ^TPR;
+  PI2 = ^Integer;
+  TOb = object A: Integer; end;
+  TF = file of Integer;
+  TR48 = Real48;
+  TPC = PChar;
+  TAbs = record A: Integer; end;
+  TCls = class
+    FV: TVR;
+    FP: Pointer;
+  end;
+  TProc = procedure;
+  TArrP = array[0..1] of Pointer;
+  TSet = set of Byte;
+  TVarRec2 = TVarRec;
+const
+  E1: Extended = 1.234567890123456789012345;
+  E2: Extended = 1.5;
+  E3 = 1.234567890123456789012345;
+  E4: Double = 1.234567890123456789012345;
+  E5: Extended = 0.1;
+  E6: Extended = 1.0E300;
+  E7: Extended = 1.0E400;
+  E8: Extended = 3;
+  E9: Extended = 1/3;
+  S1: Single = 0.1;
+var
+  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
+  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
+procedure PV(var Ch: Char); begin end;
+procedure PVI(var X: Integer); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure Mix;
+begin
+  asm
+    nop
+  end;
+end;
+begin
+  X := 1.234567890123456789012345;
+  X := X + 0.1;
+  X := X * 1.234567890123456789012345;
+  D := 1.234567890123456789012345;
+  X := 0.5;
+  X := E3;
+  X := 1/3;
+  P := @I;
+  P := Addr(I);
+  I := PI_^;
+  PI_^ := 1;
+  I := PInteger(P)^;
+  GetMem(P, 10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  New(PI_);
+  Dispose(PI_);
+  PV(S[1]);
+  PVI(A[1]);
+  Inc(PI_);
+  Dec(PC);
+  Move(I, J, 4);
+  FillChar(I, 4, 0);
+  PC := PChar(S);
+  PC := @S[1];
+  I := PR^.A;
+  I := PR.A;
+  PR := @R;
+  I := V.A;
+  V.B := 1;
+  I := C.FV.A;
+  P := C.FP;
+  U := @P;
+  P := U^;
+  I := Integer(P^);
+  PC^ := 'a';
+  I := Ord(PC[1]);
+  I := Ord((PC + 1)^);
+  P := Ptr(0);
+  P := nil;
+  if Assigned(P) then;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  I := SizeOf(Pointer);
+  I := J;
+end.
+== n01.dpr(4) W1046 Unsafe type 'TVR'
+== n01.dpr(5) W1046 Unsafe type 'TVR2'
+
+### n01_dcc32 rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n01.dpr
+program n01;
+{$APPTYPE CONSOLE}
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
+  TPR = record A: Integer; end;
+  PPR = ^TPR;
+  PI2 = ^Integer;
+  TOb = object A: Integer; end;
+  TF = file of Integer;
+  TR48 = Real48;
+  TPC = PChar;
+  TAbs = record A: Integer; end;
+  TCls = class
+    FV: TVR;
+    FP: Pointer;
+  end;
+  TProc = procedure;
+  TArrP = array[0..1] of Pointer;
+  TSet = set of Byte;
+  TVarRec2 = TVarRec;
+const
+  E1: Extended = 1.234567890123456789012345;
+  E2: Extended = 1.5;
+  E3 = 1.234567890123456789012345;
+  E4: Double = 1.234567890123456789012345;
+  E5: Extended = 0.1;
+  E6: Extended = 1.0E300;
+  E7: Extended = 1.0E400;
+  E8: Extended = 3;
+  E9: Extended = 1/3;
+  S1: Single = 0.1;
+var
+  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
+  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
+procedure PV(var Ch: Char); begin end;
+procedure PVI(var X: Integer); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure Mix;
+begin
+  asm
+    nop
+  end;
+end;
+begin
+  X := 1.234567890123456789012345;
+  X := X + 0.1;
+  X := X * 1.234567890123456789012345;
+  D := 1.234567890123456789012345;
+  X := 0.5;
+  X := E3;
+  X := 1/3;
+  P := @I;
+  P := Addr(I);
+  I := PI_^;
+  PI_^ := 1;
+  I := PInteger(P)^;
+  GetMem(P, 10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  New(PI_);
+  Dispose(PI_);
+  PV(S[1]);
+  PVI(A[1]);
+  Inc(PI_);
+  Dec(PC);
+  Move(I, J, 4);
+  FillChar(I, 4, 0);
+  PC := PChar(S);
+  PC := @S[1];
+  I := PR^.A;
+  I := PR.A;
+  PR := @R;
+  I := V.A;
+  V.B := 1;
+  I := C.FV.A;
+  P := C.FP;
+  U := @P;
+  P := U^;
+  I := Integer(P^);
+  PC^ := 'a';
+  I := Ord(PC[1]);
+  I := Ord((PC + 1)^);
+  P := Ptr(0);
+  P := nil;
+  if Assigned(P) then;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  I := SizeOf(Pointer);
+  I := J;
+end.
+== n01.dpr(4) W1046 Unsafe type 'TVR'
+== n01.dpr(5) W1046 Unsafe type 'TVR2'
+
+### n02 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n02.dpr
+program n02;
+{$APPTYPE CONSOLE}
+uses n02u;
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR3 = record
+    X: Integer;
+    case Tag: Byte of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+  TOuter = record
+    I: Integer;
+    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  {$WARN UNSAFE_TYPE OFF}
+  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  {$WARN UNSAFE_TYPE ON}
+  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
+  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
+  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
+  {$WARN UNSAFE_TYPE ON}
+  TCls = class
+    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+var
+  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
+  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
+  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
+  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+procedure PV(var Ch: Char); begin end;
+procedure PVA(var Ch: AnsiChar); begin end;
+procedure PVW(var Ch: WideChar); begin end;
+procedure PC1(const Ch: Char); begin end;
+procedure PO(out Ch: Char); begin end;
+procedure PU(var X); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure T1;
+var LI: Integer; LJ: Integer absolute LI;
+begin
+  P := @I;
+  P :=
+    @
+    I;
+  P := Addr(I);
+  P := Addr(
+    I
+    );
+  I := PI_^;
+  I := PI_
+    ^;
+  I := PI_^ + PI_^;
+  PI_^ := 1;
+  GetMem(P, 10);
+  GetMem(P,
+    10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  P := Ptr(0);
+  PV(S[1]);
+  PV(S[
+    1]
+    );
+  PVA(AS1[1]);
+  PVW(W[1]);
+  PVA(SS[1]);
+  PC1(S[1]);
+  PO(S[1]);
+  PU(S[1]);
+  FillChar(S[1], 2, 0);
+  Move(S[1], I, 2);
+  PC := @S[1];
+  P := @P;
+  P := @T1;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  P := PPointer(@P)^;
+  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
+  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
+  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
+  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
+  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
+  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
+end;
+{$WARN UNSAFE_CODE OFF}
+procedure Asm2;
+asm
+  nop
+end;
+{$WARN UNSAFE_CODE ON}
+procedure Asm3;
+{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
+  nop
+end;
+procedure Asm4;
+asm
+  nop
+{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
+begin
+end.
+@@ n02u.pas
+unit n02u;
+interface
+type
+  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+var UI: Integer; UJ: Integer absolute UI;
+implementation
+type
+  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+end.
+== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(16) W1046 Unsafe type 'TG`1'
+== n02.dpr(17) W1046 Unsafe type 'TPk'
+== n02.dpr(21) W1046 Unsafe type 'TS1'
+== n02.dpr(22) W1046 Unsafe type 'TS2'
+== n02.dpr(23) W1046 Unsafe type 'TS3'
+== n02.dpr(24) W1046 Unsafe type 'TS4'
+== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(5) W1046 Unsafe type 'TVR'
+== n02.dpr(8) W1046 Unsafe type 'TVR3'
+== n02u.pas(4) W1046 Unsafe type 'TUV'
+== n02u.pas(8) W1046 Unsafe type 'TIV'
+
+### n02_dcc32 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n02.dpr
+program n02;
+{$APPTYPE CONSOLE}
+uses n02u;
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR3 = record
+    X: Integer;
+    case Tag: Byte of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+  TOuter = record
+    I: Integer;
+    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  {$WARN UNSAFE_TYPE OFF}
+  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  {$WARN UNSAFE_TYPE ON}
+  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
+  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
+  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
+  {$WARN UNSAFE_TYPE ON}
+  TCls = class
+    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+var
+  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
+  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
+  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
+  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+procedure PV(var Ch: Char); begin end;
+procedure PVA(var Ch: AnsiChar); begin end;
+procedure PVW(var Ch: WideChar); begin end;
+procedure PC1(const Ch: Char); begin end;
+procedure PO(out Ch: Char); begin end;
+procedure PU(var X); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure T1;
+var LI: Integer; LJ: Integer absolute LI;
+begin
+  P := @I;
+  P :=
+    @
+    I;
+  P := Addr(I);
+  P := Addr(
+    I
+    );
+  I := PI_^;
+  I := PI_
+    ^;
+  I := PI_^ + PI_^;
+  PI_^ := 1;
+  GetMem(P, 10);
+  GetMem(P,
+    10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  P := Ptr(0);
+  PV(S[1]);
+  PV(S[
+    1]
+    );
+  PVA(AS1[1]);
+  PVW(W[1]);
+  PVA(SS[1]);
+  PC1(S[1]);
+  PO(S[1]);
+  PU(S[1]);
+  FillChar(S[1], 2, 0);
+  Move(S[1], I, 2);
+  PC := @S[1];
+  P := @P;
+  P := @T1;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  P := PPointer(@P)^;
+  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
+  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
+  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
+  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
+  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
+  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
+end;
+{$WARN UNSAFE_CODE OFF}
+procedure Asm2;
+asm
+  nop
+end;
+{$WARN UNSAFE_CODE ON}
+procedure Asm3;
+{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
+  nop
+end;
+procedure Asm4;
+asm
+  nop
+{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
+begin
+end.
+@@ n02u.pas
+unit n02u;
+interface
+type
+  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+var UI: Integer; UJ: Integer absolute UI;
+implementation
+type
+  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+end.
+== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(16) W1046 Unsafe type 'TG`1'
+== n02.dpr(17) W1046 Unsafe type 'TPk'
+== n02.dpr(21) W1046 Unsafe type 'TS1'
+== n02.dpr(22) W1046 Unsafe type 'TS2'
+== n02.dpr(23) W1046 Unsafe type 'TS3'
+== n02.dpr(24) W1046 Unsafe type 'TS4'
+== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(5) W1046 Unsafe type 'TVR'
+== n02.dpr(8) W1046 Unsafe type 'TVR3'
+== n02u.pas(4) W1046 Unsafe type 'TUV'
+== n02u.pas(8) W1046 Unsafe type 'TIV'
+
+### p01 rtl -W+UNSAFE_TYPE -W+UNSAFE_CAST
+@@ p01.dpr
+program p01;
+{$APPTYPE CONSOLE}
+uses p01u;
+{$PUSHOPT}
+type
+  TA = record {$WARN UNSAFE_TYPE OFF}case{$WARN UNSAFE_TYPE ON} Integer of 0: (A: Integer); 1: (B: Single); end;
+  TB = record case{$WARN UNSAFE_TYPE OFF} Integer{$WARN UNSAFE_TYPE ON} of 0: (A: Integer); 1: (B: Single); end;
+  TC = record case Integer{$WARN UNSAFE_TYPE OFF} of{$WARN UNSAFE_TYPE ON} 0: (A: Integer); 1: (B: Single); end;
+  TD = record case Integer of{$WARN UNSAFE_TYPE OFF} 0{$WARN UNSAFE_TYPE ON}: (A: Integer); 1: (B: Single); end;
+  TE = record case T: Integer{$WARN UNSAFE_TYPE OFF} of{$WARN UNSAFE_TYPE ON} 0: (A: Integer); 1: (B: Single); end;
+  TF = record case{$WARN UNSAFE_TYPE OFF} T{$WARN UNSAFE_TYPE ON}: Integer of 0: (A: Integer); 1: (B: Single); end;
+  TCls = class end;
+  TCls2 = class(TCls) end;
+var O: TObject; C: TCls; C2: TCls2; P: Pointer; NI: NativeInt; NU: NativeUInt; I: Integer; I64: Int64; CR: TClass; PI_: PInteger; Intf: IInterface;
+begin
+  NI := NativeInt(O);
+  NU := NativeUInt(O);
+  I := Integer(O);
+  I64 := Int64(O);
+  O := TObject(NI);
+  O := TObject(NU);
+  O := TObject(I);
+  O := TObject(I64);
+  O := TObject(P);
+  O := TObject(PI_);
+  C := TCls(P);
+  C := TCls(O);
+  C2 := TCls2(C);
+  O := TObject(C);
+  P := Pointer(O);
+  P := Pointer(C);
+  PI_ := PInteger(O);
+  O := TObject(CR);
+  CR := TClass(O);
+  CR := TClass(P);
+  P := Pointer(CR);
+  O := TObject(Intf);
+  O := TObject(nil);
+  O := TObject(0);
+  O := TObject(
+    P
+    );
+  O := TObject(P{$WARN UNSAFE_CAST OFF}){$WARN UNSAFE_CAST ON};
+  O := TObject(P){$WARN UNSAFE_CAST OFF};{$WARN UNSAFE_CAST ON}
+  P := Pointer(TObject(P));
+end.
+@@ p01a.inc
+{$PUSHOPT}
+@@ p01b.inc
+{$PUSHOPT}
+{$PUSHOPT}
+{$POPOPT}
+@@ p01u.pas
+unit p01u;
+interface
+{$I p01a.inc}
+{$POPOPT}
+{$I p01b.inc}
+implementation
+end.
+== p01.dpr(10) W1046 Unsafe type 'TE'
+== p01.dpr(11) W1046 Unsafe type 'TF'
+== p01.dpr(16) W1048 Unsafe typecast of 'TObject' to 'Int64'
+== p01.dpr(17) W1048 Unsafe typecast of 'TObject' to 'UInt64'
+== p01.dpr(19) W1048 Unsafe typecast of 'TObject' to 'Int64'
+== p01.dpr(20) W1048 Unsafe typecast of 'Int64' to 'TObject'
+== p01.dpr(21) W1048 Unsafe typecast of 'UInt64' to 'TObject'
+== p01.dpr(23) W1048 Unsafe typecast of 'Int64' to 'TObject'
+== p01.dpr(24) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(25) W1048 Unsafe typecast of 'PInteger' to 'TObject'
+== p01.dpr(26) W1048 Unsafe typecast of 'Pointer' to 'TCls'
+== p01.dpr(30) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== p01.dpr(31) W1048 Unsafe typecast of 'TCls' to 'Pointer'
+== p01.dpr(32) W1048 Unsafe typecast of 'TObject' to 'PInteger'
+== p01.dpr(33) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== p01.dpr(34) W1048 Unsafe typecast of 'TObject' to 'TClass'
+== p01.dpr(42) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(43) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(45) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(45) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== p01.dpr(48) W1079 Previous {$PUSHOPT} on line 4 not restored
+== p01.dpr(7) W1046 Unsafe type 'TB'
+== p01.dpr(8) W1046 Unsafe type 'TC'
+== p01.dpr(9) W1046 Unsafe type 'TD'
+== p01a.inc(2) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p01b.inc(4) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p01u.pas(9) W1079 Previous {$PUSHOPT} on line 1 not restored
+
+### p01_dcc32 rtl -W+UNSAFE_TYPE -W+UNSAFE_CAST
+@@ p01.dpr
+program p01;
+{$APPTYPE CONSOLE}
+uses p01u;
+{$PUSHOPT}
+type
+  TA = record {$WARN UNSAFE_TYPE OFF}case{$WARN UNSAFE_TYPE ON} Integer of 0: (A: Integer); 1: (B: Single); end;
+  TB = record case{$WARN UNSAFE_TYPE OFF} Integer{$WARN UNSAFE_TYPE ON} of 0: (A: Integer); 1: (B: Single); end;
+  TC = record case Integer{$WARN UNSAFE_TYPE OFF} of{$WARN UNSAFE_TYPE ON} 0: (A: Integer); 1: (B: Single); end;
+  TD = record case Integer of{$WARN UNSAFE_TYPE OFF} 0{$WARN UNSAFE_TYPE ON}: (A: Integer); 1: (B: Single); end;
+  TE = record case T: Integer{$WARN UNSAFE_TYPE OFF} of{$WARN UNSAFE_TYPE ON} 0: (A: Integer); 1: (B: Single); end;
+  TF = record case{$WARN UNSAFE_TYPE OFF} T{$WARN UNSAFE_TYPE ON}: Integer of 0: (A: Integer); 1: (B: Single); end;
+  TCls = class end;
+  TCls2 = class(TCls) end;
+var O: TObject; C: TCls; C2: TCls2; P: Pointer; NI: NativeInt; NU: NativeUInt; I: Integer; I64: Int64; CR: TClass; PI_: PInteger; Intf: IInterface;
+begin
+  NI := NativeInt(O);
+  NU := NativeUInt(O);
+  I := Integer(O);
+  I64 := Int64(O);
+  O := TObject(NI);
+  O := TObject(NU);
+  O := TObject(I);
+  O := TObject(I64);
+  O := TObject(P);
+  O := TObject(PI_);
+  C := TCls(P);
+  C := TCls(O);
+  C2 := TCls2(C);
+  O := TObject(C);
+  P := Pointer(O);
+  P := Pointer(C);
+  PI_ := PInteger(O);
+  O := TObject(CR);
+  CR := TClass(O);
+  CR := TClass(P);
+  P := Pointer(CR);
+  O := TObject(Intf);
+  O := TObject(nil);
+  O := TObject(0);
+  O := TObject(
+    P
+    );
+  O := TObject(P{$WARN UNSAFE_CAST OFF}){$WARN UNSAFE_CAST ON};
+  O := TObject(P){$WARN UNSAFE_CAST OFF};{$WARN UNSAFE_CAST ON}
+  P := Pointer(TObject(P));
+end.
+@@ p01a.inc
+{$PUSHOPT}
+@@ p01b.inc
+{$PUSHOPT}
+{$PUSHOPT}
+{$POPOPT}
+@@ p01u.pas
+unit p01u;
+interface
+{$I p01a.inc}
+{$POPOPT}
+{$I p01b.inc}
+implementation
+end.
+== p01.dpr(10) W1046 Unsafe type 'TE'
+== p01.dpr(11) W1046 Unsafe type 'TF'
+== p01.dpr(16) W1048 Unsafe typecast of 'TObject' to 'Integer'
+== p01.dpr(17) W1048 Unsafe typecast of 'TObject' to 'Cardinal'
+== p01.dpr(18) W1048 Unsafe typecast of 'TObject' to 'Integer'
+== p01.dpr(20) W1048 Unsafe typecast of 'Integer' to 'TObject'
+== p01.dpr(21) W1048 Unsafe typecast of 'Cardinal' to 'TObject'
+== p01.dpr(22) W1048 Unsafe typecast of 'Integer' to 'TObject'
+== p01.dpr(24) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(25) W1048 Unsafe typecast of 'PInteger' to 'TObject'
+== p01.dpr(26) W1048 Unsafe typecast of 'Pointer' to 'TCls'
+== p01.dpr(30) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== p01.dpr(31) W1048 Unsafe typecast of 'TCls' to 'Pointer'
+== p01.dpr(32) W1048 Unsafe typecast of 'TObject' to 'PInteger'
+== p01.dpr(33) W1048 Unsafe typecast of 'TClass' to 'TObject'
+== p01.dpr(34) W1048 Unsafe typecast of 'TObject' to 'TClass'
+== p01.dpr(42) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(43) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(45) W1048 Unsafe typecast of 'Pointer' to 'TObject'
+== p01.dpr(45) W1048 Unsafe typecast of 'TObject' to 'Pointer'
+== p01.dpr(48) W1079 Previous {$PUSHOPT} on line 4 not restored
+== p01.dpr(7) W1046 Unsafe type 'TB'
+== p01.dpr(8) W1046 Unsafe type 'TC'
+== p01.dpr(9) W1046 Unsafe type 'TD'
+== p01a.inc(2) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p01b.inc(4) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p01u.pas(9) W1079 Previous {$PUSHOPT} on line 1 not restored
+
+### q01 rtl
+@@ q01.dpr
+program q01;
+{$APPTYPE CONSOLE}
+uses UX, UO;
+procedure T1;
+begin
+  Writeln(InlRoutine);
+end;
+procedure T2;
+begin
+  {$INLINE OFF}
+  Writeln(InlRoutine);
+  {$INLINE ON}
+end;
+procedure T3;
+begin
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end;
+{$INLINE ON}
+procedure T4;
+begin
+  Writeln(InlRoutine);
+end {$INLINE OFF} ; {$INLINE ON}
+procedure T5;
+begin
+  Writeln(InlRoutine);
+end; {$INLINE OFF}
+{$INLINE ON}
+{$INLINE OFF}
+procedure T6;
+begin
+  Writeln(InlRoutine);
+end;
+procedure T7;
+begin
+  {$INLINE ON}
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end;
+{$INLINE AUTO}
+procedure T8;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE ON}
+procedure T9;
+  procedure N;
+  begin
+    Writeln(InlRoutine);
+  {$INLINE OFF}
+  end;
+  {$INLINE ON}
+begin
+  N;
+end;
+procedure T10;
+begin
+  Writeln({$INLINE OFF}InlRoutine{$INLINE ON});
+  Writeln(InlRoutine{$INLINE OFF}){$INLINE ON};
+  Writeln(InlRoutine){$INLINE OFF};{$INLINE ON}
+  {$INLINE OFF}Writeln{$INLINE ON}(InlRoutine);
+  Writeln(InlOff, InlOffImpl);
+end;
+{$PUSHOPT}
+{$INLINE OFF}
+{$POPOPT}
+procedure T11;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end.
+@@ UO.pas
+unit UO;
+interface
+uses UY;
+{$INLINE OFF}
+function InlOff: Integer; inline;
+{$INLINE ON}
+function InlOffImpl: Integer; inline;
+implementation
+function InlOff: Integer; begin Result := GY; end;
+{$INLINE OFF}
+function InlOffImpl: Integer; begin Result := GY; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY;
+function InlRoutine: Integer; inline;
+implementation
+function InlRoutine: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+== q01.dpr(11) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(26) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(43) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(49) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(58) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(59) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(6) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(60) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(61) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(62) H2443 Inline function 'InlOff' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(69) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+
+### q01_dcc32 rtl
+@@ q01.dpr
+program q01;
+{$APPTYPE CONSOLE}
+uses UX, UO;
+procedure T1;
+begin
+  Writeln(InlRoutine);
+end;
+procedure T2;
+begin
+  {$INLINE OFF}
+  Writeln(InlRoutine);
+  {$INLINE ON}
+end;
+procedure T3;
+begin
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end;
+{$INLINE ON}
+procedure T4;
+begin
+  Writeln(InlRoutine);
+end {$INLINE OFF} ; {$INLINE ON}
+procedure T5;
+begin
+  Writeln(InlRoutine);
+end; {$INLINE OFF}
+{$INLINE ON}
+{$INLINE OFF}
+procedure T6;
+begin
+  Writeln(InlRoutine);
+end;
+procedure T7;
+begin
+  {$INLINE ON}
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end;
+{$INLINE AUTO}
+procedure T8;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE ON}
+procedure T9;
+  procedure N;
+  begin
+    Writeln(InlRoutine);
+  {$INLINE OFF}
+  end;
+  {$INLINE ON}
+begin
+  N;
+end;
+procedure T10;
+begin
+  Writeln({$INLINE OFF}InlRoutine{$INLINE ON});
+  Writeln(InlRoutine{$INLINE OFF}){$INLINE ON};
+  Writeln(InlRoutine){$INLINE OFF};{$INLINE ON}
+  {$INLINE OFF}Writeln{$INLINE ON}(InlRoutine);
+  Writeln(InlOff, InlOffImpl);
+end;
+{$PUSHOPT}
+{$INLINE OFF}
+{$POPOPT}
+procedure T11;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  Writeln(InlRoutine);
+  {$INLINE OFF}
+end.
+@@ UO.pas
+unit UO;
+interface
+uses UY;
+{$INLINE OFF}
+function InlOff: Integer; inline;
+{$INLINE ON}
+function InlOffImpl: Integer; inline;
+implementation
+function InlOff: Integer; begin Result := GY; end;
+{$INLINE OFF}
+function InlOffImpl: Integer; begin Result := GY; end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY;
+function InlRoutine: Integer; inline;
+implementation
+function InlRoutine: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+== q01.dpr(11) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(26) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(43) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(49) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(58) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(59) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(6) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(60) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(61) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(62) H2443 Inline function 'InlOff' has not been expanded because unit 'UY' is not specified in USES list
+== q01.dpr(69) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+
+### q02 rtl --inline:off
+@@ q02.dpr
+program q02;
+{$APPTYPE CONSOLE}
+uses UX, UA;
+procedure T1;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE ON}
+procedure T2;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE AUTO}
+procedure T3;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  Writeln(InlRoutine, HA);
+end.
+@@ UA.pas
+unit UA;
+interface
+function HA: Integer; inline;
+function HB: Integer; inline;
+implementation
+uses UX;
+function HA: Integer;
+begin
+  Result := InlRoutine;
+end;
+{$INLINE ON}
+function HB: Integer;
+begin
+  Result := InlRoutine;
+end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY;
+function InlRoutine: Integer; inline;
+implementation
+function InlRoutine: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.
+
+### q02_dcc32 rtl --inline:off
+@@ q02.dpr
+program q02;
+{$APPTYPE CONSOLE}
+uses UX, UA;
+procedure T1;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE ON}
+procedure T2;
+begin
+  Writeln(InlRoutine);
+end;
+{$INLINE AUTO}
+procedure T3;
+begin
+  Writeln(InlRoutine);
+end;
+begin
+  Writeln(InlRoutine, HA);
+end.
+@@ UA.pas
+unit UA;
+interface
+function HA: Integer; inline;
+function HB: Integer; inline;
+implementation
+uses UX;
+function HA: Integer;
+begin
+  Result := InlRoutine;
+end;
+{$INLINE ON}
+function HB: Integer;
+begin
+  Result := InlRoutine;
+end;
+end.
+@@ UX.pas
+unit UX;
+interface
+uses UY;
+function InlRoutine: Integer; inline;
+implementation
+function InlRoutine: Integer; begin Result := GY; end;
+end.
+@@ UY.pas
+unit UY;
+interface
+function GY: Integer;
+implementation
+function GY: Integer; begin Result := 2; end;
+end.

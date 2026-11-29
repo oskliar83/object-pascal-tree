@@ -1047,6 +1047,11 @@ begin
            not LVars.TryGetValue(PAS_WARN_IDS[LWarnId].Prop, LIdVals[LWarnId]) then
           LIdVals[LWarnId] := '';
       FWarnSwitches := PasWarnSwitchesOfProps(LHints, LWarnings, LIdVals);
+      // DCC_Inlining=off is dcc's --inline:off: no call is expanded, and
+      // none of the inline hints is said (6.4.1).
+      if LVars.TryGetValue('DCC_Inlining', LVal) and
+         SameText(Trim(LVal), 'off') then
+        FWarnSwitches := FWarnSwitches + ['--inline:off'];
       FCodePage := 0;
       if LVars.TryGetValue('DCC_CodePage', LVal) then
         FCodePage := Cardinal(StrToIntDef(Trim(LVal), 0));

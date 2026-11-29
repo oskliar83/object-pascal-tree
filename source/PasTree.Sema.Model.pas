@@ -604,6 +604,11 @@ type
     // are written on the implementation heading alone: in this unit they
     // hold after it (the declaration above it is still unmarked).
     HintImplTok: TPasIntMap<Integer>;
+    // Routine -> the nkRoutine node that holds its body, for the routines
+    // written `inline` (on the declaration or on the implementation): what
+    // H2443 / H2445 read of a callee (spec 6.4.1). Filled with the hint
+    // flags, for a host that asked for hints, from the unit's own text.
+    InlineImpl: TPasIntMap<Integer>;
     HasHints: Boolean;
     // Phase 2: cross-unit state.
     InterfaceScope: Integer;        // scope importers may read; NIL_SCOPE
@@ -4040,10 +4045,191 @@ var
     end;
   end;
 
+  // The routine node ARoutine with a body, entered under the symbol its
+  // heading names when either heading says `inline`.
+  function ParamCountOf(ARoutine: Integer): Integer;
+  var
+    LList, LParam, LPName: Integer;
+  begin
+    Result := 0;
+    LList := Tree.Nodes[ARoutine].FirstChild;
+    while (LList <> NIL_NODE) and (Tree.Nodes[LList].Kind <> nkParams) do
+      LList := Tree.Nodes[LList].NextSibling;
+    if LList = NIL_NODE then
+      Exit;
+    LParam := Tree.Nodes[LList].FirstChild;
+    while LParam <> NIL_NODE do
+    begin
+      LPName := Tree.Nodes[LParam].FirstChild;
+      while LPName <> NIL_NODE do
+      begin
+        if (Tree.Nodes[LPName].Kind = nkIdent) and
+           (nfName in Tree.Nodes[LPName].Flags) then
+          Inc(Result);
+        LPName := Tree.Nodes[LPName].NextSibling;
+      end;
+      LParam := Tree.Nodes[LParam].NextSibling;
+    end;
+  end;
+
+  // The parameter types of a routine heading as written, blanks dropped: what
+  // tells two overloads with as many parameters apart.
+  function ParamTypesOf(ARoutine: Integer): string;
+  var
+    LList, LParam, LKid, LTok: Integer;
+  begin
+    Result := '';
+    LList := Tree.Nodes[ARoutine].FirstChild;
+    while (LList <> NIL_NODE) and (Tree.Nodes[LList].Kind <> nkParams) do
+      LList := Tree.Nodes[LList].NextSibling;
+    if LList = NIL_NODE then
+      Exit;
+    LParam := Tree.Nodes[LList].FirstChild;
+    while LParam <> NIL_NODE do
+    begin
+      LKid := Tree.Nodes[LParam].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        if not ((Tree.Nodes[LKid].Kind = nkIdent) and
+                (nfName in Tree.Nodes[LKid].Flags)) and
+           (Tree.Nodes[LKid].Kind <> nkAttrGroup) then
+        begin
+          // The type alone: a default value follows it.
+          for LTok := Tree.NodeLeftmostVis(LKid) to Tree.Nodes[LKid].LastToken do
+            Result := Result + Tree.Source.VisibleText(LTok);
+          Result := Result + ';';
+          Break;
+        end;
+        LKid := Tree.Nodes[LKid].NextSibling;
+      end;
+      LParam := Tree.Nodes[LParam].NextSibling;
+    end;
+  end;
+
+  // Does the routine's declaration carry `overload`?
+  function SaysOverload(ASym: Integer): Boolean;
+  var
+    LDecl, LChild: Integer;
+  begin
+    Result := False;
+    LDecl := Symbols[ASym].DeclNode;
+    while (LDecl <> NIL_NODE) and (Tree.Nodes[LDecl].Kind <> nkRoutine) do
+      LDecl := Tree.Nodes[LDecl].Parent;
+    if LDecl = NIL_NODE then
+      Exit;
+    LChild := Tree.Nodes[LDecl].FirstChild;
+    while LChild <> NIL_NODE do
+    begin
+      if (Tree.Nodes[LChild].Kind = nkDirective) and
+         Tree.NodeTextEquals(LChild, 'overload') then
+        Exit(True);
+      LChild := Tree.Nodes[LChild].NextSibling;
+    end;
+  end;
+
+  procedure NoteInlineImpl(ARoutine: Integer);
+  var
+    LChild, LName, LBound, LDecl, LScope, LCand, LGuard, LOnly, LTotal: Integer;
+    LInline: Boolean;
+  begin
+    LChild := Tree.LastChild(ARoutine);
+    if (LChild = NIL_NODE) or (Tree.Nodes[LChild].Kind <> nkRoutineBody) then
+      Exit;
+    LName := NIL_NODE;
+    LInline := False;
+    LChild := Tree.Nodes[ARoutine].FirstChild;
+    while LChild <> NIL_NODE do
+    begin
+      case Tree.Nodes[LChild].Kind of
+        nkIdent:
+          if nfName in Tree.Nodes[LChild].Flags then
+            LName := LChild;
+        nkDirective:
+          if Tree.NodeTextEquals(LChild, 'inline') then
+            LInline := True;
+      end;
+      LChild := Tree.Nodes[LChild].NextSibling;
+    end;
+    if (LName = NIL_NODE) or (LName > High(RefMap)) then
+      Exit;
+    LBound := RefMap[LName];
+    LCand := NIL_SYM;
+    if (LBound = NIL_SYM) or (Symbols[LBound].Kind <> skRoutine) then
+    begin
+      // A method's implementation: its name among the type's members.
+      LScope := MethodScopeOf(Tree.LastChild(ARoutine));
+      if (LScope = NIL_SCOPE) or (Scopes[LScope].StructSym = NIL_SYM) or
+         (Symbols[Scopes[LScope].StructSym].MemberScope = NIL_SCOPE) then
+        Exit;
+      LCand := FindLocal(Symbols[Scopes[LScope].StructSym].MemberScope,
+        Tree.NodeNameLower(LName));
+    end
+    else if (Symbols[LBound].Scope <> NIL_SCOPE) and
+            (Symbols[LBound].DeclNode <> LName) and
+            SaysOverload(LBound) then
+      // An overloaded routine's: the heading's name is bound to one of them.
+      LCand := FindLocal(Symbols[LBound].Scope, Tree.NodeNameLower(LName));
+    if LCand <> NIL_SYM then
+    begin
+      // Of overloads the one with as many parameters (two with as many:
+      // none).
+      LBound := NIL_SYM;
+      LGuard := 0;
+      LOnly := NIL_SYM;
+      LTotal := 0;
+      while (LCand <> NIL_SYM) and (LGuard < 64) do
+      begin
+        if (Symbols[LCand].Kind = skRoutine) and (LCand <> LOnly) then
+        begin
+          LOnly := LCand;
+          Inc(LTotal);
+          LDecl := Symbols[LCand].DeclNode;
+          while (LDecl <> NIL_NODE) and (Tree.Nodes[LDecl].Kind <> nkRoutine) do
+            LDecl := Tree.Nodes[LDecl].Parent;
+          if (LDecl <> NIL_NODE) and
+             (ParamCountOf(LDecl) = ParamCountOf(ARoutine)) and
+             SameText(ParamTypesOf(LDecl), ParamTypesOf(ARoutine)) then
+          begin
+            if LBound <> NIL_SYM then
+              Exit;
+            LBound := LCand;
+          end;
+        end;
+        LCand := Symbols[LCand].NextOverload;
+        Inc(LGuard);
+      end;
+      // The only one of its name: its heading may leave the parameters out.
+      if (LBound = NIL_SYM) and (LTotal = 1) then
+        LBound := LOnly;
+    end;
+    if (LBound = NIL_SYM) or (Symbols[LBound].Kind <> skRoutine) then
+      Exit;
+    if not LInline then
+    begin
+      // The declaration's own directive.
+      LDecl := Symbols[LBound].DeclNode;
+      while (LDecl <> NIL_NODE) and (Tree.Nodes[LDecl].Kind <> nkRoutine) do
+        LDecl := Tree.Nodes[LDecl].Parent;
+      if (LDecl = NIL_NODE) or (LDecl = ARoutine) then
+        Exit;
+      LChild := Tree.Nodes[LDecl].FirstChild;
+      while (LChild <> NIL_NODE) and not LInline do
+      begin
+        LInline := (Tree.Nodes[LChild].Kind = nkDirective) and
+          Tree.NodeTextEquals(LChild, 'inline');
+        LChild := Tree.Nodes[LChild].NextSibling;
+      end;
+      if not LInline then
+        Exit;
+    end;
+    InlineImpl.AddOrSetValue(LBound, ARoutine);
+  end;
+
 begin
   UnitHints := [];
   UnitHintName := '';
   HasHints := False;
+  InlineImpl := Default(TPasIntMap<Integer>);
   if (Tree.Nodes = nil) or (Tree.Source.Visible = nil) then
     Exit;
   LFlags := [];
@@ -4141,6 +4327,8 @@ begin
     begin
       if Tree.Nodes[LNode].Kind <> nkRoutine then
         Continue;
+      if roHints in ReportOptions then
+        NoteInlineImpl(LNode);
       LKid := Tree.Nodes[LNode].FirstChild;
       if (LKid = NIL_NODE) or (Tree.Nodes[LKid].Kind <> nkIdent) or
          not (nfName in Tree.Nodes[LKid].Flags) or (LKid > High(RefMap)) then
@@ -4173,7 +4361,8 @@ end;
 
 procedure TPasSemaModel.AddParseDiags(const ADiags: TArray<TPasParseDiag>);
 var
-  LIdx, LTok, LLine, LCol, LFile, LAfterEnd, LSeq: Integer;
+  LIdx, LTok, LLine, LCol, LFile, LAfterEnd, LSeq, LPushFile, LPushStart,
+    LDotAt: Integer;
   LSev: TPasSeverity;
   LCode, LMsg: string;
   LVis: TPasVisibleToken;
@@ -4356,6 +4545,66 @@ begin
         Tree.Source.Messages[LIdx].Start, LLine, LCol);
       AddDiag(MakeWarnDiag(LCode, LCode + ' ' + Tree.Source.Messages[LIdx].Text,
         LSev, NIL_NODE, LFile, LLine, LCol));
+    end;
+  // What the hints / warnings directives leave behind (1.3.4, 1.3.6), for
+  // the same hosts: E1030 for one dcc refuses - an error whatever the
+  // settings -, W1079 where a file ends with a {$PUSHOPT} open - on the line
+  // after its last, under the state at its end, naming the line of the
+  // innermost one.
+  if ReportOptions <> [] then
+    for LIdx := 0 to High(Tree.Source.Rejects) do
+    begin
+      LFile := Tree.Source.Rejects[LIdx].FileId;
+      if (LFile < 0) or (LFile > High(Tree.Source.Files)) then
+        Continue;
+      if Tree.Source.Rejects[LIdx].Number = 1030 then
+      begin
+        Tree.Source.Files[LFile].OffsetToLineCol(
+          Tree.Source.Rejects[LIdx].Start, LLine, LCol);
+        AddDiag(MakeDiag('E1030', Format('E1030 Invalid compiler directive: ' +
+          '''%s''', [Tree.Source.Rejects[LIdx].Text]), NIL_NODE, LFile, LLine,
+          LCol));
+        Continue;
+      end;
+      if not (roWarnings in ReportOptions) or
+         (Tree.Source.Rejects[LIdx].PushFile < 0) or
+         (Tree.Source.Rejects[LIdx].PushFile > High(Tree.Source.Files)) or
+         not ReportsAfter(Tree.Source.Rejects[LIdx].WarnSeq, 'W1079', LSev) then
+        Continue;
+      LPushFile := Tree.Source.Rejects[LIdx].PushFile;
+      LPushStart := Tree.Source.Rejects[LIdx].PushStart;
+      if LFile = 0 then
+      begin
+        // The main file: of the open ones the innermost written before the
+        // final `end.` - what follows it dcc does not read.
+        LTok := High(Tree.Source.Visible);
+        while (LTok > 0) and (Tree.Source.VisibleKind(LTok) <> tkDot) do
+          Dec(LTok);
+        LDotAt := MaxInt;
+        if (LTok > 0) and (Tree.Source.Visible[LTok].FileId = 0) then
+          LDotAt := Tree.Source.Files[0].Tokens[
+            Tree.Source.Visible[LTok].TokenIndex].Start;
+        LPushFile := -1;
+        for LSeq := High(Tree.Source.Rejects[LIdx].Open) downto 0 do
+          if (Tree.Source.Rejects[LIdx].Open[LSeq].Key <> 0) or
+             (Tree.Source.Rejects[LIdx].Open[LSeq].Value < LDotAt) then
+          begin
+            LPushFile := Tree.Source.Rejects[LIdx].Open[LSeq].Key;
+            LPushStart := Tree.Source.Rejects[LIdx].Open[LSeq].Value;
+            Break;
+          end;
+        if (LPushFile < 0) or (LPushFile > High(Tree.Source.Files)) then
+          Continue;
+      end;
+      Tree.Source.Files[LPushFile].OffsetToLineCol(LPushStart, LAfterEnd, LCol);
+      Tree.Source.Files[LFile].OffsetToLineCol(
+        Length(Tree.Source.Files[LFile].Source), LLine, LCol);
+      // dcc counts the main file's end one line further than an include's.
+      if LFile = 0 then
+        Inc(LLine);
+      AddDiag(MakeWarnDiag('W1079', Format('W1079 Previous {$PUSHOPT} on ' +
+        'line %d not restored', [LAfterEnd]), LSev, NIL_NODE, LFile, LLine,
+        1));
     end;
 end;
 

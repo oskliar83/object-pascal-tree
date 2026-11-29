@@ -13,9 +13,11 @@ declaration messages `W1009`, `W1010`, `W1020`, `W1029`, `W1055`, `H2269`,
 `W1044`, `W1050`, `W1057`-`W1064`, `W1068` and the integer sign and range
 warnings `W1012`, `W1013`, `W1018`, `W1021`-`W1024`, `W1071`-`W1073`, the
 unused hints `H2164`, `H2219`, the flow analysis's `H2077`, `W1035`,
-`W1036`, `W1037` and the statement messages `W1015`, `W1019`, `H2135`,
-`H2243`, `H2244` (all below). The other messages are added by later
-stages, each through the one helper below.
+`W1036`, `W1037`, the statement messages `W1015`, `W1019`, `H2135`,
+`H2243`, `H2244` and the last batch - the inline hints `H2443`, `H2445`,
+`W1075`, the pointer casts `W1076`, `W1077`, `W1048`, `W1046`, `W1079` and
+`E1030` for a refused directive (all below). What is still not emitted is
+listed under "Not done".
 
 ## The option
 
@@ -603,12 +605,111 @@ dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 5.5.1 / 5.5.3 and 20.3.2.
 
+## The rest: H2443, H2445, W1075, W1076, W1077, W1048, W1046, W1079, E1030
+
+The last batch: a call of an inline routine that dcc does not expand, an
+array property over an inherited one with another index type, the casts
+between pointers and whole numbers, a variant record, a `$PUSHOPT` left
+open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
+(H2443 / H2445), 13.1.4 (W1075), 4.10 (W1076 / W1077 / W1048), 9.1.3
+(W1046), 1.3.4 (W1079) and 1.3.6 (E1030) - each a dcc64 / dcc32 37.0 probe;
+`tests/TailWarnSmoke` holds the probes with dcc's own rows
+(`tests/fixtures/tailwarn/probes.txt`: 34 programs, 668 rows).
+
+| Message | What | Default | Spec |
+|---|---|---|---|
+| `H2443` | a call of an inline routine whose body needs a unit the calling unit's `uses` does not list - one row a call, naming the first such unit | on | 6.4.1 |
+| `H2445` | in an inline routine, a call of an inline routine whose unit is in the implementation `uses` alone | on | 6.4.1 |
+| `W1075` | an array property under the name of an inherited one whose one index is another whole-number type | on | 13.1.4 |
+| `W1076` | a cast between a pointer (class, class reference, dynamic array) and an ordinal narrower than a pointer | off | 4.10 |
+| `W1077` | the same with a 4-byte ordinal, for a 32-bit target | off | 4.10 |
+| `W1048` | a cast between a class instance and a pointer, a class reference or a pointer-sized whole number; a type of another unit named with its unit, as dcc does in this message alone | off | 4.10 |
+| `W1046` | a record with a variant part | off | 9.1.3 |
+| `W1079` | a file ending with a `$PUSHOPT` open | on | 1.3.4 |
+| `E1030` | a `$WARN` / `$WARNINGS` / `$HINTS` / `$MESSAGE` directive dcc refuses - an error, said with either kind asked for | - | 1.3.6 |
+
+- **The inline hints are a statement about ANOTHER unit's body.** dcc
+  expands a call only when the calling unit's own `uses` lists every unit
+  the callee's body needs, and names the first one missing in the order of
+  the body's text. `NeedsOf` (inside `StmtRows`, the `hintuse` stage) reads
+  the callee's body in its own model: a method's own unit first; then, in
+  text order, the unit of every routine, variable, typed or string
+  constant, class field and property it binds, of a type under `is` / `as`
+  / `TypeInfo` / `Default`; then the units that DECLARE its parameter types
+  and its record-typed result and locals. An inline routine the body calls
+  was itself expanded there, or not, by the same rule applied to the
+  callee's unit - expanded, its needs are the outer body's. The bodies are
+  found through `TPasSemaModel.InlineImpl` (routine -> the node holding its
+  body, filled with the hint flags for a host that asked for hints).
+- **Inline expansion must be ON.** dcc says neither hint under
+  `--inline:off` - MSBuild's `DCC_Inlining=off`, the Debug setting of many
+  projects (both oracle projects) - nor where `{$INLINE OFF}` is in effect
+  at the token the hints state is read at. `TPasDProj.WarnSwitches` carries
+  `--inline:off`, `PasStartOptState` reads it, and `{$INLINE}` is journaled
+  with the hints state (`TPasWarnSettings.InlineOff` / `NoInline`); a
+  routine whose body was read under `{$INLINE OFF}` is no inline routine
+  for its callers.
+- **No verdict rather than a guess**, and here that is most calls. Nothing
+  is said of a callee whose body is not in sight (a unit read for its
+  interface, a `.dcu`) or holds anything in doubt: a name bound to
+  nothing, a `with`, a cast to another unit's type, `inherited`, a local
+  type or constant section, a member of a generic type's instance, a
+  nested inline routine whose own body is not known, an overloaded routine
+  whose implementation could not be paired by its parameter types. A
+  generic callee is silent, as in dcc. Nothing is said either when the two
+  units use each other through any chain: which body dcc had read when it
+  met the call depends on where the compilation started. Where more than
+  one unit is missing and their order is not certain - a unit needed
+  through a declared type alone beside one the text names - nothing is
+  said. A unit that a touched symbol's declared type comes from MAY be
+  needed (a function result assigned to an ancestor-typed variable) or not
+  (a class-typed result passed on): missing, it withholds the row.
+- **Position and state.** H2443 on the first line of the statement the call
+  stands in (an inline variable's at its value, `Exit(F)` at the argument),
+  H2445 on the line of the calling routine's `end`; both under the state of
+  the token after the OUTERMOST routine's final `end`, none after the
+  unit's first error, none in the branch a constant `if` drops.
+  `TSemaDiag.Node` is the call's name.
+- **W1075 and W1046** sit in `CheckDeclWarnings` beside W1009: the same
+  ancestor lookup, then two index types compared by size and sign for the
+  platform; a variant part is found by its node.
+- **The casts** sit in the cross-type pass beside the string casts
+  (`PtrCheckCast`), and cost nothing unless asked for: all three are off
+  by default, and a unit is checked for them only when its start state or
+  one of its own directives switches one on (`LPtrCast`), as W1071 / W1072
+  are.
+- **W1079 and E1030** come from the preprocessor's journal
+  (`TPasPreprocessed.Rejects`), read by the model for a host that asked for
+  hints or warnings: with the option off a refused directive still changes
+  nothing and says nothing, as before.
+- **Libraries.** Nothing is reported inside a light unit or a `.dcu`. In
+  light mode the inline hints are said for callees of the project's own
+  units alone - a library callee's body is not read; W1075 against a
+  library ancestor is said in full and in light mode alike.
+- **Incremental.** With hints on, an inline routine's body is part of what
+  its callers hold: `DiffInterface` counts a change of its text, or of its
+  unit's `uses` lists, as a change of the routine (a method's of its type).
+  A routine nested two levels down - the body of an inline routine that an
+  inline routine calls - is not followed. The harness scenario `tailwarn`
+  (`PasTreeDiffHarness -scenario:tailwarn -module -hints -warnings`) is the
+  gate.
+- **Cost**: not measured for this batch (the performance gate of the
+  hints and warnings work is run once, at its end). With the option off
+  nothing runs. With hints on: one pass over the unit's cross-unit bindings
+  for inline callees - nearly all units end there -, a body walk per
+  distinct callee, a `uses` reachability walk only where a row would be
+  said.
+
+Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
+6.4.1, 4.10 and the list under 1.3.6.
+
 ## Not done
 
-- `E1030` for a hints / warnings directive dcc rejects (an unknown
-  identifier, a missing state word): such a directive changes nothing, as in
-  dcc, but is not reported.
-- `W1079` (a `{$PUSHOPT}` still open at the end of the unit).
+- Not emitted, of the messages dcc 37.0 can be made to print for source
+  code: `W1047 Unsafe code` (off by default; its repeats within a statement
+  follow a rule not found), `W1066 Lost Extended floating point precision`
+  (off by default, Win64; which constants it takes was not found), `W1008
+  Integer and HRESULT interchanged` (seen only beside the error E2291).
 - dcc stops reporting the routine-end messages after a unit's first error:
   modelled for H2164 and the flow analysis (the first error PasTree itself
   reports); a program whose used unit failed (`F2063`) is still judged.

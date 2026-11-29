@@ -254,6 +254,11 @@ type
   public
     Hints: Boolean;
     Warnings: TPasWarnState;
+    // Inline expansion, which H2443 / H2445 are said under (spec 6.4.1):
+    // InlineOff - the project's `--inline:off` (DCC_Inlining), which no
+    // directive lifts; NoInline - the source's `{$INLINE OFF}`.
+    InlineOff: Boolean;
+    NoInline: Boolean;
     function Id(AIndex: Integer): TPasWarnState; inline;
     procedure SetId(AIndex: Integer; AState: TPasWarnState);
   end;
@@ -528,6 +533,7 @@ end;
 function PasSameWarnSettings(const A, B: TPasWarnSettings): Boolean;
 begin
   Result := (A.Hints = B.Hints) and (A.Warnings = B.Warnings) and
+    (A.InlineOff = B.InlineOff) and (A.NoInline = B.NoInline) and
     CompareMem(@A.FIds, @B.FIds, SizeOf(A.FIds));
 end;
 
@@ -585,9 +591,10 @@ end;
 
 function PasIsWarnSwitch(const AArg: string): Boolean;
 begin
-  Result := (Length(AArg) >= 3) and (AArg[1] = '-') and
+  Result := ((Length(AArg) >= 3) and (AArg[1] = '-') and
     CharInSet(AArg[2], ['W', 'w', 'H', 'h']) and
-    CharInSet(AArg[3], ['+', '-', '^']);
+    CharInSet(AArg[3], ['+', '-', '^'])) or
+    AArg.StartsWith('--inline:', True);
 end;
 
 function PasApplyWarnSwitch(var ASettings: TPasWarnSettings;
@@ -599,6 +606,13 @@ begin
   Result := False;
   if not PasIsWarnSwitch(AArg) then
     Exit;
+  // `--inline:off` (MSBuild's DCC_Inlining): no expansion, whatever a
+  // source directive says; `on` and `auto` are the default.
+  if AArg.StartsWith('--inline:', True) then
+  begin
+    ASettings.InlineOff := SameText(Copy(AArg, 10, MaxInt), 'off');
+    Exit(True);
+  end;
   case AArg[3] of
     '+': LState := wsOn;
     '-': LState := wsOff;

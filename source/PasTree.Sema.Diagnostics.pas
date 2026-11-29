@@ -146,6 +146,24 @@ const
   SH2243_NeedsNoFinal = 'H2243 Expression needs no Initialize/Finalize';
   SH2244_PointerNeedsNoFinal = 'H2244 Pointer expression needs no ' +
     'Initialize/Finalize - need ^ operator?';
+  // Declarations and casts of the off-by-default family, and W1075.
+  SW1046_UnsafeType = 'W1046 Unsafe type ''%s''';
+  SW1048_UnsafeCast = 'W1048 Unsafe typecast of ''%s'' to ''%s''';
+  SW1075_OverloadingArrayProperty = 'W1075 Overloading a similar index ' +
+    'type by declaring an array property ''%s''';
+  SW1076_PointerCastNarrower = 'W1076 Typecasting between pointer and ' +
+    'narrower integer types: from ''%s'' to ''%s''';
+  SW1077_PointerCastMigration = 'W1077 Typecasting between pointer and ' +
+    '32-bit integer types can cause problems on 64-bit target: from ''%s'' ' +
+    'to ''%s''';
+  SW1079_MissingPopOpt = 'W1079 Previous {$PUSHOPT} on line %d not restored';
+  // A call of an inline routine that is not expanded (spec 6.4.1).
+  SH2443_InlineUnitMissing = 'H2443 Inline function ''%s'' has not been ' +
+    'expanded because unit ''%s'' is not specified in USES list';
+  SH2445_InlineImplUses = 'H2445 Inline function ''%s'' has not been ' +
+    'expanded because its unit ''%s'' is specified in USES statement of ' +
+    'IMPLEMENTATION section and current function is inline function or ' +
+    'being inline function';
   SH2509_TypeParamConflict ='H2509 Identifier ''%s'' conflicts with type ' +
     'parameters of container type';
   // A method's implementation heading whose parameter types are not its

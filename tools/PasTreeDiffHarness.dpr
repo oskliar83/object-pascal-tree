@@ -1324,10 +1324,10 @@ end;
   gate afterwards. `-scenario:list` prints the names. }
 
 const
-  SCENARIOS: array[0..17] of string = ('syntax', 'oracle', 'declared',
+  SCENARIOS: array[0..18] of string = ('syntax', 'oracle', 'declared',
     'instrepoint', 'enumerator', 'current', 'attribute', 'ownconst',
     'owndecl', 'ndecl', 'nshim', 'incbody', 'incintf', 'hintdir',
-    'declwarn', 'unusedhint', 'flowwarn', 'stmtwarn');
+    'declwarn', 'unusedhint', 'flowwarn', 'stmtwarn', 'tailwarn');
 
 var
   GScenarioDir: string;
@@ -1888,6 +1888,76 @@ begin
     begin
       ScenarioStep('ConsU.pas', LConsS(LBit));
       ScenarioStep('ConsU.pas', LConsS(0));
+    end;
+  end
+  // H2443 / W1075 (spec 6.4.1, 13.1.4, run with -hints -warnings): a call's
+  // row hangs on another unit's BODY - an inline routine gains a call into a
+  // unit the caller does not use (H2443 comes), a method's body likewise, the
+  // routine stops being inline (the row goes), the hub's implementation uses
+  // gains a unit - and on an ancestor's property (its index type turns, W1075
+  // comes). Then the consumer's own edits: its uses gains the missing unit,
+  // a call added and removed.
+  else if SameText(AName, 'tailwarn') then
+  begin
+    var LHubT: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LBody, LMBody, LInl, LIdx, LUses: string;
+      begin
+        LBody := '5'; LMBody := '6'; LInl := ' inline;'; LIdx := 'Integer';
+        LUses := 'DeepU';
+        if AMask and 1 <> 0 then LBody := 'DeepF';
+        if AMask and 2 <> 0 then LMBody := 'DeepF';
+        if AMask and 4 <> 0 then LInl := '';
+        if AMask and 8 <> 0 then LIdx := 'Byte';
+        if AMask and 16 <> 0 then LUses := 'DeepU, Deep2U';
+        Result := Lines(['unit HubU;', 'interface', 'type', '  TBase = class',
+          '    function GetI(Index: ' + LIdx + '): Integer;',
+          '    function M: Integer; inline;',
+          '    property Items[Index: ' + LIdx + ']: Integer read GetI; default;',
+          '  end;', 'function Inl: Integer;' + LInl, 'implementation',
+          'uses ' + LUses + ';',
+          'function TBase.GetI(Index: ' + LIdx + '): Integer; begin Result := 0; end;',
+          'function TBase.M: Integer; begin Result := ' + LMBody + '; end;',
+          'function Inl: Integer; begin Result := ' + LBody + '; end;', 'end.']);
+      end;
+    var LConsT: TFunc<Integer, string> :=
+      function(AMask: Integer): string
+      var
+        LUses, LCall: string;
+      begin
+        LUses := 'HubU'; LCall := '';
+        if AMask and 1 <> 0 then LUses := 'HubU, DeepU';
+        if AMask and 2 <> 0 then LCall := '  Result := Result + Inl;';
+        Result := Lines(['unit ConsU;', 'interface', 'uses ' + LUses + ';',
+          'type', '  TDer = class(TBase)',
+          '    function GetJ(Index: Integer): Integer;',
+          '    property Items[Index: Integer]: Integer read GetJ; default;',
+          '  end;', 'function Run(B: TBase): Integer;', 'implementation',
+          'function TDer.GetJ(Index: Integer): Integer; begin Result := 0; end;',
+          'function Run(B: TBase): Integer;', 'begin',
+          '  Result := Inl + B.M;', LCall, 'end;', 'end.']);
+      end;
+    ScenarioFile('DeepU.pas', Lines(['unit DeepU;', 'interface',
+      'function DeepF: Integer;', 'implementation',
+      'function DeepF: Integer; begin Result := 1; end;', 'end.']));
+    ScenarioFile('Deep2U.pas', Lines(['unit Deep2U;', 'interface',
+      'function Deep2F: Integer;', 'implementation',
+      'function Deep2F: Integer; begin Result := 2; end;', 'end.']));
+    ScenarioFile('HubU.pas', LHubT(0));
+    ScenarioFile('ConsU.pas', LConsT(0));
+    ScenarioFile('AppU.dpr', Lines(['program AppU;',
+      'uses DeepU, Deep2U, HubU, ConsU;', 'begin', 'end.']));
+    for var LBit in [1, 2, 3, 5, 8, 16, 17] do
+    begin
+      ScenarioStep('HubU.pas', LHubT(LBit));
+      ScenarioStep('HubU.pas', LHubT(0));
+    end;
+    ScenarioStep('HubU.pas', LHubT(1));
+    for var LBit in [1, 2, 3] do
+    begin
+      ScenarioStep('ConsU.pas', LConsT(LBit));
+      ScenarioStep('ConsU.pas', LConsT(0));
     end;
   end;
 
