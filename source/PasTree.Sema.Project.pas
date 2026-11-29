@@ -18144,171 +18144,308 @@ end;
   for a body that numbers more - a body of any size is judged, and each
   operation costs the body's size in words. A value is never changed in
   place, so two sets may share one block; a missing block or word is zeros.
-  `A and not B` is one operation (TFlowNot is only its right side). }
+  `A and not B` is one operation (TFlowNot is only its right side).
+
+  The record holds NOTHING managed - a pointer and a length, not a dynamic
+  array: the walks copy and combine sets at every statement, and a managed
+  field made each of those a call into the record helpers of the RTL with
+  an exception frame around it (the flow pass cost three times what it
+  costs so: single-threaded over the library corpus ~1,070 ms against
+  ~290). The blocks come from an arena of the analyzing thread, made at the
+  first body past 64 variables and freed when the unit's pass ends
+  (CheckUnusedHints): no set outlives it. A set is never left
+  uninitialized by an operation - but a local of these types starts as
+  garbage, as any unmanaged record does: assign before use. }
 type
+  PFlowWords = ^TFlowWords;
+  TFlowWords = array[0..$FFFFFF] of UInt64;
+
+  TFlowArena = class
+  private const
+    CChunk = 64 * 1024;
+  private
+    FChunks: TArray<Pointer>;
+    FCount: Integer;
+    FCur: PByte;
+    FLeft: NativeInt;
+  public
+    destructor Destroy; override;
+    // AWords zeroed words, alive until the arena is freed.
+    function Take(AWords: Integer): PFlowWords;
+  end;
+
   TFlowNot = record
     Lo: UInt64;
-    Hi: TArray<UInt64>;
+    Hi: PFlowWords;
+    Len: Integer;
   end;
 
   TFlowSet = record
     Lo: UInt64;
-    Hi: TArray<UInt64>;
-    class function Bit(AIdx: Integer): TFlowSet; static;
-    class function FirstN(ACount: Integer): TFlowSet; static;
+    Hi: PFlowWords;   // nil: no word past the first
+    Len: Integer;     // the words of Hi
+    class function BitHigh(AIdx: Integer): TFlowSet; static;
+    class function FirstHigh(ACount: Integer): TFlowSet; static;
+    class function AndHigh(const ALeft, ARight: TFlowSet): TFlowSet; static;
+    class function AndNotHigh(const ALeft: TFlowSet;
+      const ARight: TFlowNot): TFlowSet; static;
+    class function OrHigh(const ALeft, ARight: TFlowSet): TFlowSet; static;
+    class function EqualHigh(const ALeft, ARight: TFlowSet): Boolean; static;
+    class function Bit(AIdx: Integer): TFlowSet; static; inline;
+    class function FirstN(ACount: Integer): TFlowSet; static; inline;
     // Only of 0: the empty set.
     class operator Implicit(AZero: Integer): TFlowSet; inline;
-    class operator BitwiseAnd(const ALeft, ARight: TFlowSet): TFlowSet;
+    class operator BitwiseAnd(const ALeft, ARight: TFlowSet): TFlowSet; inline;
     class operator BitwiseAnd(const ALeft: TFlowSet;
-      const ARight: TFlowNot): TFlowSet;
-    class operator BitwiseOr(const ALeft, ARight: TFlowSet): TFlowSet;
+      const ARight: TFlowNot): TFlowSet; inline;
+    class operator BitwiseOr(const ALeft, ARight: TFlowSet): TFlowSet; inline;
     class operator LogicalNot(const AValue: TFlowSet): TFlowNot; inline;
-    class operator Equal(const ALeft, ARight: TFlowSet): Boolean;
+    class operator Equal(const ALeft, ARight: TFlowSet): Boolean; inline;
     class operator NotEqual(const ALeft, ARight: TFlowSet): Boolean; inline;
   end;
 
-class function TFlowSet.Bit(AIdx: Integer): TFlowSet;
-begin
-  Result.Hi := nil;
-  if AIdx < 64 then
-    Result.Lo := UInt64(1) shl AIdx
-  else
-  begin
-    Result.Lo := 0;
-    SetLength(Result.Hi, AIdx shr 6);
-    Result.Hi[(AIdx shr 6) - 1] := UInt64(1) shl (AIdx and 63);
-  end;
-end;
+threadvar
+  // The arena of the unit this thread's CheckUnusedHints is in; nil until a
+  // body past 64 variables asks for a block.
+  GFlowArena: TFlowArena;
 
-class function TFlowSet.FirstN(ACount: Integer): TFlowSet;
+destructor TFlowArena.Destroy;
 var
   LIdx: Integer;
 begin
-  Result.Hi := nil;
-  if ACount >= 64 then
-    Result.Lo := High(UInt64)
-  else
-    Result.Lo := (UInt64(1) shl ACount) - 1;
-  if ACount > 64 then
+  for LIdx := 0 to FCount - 1 do
+    FreeMem(FChunks[LIdx]);
+  inherited;
+end;
+
+function TFlowArena.Take(AWords: Integer): PFlowWords;
+var
+  LBytes, LSize: NativeInt;
+begin
+  LBytes := NativeInt(AWords) * SizeOf(UInt64);
+  if LBytes > FLeft then
   begin
-    SetLength(Result.Hi, (ACount - 1) shr 6);
-    for LIdx := 0 to High(Result.Hi) do
-      Result.Hi[LIdx] := High(UInt64);
-    if ACount and 63 <> 0 then
-      Result.Hi[High(Result.Hi)] := (UInt64(1) shl (ACount and 63)) - 1;
+    LSize := CChunk;
+    if LBytes > LSize then
+      LSize := LBytes;
+    if FCount = Length(FChunks) then
+      SetLength(FChunks, FCount * 2 + 4);
+    GetMem(FChunks[FCount], LSize);
+    FCur := FChunks[FCount];
+    FLeft := LSize;
+    Inc(FCount);
+  end;
+  Result := PFlowWords(FCur);
+  Inc(FCur, LBytes);
+  Dec(FLeft, LBytes);
+  FillChar(Result^, LBytes, 0);
+end;
+
+function FlowTake(AWords: Integer): PFlowWords;
+var
+  LArena: TFlowArena;
+begin
+  LArena := GFlowArena;
+  if LArena = nil then
+  begin
+    LArena := TFlowArena.Create;
+    GFlowArena := LArena;
+  end;
+  Result := LArena.Take(AWords);
+end;
+
+class function TFlowSet.BitHigh(AIdx: Integer): TFlowSet;
+begin
+  Result.Lo := 0;
+  Result.Len := AIdx shr 6;
+  Result.Hi := FlowTake(Result.Len);
+  Result.Hi[Result.Len - 1] := UInt64(1) shl (AIdx and 63);
+end;
+
+class function TFlowSet.Bit(AIdx: Integer): TFlowSet;
+begin
+  if AIdx < 64 then
+  begin
+    Result.Lo := UInt64(1) shl AIdx;
+    Result.Hi := nil;
+    Result.Len := 0;
+  end
+  else
+    Result := BitHigh(AIdx);
+end;
+
+class function TFlowSet.FirstHigh(ACount: Integer): TFlowSet;
+var
+  LIdx: Integer;
+begin
+  Result.Lo := High(UInt64);
+  Result.Len := (ACount - 1) shr 6;
+  Result.Hi := FlowTake(Result.Len);
+  for LIdx := 0 to Result.Len - 1 do
+    Result.Hi[LIdx] := High(UInt64);
+  if ACount and 63 <> 0 then
+    Result.Hi[Result.Len - 1] := (UInt64(1) shl (ACount and 63)) - 1;
+end;
+
+class function TFlowSet.FirstN(ACount: Integer): TFlowSet;
+begin
+  if ACount > 64 then
+    Result := FirstHigh(ACount)
+  else
+  begin
+    if ACount = 64 then
+      Result.Lo := High(UInt64)
+    else
+      Result.Lo := (UInt64(1) shl ACount) - 1;
+    Result.Hi := nil;
+    Result.Len := 0;
   end;
 end;
 
 class operator TFlowSet.Implicit(AZero: Integer): TFlowSet;
 begin
-  Assert(AZero = 0);
   Result.Lo := 0;
   Result.Hi := nil;
+  Result.Len := 0;
+end;
+
+class function TFlowSet.AndHigh(const ALeft, ARight: TFlowSet): TFlowSet;
+var
+  LIdx, LLen: Integer;
+  LHi: PFlowWords;
+begin
+  LLen := ALeft.Len;
+  if ARight.Len < LLen then
+    LLen := ARight.Len;
+  LHi := FlowTake(LLen);
+  for LIdx := 0 to LLen - 1 do
+    LHi[LIdx] := ALeft.Hi[LIdx] and ARight.Hi[LIdx];
+  Result.Lo := ALeft.Lo and ARight.Lo;
+  Result.Hi := LHi;
+  Result.Len := LLen;
 end;
 
 class operator TFlowSet.BitwiseAnd(const ALeft, ARight: TFlowSet): TFlowSet;
-var
-  LIdx, LLen: Integer;
-  LHi: TArray<UInt64>;
 begin
-  Result.Lo := ALeft.Lo and ARight.Lo;
-  LLen := Length(ALeft.Hi);
-  if Length(ARight.Hi) < LLen then
-    LLen := Length(ARight.Hi);
-  if LLen = 0 then
+  if (ALeft.Hi = nil) or (ARight.Hi = nil) then
   begin
+    Result.Lo := ALeft.Lo and ARight.Lo;
     Result.Hi := nil;
-    Exit;
-  end;
-  SetLength(LHi, LLen);
-  for LIdx := 0 to LLen - 1 do
-    LHi[LIdx] := ALeft.Hi[LIdx] and ARight.Hi[LIdx];
+    Result.Len := 0;
+  end
+  else
+    Result := AndHigh(ALeft, ARight);
+end;
+
+class function TFlowSet.AndNotHigh(const ALeft: TFlowSet;
+  const ARight: TFlowNot): TFlowSet;
+var
+  LIdx: Integer;
+  LHi: PFlowWords;
+begin
+  LHi := FlowTake(ALeft.Len);
+  for LIdx := 0 to ALeft.Len - 1 do
+    if LIdx < ARight.Len then
+      LHi[LIdx] := ALeft.Hi[LIdx] and not ARight.Hi[LIdx]
+    else
+      LHi[LIdx] := ALeft.Hi[LIdx];
+  Result.Lo := ALeft.Lo and not ARight.Lo;
   Result.Hi := LHi;
+  Result.Len := ALeft.Len;
 end;
 
 class operator TFlowSet.BitwiseAnd(const ALeft: TFlowSet;
   const ARight: TFlowNot): TFlowSet;
-var
-  LIdx: Integer;
-  LHi: TArray<UInt64>;
 begin
-  Result.Lo := ALeft.Lo and not ARight.Lo;
   if (ALeft.Hi = nil) or (ARight.Hi = nil) then
   begin
+    Result.Lo := ALeft.Lo and not ARight.Lo;
     Result.Hi := ALeft.Hi;
-    Exit;
-  end;
-  SetLength(LHi, Length(ALeft.Hi));
-  for LIdx := 0 to High(LHi) do
-    if LIdx < Length(ARight.Hi) then
-      LHi[LIdx] := ALeft.Hi[LIdx] and not ARight.Hi[LIdx]
-    else
-      LHi[LIdx] := ALeft.Hi[LIdx];
+    Result.Len := ALeft.Len;
+  end
+  else
+    Result := AndNotHigh(ALeft, ARight);
+end;
+
+class function TFlowSet.OrHigh(const ALeft, ARight: TFlowSet): TFlowSet;
+var
+  LIdx, LLen: Integer;
+  LHi: PFlowWords;
+begin
+  LLen := ALeft.Len;
+  if ARight.Len > LLen then
+    LLen := ARight.Len;
+  LHi := FlowTake(LLen);
+  for LIdx := 0 to ALeft.Len - 1 do
+    LHi[LIdx] := ALeft.Hi[LIdx];
+  for LIdx := 0 to ARight.Len - 1 do
+    LHi[LIdx] := LHi[LIdx] or ARight.Hi[LIdx];
+  Result.Lo := ALeft.Lo or ARight.Lo;
   Result.Hi := LHi;
+  Result.Len := LLen;
 end;
 
 class operator TFlowSet.BitwiseOr(const ALeft, ARight: TFlowSet): TFlowSet;
-var
-  LIdx: Integer;
-  LHi: TArray<UInt64>;
 begin
-  Result.Lo := ALeft.Lo or ARight.Lo;
   if ARight.Hi = nil then
   begin
+    Result.Lo := ALeft.Lo or ARight.Lo;
     Result.Hi := ALeft.Hi;
-    Exit;
-  end;
-  if ALeft.Hi = nil then
+    Result.Len := ALeft.Len;
+  end
+  else if ALeft.Hi = nil then
   begin
+    Result.Lo := ALeft.Lo or ARight.Lo;
     Result.Hi := ARight.Hi;
-    Exit;
-  end;
-  if Length(ALeft.Hi) >= Length(ARight.Hi) then
-  begin
-    LHi := Copy(ALeft.Hi);
-    for LIdx := 0 to High(ARight.Hi) do
-      LHi[LIdx] := LHi[LIdx] or ARight.Hi[LIdx];
+    Result.Len := ARight.Len;
   end
   else
-  begin
-    LHi := Copy(ARight.Hi);
-    for LIdx := 0 to High(ALeft.Hi) do
-      LHi[LIdx] := LHi[LIdx] or ALeft.Hi[LIdx];
-  end;
-  Result.Hi := LHi;
+    Result := OrHigh(ALeft, ARight);
 end;
 
 class operator TFlowSet.LogicalNot(const AValue: TFlowSet): TFlowNot;
 begin
   Result.Lo := AValue.Lo;
   Result.Hi := AValue.Hi;
+  Result.Len := AValue.Len;
 end;
 
-class operator TFlowSet.Equal(const ALeft, ARight: TFlowSet): Boolean;
+class function TFlowSet.EqualHigh(const ALeft, ARight: TFlowSet): Boolean;
 var
   LIdx: Integer;
 begin
   if ALeft.Lo <> ARight.Lo then
     Exit(False);
-  if Pointer(ALeft.Hi) = Pointer(ARight.Hi) then
+  if (ALeft.Hi = ARight.Hi) and (ALeft.Len = ARight.Len) then
     Exit(True);
-  for LIdx := 0 to Length(ALeft.Hi) - 1 do
-    if LIdx < Length(ARight.Hi) then
+  for LIdx := 0 to ALeft.Len - 1 do
+    if LIdx < ARight.Len then
     begin
       if ALeft.Hi[LIdx] <> ARight.Hi[LIdx] then
         Exit(False);
     end
     else if ALeft.Hi[LIdx] <> 0 then
       Exit(False);
-  for LIdx := Length(ALeft.Hi) to Length(ARight.Hi) - 1 do
+  for LIdx := ALeft.Len to ARight.Len - 1 do
     if ARight.Hi[LIdx] <> 0 then
       Exit(False);
   Result := True;
 end;
 
+class operator TFlowSet.Equal(const ALeft, ARight: TFlowSet): Boolean;
+begin
+  if (ALeft.Hi = nil) and (ARight.Hi = nil) then
+    Result := ALeft.Lo = ARight.Lo
+  else
+    Result := EqualHigh(ALeft, ARight);
+end;
+
 class operator TFlowSet.NotEqual(const ALeft, ARight: TFlowSet): Boolean;
 begin
-  Result := not (ALeft = ARight);
+  if (ALeft.Hi = nil) and (ARight.Hi = nil) then
+    Result := ALeft.Lo <> ARight.Lo
+  else
+    Result := not EqualHigh(ALeft, ARight);
 end;
 
 { H2164 and H2219 of one model (dcc64 / dcc32 37.0, 2026-11-28,
@@ -25557,6 +25694,12 @@ begin
           CtxName(LKind, LCtx, False)]));
     end;
   finally
+    // The blocks of this unit's sets (TFlowSet): none is read past here.
+    if GFlowArena <> nil then
+    begin
+      GFlowArena.Free;
+      GFlowArena := nil;
+    end;
     LAnonIdx.Free;
     if LIfaceNames <> nil then
       for var LHave in LIfaceNames.Values do
