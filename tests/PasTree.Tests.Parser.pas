@@ -4527,6 +4527,44 @@ begin
       'end.'#13#10,
       'Program(Ident''Sample'' ProgramParams VarSec''var''(' +
       'VarDecl(Ident''X''#name Ident''Integer'')) Block)', 1),
+    // Spec coverage 2026-11-29 (1.1.1; dcc64 37.0, p1/P01a, R05b-d, T02a-d,
+    // own/r01 G4-G6): the name inside the heading is optional, and so is
+    // the heading - the name is then an nkMissing, the first child still.
+    ProgramParamsCase('1.1.1: a heading with no name',
+      'program;'#13#10'begin'#13#10'end.'#13#10,
+      'Program(Missing Block)', 0),
+    ProgramParamsCase('1.1.1: no name, parameters',
+      'program (A);'#13#10'begin'#13#10'end.'#13#10,
+      'Program(Missing ProgramParams(Ident''A'') Block)', 0),
+    ProgramParamsCase('1.1.1: a library with no name',
+      'library;'#13#10'begin'#13#10'end.'#13#10,
+      'Library(Missing Block)', 0),
+    ProgramParamsCase('1.1.1: no heading, the file starts at begin',
+      'begin'#13#10'end.'#13#10,
+      'Program(Missing Block)', 0),
+    ProgramParamsCase('1.1.1: no heading, the file starts at uses',
+      'uses SysUtils;'#13#10'var X: Integer;'#13#10'begin'#13#10'end.'#13#10,
+      'Program(Missing UsesClause(UsesItem(Ident''SysUtils'')) ' +
+      'VarSec''var''(VarDecl(Ident''X''#name Ident''Integer'')) Block)', 0),
+    ProgramParamsCase('1.1.1: no heading, declarations and the final end',
+      'const K = 1;'#13#10'end.'#13#10,
+      'Program(Missing ConstSec''const''(ConstDecl(Ident''K'' ' +
+      'IntLit''1'')))', 0),
+    ProgramParamsCase('1.1.1: a number is no name (dcc: '';'' expected)',
+      'program 123;'#13#10'begin'#13#10'end.'#13#10,
+      'Program(Missing Block)', 2),
+    ProgramParamsCase('1.1.1: a fragment with no final end is no program',
+      'procedure P;'#13#10'begin'#13#10'end;'#13#10,
+      'Error', 1),
+    ProgramParamsCase('1.1.1: a file that starts at interface is no program',
+      'interface'#13#10'implementation'#13#10'end.'#13#10,
+      'Error', 1),
+    // 1.2.1: the path of `in` is one string literal in any spelling of B.6.
+    ProgramParamsCase('1.2.1: uses .. in over a composite literal',
+      'program Sample;'#13#10'uses UA in ''U''#65''.pas'';'#13#10 +
+      'begin'#13#10'end.'#13#10,
+      'Program(Ident''Sample'' UsesClause(UsesItem(Ident''UA'' ' +
+      'StrLit''''U'''')) Block)', 0),
     InitSecCase('F30: a unit''s legacy begin, as written',
       'begin'#13#10'  X := 1;'#13#10,
       'InitSec''begin''(Assign(Ident''X'' IntLit''1''))', 0),

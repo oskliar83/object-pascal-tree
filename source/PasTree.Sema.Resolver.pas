@@ -2684,6 +2684,7 @@ var
   LNameNode, LLeaf, LStr, LSym: Integer;
   LU: TPasUsesRef;
   LIn: string;
+  LHigh, LWide: Boolean;
 begin
   LNameNode := FirstChild(AItem);
   if LNameNode = NIL_NODE then
@@ -2752,10 +2753,18 @@ begin
   LStr := NextSib(LNameNode);
   if (LStr <> NIL_NODE) and (KindOf(LStr) = nkStrLit) then
   begin
-    LIn := NodeText(LStr);
-    if (Length(LIn) >= 2) and (LIn[1] = '''') then
-      LIn := StringReplace(Copy(LIn, 2, Length(LIn) - 2), '''''', '''',
-        [rfReplaceAll]);
+    // The literal's VALUE, in whatever spelling (1.2.1): `'a'#117'.pas'` is
+    // au.pas. A spelling StrLitText does not read (a multiline literal)
+    // falls back to the plain quoted form.
+    LHigh := False;
+    LWide := False;
+    if not StrLitText(FTree, LStr, LIn, LHigh, LWide) then
+    begin
+      LIn := NodeText(LStr);
+      if (Length(LIn) >= 2) and (LIn[1] = '''') then
+        LIn := StringReplace(Copy(LIn, 2, Length(LIn) - 2), '''''', '''',
+          [rfReplaceAll]);
+    end;
   end;
 
   LU.InPath := LIn;
@@ -3523,6 +3532,24 @@ begin
         end;
       end;
 
+    nkExportsItem:
+      begin
+        // 1.1.3: `exports Foo(A: Integer) name 'FooI'` picks an overload by
+        // its parameter list. The names in it are the list's own, as a
+        // procedural type's are: declared in a scope nothing else reaches,
+        // so they do not read as undeclared (dcc64 37.0 compiles it); the
+        // types and the routine's name resolve as anywhere.
+        LChild := FirstChild(ANode);
+        while LChild <> NIL_NODE do
+        begin
+          if KindOf(LChild) = nkParams then
+            DeclareParamList(LChild,
+              FModel.AddScope(sckRoutine, AScope, ANode))
+          else
+            Collect(LChild, AScope);
+          LChild := NextSib(LChild);
+        end;
+      end;
     nkProcType:
       begin
         // 6.6.1 procedural type: its parameter NAMES are declarations of the

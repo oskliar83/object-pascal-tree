@@ -871,6 +871,19 @@ procedure TPrinter.UnitLike(ANode: Integer);
 var
   LChild: Integer;
 begin
+  // A program with no heading (1.1.1, PROGRAM_NO_HEADING): its name is an
+  // nkMissing, which is passed over, and the text starts at the body.
+  if (Kind(ANode) = nkProgram) and
+     (T.Nodes[ANode].Aux = PROGRAM_NO_HEADING) then
+  begin
+    LChild := T.Nodes[ANode].FirstChild;
+    if (LChild <> NIL_NODE) and (Kind(LChild) = nkMissing) then
+      LChild := Next(LChild);
+    Decls(ANode, LChild, NIL_NODE);
+    Kw('end', ANode);
+    Kw('.', ANode);
+    Exit;
+  end;
   case Kind(ANode) of
     nkUnit: Kw('unit', ANode);
     nkProgram: Kw('program', ANode);

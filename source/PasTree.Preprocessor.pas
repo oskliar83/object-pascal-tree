@@ -303,6 +303,13 @@ type
     VarPropSetter: Boolean;
     LegacyIfEnd: Boolean;   // {$LEGACYIFEND ON}: each opener takes its own closer
     PointerMath: Boolean;   // {$POINTERMATH ON} (10.1.4), positional
+    // {$METHODINFO ON} (1.3.1): `{$IFOPT M+}` reads it beside the $M letter
+    // - M+ is TYPEINFO or METHODINFO, and neither `{$M-}` nor `{$TYPEINFO
+    // OFF}` takes this one back (dcc64 37.0, 2026-11-29).
+    MethodInfo: Boolean;
+    // {$ZEROBASEDSTRINGS ON} (7.2.1): `Low(string)` in an `{$IF}` is 0
+    // under it, 1 otherwise.
+    ZeroBasedStrings: Boolean;
     MinEnumSize: Integer;
     Align: Integer;
     // The hints / warnings state (spec 1.3.6): `{$HINTS}`, `{$WARNINGS}`,
@@ -630,7 +637,8 @@ type
       lsOpenStrings, lsAssertions, lsDebugInfo, lsLocalSymbols,
       lsReferenceInfo, lsTypeInfo, lsDefinitionInfo, lsStackChecks, lsYD,
       lsAppType, lsImportedData, lsVarStringChecks, lsScopedEnums, lsRtti,
-      lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath);
+      lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath,
+      lsMethodInfo, lsZeroBasedStrings);
   private type
     // One open conditional: whether the code around it is live
     // (ParentActive), whether a branch has been taken (AnyTaken), whether the
@@ -745,7 +753,7 @@ type
     procedure CheckCrossInclude(AFileId: Integer; const AToken: TPasToken;
       ATop: Integer);
     procedure ResetOptions;
-    procedure ApplySwitches(const ABody: string);
+    function ApplySwitches(const ABody: string): Integer;
     procedure ApplyLongSwitch(AKind: TLongSwitch; const AArg: string);
     procedure AddOptionRef(AFileId: Integer; const AToken: TPasToken;
       AKind: TPasOptionRefKind);
@@ -1010,7 +1018,8 @@ const
     'LOCALSYMBOLS', 'REFERENCEINFO', 'TYPEINFO', 'DEFINITIONINFO',
     'STACKCHECKS', 'YD', 'APPTYPE', 'IMPORTEDDATA', 'VARSTRINGCHECKS',
     'SCOPEDENUMS', 'RTTI', 'MINENUMSIZE', 'ALIGN', 'VARPROPSETTER',
-    'LEGACYIFEND', 'POINTERMATH');
+    'LEGACYIFEND', 'POINTERMATH', 'METHODINFO',
+    'ZEROBASEDSTRINGS');
 
 // The long switch the word AText/ALen names (any case), lsNone for any other
 // - a length test first, so a passthrough word builds no string and compares
@@ -1412,7 +1421,8 @@ end;
 
 function TPasPreprocessor.SwitchState(ASwitch: Char): Boolean;
 begin
-  Result := FOpt.Switches[UpCase(ASwitch)];
+  Result := FOpt.Switches[UpCase(ASwitch)] or
+    ((UpCase(ASwitch) = 'M') and FOpt.MethodInfo);
 end;
 
 function TPasPreprocessor.ScopedEnumsFinal: Boolean;
@@ -1475,21 +1485,21 @@ end;
 // switch and of a command-line `-$...` (PasStartOptState). Anything else
 // (`R *.res`) ends the group with no state to track. ATouched gains each
 // letter the group wrote (TPasOptionRef).
-procedure ApplySwitchText(var AState: TPasOptState; const ABody: string;
-  var ATouched: TPasOptions);
-
-  procedure SkipSeparators(var AIdx: Integer);
-  begin
-    // Comma-separated list: {$O+,W-} - after every switch but the last
-    // branch's.
-    while (AIdx <= Length(ABody)) and CharInSet(ABody[AIdx], [',', ' ', #9]) do
-      Inc(AIdx);
-  end;
-
+//
+// The items are joined by ONE comma and nothing else (1.3.1; dcc64 37.0,
+// 2026-11-29): whatever else follows an item ends the directive unread -
+// `{$R+ ,Q+}` and `{$R+junk}` set R alone. The LAST item may be a long form
+// or a parameter directive (`{$R+,OVERFLOWCHECKS ON}`, `{$R-,I file.inc}`):
+// the result is the 1-based index in ABody of such an item - text after a
+// comma that is no single-letter item - for the caller to read as a directive
+// of its own, 0 when the group ends in any other way.
+function ApplySwitchText(var AState: TPasOptState; const ABody: string;
+  var ATouched: TPasOptions): Integer;
 var
   LIdx: Integer;
   LSwitch: Char;
 begin
+  Result := 0;
   LIdx := 1;
   while LIdx < Length(ABody) do
   begin
@@ -1564,9 +1574,18 @@ begin
       Exit;
     end
     else
-      Exit; // {$R *.res} etc. - no state to track
-    SkipSeparators(LIdx);
+    begin
+      // {$R *.res} etc. - no state to track; past a comma, the group's last
+      // item of another kind.
+      if LIdx > 1 then
+        Result := LIdx;
+      Exit;
+    end;
+    if (LIdx > Length(ABody)) or (ABody[LIdx] <> ',') then
+      Exit;
+    Inc(LIdx);
   end;
+  // One character is left after a comma (`{$Q+,R}`): no item, no tail.
 end;
 
 function PasStartOptState(const ASwitches: array of string): TPasOptState;
@@ -2035,6 +2054,26 @@ begin
     MarkSkipped(AFileId, LSkipStart, Length(FFiles.List[AFileId].Source));
 end;
 
+// Is AArg - the trimmed argument of `{$I}` / `{$INCLUDE}` - a name alone?
+// 1.3.3 (dcc64 37.0, 2026-11-29): a name in quotes may hold blanks; an
+// unquoted one is everything up to the brace. A name, quoted or not, followed
+// by a blank and more text includes NOTHING and reports nothing (`{$I q.inc
+// junk}`, `{$I 'q.inc' junk}`, `{$I my file.inc}`).
+function PasIncludeNameIsWhole(const AArg: string): Boolean;
+var
+  LIdx: Integer;
+begin
+  if (AArg <> '') and (AArg[1] = '''') then
+  begin
+    LIdx := Pos('''', AArg, 2);
+    Exit((LIdx = 0) or (Trim(Copy(AArg, LIdx + 1, MaxInt)) = ''));
+  end;
+  for LIdx := 1 to Length(AArg) do
+    if AArg[LIdx] <= ' ' then
+      Exit(False);
+  Result := True;
+end;
+
 procedure TPasPreprocessor.HandleDirective(AFileId: Integer;
   const AToken: TPasToken);
 var
@@ -2113,6 +2152,95 @@ var
       Inc(LIdent);
     LSymLen := LIdent;
     Result := FDefineNames.Intern(LP, LIdent);
+  end;
+
+  procedure DoSwitchGroup; forward;
+
+  // `{$I name}` / `{$INCLUDE name}`, or the IOCHECKS switch.
+  procedure DoInclude;
+  begin
+    // {$I+} / {$I-}: the IOCHECKS switch, not an include - only when the
+    // sign follows the letter IMMEDIATELY (1.3.1: `{$I -}` names an include,
+    // F1026 '-.pas'). And it can HEAD A GROUP - `{$I-,R+}` - so the remainder
+    // goes through the ordinary switch parser (DoSwitchGroup).
+    if (LNameLen = 1) and (LLen > 1) and CharInSet(LText[1], ['+', '-']) then
+    begin
+      DoSwitchGroup;
+      Exit;
+    end;
+    LArg := Arg;
+    // %DATE% too: dcc64 37.0 has no insertion form, {$I %DATE%} is
+    // F1026 '%DATE%.pas' (local/probe-b63 misc PI) - a file name like any.
+    // A name followed by a blank and more text includes NOTHING and reports
+    // nothing (1.3.3, PasIncludeNameIsWhole).
+    if PasIncludeNameIsWhole(LArg) then
+      HandleInclude(AFileId, AToken, LArg);
+  end;
+
+  // A long-form switch we track; everything else is passthrough trivia,
+  // classified from the slice and dropped with no string built (audit
+  // C1-05: about 100,000 EXTERNALSYM / REGION / HPPEMIT in RTL+VCL).
+  procedure DoLong;
+  begin
+    LLong := ClassifyLongSwitch(LText, LNameLen);
+    if LLong = lsNone then
+    begin
+      // The hints / warnings family (1.3.6) - a first-letter test, so the
+      // passthrough words still cost nothing.
+      case LText^ of
+        'W', 'w', 'H', 'h', 'M', 'm', 'I', 'i':
+          begin
+            var LArgP: PChar;
+            var LArgN: Integer;
+            ArgSlice(LArgP, LArgN);
+            HandleWarnDirective(AFileId, AToken, LText, LNameLen, LArgP,
+              LArgN);
+          end;
+      end;
+      Exit;
+    end;
+    FTouched := [];
+    if LLong = lsRtti then
+      CheckRtti(AFileId, AToken, Arg);
+    ApplyLongSwitch(LLong, Arg);
+    if FTouched <> [] then
+      AddOptionRef(AFileId, AToken, orSet);
+  end;
+
+  // Single-letter switch directive(s): {$R-}, {$O+,W-}, {$Z4}, {$R *.res}.
+  // The group's last item may be a long form or a parameter directive
+  // (1.3.1: `{$R+,OVERFLOWCHECKS ON}` sets both, `{$R-,I file.inc}`
+  // includes the file): the text from that item on is read as a directive
+  // of its own - the slice moves to it and the long or include branch runs.
+  procedure DoSwitchGroup;
+  var
+    LTail: Integer;
+  begin
+    SetString(LBody, LText, LLen);
+    FTouched := [];
+    LTail := ApplySwitches(LBody);
+    if FTouched <> [] then
+      AddOptionRef(AFileId, AToken, orSet);
+    if LTail = 0 then
+      Exit;
+    Inc(LText, LTail - 1);
+    Dec(LLen, LTail - 1);
+    LNameLen := 0;
+    while (LNameLen < LLen) and
+          (((LText[LNameLen] >= 'A') and (LText[LNameLen] <= 'Z')) or
+           ((LText[LNameLen] >= 'a') and (LText[LNameLen] <= 'z'))) do
+      Inc(LNameLen);
+    case ClassifyDirective(LText, LNameLen) of
+      // not the switch form again: a group's `I+` was read as its item
+      pdInclude:
+        begin
+          LArg := Arg;
+          if PasIncludeNameIsWhole(LArg) then
+            HandleInclude(AFileId, AToken, LArg);
+        end;
+      pdLong:
+        DoLong;
+    end;
   end;
 
 begin
@@ -2207,7 +2335,7 @@ begin
     begin
       LSwitch := UpCase(LArg[1]);
       LWant := LArg[2] = '+';
-      LTaken := LParent and (FOpt.Switches[LSwitch] = LWant);
+      LTaken := LParent and (SwitchState(LSwitch) = LWant);
     end;
     PushCond(AFileId, AToken, LParent, LTaken, False);
   end
@@ -2302,24 +2430,7 @@ begin
   else if not LParent then
     // ignore
   else if LKind = pdInclude then
-  begin
-    LArg := Arg;
-    if (LArg <> '') and CharInSet(LArg[1], ['+', '-']) then
-    begin
-      // {$I+} / {$I-}: the IOCHECKS switch, not an include. And it can HEAD A
-      // GROUP - `{$I-,R+}` - so the remainder goes through the ordinary
-      // switch parser instead of being dropped on the floor.
-      FTouched := [optI];
-      FOpt.Switches['I'] := LArg[1] = '+';
-      if Length(LArg) > 1 then
-        ApplySwitches('I' + LArg);
-      AddOptionRef(AFileId, AToken, orSet);
-    end
-    else
-      // %DATE% too: dcc64 37.0 has no insertion form, {$I %DATE%} is
-      // F1026 '%DATE%.pas' (local/probe-b63 misc PI) - a file name like any.
-      HandleInclude(AFileId, AToken, LArg);
-  end
+    DoInclude
   else if LKind = pdPushopt then
   begin
     FSwitchStack.Push(FOpt);
@@ -2350,43 +2461,9 @@ begin
       Diag(ppPopWithoutPush, AFileId, AToken.Start, AToken.Len);
   end
   else if LKind = pdSwitch then
-  begin
-    // Single-letter switch directive(s): {$R-}, {$O+,W-}, {$Z4}, {$R *.res}
-    SetString(LBody, LText, LLen);
-    FTouched := [];
-    ApplySwitches(LBody);
-    if FTouched <> [] then
-      AddOptionRef(AFileId, AToken, orSet);
-  end
+    DoSwitchGroup
   else
-  begin
-    // Long-form switches we track; everything else is passthrough trivia,
-    // classified from the slice and dropped with no string built (audit
-    // C1-05: about 100,000 EXTERNALSYM / REGION / HPPEMIT in RTL+VCL).
-    LLong := ClassifyLongSwitch(LText, LNameLen);
-    if LLong = lsNone then
-    begin
-      // The hints / warnings family (1.3.6) - a first-letter test, so the
-      // passthrough words still cost nothing.
-      case LText^ of
-        'W', 'w', 'H', 'h', 'M', 'm', 'I', 'i':
-          begin
-            var LArgP: PChar;
-            var LArgN: Integer;
-            ArgSlice(LArgP, LArgN);
-            HandleWarnDirective(AFileId, AToken, LText, LNameLen, LArgP,
-              LArgN);
-          end;
-      end;
-      Exit;
-    end;
-    FTouched := [];
-    if LLong = lsRtti then
-      CheckRtti(AFileId, AToken, Arg);
-    ApplyLongSwitch(LLong, Arg);
-    if FTouched <> [] then
-      AddOptionRef(AFileId, AToken, orSet);
-  end;
+    DoLong;
 end;
 
 
@@ -2776,14 +2853,16 @@ begin
     Diag(ppCrossIncludeConditional, AFileId, AToken.Start, AToken.Len);
 end;
 
-procedure TPasPreprocessor.ApplySwitches(const ABody: string);
+function TPasPreprocessor.ApplySwitches(const ABody: string): Integer;
 var
   LOpt: TPasOptState;
 begin
   // One reader for the in-file switch and the command line (ApplySwitchText);
-  // a changed $A / $Z goes through its setter, which records the event.
+  // a changed $A / $Z goes through its setter, which records the event. The
+  // result is ApplySwitchText's: where the group's last item of another kind
+  // starts.
   LOpt := FOpt;
-  ApplySwitchText(LOpt, ABody, FTouched);
+  Result := ApplySwitchText(LOpt, ABody, FTouched);
   FOpt.Switches := LOpt.Switches;
   SetMinEnumSize(LOpt.MinEnumSize);
   SetAlign(LOpt.Align);
@@ -2791,10 +2870,21 @@ end;
 
 // The ON / OFF argument of a long-form switch; False for anything else, which
 // changes nothing.
+// The state word is the argument's leading run of letters: what follows it
+// is ignored (1.3.1 - `{$RANGECHECKS ON,Q+}` and `{$RANGECHECKS OFF,
+// OVERFLOWCHECKS OFF}` change R alone, dcc64 37.0, 2026-11-29).
 function TryOnOff(const AArg: string; out AOn: Boolean): Boolean;
+var
+  LLen: Integer;
+  LWord: string;
 begin
-  AOn := SameText(AArg, 'ON');
-  Result := AOn or SameText(AArg, 'OFF');
+  LLen := 0;
+  while (LLen < Length(AArg)) and
+        CharInSet(AArg[LLen + 1], ['A'..'Z', 'a'..'z']) do
+    Inc(LLen);
+  LWord := Copy(AArg, 1, LLen);
+  AOn := SameText(LWord, 'ON');
+  Result := AOn or SameText(LWord, 'OFF');
 end;
 
 procedure TPasPreprocessor.ApplyLongSwitch(AKind: TLongSwitch;
@@ -2861,6 +2951,21 @@ begin
     if not TryOnOff(AArg, LOn) then
       Exit;
     SetPointerMath(LOn);
+  end
+  else if AKind = lsMethodInfo then
+  begin
+    // `{$IFOPT M+}` reads it beside the letter - TPasOptState.MethodInfo.
+    if not TryOnOff(AArg, LOn) then
+      Exit;
+    FOpt.MethodInfo := LOn;
+    Include(FTouched, optM);
+  end
+  else if AKind = lsZeroBasedStrings then
+  begin
+    // Read by `{$IF Low(string) ..}` alone (EvalIfExpression's context).
+    if not TryOnOff(AArg, LOn) then
+      Exit;
+    FOpt.ZeroBasedStrings := LOn;
   end
   else if AKind = lsScopedEnums then
   begin
@@ -3375,6 +3480,7 @@ begin
   LCtx.OnSymbol := FOnSymbol;
   LCtx.CompilerVersion := FCompilerVersion;
   LCtx.Target := FTarget;
+  LCtx.ZeroBasedStrings := FOpt.ZeroBasedStrings;
   LValue := EvalCondText(AExpr, LCtx, LBad);
   // Every Defined(X) the expression MENTIONS (a tree walk in CondEval, not
   // the evaluation - `Defined(A) and Defined(B)` short-circuits past B when A

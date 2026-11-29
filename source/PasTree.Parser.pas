@@ -310,6 +310,8 @@ type
       not a class member of another kind. }
     function AtClassOperator: Boolean;
     procedure SkipToModuleHead;
+    procedure ParseProgramBody(ARoot: Integer);
+    function HasFinalEnd: Boolean;
     function IsCallConvStarter(AVisIndex: Integer): Boolean;
     function IsVisibilityWord: Boolean;
     { Do the attribute groups at the cursor annotate a declaration of the
@@ -2409,7 +2411,7 @@ end;
 
 function TPasParser.ParseUsesClause(AUnit: Boolean): Integer;
 var
-  LItem: Integer;
+  LItem, LPath: Integer;
 begin
   // 1.2.1; program-level items may carry `in 'path'`.
   Result := FB.AddNode(nkUsesClause, NIL_NODE, FPos);
@@ -2437,10 +2439,19 @@ begin
       if AUnit then
         Error('"," or ";" expected, found "in"');
       Next;
-      if CurKind = tkStringLiteral then
+      // The path is one string literal in any spelling of B.6 (1.2.1; dcc64
+      // 37.0, 2026-11-29): `'Q14'#117'.pas'`, `#81'14u.pas'`, a multiline
+      // literal - every adjacent element is the one nkStrLit.
+      if StringElementFollows(FPos) then
       begin
-        FB.Adopt(LItem, FB.AddNode(nkStrLit, NIL_NODE, FPos));
-        Next;
+        LPath := FB.AddNode(nkStrLit, NIL_NODE, FPos);
+        if CurKind = tkCaret then
+          SkipCaret
+        else
+          Next;
+        SkipStringElements;
+        FB.SetLast(LPath, FPos - 1);
+        FB.Adopt(LItem, LPath);
       end
       else
         Error('file path string expected');
@@ -5514,6 +5525,45 @@ end;
   `program` in the prose of a comment is not taken. Found, the junk is one
   diagnostic and the parse starts at the header; the junk stays the root's
   own tokens. Not found, the dispatch below reports the file as before. }
+{ What follows a program's or library's heading, to the final `end.`: the
+  `uses` clause, the declarations, the main block. One reading for the
+  module with a heading and the one without (1.1.1). }
+function TPasParser.HasFinalEnd: Boolean;
+var
+  LIdx: Integer;
+begin
+  // An `end` with a `.` right after it, anywhere from the cursor on.
+  for LIdx := FPos to FLast - 1 do
+    if (VisKind(LIdx) = tkEnd) and (VisKind(LIdx + 1) = tkDot) then
+      Exit(True);
+  Result := False;
+end;
+
+procedure TPasParser.ParseProgramBody(ARoot: Integer);
+var
+  LSec: Integer;
+begin
+  if CurKind = tkUses then
+    FB.Adopt(ARoot, ParseUsesClause);
+  // A library may end with a bare `end.` - no main begin-block
+  // (DUnit's testXpgenLib.dpr: exports ...; end.)
+  repeat
+    ParseDeclSections(ARoot, True, [tkBegin, tkEnd]);
+  until not SkipStrayEnd;
+  if CurKind = tkBegin then
+  begin
+    LSec := FB.AddNode(nkBlock, NIL_NODE, FPos);
+    Next;
+    repeat
+      ParseBlockUntil(LSec, [tkEnd]);
+    until not SkipStrayEnd;
+    FB.SetLast(LSec, FPos - 1);
+    FB.Adopt(ARoot, LSec);
+  end;
+  Expect(tkEnd, '"end"');
+  Expect(tkDot, '"."');
+end;
+
 procedure TPasParser.SkipToModuleHead;
 const
   SCAN_LIMIT = 4096;
@@ -5661,30 +5711,43 @@ begin
         else
           LRoot := LP.FB.AddNode(nkLibrary, NIL_NODE, 0);
         LP.Next;
-        LP.FB.Adopt(LRoot, LP.ParseQualifiedName);
+        // The name inside the heading is optional (1.1.1: `program;`,
+        // `program (A);`, `library;` compile - dcc64 37.0): an nkMissing
+        // stands where it would be, so the name stays the first child.
+        if LP.CurKind = tkIdentifier then
+          LP.FB.Adopt(LRoot, LP.ParseQualifiedName)
+        else
+          LP.FB.Adopt(LRoot, LP.FB.AddNode(nkMissing, NIL_NODE, LP.FPos));
         if LP.CurKind = tkLParen then
           LP.FB.Adopt(LRoot,
             LP.ParseProgramParams(LP.FB.Kind(LRoot) = nkLibrary));
         LP.Expect(tkSemicolon, '";"');
-        if LP.CurKind = tkUses then
-          LP.FB.Adopt(LRoot, LP.ParseUsesClause);
-        // A library may end with a bare `end.` - no main begin-block
-        // (DUnit's testXpgenLib.dpr: exports ...; end.)
-        repeat
-          LP.ParseDeclSections(LRoot, True, [tkBegin, tkEnd]);
-        until not LP.SkipStrayEnd;
-        if LP.CurKind = tkBegin then
-        begin
-          LSec := LP.FB.AddNode(nkBlock, NIL_NODE, LP.FPos);
-          LP.Next;
-          repeat
-            LP.ParseBlockUntil(LSec, [tkEnd]);
-          until not LP.SkipStrayEnd;
-          LP.FB.SetLast(LSec, LP.FPos - 1);
-          LP.FB.Adopt(LRoot, LSec);
-        end;
-        LP.Expect(tkEnd, '"end"');
-        LP.Expect(tkDot, '"."');
+        LP.ParseProgramBody(LRoot);
+      end;
+    // The heading itself is optional (1.1.1): a file that starts at `uses`,
+    // at a declaration, at `begin` or at the final `end` is a program with
+    // no name (dcc64 37.0: `begin Writeln(1); end.` alone compiles, and so
+    // does a file of `end.`; an `exports` clause, a `label` section and an
+    // attribute's bracket start one too). Aux = 1 says the root has no
+    // heading - no `program` word and no `;` of its own; the name is an
+    // nkMissing as in `program;`.
+    // Only a file that HAS its final `end.`: a fragment - an include file
+    // opened on its own, a declaration being typed - stays the file with no
+    // module it was (an nkError root), which is what a host reads "not a
+    // module" from.
+    tkUses, tkBegin, tkEnd, tkConst, tkVar, tkType, tkProcedure, tkFunction,
+    tkLabel, tkResourcestring, tkThreadvar, tkExports, tkLBracket:
+      if not LP.HasFinalEnd then
+      begin
+        LP.Error('unit, program, library or package expected');
+        LRoot := LP.FB.AddNode(nkError, NIL_NODE, 0);
+      end
+      else
+      begin
+        LRoot := LP.FB.AddNode(nkProgram, NIL_NODE, 0);
+        LP.FB.SetAux(LRoot, PROGRAM_NO_HEADING);
+        LP.FB.Adopt(LRoot, LP.FB.AddNode(nkMissing, NIL_NODE, LP.FPos));
+        LP.ParseProgramBody(LRoot);
       end;
   else
     if LP.IsWord('package') then

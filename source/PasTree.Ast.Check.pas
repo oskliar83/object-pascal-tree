@@ -355,7 +355,7 @@ const
     method is an nkDirective child, and the initializer after a procedural
     type's directives is its declaration's. A new finding of the kind is
     filed here as a `loss:F<n>` row, until the tree holds it. }
-  OWN_RULE_TEXT: array[0..233] of string = (
+  OWN_RULE_TEXT: array[0..234] of string = (
     // ---- leaves: the token is the node's own text ----
     'Ident | <ident> @words @keywords | once | leaf | the name as written; ' +
       'a reserved word only after a dot, as an operator name or as the ' +
@@ -472,10 +472,13 @@ const
 
     // ---- compilation units ----
     'Unit | unit | head once | derived | the kind',
-    'Program | program | head once | derived | the kind',
+    'Program | program | head opt | derived | the kind; none when the ' +
+      'file has no heading (Aux PROGRAM_NO_HEADING, checked by I6)',
     'Library | library | head once | derived | the kind',
     'Package | package | head once | derived | the kind',
-    'Unit Program Library Package | ; | once | derived | after the name',
+    'Unit Library Package | ; | once | derived | after the name',
+    'Program | ; | opt | derived | after the name; none when the file has ' +
+      'no heading',
     'Unit Program Library Package | end | once | derived | the kind',
     'Unit Program Library Package | . | once | derived | the kind',
     'Unit Program Library Package | <eof> | opt | insig | the sentinel the ' +
@@ -1274,6 +1277,8 @@ begin
       Result := (AAux = amaNone) or ((AAux >= amaRef) and (AAux <= amaAlign));
     nkProcType:
       Result := (AAux = NIL_NODE) or (AAux = 1) or (AAux = 2);
+    nkProgram:         // 1.1.1: no heading, see CheckAux
+      Result := (AAux = NIL_NODE) or (AAux = PROGRAM_NO_HEADING);
     nkTypeDecl, nkClassType, nkRecordType, nkObjectType, nkHelperType,
     nkClassOf, nkArrayType, nkRoutine, nkMethodResolution, nkPropertyDecl,
     nkVarDecl, nkVarSec, nkConstSec, nkForStmt, nkUsesClause, nkInlineVar,
@@ -2024,6 +2029,13 @@ var
         AReport.Add(ccFlags, ANode, Site(ANode),
           'a var section is marked threadvar, and no `threadvar` stands ' +
           'before it');
+    // A program is Aux PROGRAM_NO_HEADING exactly when no `program` word
+    // stands at its first token (1.1.1).
+    if (Kind(ANode) = nkProgram) and (LLo[ANode] >= 0) and
+       ((ATree.Nodes[ANode].Aux = PROGRAM_NO_HEADING) =
+        (TokKind(LLo[ANode]) = tkProgram)) then
+      AReport.Add(ccAux, ANode, Site(ANode),
+        'a program''s Aux disagrees with the `program` word at its head');
     // A resourcestring section is Aux 1 (3.2.3): its head word, when it has
     // one, says so too.
     if (Kind(ANode) = nkConstSec) and (LLo[ANode] >= 0) and
@@ -2404,6 +2416,11 @@ var
        (ATree.Nodes[ANode].NextSibling = NIL_NODE) and
        (TokKind(LAnchor) = tkRParen) and (TokKind(LAnchor - 1) = tkComma) then
       AReport.AddShape(csTrailingComma, LAnchor)
+    // The name a program's or library's heading leaves out (1.1.1:
+    // `program;`, `library;`, a file with no heading): the first child.
+    else if LinkOk(LParent) and (Kind(LParent) in [nkProgram, nkLibrary]) and
+            (ATree.Nodes[LParent].FirstChild = ANode) then
+      // valid
     else if AValid then
       if LinkOk(LParent) then
         AReport.Add(ccMissing, ANode, Site(ANode), Format(

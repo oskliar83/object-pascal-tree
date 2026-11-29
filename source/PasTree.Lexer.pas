@@ -881,6 +881,10 @@ begin
   else
     LOk := ScanDigitRun(10, LFlags);
   end;
+  // A separator is enough (B.6.1; dcc64 37.0, 2026-11-29): `#_` and `#$_`
+  // compile and are #0, as `$_` is the number 0; a bare `#` or `#$` is the
+  // error.
+  LOk := LOk or (tfHasSeparator in LFlags);
   Emit(tkControlChar, LStart, LFlags);
   if not LOk then
     Diag(dcMissingControlCharValue, LStart, FPos - LStart);

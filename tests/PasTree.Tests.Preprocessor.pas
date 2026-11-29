@@ -475,6 +475,37 @@ begin
       '{$I-,R+}', 'I', False, APP),
     SwitchCase('1.3.1', '...and the REST of the group too',
       '{$I-,R+}', 'R', True, APP),
+    // Spec coverage 2026-11-29 (dcc64 37.0, own/r01 S10, S11b, local M1): a
+    // group's items are joined by ONE comma and nothing else - what follows
+    // an item otherwise ends the directive unread; the last item may be a
+    // long form; a long form reads its state word and ignores the rest;
+    // METHODINFO is M+ to $IFOPT beside the letter.
+    SwitchCase('1.3.1', 'a blank after an item ends the group: R is set',
+      '{$R-,Q-}{$R+ ,Q+}', 'R', True, APP),
+    SwitchCase('1.3.1', '...and Q after it is not read',
+      '{$R-,Q-}{$R+ ,Q+}', 'Q', False, APP),
+    SwitchCase('1.3.1', 'text glued to an item ends the group',
+      '{$R-,Q-}{$R+junk,Q+}', 'Q', False, APP),
+    SwitchCase('1.3.1', 'the last item of a group may be a long form',
+      '{$R-,Q-}{$R+,OVERFLOWCHECKS ON}', 'Q', True, APP),
+    SwitchCase('1.3.1', '...and the item before it is applied',
+      '{$R-,Q-}{$R+,OVERFLOWCHECKS ON}', 'R', True, APP),
+    SwitchCase('1.3.1', 'a long form reads its state word alone',
+      '{$R-}{$RANGECHECKS ON,Q+}', 'R', True, APP),
+    SwitchCase('1.3.1', '...what follows the word is ignored',
+      '{$Q-}{$RANGECHECKS ON,Q+}', 'Q', False, APP),
+    SwitchCase('1.3.1', '...a second long form too',
+      '{$Q+}{$RANGECHECKS OFF, OVERFLOWCHECKS OFF}', 'Q', True, APP),
+    SwitchCase('1.3.1', '{$METHODINFO ON} reads as M+', '{$M-}{$METHODINFO ON}',
+      'M', True, APP),
+    SwitchCase('1.3.1', '...{$M-} does not take it back',
+      '{$METHODINFO ON}{$M-}', 'M', True, APP),
+    SwitchCase('1.3.1', '...nor {$TYPEINFO OFF}',
+      '{$METHODINFO ON}{$TYPEINFO OFF}', 'M', True, APP),
+    SwitchCase('1.3.1', '...{$METHODINFO OFF} does',
+      '{$METHODINFO ON}{$METHODINFO OFF}', 'M', False, APP),
+    SwitchCase('1.3.1', '...and {$POPOPT} restores it',
+      '{$PUSHOPT}{$METHODINFO ON}{$POPOPT}', 'M', False, APP),
     // Audit E2-17 (dcc64 37.0, local/probe-b62 T, T2): the long forms with
     // no letter before, and the digit / D forms of D and Y.
     SwitchCase('1.3.1', '{$TYPEINFO ON} sets M', '{$M-}{$TYPEINFO ON}', 'M',

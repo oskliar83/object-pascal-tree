@@ -121,6 +121,7 @@ type
                                      // Length questions (the first pass)
     CompilerVersion: Double;         // answers RTLVersion too (equal since XE2)
     Target: TPasBuiltinTarget;
+    ZeroBasedStrings: Boolean;       // {$ZEROBASEDSTRINGS ON} at the directive
     // Outputs.
     UnknownDeclared: TArray<string>; // Declared() names nobody answered
     UnknownSymbols: TArray<TPasUnresolvedSymbol>; // ...and symbol questions
@@ -874,6 +875,14 @@ begin
   Result := False;
   if AValue.Kind = cvStr then
     Exit;
+  // A cast to a Boolean type is the truth of its operand (1.3.8; dcc64
+  // 37.0, 2026-11-29: `{$IF Boolean(1)}` is taken, `{$IF Boolean(0)}` not).
+  if SameText(AName, 'Boolean') or SameText(AName, 'ByteBool') or
+     SameText(AName, 'WordBool') or SameText(AName, 'LongBool') then
+  begin
+    AResult := MkBool(CondAsNum(AValue) <> 0);
+    Exit(True);
+  end;
   LSigned := False;
   if SameText(AName, 'Byte') or SameText(AName, 'AnsiChar') then
     LBytes := 1
@@ -1404,6 +1413,16 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
          PasBuiltinOrdinalBound(ATree.NodeText(LArg), ACtx.Target,
            SameText(LName, 'High'), Result) then
         Exit;
+      // `Low(string)` is the index of a string's first character: 1, and 0
+      // under `{$ZEROBASEDSTRINGS ON}` (7.2.1; dcc64 37.0 - the idiom
+      // libraries tell zero-based strings by, `{$IF Low(string) = 0}`).
+      // `string` is a reserved word: nothing redeclares it.
+      if SameText(LName, 'Low') and (ATree.Nodes[LArg].Kind = nkIdent) and
+         ATree.NodeTextEquals(LArg, 'string') then
+      begin
+        Result := MkNum(1 - Ord(ACtx.ZeroBasedStrings));
+        Exit;
+      end;
       LArgName := ATree.DottedText(LArg);
       if LArgName = '' then
         Exit;

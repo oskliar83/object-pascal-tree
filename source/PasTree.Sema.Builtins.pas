@@ -859,6 +859,11 @@ begin
   // type identifier'. That positional rule is beyond what resolution needs -
   // registering the NAME is what keeps it from reading as undeclared.
   T('OpenString', tcString);
+  // The reserved word `file` where an expression names a type (4.10, 4.11,
+  // B.8; dcc64 37.0, 2026-11-29): `AssignFile(file(G), 'x')`,
+  // `BlockRead(file(FI), Buf, 1)`, `SizeOf(file)` compile. The parser reads
+  // the word there as a name, and nothing else can spell it.
+  T('file', tcFile);
   // EXPERIMENTAL BUILD (2026-08-14): all eight really are Pascal declarations
   // (TObject/Exception/TClass/IInterface/IUnknown/TGUID/TArray in
   // System.pas itself; TBytes/Exception additionally in System.SysUtils) --

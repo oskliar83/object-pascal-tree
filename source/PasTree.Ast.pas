@@ -24,6 +24,12 @@ uses
 const
   NIL_NODE = -1;
 
+  // nkProgram.Aux (1.1.1): the file has no heading at all - it starts at
+  // `uses`, a declaration, `begin` or the final `end`. The root then owns no
+  // `program` word and no `;`, and its first child, the name, is an nkMissing
+  // (as in `program;`, a heading with no name, where Aux is not set).
+  PROGRAM_NO_HEADING = 1;
+
   // nkAttribute.Aux (19.3.3): a handful of attribute names are COMPILER-
   // RECOGNIZED -- a real compiler matches them by the identity of the
   // resolved TCustomAttribute descendant, but the spec explicitly allows a
@@ -123,7 +129,8 @@ type
 
     // ---- compilation units (spec ch.01) ----
     nkUnit,           // 1.1.2: name, [uses], interface, implementation, ...
-    nkProgram,        // 1.1.1
+    nkProgram,        // 1.1.1: name (nkMissing when the heading has none),
+                      // ...; Aux = PROGRAM_NO_HEADING: no heading at all
     nkLibrary,        // 1.1.3
     nkPackage,        // 1.1.3: requires/contains
     nkUsesClause,     // 1.2.1: items

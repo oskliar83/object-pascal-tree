@@ -18576,9 +18576,13 @@ var
   begin
     Result := '';
     LName := LM.Tree.Nodes[0].FirstChild;
-    if LName <> NIL_NODE then
+    if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind <> nkMissing) then
       Result := TokensText(LM.Tree.NodeLeftmostVis(LName),
-        LM.Tree.Nodes[LName].LastToken);
+        LM.Tree.Nodes[LName].LastToken)
+    // A program or library with no name of its own (1.1.1: no heading, or
+    // `program;` / `library;`): dcc's messages call it 'PROGRAM'.
+    else if LM.Tree.Nodes[0].Kind in [nkProgram, nkLibrary] then
+      Result := 'PROGRAM';
   end;
 
   // The body a declaration or statement ANode stands in: a routine's, an

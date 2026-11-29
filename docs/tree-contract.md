@@ -62,7 +62,7 @@ type reference" is an nkIdent, nkMember or nkTypeArgs.
 | Kind | Reads as |
 |---|---|
 | nkUnit | `unit c0` [hints: nkDirective...] `;` interface, implementation, [initialization], [finalization] `end.` |
-| nkProgram, nkLibrary | `program` / `library c0` [nkProgramParams] `;` [uses] declarations [main nkBlock] `end.` |
+| nkProgram, nkLibrary | `program` / `library c0` [nkProgramParams] `;` [uses] declarations [main nkBlock] `end.` - c0 is an nkMissing when the heading has no name (`program;`, spec 1.1.1). An nkProgram with Aux = PROGRAM_NO_HEADING has no heading at all: the file starts at `uses`, a declaration, `begin` or the final `end`, c0 is an nkMissing before the first token, and the root owns no `program` word and no `;` |
 | nkProgramParams | `( c0, ... )` - each a name that declares and refers to nothing; a library's is a parse error |
 | nkPackage | `package c0 ;` its requires / contains clauses `end.` |
 | nkUsesClause | `uses c0, ... ;` - in a package `requires` (Aux 1) or `contains` |
