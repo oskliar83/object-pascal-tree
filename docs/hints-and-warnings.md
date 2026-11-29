@@ -21,7 +21,7 @@ hints), and `W1030` as the error `E1030` it is:
 | inline, casts, the rest | `H2443`, `H2445`, `W1075`, `W1076`, `W1077`, `W1048`, `W1046`, `W1079`, `E1030` |
 | emitted before the option existed | `W1011`, `W1074` (with its `W1025` twin), `W1078`, `{$MESSAGE}` (`W1054` / `H1054`) |
 
-The other 68 and why are under "Not emitted"; the shapes of an emitted
+The other 67 and why are under "Not emitted"; the shapes of an emitted
 message that PasTree does not match are in `docs/coverage.md` under the
 section that governs each, and summed up under "Known differences".
 
@@ -475,9 +475,11 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   program's main block - when hints or warnings are on and the state after
   the body's `end` reports one of the four. One scan of the body finds the
   variables and what each of their names does; then two walks over the
-  statement tree with sets of variables as 32 bits - backward for the
+  statement tree with sets of variables as bits - backward for the
   stores nothing reads, forward for what is assigned on every way. No
-  graph is built and nothing is allocated per statement.
+  graph is built and nothing is allocated per statement: a set is one word
+  in place, with a block from the analyzing thread's arena only for a body
+  past 64 variables, and holds nothing managed (`TFlowSet`).
 - **The variables** are dcc's: locals, inline variables and constants,
   value parameters and Result of a simple type - ordinal, real, pointer,
   class, class reference, procedural - and a unit's or program's variable
@@ -557,13 +559,8 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   scenario `flowwarn` (`PasTreeDiffHarness -scenario:flowwarn -module
   -hints -warnings`: a callee turns noreturn, a parameter var then out, an
   alias managed; an assignment and a use added and removed) is the gate.
-- **Cost** (hints and warnings on, beside the other passes):
-  single-threaded over the 665-unit library corpus +340 ms of 7.3 s
-  (+4.6%; the `hintuse` stage from ~650 to ~990 ms - half of it the scan
-  that finds each body's variables and reads their types, the rest the two
-  walks); the frozen client multi-threaded: the stage from ~90 to ~135 ms of
-  a 2.2 s light analysis, from ~550 to ~600 ms of a 5 s full one. With the
-  option off: nothing - the outputs are byte-identical.
+- **Cost**: about a quarter of the `hintuse` stage - see "Cost" at the
+  end. With the option off: nothing - the outputs are byte-identical.
 
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 5.8.
@@ -732,13 +729,144 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
 Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 6.4.1, 4.10 and the list under 1.3.6.
 
-## Not done
+## Departures from dcc
 
-- Not emitted, of the messages dcc 37.0 can be made to print for source
-  code: `W1047 Unsafe code` (off by default; its repeats within a statement
-  follow a rule not found), `W1066 Lost Extended floating point precision`
-  (off by default, Win64; which constants it takes was not found), `W1008
-  Integer and HRESULT interchanged` (seen only beside the error E2291).
-- dcc stops reporting the routine-end messages after a unit's first error:
-  modelled for H2164 and the flow analysis (the first error PasTree itself
-  reports); a program whose used unit failed (`F2063`) is still judged.
+Parity is the rule; two things go past it, on purpose.
+
+- **No limit on the variables judged.** dcc's flow analysis judges the 31
+  heaviest variables of a body (both compilers) and the 32-bit compiler
+  says H2164 of the first 31 it numbers; PasTree judges every variable of
+  every body. In a large routine it therefore reports rows the compiler's
+  build log lacks. Each is dcc's own row once the body is cut down until
+  the variable is among the judged - that, not dcc's silence, is the test
+  of such a row, and a comparison with a build log has to make it.
+- **The project's settings are always honoured.** A row dcc does not print
+  for its limit answers to the settings like any other: where the project
+  raises its number to an error (`DCC_NO_RETVAL`, `DCC_USE_BEFORE_DEF` =
+  `error`) it is reported as an error, in code dcc builds.
+
+Not a departure but worth knowing: rows are also reported in units a
+project build does not compile - a library present as source beside its
+`.dcu`, the RTL's own sources on the search path.
+
+## Light mode: what a host gets
+
+- **The project's own units report everything**, as in a full analysis.
+  One family is narrower: the inline hints are said for callees of own
+  units alone (a library callee's body is not read).
+- **Nothing is reported inside a light unit** - a unit under
+  `TPasSemaProject.LightPaths`, read for its interface. Its bodies are not
+  analyzed, so no flow row, no unused variable, no conversion warning of a
+  body exists for it.
+- **A library unit's rows appear once its body is analyzed.** The call is
+  `TPasSemaProject.PromoteUnit(APath)` (asynchronously
+  `TPasAsyncSession.CreateForPromotion`), what a host does when the unit
+  is opened in an editor: the unit becomes a fully analyzed one in place
+  and its model's diagnostics hold its hints and warnings like any full
+  unit's. Where `PromoteUnit` refuses (`StageTimings` says
+  `module=refused:promote-needs-rebuild(...)`), the host rebuilds with the
+  unit kept in `PromotedFiles`, which loads it full; a unit the light run
+  never loaded (`unknown-file`: only the implementation section of a light
+  unit uses it) comes in with `EnsureFull` or that rebuild. This is the
+  light mode's existing contract, nothing added for the messages.
+
+## Known differences
+
+Where an emitted message is not matched, the row is one dcc says and
+PasTree does not - never the reverse, the departures above apart. Each
+shape is listed in `docs/coverage.md` under the section that governs it.
+What they cost on real code, measured on two large projects built by the
+compiler with their own settings (a 32-bit client and a 64-bit server,
+over three million lines each with their libraries) and on library units
+compiled one by one with their warning directives blanked:
+
+- on the two projects: **one row each, the same one** - `W1000` for a
+  deprecated overload chosen by arguments of an array type written in
+  place (`var Buf: array[0..200] of Char; .. GetPrinter(Buf, ..)`): such a
+  type has no type entry, the argument is untyped and the overload stays
+  undecided. Everything else dcc printed is reported, text included (29
+  and 41 rows); PasTree adds 12 rows past dcc's limit of judged variables,
+  each proven by cutting the routine down;
+- with inlining forced on (both projects build with it off): two more,
+  `H2443` for a unit only a declared type brings in;
+- over ~1,500 library units compiled alone: the inline hints where the
+  callee's unit is read for its interface or the compile order decides (19
+  rows), one `W1012` for an enumeration element's value, one `W1057`
+  through a field of an in-place array type;
+- `W1048`, off by default: implemented for a written cast between a class
+  instance and a pointer, a class reference or a whole number. dcc says it
+  far more widely - a class instance wherever a `Pointer` is taken with no
+  cast written, a cast to or from any record, an untyped parameter cast to
+  anything, a class to an unrelated class (900 rows in 553 library units
+  with the identifier switched on). That is not one rule but half a dozen,
+  each with its own naming; it stays unimplemented.
+
+dcc stops reporting the routine-end messages after a unit's first error:
+modelled for H2164 and the flow analysis (the first error PasTree itself
+reports); a program whose used unit failed (`F2063`) is still judged.
+
+## Not emitted
+
+67 of the 130 numbers (`W1030` apart, which is the error `E1030`), by reason:
+
+- **The rule was not found by probing** (2): `W1047 Unsafe code` (off by
+  default; the constructs and their positions are known, the rule of the
+  repeats within one statement is not), `W1066 Lost Extended floating point
+  precision` (off by default, the 64-bit compiler; which constants it
+  takes was not settled).
+- **Seen only beside an error** (1): `W1008 Integer and HRESULT
+  interchanged` (with `E2291`).
+- **Never reproduced with dcc 37.0** (14): the rest of the inline family
+  (`H2440`, `H2444`, `H2456`, `H2457`, `H2578`), `H2218`, `H2586`, `H2593`,
+  `H2655`, `H2656`, `W1201` - `W1204`.
+- **XML documentation comments** (4): `W1205` - `W1208` are reproducible
+  but need a reader of `///` comments checked against the declaration;
+  PasTree keeps no documentation model.
+- **Errors under a warning's number** (5): `W1026`, `E1038`, `F1027`,
+  `F2085`, `E2618` - the preprocessor's and the analyzer's own errors.
+- **Build, linker and package messages** (22): nothing a source analysis
+  can know - `W1028`, `W1031` - `W1034`, `W1039`, `W1043`, `W1049`,
+  `W1056`, `W1067`, `H2161`, `H2235`, `H2596`, `H2620` and the eight
+  file and format messages of the 2xxx range.
+- **Obsolete** (19): dcc 37.0 does not say them - the .NET, Kylix and old
+  Delphi messages (`W1016`, `W1017`, `W1040` - `W1042`, `W1045`, `W1051` -
+  `W1053`, `W1065`, `W1069`, `W1070` and seven of the 2xxx range).
+
+## Cost
+
+Measured once, at the end of the work, on three builds: the last commit
+before the feature (v0.217.1), the final tree with the option off, and
+with hints and warnings on. Interleaved rounds, the lower quartile of each
+stage (the machine had bursts of other load); milliseconds.
+
+| | before the feature | option off | option on |
+|---|---|---|---|
+| library corpus, 665 units, single-threaded | 5,518 | 4,627 | 5,795 |
+| ... `hintuse` stage | - | - | 814 |
+| ... `xtype` stage | 2,190 | 1,621 | 1,909 |
+| large project, light, multi-threaded | 1,282 | 1,138 | 1,284 |
+| ... `hintuse` stage | - | - | 87 |
+| ... `xtype` stage | 305 | 231 | 288 |
+| the same project, full, multi-threaded | 2,708 | 2,261 | 2,890 |
+| ... `hintuse` stage | - | - | 340 |
+| ... `xtype` stage | 952 | 683 | 923 |
+
+- **Option off: nothing.** No stage is slower than before the feature; the
+  difference in its favour is an optimization pass that landed between the
+  two builds, not the feature. The outputs are identical to the old ones
+  (the corpus runs byte for byte, the project's bindings and types but for
+  one unit, where an inference fix made with the string warnings changed
+  five type rows).
+- **Option on: +25% single-threaded over the corpus, +13% of a light
+  analysis, +28% of a full one.** Two places pay it: the `hintuse` stage,
+  which exists only with the option on, and the `xtype` stage, where the
+  string and integer conversion checks ride the typing walk (+18% of that
+  stage single-threaded).
+- **Inside `hintuse`**, single-threaded over the corpus, by a build with a
+  timer around each part: the uses of names carrying a hint directive
+  (W1000 - W1007) about 31%, the flow walks about 27%, the declaration
+  checks about 19%, the unused scan 12% (half of it the bare `inherited`
+  statements), the statement and inline rows 9%.
+
+The figures in the family sections above are each batch's own, taken as it
+landed on a machine in another state; this table is the whole.

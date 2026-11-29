@@ -16800,6 +16800,13 @@ function TPasSemaProject.ClassMFlag(AModel: TPasSemaModel; ASym,
 var
   LDecl, LSec, LScan, LName, LType, LTok, LFrom: Integer;
 begin
+  // A unit with no switch journaled - nearly every unit - has one state at
+  // every token: no forward declaration to look for. (The search below walks
+  // the type section for each class asked, and the visibility rules ask
+  // with hints and warnings off too: 36 ms of the calls stage over the
+  // library corpus, single-threaded.)
+  if Length(AModel.Tree.Source.SwitchEvents) = 0 then
+    Exit(AModel.Tree.Source.SwitchAt(0, optM));
   LFrom := ADef;
   LDecl := AModel.Tree.Nodes[ADef].Parent;
   if (LDecl <> NIL_NODE) and (AModel.Tree.Nodes[LDecl].Kind = nkTypeDecl) then
@@ -24540,9 +24547,9 @@ var
       // either section? Then the two are compiled in an order that hangs on
       // where the compilation started, and whether an inline body of the
       // one was there when the other's code was read is not known here
-      // (dcc: silent for JclStrings calling JclSysUtils' inline getter when
-      // JclSysUtils' implementation came later; local/warnings/probe-b7
-      // NOTES).
+      // (dcc: silent for a unit calling the inline getter of a unit it is
+      // in a cycle with, when that unit's implementation came later;
+      // local/warnings/probe-b7 NOTES).
       function Reaches(AFrom, ATo: Integer): Boolean;
       var
         LSeen: TArray<Boolean>;
@@ -25316,7 +25323,7 @@ var
           Exit;
         // H2445 first: an inline routine of this unit calling one whose unit
         // is named in the implementation uses alone - whatever else the
-        // callee needs (probe-b7 r01, the JclSysUtils getter). At the
+        // callee needs (probe-b7 r01, a library unit's inline getter). At the
         // routine's end; a call under `and` / `or` is said elsewhere (at its
         // statement in the one probe) and is left out.
         if (LM.Tree.Nodes[0].Kind = nkUnit) and (LKind = ckRoutine) and
