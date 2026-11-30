@@ -4306,7 +4306,43 @@ var
       Exit;
     LBound := RefMap[LName];
     LCand := NIL_SYM;
-    if (LBound = NIL_SYM) or (Symbols[LBound].Kind <> skRoutine) then
+    if Tree.Source.VisibleTextEquals(Tree.Nodes[ARoutine].FirstToken,
+         'operator') or
+       ((Tree.Source.VisibleKind(Tree.Nodes[ARoutine].FirstToken) = tkClass) and
+        Tree.Source.VisibleTextEquals(Tree.Nodes[ARoutine].FirstToken + 1,
+          'operator')) then
+    begin
+      // A class operator's implementation. Operators are not found by name
+      // (a member of that name owns it, 9.3.1): among the type's operators
+      // of this name the one whose parameters are written alike - one
+      // alone (two conversions that differ by their result: none).
+      LBound := NIL_SYM;
+      LScope := MethodScopeOf(Tree.LastChild(ARoutine));
+      if (LScope = NIL_SCOPE) or (Scopes[LScope].StructSym = NIL_SYM) or
+         (Symbols[Scopes[LScope].StructSym].MemberScope = NIL_SCOPE) then
+        Exit;
+      LTotal := 0;
+      for LOnly in Scopes[Symbols[Scopes[LScope].StructSym].MemberScope]
+                     .Symbols do
+        if (Symbols[LOnly].Kind = skRoutine) and
+           (Symbols[LOnly].NameLower = Tree.NodeNameLower(LName)) and
+           (RoutineHead(LOnly) = rhOperator) then
+        begin
+          LDecl := Symbols[LOnly].DeclNode;
+          while (LDecl <> NIL_NODE) and (Tree.Nodes[LDecl].Kind <> nkRoutine) do
+            LDecl := Tree.Nodes[LDecl].Parent;
+          if (LDecl <> NIL_NODE) and (LDecl <> ARoutine) and
+             (ParamCountOf(LDecl) = ParamCountOf(ARoutine)) and
+             SameText(ParamTypesOf(LDecl), ParamTypesOf(ARoutine)) then
+          begin
+            Inc(LTotal);
+            LBound := LOnly;
+          end;
+        end;
+      if LTotal <> 1 then
+        Exit;
+    end
+    else if (LBound = NIL_SYM) or (Symbols[LBound].Kind <> skRoutine) then
     begin
       // A method's implementation: its name among the type's members.
       LScope := MethodScopeOf(Tree.LastChild(ARoutine));

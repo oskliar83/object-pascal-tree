@@ -469,7 +469,9 @@ type
     // event wherever one changes, and one at the first token when the start
     // state is not both on (a project built with optimization off: one event
     // a unit). Read through AssertionsAt / OptimizationAt, by the flow
-    // analysis alone (hints and warnings on).
+    // analysis alone (hints and warnings on). Bit 2 is complete Boolean
+    // evaluation ($B, off at the start), read through BoolEvalAt by the
+    // inline hints.
     FlowEvents: TArray<TPasStateEvent>;
     // {$APPTYPE} directives taken, ascending by VisIndex - see
     // TPasAppTypeEvent. Retained across DemoteText (it is not text).
@@ -532,6 +534,10 @@ type
     // at the token after the outermost routine's final end, where its hints
     // state is read (spec 5.8.7).
     function OptimizationAt(AVisIndex: Integer): Boolean;
+    // Is complete Boolean evaluation on ($B+) at visible token AVisIndex?
+    // An `and` / `or` reads it at the token after its operands (H2445's
+    // row line, spec 6.4.1).
+    function BoolEvalAt(AVisIndex: Integer): Boolean;
     // The last {$APPTYPE} taken before visible position AVisIndex: False
     // when there is none, else AConsole says which.
     function AppTypeBefore(AVisIndex: Integer; out AConsole: Boolean): Boolean;
@@ -1172,6 +1178,11 @@ end;
 function TPasPreprocessed.OptimizationAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(FlowEvents, AVisIndex, 3) and 2 <> 0;   // {$O+}
+end;
+
+function TPasPreprocessed.BoolEvalAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 4 <> 0;   // {$B+}
 end;
 
 function TPasPreprocessed.WarnSeqAt(AVisIndex: Integer): Integer;
@@ -1827,7 +1838,8 @@ begin
   FSemaSwitches := PasSemaSwitchMask(FOpt.Switches);
   if FSemaSwitches <> PAS_SEMA_SWITCH_DEFAULT then
     Journal(FSwitchEvents, FSemaSwitches);
-  FFlowSwitches := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1);
+  FFlowSwitches := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
+    (Ord(FOpt.Switches['B']) shl 2);
   if FFlowSwitches <> 3 then
     Journal(FFlowEvents, FFlowSwitches);
   FLiveAsm := False;
@@ -2488,7 +2500,8 @@ begin
     FSemaSwitches := LMask;
     Journal(FSwitchEvents, LMask);
   end;
-  LMask := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1);
+  LMask := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
+    (Ord(FOpt.Switches['B']) shl 2);
   if LMask <> FFlowSwitches then
   begin
     FFlowSwitches := LMask;
