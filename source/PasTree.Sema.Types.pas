@@ -11343,7 +11343,12 @@ begin
       else if CatOf(LA) = tcInteger then
         Result := Int;
     irFirstArg:
-      if CatOf(LA) in [tcString, tcArray, tcInteger, tcPointer] then
+      // A static array is no value of its type to Copy - a string when its
+      // element is a character, E2008 otherwise (8.1.1): the project types
+      // it (IntrinsicResultX), this unit says nothing.
+      if (CatOf(LA) in [tcString, tcArray, tcInteger, tcPointer]) and
+         not ((CatOf(LA) = tcArray) and (ArrayDefOf(LA) <> NIL_NODE) and
+              not IsDynArrayDef(ArrayDefOf(LA))) then
         Result := LA;
     irConcat:
       begin

@@ -17542,6 +17542,79 @@ begin
   end;
 end;
 
+// An array type written in place (spec 2.6.1, 8.1.1, 7.3.3, 6.3.6): the
+// variable or field is a value of that unnamed type - among overloads a
+// character array takes PChar and no array an Integer (E2250), an assignment
+// names it by its shape (E2010), a `var` parameter of a named type refuses
+// it (E2033), a for-in reads its element; Copy of a character array is a
+// string, of another static array E2008 alone. dcc64 / dcc32 37.0,
+// 2026-11-30 (local/gap1/t/q).
+procedure TestInPlaceArrayTypes;
+var
+  LDir: string;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_inplarr');
+  WriteTypesSystem(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'InPl.dpr'),
+    'program InPl;'#10 +
+    'type TSA = array[0..1] of Integer; TDI = array of Integer;'#10 +
+    '  TRec = record Name: array[0..15] of Char; IP: array[0..15] of AnsiChar; end;'#10 +
+    'procedure W(P: PChar); overload; begin end;'#10 +
+    'procedure W(I: Integer); overload; begin end;'#10 +
+    'procedure VS(var A: TSA); begin end;'#10 +
+    'var L: array[0..5] of Char; X1: array[0..1] of Integer; R: TRec;'#10 +
+    '  I: Integer; S: string; Pc: PChar; Pac: PAnsiChar; Ptr: Pointer; D: TDI;'#10 +
+    'begin'#10 +
+    '  W(L); W(R.Name); Pc := L; Pc := R.Name; Pac := R.IP; S := L; S := R.IP;'#10 +
+    '  W(X1);'#10 +
+    '  W(R.IP);'#10 +
+    '  R.Name := S;'#10 +
+    '  Pc := R.IP;'#10 +
+    '  Pac := L;'#10 +
+    '  Ptr := L;'#10 +
+    '  Ptr := X1;'#10 +
+    '  VS(X1);'#10 +
+    '  for S in X1 do ;'#10 +
+    '  I := X1;'#10 +
+    '  S := X1;'#10 +
+    '  I := L;'#10 +
+    '  X1 := 1;'#10 +
+    '  L := 1;'#10 +
+    '  L := ''abc''; I := X1[0] + Length(L) + High(X1); for I in X1 do ;'#10 +
+    '  D := Copy(L, 0, 2);'#10 +
+    '  D := Copy(X1, 0, 1);'#10 +
+    '  S := Copy(L, 0, 2) + Copy(R.Name, 1, 2);'#10 +
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'InPl.dpr'));
+    LM := ModelByName('inpl');
+    Ok('inpl: E2250 lines [' + DiagLinesOf(LM, 'E2250') + ']',
+      DiagLinesOf(LM, 'E2250') = '11 12');
+    Ok('inpl: E2010 lines [' + DiagLinesOf(LM, 'E2010') + ']',
+      DiagLinesOf(LM, 'E2010') = '13 14 15 16 17 19 20 21 22 23 24 26');
+    Ok('inpl: E2033 lines [' + DiagLinesOf(LM, 'E2033') + ']',
+      DiagLinesOf(LM, 'E2033') = '18');
+    Ok('inpl: E2008 lines [' + DiagLinesOf(LM, 'E2008') + ']',
+      DiagLinesOf(LM, 'E2008') = '27');
+    Ok('inpl: the type is named by its shape',
+      DiagHasText(LM, 'E2010',
+        '''array[0..15] of Char'' and ''string''') and
+      DiagHasText(LM, 'E2010',
+        '''PAnsiChar'' and ''array[0..5] of Char''') and
+      DiagHasText(LM, 'E2010',
+        '''Integer'' and ''array[0..1] of Integer''') and
+      DiagHasText(LM, 'E2033', 'TSA and array[0..1] of Integer'));
+    Ok('inpl: Copy of a character array is a string',
+      DiagHasText(LM, 'E2010', '''TDI'' and ''string'''));
+  finally
+    FreeAndNil(GProj);
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 // `is` / `as` (spec 4.9, 12.4.1, 14.5.1, 14.1.1): two unrelated classes are
 // E2010; an interface on the right of `is` E2015; `as` an interface from a
 // class listing none in its chain E2015, else `as` a GUID-less interface
@@ -27746,6 +27819,7 @@ begin
   TestPointerArithmetic;
   TestFileTypeChecks;
   TestArrayOperands;
+  TestInPlaceArrayTypes;
   TestIsAsChecks;
   TestPropertyIndexParam;
   TestSa4Interfaces;

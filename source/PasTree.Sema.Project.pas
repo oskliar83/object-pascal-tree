@@ -26390,13 +26390,23 @@ begin
     nkProcType:
       if LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
         Result := XPlain(AId, LSym);
+    // An ARRAY type written in place in a variable's or a field's type slot
+    // (`var Buf: array[0..200] of Char`, `IP: array[0..15] of AnsiChar`): the
+    // unnamed symbol the resolver declared for it (DeclareAnonValueType) - the
+    // variable is a value of that type (2.6.1, 8.1.1), so an overload is
+    // bound by it (`P.GetPrinter(Buf, ..)` takes the PChar one, 6.3.6), an
+    // assignment is checked against it and an operand has a class. An open
+    // array (Aux 1) has no such symbol and stays a parameter's.
     // A type written in place as a type ARGUMENT (`TG<array[1..2] of Char>`,
     // `TG<(eA, eB)>`, 16.3.1): the unnamed symbol the resolver declared for it
     // (DeclareAnonTypeArg), which the instantiation takes as its argument. In
-    // a variable's slot the same kinds stay untyped here, as before - their
-    // variables are typed off the node.
+    // a variable's slot a pointer, set, enumeration or file type written in
+    // place stays untyped here - those variables are typed off the node.
     nkArrayType, nkPointerType, nkSetType, nkEnumType, nkFileType:
-      if (LM.Tree.Nodes[ANode].Parent <> NIL_NODE) and
+      if (LM.Tree.Nodes[ANode].Kind = nkArrayType) and
+         LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
+        Result := XPlain(AId, LSym)
+      else if (LM.Tree.Nodes[ANode].Parent <> NIL_NODE) and
          (LM.Tree.Nodes[LM.Tree.Nodes[ANode].Parent].Kind = nkTypeArgs) and
          LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
         Result := XPlain(AId, LSym);
@@ -36023,8 +36033,10 @@ var
     // The type of an array or pointer written inline at the declaration of
     // the variable or field ANode names - or ANode itself, such a type slot
     // - the unnamed symbol the resolver declared for it (TPasSemaResolver
-    // .DeclareAnonValueType); XNil otherwise. The variable itself types as
-    // nothing.
+    // .DeclareAnonValueType); XNil otherwise. A variable of an array type
+    // written in place is typed by that symbol itself (ResolveTypeExpr); one
+    // of a pointer type written in place types as nothing, and this is its
+    // way in.
     function InlineTypeX(ANode: Integer): TSemaXType;
     var
       LCore, LMid, LSym, LAnon: Integer;
@@ -36664,6 +36676,56 @@ var
         Result := LV;
     end;
 
+    // The number of elements of the one-dimensional static array type ALC
+    // (canonical) whose index is a range of constants (`array[0..15]`,
+    // `array[1..N]`); 0 where it is not read - an index named by a type,
+    // several dimensions.
+    function StrArrayLenX(const ALC: TSemaXType): Integer;
+    var
+      LCur: TSemaXType;
+      LDef, LIdx, LDepth: Integer;
+      LLo, LHi: Int64;
+      LT: TPasTree;
+    begin
+      Result := 0;
+      LCur := ALC;
+      for LDepth := 1 to 8 do
+      begin
+        if not XValid(LCur) then
+          Exit;
+        LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+        if LDef = NIL_NODE then
+          Exit;
+        LT := FModels[LCur.UnitId].Tree;
+        case LT.Nodes[LDef].Kind of
+          nkIdent, nkMember:
+            LCur := AliasStepX(LCur, LDef);   // a distinct copy
+          nkArrayType:
+            begin
+              LIdx := LT.Nodes[LDef].FirstChild;
+              if (LT.Nodes[LDef].Aux = 1) or (LIdx = NIL_NODE) or
+                 (PasArrayDims(LT, LDef) <> 1) then
+                Exit;
+              // A text-demoted declaring unit: the snapshot, never its text.
+              if FModels[LCur.UnitId].Demoted then
+              begin
+                if not FModels[LCur.UnitId].DemotedIntArg(LIdx, LHi) then
+                  Exit;
+                LLo := 1;   // the snapshot holds the count
+              end
+              else if not OrdinalDefRange(LT, LIdx, OrdNameValueX(LCur.UnitId),
+                        LLo, LHi, ConstFactsX(LCur.UnitId)) then
+                Exit;
+              if (LHi >= LLo) and (LHi - LLo < MaxInt) then
+                Result := LHi - LLo + 1;
+              Exit;
+            end;
+        else
+          Exit;
+        end;
+      end;
+    end;
+
     // The capacity of the `string[N]` a target designator is declared with
     // in place (`L: string[2]`: its type reads as ShortString); -1 else.
     function StrInlineCap(ADst: Integer): Integer;
@@ -36748,7 +36810,8 @@ var
               if XValid(LElem) then
                 case StrClsX(LElem, LEN).Kind of
                   pskChar: Result.Kind := pskCharArr;
-                  pskAnsiChar: Result.Kind := pskAnsiCharArr;
+                  pskAnsiChar:
+                    Result := PasStrCls(pskAnsiCharArr, 0, StrArrayLenX(LC));
                 end;
             end;
         end;
@@ -36888,7 +36951,8 @@ var
       constant operand's own row (ALitCode: 'W1062', or W1061's text) and
       the value. A constant takes the other operand's string type. }
     procedure StrOp(const AL, AR: TStrVal; AConcat: Boolean; out ALeft,
-      ARight: TPasStrSteps; out ALitMsg: string; out AVal: TStrVal);
+      ARight: TPasStrSteps; out ALitMsg: string; out AVal: TStrVal;
+      out ARightFirst: Boolean);
     var
       LOp: TPasStrOp;
       LC, LO: TStrVal;
@@ -36896,6 +36960,7 @@ var
     begin
       ALeft.Count := 0;
       ARight.Count := 0;
+      ARightFirst := False;
       ALitMsg := '';
       AVal := Default(TStrVal);
       if AL.IsConst and AR.IsConst then
@@ -36946,7 +37011,7 @@ var
             end;
           pskShort:
             begin
-              if LO.Cls.MaxLen + LLen <= 255 then
+              if LO.Cls.MaxLen + LLen <= 254 then
               begin
                 AVal.Cls := PasStrCls(pskShort, 0, LO.Cls.MaxLen + LLen);
                 AVal.Name := 'ShortString';
@@ -36997,6 +37062,32 @@ var
               AVal.Cls := PasStrCls(pskUni);
               AVal.Name := 'string';
             end;
+          // A static array of characters (4.7): beside a constant of one
+          // character an AnsiChar array of 255 elements or fewer is a short
+          // value with it - a ShortString up to 253 elements, an AnsiString
+          // above - and a Char array, or a longer one, is E2008; beside any
+          // other constant either is a `string`, with no row.
+          pskAnsiCharArr, pskCharArr:
+            if Length(LC.Text) = 1 then
+            begin
+              if (LO.Cls.Kind = pskAnsiCharArr) and (LO.Cls.MaxLen > 0) and
+                 (LO.Cls.MaxLen <= 255) then
+                if LO.Cls.MaxLen + 1 <= 254 then
+                begin
+                  AVal.Cls := PasStrCls(pskShort, 0, LO.Cls.MaxLen + 1);
+                  AVal.Name := 'ShortString';
+                end
+                else
+                begin
+                  AVal.Cls := PasStrCls(pskAnsi);
+                  AVal.Name := 'AnsiString';
+                end;
+            end
+            else if not LC.NoText then
+            begin
+              AVal.Cls := PasStrCls(pskUni);
+              AVal.Name := 'string';
+            end;
         end;
         Exit;
       end;
@@ -37005,6 +37096,7 @@ var
       LOp := PasStrOpSteps(AL.Cls, AR.Cls, LStrDefCP, AConcat);
       ALeft := LOp.Left;
       ARight := LOp.Right;
+      ARightFirst := LOp.RightFirst;
       AVal.Cls := LOp.Value;
       case LOp.ValueName of
         psnSrc: AVal.Name := AL.Name;
@@ -37025,6 +37117,7 @@ var
       LAcc, LRV, LNew: TStrVal;
       LLeft, LRight: TPasStrSteps;
       LMsg: string;
+      LRightFirst: Boolean;
     begin
       LCount := 0;
       LCur := ANode;
@@ -37061,7 +37154,7 @@ var
           if LR <> NIL_NODE then
             LRV := StrValueOf(LR, ADepth + 1);
         end;
-        StrOp(LAcc, LRV, True, LLeft, LRight, LMsg, LNew);
+        StrOp(LAcc, LRV, True, LLeft, LRight, LMsg, LNew, LRightFirst);
         LAcc := LNew;
         if LStrValCount = Length(LStrVals) then
           SetLength(LStrVals, LStrValCount * 2 + 16);
@@ -37449,10 +37542,11 @@ var
       LOp: TPasTokenKind;
       LL, LR, LTok, LIdx: Integer;
       LLV, LRV, LVal: TStrVal;
-      LLeft, LRight: TPasStrSteps;
+      LLeft, LRight, LFirst: TPasStrSteps;
       LMsg: string;
       LLX, LRX: TSemaXType;
       LRC: Integer;
+      LRightFirst: Boolean;
     begin
       if (LM.Tree.Nodes[N].Aux < 0) or
          (LM.Tree.Nodes[N].Aux > High(LM.Tree.Source.Visible)) then
@@ -37467,9 +37561,18 @@ var
       LR := LM.Tree.Nodes[LL].NextSibling;
       if LR = NIL_NODE then
         Exit;
+      // A static array of characters is an operand too (4.7); any other
+      // array has no class and gives no verdict below. A `+` the walk left
+      // untyped - one over such an array - is read by its operands
+      // (StrPlusValue), as an assignment reads it.
       LLX := GetX(LL);
-      if not XValid(LLX) or not (XCatOf(LLX) in [tcString, tcChar, tcPointer,
-           tcVariant, tcUnknown]) then
+      if not XValid(LLX) then
+      begin
+        if not StrIsPlus(PeelParens(LM.Tree, LL)) then
+          Exit;
+      end
+      else if not (XCatOf(LLX) in [tcString, tcChar, tcPointer, tcVariant,
+                tcArray, tcUnknown]) then
         Exit;
       LTok := StrTokAfter(N);
       if LOp = tkIn then
@@ -37504,20 +37607,34 @@ var
         Exit;
       end;
       LRX := GetX(LR);
-      if not XValid(LRX) or not (XCatOf(LRX) in [tcString, tcChar, tcPointer,
-           tcVariant, tcUnknown]) then
+      if not XValid(LRX) then
+      begin
+        if not StrIsPlus(PeelParens(LM.Tree, LR)) then
+          Exit;
+      end
+      else if not (XCatOf(LRX) in [tcString, tcChar, tcPointer, tcVariant,
+                tcArray, tcUnknown]) then
         Exit;
       if StrIsPlus(PeelParens(LM.Tree, LL)) then
         LLV := StrPlusValue(PeelParens(LM.Tree, LL), 0)
       else
         LLV := StrValueOf(LL, 0);
       LRV := StrValueOf(LR, 0);
-      StrOp(LLV, LRV, LOp = tkPlus, LLeft, LRight, LMsg, LVal);
+      StrOp(LLV, LRV, LOp = tkPlus, LLeft, LRight, LMsg, LVal, LRightFirst);
       if (LLeft.Count > 0) or (LRight.Count > 0) or (LMsg <> '') then
         if not InUntypedWith(N) then
         begin
           if LMsg <> '' then
             StrEmit(N, LTok, Copy(LMsg, 1, 5), LMsg);
+          // A Char array narrowed on the right is reported first.
+          if LRightFirst then
+          begin
+            LFirst.Count := 1;
+            LFirst.Items[0] := LRight.Items[0];
+            StrEmitSteps(N, LTok, LFirst, False, LRV.Name, '');
+            LRight.Items[0] := LRight.Items[1];
+            Dec(LRight.Count);
+          end;
           StrEmitSteps(N, LTok, LLeft, False, LLV.Name, '');
           StrEmitSteps(N, LTok, LRight, False, LRV.Name, '');
         end;
@@ -37603,6 +37720,7 @@ var
       LLeft, LRight: TPasStrSteps;
       LMsg, LDstName: string;
       LDst: TPasStrCls;
+      LRightFirst: Boolean;
     begin
       if AName = 'concat' then
       begin
@@ -37611,7 +37729,12 @@ var
         while LArg <> NIL_NODE do
         begin
           LVal := StrValueOf(LArg, 0);
-          StrOp(LAcc, LVal, True, LLeft, LRight, LMsg, LNew);
+          // A static array of characters among Concat's arguments: no
+          // verdict (the operator's array rows are not probed for Concat).
+          if (LAcc.Cls.Kind in [pskCharArr, pskAnsiCharArr]) or
+             (LVal.Cls.Kind in [pskCharArr, pskAnsiCharArr]) then
+            Exit;
+          StrOp(LAcc, LVal, True, LLeft, LRight, LMsg, LNew, LRightFirst);
           LTok := StrTokAfter(LArg);
           if LMsg <> '' then
             StrEmit(N, LTok, Copy(LMsg, 1, 5), LMsg);
@@ -50042,7 +50165,23 @@ begin
       end;
     irFirstArg:
       if XCatOf(LA) in [tcString, tcArray, tcInteger, tcPointer] then
+      begin
         Result := LA;
+        // A static array is no value of its type to Copy: one of characters
+        // is read as a string of its character's width (`Copy(Buf, 0, 2)`
+        // of an `array[0..3] of AnsiChar` is an AnsiString), another is
+        // E2008 and has no type (8.1.1, 6.2.6).
+        if (XCatOf(LA) = tcArray) and IsStaticArrayX(LA) then
+        begin
+          Result := XNil;
+          LC := CanonTypeX(ArrayElemX(CanonTypeX(LA)));
+          if XCatOf(LC) = tcChar then
+            if CanonName(LC) = 'ansichar' then
+              Result := BuiltinX(AMid, 'ansistring')
+            else
+              Result := BuiltinX(AMid, 'string');
+        end;
+      end;
     irConcat:
       begin
         if not XValid(LA) then
@@ -57357,6 +57496,29 @@ begin
     case LM.Tree.Nodes[LDef].Kind of
       nkCall: LArg := CallFirstArg(LM.Tree, LDef);
       nkStringType: LArg := LM.Tree.Nodes[LDef].FirstChild;
+      // A one-dimensional static array over a range of constants: its
+      // element count, kept under its index node (the operator rows of a
+      // character array read it - CheckAssigns' StrArrayLenX).
+      nkArrayType:
+        begin
+          LArg := LM.Tree.Nodes[LDef].FirstChild;
+          if (LM.Tree.Nodes[LDef].Aux = 1) or (LArg = NIL_NODE) or
+             (LM.Tree.Nodes[LArg].Kind <> nkSubrange) or
+             (PasArrayDims(LM.Tree, LDef) <> 1) or
+             not OrdinalDefRange(LM.Tree, LArg, LNames, LLo, LHi, LFacts) or
+             (LHi - LLo >= MaxInt) then
+            Continue;
+          LV := LHi - LLo + 1;
+          if LCount = Length(LM.DemotedArgNodes) then
+          begin
+            SetLength(LM.DemotedArgNodes, LCount * 2 + 4);
+            SetLength(LM.DemotedArgVals, LCount * 2 + 4);
+          end;
+          LM.DemotedArgNodes[LCount] := LArg;
+          LM.DemotedArgVals[LCount] := LV;
+          Inc(LCount);
+          Continue;
+        end;
     else
       Continue;
     end;

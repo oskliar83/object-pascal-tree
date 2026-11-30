@@ -2261,10 +2261,11 @@ end;
   by the names of that one declaration and by no other (spec 8.1.1, 10.1.2:
   `A1 := A2` of two such declarations is E2008). It gets an unnamed type
   symbol as an inline procedural type does (AnonTypeSyms), its category set
-  here - no type declaration names it for CategorizeTypes. Read only by the
-  project's compatibility checks (CrossType's CheckAssigns): the variable
-  itself stays typed as before. An open array is a parameter's and never
-  reaches here. }
+  here - no type declaration names it for CategorizeTypes. The project types
+  a variable of an ARRAY type written in place by this symbol
+  (TPasSemaProject.ResolveTypeExpr); a pointer's is read only by the
+  compatibility checks (CrossType's CheckAssigns) and the variable itself
+  stays untyped. An open array is a parameter's and never reaches here. }
 procedure TPasSemaResolver.DeclareAnonValueType(AScope, AType: Integer);
 var
   LSym: Integer;

@@ -348,7 +348,8 @@ type
     // pskAnsi: the code page the type declares; 0 the compiler's own
     // (AnsiString), CPasRawCodePage RawByteString's.
     CodePage: Word;
-    // pskShort: the capacity; pskAnsiChar: 1.
+    // pskShort: the capacity; pskAnsiChar: 1; the two array kinds: the
+    // number of elements, 0 where it is not read.
     MaxLen: Integer;
   end;
 
@@ -376,6 +377,9 @@ type
     Left, Right: TPasStrSteps;
     Value: TPasStrCls;
     ValueName: TPasStrName;
+    // The right operand's FIRST step is reported before the left operand's:
+    // a Char array narrowed to an AnsiString on the right of a 1-byte string.
+    RightFirst: Boolean;
   end;
 
 const
@@ -398,7 +402,11 @@ function PasStrConvSteps(const ASrc, ADst: TPasStrCls;
 function PasStrCastSteps(const ASrc, ADst: TPasStrCls): TPasStrSteps;
 
 { `AL + AR` (AConcat) or a comparison: the common type of 4.7 and the
-  conversions of the operands. }
+  conversions of the operands. A static array of characters is an operand of
+  its own (4.7, the array rows): one of AnsiChar is a short string of its
+  length - a pointer beside a Char or a Variant - one of Char a string
+  beside a Unicode one and narrowed to an AnsiString beside a long 1-byte
+  one; every pair dcc rejects (E2008, E2015) is no verdict. }
 function PasStrOpSteps(const AL, AR: TPasStrCls; ADefCP: Cardinal;
   AConcat: Boolean): TPasStrOp;
 
@@ -856,15 +864,107 @@ var
       Result := psnAnsiString;
   end;
 
+  // One operand is a static array of characters, AArr; AOther is the other.
+  // ALeftArr: the array is the left operand.
+  procedure ArrayOp(const AArr, AOther: TPasStrCls; ALeftArr: Boolean);
+  var
+    LSub: TPasStrCls;
+    LNarrow: Boolean;
+    LStep: TPasStrStep;
+  begin
+    LNarrow := False;
+    if AArr.Kind = pskAnsiCharArr then
+      case AOther.Kind of
+        // The array widens with the other's rows, named by its character.
+        pskUni, pskWide, pskAnsi:
+          LSub := PasStrCls(pskShort, 0, 255);
+        // A short value of its length: over 255 elements it is none.
+        pskShort, pskAnsiChar, pskAnsiCharArr:
+          begin
+            if (AArr.MaxLen <= 0) or (AArr.MaxLen > 255) then
+              Exit;
+            LSub := PasStrCls(pskShort, 0, AArr.MaxLen);
+          end;
+        // Beside a Char or a Variant it is read as its pointer.
+        pskChar, pskVariant:
+          LSub := PasStrCls(pskPAnsiChar);
+      else
+        Exit;   // a pointer: addresses compared, `+` is E2015
+      end
+    else
+      case AOther.Kind of
+        pskUni:
+          begin
+            Result.Value := PasStrCls(pskUni);
+            Exit;
+          end;
+        pskWide:
+          begin
+            Result.Value := PasStrCls(pskWide);
+            Result.ValueName := psnWideString;
+            Exit;
+          end;
+        // Narrowed to an AnsiString, which then meets the other operand.
+        pskAnsi:
+          begin
+            LSub := PasStrCls(pskShort, 0, 255);
+            LNarrow := True;
+          end;
+      else
+        Exit;   // E2008 beside anything short, a character, a Variant
+      end;
+    if ALeftArr then
+      Result := PasStrOpSteps(LSub, AOther, ADefCP, AConcat)
+    else
+      Result := PasStrOpSteps(AOther, LSub, ADefCP, AConcat);
+    if not LNarrow or (Result.Value.Kind = pskNone) then
+      Exit;
+    LStep.Loss := True;
+    LStep.From := psnSrc;
+    LStep.Into := psnAnsiString;
+    if ALeftArr then
+    begin
+      Result.Left.Items[1] := Result.Left.Items[0];
+      Result.Left.Items[0] := LStep;
+      Inc(Result.Left.Count);
+    end
+    else
+    begin
+      Result.Right.Items[1] := Result.Right.Items[0];
+      Result.Right.Items[0] := LStep;
+      Inc(Result.Right.Count);
+      Result.RightFirst := True;
+    end;
+  end;
+
 begin
   Result.Left.Count := 0;
   Result.Right.Count := 0;
   Result.Value := PasStrCls(pskNone);
   Result.ValueName := psnString;
-  if (AL.Kind = pskNone) or (AR.Kind = pskNone) or
-     (AL.Kind in [pskCharArr, pskAnsiCharArr]) or
-     (AR.Kind in [pskCharArr, pskAnsiCharArr]) then
+  Result.RightFirst := False;
+  if (AL.Kind = pskNone) or (AR.Kind = pskNone) then
     Exit;
+  if AL.Kind in [pskCharArr, pskAnsiCharArr] then
+  begin
+    // Two arrays: of AnsiChar two short values, with a Char one E2008.
+    if AR.Kind = pskCharArr then
+      Exit;
+    if AR.Kind = pskAnsiCharArr then
+    begin
+      if (AL.Kind = pskAnsiCharArr) and (AR.MaxLen > 0) and
+         (AR.MaxLen <= 255) then
+        ArrayOp(AL, PasStrCls(pskShort, 0, AR.MaxLen), True);
+      Exit;
+    end;
+    ArrayOp(AL, AR, True);
+    Exit;
+  end;
+  if AR.Kind in [pskCharArr, pskAnsiCharArr] then
+  begin
+    ArrayOp(AR, AL, False);
+    Exit;
+  end;
   // Two pointers: a comparison of addresses, no text.
   if (AL.Kind in [pskPChar, pskPAnsiChar]) and
      (AR.Kind in [pskPChar, pskPAnsiChar]) then
@@ -943,10 +1043,12 @@ begin
   end;
   if not (AL.Kind in PAS_STR_ANSI) or not (AR.Kind in PAS_STR_ANSI) then
     Exit;
-  // Two short values that fit one ShortString together.
+  // Two short values that fit one ShortString together: the capacities sum
+  // to 254 or less (`string[250] + string[4]`; with a `string[5]` the value
+  // is an AnsiString - dcc64 / dcc32 37.0, 2026-11-30).
   if (AL.Kind in [pskShort, pskAnsiChar]) and
      (AR.Kind in [pskShort, pskAnsiChar]) and
-     (AL.MaxLen + AR.MaxLen <= 255) then
+     (AL.MaxLen + AR.MaxLen <= 254) then
   begin
     Result.Value := PasStrCls(pskShort, 0, AL.MaxLen + AR.MaxLen);
     Result.ValueName := psnShortString;

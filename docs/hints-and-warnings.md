@@ -283,10 +283,13 @@ most of them matrices of a statement per (target, source) pair).
   expression's node as `TSemaDiag.Node`: a host takes the range from the
   node, never from the line and column.
 - **No verdict** rather than a guess where the binding is one: a call
-  chosen among overloads with an argument the walk did not type (a variable
-  of an array type written in place) or with a character constant typed by
-  a cast, a statement inside a `with` whose target is untyped, an open
-  generic type. Outside the option two typing rules changed with the batch,
+  chosen among overloads with an argument the walk did not type or with a
+  character constant typed by a cast, a statement inside a `with` whose
+  target is untyped, an open generic type. A static array of characters is
+  an operand of `+` and of a comparison with rows of its own (spec 4.7): an
+  AnsiChar array a short value of its length, a Char array narrowed beside
+  a 1-byte string (`Result := Result + P^.IPAddress` is `W1057 from
+  'AnsiChar' to 'string'`). Outside the option two typing rules changed with the batch,
   both dcc's: a `+` over string constants infers `string` for an inline
   variable (3.1.3), and a static array of characters prefers the string
   overload of its own character (6.3.1).
@@ -828,19 +831,19 @@ compiler with their own settings (a 32-bit client and a 64-bit server,
 over three million lines each with their libraries) and on library units
 compiled one by one with their warning directives blanked:
 
-- on the two projects: **one row each, the same one** - `W1000` for a
-  deprecated overload chosen by arguments of an array type written in
-  place (`var Buf: array[0..200] of Char; .. GetPrinter(Buf, ..)`): such a
-  type has no type entry, the argument is untyped and the overload stays
-  undecided. Everything else dcc printed is reported, text included (29
-  and 41 rows); PasTree adds 12 rows past dcc's limit of judged variables,
+- on the two projects: **none** - every row dcc printed is reported, text
+  included (30 and 42 rows; the last one was `W1000` for a deprecated
+  overload chosen by arguments of an array type written in place, `var Buf:
+  array[0..200] of Char; .. GetPrinter(Buf, ..)` - such a variable is a
+  value of its unnamed type now, with the option off too: an overload is
+  bound by it and an assignment checked against it);
+  PasTree adds 12 rows past dcc's limit of judged variables,
   each proven by cutting the routine down;
 - with inlining forced on (both projects build with it off): two more,
   `H2443` for a unit only a declared type brings in;
 - over ~1,500 library units compiled alone: the inline hints where the
   callee's unit is read for its interface or the compile order decides (19
-  rows), one `W1012` for an enumeration element's value, one `W1057`
-  through a field of an in-place array type;
+  rows), one `W1012` for an enumeration element's value;
 - `W1048`, off by default: implemented for a written cast between a class
   instance and a pointer, a class reference or a whole number. dcc says it
   far more widely - a class instance wherever a `Pointer` is taken with no
