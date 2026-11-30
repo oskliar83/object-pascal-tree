@@ -285,10 +285,9 @@ Reported at parity with dcc 37.0 over the probe set
 H2164 is reported at parity with dcc for the probed shapes
 (local/warnings/probe-b6: 85 programs, both compilers). Narrower:
 - a use dcc folds away that is not folded here still counts, so the row is
-  missing: `Initialize(V)` / `Finalize(V)` of a type that needs none
-  (H2243), `Assert` under `{$C-}`, a `case` over a constant selector, a
-  condition whose constant needs typing (`SizeOf` of a record, `High` of a
-  type, a typed constant under `{$J-}`), a `with V, W do X := 1` for the
+  missing: a condition over `SizeOf` of a type that is no fundamental one
+  (a record, an enumeration, a variable of one - the layout is not read in
+  this pass), a typed constant under `{$J-}`, a `with V, W do X := 1` for the
   target X is not a member of, `with V[0] do` over a constant index, a
   `with` whose body names a member only inside `SizeOf`.
 - a variable whose name is written where the analysis bound nothing is not
@@ -387,8 +386,7 @@ unless it says otherwise:
   `Trunc`, `Round`, `Sqr`, `Hi`, `Lo` (`Swap`); a for-in element; a
   target of an in-place subrange type (it has no name to print).
 - *W1012*: `High(UInt64)` is read, but no other typed intrinsic of a value
-  above High(Int64); the folded form above; an enumeration element given a
-  value above High(Integer) (`eX = $A0000001`).
+  above High(Int64); the folded form above.
 - *W1013*: a dynamic-array or class-reference target is not judged (dcc:
   E2010 for both).
 
@@ -501,14 +499,9 @@ is a row dcc says and PasTree does not, unless marked.
   a call that returns a procedural value) and a compiler routine outside
   the probed list (`FillChar`, `Move`, `Val`, `BlockRead`, `BlockWrite`,
   `Initialize`, `Finalize`) say nothing.
-- H2135, the `for` half: bounds the fold does not read - `High` / `Low` of
-  an enumeration or a subrange type, a cast to an enumeration, `SizeOf` of
-  a declared type.
-- H2135, the `while` half: a condition the fold does not read - a
-  comparison of characters, enumeration values or `nil`, a Boolean
-  constant compared with `True`, `Assigned(nil)`, a cast; a loop standing
-  in a branch whose condition may be a constant dcc folds, or in a `case`
-  over a constant selector, is withheld (dcc reports the branch it keeps).
+- H2135, both halves: a bound or a condition over `SizeOf` of a type that
+  is no fundamental one (`SizeOf(TE) + 1 to SizeOf(TE)`); a `while` loop
+  standing in a branch whose condition is such a constant is withheld.
 
 ### 5.5.2 `for … in` (for-in loop)
 - an untyped `for var E in C` element is typed from the collection at the

@@ -29662,3 +29662,105 @@ end.
 == u01.dpr(70) W1024 Combining signed and unsigned types - widened both operands
 == u01.dpr(71) W1024 Combining signed and unsigned types - widened both operands
 == u01.dpr(80) W1073 Combining signed type and unsigned 64-bit type - treated as an unsigned type
+### q_e01
+@@ e01.dpr
+program e01;
+{$APPTYPE CONSOLE}
+type
+  TA = (a0 = $A0000001);
+  TB = (b0 = $80000000);
+  TC = (c0 = $7FFFFFFF);
+  TD = (d0 = $FFFFFFFF);
+  TE = (e0 = $100000005);
+  TF = (f0 = -$8000000000000000);
+  TG = (g0 = -1);
+  TH = (h0 = -2147483648);
+  TI = (i0 = -2147483649);
+  TJ = (j0 = 3000000000);
+  TK = (k0 = 5000000000);
+  TL = (l0 = Int64(5));
+  TM = (m0 = Cardinal(5));
+  TN = (n0 = Cardinal($80000000));
+  TO_ = (o0 = Int64($80000000));
+  TP = (p0 = High(Cardinal));
+  TQ = (q0 = High(Int64));
+  TR = (r0 = $FFFFFFFFFFFFFFFF);
+  TS = (s0 = 2147483647, s1);
+  TT = (t0 = 2147483646, t1, t2);
+  TU = (u0 = $7FFFFFFE + 1);
+  TV = (v0, v1 = $A0000001, v2);
+const
+  KC = $A0000001;
+type
+  TW = (w0 = KC);
+  TX = (x0 = 1, x1 = $80000000, x2 = 5);
+begin
+  Writeln(Ord(a0), ' ', Ord(b0), ' ', Ord(d0), ' ', Ord(s1), ' ', Ord(t2), ' ', Ord(v2));
+end.
+== e01.dpr(4) W1012 Constant expression violates subrange bounds
+== e01.dpr(5) W1012 Constant expression violates subrange bounds
+== e01.dpr(7) W1012 Constant expression violates subrange bounds
+== e01.dpr(8) W1012 Constant expression violates subrange bounds
+== e01.dpr(9) W1012 Constant expression violates subrange bounds
+== e01.dpr(12) W1012 Constant expression violates subrange bounds
+== e01.dpr(13) W1012 Constant expression violates subrange bounds
+== e01.dpr(14) W1012 Constant expression violates subrange bounds
+== e01.dpr(17) W1012 Constant expression violates subrange bounds
+== e01.dpr(18) W1012 Constant expression violates subrange bounds
+== e01.dpr(19) W1012 Constant expression violates subrange bounds
+== e01.dpr(20) W1012 Constant expression violates subrange bounds
+== e01.dpr(21) W1012 Constant expression violates subrange bounds
+== e01.dpr(25) W1012 Constant expression violates subrange bounds
+== e01.dpr(29) W1012 Constant expression violates subrange bounds
+== e01.dpr(30) W1012 Constant expression violates subrange bounds
+### q_e01_dcc32
+@@ e01.dpr
+program e01;
+{$APPTYPE CONSOLE}
+type
+  TA = (a0 = $A0000001);
+  TB = (b0 = $80000000);
+  TC = (c0 = $7FFFFFFF);
+  TD = (d0 = $FFFFFFFF);
+  TE = (e0 = $100000005);
+  TF = (f0 = -$8000000000000000);
+  TG = (g0 = -1);
+  TH = (h0 = -2147483648);
+  TI = (i0 = -2147483649);
+  TJ = (j0 = 3000000000);
+  TK = (k0 = 5000000000);
+  TL = (l0 = Int64(5));
+  TM = (m0 = Cardinal(5));
+  TN = (n0 = Cardinal($80000000));
+  TO_ = (o0 = Int64($80000000));
+  TP = (p0 = High(Cardinal));
+  TQ = (q0 = High(Int64));
+  TR = (r0 = $FFFFFFFFFFFFFFFF);
+  TS = (s0 = 2147483647, s1);
+  TT = (t0 = 2147483646, t1, t2);
+  TU = (u0 = $7FFFFFFE + 1);
+  TV = (v0, v1 = $A0000001, v2);
+const
+  KC = $A0000001;
+type
+  TW = (w0 = KC);
+  TX = (x0 = 1, x1 = $80000000, x2 = 5);
+begin
+  Writeln(Ord(a0), ' ', Ord(b0), ' ', Ord(d0), ' ', Ord(s1), ' ', Ord(t2), ' ', Ord(v2));
+end.
+== e01.dpr(4) W1012 Constant expression violates subrange bounds
+== e01.dpr(5) W1012 Constant expression violates subrange bounds
+== e01.dpr(7) W1012 Constant expression violates subrange bounds
+== e01.dpr(8) W1012 Constant expression violates subrange bounds
+== e01.dpr(9) W1012 Constant expression violates subrange bounds
+== e01.dpr(12) W1012 Constant expression violates subrange bounds
+== e01.dpr(13) W1012 Constant expression violates subrange bounds
+== e01.dpr(14) W1012 Constant expression violates subrange bounds
+== e01.dpr(17) W1012 Constant expression violates subrange bounds
+== e01.dpr(18) W1012 Constant expression violates subrange bounds
+== e01.dpr(19) W1012 Constant expression violates subrange bounds
+== e01.dpr(20) W1012 Constant expression violates subrange bounds
+== e01.dpr(21) W1012 Constant expression violates subrange bounds
+== e01.dpr(25) W1012 Constant expression violates subrange bounds
+== e01.dpr(29) W1012 Constant expression violates subrange bounds
+== e01.dpr(30) W1012 Constant expression violates subrange bounds

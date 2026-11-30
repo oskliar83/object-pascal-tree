@@ -839,8 +839,7 @@ compiled one by one with their warning directives blanked:
   `H2443` for a unit only a declared type brings in;
 - over ~1,500 library units compiled alone: the inline hints where the
   callee's unit is read for its interface or the compile order decides (19
-  rows), one `W1012` for an enumeration element's value, one `W1057`
-  through a field of an in-place array type;
+  rows), one `W1057` through a field of an in-place array type;
 - `W1048`, off by default: implemented for a written cast between a class
   instance and a pointer, a class reference or a whole number. dcc says it
   far more widely - a class instance wherever a `Pointer` is taken with no

@@ -27894,3 +27894,287 @@ end.
 == t02.dpr(51) H2077 Value assigned to 'F' never used
 == t02.dpr(62) H2077 Value assigned to 'F' never used
 == t02.dpr(73) H2077 Value assigned to 'F' never used
+### g_f01
+@@ g_f01.dpr
+program g_f01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+  TRec = record A, B: Integer; end;
+  TB = Boolean;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True; KS = 'abc'; KE = eb;
+procedure T1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  if Boolean(0) then Writeln(A1);
+  if Assigned(nil) then Writeln(A2);
+  if nil <> nil then Writeln(A3);
+  if 'a' = 'b' then Writeln(A4);
+  if ea > eb then Writeln(A5);
+  if Low(TE) <> ea then Writeln(A6);
+  if KF = True then Writeln(A7);
+  if High(TE) < Low(TE) then Writeln(A8);
+  if TE(1) < TE(0) then Writeln(A9);
+  Writeln(A10);
+  if Ord(High(TE)) < 0 then Writeln(A11);
+  if Low(TSub) - 3 > 0 then Writeln(A12);
+  if 'abc' = 'abd' then Writeln(A13);
+  if 'abc' > 'abd' then Writeln(A14);
+  if Succ(ea) = ea then Writeln(A15);
+  if Pred(ec) = ec then Writeln(A16);
+  if Chr(65) = 'B' then Writeln(A17);
+  if #65 = 'B' then Writeln(A18);
+  if True = False then Writeln(A19);
+  if not (ea = ea) then Writeln(A20);
+end;
+procedure T2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+  V: Byte; E: TE; R: TRec;
+begin
+  V := 0; E := ea; R.A := 0;
+  if ea in [eb] then Writeln(A1);
+  if 1.5 > 2.5 then Writeln(A2);
+  if High(Byte) < 0 then Writeln(A3);
+  if Length('ab') = 3 then Writeln(A4);
+  if Odd(2) then Writeln(A5);
+  if Abs(-1) = 2 then Writeln(A6);
+  if Trunc(1.5) = 2 then Writeln(A7);
+  if SizeOf(Integer) = 8 then Writeln(A8);
+  if Low(Integer) > 0 then Writeln(A9);
+  if High(V) < 0 then Writeln(A10);
+  Writeln(A11);
+  Writeln(A12);
+  if High(E) = ea then Writeln(A13);
+  if KS = 'abd' then Writeln(A14);
+  if KE = ea then Writeln(A15);
+  if TB(0) then Writeln(A16);
+  if ByteBool(0) then Writeln(A17);
+  if KS = '' then Writeln(A18);
+  if Ord('a') = Ord('b') then Writeln(A19);
+  if (ea = eb) or (KF and KT) then Writeln(A20);
+  Writeln(V, Ord(E), R.A);
+end;
+procedure T3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  case 1 of 1: Writeln(A1); 2: Writeln(A2); end;
+  case 2 of 1: Writeln(A3); 2: Writeln(A4); else Writeln(A5); end;
+  case 3 of 1: Writeln(A6); 2: Writeln(A7); else Writeln(A8); end;
+  case ea of ea: Writeln(A9); eb: Writeln(A10); end;
+  case K1 of 0..5: Writeln(A11); 6, 7: Writeln(A12); end;
+  case 'a' of 'a': Writeln(A13); 'b': Writeln(A14); end;
+  case True of False: Writeln(A15); True: Writeln(A16); end;
+  case SizeOf(Char) of 1: Writeln(A17); 2: Writeln(A18); end;
+  case KE of ea, ec: Writeln(A19); eb: Writeln(A20); end;
+end;
+procedure T4;
+var A1, A2, A3, A4, A5, A6, A7, A8: Integer; E: TE; Ch: Char; B: Boolean;
+begin
+  while Boolean(0) do Writeln(A1);
+  while TB(0) do Writeln(A2);
+  while 'abc' = 'abd' do Writeln(A3);
+  while High(TE) < Low(TE) do Writeln(A4);
+  for E := TE(1) to TE(0) do Writeln(A5);
+  for Ch := Chr(66) to Chr(65) do Writeln(A6);
+  for B := High(Boolean) to Low(Boolean) do Writeln(A7);
+  for A8 := 1 to 0 do Writeln;
+end;
+begin
+  T1; T2; T3; T4;
+end.
+== g_f01.dpr(22) W1036 Variable 'A10' might not have been initialized
+== g_f01.dpr(49) W1036 Variable 'A11' might not have been initialized
+== g_f01.dpr(50) W1036 Variable 'A12' might not have been initialized
+== g_f01.dpr(64) W1036 Variable 'A1' might not have been initialized
+== g_f01.dpr(65) W1036 Variable 'A4' might not have been initialized
+== g_f01.dpr(66) W1036 Variable 'A8' might not have been initialized
+== g_f01.dpr(67) W1036 Variable 'A9' might not have been initialized
+== g_f01.dpr(68) W1036 Variable 'A11' might not have been initialized
+== g_f01.dpr(69) W1036 Variable 'A13' might not have been initialized
+== g_f01.dpr(70) W1036 Variable 'A16' might not have been initialized
+== g_f01.dpr(71) W1036 Variable 'A18' might not have been initialized
+== g_f01.dpr(72) W1036 Variable 'A20' might not have been initialized
+### g_f01_dcc32
+@@ g_f01.dpr
+program g_f01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+  TRec = record A, B: Integer; end;
+  TB = Boolean;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True; KS = 'abc'; KE = eb;
+procedure T1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  if Boolean(0) then Writeln(A1);
+  if Assigned(nil) then Writeln(A2);
+  if nil <> nil then Writeln(A3);
+  if 'a' = 'b' then Writeln(A4);
+  if ea > eb then Writeln(A5);
+  if Low(TE) <> ea then Writeln(A6);
+  if KF = True then Writeln(A7);
+  if High(TE) < Low(TE) then Writeln(A8);
+  if TE(1) < TE(0) then Writeln(A9);
+  Writeln(A10);
+  if Ord(High(TE)) < 0 then Writeln(A11);
+  if Low(TSub) - 3 > 0 then Writeln(A12);
+  if 'abc' = 'abd' then Writeln(A13);
+  if 'abc' > 'abd' then Writeln(A14);
+  if Succ(ea) = ea then Writeln(A15);
+  if Pred(ec) = ec then Writeln(A16);
+  if Chr(65) = 'B' then Writeln(A17);
+  if #65 = 'B' then Writeln(A18);
+  if True = False then Writeln(A19);
+  if not (ea = ea) then Writeln(A20);
+end;
+procedure T2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+  V: Byte; E: TE; R: TRec;
+begin
+  V := 0; E := ea; R.A := 0;
+  if ea in [eb] then Writeln(A1);
+  if 1.5 > 2.5 then Writeln(A2);
+  if High(Byte) < 0 then Writeln(A3);
+  if Length('ab') = 3 then Writeln(A4);
+  if Odd(2) then Writeln(A5);
+  if Abs(-1) = 2 then Writeln(A6);
+  if Trunc(1.5) = 2 then Writeln(A7);
+  if SizeOf(Integer) = 8 then Writeln(A8);
+  if Low(Integer) > 0 then Writeln(A9);
+  if High(V) < 0 then Writeln(A10);
+  Writeln(A11);
+  Writeln(A12);
+  if High(E) = ea then Writeln(A13);
+  if KS = 'abd' then Writeln(A14);
+  if KE = ea then Writeln(A15);
+  if TB(0) then Writeln(A16);
+  if ByteBool(0) then Writeln(A17);
+  if KS = '' then Writeln(A18);
+  if Ord('a') = Ord('b') then Writeln(A19);
+  if (ea = eb) or (KF and KT) then Writeln(A20);
+  Writeln(V, Ord(E), R.A);
+end;
+procedure T3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  case 1 of 1: Writeln(A1); 2: Writeln(A2); end;
+  case 2 of 1: Writeln(A3); 2: Writeln(A4); else Writeln(A5); end;
+  case 3 of 1: Writeln(A6); 2: Writeln(A7); else Writeln(A8); end;
+  case ea of ea: Writeln(A9); eb: Writeln(A10); end;
+  case K1 of 0..5: Writeln(A11); 6, 7: Writeln(A12); end;
+  case 'a' of 'a': Writeln(A13); 'b': Writeln(A14); end;
+  case True of False: Writeln(A15); True: Writeln(A16); end;
+  case SizeOf(Char) of 1: Writeln(A17); 2: Writeln(A18); end;
+  case KE of ea, ec: Writeln(A19); eb: Writeln(A20); end;
+end;
+procedure T4;
+var A1, A2, A3, A4, A5, A6, A7, A8: Integer; E: TE; Ch: Char; B: Boolean;
+begin
+  while Boolean(0) do Writeln(A1);
+  while TB(0) do Writeln(A2);
+  while 'abc' = 'abd' do Writeln(A3);
+  while High(TE) < Low(TE) do Writeln(A4);
+  for E := TE(1) to TE(0) do Writeln(A5);
+  for Ch := Chr(66) to Chr(65) do Writeln(A6);
+  for B := High(Boolean) to Low(Boolean) do Writeln(A7);
+  for A8 := 1 to 0 do Writeln;
+end;
+begin
+  T1; T2; T3; T4;
+end.
+== g_f01.dpr(22) W1036 Variable 'A10' might not have been initialized
+== g_f01.dpr(49) W1036 Variable 'A11' might not have been initialized
+== g_f01.dpr(50) W1036 Variable 'A12' might not have been initialized
+== g_f01.dpr(64) W1036 Variable 'A1' might not have been initialized
+== g_f01.dpr(65) W1036 Variable 'A4' might not have been initialized
+== g_f01.dpr(66) W1036 Variable 'A8' might not have been initialized
+== g_f01.dpr(67) W1036 Variable 'A9' might not have been initialized
+== g_f01.dpr(68) W1036 Variable 'A11' might not have been initialized
+== g_f01.dpr(69) W1036 Variable 'A13' might not have been initialized
+== g_f01.dpr(70) W1036 Variable 'A16' might not have been initialized
+== g_f01.dpr(71) W1036 Variable 'A18' might not have been initialized
+== g_f01.dpr(72) W1036 Variable 'A20' might not have been initialized
+### g_a01 rtl
+@@ g_a01.dpr
+program g_a01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+procedure P1; var V: Integer; begin V := 1; {$C-} Assert(V = 1); {$C+} end;
+procedure P2; var V: Integer; begin {$C-} Assert(V = 0, 'x'); {$C+} end;
+procedure P3; var V: Integer; begin Assert(V = 0); end;
+function P4: Integer; begin {$C-} Assert(False); {$C+} end;
+function P5: Integer; begin Result := 1; {$C-} Assert(False); {$C+} end;
+procedure P6; var V, W: Integer; begin {$C-} Assert(V = 0); {$C+} Assert(W = 0); end;
+procedure P7; var V: Integer; begin {$ASSERTIONS OFF} Assert(V = 0); {$ASSERTIONS ON} end;
+procedure P8; var V: Integer; begin {$C-} if V = 0 then Assert(V = 0); {$C+} end;
+procedure P9; var V: Integer; begin {$C-} System.Assert(V = 0); {$C+} end;
+procedure Q1; var V: Integer; begin Initialize(V); end;
+procedure Q2; var V: Integer; begin Finalize(V); end;
+procedure Q3; var V: Double; B: Boolean; C: Char; E: TE; begin Initialize(V); Finalize(B); Initialize(C); Finalize(E); end;
+procedure Q4; var V: string; begin Initialize(V); end;
+procedure Q5; var V: TRec; P: Pointer; begin Initialize(V); Finalize(P); end;
+procedure Q6; var V: Integer; begin V := 1; Finalize(V); end;
+procedure Q7; var V: array[0..1] of Integer; S: set of Byte; begin Initialize(V); Finalize(S); end;
+procedure R1; begin for var J := 1 to 0 do Writeln; end;
+procedure R2; begin for var J: Integer := 1 to 0 do Writeln; end;
+procedure R3; begin for var J := 1 to 0 do Writeln(J); end;
+procedure R4; begin if False then for var J := 1 to 2 do Writeln(J); end;
+procedure R5;
+begin
+  for var J := 1 to 0 do Writeln;
+  Writeln;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; P7; P8; P9; Q1; Q2; Q3; Q4; Q5; Q6; Q7; R1; R2; R3; R4; R5;
+end.
+== g_a01.dpr(6) H2077 Value assigned to 'V' never used
+== g_a01.dpr(8) W1036 Variable 'V' might not have been initialized
+== g_a01.dpr(9) W1035 Return value of function 'P4' might be undefined
+== g_a01.dpr(11) W1036 Variable 'W' might not have been initialized
+== g_a01.dpr(13) W1036 Variable 'V' might not have been initialized
+### g_a01_dcc32 rtl
+@@ g_a01.dpr
+program g_a01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+procedure P1; var V: Integer; begin V := 1; {$C-} Assert(V = 1); {$C+} end;
+procedure P2; var V: Integer; begin {$C-} Assert(V = 0, 'x'); {$C+} end;
+procedure P3; var V: Integer; begin Assert(V = 0); end;
+function P4: Integer; begin {$C-} Assert(False); {$C+} end;
+function P5: Integer; begin Result := 1; {$C-} Assert(False); {$C+} end;
+procedure P6; var V, W: Integer; begin {$C-} Assert(V = 0); {$C+} Assert(W = 0); end;
+procedure P7; var V: Integer; begin {$ASSERTIONS OFF} Assert(V = 0); {$ASSERTIONS ON} end;
+procedure P8; var V: Integer; begin {$C-} if V = 0 then Assert(V = 0); {$C+} end;
+procedure P9; var V: Integer; begin {$C-} System.Assert(V = 0); {$C+} end;
+procedure Q1; var V: Integer; begin Initialize(V); end;
+procedure Q2; var V: Integer; begin Finalize(V); end;
+procedure Q3; var V: Double; B: Boolean; C: Char; E: TE; begin Initialize(V); Finalize(B); Initialize(C); Finalize(E); end;
+procedure Q4; var V: string; begin Initialize(V); end;
+procedure Q5; var V: TRec; P: Pointer; begin Initialize(V); Finalize(P); end;
+procedure Q6; var V: Integer; begin V := 1; Finalize(V); end;
+procedure Q7; var V: array[0..1] of Integer; S: set of Byte; begin Initialize(V); Finalize(S); end;
+procedure R1; begin for var J := 1 to 0 do Writeln; end;
+procedure R2; begin for var J: Integer := 1 to 0 do Writeln; end;
+procedure R3; begin for var J := 1 to 0 do Writeln(J); end;
+procedure R4; begin if False then for var J := 1 to 2 do Writeln(J); end;
+procedure R5;
+begin
+  for var J := 1 to 0 do Writeln;
+  Writeln;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; P7; P8; P9; Q1; Q2; Q3; Q4; Q5; Q6; Q7; R1; R2; R3; R4; R5;
+end.
+== g_a01.dpr(6) H2077 Value assigned to 'V' never used
+== g_a01.dpr(8) W1036 Variable 'V' might not have been initialized
+== g_a01.dpr(9) W1035 Return value of function 'P4' might be undefined
+== g_a01.dpr(11) W1036 Variable 'W' might not have been initialized
+== g_a01.dpr(13) W1036 Variable 'V' might not have been initialized

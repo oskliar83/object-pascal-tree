@@ -18539,6 +18539,9 @@ var
   LPastKey, LPastCnt: TArray<Integer>;   // FlushHits: rows said per body past the error
   LHasInit: Boolean;
   LRowsState: Integer;        // PrepareRows: 0 not asked, 1 ready, 2 no rows
+  LFoldFacts: TSemaConstFactsFunc;   // FoldOrd: the typer's fold, made once
+  LFoldNames: TSemaOrdNameValue;
+  LFoldHave: Boolean;
 
   procedure AddHit(ANode, ATok, AStateTok, AStateTok2: Integer;
     const ACode, AMsg: string);
@@ -18943,11 +18946,16 @@ var
       LT.DeclaresOperator(LScope, 'assign');
   end;
 
+  function FoldInt(AMid, ANode, ADepth: Integer; out AValue: Int64): Boolean;
+    forward;
+  function FoldBool(AMid, ANode, ADepth: Integer; out AValue: Boolean): Boolean;
+    forward;
+
   // The integer a constant expression ANode of model AMid folds to: a
   // literal, a true constant naming one, SizeOf of a fundamental type, the
-  // arithmetic over them. Only what needs no typing - anything else is not
-  // folded here, and its code counts as code.
-  function FoldInt(AMid, ANode, ADepth: Integer; out AValue: Int64): Boolean;
+  // arithmetic over them. Only what needs no typing - FoldInt goes on to
+  // the typed fold (FoldOrd) for a node of this unit.
+  function FoldIntRaw(AMid, ANode, ADepth: Integer; out AValue: Int64): Boolean;
   var
     LT: TPasSemaModel;
     LSym, LDecl, LKid, LArg: Integer;
@@ -19083,7 +19091,7 @@ var
   // constant naming one, not / and / or over them (an `and` after False and
   // an `or` after True whatever follows), a comparison of two integers
   // FoldInt reads.
-  function FoldBool(AMid, ANode, ADepth: Integer; out AValue: Boolean): Boolean;
+  function FoldBoolRaw(AMid, ANode, ADepth: Integer; out AValue: Boolean): Boolean;
   var
     LT: TPasSemaModel;
     LSym, LDecl, LKid, LRight: Integer;
@@ -19204,6 +19212,493 @@ var
     end;
   end;
 
+  // The symbol the name ANode of this unit is bound to, here or in
+  // another unit.
+  function FoldSym(ANode: Integer; out AMid, ASym: Integer): Boolean;
+  var
+    LExt: TPasExtRef;
+  begin
+    AMid := AId;
+    ASym := NIL_SYM;
+    if ANode <= High(LM.RefMap) then
+      ASym := LM.RefMap[ANode];
+    if ASym <> NIL_SYM then
+      Exit(True);
+    Result := LM.ExtRefMap.TryGetValue(ANode, LExt) and
+      (Cardinal(LExt.UnitId) < Cardinal(FModels.Count)) and
+      (FModels[LExt.UnitId] <> nil) and (LExt.Sym >= 0) and
+      (LExt.Sym < FModels[LExt.UnitId].SymCount);
+    if Result then
+    begin
+      AMid := LExt.UnitId;
+      ASym := LExt.Sym;
+    end;
+  end;
+
+  // The builtin the name ANode of this unit stands for, lower case - one
+  // bound to the seeded symbol or bound to nothing at all (a builtin type
+  // as a cast, an intrinsic); '' for a name of the program's own.
+  function FoldWord(ANode: Integer): string;
+  var
+    LSym: Integer;
+  begin
+    Result := '';
+    if (ANode = NIL_NODE) or (LM.Tree.Nodes[ANode].Kind <> nkIdent) then
+      Exit;
+    LSym := NIL_SYM;
+    if ANode <= High(LM.RefMap) then
+      LSym := LM.RefMap[ANode];
+    if LSym <> NIL_SYM then
+    begin
+      if not (sfBuiltin in LM.Symbols[LSym].Flags) then
+        Exit;
+    end
+    else if LM.ExtRefMap.ContainsKey(ANode) then
+      Exit;
+    Result := LM.Tree.NodeNameLower(ANode);
+  end;
+
+  // The text of a constant string: a literal, or a true constant of this
+  // unit or another naming one.
+  function FoldStr(ANode: Integer; out AText: string): Boolean;
+  var
+    LN, LMid, LSym, LDecl, LInit: Integer;
+    LT: TPasSemaModel;
+    LHigh, LWide: Boolean;
+  begin
+    Result := False;
+    AText := '';
+    LN := PeelParens(LM.Tree, ANode);
+    if LN = NIL_NODE then
+      Exit;
+    LT := LM;
+    if LM.Tree.Nodes[LN].Kind = nkIdent then
+    begin
+      if not FoldSym(LN, LMid, LSym) then
+        Exit;
+      LT := FModels[LMid];
+      if (LT.Symbols[LSym].Kind <> skConst) or
+         (LT.Symbols[LSym].TypeNode <> NIL_NODE) or not HintText(LT) or
+         (LT.Symbols[LSym].DeclNode = NIL_NODE) or
+         (LT.Symbols[LSym].DeclNode > High(LT.Tree.Nodes)) then
+        Exit;
+      LDecl := LT.Tree.Nodes[LT.Symbols[LSym].DeclNode].Parent;
+      if (LDecl = NIL_NODE) or
+         not (LT.Tree.Nodes[LDecl].Kind in [nkConstDecl, nkInlineConst]) then
+        Exit;
+      LInit := LT.Tree.Nodes[LT.Symbols[LSym].DeclNode].NextSibling;
+      if (LInit = NIL_NODE) or
+         (LT.Tree.Nodes[LInit].NextSibling <> NIL_NODE) then
+        Exit;
+      LN := PeelParens(LT.Tree, LInit);
+      if LN = NIL_NODE then
+        Exit;
+    end;
+    if not (LT.Tree.Nodes[LN].Kind in [nkStrLit, nkCaretChar]) then
+      Exit;
+    LHigh := False;
+    LWide := False;
+    Result := StrLitText(LT.Tree, LN, AText, LHigh, LWide);
+  end;
+
+  // A real or integer literal, signed or not.
+  function FoldReal(ANode: Integer; out AValue: Double): Boolean;
+  var
+    LN: Integer;
+    LNeg: Boolean;
+    LFmt: TFormatSettings;
+  begin
+    Result := False;
+    AValue := 0;
+    LNeg := False;
+    LN := PeelParens(LM.Tree, ANode);
+    if (LN <> NIL_NODE) and (LM.Tree.Nodes[LN].Kind = nkUnaryOp) and
+       LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LN].Aux, '-') then
+    begin
+      LNeg := True;
+      LN := PeelParens(LM.Tree, LM.Tree.Nodes[LN].FirstChild);
+    end;
+    if (LN = NIL_NODE) or
+       not (LM.Tree.Nodes[LN].Kind in [nkRealLit, nkIntLit]) then
+      Exit;
+    LFmt := TFormatSettings.Invariant;
+    Result := TryStrToFloat(LM.Tree.NodeText(LN).Replace('_', ''), AValue,
+      LFmt);
+    if LNeg then
+      AValue := -AValue;
+  end;
+
+  { The ordinal a constant expression of THIS unit folds to, by its types
+    (5.5.1's list): what the typer folds - operators, integer casts, the
+    intrinsics dcc answers itself -, an enumeration's value, True / False, a
+    character, High / Low of an enumeration, a subrange or Boolean (of a
+    type or of a variable of one), a cast to an enumeration, a Boolean or a
+    character type, Ord / Succ / Pred over them, + and - over two such. }
+  function FoldOrd(ANode, ADepth: Integer; out AValue: Int64): Boolean;
+  var
+    LN, LMid, LSym, LCallee, LArg, LCode: Integer;
+    LOver: Boolean;
+    LWord, LText: string;
+    LF: TSemaOrdFacts;
+    LX: TSemaXType;
+    LL, LR: Int64;
+  begin
+    Result := False;
+    AValue := 0;
+    if (ANode = NIL_NODE) or (ADepth > 6) then
+      Exit;
+    if not LFoldHave then
+    begin
+      LFoldFacts := ConstFactsX(AId);
+      LFoldNames := OrdNameValueX(AId);
+      LFoldHave := True;
+    end;
+    if FoldedIntValueOver(LM.Tree, ANode, LFoldFacts, LFoldNames, AValue,
+         LOver) then
+      Exit(not LOver);
+    AValue := 0;
+    LN := PeelParens(LM.Tree, ANode);
+    if LN = NIL_NODE then
+      Exit;
+    case LM.Tree.Nodes[LN].Kind of
+      nkIdent:
+        begin
+          // An enumeration's value, a true constant, True / False: the
+          // typer's own reading of the name.
+          LWord := FoldWord(LN);
+          if LWord = 'true' then
+            AValue := 1
+          else if LWord <> 'false' then
+          begin
+            Result := LFoldNames(LN, ADepth, AValue);
+            Exit;
+          end;
+          Exit(True);
+        end;
+      nkStrLit:
+        begin
+          // One character: 'a', #65, #$41.
+          LText := LM.Tree.NodeText(LN);
+          if (Length(LText) = 3) and (LText[1] = '''') and
+             (LText[3] = '''') then
+          begin
+            AValue := Ord(LText[2]);
+            Exit(True);
+          end;
+          if (Length(LText) > 1) and (LText[1] = '#') then
+          begin
+            Val(Copy(LText, 2, MaxInt), AValue, LCode);
+            Result := (LCode = 0) and (AValue >= 0) and (AValue <= $FFFF);
+          end;
+        end;
+      nkBinaryOp:
+        begin
+          LWord := LM.Tree.Source.VisibleText(LM.Tree.Nodes[LN].Aux);
+          if (LWord <> '+') and (LWord <> '-') then
+            Exit;
+          LArg := LM.Tree.Nodes[LN].FirstChild;
+          if (LArg = NIL_NODE) or
+             not FoldInt(AId, LArg, ADepth + 1, LL) or
+             not FoldInt(AId, LM.Tree.Nodes[LArg].NextSibling, ADepth + 1,
+               LR) or (Abs(LL) > MaxInt) or (Abs(LR) > MaxInt) then
+            Exit;
+          if LWord = '+' then
+            AValue := LL + LR
+          else
+            AValue := LL - LR;
+          Result := True;
+        end;
+      nkCall:
+        begin
+          LCallee := LM.Tree.Nodes[LN].FirstChild;
+          if (LCallee = NIL_NODE) or
+             (LM.Tree.Nodes[LCallee].Kind <> nkIdent) then
+            Exit;
+          LArg := LM.Tree.Nodes[LCallee].NextSibling;
+          if (LArg = NIL_NODE) or
+             (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) then
+            Exit;
+          LWord := FoldWord(LCallee);
+          if LWord = '' then
+          begin
+            // A cast to an ordinal type that is no integer: the value's
+            // ordinal (TE(1), TB(0)).
+            if FoldSym(LCallee, LMid, LSym) and
+               (FModels[LMid].Symbols[LSym].Kind = skType) and
+               (XCatOf(CanonTypeX(XPlain(LMid, LSym))) in [tcEnum, tcBoolean,
+                 tcChar]) then
+              Result := FoldInt(AId, LArg, ADepth + 1, AValue);
+            Exit;
+          end;
+          if (LWord = 'boolean') or (LWord = 'bytebool') or
+             (LWord = 'wordbool') or (LWord = 'longbool') or
+             (LWord = 'char') or (LWord = 'ansichar') or
+             (LWord = 'widechar') then
+            Result := FoldInt(AId, LArg, ADepth + 1, AValue)
+          else if (LWord = 'trunc') or (LWord = 'round') then
+          begin
+            var LReal: Double;
+            if not FoldReal(LArg, LReal) or (Abs(LReal) > MaxInt) then
+              Exit;
+            if LWord = 'trunc' then
+              AValue := Trunc(LReal)
+            else
+              AValue := Round(LReal);
+            Result := True;
+          end
+          else if LWord = 'ord' then
+            Result := FoldInt(AId, LArg, ADepth + 1, AValue)
+          else if (LWord = 'succ') or (LWord = 'pred') then
+          begin
+            if not FoldInt(AId, LArg, ADepth + 1, AValue) or
+               (Abs(AValue) > MaxInt) then
+              Exit;
+            if LWord = 'succ' then
+              Inc(AValue)
+            else
+              Dec(AValue);
+            Result := True;
+          end
+          else if (LWord = 'high') or (LWord = 'low') then
+          begin
+            // Of an ordinal type, or of a variable of one.
+            LArg := PeelParens(LM.Tree, LArg);
+            LX := XNil;
+            if FoldWord(LArg) = 'boolean' then
+            begin
+              AValue := Ord(LWord = 'high');
+              Exit(True);
+            end;
+            if (LArg <> NIL_NODE) and (LM.Tree.Nodes[LArg].Kind = nkIdent) and
+               FoldSym(LArg, LMid, LSym) and
+               (FModels[LMid].Symbols[LSym].Kind = skType) then
+              LX := XPlain(LMid, LSym)
+            else if (LArg <> NIL_NODE) and
+                    not LM.ExprTypeX.TryGetValue(LArg, LX) and
+                    (LArg <= High(LM.ExprType)) and
+                    (LM.ExprType[LArg] <> NIL_SYM) then
+              LX := XPlain(AId, LM.ExprType[LArg]);
+            if not XValid(LX) then
+              Exit;
+            LF := OrdFactsX(AId, NIL_NODE, LX);
+            if LF.HasRange then
+            begin
+              if LWord = 'high' then
+                AValue := LF.Hi
+              else
+                AValue := LF.Lo;
+              Result := True;
+            end
+            else if LF.Cat = tcBoolean then
+            begin
+              AValue := Ord(LWord = 'high');
+              Result := True;
+            end;
+          end;
+        end;
+    end;
+  end;
+
+  function FoldInt(AMid, ANode, ADepth: Integer; out AValue: Int64): Boolean;
+  begin
+    Result := FoldIntRaw(AMid, ANode, ADepth, AValue) or
+      ((AMid = AId) and FoldOrd(ANode, ADepth, AValue));
+  end;
+
+  { The conditions FoldBoolRaw does not read, of this unit (5.5.3's list):
+    a comparison of two constant ordinals by their types (`ea > eb`,
+    `Low(TE) <> ea`, `KF = True`), of two string literals, of `nil` with
+    `nil`; `Assigned(nil)`; a cast of a constant to a Boolean type. }
+  function FoldBool(AMid, ANode, ADepth: Integer; out AValue: Boolean): Boolean;
+  var
+    LN, LL, LR, LMid, LSym, LCmp: Integer;
+    LVL, LVR: Int64;
+    LWord, LSL, LSR: string;
+  begin
+    Result := FoldBoolRaw(AMid, ANode, ADepth, AValue);
+    if Result or (AMid <> AId) or (ADepth > 6) then
+      Exit;
+    AValue := False;
+    LN := PeelParens(LM.Tree, ANode);
+    if LN = NIL_NODE then
+      Exit;
+    case LM.Tree.Nodes[LN].Kind of
+      nkCall:
+        begin
+          LL := LM.Tree.Nodes[LN].FirstChild;
+          if (LL = NIL_NODE) or (LM.Tree.Nodes[LL].Kind <> nkIdent) then
+            Exit;
+          LR := LM.Tree.Nodes[LL].NextSibling;
+          if (LR = NIL_NODE) or (LM.Tree.Nodes[LR].NextSibling <> NIL_NODE) then
+            Exit;
+          LWord := FoldWord(LL);
+          if (LWord = 'boolean') or (LWord = 'bytebool') or
+             (LWord = 'wordbool') or (LWord = 'longbool') or
+             ((LWord = '') and FoldSym(LL, LMid, LSym) and
+              (FModels[LMid].Symbols[LSym].Kind = skType) and
+              (XCatOf(CanonTypeX(XPlain(LMid, LSym))) = tcBoolean)) then
+          begin
+            if FoldInt(AId, LR, ADepth + 1, LVL) then
+            begin
+              AValue := LVL <> 0;
+              Result := True;
+            end;
+          end
+          else if LWord = 'odd' then
+          begin
+            if FoldInt(AId, LR, ADepth + 1, LVL) then
+            begin
+              AValue := Odd(LVL);
+              Result := True;
+            end;
+          end
+          else if LWord = 'assigned' then
+          begin
+            LR := PeelParens(LM.Tree, LR);
+            Result := (LR <> NIL_NODE) and
+              (LM.Tree.Nodes[LR].Kind = nkNilLit);
+          end;
+        end;
+      nkBinaryOp:
+        begin
+          if nfNegated in LM.Tree.Nodes[LN].Flags then
+            Exit;
+          LL := LM.Tree.Nodes[LN].FirstChild;
+          if LL = NIL_NODE then
+            Exit;
+          LR := LM.Tree.Nodes[LL].NextSibling;
+          if (LR = NIL_NODE) or (LM.Tree.Nodes[LR].NextSibling <> NIL_NODE) then
+            Exit;
+          LWord := LowerCase(LM.Tree.Source.VisibleText(
+            LM.Tree.Nodes[LN].Aux));
+          LL := PeelParens(LM.Tree, LL);
+          LR := PeelParens(LM.Tree, LR);
+          if (LL = NIL_NODE) or (LR = NIL_NODE) then
+            Exit;
+          if LWord = 'in' then
+          begin
+            // A constant in a `[...]` of constants and constant ranges.
+            if (LM.Tree.Nodes[LR].Kind <> nkSetCtor) or
+               not FoldOrd(LL, ADepth + 1, LVL) then
+              Exit;
+            LCmp := LM.Tree.Nodes[LR].FirstChild;
+            while LCmp <> NIL_NODE do
+            begin
+              if LM.Tree.Nodes[LCmp].Kind = nkRange then
+              begin
+                LMid := LM.Tree.Nodes[LCmp].FirstChild;
+                if (LMid = NIL_NODE) or
+                   not FoldOrd(LMid, ADepth + 1, LVR) then
+                  Exit;
+                LSym := LM.Tree.Nodes[LMid].NextSibling;
+                var LTop: Int64;
+                if (LSym = NIL_NODE) or
+                   not FoldOrd(LSym, ADepth + 1, LTop) then
+                  Exit;
+                if (LVL >= LVR) and (LVL <= LTop) then
+                  AValue := True;
+              end
+              else
+              begin
+                if not FoldOrd(LCmp, ADepth + 1, LVR) then
+                  Exit;
+                if LVL = LVR then
+                  AValue := True;
+              end;
+              LCmp := LM.Tree.Nodes[LCmp].NextSibling;
+            end;
+            Exit(True);
+          end;
+          if (LWord <> '=') and (LWord <> '<>') and (LWord <> '<') and
+             (LWord <> '>') and (LWord <> '<=') and (LWord <> '>=') then
+            Exit;
+          if (LM.Tree.Nodes[LL].Kind = nkNilLit) and
+             (LM.Tree.Nodes[LR].Kind = nkNilLit) then
+            LCmp := 0
+          else if FoldOrd(LL, ADepth + 1, LVL) and
+                  FoldOrd(LR, ADepth + 1, LVR) then
+            LCmp := Ord(LVL > LVR) - Ord(LVL < LVR)
+          else if FoldStr(LL, LSL) and FoldStr(LR, LSR) then
+            LCmp := CompareStr(LSL, LSR)
+          else
+          begin
+            var LRL, LRR: Double;
+            if not FoldReal(LL, LRL) or not FoldReal(LR, LRR) then
+              Exit;
+            LCmp := Ord(LRL > LRR) - Ord(LRL < LRR);
+          end;
+          Result := True;
+          if LWord = '=' then
+            AValue := LCmp = 0
+          else if LWord = '<>' then
+            AValue := LCmp <> 0
+          else if LWord = '<' then
+            AValue := LCmp < 0
+          else if LWord = '>' then
+            AValue := LCmp > 0
+          else if LWord = '<=' then
+            AValue := LCmp <= 0
+          else
+            AValue := LCmp >= 0;
+        end;
+    end;
+  end;
+
+  { 5.3.2: a `case` whose selector is a constant is the branch it takes -
+    the first whose labels hold the value, else the `else` part; dcc removes
+    the others. True when the selector folds and every label read on the way
+    does; ATaken the statement of that branch (the `else` block), NIL_NODE
+    when no branch takes the value. }
+  function CaseTaken(ACase: Integer; out ATaken: Integer): Boolean;
+  var
+    LSel, LArm, LLabs, LLab, LLo: Integer;
+    LV, LA, LB: Int64;
+  begin
+    Result := False;
+    ATaken := NIL_NODE;
+    LSel := LM.Tree.Nodes[ACase].FirstChild;
+    if (LSel = NIL_NODE) or not FoldInt(AId, LSel, 0, LV) then
+      Exit;
+    LArm := LM.Tree.Nodes[LSel].NextSibling;
+    while LArm <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LArm].Kind <> nkCaseSel then
+      begin
+        ATaken := LArm;       // the else part
+        Exit(True);
+      end;
+      LLabs := LM.Tree.Nodes[LArm].FirstChild;
+      if (LLabs = NIL_NODE) or
+         (LM.Tree.Nodes[LLabs].Kind <> nkCaseLabels) then
+        Exit;
+      LLab := LM.Tree.Nodes[LLabs].FirstChild;
+      while LLab <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LLab].Kind = nkRange then
+        begin
+          LLo := LM.Tree.Nodes[LLab].FirstChild;
+          if (LLo = NIL_NODE) or not FoldInt(AId, LLo, 0, LA) or
+             not FoldInt(AId, LM.Tree.Nodes[LLo].NextSibling, 0, LB) then
+            Exit;
+        end
+        else
+        begin
+          if not FoldInt(AId, LLab, 0, LA) then
+            Exit;
+          LB := LA;
+        end;
+        if (LV >= LA) and (LV <= LB) then
+        begin
+          ATaken := LM.Tree.Nodes[LLabs].NextSibling;
+          Exit(ATaken <> NIL_NODE);
+        end;
+        LLab := LM.Tree.Nodes[LLab].NextSibling;
+      end;
+      LArm := LM.Tree.Nodes[LArm].NextSibling;
+    end;
+    Result := True;
+  end;
+
   // The name ANode stands in code dcc folds away before it counts: the
   // branch a constant condition does not take, the condition itself, the
   // operand a constant `and` / `or` never reaches, a `for` over an empty
@@ -19257,6 +19752,19 @@ var
                   Exit(True);
             end;
           end;
+        nkCaseSel:
+          // The branch a constant selector does not take.
+          if (LM.Tree.Nodes[LCur].Kind <> nkCaseLabels) and
+             (LM.Tree.Nodes[LUp].Parent <> NIL_NODE) and
+             CaseTaken(LM.Tree.Nodes[LUp].Parent, LKid) and
+             (LKid <> LCur) then
+            Exit(True);
+        nkCaseStmt:
+          // Its else part likewise.
+          if (LCur <> LM.Tree.Nodes[LUp].FirstChild) and
+             (LM.Tree.Nodes[LCur].Kind <> nkCaseSel) and
+             CaseTaken(LUp, LKid) and (LKid <> LCur) then
+            Exit(True);
         nkForStmt:
           begin
             // [inline var] counter, from, to, body.
@@ -19406,11 +19914,16 @@ var
         end;
       nkInlineVar:
         begin
-          // With an initializer it is assigned (H2077's); a loop's own.
+          // A loop's own counter is used by its loop - but for a loop dcc
+          // removes: one over an empty constant range, one in code a fold
+          // drops (5.5.1).
+          LUp := ParentOf(LDecl);
+          if KindOf(LUp) = nkForStmt then
+            Exit(InFoldedCode(LM.Tree.LastChild(LUp)));
+          // With an initializer it is assigned (H2077's); a for-in's own.
           if LM.Tree.Nodes[LDecl].Aux = 1 then
             Exit;
-          LUp := ParentOf(LDecl);
-          if KindOf(LUp) in [nkForStmt, nkForInStmt] then
+          if KindOf(LUp) = nkForInStmt then
             Exit;
           Result := LM.Symbols[ASym].TypeNode <> NIL_NODE;
         end;
@@ -19426,6 +19939,11 @@ var
     LType: Integer;
   begin
     Result := False;
+    // A for loop's inline counter with no type written is an ordinal.
+    if (LM.Symbols[ASym].TypeNode = NIL_NODE) and
+       (KindOf(ParentOf(LM.Symbols[ASym].DeclNode)) = nkInlineVar) and
+       (KindOf(ParentOf(ParentOf(LM.Symbols[ASym].DeclNode))) = nkForStmt) then
+      Exit(True);
     if not TypeRead(ASym) or CustomManagedVar(ASym) then
       Exit;
     if KindOf(ParentOf(LM.Symbols[ASym].DeclNode)) = nkInlineVar then
@@ -19938,6 +20456,193 @@ var
     Result := LM.Tree.NodeNameLower(LCallee);
   end;
 
+  // What Initialize / Finalize has to do for a value: 0 not known, 1
+  // nothing (H2243), 2 nothing, a pointer (H2244), 3 something.
+  function FinalKindX(const AX: TSemaXType; ADepth: Integer): Integer;
+    forward;
+
+  function FinalKindNode(AMid, ANode, AInst, ADepth: Integer): Integer;
+  var
+    LT: TPasSemaModel;
+    LStruct, LScope, LSym, LDecl, LSub, LIdx: Integer;
+    LList: TSemaSymList;
+  begin
+    Result := 0;
+    if (ANode = NIL_NODE) or (ADepth > 8) then
+      Exit;
+    LT := FModels[AMid];
+    case LT.Tree.Nodes[ANode].Kind of
+      nkIdent, nkMember, nkTypeArgs:
+        Result := FinalKindX(SubstX(ResolveTypeExprNested(AMid, ANode),
+          AInst, 0), ADepth + 1);
+      nkCall, nkInterfaceType:
+        Result := 3;
+      nkStringType, nkSetType, nkEnumType, nkSubrange, nkClassOf,
+      nkFileType, nkClassType:
+        Result := 1;
+      nkPointerType:
+        begin
+          // A pointer to a type parameter is told nothing.
+          Result := 2;
+          LSub := LT.Tree.Nodes[ANode].FirstChild;
+          if (LSub <> NIL_NODE) and
+             (LT.Tree.Nodes[LSub].Kind in [nkIdent, nkMember,
+               nkTypeArgs]) and
+             (FinalKindX(SubstX(ResolveTypeExprNested(AMid, LSub), AInst,
+                0), ADepth + 1) = 0) then
+            Result := 0;
+        end;
+      nkProcType:
+        // A method reference is an interface; any other is plain data, and
+        // no pointer for H2244.
+        if LT.Tree.Nodes[ANode].Aux = 2 then
+          Result := 3
+        else
+          Result := 1;
+      nkArrayType:
+        begin
+          // A static one by its element; an open or dynamic one is
+          // not judged here.
+          if (LT.Tree.Nodes[ANode].Aux = 1) or
+             (LT.Tree.Nodes[ANode].FirstChild = NIL_NODE) or
+             (LT.Tree.Nodes[LT.Tree.Nodes[ANode].FirstChild].NextSibling =
+              NIL_NODE) then
+            Exit(3);
+          Result := FinalKindNode(AMid, LT.Tree.LastChild(ANode), AInst,
+            ADepth + 1);
+          if Result = 2 then
+            Result := 1;
+        end;
+      nkRecordType, nkObjectType:
+        begin
+          if RecordHasLifecycleOp(AMid, ANode) then
+            Exit(3);
+          LStruct := LT.StructSymAtNode(ANode);
+          if LStruct = NIL_SYM then
+            Exit;
+          LScope := LT.Symbols[LStruct].MemberScope;
+          if LScope = NIL_SCOPE then
+            Exit;
+          LList := LT.Scopes[LScope].Symbols;
+          Result := 1;
+          for LIdx := 0 to LList.Count - 1 do
+          begin
+            LSym := LList[LIdx];
+            if (LT.Symbols[LSym].Kind <> skField) or
+               (LT.Symbols[LSym].DeclNode = NIL_NODE) then
+              Continue;
+            LDecl := LT.Tree.Nodes[LT.Symbols[LSym].DeclNode].Parent;
+            if FieldStorageUncounted(LT, LDecl) then
+              Continue;
+            LSub := FinalKindNode(AMid, LT.Symbols[LSym].TypeNode, AInst,
+              ADepth + 1);
+            if LSub = 3 then
+              Exit(3);
+            if LSub = 0 then
+              Result := 0;
+          end;
+        end;
+    end;
+  end;
+
+  function FinalKindX(const AX: TSemaXType; ADepth: Integer): Integer;
+  var
+    LCur, LNext: TSemaXType;
+    LDef, LStep: Integer;
+    LT: TPasSemaModel;
+  begin
+    Result := 0;
+    if not XValid(AX) or (ADepth > 8) or (FModels[AX.UnitId] = nil) then
+      Exit;
+    if not (FModels[AX.UnitId].Symbols[AX.Sym].Kind in [skType,
+         skBuiltinType]) then
+      Exit;
+    if IsManagedTypeX(AX) then
+      Exit(3);
+    // The type that has the storage, as IsManagedTypeX walks to it.
+    LCur := AX;
+    for LStep := 1 to 16 do
+    begin
+      LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+      if (LDef = NIL_NODE) or
+         not (FModels[LCur.UnitId].Tree.Nodes[LDef].Kind in [nkIdent,
+           nkMember, nkTypeArgs]) then
+        Break;
+      LNext := AliasStepX(LCur, LDef);
+      if not XValid(LNext) then
+        Exit;
+      LCur := LNext;
+    end;
+    LT := FModels[LCur.UnitId];
+    if (LT = nil) or
+       not (LT.Symbols[LCur.Sym].Kind in [skType, skBuiltinType]) then
+      Exit;
+    LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+    if LDef <> NIL_NODE then
+      Exit(FinalKindNode(LCur.UnitId, LDef, LCur.Inst, ADepth));
+    // A seeded name.
+    case XCatOf(LCur) of
+      tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcEnum, tcSet,
+      tcClass, tcClassOf, tcFile:
+        Result := 1;
+      tcPointer:
+        Result := 2;
+    end;
+  end;
+
+  // The local variable ASym needs no Initialize / Finalize (H2243, H2244):
+  // dcc deletes such a call, and the variable named in it is not used.
+  function LocalNeedsNoFinal(ASym: Integer): Boolean;
+  var
+    LTypeN: Integer;
+  begin
+    LTypeN := LM.Symbols[ASym].TypeNode;
+    if LTypeN = NIL_NODE then
+      Exit(False);
+    if LM.Tree.Nodes[LTypeN].Kind in [nkIdent, nkMember, nkTypeArgs] then
+      Result := FinalKindX(SymDeclTypeX(AId, ASym), 0) in [1, 2]
+    else
+      Result := FinalKindNode(AId, LTypeN, NIL_INST, 0) in [1, 2];
+  end;
+
+  // 3.3.3 (c): the call ACall is an `Assert` with assertions off - `{$C-}`,
+  // read at the token after the call. dcc compiles no such call: its
+  // arguments are no use and its statement no code.
+  function AssertOff(ACall: Integer): Boolean;
+  var
+    LFirst, LLast, LCallee: Integer;
+  begin
+    Result := False;
+    if KindOf(ACall) <> nkCall then
+      Exit;
+    LCallee := LM.Tree.Nodes[ACall].FirstChild;
+    // `System.Assert`: the unit's name before it.
+    if (KindOf(LCallee) = nkMember) and
+       (KindOf(LM.Tree.Nodes[LCallee].FirstChild) = nkIdent) and
+       LM.Tree.NodeTextEquals(LM.Tree.Nodes[LCallee].FirstChild, 'system') and
+       (KindOf(LM.Tree.LastChild(LCallee)) = nkIdent) then
+    begin
+      if not LM.Tree.NodeTextEquals(LM.Tree.LastChild(LCallee), 'assert') then
+        Exit;
+    end
+    else if IntrinsicOf(ACall) <> 'assert' then
+      Exit;
+    Result := LM.Tree.NodeVisRange(ACall, LFirst, LLast) and
+      not LM.Tree.Source.AssertionsAt(LLast + 1);
+  end;
+
+  // The statement AStmt is such a call alone.
+  function AssertOffStmt(AStmt: Integer): Boolean;
+  var
+    LExpr: Integer;
+  begin
+    Result := False;
+    if KindOf(AStmt) <> nkExprStmt then
+      Exit;
+    LExpr := PeelParens(LM.Tree, LM.Tree.Nodes[AStmt].FirstChild);
+    Result := (LExpr <> NIL_NODE) and AssertOff(LExpr);
+  end;
+
   // High / Length of the variable ASym is a constant: a static array, a
   // short string; High of an ordinal too.
   function ConstBounds(ASym: Integer; AHigh: Boolean): Boolean;
@@ -20007,6 +20712,15 @@ var
                (LWord = 'typeinfo') or (LWord = 'ismanagedtype') or
                (LWord = 'gettypekind') or (LWord = 'hasweakref') or
                (LWord = 'typehandle') or (LWord = 'isconstvalue') then
+              Exit(False);
+            // Assert with assertions off: the call is not compiled.
+            if AssertOff(LUp) then
+              Exit(False);
+            // Initialize / Finalize of a variable whose type needs none:
+            // the call is deleted (H2243, H2244).
+            if LDirect and (LCur = ANode) and
+               ((LWord = 'initialize') or (LWord = 'finalize')) and
+               LocalNeedsNoFinal(ASym) then
               Exit(False);
             if LDirect and (LWord = 'low') then
               Exit(False);            if LDirect and (LCur = ANode) and
@@ -22298,6 +23012,17 @@ var
       Result := AOut;
       if ANode = NIL_NODE then
         Exit;
+      // A `case` over a constant selector is the branch it takes.
+      if (LM.Tree.Nodes[ANode].Kind = nkCaseStmt) and
+         CaseTaken(ANode, LA) then
+      begin
+        if LA <> NIL_NODE then
+          Result := Live(LA, AOut, AStrong);
+        Exit;
+      end;
+      // An Assert with assertions off is no code.
+      if AssertOffStmt(ANode) then
+        Exit;
       case LM.Tree.Nodes[ANode].Kind of
         nkBlock, nkInitSec, nkFinalSec:
           Result := LiveList(Kid(ANode), AOut, AStrong);
@@ -22975,6 +23700,16 @@ var
       if ANode = NIL_NODE then
         Exit;
       LTok := LM.Tree.NodeLeftmostVis(ANode);
+      // A `case` over a constant selector is the branch it takes.
+      if (LM.Tree.Nodes[ANode].Kind = nkCaseStmt) and
+         CaseTaken(ANode, LA) then
+      begin
+        FwdStmt(LA, AState);
+        Exit;
+      end;
+      // An Assert with assertions off is no code.
+      if AssertOffStmt(ANode) then
+        Exit;
       case LM.Tree.Nodes[ANode].Kind of
         nkBlock, nkInitSec, nkFinalSec:
           FwdList(Kid(ANode), AState);
@@ -24149,10 +24884,23 @@ var
                   1: Exit(1);
                   -1: Result := -1;
                 end;
+            nkCaseSel:
+              // A constant selector leaves one branch (5.3.2).
+              if (KindOf(LCur) <> nkCaseLabels) and
+                 (ParentOf(LUp) <> NIL_NODE) and
+                 CaseTaken(ParentOf(LUp), LKid) and (LKid <> LCur) then
+                Exit(1);
             nkCaseStmt:
-              // A constant selector leaves one branch.
-              if (Kid(LUp) <> NIL_NODE) and not RunsAt(Kid(LUp)) then
-                Result := -1;
+              if LCur <> Kid(LUp) then
+              begin
+                if CaseTaken(LUp, LKid) then
+                begin
+                  if (KindOf(LCur) <> nkCaseSel) and (LKid <> LCur) then
+                    Exit(1);
+                end
+                else if (Kid(LUp) <> NIL_NODE) and not RunsAt(Kid(LUp)) then
+                  Result := -1;
+              end;
             nkRoutine:
               begin
                 LKid := Kid(LUp);
@@ -24186,140 +24934,6 @@ var
           Exit;
         AddHit(AWhile, LM.Tree.NodeLeftmostVis(AWhile), LState, -1, 'H2135',
           SH2135_LoopZeroTimes);
-      end;
-
-      // What Initialize / Finalize has to do for a value: 0 not known, 1
-      // nothing (H2243), 2 nothing, a pointer (H2244), 3 something.
-      function FinalKindX(const AX: TSemaXType; ADepth: Integer): Integer;
-        forward;
-
-      function FinalKindNode(AMid, ANode, AInst, ADepth: Integer): Integer;
-      var
-        LT: TPasSemaModel;
-        LStruct, LScope, LSym, LDecl, LSub, LIdx: Integer;
-        LList: TSemaSymList;
-      begin
-        Result := 0;
-        if (ANode = NIL_NODE) or (ADepth > 8) then
-          Exit;
-        LT := FModels[AMid];
-        case LT.Tree.Nodes[ANode].Kind of
-          nkIdent, nkMember, nkTypeArgs:
-            Result := FinalKindX(SubstX(ResolveTypeExprNested(AMid, ANode),
-              AInst, 0), ADepth + 1);
-          nkCall, nkInterfaceType:
-            Result := 3;
-          nkStringType, nkSetType, nkEnumType, nkSubrange, nkClassOf,
-          nkFileType, nkClassType:
-            Result := 1;
-          nkPointerType:
-            begin
-              // A pointer to a type parameter is told nothing.
-              Result := 2;
-              LSub := LT.Tree.Nodes[ANode].FirstChild;
-              if (LSub <> NIL_NODE) and
-                 (LT.Tree.Nodes[LSub].Kind in [nkIdent, nkMember,
-                   nkTypeArgs]) and
-                 (FinalKindX(SubstX(ResolveTypeExprNested(AMid, LSub), AInst,
-                    0), ADepth + 1) = 0) then
-                Result := 0;
-            end;
-          nkProcType:
-            // A method reference is an interface; any other is plain data, and
-            // no pointer for H2244.
-            if LT.Tree.Nodes[ANode].Aux = 2 then
-              Result := 3
-            else
-              Result := 1;
-          nkArrayType:
-            begin
-              // A static one by its element; an open or dynamic one is
-              // not judged here.
-              if (LT.Tree.Nodes[ANode].Aux = 1) or
-                 (LT.Tree.Nodes[ANode].FirstChild = NIL_NODE) or
-                 (LT.Tree.Nodes[LT.Tree.Nodes[ANode].FirstChild].NextSibling =
-                  NIL_NODE) then
-                Exit(3);
-              Result := FinalKindNode(AMid, LT.Tree.LastChild(ANode), AInst,
-                ADepth + 1);
-              if Result = 2 then
-                Result := 1;
-            end;
-          nkRecordType, nkObjectType:
-            begin
-              if RecordHasLifecycleOp(AMid, ANode) then
-                Exit(3);
-              LStruct := LT.StructSymAtNode(ANode);
-              if LStruct = NIL_SYM then
-                Exit;
-              LScope := LT.Symbols[LStruct].MemberScope;
-              if LScope = NIL_SCOPE then
-                Exit;
-              LList := LT.Scopes[LScope].Symbols;
-              Result := 1;
-              for LIdx := 0 to LList.Count - 1 do
-              begin
-                LSym := LList[LIdx];
-                if (LT.Symbols[LSym].Kind <> skField) or
-                   (LT.Symbols[LSym].DeclNode = NIL_NODE) then
-                  Continue;
-                LDecl := LT.Tree.Nodes[LT.Symbols[LSym].DeclNode].Parent;
-                if FieldStorageUncounted(LT, LDecl) then
-                  Continue;
-                LSub := FinalKindNode(AMid, LT.Symbols[LSym].TypeNode, AInst,
-                  ADepth + 1);
-                if LSub = 3 then
-                  Exit(3);
-                if LSub = 0 then
-                  Result := 0;
-              end;
-            end;
-        end;
-      end;
-
-      function FinalKindX(const AX: TSemaXType; ADepth: Integer): Integer;
-      var
-        LCur, LNext: TSemaXType;
-        LDef, LStep: Integer;
-        LT: TPasSemaModel;
-      begin
-        Result := 0;
-        if not XValid(AX) or (ADepth > 8) or (FModels[AX.UnitId] = nil) then
-          Exit;
-        if not (FModels[AX.UnitId].Symbols[AX.Sym].Kind in [skType,
-             skBuiltinType]) then
-          Exit;
-        if IsManagedTypeX(AX) then
-          Exit(3);
-        // The type that has the storage, as IsManagedTypeX walks to it.
-        LCur := AX;
-        for LStep := 1 to 16 do
-        begin
-          LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
-          if (LDef = NIL_NODE) or
-             not (FModels[LCur.UnitId].Tree.Nodes[LDef].Kind in [nkIdent,
-               nkMember, nkTypeArgs]) then
-            Break;
-          LNext := AliasStepX(LCur, LDef);
-          if not XValid(LNext) then
-            Exit;
-          LCur := LNext;
-        end;
-        LT := FModels[LCur.UnitId];
-        if (LT = nil) or
-           not (LT.Symbols[LCur.Sym].Kind in [skType, skBuiltinType]) then
-          Exit;
-        LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
-        if LDef <> NIL_NODE then
-          Exit(FinalKindNode(LCur.UnitId, LDef, LCur.Inst, ADepth));
-        // A seeded name.
-        case XCatOf(LCur) of
-          tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcEnum, tcSet,
-          tcClass, tcClassOf, tcFile:
-            Result := 1;
-          tcPointer:
-            Result := 2;
-        end;
       end;
 
       procedure FinalCall(ACall: Integer);
@@ -25633,6 +26247,7 @@ begin
   LIfaceBuilt := False;
   LOverrides := nil;
   LRowsState := 0;
+  LFoldHave := False;
   try
     // The flow analysis of every body first: its rows are its own.
     if PrepareRows then
@@ -39061,6 +39676,33 @@ var
       Result := ConstOutside(AStmt, ASrc, ASrc, ADstX, True);
     end;
 
+    // 2.2.4: an enumeration element's explicit value outside Integer is cut
+    // to its low 32 bits with W1012 - by the value alone, whatever types it
+    // (`(a = $A0000001)`, `(a = -2147483649)`, `(a = Int64($80000000))`;
+    // `(a = Int64(5))` and `(a = -1)` say nothing). At the token after the
+    // value, as every W1012 (1.3.6). An element with no value that follows
+    // High(Integer) says nothing.
+    procedure CheckEnumValue(AElem: Integer);
+    var
+      LName, LVal: Integer;
+      LV: Int64;
+      LBig: Boolean;
+    begin
+      LName := LM.Tree.Nodes[AElem].FirstChild;
+      while (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind <> nkIdent) do
+        LName := LM.Tree.Nodes[LName].NextSibling;
+      if LName = NIL_NODE then
+        Exit;
+      LVal := LM.Tree.Nodes[LName].NextSibling;
+      if LVal = NIL_NODE then
+        Exit;
+      LBig := False;
+      if not FoldValue(LVal, LV) and not IntBigLit(LVal, LV, LBig) then
+        Exit;
+      if LBig or (LV < Low(Integer)) or (LV > High(Integer)) then
+        StrEmit(LVal, StrTokAfter(LVal), 'W1012', SW1012_ConstViolatesBounds);
+    end;
+
     // A static array whose element is no character (one of a character
     // compares as a string, 8.1.1).
     function NonCharStaticArray(const ACanon: TSemaXType): Boolean;
@@ -44444,6 +45086,9 @@ var
             CheckDecl(N);
         nkConstDecl:
           CheckDecl(N);
+        nkEnumValue:
+          if LIntWarn then
+            CheckEnumValue(N);
         nkInlineVar, nkInlineConst:
           if LM.Tree.Nodes[N].Aux = 1 then
             CheckDecl(N);
@@ -54560,8 +55205,13 @@ begin
   // With hints on, an inline routine's BODY is part of what its callers are
   // told (H2443 / H2445, spec 6.4.1): a change of its text - or of the
   // unit's uses lists, which decide what was expanded inside it - is the
-  // routine's change, and a method's its type's below.
-  if roHints in FReportOptions then
+  // routine's change, and a method's its type's below. Not for a unit read
+  // for its interface until now (a promotion): no caller was told anything
+  // of a body that was not read, so the body appearing changes nothing -
+  // counted, every inline routine of the unit was a change, its consumers
+  // were redone, and System's promotion refused (implicit-unit) where it
+  // passes with hints off.
+  if (roHints in FReportOptions) and not AOld.Light then
   begin
     var LUsesSame := Length(AOld.UsesList) = Length(ANew.UsesList);
     if LUsesSame then

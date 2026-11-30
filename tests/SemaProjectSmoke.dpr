@@ -17426,6 +17426,47 @@ begin
   end;
 end;
 
+// 5.3.1: a one-character constant is an ordinal selector - `case 'a' of`
+// compiles, as #65, ^A and a true constant naming one do; a longer literal,
+// an empty one and a string variable are E2001 (dcc64 / dcc32 37.0,
+// 2026-11-30). The literal's own type is a string: the selector was E2001.
+procedure TestCaseCharSelector;
+var
+  LDir: string;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_casechar');
+  WriteTypesSystem(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'CaseChar.dpr'),
+    'program CaseChar;'#10 +                                             // 1
+    'const KCh = ''a'';'#10 +                                            // 2
+    'var I: Integer; S: string;'#10 +                                    // 3
+    'begin'#10 +                                                         // 4
+    '  I := 0; S := '''';'#10 +                                          // 5
+    '  case ''a'' of ''a'': Inc(I); end;'#10 +                           // 6
+    '  case KCh of ''a'': Inc(I); end;'#10 +                             // 7
+    '  case #65 of ''A'': Inc(I); end;'#10 +                             // 8
+    '  case ^A of #1: Inc(I); end;'#10 +                                 // 9
+    '  case (''a'') of ''a'': Inc(I); end;'#10 +                         // 10
+    '  case ''ab'' of ''a'': Inc(I); end;'#10 +                          // 11 E2001
+    '  case S of ''a'': Inc(I); end;'#10 +                               // 12 E2001
+    '  case '''' of ''a'': Inc(I); end;'#10 +                            // 13 E2001
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'CaseChar.dpr'));
+    LM := ModelByName('casechar');
+    Ok('case selector: E2001 lines [' + DiagLinesOf(LM, 'E2001') + ']',
+      DiagLinesOf(LM, 'E2001') = '11 12 13');
+    Ok(Format('case selector: no other diagnostic (%d)', [Length(LM.Diags)]),
+      Length(LM.Diags) = 3);
+  finally
+    FreeAndNil(GProj);
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 // Where a file type may not stand (spec 10.2.1): an assignment to a file
 // is E2015 whatever the source (a record holding one copies), a value
 // parameter of a file type E2002 (var / const / out compile), a file result
@@ -27744,6 +27785,7 @@ begin
   TestPropertyAccessChecks;
   TestGenericInferErrors;
   TestPointerArithmetic;
+  TestCaseCharSelector;
   TestFileTypeChecks;
   TestArrayOperands;
   TestIsAsChecks;

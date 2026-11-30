@@ -2967,3 +2967,805 @@ end.
 == h02.dpr(38) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
 == h02.dpr(38) W1015 FOR-Loop variable 'J' cannot be passed as var parameter
 == h02.dpr(9) W1015 FOR-Loop variable 'I' cannot be passed as var parameter
+### g_f01
+@@ g_f01.dpr
+program g_f01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+  TRec = record A, B: Integer; end;
+  TB = Boolean;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True; KS = 'abc'; KE = eb;
+procedure T1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  if Boolean(0) then Writeln(A1);
+  if Assigned(nil) then Writeln(A2);
+  if nil <> nil then Writeln(A3);
+  if 'a' = 'b' then Writeln(A4);
+  if ea > eb then Writeln(A5);
+  if Low(TE) <> ea then Writeln(A6);
+  if KF = True then Writeln(A7);
+  if High(TE) < Low(TE) then Writeln(A8);
+  if TE(1) < TE(0) then Writeln(A9);
+  Writeln(A10);
+  if Ord(High(TE)) < 0 then Writeln(A11);
+  if Low(TSub) - 3 > 0 then Writeln(A12);
+  if 'abc' = 'abd' then Writeln(A13);
+  if 'abc' > 'abd' then Writeln(A14);
+  if Succ(ea) = ea then Writeln(A15);
+  if Pred(ec) = ec then Writeln(A16);
+  if Chr(65) = 'B' then Writeln(A17);
+  if #65 = 'B' then Writeln(A18);
+  if True = False then Writeln(A19);
+  if not (ea = ea) then Writeln(A20);
+end;
+procedure T2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+  V: Byte; E: TE; R: TRec;
+begin
+  V := 0; E := ea; R.A := 0;
+  if ea in [eb] then Writeln(A1);
+  if 1.5 > 2.5 then Writeln(A2);
+  if High(Byte) < 0 then Writeln(A3);
+  if Length('ab') = 3 then Writeln(A4);
+  if Odd(2) then Writeln(A5);
+  if Abs(-1) = 2 then Writeln(A6);
+  if Trunc(1.5) = 2 then Writeln(A7);
+  if SizeOf(Integer) = 8 then Writeln(A8);
+  if Low(Integer) > 0 then Writeln(A9);
+  if High(V) < 0 then Writeln(A10);
+  Writeln(A11);
+  Writeln(A12);
+  if High(E) = ea then Writeln(A13);
+  if KS = 'abd' then Writeln(A14);
+  if KE = ea then Writeln(A15);
+  if TB(0) then Writeln(A16);
+  if ByteBool(0) then Writeln(A17);
+  if KS = '' then Writeln(A18);
+  if Ord('a') = Ord('b') then Writeln(A19);
+  if (ea = eb) or (KF and KT) then Writeln(A20);
+  Writeln(V, Ord(E), R.A);
+end;
+procedure T3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  case 1 of 1: Writeln(A1); 2: Writeln(A2); end;
+  case 2 of 1: Writeln(A3); 2: Writeln(A4); else Writeln(A5); end;
+  case 3 of 1: Writeln(A6); 2: Writeln(A7); else Writeln(A8); end;
+  case ea of ea: Writeln(A9); eb: Writeln(A10); end;
+  case K1 of 0..5: Writeln(A11); 6, 7: Writeln(A12); end;
+  case 'a' of 'a': Writeln(A13); 'b': Writeln(A14); end;
+  case True of False: Writeln(A15); True: Writeln(A16); end;
+  case SizeOf(Char) of 1: Writeln(A17); 2: Writeln(A18); end;
+  case KE of ea, ec: Writeln(A19); eb: Writeln(A20); end;
+end;
+procedure T4;
+var A1, A2, A3, A4, A5, A6, A7, A8: Integer; E: TE; Ch: Char; B: Boolean;
+begin
+  while Boolean(0) do Writeln(A1);
+  while TB(0) do Writeln(A2);
+  while 'abc' = 'abd' do Writeln(A3);
+  while High(TE) < Low(TE) do Writeln(A4);
+  for E := TE(1) to TE(0) do Writeln(A5);
+  for Ch := Chr(66) to Chr(65) do Writeln(A6);
+  for B := High(Boolean) to Low(Boolean) do Writeln(A7);
+  for A8 := 1 to 0 do Writeln;
+end;
+begin
+  T1; T2; T3; T4;
+end.
+== g_f01.dpr(81) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(82) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(83) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(84) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(79) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(80) H2135 FOR or WHILE loop executes zero times - deleted
+### g_f01_dcc32
+@@ g_f01.dpr
+program g_f01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+  TRec = record A, B: Integer; end;
+  TB = Boolean;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True; KS = 'abc'; KE = eb;
+procedure T1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  if Boolean(0) then Writeln(A1);
+  if Assigned(nil) then Writeln(A2);
+  if nil <> nil then Writeln(A3);
+  if 'a' = 'b' then Writeln(A4);
+  if ea > eb then Writeln(A5);
+  if Low(TE) <> ea then Writeln(A6);
+  if KF = True then Writeln(A7);
+  if High(TE) < Low(TE) then Writeln(A8);
+  if TE(1) < TE(0) then Writeln(A9);
+  Writeln(A10);
+  if Ord(High(TE)) < 0 then Writeln(A11);
+  if Low(TSub) - 3 > 0 then Writeln(A12);
+  if 'abc' = 'abd' then Writeln(A13);
+  if 'abc' > 'abd' then Writeln(A14);
+  if Succ(ea) = ea then Writeln(A15);
+  if Pred(ec) = ec then Writeln(A16);
+  if Chr(65) = 'B' then Writeln(A17);
+  if #65 = 'B' then Writeln(A18);
+  if True = False then Writeln(A19);
+  if not (ea = ea) then Writeln(A20);
+end;
+procedure T2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+  V: Byte; E: TE; R: TRec;
+begin
+  V := 0; E := ea; R.A := 0;
+  if ea in [eb] then Writeln(A1);
+  if 1.5 > 2.5 then Writeln(A2);
+  if High(Byte) < 0 then Writeln(A3);
+  if Length('ab') = 3 then Writeln(A4);
+  if Odd(2) then Writeln(A5);
+  if Abs(-1) = 2 then Writeln(A6);
+  if Trunc(1.5) = 2 then Writeln(A7);
+  if SizeOf(Integer) = 8 then Writeln(A8);
+  if Low(Integer) > 0 then Writeln(A9);
+  if High(V) < 0 then Writeln(A10);
+  Writeln(A11);
+  Writeln(A12);
+  if High(E) = ea then Writeln(A13);
+  if KS = 'abd' then Writeln(A14);
+  if KE = ea then Writeln(A15);
+  if TB(0) then Writeln(A16);
+  if ByteBool(0) then Writeln(A17);
+  if KS = '' then Writeln(A18);
+  if Ord('a') = Ord('b') then Writeln(A19);
+  if (ea = eb) or (KF and KT) then Writeln(A20);
+  Writeln(V, Ord(E), R.A);
+end;
+procedure T3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20: Integer;
+begin
+  case 1 of 1: Writeln(A1); 2: Writeln(A2); end;
+  case 2 of 1: Writeln(A3); 2: Writeln(A4); else Writeln(A5); end;
+  case 3 of 1: Writeln(A6); 2: Writeln(A7); else Writeln(A8); end;
+  case ea of ea: Writeln(A9); eb: Writeln(A10); end;
+  case K1 of 0..5: Writeln(A11); 6, 7: Writeln(A12); end;
+  case 'a' of 'a': Writeln(A13); 'b': Writeln(A14); end;
+  case True of False: Writeln(A15); True: Writeln(A16); end;
+  case SizeOf(Char) of 1: Writeln(A17); 2: Writeln(A18); end;
+  case KE of ea, ec: Writeln(A19); eb: Writeln(A20); end;
+end;
+procedure T4;
+var A1, A2, A3, A4, A5, A6, A7, A8: Integer; E: TE; Ch: Char; B: Boolean;
+begin
+  while Boolean(0) do Writeln(A1);
+  while TB(0) do Writeln(A2);
+  while 'abc' = 'abd' do Writeln(A3);
+  while High(TE) < Low(TE) do Writeln(A4);
+  for E := TE(1) to TE(0) do Writeln(A5);
+  for Ch := Chr(66) to Chr(65) do Writeln(A6);
+  for B := High(Boolean) to Low(Boolean) do Writeln(A7);
+  for A8 := 1 to 0 do Writeln;
+end;
+begin
+  T1; T2; T3; T4;
+end.
+== g_f01.dpr(81) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(82) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(83) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(84) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(79) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f01.dpr(80) H2135 FOR or WHILE loop executes zero times - deleted
+### g_a01 rtl
+@@ g_a01.dpr
+program g_a01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+procedure P1; var V: Integer; begin V := 1; {$C-} Assert(V = 1); {$C+} end;
+procedure P2; var V: Integer; begin {$C-} Assert(V = 0, 'x'); {$C+} end;
+procedure P3; var V: Integer; begin Assert(V = 0); end;
+function P4: Integer; begin {$C-} Assert(False); {$C+} end;
+function P5: Integer; begin Result := 1; {$C-} Assert(False); {$C+} end;
+procedure P6; var V, W: Integer; begin {$C-} Assert(V = 0); {$C+} Assert(W = 0); end;
+procedure P7; var V: Integer; begin {$ASSERTIONS OFF} Assert(V = 0); {$ASSERTIONS ON} end;
+procedure P8; var V: Integer; begin {$C-} if V = 0 then Assert(V = 0); {$C+} end;
+procedure P9; var V: Integer; begin {$C-} System.Assert(V = 0); {$C+} end;
+procedure Q1; var V: Integer; begin Initialize(V); end;
+procedure Q2; var V: Integer; begin Finalize(V); end;
+procedure Q3; var V: Double; B: Boolean; C: Char; E: TE; begin Initialize(V); Finalize(B); Initialize(C); Finalize(E); end;
+procedure Q4; var V: string; begin Initialize(V); end;
+procedure Q5; var V: TRec; P: Pointer; begin Initialize(V); Finalize(P); end;
+procedure Q6; var V: Integer; begin V := 1; Finalize(V); end;
+procedure Q7; var V: array[0..1] of Integer; S: set of Byte; begin Initialize(V); Finalize(S); end;
+procedure R1; begin for var J := 1 to 0 do Writeln; end;
+procedure R2; begin for var J: Integer := 1 to 0 do Writeln; end;
+procedure R3; begin for var J := 1 to 0 do Writeln(J); end;
+procedure R4; begin if False then for var J := 1 to 2 do Writeln(J); end;
+procedure R5;
+begin
+  for var J := 1 to 0 do Writeln;
+  Writeln;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; P7; P8; P9; Q1; Q2; Q3; Q4; Q5; Q6; Q7; R1; R2; R3; R4; R5;
+end.
+== g_a01.dpr(15) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(16) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(19) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(19) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g_a01.dpr(20) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(21) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(21) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(22) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+### g_a01_dcc32 rtl
+@@ g_a01.dpr
+program g_a01;
+{$APPTYPE CONSOLE}
+type
+  TE = (ea, eb);
+  TRec = record A: Integer; end;
+procedure P1; var V: Integer; begin V := 1; {$C-} Assert(V = 1); {$C+} end;
+procedure P2; var V: Integer; begin {$C-} Assert(V = 0, 'x'); {$C+} end;
+procedure P3; var V: Integer; begin Assert(V = 0); end;
+function P4: Integer; begin {$C-} Assert(False); {$C+} end;
+function P5: Integer; begin Result := 1; {$C-} Assert(False); {$C+} end;
+procedure P6; var V, W: Integer; begin {$C-} Assert(V = 0); {$C+} Assert(W = 0); end;
+procedure P7; var V: Integer; begin {$ASSERTIONS OFF} Assert(V = 0); {$ASSERTIONS ON} end;
+procedure P8; var V: Integer; begin {$C-} if V = 0 then Assert(V = 0); {$C+} end;
+procedure P9; var V: Integer; begin {$C-} System.Assert(V = 0); {$C+} end;
+procedure Q1; var V: Integer; begin Initialize(V); end;
+procedure Q2; var V: Integer; begin Finalize(V); end;
+procedure Q3; var V: Double; B: Boolean; C: Char; E: TE; begin Initialize(V); Finalize(B); Initialize(C); Finalize(E); end;
+procedure Q4; var V: string; begin Initialize(V); end;
+procedure Q5; var V: TRec; P: Pointer; begin Initialize(V); Finalize(P); end;
+procedure Q6; var V: Integer; begin V := 1; Finalize(V); end;
+procedure Q7; var V: array[0..1] of Integer; S: set of Byte; begin Initialize(V); Finalize(S); end;
+procedure R1; begin for var J := 1 to 0 do Writeln; end;
+procedure R2; begin for var J: Integer := 1 to 0 do Writeln; end;
+procedure R3; begin for var J := 1 to 0 do Writeln(J); end;
+procedure R4; begin if False then for var J := 1 to 2 do Writeln(J); end;
+procedure R5;
+begin
+  for var J := 1 to 0 do Writeln;
+  Writeln;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; P7; P8; P9; Q1; Q2; Q3; Q4; Q5; Q6; Q7; R1; R2; R3; R4; R5;
+end.
+== g_a01.dpr(15) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(16) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(17) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(19) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(19) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== g_a01.dpr(20) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(21) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(21) H2243 Expression needs no Initialize/Finalize
+== g_a01.dpr(22) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g_a01.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+### g_f03 rtl
+@@ g_f03.dpr
+program g_f03;
+{$APPTYPE CONSOLE}
+uses f03u;
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True;
+  TC: Integer = 0;
+var G: Integer; GB: Boolean;
+procedure T1;
+var I, N: Integer; E: TE; Ch: Char; B: Boolean; By: Byte; I64: Int64; S: TSub; C: Cardinal;
+begin
+  N := 0; B := False;
+  for I := 1 to 0 do Writeln;
+  for I := 5 downto 6 do Writeln;
+  for I := 1 to 1 do Writeln;
+  for I := 1 downto 1 do Writeln;
+  for I := K1 to K0 do Writeln;
+  for I := K0 to K1 do Writeln;
+  for I := 1 to N do Writeln;
+  for I := 1 to TC do Writeln;
+  for I := 1 to SizeOf(Byte) - 1 do Writeln;
+  for I := 0 to SizeOf(Byte) - 2 do Writeln;
+  for I := 0 to -1 do Writeln;
+  for I := 1 to Length('') do Writeln;
+  for I := 1 to High(Byte) - 255 do Writeln;
+  for I := Ord('b') to Ord('a') do Writeln;
+  for I := 1 to Integer(0) do Writeln;
+  for I := 1 to Low(TSub) - 3 do Writeln;
+  for E := ec to ea do Writeln;
+  for E := eb downto ec do Writeln;
+  for E := Succ(ea) to ea do Writeln;
+  for E := High(TE) to Low(TE) do Writeln;
+  for Ch := 'b' to 'a' do Writeln;
+  for Ch := #1 to #0 do Writeln;
+  for B := True to False do Writeln;
+  for B := KT to KF do Writeln;
+  for By := 10 to 1 do Writeln;
+  for I64 := 1 to 0 do Writeln;
+  for C := 1 to 0 do Writeln;
+  for S := 5 to 3 do Writeln;
+  for var J := 1 to 0 do Writeln;
+  for var J: Integer := 1 to 0 do Writeln;
+  for I in [] do Writeln;
+  while False do Writeln;
+  while KF do Writeln;
+  while not True do Writeln;
+  while not KT do Writeln;
+  while 1 > 2 do Writeln;
+  while K1 < K0 do Writeln;
+  while SizeOf(Char) = 1 do Writeln;
+  while False and B do Writeln;
+  while B and False do Writeln;
+  while False or False do Writeln;
+  while KF = True do Writeln;
+  while B do Writeln;
+  while Boolean(0) do Writeln;
+  while Assigned(nil) do Writeln;
+  while nil <> nil do Writeln;
+  while 'a' = 'b' do Writeln;
+  while (False) do Writeln;
+  while ea > eb do Writeln;
+  while Low(TE) <> ea do Writeln;
+  while TC = 1 do Writeln;
+  repeat Writeln until True;
+  if False then Writeln;
+  if False then for I := 1 to 0 do Writeln;
+  if False then while False do Writeln;
+  while False do while False do Writeln;
+  for I := 1 to 0 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do while False do Writeln;
+  while False do for I := 1 to 0 do Writeln;
+  for I := 1 to 3 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do ;
+  while False do ;
+  for I := 1 to 0 do begin end;
+  for I := 1 to 0 do
+  begin
+    Writeln;
+    Writeln;
+  end;
+  for I := 1
+    to 0
+    do
+      Writeln;
+  while
+    False
+    do
+      Writeln;
+  for G := 1 to 0 do Writeln;
+  case 1 of 2: for I := 1 to 0 do Writeln; end;
+  with TObject.Create do for I := 1 to 0 do Writeln;
+  try for I := 1 to 0 do Writeln; finally end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  {$HINTS ON}
+  {$HINTS OFF}for{$HINTS ON} I := 1 to 0 do Writeln;
+  for{$HINTS OFF} I{$HINTS ON} := 1 to 0 do Writeln;
+  for I := 1 to{$HINTS OFF} 0{$HINTS ON} do Writeln;
+  for I := 1 to 0{$HINTS OFF} do{$HINTS ON} Writeln;
+  for I := 1 to 0 do{$HINTS OFF} Writeln{$HINTS ON};
+  for I := 1 to 0 do Writeln{$HINTS OFF};{$HINTS ON}
+  for I := 1 to 0 do Writeln;{$HINTS OFF}
+  {$HINTS ON}
+  {$HINTS OFF}while{$HINTS ON} False do Writeln;
+  while{$HINTS OFF} False{$HINTS ON} do Writeln;
+  while False{$HINTS OFF} do{$HINTS ON} Writeln;
+  while False do{$HINTS OFF} Writeln{$HINTS ON};
+  while False do Writeln{$HINTS OFF};{$HINTS ON}
+end;
+procedure Unused;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+procedure T4;
+var I: Integer; R: TProc;
+begin
+  R := procedure var J: Integer; begin for J := 1 to 0 do Writeln; while False do Writeln; end;
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T5;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+{$HINTS OFF}
+{$HINTS ON}
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  for G := 1 to 0 do Writeln;
+end.
+@@ f03u.pas
+unit f03u;
+interface
+type TProc = reference to procedure;
+procedure UR;
+implementation
+var UI: Integer;
+procedure UR;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+end;
+initialization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+finalization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+end.
+
+== f03u.pas(10) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(11) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(14) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) W1019 For loop control variable must be simple local variable
+== f03u.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(16) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(19) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(35) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(43) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(68) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(71) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(71) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(72) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(73) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(74) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(75) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(85) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(91) W1019 For loop control variable must be simple local variable
+== g_f03.dpr(91) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(92) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(93) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(94) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(54) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(56) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(58) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(59) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(60) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(61) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(63) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(64) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(70) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(73) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(76) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(87) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(103) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(105) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(107) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(108) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(109) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(101) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(111) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(112) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(113) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(114) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(115) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(120) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(125) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(126) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(133) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(139) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(141) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(140) H2135 FOR or WHILE loop executes zero times - deleted
+### g_f03_dcc32 rtl
+@@ g_f03.dpr
+program g_f03;
+{$APPTYPE CONSOLE}
+uses f03u;
+type
+  TE = (ea, eb, ec);
+  TSub = 3..5;
+const
+  K0 = 0; K1 = 1; KF = False; KT = True;
+  TC: Integer = 0;
+var G: Integer; GB: Boolean;
+procedure T1;
+var I, N: Integer; E: TE; Ch: Char; B: Boolean; By: Byte; I64: Int64; S: TSub; C: Cardinal;
+begin
+  N := 0; B := False;
+  for I := 1 to 0 do Writeln;
+  for I := 5 downto 6 do Writeln;
+  for I := 1 to 1 do Writeln;
+  for I := 1 downto 1 do Writeln;
+  for I := K1 to K0 do Writeln;
+  for I := K0 to K1 do Writeln;
+  for I := 1 to N do Writeln;
+  for I := 1 to TC do Writeln;
+  for I := 1 to SizeOf(Byte) - 1 do Writeln;
+  for I := 0 to SizeOf(Byte) - 2 do Writeln;
+  for I := 0 to -1 do Writeln;
+  for I := 1 to Length('') do Writeln;
+  for I := 1 to High(Byte) - 255 do Writeln;
+  for I := Ord('b') to Ord('a') do Writeln;
+  for I := 1 to Integer(0) do Writeln;
+  for I := 1 to Low(TSub) - 3 do Writeln;
+  for E := ec to ea do Writeln;
+  for E := eb downto ec do Writeln;
+  for E := Succ(ea) to ea do Writeln;
+  for E := High(TE) to Low(TE) do Writeln;
+  for Ch := 'b' to 'a' do Writeln;
+  for Ch := #1 to #0 do Writeln;
+  for B := True to False do Writeln;
+  for B := KT to KF do Writeln;
+  for By := 10 to 1 do Writeln;
+  for I64 := 1 to 0 do Writeln;
+  for C := 1 to 0 do Writeln;
+  for S := 5 to 3 do Writeln;
+  for var J := 1 to 0 do Writeln;
+  for var J: Integer := 1 to 0 do Writeln;
+  for I in [] do Writeln;
+  while False do Writeln;
+  while KF do Writeln;
+  while not True do Writeln;
+  while not KT do Writeln;
+  while 1 > 2 do Writeln;
+  while K1 < K0 do Writeln;
+  while SizeOf(Char) = 1 do Writeln;
+  while False and B do Writeln;
+  while B and False do Writeln;
+  while False or False do Writeln;
+  while KF = True do Writeln;
+  while B do Writeln;
+  while Boolean(0) do Writeln;
+  while Assigned(nil) do Writeln;
+  while nil <> nil do Writeln;
+  while 'a' = 'b' do Writeln;
+  while (False) do Writeln;
+  while ea > eb do Writeln;
+  while Low(TE) <> ea do Writeln;
+  while TC = 1 do Writeln;
+  repeat Writeln until True;
+  if False then Writeln;
+  if False then for I := 1 to 0 do Writeln;
+  if False then while False do Writeln;
+  while False do while False do Writeln;
+  for I := 1 to 0 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do while False do Writeln;
+  while False do for I := 1 to 0 do Writeln;
+  for I := 1 to 3 do for N := 1 to 0 do Writeln;
+  for I := 1 to 0 do ;
+  while False do ;
+  for I := 1 to 0 do begin end;
+  for I := 1 to 0 do
+  begin
+    Writeln;
+    Writeln;
+  end;
+  for I := 1
+    to 0
+    do
+      Writeln;
+  while
+    False
+    do
+      Writeln;
+  for G := 1 to 0 do Writeln;
+  case 1 of 2: for I := 1 to 0 do Writeln; end;
+  with TObject.Create do for I := 1 to 0 do Writeln;
+  try for I := 1 to 0 do Writeln; finally end;
+end;
+procedure T2;
+var I: Integer;
+begin
+  {$HINTS OFF}
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  {$HINTS ON}
+  {$HINTS OFF}for{$HINTS ON} I := 1 to 0 do Writeln;
+  for{$HINTS OFF} I{$HINTS ON} := 1 to 0 do Writeln;
+  for I := 1 to{$HINTS OFF} 0{$HINTS ON} do Writeln;
+  for I := 1 to 0{$HINTS OFF} do{$HINTS ON} Writeln;
+  for I := 1 to 0 do{$HINTS OFF} Writeln{$HINTS ON};
+  for I := 1 to 0 do Writeln{$HINTS OFF};{$HINTS ON}
+  for I := 1 to 0 do Writeln;{$HINTS OFF}
+  {$HINTS ON}
+  {$HINTS OFF}while{$HINTS ON} False do Writeln;
+  while{$HINTS OFF} False{$HINTS ON} do Writeln;
+  while False{$HINTS OFF} do{$HINTS ON} Writeln;
+  while False do{$HINTS OFF} Writeln{$HINTS ON};
+  while False do Writeln{$HINTS OFF};{$HINTS ON}
+end;
+procedure Unused;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+procedure T4;
+var I: Integer; R: TProc;
+begin
+  R := procedure var J: Integer; begin for J := 1 to 0 do Writeln; while False do Writeln; end;
+  for I := 1 to 0 do Writeln;
+  {$HINTS OFF}
+end;
+{$HINTS ON}
+procedure T5;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+end;
+{$HINTS OFF}
+{$HINTS ON}
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+  for G := 1 to 0 do Writeln;
+end.
+@@ f03u.pas
+unit f03u;
+interface
+type TProc = reference to procedure;
+procedure UR;
+implementation
+var UI: Integer;
+procedure UR;
+var I: Integer;
+begin
+  for I := 1 to 0 do Writeln;
+  while False do Writeln;
+end;
+initialization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+finalization
+  for UI := 1 to 0 do Writeln;
+  while False do Writeln;
+end.
+
+== f03u.pas(10) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(11) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(14) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(17) W1019 For loop control variable must be simple local variable
+== f03u.pas(17) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(18) H2135 FOR or WHILE loop executes zero times - deleted
+== f03u.pas(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(15) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(16) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(19) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(23) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(24) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(35) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(38) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(39) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(40) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(41) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(42) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(43) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(44) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(68) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(71) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(71) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(72) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(73) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(74) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(75) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(77) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(78) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(85) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(91) W1019 For loop control variable must be simple local variable
+== g_f03.dpr(91) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(92) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(93) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(94) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(46) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(47) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(48) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(49) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(50) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(51) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(52) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(53) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(54) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(55) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(56) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(58) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(59) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(60) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(61) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(62) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(63) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(64) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(70) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(73) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(76) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(87) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(103) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(104) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(105) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(107) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(108) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(109) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(101) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(111) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(112) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(113) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(114) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(115) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(120) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(125) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(126) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(133) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(139) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(141) H2135 FOR or WHILE loop executes zero times - deleted
+== g_f03.dpr(140) H2135 FOR or WHILE loop executes zero times - deleted

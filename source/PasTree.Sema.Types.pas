@@ -8349,8 +8349,11 @@ begin
     nkCaseStmt:
       begin
         LCond := Child(AStmt);
+        // A one-character literal is a Char here whatever its literal's
+        // type (`case 'a' of`, 5.3.1).
         if (LCond <> NIL_NODE) and not IsTypeNameOperand(LCond) and
-           (CatOf(M.ExprType[LCond]) in CNotSelector) then
+           (CatOf(M.ExprType[LCond]) in CNotSelector) and
+           not IsCharLiteralExpr(T, LCond) then
           Diag('E2001', SE2001_OrdinalTypeRequired, LCond);
         Exit;
       end;
