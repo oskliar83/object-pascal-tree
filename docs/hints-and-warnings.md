@@ -471,7 +471,7 @@ A value stored that nothing reads, a function's Result that an exit leaves
 unassigned, a variable read that some way never assigned, a `for` counter
 read after its loop. The rules are spec 5.8 - each a dcc64 / dcc32 37.0
 probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
-(`tests/fixtures/flowwarn/probes.txt`: 66 programs, 6,112 rows).
+(`tests/fixtures/flowwarn/probes.txt`: 115 programs, 7,435 rows).
 
 - **One analysis per body**, in the `hintuse` stage beside the unused
   hints (`FlowPass` inside `TPasSemaProject.CheckUnusedHints`), for a
@@ -481,33 +481,59 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   variables and what each of their names does; then two walks over the
   statement tree with sets of variables as bits - backward for the
   stores nothing reads, forward for what is assigned on every way. No
-  graph is built and nothing is allocated per statement: a set is one word
+  graph is built (a label is a set the walks meet at) and nothing is allocated per statement: a set is one word
   in place, with a block from the analyzing thread's arena only for a body
   past 64 variables, and holds nothing managed (`TFlowSet`).
 - **The variables** are dcc's: locals, inline variables and constants,
   value parameters and Result of a simple type - ordinal, real, pointer,
-  class, class reference, procedural - and a unit's or program's variable
+  class, class reference, procedural - or of a type parameter's type (in
+  the generic's own body, whatever the constraint), the variable of an `on
+  E: T do` handler (assigned where the handler starts), and a unit's or
+  program's variable
   whose every name stands in one initialization part or main block (never
   one of a finalization part). A variable whose address is taken anywhere in the body (`@`, a
   `var` / `out` / untyped / `const [Ref]` argument, a cast to a record or
   array type, a property whose setter takes `var`, a helper method's Self)
   or that a nested routine or an anonymous method names is not judged at
-  all, as in dcc.
+  all, as in dcc. A cast decides by what it does: a real through another
+  name of its own representation (`Double(V)` over a TDateTime) and a
+  string type over anything but a character or a pointer to characters
+  name the variable's memory; a real to another representation (`Double(V)`
+  over a Comp) and `string(P)` over a PChar are conversions - reads.
 - **dcc's own reading, not a textbook's.** The folding of constant
   conditions comes first (`if False`, `while True`, a `for` over constant
   bounds runs at least once). A dead store whose right side makes no call
   is removed with its reads - the cascade (`W := 1; V := W;` reports
-  both) - but not across a loop's back edge. `Inc(V)` and `V := V + X`
-  do not read `V` unless something reads it later; `V := F(V)` and
-  `N := N.Parent` do. A `case` listing every value of an enumeration is
+  both) - but not across a loop's back edge, and **only with optimization
+  on**: under `{$O-}` (`DCC_Optimize` off - a debug build) no right side
+  is removed, every name in a dead store is read, `V := V` included.
+  `Inc(V)` and `V := V + X` do not read `V` unless something reads it
+  later - through a cast to the variable's own type or a wider one too
+  (`V := Int64(V) + 1`); `V := F(V)` and `N := N.Parent` do. A `case` listing every value of an enumeration is
   read as complete at the read and as open afterwards: its W1036 stands at
   the routine's `end` line, as dcc's does. Statements after an `Exit` in
   its own list are read on. Result is read at the body's end only when the
-  end is reached (`Abort; Result := 0; end` is a dead store). A noreturn
-  call nested inside a `try` statement does not end the flow for dcc (only
-  one that is a statement of the try block itself does): here the code
-  after it is read on for the dead stores and nothing is said of what is
-  unassigned at that point.
+  end is reached (`Abort; Result := 0; end` is a dead store; so is one
+  after a `repeat` whose body never reaches its `until`).
+- **Two readings.** dcc reads a body twice, and what the second reading
+  adds stands at the routine's `end` line (W1036) or after it (W1035, when
+  the first reading found no place). Three things differ between them: a
+  `case` listing every value of an enumeration (complete, then open); a
+  noreturn call - `Halt`, a failing assertion - under a branch or a loop
+  of a try BLOCK (it ends the flow, then returns: `try if C then V := 1
+  else Fatal; finally .. end; Use(V);` is W1036 at the `end` line); an
+  `Exit` in the list of a `while` over a run-time condition (nothing
+  follows it, then the statements after it are read: `while C do begin
+  Exit; Use(W); end`). The forward walk runs a second time only for a body
+  that holds one of the three. In a `repeat`, a `for` or a `while True`
+  the statements after an `Exit` are read on at once, as outside a loop.
+- **`for .. in`** over a static array runs at least once; over a dynamic
+  array, a string, a set or an enumerator it may run no time, and the
+  element and what the body assigns are after it what they were before.
+- **W1037** is said when the counter is undefined on some way to the
+  read: at the read while it is inside the statement holding the loop, at
+  the `for` line once the flow has left it (`if C then for I := 0 to 3 do
+  ; Use(I);`).
 - **A failing assertion** - `Assert(False)`, `Assert(False, 'text')`, a
   constant condition that folds to False - is a call that does not return
   when assertions AND optimization are on, and an ordinary call otherwise:
@@ -533,7 +559,19 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   a condition that may be a constant dcc folds (it names no variable and
   is not folded here), a right side that may or may not call, a property
   that cannot be read to its setter: nothing is said of the variables
-  involved. A body with a label or an `asm` statement is not judged.
+  involved.
+- **Labels and `goto`.** A body with labels is judged by the same two
+  walks, each label carrying a set: backward, what is read from the label
+  on - the weak walk is repeated until the sets stand, a jump takes its
+  label's (the cascade does not cross a jump); forward, what every jump to
+  the label leaves assigned. dcc's first reading ends the flow at a
+  `goto` (one that jumps to the statement that follows anyway is no
+  jump), its second follows the jumps: a read that only a jump reaches
+  unassigned is W1036 at the routine's `end` line. The second reading's
+  walk is repeated without a word until the labels' states stand.
+- **`asm` statements.** A body with one is judged (Win32; dcc64 takes
+  none): the statement falls through, and a variable one of its words
+  names - `mov eax, V`, `mov @Result, 1` - is not judged at all.
 - **No limit on a body's variables** - a deliberate departure from parity.
   dcc judges only the 31 heaviest variables it numbers in a body, on both
   platforms, its own temporaries among them, and is silent about the

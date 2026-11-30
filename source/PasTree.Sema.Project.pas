@@ -20999,7 +20999,7 @@ var
     end;
     TFwd = record
       Init: TFlowSet;     // assigned on every way here
-      ForU: TFlowSet;     // a finished for loop's counter on every way here
+      ForU: TFlowSet;     // a finished for loop's counter on some way here
       Live: Boolean;      // False: not reached
     end;
     PFwdLoop = ^TFwdLoop;
@@ -21028,6 +21028,7 @@ var
     LGlobBuilt: Boolean;
     // Live
     LBrk, LCnt, LExitLive, LHand: TFlowSet;
+    LCondUses: TFlowSet;        // what the innermost while's condition reads
     LHold, LLoopDepth: Integer;
     LDead: TArray<TDeadRow>;
     LDeadN: Integer;
@@ -21039,10 +21040,25 @@ var
     LFinPend: TArray<Integer>;
     LFinPendN: Integer;
     LLate, LHasLate, LNoRet, LResHeld: Boolean;
+    LOptOn: Boolean;            // optimization ($O) where the body's state is read
+    LEndsBody: Boolean;         // the body's end is read as never reached
+    LNoRetFirst: Boolean;       // W1035 was found by the first reading
     LNoRetTok: Integer;         // W1035's place: the first Exit or read
     LReported, LReported37, LHeldU: TFlowSet;
     LEndTok, LFStateTok: Integer;
     LHitOf: TArray<Integer>;
+    LForAt: TArray<Integer>;    // per variable: the for loop that left it undefined
+    LAsm: TArray<Integer>;      // the asm statements of the body
+    LAsmN: Integer;
+    // The labels of the body: what is read from each on (backward), what
+    // is assigned on every jump to it (forward, the second reading).
+    LHasGoto, LLabChanged: Boolean;
+    LLabKeys: TArray<string>;
+    LLabN: Integer;
+    LLabLive: TArray<TFlowSet>;
+    LLabIn: TArray<TFwd>;
+    LLabNode: TArray<Integer>;  // the labeled statement
+    LLabBack: TArray<Boolean>;  // a goto after its label jumps to it
     LParamMask: TFlowSet;       // the judged value parameters
     LFuncName: string;
     LResSym, LFLinks, LFRoot, LFuncNode: Integer;
@@ -21276,7 +21292,10 @@ var
       LType := LM.Symbols[ASym].TypeNode;
       if (LM.Symbols[ASym].TypeSym <> NIL_SYM) and
          (LM.Symbols[LM.Symbols[ASym].TypeSym].Kind = skGenericParam) then
-        Exit(3);
+        // A type parameter's variable: judged in the generic's own body,
+        // whatever its constraint or its argument (nothing is made in
+        // place, and a member of it is not followed).
+        Exit(1);
       if LType <> NIL_NODE then
         case KindOf(LType) of
           nkSubrange, nkEnumType:
@@ -21524,6 +21543,14 @@ var
                     Exit;
                   if (CtxOf(LUp, LC) <> LFKind) or (LC <> LFCtx) then
                     Exit;
+                end;
+              nkExceptOn:
+                begin
+                  // The variable of `on E: T do`: assigned where its
+                  // handler starts.
+                  if (CtxOf(LDecl, LC) <> LFKind) or (LC <> LFCtx) then
+                    Exit;
+                  LParam := True;
                 end;
             else
               Exit;
@@ -21811,6 +21838,80 @@ var
       Result := XValid(LX) and (LX.UnitId = AMid) and (LX.Sym = ASym);
     end;
 
+    // The fundamental type under AX - aliases and distinct copies (`type
+    // Double`) followed - as its builtin's name; '' when it is not one.
+    function BuiltinUnder(const AX: TSemaXType): string;
+    var
+      LCur: TSemaXType;
+      LDef, LDepth: Integer;
+    begin
+      Result := '';
+      LCur := CanonTypeX(AX);
+      for LDepth := 1 to 8 do
+      begin
+        if not XValid(LCur) or (FModels[LCur.UnitId] = nil) then
+          Exit;
+        if FModels[LCur.UnitId].Symbols[LCur.Sym].Kind = skBuiltinType then
+          Exit(FModels[LCur.UnitId].Symbols[LCur.Sym].NameLower);
+        LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+        if (LDef = NIL_NODE) or not (FModels[LCur.UnitId].Tree.Nodes[
+             LDef].Kind in [nkIdent, nkMember]) then
+          Exit;
+        LCur := CanonTypeX(AliasStepX(LCur, LDef));
+      end;
+    end;
+
+    // The same type, aliases followed (not a distinct copy)?
+    function SameCanon(const ALeft, ARight: TSemaXType): Boolean;
+    var
+      LL, LR: TSemaXType;
+    begin
+      LL := CanonTypeX(ALeft);
+      LR := CanonTypeX(ARight);
+      Result := XValid(LL) and XValid(LR) and (LL.UnitId = LR.UnitId) and
+        (LL.Sym = LR.Sym) and (LL.Inst = LR.Inst);
+    end;
+
+    // How a real type is stored: 1 Single, 2 Double (Real, TDateTime; on
+    // Win64 Extended too), 3 the 10-byte Extended, 4 Currency, 5 Comp,
+    // 6 Real48; 0 no real type known here.
+    function FloatRep(const AX: TSemaXType): Integer;
+    var
+      LName: string;
+    begin
+      LName := BuiltinUnder(AX);
+      if LName = 'single' then
+        Result := 1
+      else if (LName = 'double') or (LName = 'real') then
+        Result := 2
+      else if LName = 'extended' then
+      begin
+        if FPlatform = pfWin32 then
+          Result := 3
+        else
+          Result := 2;
+      end
+      else if LName = 'currency' then
+        Result := 4
+      else if LName = 'comp' then
+        Result := 5
+      else if LName = 'real48' then
+        Result := 6
+      else
+        Result := 0;
+    end;
+
+    // A character or a pointer to characters (PChar, PAnsiChar, PWideChar).
+    function CharLike(const AX: TSemaXType): Boolean;
+    var
+      LName: string;
+    begin
+      LName := BuiltinUnder(AX);
+      Result := (LName = 'char') or (LName = 'ansichar') or
+        (LName = 'widechar') or (LName = 'pchar') or (LName = 'pansichar') or
+        (LName = 'pwidechar');
+    end;
+
     // Does the parameter declaration ADecl of the model AT carry [Ref]?
     function ParamByRefAttr(AT: TPasSemaModel; ADecl: Integer): Boolean;
     var
@@ -21946,9 +22047,33 @@ var
             // A cast: of a real through another type's name it is the
             // variable itself; so is one written to or passed on by
             // reference.
-            if LVars[AVar].IsFloat and not SameTypeAs(AArg, LMid, LSym) then
-              Exit(frPoison);
-            if not (LT.Symbols[LSym].TypeCat in [tcInteger, tcBoolean,
+            // Of a real through another NAME of its own representation
+            // (`Double(V)` over a TDateTime or a Real) - the variable's
+            // memory; through its own type's name or to another
+            // representation (`Double(V)` over a Comp) a value read.
+            if LVars[AVar].IsFloat and not SameTypeAs(AArg, LMid, LSym) and
+               not SameCanon(XPlain(LMid, LSym),
+                 SymDeclTypeX(AId, LVars[AVar].Sym)) then
+            begin
+              LIdx := FloatRep(XPlain(LMid, LSym));
+              if (LIdx = 0) or (LIdx <> FloatRep(
+                   SymDeclTypeX(AId, LVars[AVar].Sym))) then
+              begin
+                if LIdx = 0 then
+                  Exit(frPoison);
+              end
+              else
+                Exit(frPoison);
+            end;
+            // To a string type: a conversion of a character or of a
+            // pointer to characters - a read; of anything else the
+            // variable's memory.
+            if LT.Symbols[LSym].TypeCat = tcString then
+            begin
+              if not CharLike(SymDeclTypeX(AId, LVars[AVar].Sym)) then
+                Exit(frPoison);
+            end
+            else if not (LT.Symbols[LSym].TypeCat in [tcInteger, tcBoolean,
                  tcChar, tcPointer, tcEnum, tcClass, tcClassOf, tcFloat]) then
               Exit(frPoison);
             LUp := ParentOf(ACall);
@@ -22038,9 +22163,27 @@ var
         case LM.Tree.Nodes[LNode].Kind of
           nkError, nkMissing:
             LBail := True;
-          nkGotoStmt, nkLabeledStmt, nkAsmStmt:
+          nkGotoStmt, nkLabeledStmt:
+            // Followed: the label sets of FlowBody.
             if not LNested then
-              LBail := True;
+              LHasGoto := True;
+          nkAsmStmt:
+            // The 32-bit compiler judges a body around an asm statement:
+            // the statement falls through, and a variable it names is
+            // not judged (FlowBody reads its words). The 64-bit one takes
+            // no asm statement in a body.
+            if not LNested then
+            begin
+              if FPlatform <> pfWin32 then
+                LBail := True
+              else
+              begin
+                if LAsmN >= Length(LAsm) then
+                  SetLength(LAsm, LAsmN * 2 + 4);
+                LAsm[LAsmN] := LNode;
+                Inc(LAsmN);
+              end;
+            end;
           nkRoutine, nkAnonMethod:
             if LNode <> LFCtx then
             begin
@@ -22582,7 +22725,13 @@ var
               else
                 case FModels[LMid].Symbols[LSym].Kind of
                   skRoutine:
-                    LOne := 1;
+                    // A call dcc expands in place leaves no call when its
+                    // body makes none (`V := Inl(W)` dead drops the read
+                    // of W): whether it is expanded is not known here.
+                    if sfInline in FModels[LMid].Symbols[LSym].Flags then
+                      LOne := 2
+                    else
+                      LOne := 1;
                   skType, skBuiltinType:
                     if not (FModels[LMid].Symbols[LSym].TypeCat in
                          [tcInteger, tcBoolean, tcChar, tcPointer, tcEnum,
@@ -22675,6 +22824,9 @@ var
         case LM.Tree.Nodes[LNode].Kind of
           nkAnonMethod, nkAssign, nkRaiseStmt, nkInlineVar, nkInlineConst:
             Continue;
+          nkGotoStmt:
+            // It may leave the loop.
+            Result := True;
           nkExprStmt:
             begin
               if StmtClass(LNode) = scBreak then
@@ -22788,7 +22940,24 @@ var
             LA := Kid(ANode);
             if (LA <> NIL_NODE) and (Sib(LA) <> NIL_NODE) and
                (CondOf(Sib(LA)) = cdFalse) then
-              Result := not HasBreak(LA);
+              Result := not HasBreak(LA)
+            else if (LA <> NIL_NODE) and (KindOf(LA) = nkBlock) and
+                    not LHasGoto and not HasBreak(LA) then
+            begin
+              // A body that never reaches its `until` - a statement of its
+              // list is an Exit, a raise, a call that does not return: dcc
+              // reads the loop as one that never completes, a Continue in
+              // it or not (`repeat if C then Continue; Result := 1; Exit;
+              // until D; Result := 3;` - the last store is dead, and no
+              // W1035 is said without it).
+              LB := Kid(LA);
+              while (LB <> NIL_NODE) and not Result do
+              begin
+                Result := Ends(LB) and not ((KindOf(LB) = nkExprStmt) and
+                  (StmtClass(LB) = scContinue));
+                LB := Sib(LB);
+              end;
+            end;
           end;
         nkWithStmt:
           Result := Ends(LM.Tree.LastChild(ANode));
@@ -22818,10 +22987,103 @@ var
       LBit: TFlowSet;
       LWord: string;
 
-      function IsVar(AExpr: Integer): Boolean;
+      // The size in bytes and the sign of a whole number type by its
+      // builtin's name; 0 for any other.
+      function IntShape(const AName: string; out ASigned: Boolean): Integer;
       begin
-        while KindOf(AExpr) = nkParen do
-          AExpr := Kid(AExpr);
+        ASigned := False;
+        Result := 0;
+        if (AName = 'shortint') or (AName = 'int8') then
+        begin
+          ASigned := True;
+          Result := 1;
+        end
+        else if (AName = 'byte') or (AName = 'uint8') then
+          Result := 1
+        else if (AName = 'smallint') or (AName = 'int16') then
+        begin
+          ASigned := True;
+          Result := 2;
+        end
+        else if (AName = 'word') or (AName = 'uint16') then
+          Result := 2
+        else if (AName = 'integer') or (AName = 'longint') or
+                (AName = 'int32') or (AName = 'fixedint') then
+        begin
+          ASigned := True;
+          Result := 4;
+        end
+        else if (AName = 'cardinal') or (AName = 'longword') or
+                (AName = 'uint32') or (AName = 'fixeduint') then
+          Result := 4
+        else if AName = 'int64' then
+        begin
+          ASigned := True;
+          Result := 8;
+        end
+        else if AName = 'uint64' then
+          Result := 8
+        else if (AName = 'nativeint') or (AName = 'nativeuint') then
+        begin
+          ASigned := AName = 'nativeint';
+          if FPlatform = pfWin32 then
+            Result := 4
+          else
+            Result := 8;
+        end;
+      end;
+
+      // A cast `T(X)` dcc reads through to the variable under it: to the
+      // variable's own type, or - AWider - to a whole number type of more
+      // bytes (`Int64(V) + 1` over an Integer; not `Cardinal(V)`, the same
+      // size with the other sign, nor a type declared `type Integer`).
+      function ThroughCast(ACall: Integer; AWider: Boolean): Boolean;
+      var
+        LMid, LSym, LSizeV, LSizeC: Integer;
+        LXv, LXc: TSemaXType;
+        LSignV, LSignC: Boolean;
+      begin
+        Result := False;
+        if (Sib(Kid(ACall)) = NIL_NODE) or
+           (Sib(Sib(Kid(ACall))) <> NIL_NODE) or
+           not BoundAt(Kid(ACall), LMid, LSym) or
+           not (FModels[LMid].Symbols[LSym].Kind in [skType,
+             skBuiltinType]) then
+          Exit;
+        LXv := CanonTypeX(SymDeclTypeX(AId, LVars[AIdx].Sym));
+        LXc := CanonTypeX(XPlain(LMid, LSym));
+        if not XValid(LXv) or not XValid(LXc) or
+           (FModels[LXv.UnitId] = nil) or (FModels[LXc.UnitId] = nil) then
+          Exit;
+        if (FModels[LXv.UnitId].Symbols[LXv.Sym].Kind <> skBuiltinType) or
+           (FModels[LXc.UnitId].Symbols[LXc.Sym].Kind <> skBuiltinType) then
+          // A pointer type of the program's: its own name alone.
+          Exit(LVars[AIdx].IsRef and (LXv.UnitId = LXc.UnitId) and
+            (LXv.Sym = LXc.Sym) and (LXv.Inst = LXc.Inst));
+        LSizeV := IntShape(
+          FModels[LXv.UnitId].Symbols[LXv.Sym].NameLower, LSignV);
+        LSizeC := IntShape(
+          FModels[LXc.UnitId].Symbols[LXc.Sym].NameLower, LSignC);
+        if (LSizeV = 0) or (LSizeC = 0) then
+          Exit((LXv.UnitId = LXc.UnitId) and (LXv.Sym = LXc.Sym));
+        Result := ((LSizeC = LSizeV) and (LSignC = LSignV)) or
+          (AWider and (LSizeC > LSizeV));
+      end;
+
+      function IsVar(AExpr: Integer; AWider: Boolean = True): Boolean;
+      begin
+        repeat
+          if KindOf(AExpr) = nkParen then
+            AExpr := Kid(AExpr)
+          else if (KindOf(AExpr) = nkUnaryOp) and
+                  LM.Tree.Source.VisibleTextEquals(
+                    LM.Tree.Nodes[AExpr].Aux, '+') then
+            AExpr := Kid(AExpr)
+          else if (KindOf(AExpr) = nkCall) and ThroughCast(AExpr, AWider) then
+            AExpr := Sib(Kid(AExpr))
+          else
+            Break;
+        until False;
         Result := (KindOf(AExpr) = nkIdent) and (LRole[AExpr] = frRead) and
           (UsesMask(AExpr) = LBit);
       end;
@@ -22881,7 +23143,7 @@ var
                 begin
                   LArg := Sib(Kid(LB));
                   Result := (LArg <> NIL_NODE) and (Sib(LArg) = NIL_NODE) and
-                    IsVar(LArg);
+                    IsVar(LArg, False);
                 end;
               end;
             end;
@@ -22903,6 +23165,138 @@ var
         Result := Ends(LKid);
         LKid := Sib(LKid);
       end;
+    end;
+
+    // What an Exit leaves of the statements after it: 0 nothing; 1 they are
+    // read on at once, the Exit a place Result may leave unassigned at its
+    // own line; 2 they - and the Exit - are read in the second reading, and
+    // nothing of them goes round the loop; 3 not known here. AInLoop: the
+    // Exit stands in a loop of this body.
+    // As probed (dcc64 / dcc32): outside a loop the statements after it in
+    // its own list (1). In a loop the innermost one decides, whatever
+    // encloses it: a `while` over a run-time condition - through blocks,
+    // try blocks and with statements (2), with a Break in its body or
+    // under an if or a case of it (1); a repeat, a for .. to, a for .. in
+    // over a static array, a `while True` - directly in its list (1).
+    function ExitMode(ANode: Integer; AInLoop: Boolean): Integer;
+    var
+      LCur, LUp, LA2, LB2, LC2: Integer;
+      LBranch: Boolean;
+      LX: TSemaXType;
+    begin
+      Result := 0;
+      if not (KindOf(ParentOf(ANode)) in [nkBlock, nkInitSec,
+           nkFinalSec]) then
+        Exit;
+      // `Exit(E)` before a label: read on where the label is reached by
+      // no other way, not where a jump brings its own (as probed) - not
+      // said.
+      if (Sib(ANode) <> NIL_NODE) and (KindOf(Sib(ANode)) = nkLabeledStmt) and
+         (KindOf(Kid(ANode)) = nkCall) and (Sib(Kid(Kid(ANode))) <> NIL_NODE) then
+        Exit(3);
+      if not AInLoop then
+      begin
+        if Sib(ANode) <> NIL_NODE then
+          Result := 1;
+        Exit;
+      end;
+      LBranch := False;
+      LCur := ANode;
+      LUp := ParentOf(LCur);
+      while (LUp <> NIL_NODE) and (LCur <> LFRoot) do
+      begin
+        case LM.Tree.Nodes[LUp].Kind of
+          nkBlock, nkWithStmt: ;
+          nkTryStmt:
+            if Kid(LUp) <> LCur then
+              Exit;
+          nkIfStmt, nkCaseStmt, nkCaseSel:
+            LBranch := True;
+          nkWhileStmt:
+            begin
+              case CondOf(Kid(LUp)) of
+                cdRuntime:
+                  if LBranch or HasBreak(Sib(Kid(LUp))) then
+                  begin
+                    if Sib(ANode) <> NIL_NODE then
+                      Result := 1;
+                  end
+                  else
+                    Result := 2;
+                cdTrue:
+                  if Sib(ANode) <> NIL_NODE then
+                  begin
+                    if LBranch then
+                      Result := 3
+                    else
+                      Result := 1;
+                  end;
+              else
+                Result := 3;
+              end;
+              Exit;
+            end;
+          nkRepeatStmt, nkForStmt, nkForInStmt:
+            begin
+              if Sib(ANode) = NIL_NODE then
+                Exit;
+              Result := 3;
+              if LBranch then
+                Exit;
+              case LM.Tree.Nodes[LUp].Kind of
+                nkRepeatStmt:
+                  Result := 1;
+                nkForStmt:
+                  if ForRange(LUp, LA2, LB2, LC2) in [0, 1] then
+                    Result := 1;
+                nkForInStmt:
+                  begin
+                    LA2 := Kid(LUp);
+                    if LA2 <> NIL_NODE then
+                      LA2 := Sib(LA2);
+                    if (LA2 <> NIL_NODE) and
+                       LM.ExprTypeX.TryGetValue(LA2, LX) and XValid(LX) and
+                       IsStaticArrayX(LX) then
+                      Result := 1;
+                  end;
+              end;
+              Exit;
+            end;
+        else
+          Exit;
+        end;
+        LCur := LUp;
+        LUp := ParentOf(LCur);
+      end;
+    end;
+
+    // The index of the label the node ALabel names (the first child of a
+    // labeled statement or of a goto), by its text.
+    function LabelIdx(ALabel: Integer): Integer;
+    var
+      LKey: string;
+    begin
+      LKey := LowerCase(LM.Tree.NodeText(ALabel));
+      for Result := 0 to LLabN - 1 do
+        if LLabKeys[Result] = LKey then
+          Exit;
+      if LLabN >= Length(LLabKeys) then
+      begin
+        SetLength(LLabKeys, LLabN * 2 + 4);
+        SetLength(LLabLive, Length(LLabKeys));
+        SetLength(LLabIn, Length(LLabKeys));
+        SetLength(LLabNode, Length(LLabKeys));
+        SetLength(LLabBack, Length(LLabKeys));
+      end;
+      Result := LLabN;
+      LLabKeys[Result] := LKey;
+      LLabNode[Result] := NIL_NODE;
+      LLabBack[Result] := False;
+      LLabLive[Result] := 0;
+      LLabIn[Result].Live := False;
+      LLabIn[Result].Init := LAll;
+      LLabIn[Result].ForU := 0;
+      Inc(LLabN);
     end;
 
     procedure AddDead(AStmt, ATarget, AIdx: Integer);
@@ -22934,6 +23328,13 @@ var
       LKid := AFirst;
       while LKid <> NIL_NODE do
       begin
+        // What follows an Exit dcc reads in its second reading (a `while`
+        // list) goes on to the loop's condition and past the loop, not
+        // into its body again.
+        if (LLoopDepth > 0) and (Sib(LKid) <> NIL_NODE) and
+           (LM.Tree.Nodes[LKid].Kind = nkExprStmt) and
+           (StmtClass(LKid) = scExit) and (ExitMode(LKid, True) = 2) then
+          Result := LBrk or LCondUses or LHand;
         Push(LKid);
         LKid := Sib(LKid);
       end;
@@ -22945,8 +23346,11 @@ var
         Result := Live(LKid, Result, AStrong) or LHand;
         // dcc keeps what follows an Exit in the same list, and reads it as
         // code the Exit runs into.
+        // (`Exit(E)` is not: `V := 1; Exit(2); Use(V);` is a dead store.)
         if (LM.Tree.Nodes[LKid].Kind = nkExprStmt) and
            (Sib(LKid) <> NIL_NODE) and (StmtClass(LKid) = scExit) and
+           not ((KindOf(Kid(LKid)) = nkCall) and
+             (Sib(Kid(Kid(LKid))) <> NIL_NODE)) and
            (KindOf(ParentOf(LKid)) in [nkBlock, nkInitSec, nkFinalSec]) then
           Result := Result or LAfter;
         Dec(LTop);
@@ -22976,14 +23380,21 @@ var
         LSame := Kid(LSame);
       if APure then
         LKind := 0
+      else if not LOptOn then
+        // With optimization off dcc drops no right side: every name in it
+        // is read (`W := 1; V := W;` reports the second line alone).
+        LKind := 1
       else if (KindOf(LSame) = nkIdent) and (UsesMask(LSame) = LBit) then
-      begin
-        // `V := V`: with optimization off dcc keeps the copy, and its read.
-        LMark[ANode] := LMark[ANode] or fmDead or fmHeld;
-        Exit(AOut or LBit);
-      end
+        // `V := V`: the copy goes whole, its read with it.
+        LKind := 0
       else
         LKind := RhsKind(AValue);
+      // A store of Result that is dead because the body's end is read as
+      // never reached may still be code (`repeat if C then Continue; ..
+      // Exit; until D; Result := V;` keeps the read of V): no verdict on
+      // what its right side reads.
+      if LEndsBody and LVars[AIdx].IsResult and (LKind = 0) and not APure then
+        LKind := 2;
       case LKind of
         0:
           begin
@@ -23005,7 +23416,7 @@ var
     var
       LA, LB, LC, LD, LIdx, LCls, LCond, LRange: Integer;
       LUses, LHead, LNew, LIn, LBit, LExitL, LTail, LFin, LHandIn: TFlowSet;
-      LSaveBrk, LSaveCnt, LSaveExit, LSaveHand: TFlowSet;
+      LSaveBrk, LSaveCnt, LSaveExit, LSaveHand, LSaveCond: TFlowSet;
       LGuard: Integer;
       LCatchAll, LJump: Boolean;
     begin
@@ -23027,6 +23438,25 @@ var
         nkBlock, nkInitSec, nkFinalSec:
           Result := LiveList(Kid(ANode), AOut, AStrong);
         nkEmptyStmt: ;
+        nkGotoStmt:
+          // What is read from its label on, as found so far (FlowBody
+          // walks until the sets of the labels stand).
+          if Kid(ANode) <> NIL_NODE then
+            Result := LLabLive[LabelIdx(Kid(ANode))] or LHand;
+        nkLabeledStmt:
+          begin
+            LA := Kid(ANode);
+            if LA = NIL_NODE then
+              Exit;
+            Result := Live(Sib(LA), AOut, AStrong);
+            LIdx := LabelIdx(LA);
+            LNew := LLabLive[LIdx] or Result;
+            if LNew <> LLabLive[LIdx] then
+            begin
+              LLabLive[LIdx] := LNew;
+              LLabChanged := True;
+            end;
+          end;
         nkAssign:
           begin
             LA := Kid(ANode);
@@ -23177,6 +23607,8 @@ var
               LUses := UsesMask(LA);
             LSaveBrk := LBrk;
             LSaveCnt := LCnt;
+            LSaveCond := LCondUses;
+            LCondUses := LUses;
             if LCond = cdUnsure then
               Inc(LHold);
             LHead := LUses or LExitL;
@@ -23200,6 +23632,7 @@ var
               Dec(LHold);
             LBrk := LSaveBrk;
             LCnt := LSaveCnt;
+            LCondUses := LSaveCond;
             Result := LHead;
             finally
               Dec(LLoopDepth);
@@ -23472,7 +23905,7 @@ var
       else
       begin
         ALeft.Init := ALeft.Init and ARight.Init;
-        ALeft.ForU := ALeft.ForU and ARight.ForU;
+        ALeft.ForU := ALeft.ForU or ARight.ForU;
       end;
     end;
 
@@ -23494,6 +23927,8 @@ var
     // dcc says its one row at the first such place of the source.
     procedure NoRetAt(ATok: Integer);
     begin
+      if LLate and LNoRetFirst then
+        Exit;
       LNoRet := True;
       if LLate then
         ATok := LEndTok + 1;
@@ -23505,6 +23940,7 @@ var
       AHeld: Boolean);
     var
       LBit: TFlowSet;
+      LFor, LUp: Integer;
     begin
       if not AState.Live then
         Exit;
@@ -23532,11 +23968,25 @@ var
               [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
           end;
         end;
-      end
-      else if (AState.ForU and LBit <> 0) and not AHeld and not LLate and
-              (LReported37 and LBit = 0) then
+      end;
+      if (AState.ForU and LBit <> 0) and not AHeld and not LLate and
+         (LReported37 and LBit = 0) and not LVars[AIdx].IsResult then
       begin
         LReported37 := LReported37 or LBit;
+        // The row stands at the read while the read is inside the
+        // statement that holds the loop - its list, at any depth; once
+        // the flow has left that statement (the loop was a branch of an
+        // `if`, the body of another loop, a try block) at the `for`.
+        LFor := LForAt[AIdx];
+        if LFor > 0 then
+        begin
+          LUp := ParentOf(ANode);
+          while (LUp <> NIL_NODE) and (LUp <> ParentOf(LFor)) and
+                (LUp <> LFRoot) do
+            LUp := ParentOf(LUp);
+          if LUp <> ParentOf(LFor) then
+            ATok := LM.Tree.NodeLeftmostVis(LFor);
+        end;
         FlowHit('W1037', Format(SW1037_ForVarUndefined,
           [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
       end;
@@ -23661,6 +24111,101 @@ var
       Result := LArm = NIL_NODE;
     end;
 
+    // A for .. in over the collection AColl: 1 runs at least once (a static
+    // array), 0 may run no time (a dynamic array, a string, a set, an
+    // enumerator's owner), 3 not known here.
+    function ForInRuns(AColl: Integer): Integer;
+    var
+      LX: TSemaXType;
+    begin
+      Result := 3;
+      if AColl = NIL_NODE then
+        Exit;
+      if not (LM.ExprTypeX.TryGetValue(AColl, LX) and XValid(LX)) then
+      begin
+        if (AColl > High(LM.ExprType)) or (LM.ExprType[AColl] = NIL_SYM) then
+          Exit;
+        LX := XPlain(AId, LM.ExprType[AColl]);
+      end;
+      if IsStaticArrayX(LX) then
+        Result := 1
+      else if IsDynArrayTypeX(LX) then
+        Result := 0
+      else
+        case TypeCatOfX(LX) of
+          tcString, tcSet, tcClass, tcRecord, tcInterface:
+            Result := 0;
+        end;
+    end;
+
+    // Is the noreturn call ANode (scWeakEnd) under a branch or a loop of
+    // the BLOCK of its nearest try statement - where dcc reads on in its
+    // second reading? Not in a handler or a finally part, and not in a
+    // plain block of the try block.
+    function WeakLate(ANode: Integer): Boolean;
+    var
+      LCur, LUp: Integer;
+      LNested: Boolean;
+    begin
+      Result := False;
+      LNested := False;
+      LCur := ANode;
+      LUp := ParentOf(LCur);
+      while LUp <> NIL_NODE do
+      begin
+        case LM.Tree.Nodes[LUp].Kind of
+          nkRoutineBody, nkInitSec, nkFinalSec, nkRoutine, nkAnonMethod,
+          nkProgram, nkLibrary:
+            Exit;
+          nkTryStmt:
+            Exit(LNested and (Kid(LUp) = LCur));
+          nkBlock: ;
+        else
+          LNested := True;
+        end;
+        LCur := LUp;
+        LUp := ParentOf(LCur);
+      end;
+    end;
+
+    // Does the goto ANode jump to the statement that runs next anyway -
+    // its label marks the statement after it, or after the blocks and the
+    // if / case branches it is the last statement of?
+    function GotoNext(ANode: Integer): Boolean;
+    var
+      LCur, LUp, LNext: Integer;
+      LKey: string;
+    begin
+      Result := False;
+      LKey := LowerCase(LM.Tree.NodeText(Kid(ANode)));
+      LCur := ANode;
+      repeat
+        LUp := ParentOf(LCur);
+        if LUp = NIL_NODE then
+          Exit;
+        LNext := NIL_NODE;
+        case LM.Tree.Nodes[LUp].Kind of
+          nkBlock:
+            LNext := Sib(LCur);
+          nkIfStmt:
+            // A branch of it; never its condition.
+            if Kid(LUp) = LCur then
+              Exit;
+          nkCaseSel, nkCaseStmt: ;
+        else
+          Exit;
+        end;
+        LCur := LUp;
+      until (LNext <> NIL_NODE) or (LCur = LFRoot);
+      while KindOf(LNext) = nkLabeledStmt do
+      begin
+        if (Kid(LNext) <> NIL_NODE) and
+           (LowerCase(LM.Tree.NodeText(Kid(LNext))) = LKey) then
+          Exit(True);
+        LNext := Sib(Kid(LNext));
+      end;
+    end;
+
     procedure FwdList(AFirst: Integer; var AState: TFwd);
     begin
       while AFirst <> NIL_NODE do
@@ -23714,6 +24259,56 @@ var
         nkBlock, nkInitSec, nkFinalSec:
           FwdList(Kid(ANode), AState);
         nkEmptyStmt: ;
+        nkGotoStmt:
+          // A jump to the statement that follows anyway is no jump. Any
+          // other ends the flow in the first reading; the second follows
+          // it (what it adds: at the routine's `end` line).
+          if (Kid(ANode) <> NIL_NODE) and not GotoNext(ANode) then
+          begin
+            if LLate then
+            begin
+              LIdx := LabelIdx(Kid(ANode));
+              // A jump back to its label.
+              if (LLabNode[LIdx] <> NIL_NODE) and (LLabNode[LIdx] < ANode) then
+                LLabBack[LIdx] := True;
+              if AState.Live then
+              begin
+                LOne := LLabIn[LIdx];
+                Meet(LLabIn[LIdx], AState);
+                if (LOne.Live <> LLabIn[LIdx].Live) or
+                   (LOne.Init <> LLabIn[LIdx].Init) or
+                   (LOne.ForU <> LLabIn[LIdx].ForU) then
+                  LLabChanged := True;
+              end;
+            end
+            else
+              LHasLate := True;
+            Kill(AState);
+          end;
+        nkLabeledStmt:
+          begin
+            LA := Kid(ANode);
+            if LA = NIL_NODE then
+              Exit;
+            if LLate then
+            begin
+              LIdx := LabelIdx(LA);
+              LLabNode[LIdx] := ANode;
+              LCond := Ord(AState.Live);
+              Meet(AState, LLabIn[LIdx]);
+              // Reached by a jump back alone (nothing runs into it): where
+              // dcc puts what is unassigned here is not known - its own
+              // line, as probed, not the `end` line. Nothing is said.
+              if (LCond = 0) and LLabBack[LIdx] and AState.Live then
+              begin
+                LHeldU := LHeldU or (LJudged and not AState.Init);
+                if AState.Init and LResBit = 0 then
+                  LResHeld := True;
+                AState.Init := AState.Init or LJudged;
+              end;
+            end;
+            FwdStmt(Sib(LA), AState);
+          end;
         nkAssign:
           begin
             LA := Kid(ANode);
@@ -23744,13 +24339,36 @@ var
                     FwdUses(LB, LM.Tree.NodeLeftmostVis(LB), AState);
                     AState.Init := AState.Init or LResBit;
                   end;
-                  LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
-                  // What follows it in the same list dcc reads on - outside
-                  // a loop at its own line.
-                  if (Sib(ANode) = NIL_NODE) or (LLoop <> nil) or
-                     not (KindOf(ParentOf(ANode)) in [nkBlock, nkInitSec,
-                       nkFinalSec]) then
+                  // What follows it in the same list dcc reads on: at its own
+                  // line (1), or - under a `while` - in the second reading,
+                  // where the Exit itself is first met too (2).
+                  case ExitMode(ANode, LLoop <> nil) of
+                    1:
+                      LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
+                    2:
+                      if LLate then
+                        LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode))
+                      else
+                      begin
+                        LHasLate := True;
+                        Kill(AState);
+                      end;
+                    3:
+                      begin
+                        // Where dcc reads on from is not known: nothing is
+                        // said of what is unassigned here.
+                        if AState.Live then
+                        begin
+                          LHeldU := LHeldU or (LJudged and not AState.Init);
+                          if AState.Init and LResBit = 0 then
+                            LResHeld := True;
+                        end;
+                        Kill(AState);
+                      end;
+                  else
+                    LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
                     Kill(AState);
+                  end;
                 end;
               scBreak:
                 begin
@@ -23774,16 +24392,19 @@ var
                 end;
               scWeakEnd:
                 begin
-                  // dcc reads on from here (W1035 / W1036 on a way that
-                  // never runs, the latter at the routine's `end` line):
-                  // nothing is said of what is unassigned at this point.
+                  // Under a branch or a loop of a try BLOCK dcc ends the
+                  // flow here in its first reading and reads on in the
+                  // second (W1035, and W1036 at the routine's `end` line,
+                  // for what the way that never runs leaves unassigned).
+                  // Anywhere else - a handler, a finally part, a plain
+                  // block of the try block - nothing follows.
                   FwdUses(LA, LTok, AState);
-                  if AState.Live then
+                  if not WeakLate(ANode) then
+                    Kill(AState)
+                  else if not LLate then
                   begin
-                    LHeldU := LHeldU or (LJudged and not AState.Init);
-                    if AState.Init and LResBit = 0 then
-                      LResHeld := True;
-                    AState.Init := AState.Init or LJudged;
+                    LHasLate := True;
+                    Kill(AState);
                   end;
                 end;
               scIncDec:
@@ -23930,7 +24551,7 @@ var
                   if not LOne.Live then
                     LOne := LStart;
                   LOne.Init := LOne.Init or LDiff;
-                  LOne.ForU := LOne.ForU and LStart.ForU;
+                  LOne.ForU := LOne.ForU or LStart.ForU;
                 end;
               end;
             end;
@@ -24041,7 +24662,10 @@ var
               if LMine.Broke or (LRange = 3) then
                 AState.ForU := AState.ForU and not (TFlowSet.Bit(LIdx))
               else
+              begin
                 AState.ForU := AState.ForU or (TFlowSet.Bit(LIdx));
+                LForAt[LIdx] := ANode;
+              end;
             end;
             Meet(AState, LMine.Brk);
           end;
@@ -24067,9 +24691,14 @@ var
             FwdStmt(LC, LOne);
             LLoop := LOuter;
             Meet(LOne, LMine.Cnt);
-            // Over a static array it runs at least once: what the body
-            // assigns is not said either way.
-            if AState.Live then
+            // Over a static array it runs at least once - the element and
+            // what the body assigns are assigned after it; over anything
+            // else it may run no time and leaves both as they were. A
+            // collection whose type is not known: not said either way.
+            LRange := ForInRuns(LB);
+            if LRange = 1 then
+              AState := LOne
+            else if (LRange = 3) and AState.Live then
             begin
               LDiff := 0;
               if LOne.Live then
@@ -24128,7 +24757,8 @@ var
               begin
                 AState.Init := AState.Init or
                   (LOne.Init and not LStart.Init);
-                AState.ForU := AState.ForU and LOne.ForU;
+                AState.ForU := (AState.ForU and
+                  not (LOne.Init and not LStart.Init)) or LOne.ForU;
               end;
             end
             else if KindOf(LB) = nkExceptPart then
@@ -24189,16 +24819,39 @@ var
       end;
     end;
 
+    // Does a word of the asm statement's tokens AFirst .. ALast name
+    // AWord - as it stands, or behind `@` / `&` (`mov @Result, 1`)?
+    function AsmNames(AFirst, ALast: Integer; const AWord: string): Boolean;
+    var
+      LTok, LFrom: Integer;
+      LText: string;
+    begin
+      Result := False;
+      for LTok := AFirst to Min(ALast, High(LM.Tree.Source.Visible)) do
+      begin
+        LText := LM.Tree.Source.VisibleText(LTok);
+        LFrom := 1;
+        while (LFrom <= Length(LText)) and
+              ((LText[LFrom] = '@') or (LText[LFrom] = '&')) do
+          Inc(LFrom);
+        if (Length(LText) - LFrom + 1 = Length(AWord)) and
+           SameText(Copy(LText, LFrom, MaxInt), AWord) then
+          Exit(True);
+      end;
+    end;
+
     // One body: ARoot its statements, ADecls the node whose subtree holds
     // its declarations too (the names in them count).
     procedure FlowBody(AKind: TCtxKind; ACtx, ARoot, AScanRoot: Integer);
     var
-      LIdx, LSymI, LBodyEnd, LResIdx: Integer;
+      LIdx, LSymI, LBodyEnd, LResIdx, LAsmLast: Integer;
       LState: TFwd;
       LSev: TPasSeverity;
-      LHints, LWarns, LRetWarn: Boolean;
+      LHints, LWarns, LRetWarn, LAsmResult: Boolean;
       LName: string;
-      LRow: Integer;
+      LRow, LGuard, LSaveNoRetTok, LSaveHitN: Integer;
+      LSaveRep, LSaveRep37, LSaveHeld: TFlowSet;
+      LSaveResHeld, LSaveNoRet: Boolean;
     begin
       LFKind := AKind;
       LFCtx := ACtx;
@@ -24206,6 +24859,7 @@ var
       if (LFStateTok < 0) or PastError(LBodyEnd) then
         Exit;
       LFStateTok := Min(LFStateTok, High(LM.Tree.Source.Visible));
+      LOptOn := LM.Tree.Source.OptimizationAt(LFStateTok);
       LHints := (roHints in FReportOptions) and
         LM.ReportsAt(LFStateTok, 'H2077', LSev);
       LRetWarn := LM.ReportsAt(LFStateTok, 'W1035', LSev);
@@ -24215,6 +24869,9 @@ var
         Exit;
       LVarN := 0;
       LBail := False;
+      LAsmN := 0;
+      LLabN := 0;
+      LHasGoto := False;
       LSeenN := 0;
       LDeadN := 0;
       LResSym := NIL_SYM - 1;
@@ -24239,8 +24896,26 @@ var
         Scan(AScanRoot);
         if LBail then
           Exit;
+        // A variable an asm statement names is not judged.
+        LAsmResult := False;
+        for LRow := 0 to LAsmN - 1 do
+        begin
+          LSymI := LM.Tree.Nodes[LAsm[LRow]].FirstToken;
+          LAsmLast := LM.Tree.Nodes[LAsm[LRow]].LastToken;
+          if AsmNames(LSymI, LAsmLast, 'result') or
+             ((LFuncName <> '') and
+              AsmNames(LSymI, LAsmLast, LFuncName)) then
+            LAsmResult := True;
+          for LIdx := 0 to LVarN - 1 do
+            if AsmNames(LSymI, LAsmLast,
+                 LM.Symbols[LVars[LIdx].Sym].Name) or
+               (LVars[LIdx].IsResult and LAsmResult) then
+              LVars[LIdx].Poison := True;
+        end;
         LAll := TFlowSet.FirstN(LVarN);
         SetLength(LHitOf, LVarN);
+        SetLength(LForAt, 0);
+        SetLength(LForAt, LVarN);
         LJudged := 0;
         LParamMask := 0;
         LResBit := 0;
@@ -24272,7 +24947,7 @@ var
         if (LJudged = 0) and (AKind in [ckInit, ckFinal, ckMain]) then
           Exit;
         // A function whose Result no statement names: the last number.
-        if (LResIdx < 0) and (LResSym = NIL_SYM - 1) and
+        if (LResIdx < 0) and (LResSym = NIL_SYM - 1) and not LAsmResult and
            (AKind in [ckRoutine, ckAnon]) and LRetWarn then
         begin
           LSymI := NIL_SYM;
@@ -24301,6 +24976,7 @@ var
         // Backward: the stores nothing reads.
         LBrk := 0;
         LCnt := 0;
+        LCondUses := 0;
         LHand := 0;
         LHold := 0;
         LLoopDepth := 0;
@@ -24309,7 +24985,19 @@ var
         // Result is read where the body ends - when its end is reached: a
         // body that never completes (it ends in a raise, a noreturn call, a
         // loop for ever) reads it at its Exits alone.
-        if BodyEnds(ARoot) then
+        LEndsBody := not LHasGoto and BodyEnds(ARoot);
+        // A body with labels: the weak walk until what is read from each
+        // label on stands (the set of a jump is its label's).
+        if LHasGoto then
+        begin
+          LGuard := 0;
+          repeat
+            LLabChanged := False;
+            Live(ARoot, LResBit, False);
+            Inc(LGuard);
+          until not LLabChanged or (LGuard > 64);
+        end;
+        if LEndsBody then
           Live(ARoot, 0, True)
         else
           Live(ARoot, LResBit, True);
@@ -24318,6 +25006,7 @@ var
         LFinDepth := 0;
         LFinPendN := 0;
         LLate := False;
+        LNoRetFirst := False;
         LHasLate := False;
         LNoRet := False;
         LNoRetTok := -1;
@@ -24339,15 +25028,53 @@ var
           LState.Init := LState.Init or (LAll and not LJudged);
           LRow := LHitN;
           FwdStmt(ARoot, LState);
-          LeaveBody(LState, LBodyEnd + 1);
+          // A body whose end dcc reads as never reached (BodyEnds) leaves
+          // by its Exits alone, whatever a Continue lets through.
+          if not LEndsBody then
+            LeaveBody(LState, LBodyEnd + 1);
           if LHasLate and (AKind in [ckRoutine, ckAnon]) and
              (LBodyEnd >= 0) then
           begin
             // The second reading: a case over every value of an
             // enumeration is open.
+            // The first reading's place of W1035 stays; the second adds
+            // one where the first found none.
             LLate := True;
-            LNoRet := False;
-            LNoRetTok := -1;
+            LNoRetFirst := LNoRet;
+            // The jumps: walked without a word until what every jump to
+            // a label leaves assigned stands.
+            if LHasGoto then
+            begin
+              LGuard := 0;
+              repeat
+                LSaveRep := LReported;
+                LSaveRep37 := LReported37;
+                LSaveHeld := LHeldU;
+                LSaveResHeld := LResHeld;
+                LSaveNoRet := LNoRet;
+                LSaveNoRetTok := LNoRetTok;
+                LSaveHitN := LHitN;
+                LLabChanged := False;
+                LState.Live := True;
+                LState.ForU := 0;
+                LState.Init := 0;
+                for LIdx := 0 to LVarN - 1 do
+                  if not LVars[LIdx].Uninit then
+                    LState.Init := LState.Init or (TFlowSet.Bit(LIdx));
+                LState.Init := LState.Init or (LAll and not LJudged);
+                LFinPendN := 0;
+                FwdStmt(ARoot, LState);
+                LFinPendN := 0;
+                LReported := LSaveRep;
+                LReported37 := LSaveRep37;
+                LHeldU := LSaveHeld;
+                LResHeld := LSaveResHeld;
+                LNoRet := LSaveNoRet;
+                LNoRetTok := LSaveNoRetTok;
+                LHitN := LSaveHitN;
+                Inc(LGuard);
+              until not LLabChanged or (LGuard > 64);
+            end;
             LState.Live := True;
             LState.ForU := 0;
             LState.Init := 0;
@@ -24356,7 +25083,8 @@ var
                 LState.Init := LState.Init or (TFlowSet.Bit(LIdx));
             LState.Init := LState.Init or (LAll and not LJudged);
             FwdStmt(ARoot, LState);
-            LeaveBody(LState, LBodyEnd + 1);
+            if not LEndsBody then
+              LeaveBody(LState, LBodyEnd + 1);
           end
           else if LHasLate then
             LResHeld := True;

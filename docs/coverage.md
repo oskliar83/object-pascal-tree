@@ -544,33 +544,40 @@ purpose: dcc judges the 31 heaviest variables of a body and PasTree every
 one, so in a body past that limit PasTree reports rows dcc is silent
 about (each one dcc's own once the body is cut down to the variable).
 
-- **A body with a label / `goto`, or with an `asm` statement, is not
-  judged** (dcc follows the jumps; the 32-bit compiler judges around an
-  `asm` statement).
-- **Not judged variables**: one of a type parameter `T` (and a Result of
-  one), the `E` of an `on` clause.
-- **H2077**: the store before `V := V` (the copy's read is kept, dcc's
-  reading with optimization off; with it on dcc drops the copy); an in-place
-  store through a cast (`V :=
-  Integer(V) + 1` in a loop); the stores feeding a dead right side whose
-  call-or-not is not known here (a property not read to its getter, `Pos`
-  for the 32-bit compiler); stores inside a branch of a condition that may
-  be a constant (one that names no variable, field or call and is not
-  folded here; `Length` of a string is a run-time value).
-- **W1036**: a read after an `Exit` inside a loop (dcc reports it at the
-  routine's `end` line); the element variable of a `for .. in` read after
-  the loop; a cast of a pointer to a string type, of a `Comp` / `Real48`
-  through `Double`; a variable assigned in every branch of a `case` whose
+- **A body with a label / `goto`** is judged (the jumps are followed).
+  Not said: what is unassigned at a label that only a jump back reaches
+  (`goto M; L: Use(V); Exit; M: if C then V := 1; goto L;` - dcc: W1036
+  at the read); what the second reading adds in a main block or an
+  initialization part (dcc: at the `end.` line); a dead store before a
+  jump is not followed into what its right side read (as dcc: the cascade
+  stops at a jump); what is unassigned after an `Exit(E)` that stands
+  right before a label.
+- **A body with an `asm` statement** is judged as the 32-bit compiler
+  judges it: the statement falls through and a variable it names is not
+  judged.
+- **A variable of a type parameter `T`**: a member of it is not followed
+  (`W.Free` over an unassigned `W: T` with a `class` constraint is W1036
+  for dcc); what the right side of a dead store of one reads is not said.
+- **H2077**: an in-place store through a cast outside the probed rule - to
+  a distinct type of more bytes (`type Integer` over a Byte), over a
+  subrange or a character (`V := Char(Ord(V) + 1)`), under parentheses
+  around the cast, `Inc(Integer(V))`; the stores feeding a dead right side
+  whose call-or-not is not known here (a property not read to its getter,
+  `Pos` for the 32-bit compiler - a matter of what dcc32 inlines); stores
+  inside a branch of a condition that may be a constant (one that names no
+  variable, field or call and is not folded here; `Length` of a string is
+  a run-time value).
+- **W1036**: a read after an `Exit` in a loop outside the probed places -
+  in a `repeat` whose following statements assign the variable, in a `for
+  .. in` over a dynamic array (dcc: at the `for` line), under a branch of a
+  `repeat` / `for` (no verdict on what is unassigned there); the element
+  of a `for .. in` over a collection whose type is not known here (a set
+  constructor); a variable assigned in every branch of a `case` whose
   labels the checks did not read.
-- **W1035 / W1036 after a noreturn call - or a failing assertion - nested
-  inside a `try`** (`try if C then V := 1 else Fatal; finally .. end;
-  Use(V);` - dcc reads the code after it as reached and reports, W1036 at
-  the routine's `end` line).
-- **`repeat .. Continue .. until`**: dcc does not read the `Continue` as a
-  way to the `until`; a store after such a loop it calls dead is not
-  reported.
-- **W1037**: a counter undefined on one of two ways to the read (dcc
-  reports at the `for` line); a row dcc prints twice is said once.
+- **W1037**: of two loops that reach one read from outside their
+  statements dcc reports each at its `for` line, PasTree the last; a row
+  dcc prints twice (a read inside a later loop, a body with `Continue`, a
+  loop inside a `while`) is said once.
 - **No verdict by design**: a variable passed to a callee no pass settled
   (an overload not chosen, a procedural value, a late-bound call), written
   to a property whose setter cannot be read, cast to a record or array
