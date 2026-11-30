@@ -24428,17 +24428,27 @@ var
       uses of the body's unit (or it is the unit's own, read earlier) and
       its needs are met there - then its needs are the body's; otherwise the
       call stayed and its unit is needed. After the body: the units of the
-      routine's parameter, result and local types. Whatever is not sure of
-      a body - a name not bound, a `with`, a cast to another unit's type, a
-      generic - makes the routine unknown, and nothing is said of its calls;
-      a library unit read for its interface has no body here at all. }
+      routine's own types - its parameters', then its result's, then its
+      locals', a type of any kind (probe i06: 16 kinds, an alias of a
+      builtin alone asks for nothing). After those, in the order of the
+      text: the units of the types the body passes THROUGH with no name of
+      theirs written - the result and parameter types of every routine it
+      calls, the type of every field and property it reads or writes (i06,
+      i07). A field's own unit is not needed (`V.A` with V of another unit's
+      record or class type), and a variable's type is not known to be: a
+      copy asks for nothing, an operator or a literal stored into it may.
+      Whatever is not sure of a body - a name not bound, a `with`, a cast to
+      another unit's type, a generic - makes the routine unknown, and
+      nothing is said of its calls; a library unit read for its interface
+      has no body here at all. }
     type
       TInlNeed = record
         Known: Boolean;
         Ordered: TArray<Integer>;   // units, in the order the body names them
         Loose: TArray<Integer>;     // units it needs, the place not known
         Maybe: TArray<Integer>;     // units it may need
-        Types: TArray<Integer>;     // the units of its declared types
+        Types: TArray<Integer>;     // its own types': parameters, result, locals
+        Typed: TArray<Integer>;     // the types its calls and fields pass through
       end;
     var
       LNeeds: TDictionary<Int64, TInlNeed>;
@@ -24723,104 +24733,193 @@ var
             Result := XCatOf(CanonTypeX(XPlain(AMid, LT.ExprType[ANode])));
         end;
 
-        // The declared types of the symbol: its units may be needed.
-        procedure LooseTypes(ABMid, ABSym: Integer);
-        var
-          LB: TPasSemaModel;
-          LDecl, LKid: Integer;
-          LSure: Boolean;
-        begin
-          LB := FModels[ABMid];
-          if LB.Tree.Nodes = nil then
-            Exit;
-          LSure := True;
-          case LB.Symbols[ABSym].Kind of
-            skRoutine:
-              begin
-                LDecl := LB.Symbols[ABSym].DeclNode;
-                while (LDecl <> NIL_NODE) and
-                      (LB.Tree.Nodes[LDecl].Kind <> nkRoutine) do
-                  LDecl := LB.Tree.Nodes[LDecl].Parent;
-                if LDecl = NIL_NODE then
-                  Exit;
-                LKid := LB.Tree.Nodes[LDecl].FirstChild;
-                while LKid <> NIL_NODE do
-                begin
-                  if LB.Tree.Nodes[LKid].Kind = nkRoutineBody then
-                    Break;
-                  // A result's or a parameter's type may be needed (`O :=
-                  // GetY` is; `Result := O.Prop` of a class type is not).
-                  if not (nfName in LB.Tree.Nodes[LKid].Flags) and
-                     (LB.Tree.Nodes[LKid].Kind <> nkDirective) then
-                    TypeNodeUnits(ABMid, LKid, LNeed.Maybe, LSure);
-                  LKid := LB.Tree.Nodes[LKid].NextSibling;
-                end;
-              end;
-            skVar, skConst, skField, skProperty:
-              TypeNodeUnits(ABMid, LB.Symbols[ABSym].TypeNode, LNeed.Maybe,
-                LSure);
-          end;
-        end;
-
-        // A type of the routine's own heading or of a local: a parameter's
-        // and a record's unit is needed - the unit that DECLARES the type,
-        // not an alias's -, any other's may be.
-        procedure OwnType(ANode: Integer; AParam: Boolean);
+        // A type written in the unit ABMid as the type of a parameter, a
+        // result, a local, a field or a property: its unit is needed - the
+        // unit that DECLARES the type, not an alias's -, whatever kind the
+        // type is; a generic instance's and a type written in place may be.
+        procedure TypeNeed(ABMid, ANode: Integer; var AList: TArray<Integer>);
         var
           LX: TSemaXType;
-          LB: TPasSemaModel;
+          LB, LD: TPasSemaModel;
         begin
           if ANode = NIL_NODE then
             Exit;
-          if not (LT.Tree.Nodes[ANode].Kind in [nkIdent, nkMember]) then
+          LB := FModels[ABMid];
+          if (LB.Tree.Nodes = nil) or not HintText(LB) then
           begin
-            TypeNodeUnits(AMid, ANode, LNeed.Maybe, LNeed.Known);
+            LNeed.Known := False;
             Exit;
           end;
-          LX := CanonTypeX(ResolveTypeExprNested(AMid, ANode));
+          if not (LB.Tree.Nodes[ANode].Kind in [nkIdent, nkMember]) then
+          begin
+            TypeNodeUnits(ABMid, ANode, LNeed.Maybe, LNeed.Known);
+            Exit;
+          end;
+          LX := CanonTypeX(ResolveTypeExprNested(ABMid, ANode));
           if not XValid(LX) or (FModels[LX.UnitId] = nil) then
           begin
             LNeed.Known := False;
             Exit;
           end;
-          LB := FModels[LX.UnitId];
-          if (sfBuiltin in LB.Symbols[LX.Sym].Flags) or
-             (LB.Symbols[LX.Sym].Kind = skBuiltinType) then
+          LD := FModels[LX.UnitId];
+          if (sfBuiltin in LD.Symbols[LX.Sym].Flags) or
+             (LD.Symbols[LX.Sym].Kind = skBuiltinType) then
             Exit;
-          if LB.Symbols[LX.Sym].Kind <> skType then
+          if LD.Symbols[LX.Sym].Kind <> skType then
           begin
             LNeed.Known := False;
             Exit;
           end;
-          if (AParam or (XCatOf(LX) = tcRecord)) and (LX.Inst = NIL_INST) then
-            AddUnit(LNeed.Types, LX.UnitId)
+          if LX.Inst = NIL_INST then
+            AddUnit(AList, LX.UnitId)
           else
             AddUnit(LNeed.Maybe, LX.UnitId);
         end;
 
-        // The types of a parameter list or a var section: of each
-        // declaration the child that is no name.
-        procedure OwnTypesOf(AList: Integer; AParam: Boolean);
+        // The types of a parameter list or a var section of the unit ABMid:
+        // of each declaration the child that is no name.
+        procedure TypesOfList(ABMid, AList: Integer;
+          var ATarget: TArray<Integer>);
         var
+          LB: TPasSemaModel;
           LDecl, LKid: Integer;
         begin
-          LDecl := LT.Tree.Nodes[AList].FirstChild;
+          LB := FModels[ABMid];
+          LDecl := LB.Tree.Nodes[AList].FirstChild;
           while LDecl <> NIL_NODE do
           begin
-            LKid := LT.Tree.Nodes[LDecl].FirstChild;
+            LKid := LB.Tree.Nodes[LDecl].FirstChild;
             while LKid <> NIL_NODE do
             begin
-              if not ((LT.Tree.Nodes[LKid].Kind = nkIdent) and
-                      (nfName in LT.Tree.Nodes[LKid].Flags)) and
-                 (LT.Tree.Nodes[LKid].Kind <> nkAttrGroup) then
+              if not ((LB.Tree.Nodes[LKid].Kind = nkIdent) and
+                      (nfName in LB.Tree.Nodes[LKid].Flags)) and
+                 (LB.Tree.Nodes[LKid].Kind <> nkAttrGroup) then
               begin
-                OwnType(LKid, AParam);
+                TypeNeed(ABMid, LKid, ATarget);
                 Break;   // what follows is a default value, an initializer
               end;
-              LKid := LT.Tree.Nodes[LKid].NextSibling;
+              LKid := LB.Tree.Nodes[LKid].NextSibling;
             end;
-            LDecl := LT.Tree.Nodes[LDecl].NextSibling;
+            LDecl := LB.Tree.Nodes[LDecl].NextSibling;
           end;
+        end;
+
+        // The parameter and result types a routine heading of the unit ABMid
+        // writes, in that order.
+        procedure HeadingTypes(ABMid, ARoutine: Integer;
+          var ATarget: TArray<Integer>);
+        var
+          LB: TPasSemaModel;
+          LKid: Integer;
+        begin
+          LB := FModels[ABMid];
+          LKid := LB.Tree.Nodes[ARoutine].FirstChild;
+          while (LKid <> NIL_NODE) and
+                (LB.Tree.Nodes[LKid].Kind <> nkRoutineBody) do
+          begin
+            if LB.Tree.Nodes[LKid].Kind = nkParams then
+              TypesOfList(ABMid, LKid, ATarget)
+            else if not (nfName in LB.Tree.Nodes[LKid].Flags) and
+                    not (LB.Tree.Nodes[LKid].Kind in [nkDirective, nkAttrGroup,
+                      nkGenericParams]) then
+              TypeNeed(ABMid, LKid, ATarget);
+            LKid := LB.Tree.Nodes[LKid].NextSibling;
+          end;
+        end;
+
+        // The heading that declares the routine: its declaration's.
+        function DeclRoutine(ABMid, ABSym: Integer): Integer;
+        var
+          LB: TPasSemaModel;
+        begin
+          LB := FModels[ABMid];
+          Result := NIL_NODE;
+          if LB.Tree.Nodes = nil then
+            Exit;
+          Result := LB.Symbols[ABSym].DeclNode;
+          while (Result <> NIL_NODE) and (Result <= High(LB.Tree.Nodes)) and
+                (LB.Tree.Nodes[Result].Kind <> nkRoutine) do
+            Result := LB.Tree.Nodes[Result].Parent;
+          if Result > High(LB.Tree.Nodes) then
+            Result := NIL_NODE;
+        end;
+
+        // The declared types of a symbol the body touches. A routine called:
+        // its result's and its parameters' units are needed (`G := GetY`,
+        // `Take(G)`, a call whose value is dropped - probe i06, 16 kinds of
+        // type each); a field's and a property's type likewise (`R.F :=
+        // R2.F`). A variable's and a typed constant's may be: a copy asks
+        // for nothing, an operator's value or a literal stored may.
+        procedure LooseTypes(ABMid, ABSym: Integer);
+        var
+          LB: TPasSemaModel;
+          LDecl: Integer;
+          LSure: Boolean;
+        begin
+          LB := FModels[ABMid];
+          if LB.Tree.Nodes = nil then
+          begin
+            LNeed.Known := False;
+            Exit;
+          end;
+          LSure := True;
+          case LB.Symbols[ABSym].Kind of
+            skRoutine:
+              begin
+                LDecl := DeclRoutine(ABMid, ABSym);
+                if LDecl = NIL_NODE then
+                  LNeed.Known := False
+                else
+                  HeadingTypes(ABMid, LDecl, LNeed.Typed);
+              end;
+            skField, skProperty:
+              TypeNeed(ABMid, LB.Symbols[ABSym].TypeNode, LNeed.Typed);
+            skVar, skConst:
+              TypeNodeUnits(ABMid, LB.Symbols[ABSym].TypeNode, LNeed.Maybe,
+                LSure);
+          end;
+        end;
+
+        // A routine reached through a value (`V.Free`, `C.Create`): the
+        // unit of the value's class is needed, wherever the routine is
+        // declared; its place in the order is not known.
+        procedure ThroughValue(ANode, ABMid: Integer);
+        var
+          LUp, LQual, LQMid, LQSym: Integer;
+          LX: TSemaXType;
+          LD: TPasSemaModel;
+        begin
+          LUp := LT.Tree.Nodes[ANode].Parent;
+          if (KindIn(LUp) <> nkMember) or (LT.Tree.LastChild(LUp) <> ANode) then
+            Exit;
+          LQual := LT.Tree.Nodes[LUp].FirstChild;
+          if LQual = ANode then
+            Exit;
+          // A type's or a unit's name before the dot is no value.
+          if (KindIn(LQual) = nkIdent) and
+             BoundIn(LT, AMid, LQual, LQMid, LQSym) and
+             (FModels[LQMid].Symbols[LQSym].Kind in [skType, skUnitRef,
+               skBuiltinType]) then
+            Exit;
+          LX := XNil;
+          if not (LT.ExprTypeX.TryGetValue(LQual, LX) and XValid(LX)) then
+            if (LQual >= 0) and (LQual <= High(LT.ExprType)) and
+               (LT.ExprType[LQual] <> NIL_SYM) then
+              LX := XPlain(AMid, LT.ExprType[LQual])
+            else
+              Exit;
+          LX := CanonTypeX(LX);
+          if not XValid(LX) or (FModels[LX.UnitId] = nil) or
+             (LX.UnitId = ABMid) then
+            Exit;
+          LD := FModels[LX.UnitId];
+          if (sfBuiltin in LD.Symbols[LX.Sym].Flags) or
+             (LD.Symbols[LX.Sym].Kind <> skType) then
+            Exit;
+          if LX.Inst = NIL_INST then
+            AddUnit(LNeed.Loose, LX.UnitId)
+          else
+            AddUnit(LNeed.Maybe, LX.UnitId);
         end;
 
         // An inline routine the body calls: expanded here, or still a call.
@@ -24862,7 +24961,7 @@ var
             Exit;
           end;
           // Its own needs not met in this unit (H2443 there): the call stays.
-          LAll := LG.Ordered + LG.Types + LG.Loose;
+          LAll := LG.Ordered + LG.Types + LG.Typed + LG.Loose;
           for LIdx := 0 to High(LAll) do
             if not UnitUses(AMid, LAll[LIdx], False) then
             begin
@@ -24879,6 +24978,8 @@ var
             AddUnit(LNeed.Ordered, LG.Ordered[LIdx]);
           for LIdx := 0 to High(LG.Types) do
             AddUnit(LNeed.Loose, LG.Types[LIdx]);
+          for LIdx := 0 to High(LG.Typed) do
+            AddUnit(LNeed.Loose, LG.Typed[LIdx]);
           for LIdx := 0 to High(LG.Loose) do
             AddUnit(LNeed.Loose, LG.Loose[LIdx]);
           for LIdx := 0 to High(LG.Maybe) do
@@ -25064,18 +25165,30 @@ var
                 LooseTypes(LBMid, LBSym);
               end;
             skField:
+              // A field is an offset: the unit of its record or class is
+              // not needed for it (`V.A`, V a variable of another unit's
+              // type - probe i06 RecField, ClsField, PtrDeref); the unit
+              // of the field's own type is - but for a record a member is
+              // selected from at once, which is an offset again
+              // (`V.FRec.A`, NestedField).
               begin
-                // A record's field is an offset: its unit is the type's,
-                // after the body; a class's is needed, where is not known.
-                LScope := LB.Symbols[LBSym].Scope;
-                if (LScope <> NIL_SCOPE) and
-                   (LB.Scopes[LScope].OwnerNode <> NIL_NODE) and
-                   (LB.Tree.Nodes <> nil) and
-                   (LB.Tree.Nodes[LB.Scopes[LScope].OwnerNode].Kind in
-                    [nkRecordType, nkObjectType]) then
-                  AddUnit(LNeed.Types, LBMid)
-                else
-                  AddUnit(LNeed.Loose, LBMid);
+                LUp := LT.Tree.Nodes[ANode].Parent;
+                if (KindIn(LUp) = nkMember) and
+                   (LT.Tree.LastChild(LUp) = ANode) then
+                begin
+                  ANode := LUp;
+                  LUp := LT.Tree.Nodes[ANode].Parent;
+                end;
+                if (KindIn(LUp) = nkMember) and
+                   (LT.Tree.Nodes[LUp].FirstChild = ANode) then
+                  case CatIn(ANode) of
+                    tcRecord: Exit;
+                    tcUnknown:
+                      begin
+                        LNeed.Known := False;
+                        Exit;
+                      end;
+                  end;
                 LooseTypes(LBMid, LBSym);
               end;
             skProperty:
@@ -25090,17 +25203,20 @@ var
                 LWrite := (KindIn(LUp) = nkAssign) and
                   (LT.Tree.Nodes[LUp].FirstChild = ANode);
                 case PropAccessor(LBMid, LBSym, LWrite, LAMid, LASym) of
-                  1: AddUnit(LNeed.Ordered, LAMid);
+                  1: ;   // a field: an offset
                   2:
-                    if sfInline in FModels[LAMid].Symbols[LASym].Flags then
-                      case InlineBody(LAMid, LASym) of
-                        1: Nested(LAMid, LASym);
-                        0: AddUnit(LNeed.Ordered, LAMid);
+                    begin
+                      if sfInline in FModels[LAMid].Symbols[LASym].Flags then
+                        case InlineBody(LAMid, LASym) of
+                          1: Nested(LAMid, LASym);
+                          0: AddUnit(LNeed.Ordered, LAMid);
+                        else
+                          LNeed.Known := False;
+                        end
                       else
-                        LNeed.Known := False;
-                      end
-                    else
-                      AddUnit(LNeed.Ordered, LAMid);
+                        AddUnit(LNeed.Ordered, LAMid);
+                      ThroughValue(ANode, LAMid);
+                    end;
                 else
                   LNeed.Known := False;
                 end;
@@ -25119,6 +25235,7 @@ var
                   end
                 else
                   AddUnit(LNeed.Ordered, LBMid);
+                ThroughValue(ANode, LBMid);
                 LooseTypes(LBMid, LBSym);
               end;
             skType:
@@ -25154,7 +25271,7 @@ var
         end;
 
       var
-        LKid, LBody: Integer;
+        LKid, LBody, LHead: Integer;
       begin
         LKey := (Int64(AMid) shl 32) or Cardinal(ASym);
         if LNeeds.TryGetValue(LKey, Result) then
@@ -25181,25 +25298,33 @@ var
         // A method: the unit of its type, before anything of its body.
         if StructSymOfNode(LT, LBody) <> NIL_SYM then
           AddUnit(LNeed.Ordered, AMid);
-        // The heading: a generic says nothing; its types come after the body.
+        // The heading: a generic says nothing; its types come after the
+        // body - the parameters', then the result's. An implementation
+        // heading may leave both out: the declaration's are read.
+        LHead := DeclRoutine(AMid, ASym);
+        if LHead = NIL_NODE then
+          LHead := LImpl;
         LKid := LT.Tree.Nodes[LImpl].FirstChild;
         while LKid <> LBody do
         begin
           if KindIn(LKid) = nkGenericParams then
             Exit;
-          if KindIn(LKid) = nkParams then
-            OwnTypesOf(LKid, True)
-          else if not (nfName in LT.Tree.Nodes[LKid].Flags) and
-                  not (KindIn(LKid) in [nkDirective, nkAttrGroup]) then
-            OwnType(LKid, False);
           LKid := LT.Tree.Nodes[LKid].NextSibling;
         end;
+        LKid := LT.Tree.Nodes[LHead].FirstChild;
+        while LKid <> NIL_NODE do
+        begin
+          if KindIn(LKid) = nkGenericParams then
+            Exit;
+          LKid := LT.Tree.Nodes[LKid].NextSibling;
+        end;
+        HeadingTypes(AMid, LHead, LNeed.Types);
         LKid := LT.Tree.Nodes[LBody].FirstChild;
         while (LKid <> NIL_NODE) and LNeed.Known do
         begin
           case KindIn(LKid) of
             nkVarSec:
-              OwnTypesOf(LKid, False);
+              TypesOfList(AMid, LKid, LNeed.Types);
             nkBlock:
               Walk(LKid);
           else
@@ -25213,27 +25338,67 @@ var
         LNeeds[LKey] := Result;
       end;
 
-      // dcc's name of the inline routine: its implementation heading's.
+      // dcc's name of the class operator declared as ALower ('add'): the
+      // name its hints print after the type, `TRec.&op_Addition` (probe-b7
+      // o01, each of them). '' for one not seen there.
+      function OperatorInternal(const ALower: string): string;
+      const
+        CNames: array[0..20, 0..1] of string = (
+          ('add', 'Addition'), ('subtract', 'Subtraction'),
+          ('multiply', 'Multiply'), ('divide', 'Division'),
+          ('intdivide', 'IntDivide'), ('modulus', 'Modulus'),
+          ('leftshift', 'LeftShift'), ('rightshift', 'RightShift'),
+          ('bitwiseand', 'BitwiseAnd'), ('bitwiseor', 'BitwiseOr'),
+          ('bitwisexor', 'BitwiseXOR'), ('negative', 'UnaryNegation'),
+          ('positive', 'UnaryPlus'), ('logicalnot', 'LogicalNot'),
+          ('equal', 'Equality'), ('notequal', 'Inequality'),
+          ('lessthan', 'LessThan'), ('lessthanorequal', 'LessThanOrEqual'),
+          ('greaterthan', 'GreaterThan'),
+          ('greaterthanorequal', 'GreaterThanOrEqual'), ('in', 'In'));
+      var
+        LIdx: Integer;
+      begin
+        Result := '';
+        for LIdx := Low(CNames) to High(CNames) do
+          if CNames[LIdx, 0] = ALower then
+            Exit('&op_' + CNames[LIdx, 1]);
+      end;
+
+      // dcc's name of the inline routine: its implementation heading's - an
+      // operator's last part as the compiler names it.
       function InlineName(AMid, ASym: Integer): string;
       var
         LT: TPasSemaModel;
         LImpl, LKid: Integer;
+        LLast, LOwner: string;
       begin
         Result := '';
         LT := FModels[AMid];
         if not LT.InlineImpl.TryGetValue(ASym, LImpl) or not HintText(LT) then
           Exit;
+        LLast := '';
+        LOwner := '';
         LKid := LT.Tree.Nodes[LImpl].FirstChild;
         while LKid <> NIL_NODE do
         begin
           if (LT.Tree.Nodes[LKid].Kind = nkIdent) and
              (nfName in LT.Tree.Nodes[LKid].Flags) then
           begin
+            LOwner := Result;
+            LLast := LT.Tree.NodeText(LKid);
             if Result <> '' then
               Result := Result + '.';
-            Result := Result + LT.Tree.NodeText(LKid);
+            Result := Result + LLast;
           end;
           LKid := LT.Tree.Nodes[LKid].NextSibling;
+        end;
+        if LT.RoutineHead(ASym) = rhOperator then
+        begin
+          LLast := OperatorInternal(LowerCase(LLast));
+          if (LLast = '') or (LOwner = '') then
+            Result := ''
+          else
+            Result := LOwner + '.' + LLast;
         end;
       end;
 
@@ -25247,9 +25412,129 @@ var
           Result := LT.DeclUnitName;
       end;
 
+      { The token whose line dcc gives an assignment or a call statement
+        (dcc64 / dcc32 37.0, 2026-11-30, probe-b7 r03 - r06: 130 statements).
+        A statement has its own first line when something stands before it
+        in its list, and when it is the one statement a `then`, `else`,
+        `do`, case arm or `on` takes. Two places differ:
+        - the FIRST statement of a list that has no line yet - a list of
+          two statements or more (a routine's body, a begin block, the
+          lists of `repeat`, `finally`, `except` and a case's `else`), the
+          block of a `try` and an initialization section, of one statement
+          too: an assignment stands at the first line of its right side,
+          `Inc` / `Dec` at their second argument's, any other at its own;
+        - the statement a `with` takes - directly, or as the one statement
+          of its begin block - stands at the line of the `with` (of the
+          outermost, for `with A do with B do`), unless the `with` is
+          itself the first statement of such a list: then at its own first
+          line. Write / Writeln / Read / Readln keep their own line. }
+      function SimpleStmtTok(AStmt, AOwn: Integer): Integer;
+
+        function IsList(ANode: Integer): Boolean;
+        begin
+          Result := KindOf(ANode) in [nkBlock, nkInitSec, nkFinalSec];
+        end;
+
+        // Has the first statement of the list no line of its own yet?
+        function Lazy(AList: Integer): Boolean;
+        begin
+          Result := (KindOf(AList) = nkInitSec) or
+            ((KindOf(AList) = nkBlock) and
+             ((Sib(Kid(AList)) <> NIL_NODE) or
+              ((KindOf(ParentOf(AList)) = nkTryStmt) and
+               (Kid(ParentOf(AList)) = AList))));
+        end;
+
+        // The line of the `with` AWith for the statement it takes: its
+        // token, or -1 for the statement's own.
+        function WithTok(AWith: Integer): Integer;
+        var
+          LCur, LUp: Integer;
+        begin
+          LCur := AWith;
+          while True do
+          begin
+            LUp := ParentOf(LCur);
+            if (KindOf(LUp) = nkWithStmt) and
+               (LM.Tree.LastChild(LUp) = LCur) then
+            begin
+              AWith := LUp;
+              LCur := LUp;
+            end
+            else if IsList(LUp) and (Kid(LUp) = LCur) then
+            begin
+              if Lazy(LUp) then
+              begin
+                if LCur = AWith then
+                  Exit(-1);
+                Break;
+              end;
+              if (KindOf(LUp) = nkBlock) and
+                 ((KindOf(ParentOf(LUp)) = nkWithStmt) or
+                  IsList(ParentOf(LUp))) then
+                LCur := LUp
+              else
+                Break;
+            end
+            else
+              Break;
+          end;
+          Result := LM.Tree.NodeLeftmostVis(AWith);
+        end;
+
+      var
+        LCur, LUp, LArg: Integer;
+        LName: string;
+      begin
+        Result := AOwn;
+        LName := '';
+        if (KindOf(AStmt) = nkExprStmt) and (KindOf(Kid(AStmt)) = nkCall) then
+          LName := BuiltinIdent(Kid(Kid(AStmt)));
+        if (LName = 'write') or (LName = 'writeln') or (LName = 'read') or
+           (LName = 'readln') then
+          Exit;
+        LCur := AStmt;
+        while True do
+        begin
+          LUp := ParentOf(LCur);
+          if (KindOf(LUp) = nkWithStmt) and (LM.Tree.LastChild(LUp) = LCur) then
+          begin
+            LArg := WithTok(LUp);
+            if LArg >= 0 then
+              Result := LArg;
+            Exit;
+          end;
+          if not IsList(LUp) or (Kid(LUp) <> LCur) then
+            Exit;
+          if Lazy(LUp) then
+            Break;
+          // The one statement of a block: the block's place decides.
+          if (KindOf(LUp) = nkBlock) and
+             ((KindOf(ParentOf(LUp)) = nkWithStmt) or
+              IsList(ParentOf(LUp))) then
+            LCur := LUp
+          else
+            Exit;
+        end;
+        if LCur <> AStmt then
+          Exit;
+        // The first statement of a list with no line yet.
+        if KindOf(AStmt) = nkAssign then
+          Result := LM.Tree.NodeLeftmostVis(LM.Tree.LastChild(AStmt))
+        else if (LName = 'inc') or (LName = 'dec') then
+        begin
+          LArg := Sib(Kid(Kid(AStmt)));
+          if LArg <> NIL_NODE then
+            LArg := Sib(LArg);
+          if LArg <> NIL_NODE then
+            Result := LM.Tree.NodeLeftmostVis(LArg);
+        end;
+      end;
+
       // The statement the node stands in, and the token its row is at: the
-      // statement's first; an inline variable's at its value, Exit's at its
-      // argument.
+      // statement's first - an assignment's and a call statement's as dcc
+      // gives it (SimpleStmtTok); an inline variable's at its value, Exit's
+      // at its argument.
       function RowTokOf(ANode: Integer; out AStmt: Integer): Integer;
       var
         LCur, LArg: Integer;
@@ -25286,7 +25571,9 @@ var
           LArg := Sib(Kid(Kid(AStmt)));
           if LArg <> NIL_NODE then
             Result := LM.Tree.NodeLeftmostVis(LArg);
-        end;
+        end
+        else if KindOf(AStmt) in [nkAssign, nkExprStmt] then
+          Result := SimpleStmtTok(AStmt, Result);
       end;
 
       // The inline routine the name ANode calls, when it is a call: a
@@ -25361,9 +25648,10 @@ var
       var
         LNeed: TInlNeed;
         LStmt, LRowTok, LCtx, LEnd, LState, LIdx, LFirst, LOther, LRoutine,
-          LKid, LREnd: Integer;
+          LKid, LREnd, LShort: Integer;
         LKind: TCtxKind;
-        LInline, LMissing: Boolean;
+        LInline: Boolean;
+        LAll: TArray<Integer>;
         LName, LUnit: string;
         LSlot: TPair<Integer, Integer>;
       begin
@@ -25391,8 +25679,7 @@ var
         // H2445 first: an inline routine of this unit calling one whose unit
         // is named in the implementation uses alone - whatever else the
         // callee needs (probe-b7 r01, a library unit's inline getter). At the
-        // routine's end; a call under `and` / `or` is said elsewhere (at its
-        // statement in the one probe) and is left out.
+        // routine's end, or at the statement for a call under `and` / `or`.
         if (LM.Tree.Nodes[0].Kind = nkUnit) and (LKind = ckRoutine) and
            UnitUses(AId, ATMid, False) and not UnitUses(AId, ATMid, True) then
         begin
@@ -25416,16 +25703,60 @@ var
               end;
           if LInline then
           begin
+            // Under a short-circuit `and` / `or` the row stands at the
+            // statement's line - but for the two operands of the `and` an
+            // `if` with no `else` tests, which are conditions of their own
+            // (probe-b7 h01 - h03: `if A and B then` at the end, `if (A and
+            // B) and C then` A and B at the statement and C at the end; an
+            // `or`, an `if` with an `else`, `while` and `until` always at
+            // the statement). {$B+} at the token after the operator's
+            // operands makes it a plain operator.
+            LShort := NIL_NODE;
             LKid := ParentOf(ANode);
             while (LKid <> NIL_NODE) and (LKid <> LStmt) do
             begin
               if (KindOf(LKid) = nkBinaryOp) and
                  (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LKid].Aux) in
                   [tkAnd, tkOr]) then
-                Exit;
+                case CatOfExpr(LKid) of
+                  tcBoolean:
+                    if not LM.Tree.Source.BoolEvalAt(
+                         Min(LM.Tree.Nodes[LKid].LastToken + 1,
+                           High(LM.Tree.Source.Visible))) then
+                    begin
+                      LShort := LKid;
+                      Break;
+                    end;
+                  tcInteger: ;
+                else
+                  Exit;   // which operator it is: not known
+                end;
               LKid := ParentOf(LKid);
             end;
             LREnd := BodyEnd(LRoutine);
+            if LShort <> NIL_NODE then
+            begin
+              LKid := NIL_NODE;
+              if KindOf(LStmt) = nkIfStmt then
+              begin
+                LKid := Kid(LStmt);
+                while KindOf(LKid) = nkParen do
+                  LKid := Kid(LKid);
+              end;
+              if (LKid = LShort) and
+                 (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LShort].Aux) =
+                  tkAnd) then
+              begin
+                // then-part and nothing after it: no `else`
+                LKid := Sib(Kid(LStmt));
+                if LKid = NIL_NODE then
+                  Exit;
+                if Sib(LKid) <> NIL_NODE then
+                  LREnd := LRowTok;
+              end
+              else
+                LREnd := LRowTok;
+            end;
             LUnit := UnitText(ATMid);
             if (LREnd >= 0) and (LUnit <> '') then
               AddHit(ANode, LREnd, LState, -1, 'H2445',
@@ -25436,20 +25767,21 @@ var
         LNeed := NeedsOf(ATMid, ATSym, 0);
         if not LNeed.Known then
           Exit;
+        // The first unit missing: of the body's names, then of the
+        // routine's own types, then of the types the body passes through.
         LFirst := -1;
-        for LIdx := 0 to High(LNeed.Ordered) do
-          if not UnitUses(AId, LNeed.Ordered[LIdx], False) then
+        LAll := LNeed.Ordered + LNeed.Types + LNeed.Typed;
+        for LIdx := 0 to High(LAll) do
+          if not UnitUses(AId, LAll[LIdx], False) then
           begin
-            LFirst := LNeed.Ordered[LIdx];
+            LFirst := LAll[LIdx];
             Break;
           end;
-        LMissing := LFirst >= 0;
         for LIdx := 0 to High(LNeed.Maybe) do
           if not UnitUses(AId, LNeed.Maybe[LIdx], False) and
              (LNeed.Maybe[LIdx] <> LFirst) and
-             not InList(LNeed.Ordered, LNeed.Maybe[LIdx]) and
-             not InList(LNeed.Loose, LNeed.Maybe[LIdx]) and
-             not InList(LNeed.Types, LNeed.Maybe[LIdx]) then
+             not InList(LAll, LNeed.Maybe[LIdx]) and
+             not InList(LNeed.Loose, LNeed.Maybe[LIdx]) then
             Exit;   // needed or not: not known
         LOther := -1;
         for LIdx := 0 to High(LNeed.Loose) do
@@ -25457,18 +25789,10 @@ var
              (LNeed.Loose[LIdx] <> LFirst) then
           begin
             // Needed, its place in the order not known: said only alone.
-            if LMissing or
+            if (LFirst >= 0) or
                ((LOther >= 0) and (LOther <> LNeed.Loose[LIdx])) then
               Exit;
             LOther := LNeed.Loose[LIdx];
-          end;
-        for LIdx := 0 to High(LNeed.Types) do
-          if not UnitUses(AId, LNeed.Types[LIdx], False) and
-             (LNeed.Types[LIdx] <> LFirst) then
-          begin
-            if (LOther >= 0) and (LOther <> LNeed.Types[LIdx]) then
-              Exit;   // two of them: which comes first is not known
-            LOther := LNeed.Types[LIdx];
           end;
         if LFirst < 0 then
           LFirst := LOther;
@@ -25481,15 +25805,141 @@ var
           Format(SH2443_InlineUnitMissing, [LName, LUnit]));
       end;
 
+      { An operator over a record: the call of its `class operator`, when
+        which one the compiler took is certain - the operand types declare
+        exactly ONE operator of the token's name and arity between them,
+        and the operands go to its parameters (probe-b7 o01: `R + R2`, `-R`,
+        `R = R2`, `I in R`, `R + 1`). With overloads to choose among, and
+        for the conversions the compiler adds itself (Implicit, Explicit,
+        Inc / Dec, Trunc / Round), nothing is said. }
+      procedure OperatorCall(ANode: Integer);
+      var
+        LOp: TPasTokenKind;
+        LUnary: Boolean;
+        LL, LR, LCount, LFoundMid, LFoundSym: Integer;
+        LXL, LXR: TSemaXType;
+        LN0, LN1: string;
+
+        function OperandX(AOpnd: Integer): TSemaXType;
+        begin
+          Result := XNil;
+          if AOpnd = NIL_NODE then
+            Exit;
+          if not (LM.ExprTypeX.TryGetValue(AOpnd, Result) and
+                  XValid(Result)) then
+            if (AOpnd <= High(LM.ExprType)) and
+               (LM.ExprType[AOpnd] <> NIL_SYM) then
+              Result := XPlain(AId, LM.ExprType[AOpnd])
+            else
+              Exit(XNil);
+          Result := CanonTypeX(Result);
+        end;
+
+        procedure Consider(const AOwner: TSemaXType);
+        var
+          LOm: TPasSemaModel;
+          LScope, LSym, LArity: Integer;
+        begin
+          if not XValid(AOwner) or (XCatOf(AOwner) <> tcRecord) then
+            Exit;
+          LOm := FModels[AOwner.UnitId];
+          LScope := LOm.Symbols[AOwner.Sym].MemberScope;
+          if (AOwner.Inst <> NIL_INST) or (LScope = NIL_SCOPE) or
+             (sfGeneric in LOm.Symbols[AOwner.Sym].Flags) then
+          begin
+            LCount := 2;   // not read: no verdict
+            Exit;
+          end;
+          LArity := 2 - Ord(LUnary);
+          for LSym in LOm.Scopes[LScope].Symbols do
+            if (LOm.Symbols[LSym].Kind = skRoutine) and
+               ((LOm.Symbols[LSym].NameLower = LN0) or
+                ((LN1 <> '') and (LOm.Symbols[LSym].NameLower = LN1))) and
+               (LOm.RoutineHead(LSym) = rhOperator) and
+               (Length(XParamSyms(AOwner.UnitId, LSym)) = LArity) then
+            begin
+              Inc(LCount);
+              LFoundMid := AOwner.UnitId;
+              LFoundSym := LSym;
+            end;
+        end;
+
+      begin
+        if (LM.Tree.Nodes[ANode].Aux < 0) or
+           (LM.Tree.Nodes[ANode].Aux > High(LM.Tree.Source.Visible)) then
+          Exit;
+        LUnary := LM.Tree.Nodes[ANode].Kind = nkUnaryOp;
+        LL := Kid(ANode);
+        if LL = NIL_NODE then
+          Exit;
+        LR := Sib(LL);
+        if LUnary <> (LR = NIL_NODE) then
+          Exit;
+        LXL := OperandX(LL);
+        LXR := OperandX(LR);
+        if not ((XValid(LXL) and (XCatOf(LXL) = tcRecord)) or
+                (XValid(LXR) and (XCatOf(LXR) = tcRecord))) then
+          Exit;
+        LOp := LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ANode].Aux);
+        LN0 := '';
+        LN1 := '';
+        if LUnary then
+          case LOp of
+            tkMinus: LN0 := 'negative';
+            tkPlus: LN0 := 'positive';
+            tkNot: LN0 := 'logicalnot';
+          end
+        else
+          case LOp of
+            tkPlus: LN0 := 'add';
+            tkMinus: LN0 := 'subtract';
+            tkStar: LN0 := 'multiply';
+            tkSlash: LN0 := 'divide';
+            tkDiv: LN0 := 'intdivide';
+            tkMod: LN0 := 'modulus';
+            tkShl: LN0 := 'leftshift';
+            tkShr: LN0 := 'rightshift';
+            tkAnd: begin LN0 := 'bitwiseand'; LN1 := 'logicaland'; end;
+            tkOr: begin LN0 := 'bitwiseor'; LN1 := 'logicalor'; end;
+            tkXor: begin LN0 := 'bitwisexor'; LN1 := 'logicalxor'; end;
+            tkEqual: LN0 := 'equal';
+            tkNotEqual: LN0 := 'notequal';
+            tkLess: LN0 := 'lessthan';
+            tkLessEqual: LN0 := 'lessthanorequal';
+            tkGreater: LN0 := 'greaterthan';
+            tkGreaterEqual: LN0 := 'greaterthanorequal';
+            tkIn: LN0 := 'in';
+          end;
+        if LN0 = '' then
+          Exit;
+        LCount := 0;
+        LFoundMid := -1;
+        LFoundSym := NIL_SYM;
+        Consider(LXL);
+        if not LUnary and not (XValid(LXL) and XValid(LXR) and
+             XSameType(LXL, LXR)) then
+          Consider(LXR);
+        if (LCount <> 1) or (LFoundMid = AId) or
+           not (sfInline in FModels[LFoundMid].Symbols[LFoundSym].Flags) or
+           not XValid(RecordOperatorX(LOp, LUnary, LXL, LXR)) then
+          Exit;
+        if LNeeds = nil then
+          LNeeds := TDictionary<Int64, TInlNeed>.Create;
+        InlineCall(ANode, LFoundMid, LFoundSym);
+      end;
+
       procedure InlineRows;
       var
         LPair: TPair<Integer, TPasExtRef>;
         LT: TPasSemaModel;
-        LTMid, LTSym: Integer;
+        LTMid, LTSym, LOpNode: Integer;
       begin
         LNeeds := nil;
         LReach := nil;
         try
+          for LOpNode := 0 to High(LM.Tree.Nodes) do
+            if LM.Tree.Nodes[LOpNode].Kind in [nkBinaryOp, nkUnaryOp] then
+              OperatorCall(LOpNode);
           for LPair in LM.ExtRefMap do
           begin
             if (LPair.Key < 0) or (LPair.Key > High(LM.Tree.Nodes)) or
@@ -37744,6 +38194,18 @@ var
         end;
         Exit;
       end;
+      // A cast written through an instantiation: `TArray<Integer>(I)`,
+      // `TList<string>(P)` (probe-b7 k04).
+      if (LM.Tree.Nodes[LHead].Kind = nkTypeArgs) and
+         (LM.Tree.Nodes[LHead].FirstChild <> NIL_NODE) and
+         (LM.Tree.Nodes[LM.Tree.Nodes[LHead].FirstChild].Kind in [nkIdent,
+           nkMember]) and
+         IsTypeDesignator(LM.Tree.Nodes[LHead].FirstChild) then
+      begin
+        if LPtrCast and (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) then
+          PtrCheckCast(N, LArg);
+        Exit;
+      end;
       if not TargetSym(LHead, LMid, LSym) then
         Exit;
       LOm := FModels[LMid];
@@ -38514,17 +38976,25 @@ var
         or a whole number of a pointer's size.
       A constant is none of them, nor a Boolean target. Named as dcc names
       them: a builtin integer by its size and sign, an operator's value by
-      what it computes in. At the token after the `)`. No verdict for an
-      ordinal whose size the settings decide ($Z, the wider Booleans) where
-      it decides the message. }
+      what it computes in (in W1048 'Integer' or 'Int64', whatever its
+      sign), a nested type through its owners ('TOuter.TInner'), an
+      instance with its arguments ('TList<string>'). An enumeration has the
+      size its values need, raised to the $Z state at its declaration
+      (k04: W1077 for a 4-byte one on Win32, and W1048 against a class).
+      A class's NAME as the value is a class reference named 'class of
+      TFoo': W1076 / W1077 against an ordinal, W1048 against a class,
+      nothing against a pointer or a class reference. At the token after
+      the `)`. No verdict for an ordinal whose size the settings decide
+      (the wider Booleans, an enumeration of a unit with no text) where it
+      decides the message. }
     procedure PtrCheckCast(N, AArg: Integer);
     var
       LDX, LSX, LOrdX, LPtrX: TSemaXType;
       LDCat, LSCat, LOrdCat, LPtrCat: TSemaTypeCat;
-      LOrdIsSrc, LSizeSure: Boolean;
+      LOrdIsSrc, LSizeSure, LOpValue, LSelfRef: Boolean;
       LOrdSize, LPtrSize, LTok, LCore: Integer;
       LOpnd: TPasIntOpnd;
-      LOrdName, LPtrName, LWord: string;
+      LOrdName, LPtrName, LWord, LRefName: string;
 
       function PtrLike(ACat: TSemaTypeCat; const AX: TSemaXType): Boolean;
       begin
@@ -38532,9 +39002,36 @@ var
           ((ACat = tcArray) and IsDynArrayTypeX(CanonTypeX(AX)));
       end;
 
+      // The name of the type AX in these messages: a nested type through
+      // its owners ('TOuter.TInner'). '' under a generic owner: no row.
+      function CastName(const AX: TSemaXType): string;
+      var
+        LX: TSemaXType;
+        LT: TPasSemaModel;
+        LScope, LOwner: Integer;
+      begin
+        LX := CanonTypeX(AX);
+        Result := XTypeText(LX);
+        if not XValid(LX) or (LX.Inst <> NIL_INST) then
+          Exit;
+        LT := FModels[LX.UnitId];
+        LScope := LT.Symbols[LX.Sym].Scope;
+        while (LScope <> NIL_SCOPE) and (LScope < LT.Scopes.Count) and
+              (LT.Scopes[LScope].Kind = sckStruct) do
+        begin
+          LOwner := LT.Scopes[LScope].StructSym;
+          if (LOwner = NIL_SYM) or (sfGeneric in LT.Symbols[LOwner].Flags) or
+             (LT.Symbols[LOwner].Name = '') then
+            Exit('');
+          Result := LT.Symbols[LOwner].Name + '.' + Result;
+          LScope := LT.Symbols[LOwner].Scope;
+        end;
+      end;
+
       // W1048's name of a type: one declared in another unit than this one
       // and System carries that unit's name as it was declared
-      // ('System.Classes.TStrings'; W1076 / W1077 never do - k02). '' where
+      // ('System.Classes.TStrings', 'UK4.TFoo4.TNest'; W1076 / W1077 never
+      // do - k02, k04; nor does an instance - 'TList<string>'). '' where
       // the unit's heading cannot be read: no row.
       function UnsafeName(const AX: TSemaXType; const AName: string): string;
       var
@@ -38552,11 +39049,6 @@ var
            (sfBuiltin in LT.Symbols[LX.Sym].Flags) or
            (LT.Symbols[LX.Sym].DeclNode = NIL_NODE) then
           Exit;
-        // A type nested in another is named through its owner
-        // ('TOuter.TInner'): not composed here.
-        if (LT.Symbols[LX.Sym].Scope <> NIL_SCOPE) and
-           (LT.Scopes[LT.Symbols[LX.Sym].Scope].Kind = sckStruct) then
-          Exit('');
         if (LX.UnitId = AId) or (LT.UnitNameLower = 'system') then
           Exit;
         LUnit := LT.DeclUnitName;
@@ -38564,6 +39056,58 @@ var
           Result := ''
         else
           Result := LUnit + '.' + AName;
+      end;
+
+      // The size of the enumeration AX: what its values need, raised to
+      // the $Z state at its declaration (2.2.4).
+      function EnumBytes(const AX: TSemaXType; out ASize: Integer): Boolean;
+      var
+        LX: TSemaXType;
+        LT: TPasSemaModel;
+        LDef, LMin: Integer;
+        LFacts: TSemaOrdFacts;
+      begin
+        Result := False;
+        ASize := 1;
+        LX := CanonTypeX(AX);
+        if not XValid(LX) then
+          Exit;
+        LT := FModels[LX.UnitId];
+        if (LT = nil) or (LT.Tree.Nodes = nil) then
+          Exit;
+        LDef := TypeDefNodeOf(LX.UnitId, LX.Sym);
+        if (LDef = NIL_NODE) or
+           not (LT.Tree.Nodes[LDef].Kind in [nkEnumType, nkSubrange]) then
+          Exit;
+        LFacts := OrdFactsX(AId, NIL_NODE, LX);
+        if not LFacts.HasRange then
+          Exit;
+        if LFacts.Lo < 0 then
+        begin
+          if (LFacts.Lo >= -128) and (LFacts.Hi <= 127) then
+            ASize := 1
+          else if (LFacts.Lo >= -32768) and (LFacts.Hi <= 32767) then
+            ASize := 2
+          else
+            ASize := 4;
+        end
+        else if LFacts.Hi <= 255 then
+          ASize := 1
+        else if LFacts.Hi <= 65535 then
+          ASize := 2
+        else
+          ASize := 4;
+        // A subrange of an enumeration has the size its own bounds need:
+        // neither $Z where it is declared nor its base's size reach it
+        // (k04: `{$Z4} TSub = a1..b1` and a subrange of a 4-byte
+        // enumeration are W1076 on Win32).
+        if LT.Tree.Nodes[LDef].Kind = nkEnumType then
+        begin
+          LMin := LT.Tree.Source.MinEnumSizeAt(LT.Tree.Nodes[LDef].FirstToken);
+          if LMin > ASize then
+            ASize := LMin;
+        end;
+        Result := True;
       end;
 
     begin
@@ -38579,15 +39123,49 @@ var
          ((LM.Tree.Nodes[LCore].Kind = nkIdent) and
           LM.Tree.NodeTextEquals(LCore, 'nil')) then
         Exit;
-      // A class's NAME as the value is a class reference ('class of TFoo'
-      // in dcc's rows), and so is Self in a class method - both typed here
-      // as the instance: not judged.
+      // A class's NAME as the value is a class reference, 'class of TFoo'
+      // in dcc's rows - typed here as the instance. Self in a class method
+      // is one too; in an instance method it is the instance (k04).
+      LRefName := '';
+      LSelfRef := False;
+      if (LSCat = tcClass) and (LM.Tree.Nodes[LCore].Kind = nkIdent) and
+         LM.Tree.NodeTextEquals(LCore, 'Self') then
+      begin
+        // The method Self stands in: the outermost routine around the cast.
+        LTok := -1;
+        LOrdSize := LM.Tree.Nodes[N].Parent;
+        while LOrdSize <> NIL_NODE do
+        begin
+          if LM.Tree.Nodes[LOrdSize].Kind = nkRoutine then
+            LTok := LM.Tree.Nodes[LOrdSize].FirstToken;
+          LOrdSize := LM.Tree.Nodes[LOrdSize].Parent;
+        end;
+        if LTok < 0 then
+          Exit;
+        LSelfRef := (LM.Tree.Source.VisibleKind(LTok) = tkClass) or
+          ((LTok > 0) and (LM.Tree.Source.VisibleKind(LTok - 1) = tkClass));
+      end;
       if (LSCat = tcClass) and
-         ((LM.Tree.Nodes[LCore].Kind = nkTypeArgs) or
+         (LSelfRef or (LM.Tree.Nodes[LCore].Kind = nkTypeArgs) or
           (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
-          (IsTypeDesignator(LCore) or
-           LM.Tree.NodeTextEquals(LCore, 'Self'))) then
-        Exit;
+          IsTypeDesignator(LCore)) then
+      begin
+        LRefName := CastName(LSX);
+        if LRefName = '' then
+          Exit;
+        if LDCat = tcClass then
+        begin
+          // W1048 names the class with its unit: 'class of UK4.TFoo4'.
+          LRefName := UnsafeName(LSX, LRefName);
+          LPtrName := UnsafeName(LDX, CastName(LDX));
+          if (LRefName <> '') and (LPtrName <> '') then
+            StrEmit(N, StrTokAfter(N), 'W1048', Format(SW1048_UnsafeCast,
+              ['class of ' + LRefName, LPtrName]));
+          Exit;
+        end;
+        LRefName := 'class of ' + LRefName;
+        LSCat := tcClassOf;
+      end;
       LOrdIsSrc := LSCat in [tcInteger, tcChar, tcEnum, tcBoolean];
       if LOrdIsSrc and PtrLike(LDCat, LDX) then
       begin
@@ -38611,8 +39189,8 @@ var
         if ((LDCat = tcClass) and (LSCat in [tcPointer, tcClassOf])) or
            ((LSCat = tcClass) and (LDCat in [tcPointer, tcClassOf])) then
         begin
-          LOrdName := UnsafeName(LSX, XTypeText(CanonTypeX(LSX)));
-          LPtrName := UnsafeName(LDX, XTypeText(CanonTypeX(LDX)));
+          LOrdName := UnsafeName(LSX, CastName(LSX));
+          LPtrName := UnsafeName(LDX, CastName(LDX));
           if (LOrdName <> '') and (LPtrName <> '') then
             StrEmit(N, StrTokAfter(N), 'W1048', Format(SW1048_UnsafeCast,
               [LOrdName, LPtrName]));
@@ -38625,6 +39203,7 @@ var
         LPtrSize := 4;
       // The ordinal's size and dcc's name of it.
       LSizeSure := True;
+      LOpValue := False;
       LOrdName := '';
       case LOrdCat of
         tcInteger:
@@ -38636,8 +39215,23 @@ var
             if not LOpnd.Ok then
               Exit;
             LOrdSize := LOpnd.Size;
-            if LOrdIsSrc and
-               (LM.Tree.Nodes[LCore].Kind in [nkBinaryOp, nkUnaryOp]) then
+            LOpValue := LOrdIsSrc and
+              (LM.Tree.Nodes[LCore].Kind in [nkBinaryOp, nkUnaryOp]);
+            // `not X` is named by the type of X (k04: `TObject(not Ca)` is
+            // 'Cardinal'); of a narrower X the value's type is not known.
+            if LOpValue and (LM.Tree.Nodes[LCore].Kind = nkUnaryOp) and
+               (LM.Tree.Nodes[LCore].Aux >= 0) and
+               (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCore].Aux) =
+                tkNot) then
+            begin
+              LOrdX := GetX(LM.Tree.Nodes[LCore].FirstChild);
+              if not XValid(LOrdX) or not IntTypeOpnd(LOrdX).Ok or
+                 (IntTypeOpnd(LOrdX).Size < 4) or
+                 (IntTypeOpnd(LOrdX).Size <> LOrdSize) then
+                Exit;
+              LOpValue := False;
+            end;
+            if LOpValue then
               LOrdName := PasIntOpName(LOpnd.Size, LOpnd.Uns)
             else
               LOrdName := IntTypeName(LOrdX, IntTypeOpnd(LOrdX));
@@ -38672,13 +39266,15 @@ var
               Exit;
           end;
       else
-        // An enumeration: at most 4 bytes, which $Z decides - narrower than
-        // a 64-bit pointer whatever it says.
-        LOrdSize := 1;
-        LSizeSure := FInfo.Is64Bit;
-        LOrdName := XTypeText(CanonTypeX(LOrdX));
+        // An enumeration: at most 4 bytes, which its values and $Z decide -
+        // narrower than a 64-bit pointer whatever they say.
+        LSizeSure := EnumBytes(LOrdX, LOrdSize) or FInfo.Is64Bit;
+        LOrdName := CastName(LOrdX);
       end;
-      LPtrName := XTypeText(CanonTypeX(LPtrX));
+      if LRefName <> '' then
+        LPtrName := LRefName
+      else
+        LPtrName := CastName(LPtrX);
       // PChar is named by what it is.
       if SameText(LPtrName, 'PChar') then
         LPtrName := 'PWideChar';
@@ -38704,16 +39300,22 @@ var
           StrEmit(N, LTok, 'W1077', Format(SW1077_PointerCastMigration,
             [LPtrName, LOrdName]));
       end;
-      // A class instance against a whole number of a pointer's size.
-      // W1048 names both sides with their units; an operator's value is
-      // not named by its size there - no row.
+      // A class instance against a whole number - or an enumeration - of
+      // a pointer's size. W1048 names both sides with their units; an
+      // operator's value is 'Int64' or 'Integer' there, signed or not.
+      if LPtrCat <> tcClass then
+        Exit;
       LPtrName := UnsafeName(LPtrX, LPtrName);
-      if LOrdIsSrc and
-         (LM.Tree.Nodes[LCore].Kind in [nkBinaryOp, nkUnaryOp]) then
-        LOrdName := ''
-      else if SameText(LOrdName, XTypeText(CanonTypeX(LOrdX))) then
+      if LOpValue and (LOrdCat = tcInteger) then
+      begin
+        if LOrdSize = 8 then
+          LOrdName := 'Int64'
+        else
+          LOrdName := 'Integer';
+      end
+      else if SameText(LOrdName, CastName(LOrdX)) then
         LOrdName := UnsafeName(LOrdX, LOrdName);
-      if (LPtrCat = tcClass) and (LOrdCat = tcInteger) and
+      if LSizeSure and (LOrdCat in [tcInteger, tcEnum]) and
          (LOrdSize = LPtrSize) and (LPtrName <> '') and (LOrdName <> '') then
       begin
         if LOrdIsSrc then

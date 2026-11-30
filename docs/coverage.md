@@ -396,18 +396,17 @@ unless it says otherwise:
 
 Implemented with the option on, all three off by default. Rows dcc says and
 PasTree does not:
-- an enumeration cast to or from a pointer for a 32-bit target (its size is
-  `$Z`'s, which decides between W1076 and W1077); on Win64 it is reported.
-- a cast written through a generic instantiation (`TArray<Integer>(I)`).
+- an enumeration of a unit with no text (a `.dcu`) cast to or from a
+  pointer for a 32-bit target: its size, which decides between W1076 and
+  W1077, is its values' and `$Z`'s at its declaration.
 - a pointer value the analysis gives no named type (an `@X` under `{$T+}`).
+- `not X` of an X narrower than 4 bytes as the value.
+- a type nested in a GENERIC type.
 - W1048 where no cast between a class and a pointer or number is written -
   most of its rows in working code: a class instance passed or assigned
   where a `Pointer` is taken (`List.Add(Obj)`), a cast to a record type
   (`TVarData(V)`, `TMethod(E)`), a cast of an untyped parameter, a cast to
   an unrelated class.
-- W1048 for a type nested in another (dcc names it through its owner), for
-  an operator's value (`TObject(I + 1)`), and every row for a class's name
-  or a class method's `Self` used as the value (a class reference).
 
 ### 4.9 Type-test & type-cast operators (`is`, `as`)
 - a type name on the right of `is` ends that operand (`O is TFoo and C` is
@@ -736,19 +735,23 @@ is said only where both are certain. Rows dcc says and PasTree does not:
   `inherited`, a cast to another unit's type, an anonymous method, a local
   `const` / `type` section, a member of a generic type's instance; an
   overloaded callee whose implementation is not told apart by its
-  parameter types; an operator (`TRec.&op_Addition`) - its uses carry no
-  name.
-- a missing unit that only a declared type brings in - a class-typed
-  result or local, the type of a variable, field or property the body
-  touches, a called routine's parameter types (`TFont.GetStyle` needing
-  `System.UITypes`): dcc needs some of these and not others.
-- two units missing where the order between them is not the text's.
+  parameter types.
+- an inline class operator the compiler chose among overloads (two `Add`
+  of one record), and every conversion it adds itself: `Implicit`,
+  `Explicit`, `Inc` / `Dec`, `Trunc` / `Round`. A binary or unary operator
+  over a record that declares ONE operator of that name is reported
+  (`TRec.&op_Addition`).
+- a missing unit that only the type of a VARIABLE or typed constant the
+  body touches brings in: dcc needs it for a value computed in that type
+  or a literal stored into it (`GSet := []`, `GCls := nil`, `GSet + G2`,
+  the copy of an enumeration variable) and not for a copy, a comparison or
+  an index - missing, it withholds the row. (The routine's own types, a
+  called routine's result and parameter types and a field's or property's
+  type are read: `TFont.GetStyle` needing `System.UITypes` is reported.)
+- two units missing where the order between them is not known: a unit
+  needed through a value's class (`Obj.Free`) or through a nested inline
+  call's types beside any other.
 - a caller and a callee whose units use each other through any chain.
-- H2445 for a call under `and` / `or`, and in a program (no implementation
-  `uses` there).
-- the row's LINE in three shapes dcc places elsewhere: a multi-line
-  assignment that is the first statement of its body, `with X do <one
-  statement>` calling X's method.
 - a nested inline routine's body two levels down is not followed by the
   incremental path (a change there leaves the outer caller's row as it was
   until the caller or the middle routine changes).

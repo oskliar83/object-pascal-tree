@@ -662,9 +662,15 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
   the body's text. `NeedsOf` (inside `StmtRows`, the `hintuse` stage) reads
   the callee's body in its own model: a method's own unit first; then, in
   text order, the unit of every routine, variable, typed or string
-  constant, class field and property it binds, of a type under `is` / `as`
-  / `TypeInfo` / `Default`; then the units that DECLARE its parameter types
-  and its record-typed result and locals. An inline routine the body calls
+  constant and property accessor it binds, of a type under `is` / `as` /
+  `TypeInfo` / `Default`; then the units that DECLARE the routine's own
+  types - its parameters', its result's, its locals', a type of any kind;
+  then, in text order again, the units of the types the body passes
+  through with no name of theirs written: the result and parameter types
+  of every routine it calls, the type of every field and property it reads
+  or writes (`TFont.GetStyle` needs `System.UITypes` for the set its
+  `FResource^.Font.Style` is). A field's own unit is not needed - a field
+  is an offset. An inline routine the body calls
   was itself expanded there, or not, by the same rule applied to the
   callee's unit - expanded, its needs are the outer body's. The bodies are
   found through `TPasSemaModel.InlineImpl` (routine -> the node holding its
@@ -683,21 +689,34 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
   nothing, a `with`, a cast to another unit's type, `inherited`, a local
   type or constant section, a member of a generic type's instance, a
   nested inline routine whose own body is not known, an overloaded routine
-  whose implementation could not be paired by its parameter types. A
-  generic callee is silent, as in dcc. Nothing is said either when the two
+  whose implementation could not be paired by its parameter types. An
+  inline class operator is a callee where which one the compiler took is
+  certain - a binary or unary operator whose operand types declare exactly
+  one operator of the token's name (`OperatorCall`; named as dcc names it,
+  `TRec.&op_Addition`); an operator chosen among overloads and the
+  conversions the compiler adds (`Implicit`, `Explicit`, `Inc`, `Trunc`)
+  are not judged. A generic callee is silent, as in dcc. Nothing is said either when the two
   units use each other through any chain: which body dcc had read when it
   met the call depends on where the compilation started. Where more than
   one unit is missing and their order is not certain - a unit needed
-  through a declared type alone beside one the text names - nothing is
-  said. A unit that a touched symbol's declared type comes from MAY be
-  needed (a function result assigned to an ancestor-typed variable) or not
-  (a class-typed result passed on): missing, it withholds the row.
-- **Position and state.** H2443 on the first line of the statement the call
-  stands in (an inline variable's at its value, `Exit(F)` at the argument),
-  H2445 on the line of the calling routine's `end`; both under the state of
-  the token after the OUTERMOST routine's final `end`, capped after the
-  unit's first error as the flow rows are, none in the branch a constant
-  `if` drops.
+  through the class of a value a method is called on (`Obj.Free`), or
+  through the types of a nested inline call, beside any other - nothing is
+  said. The unit of a VARIABLE's type may be needed (a literal or an
+  operator's value stored into it) or not (a copy, a comparison): missing,
+  it withholds the row.
+- **Position and state.** H2443 on the line dcc gives the statement the
+  call stands in - its first line, with two exceptions `SimpleStmtTok`
+  holds (spec 6.4.1): the FIRST statement of a list of two or more, of a
+  `try` block and of an initialization section stands at the first line of
+  its right side when it is an assignment (`I := <newline> F;`), and the
+  statement a `with` takes stands at the line of the `with`. An inline
+  variable's row is at its value, `Exit(F)`'s at the argument. H2445 on
+  the line of the calling routine's `end` - or on the statement's line for
+  a call under a short-circuit `and` / `or`, but for the two operands of
+  the `and` an `if` with no `else` tests; `{$B}` is journaled for it
+  (`TPasPreprocessed.BoolEvalAt`). Both under the state of the token after
+  the OUTERMOST routine's final `end`, capped after the unit's first error
+  as the flow rows are, none in the branch a constant `if` drops.
   `TSemaDiag.Node` is the call's name.
 - **W1075 and W1046** sit in `CheckDeclWarnings` beside W1009: the same
   ancestor lookup, then two index types compared by size and sign for the
@@ -706,7 +725,12 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
   (`PtrCheckCast`), and cost nothing unless asked for: all three are off
   by default, and a unit is checked for them only when its start state or
   one of its own directives switches one on (`LPtrCast`), as W1071 / W1072
-  are.
+  are. The names are dcc's: a nested type through its owners, an instance
+  with its arguments, a class's name (and `Self` in a class method) as
+  `'class of T'`, `not X` by the type of X. An enumeration's size - what
+  decides between W1076 and W1077 on a 32-bit target - is what its values
+  need raised to the `$Z` state at its declaration; a subrange of one has
+  the size of its own bounds.
 - **W1079 and E1030** come from the preprocessor's journal
   (`TPasPreprocessed.Rejects`), read by the model for a host that asked for
   hints or warnings: with the option off a refused directive still changes
@@ -835,11 +859,13 @@ compiled one by one with their warning directives blanked:
   undecided. Everything else dcc printed is reported, text included (29
   and 41 rows); PasTree adds 12 rows past dcc's limit of judged variables,
   each proven by cutting the routine down;
-- with inlining forced on (both projects build with it off): two more,
-  `H2443` for a unit only a declared type brings in;
-- over ~1,500 library units compiled alone: the inline hints where the
-  callee's unit is read for its interface or the compile order decides (19
-  rows), one `W1012` for an enumeration element's value, one `W1057`
+- with inlining forced on (both projects build with it off): nothing
+  more - dcc's four `H2443` of the client are reported;
+- over ~1,500 library units compiled alone: the inline hints of three
+  calls in the Studio samples, said by both compilers (6 rows: a callee
+  whose body calls a helper's member, a helper's method reached through
+  another unit), one `W1075`, one `W1012` for an enumeration element's
+  value, one `W1057`
   through a field of an in-place array type;
 - `W1048`, off by default: implemented for a written cast between a class
   instance and a pointer, a class reference or a whole number. dcc says it
