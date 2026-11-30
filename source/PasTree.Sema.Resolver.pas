@@ -5571,8 +5571,10 @@ end;
   in a main block; anything else
   is E1019 - a designator (`R.F`, `A[0]`, `P^`, `O.FI`), a field (a method's
   own, a `with` target's), a class var, a typed constant, a var, out or
-  untyped parameter, an enclosing routine's local. A unit-qualified name
-  (`Prog.G`) is the global it names. }
+  untyped parameter, an enclosing routine's local, a threadvar, a variable
+  declared `absolute`. A unit-qualified name (`Prog.G`) is the global it
+  names; ANOTHER unit's variable is the project's to say (CrossType,
+  CheckForCounter). }
 procedure TPasSemaResolver.CheckCounterPlace(AFor: Integer);
 var
   LCtr, LSym, LScope, LHere, LDecl, LParam, LFileId, LLine, LCol: Integer;
@@ -5586,6 +5588,27 @@ var
     while (Result <> NIL_SCOPE) and
           (FModel.Scopes[Result].Kind <> sckRoutine) do
       Result := FModel.Scopes[Result].Parent;
+  end;
+
+  // A threadvar and a variable declared `absolute` are no counter, a
+  // routine's own or the unit's, in a routine or in the main block.
+  function NeverCounter(ASym: Integer): Boolean;
+  var
+    LVarDecl, LSec: Integer;
+  begin
+    Result := False;
+    if (FModel.Symbols[ASym].Kind <> skVar) or
+       (FModel.Symbols[ASym].DeclNode = NIL_NODE) then
+      Exit;
+    LVarDecl := FTree.Nodes[FModel.Symbols[ASym].DeclNode].Parent;
+    if (LVarDecl = NIL_NODE) or (KindOf(LVarDecl) <> nkVarDecl) then
+      Exit;
+    if FTree.Nodes[LVarDecl].Aux = 1 then
+      Exit(True);
+    LSec := FTree.Nodes[LVarDecl].Parent;
+    Result := (LSec <> NIL_NODE) and (KindOf(LSec) = nkVarSec) and
+      FTree.Source.VisibleTextEquals(FTree.Nodes[LSec].FirstToken,
+        'threadvar');
   end;
 
 begin
@@ -5624,6 +5647,8 @@ begin
           if (LScope = NIL_SCOPE) or
              (FModel.Scopes[LScope].Kind = sckStruct) then
             // a class var: E1019
+          else if NeverCounter(LSym) then
+            // a threadvar, an `absolute` variable: E1019 wherever declared
           else
           begin
             LScope := RoutineOf(LScope);

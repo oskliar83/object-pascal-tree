@@ -285,11 +285,15 @@ Reported at parity with dcc 37.0 over the probe set
 H2164 is reported at parity with dcc for the probed shapes
 (local/warnings/probe-b6: 85 programs, both compilers). Narrower:
 - a use dcc folds away that is not folded here still counts, so the row is
-  missing: a condition over `SizeOf` of a type that is no fundamental one
-  (a record, an enumeration, a variable of one - the layout is not read in
-  this pass), a typed constant under `{$J-}`, a `with V, W do X := 1` for the
-  target X is not a member of, `with V[0] do` over a constant index, a
-  `with` whose body names a member only inside `SizeOf`.
+  missing: a condition over `SizeOf` of a generic declaration, of an
+  instantiation named in place or of a variable whose type is written in
+  place (the layout walk answers a named type alone here), a typed
+  constant under `{$J-}`.
+- a `with` target is judged by the member lookup of 5.7 (the last target
+  whose type has the name); where a target has no type or a bare name of
+  the body is bound to nothing, every target stays used. A member named
+  inside `High` / `Length` of an array or a string still reads its
+  target.
 - a variable whose name is written where the analysis bound nothing is not
   reported (an untyped `with`, an unresolved unit); nor is a unit variable
   of a unit with a `{$L}` directive, used or not.
@@ -488,12 +492,13 @@ PasTree does not:
 
 Implemented with the option on (`docs/hints-and-warnings.md`). Every item
 is a row dcc says and PasTree does not, unless marked.
-- `E1019` for a counter that is another unit's variable, a `threadvar` or
-  an `absolute` variable is not reported (dcc: an error whatever the
-  settings); such a loop gets no W1019 either.
 - `E2250` for a loop counter passed to a `var` / `out` parameter of an
   OVERLOADED routine is not reported; where an overload was chosen the
-  W1015 dcc64 prints beside its error is said.
+  W1015 dcc64 prints beside its error is said. (The rule is the overload
+  choice's - a counter is no candidate for a `var` parameter - and dcc32
+  does not always print the W1015.)
+- `for GE := ga to gb` over a variable of an enumeration written in place
+  is dcc's `E2010 Incompatible types: ':2' and 'Integer'`; not reported.
 - W1015: a callee no pass settled (one of several overloads, the result of
   a call that returns a procedural value) and a compiler routine outside
   the probed list (`FillChar`, `Move`, `Val`, `BlockRead`, `BlockWrite`,
@@ -950,9 +955,17 @@ dcc reports and PasTree does not, unless it says otherwise:
   private, strict protected) is bound there; the project's with and
   inherited passes filter all four kinds.
 - H2219 (a private symbol never used) is reported at parity for fields,
-  class variables, methods and properties. Never for a class operator:
-  dcc reports one no operator symbol applies (`Implicit`, `Assign`), and
-  the uses of an operator carry no name here. A member whose name is
+  class variables, methods and properties. A class operator is reported
+  where no site could apply it: one written with a symbol (`Add`,
+  `Equal`, `Negative`, `In` ..) or as an intrinsic (`Inc`, `Dec`,
+  `Trunc`, `Round`) when no use of that symbol has an operand of the
+  record's type or of no known type; `Implicit`, `Explicit` and
+  `Assign` only when the unit holds no value of the type at all. Not
+  reported, where dcc does: a conversion operator of a type that is used
+  (dcc tells which of two `Implicit` overloads a site takes), an operator
+  beside an overload of the same name that is applied. A `strict private`
+  operator applied outside its type is dcc's `E2015`; not reported. A
+  member whose name is
   written where the analysis bound nothing is not reported. The order of a
   generic method's constraints in the message is probed for `class` /
   `record`, `constructor` and one type; a constraint that is itself a
@@ -1221,8 +1234,12 @@ these differences:
 
 Implemented with the option on (`docs/hints-and-warnings.md`). Rows dcc
 says and PasTree does not:
-- an argument the analysis gives no type: `P^` of an untyped pointer, a
-  field reached through a closed generic instance (`TG<Integer>`'s `F: T`).
+- an argument the analysis gives no type (a call's result of an
+  unresolved routine, a cast to a type not read).
+- the flow rows around a deleted call are not all said: after
+  `Finalize(P^)` of an untyped pointer or `Finalize(AB[I, 1])` dcc reads
+  neither P nor I (`H2077` for their stores), and `Initialize(Q^)` over
+  an unassigned Q is no `W1036` - here the argument is still a read.
 - a record or static array one of whose fields' types does not resolve is
   not judged at all.
 

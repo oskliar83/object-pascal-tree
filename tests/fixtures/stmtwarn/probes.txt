@@ -3769,3 +3769,565 @@ end.
 == g_f03.dpr(139) H2135 FOR or WHILE loop executes zero times - deleted
 == g_f03.dpr(141) H2135 FOR or WHILE loop executes zero times - deleted
 == g_f03.dpr(140) H2135 FOR or WHILE loop executes zero times - deleted
+### g_s01 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(173) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(174) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(175) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(176) H2135 FOR or WHILE loop executes zero times - deleted
+### g_s01_dcc32 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(173) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(174) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(175) H2135 FOR or WHILE loop executes zero times - deleted
+== s01.dpr(176) H2135 FOR or WHILE loop executes zero times - deleted
+### g_fz1
+@@ fz1.dpr
+program fz1;
+{$APPTYPE CONSOLE}
+type
+  TG<T> = record F: T; G: array[0..1] of T; end;
+  TRec = record A: Integer; S: string; P: Pointer; end;
+  TArr = array[0..1] of Integer;
+  PRec = ^TRec;
+procedure T1;
+var GI: TG<Integer>; GS: TG<string>; P: Pointer; Q: Pointer;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string;
+  AB: array[0..3, 0..1] of Integer; AR: array[0..1] of TRec; AD: array[0..1] of TArr;
+  S: string; R: TRec; PR: PRec; AP: array[0..1] of Pointer; GP: TG<Pointer>;
+begin
+  P := nil; PR := nil;
+  Finalize(GI.F);
+  Finalize(GS.F);
+  Finalize(P^);
+  Finalize(AA[0]);
+  Finalize(AAS[0]);
+  Finalize(AA[0][1]);
+  Finalize(AA[0, 1]);
+  Finalize(AB[0, 1]);
+  Finalize(AB[0]);
+  Finalize(AR[0]);
+  Finalize(AD[0]);
+  Finalize(AD[0][1]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(R.S);
+  Finalize(R.P);
+  Finalize(PR^.A);
+  Finalize(PR^);
+  Finalize(AP[0]);
+  Finalize(GP.F);
+  Finalize(GI.G);
+  Finalize(GI.G[0]);
+  Initialize(Q^);
+  Initialize(GI.F);
+  Initialize(AA[1]);
+end;
+procedure T2;
+var GI: TG<Integer>; AA: array[0..3] of array[0..1] of Integer; S: string; R: TRec; AB: array[0..3, 0..1] of Integer;
+  I: Integer; GS: TG<string>; AD: array[0..1] of TArr;
+begin
+  I := 0;
+  Finalize(GI.F);
+  Finalize(AA[0]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(AB[I, 1]);
+  Finalize(GS.F);
+  Finalize(AD[1]);
+end;
+begin
+  T1; T2;
+end.
+== fz1.dpr(15) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(17) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(18) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(20) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(21) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(22) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(23) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(25) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(26) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(27) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(28) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(30) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(31) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(33) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(34) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(35) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(36) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(37) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(38) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(39) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(46) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(47) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(48) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(49) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(50) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(52) H2243 Expression needs no Initialize/Finalize
+### g_fz1_dcc32
+@@ fz1.dpr
+program fz1;
+{$APPTYPE CONSOLE}
+type
+  TG<T> = record F: T; G: array[0..1] of T; end;
+  TRec = record A: Integer; S: string; P: Pointer; end;
+  TArr = array[0..1] of Integer;
+  PRec = ^TRec;
+procedure T1;
+var GI: TG<Integer>; GS: TG<string>; P: Pointer; Q: Pointer;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string;
+  AB: array[0..3, 0..1] of Integer; AR: array[0..1] of TRec; AD: array[0..1] of TArr;
+  S: string; R: TRec; PR: PRec; AP: array[0..1] of Pointer; GP: TG<Pointer>;
+begin
+  P := nil; PR := nil;
+  Finalize(GI.F);
+  Finalize(GS.F);
+  Finalize(P^);
+  Finalize(AA[0]);
+  Finalize(AAS[0]);
+  Finalize(AA[0][1]);
+  Finalize(AA[0, 1]);
+  Finalize(AB[0, 1]);
+  Finalize(AB[0]);
+  Finalize(AR[0]);
+  Finalize(AD[0]);
+  Finalize(AD[0][1]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(R.S);
+  Finalize(R.P);
+  Finalize(PR^.A);
+  Finalize(PR^);
+  Finalize(AP[0]);
+  Finalize(GP.F);
+  Finalize(GI.G);
+  Finalize(GI.G[0]);
+  Initialize(Q^);
+  Initialize(GI.F);
+  Initialize(AA[1]);
+end;
+procedure T2;
+var GI: TG<Integer>; AA: array[0..3] of array[0..1] of Integer; S: string; R: TRec; AB: array[0..3, 0..1] of Integer;
+  I: Integer; GS: TG<string>; AD: array[0..1] of TArr;
+begin
+  I := 0;
+  Finalize(GI.F);
+  Finalize(AA[0]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(AB[I, 1]);
+  Finalize(GS.F);
+  Finalize(AD[1]);
+end;
+begin
+  T1; T2;
+end.
+== fz1.dpr(15) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(17) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(18) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(20) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(21) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(22) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(23) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(25) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(26) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(27) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(28) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(30) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(31) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(33) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(34) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== fz1.dpr(35) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(36) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(37) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(38) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(39) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(46) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(47) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(48) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(49) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(50) H2243 Expression needs no Initialize/Finalize
+== fz1.dpr(52) H2243 Expression needs no Initialize/Finalize
