@@ -15147,3 +15147,3491 @@ node run.js s0 2>&1 | head -150
 == s09.dpr(37) W1062 Narrowing given wide string constant lost information
 == s09.dpr(8) W1014 String constant truncated to fit STRING[3]
 == s09.dpr(9) W1014 String constant truncated to fit STRING[3]
+
+### s10_chararr_sites cp=1252
+@@ s10.dpr
+program s10;
+type
+  TCA = array[0..3] of AnsiChar;
+  TC1 = array[1..4] of Char;
+  PRec = ^TRec;
+  TRec = record
+    IPAddress: array[0..15] of AnsiChar;
+    Name: array[0..15] of Char;
+  end;
+function Addr(P: PRec): string;
+begin
+  Result := '';
+  Result := Result + P^.IPAddress;
+  Result := Result + P.IPAddress + P^.Name;
+end;
+var
+  CA: TCA; CA2: array[0..3] of AnsiChar; C1: TC1; C2: array[1..4] of Char;
+  St: string; A: AnsiString; SS: ShortString; R: TRec;
+begin
+  St := Copy(CA, 0, 2);
+  St := Copy(CA2, 0, 2);
+  A := Copy(CA, 0, 2);
+  A := Copy(CA2, 0, 2);
+  St := Copy(C1, 0, 2);
+  St := Copy(C2, 0, 2);
+  A := Copy(C1, 0, 2);
+  A := Copy(C2, 0, 2);
+  SS := Copy(CA2, 0, 2);
+  SS := Copy(C2, 0, 2);
+  St := Addr(@R);
+  with R do St := St + IPAddress;
+  with R do A := A + Name;
+  if R.IPAddress = St then St := R.Name;
+end.
+== s10.dpr(13) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== s10.dpr(14) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== s10.dpr(20) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s10.dpr(21) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s10.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== s10.dpr(27) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== s10.dpr(29) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== s10.dpr(31) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== s10.dpr(32) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== s10.dpr(33) W1057 Implicit string cast from 'AnsiChar' to 'string'
+
+### m_chararr rtl cp=1252
+@@ m_chararr.dpr
+program m_chararr;
+type
+  TCy = type AnsiString(1251);
+  TS5 = string[5];
+  TNCA = array[0..3] of Char;
+  TNAA = array[0..3] of AnsiChar;
+  PRec = ^TRec;
+  TRec = record
+    FC: array[0..7] of Char;
+    FA: array[0..7] of AnsiChar;
+  end;
+const
+  KU = 'const';
+  KA: AnsiString = 'typed';
+  KC = 'k';
+var
+  U, U2: string; W: WideString; A, A2: AnsiString; U8: UTF8String; RB: RawByteString; CY: TCy;
+  SS, SS2: ShortString; S5: TS5; C: Char; AC: AnsiChar; PC: PChar; PA: PAnsiChar; V: Variant;
+  CA0: array[0..3] of Char; CA1: array[1..4] of Char;
+  AA0: array[0..3] of AnsiChar; AA1: array[1..4] of AnsiChar; AAB: array[0..299] of AnsiChar;
+  NCA: TNCA; NAA: TNAA; R: TRec; P: PRec; B: Boolean;
+begin
+  P := @R;
+  U2 := CA0 + U;
+  A2 := CA0 + U;
+  SS2 := CA0 + U;
+  B := CA0 = U;
+  B := CA0 < U;
+  U2 := U + CA0;
+  A2 := U + CA0;
+  SS2 := U + CA0;
+  B := U = CA0;
+  B := U < CA0;
+  U2 := CA0 + W;
+  A2 := CA0 + W;
+  SS2 := CA0 + W;
+  B := CA0 = W;
+  B := CA0 < W;
+  U2 := W + CA0;
+  A2 := W + CA0;
+  SS2 := W + CA0;
+  B := W = CA0;
+  B := W < CA0;
+  U2 := CA0 + A;
+  A2 := CA0 + A;
+  SS2 := CA0 + A;
+  B := CA0 = A;
+  B := CA0 < A;
+  U2 := A + CA0;
+  A2 := A + CA0;
+  SS2 := A + CA0;
+  B := A = CA0;
+  B := A < CA0;
+  U2 := CA0 + U8;
+  A2 := CA0 + U8;
+  SS2 := CA0 + U8;
+  B := CA0 = U8;
+  B := CA0 < U8;
+  U2 := U8 + CA0;
+  A2 := U8 + CA0;
+  SS2 := U8 + CA0;
+  B := U8 = CA0;
+  B := U8 < CA0;
+  U2 := CA0 + RB;
+  A2 := CA0 + RB;
+  SS2 := CA0 + RB;
+  B := CA0 = RB;
+  B := CA0 < RB;
+  U2 := RB + CA0;
+  A2 := RB + CA0;
+  SS2 := RB + CA0;
+  B := RB = CA0;
+  B := RB < CA0;
+  U2 := CA0 + CY;
+  A2 := CA0 + CY;
+  SS2 := CA0 + CY;
+  B := CA0 = CY;
+  B := CA0 < CY;
+  U2 := CY + CA0;
+  A2 := CY + CA0;
+  SS2 := CY + CA0;
+  B := CY = CA0;
+  B := CY < CA0;
+  B := CA0 = PC;
+  B := CA0 < PC;
+  B := PC = CA0;
+  B := PC < CA0;
+  B := CA0 = PA;
+  B := CA0 < PA;
+  B := PA = CA0;
+  B := PA < CA0;
+  U2 := CA0 + 'xy';
+  A2 := CA0 + 'xy';
+  SS2 := CA0 + 'xy';
+  B := CA0 = 'xy';
+  B := CA0 < 'xy';
+  U2 := 'xy' + CA0;
+  A2 := 'xy' + CA0;
+  SS2 := 'xy' + CA0;
+  B := 'xy' = CA0;
+  B := 'xy' < CA0;
+  U2 := CA0 + KU;
+  A2 := CA0 + KU;
+  SS2 := CA0 + KU;
+  B := CA0 = KU;
+  B := CA0 < KU;
+  U2 := KU + CA0;
+  A2 := KU + CA0;
+  SS2 := KU + CA0;
+  B := KU = CA0;
+  B := KU < CA0;
+  U2 := CA0 + KA;
+  A2 := CA0 + KA;
+  SS2 := CA0 + KA;
+  B := CA0 = KA;
+  B := CA0 < KA;
+  U2 := KA + CA0;
+  A2 := KA + CA0;
+  SS2 := KA + CA0;
+  B := KA = CA0;
+  B := KA < CA0;
+  U2 := CA0 + '';
+  A2 := CA0 + '';
+  SS2 := CA0 + '';
+  B := CA0 = '';
+  B := CA0 < '';
+  U2 := '' + CA0;
+  A2 := '' + CA0;
+  SS2 := '' + CA0;
+  B := '' = CA0;
+  B := '' < CA0;
+  U2 := CA1 + U;
+  A2 := CA1 + U;
+  SS2 := CA1 + U;
+  B := CA1 = U;
+  B := CA1 < U;
+  U2 := U + CA1;
+  A2 := U + CA1;
+  SS2 := U + CA1;
+  B := U = CA1;
+  B := U < CA1;
+  U2 := CA1 + W;
+  A2 := CA1 + W;
+  SS2 := CA1 + W;
+  B := CA1 = W;
+  B := CA1 < W;
+  U2 := W + CA1;
+  A2 := W + CA1;
+  SS2 := W + CA1;
+  B := W = CA1;
+  B := W < CA1;
+  U2 := CA1 + A;
+  A2 := CA1 + A;
+  SS2 := CA1 + A;
+  B := CA1 = A;
+  B := CA1 < A;
+  U2 := A + CA1;
+  A2 := A + CA1;
+  SS2 := A + CA1;
+  B := A = CA1;
+  B := A < CA1;
+  U2 := CA1 + U8;
+  A2 := CA1 + U8;
+  SS2 := CA1 + U8;
+  B := CA1 = U8;
+  B := CA1 < U8;
+  U2 := U8 + CA1;
+  A2 := U8 + CA1;
+  SS2 := U8 + CA1;
+  B := U8 = CA1;
+  B := U8 < CA1;
+  U2 := CA1 + RB;
+  A2 := CA1 + RB;
+  SS2 := CA1 + RB;
+  B := CA1 = RB;
+  B := CA1 < RB;
+  U2 := RB + CA1;
+  A2 := RB + CA1;
+  SS2 := RB + CA1;
+  B := RB = CA1;
+  B := RB < CA1;
+  U2 := CA1 + CY;
+  A2 := CA1 + CY;
+  SS2 := CA1 + CY;
+  B := CA1 = CY;
+  B := CA1 < CY;
+  U2 := CY + CA1;
+  A2 := CY + CA1;
+  SS2 := CY + CA1;
+  B := CY = CA1;
+  B := CY < CA1;
+  U2 := CA1 + 'xy';
+  A2 := CA1 + 'xy';
+  SS2 := CA1 + 'xy';
+  B := CA1 = 'xy';
+  B := CA1 < 'xy';
+  U2 := 'xy' + CA1;
+  A2 := 'xy' + CA1;
+  SS2 := 'xy' + CA1;
+  B := 'xy' = CA1;
+  B := 'xy' < CA1;
+  U2 := CA1 + KU;
+  A2 := CA1 + KU;
+  SS2 := CA1 + KU;
+  B := CA1 = KU;
+  B := CA1 < KU;
+  U2 := KU + CA1;
+  A2 := KU + CA1;
+  SS2 := KU + CA1;
+  B := KU = CA1;
+  B := KU < CA1;
+  U2 := CA1 + KA;
+  A2 := CA1 + KA;
+  SS2 := CA1 + KA;
+  B := CA1 = KA;
+  B := CA1 < KA;
+  U2 := KA + CA1;
+  A2 := KA + CA1;
+  SS2 := KA + CA1;
+  B := KA = CA1;
+  B := KA < CA1;
+  U2 := CA1 + '';
+  A2 := CA1 + '';
+  SS2 := CA1 + '';
+  B := CA1 = '';
+  B := CA1 < '';
+  U2 := '' + CA1;
+  A2 := '' + CA1;
+  SS2 := '' + CA1;
+  B := '' = CA1;
+  B := '' < CA1;
+  U2 := AA0 + U;
+  A2 := AA0 + U;
+  SS2 := AA0 + U;
+  B := AA0 = U;
+  B := AA0 < U;
+  U2 := U + AA0;
+  A2 := U + AA0;
+  SS2 := U + AA0;
+  B := U = AA0;
+  B := U < AA0;
+  U2 := AA0 + W;
+  A2 := AA0 + W;
+  SS2 := AA0 + W;
+  B := AA0 = W;
+  B := AA0 < W;
+  U2 := W + AA0;
+  A2 := W + AA0;
+  SS2 := W + AA0;
+  B := W = AA0;
+  B := W < AA0;
+  U2 := AA0 + A;
+  A2 := AA0 + A;
+  SS2 := AA0 + A;
+  B := AA0 = A;
+  B := AA0 < A;
+  U2 := A + AA0;
+  A2 := A + AA0;
+  SS2 := A + AA0;
+  B := A = AA0;
+  B := A < AA0;
+  U2 := AA0 + U8;
+  A2 := AA0 + U8;
+  SS2 := AA0 + U8;
+  B := AA0 = U8;
+  B := AA0 < U8;
+  U2 := U8 + AA0;
+  A2 := U8 + AA0;
+  SS2 := U8 + AA0;
+  B := U8 = AA0;
+  B := U8 < AA0;
+  U2 := AA0 + RB;
+  A2 := AA0 + RB;
+  SS2 := AA0 + RB;
+  B := AA0 = RB;
+  B := AA0 < RB;
+  U2 := RB + AA0;
+  A2 := RB + AA0;
+  SS2 := RB + AA0;
+  B := RB = AA0;
+  B := RB < AA0;
+  U2 := AA0 + CY;
+  A2 := AA0 + CY;
+  SS2 := AA0 + CY;
+  B := AA0 = CY;
+  B := AA0 < CY;
+  U2 := CY + AA0;
+  A2 := CY + AA0;
+  SS2 := CY + AA0;
+  B := CY = AA0;
+  B := CY < AA0;
+  U2 := AA0 + SS;
+  A2 := AA0 + SS;
+  SS2 := AA0 + SS;
+  B := AA0 = SS;
+  B := AA0 < SS;
+  U2 := SS + AA0;
+  A2 := SS + AA0;
+  SS2 := SS + AA0;
+  B := SS = AA0;
+  B := SS < AA0;
+  U2 := AA0 + S5;
+  A2 := AA0 + S5;
+  SS2 := AA0 + S5;
+  B := AA0 = S5;
+  B := AA0 < S5;
+  U2 := S5 + AA0;
+  A2 := S5 + AA0;
+  SS2 := S5 + AA0;
+  B := S5 = AA0;
+  B := S5 < AA0;
+  U2 := AA0 + C;
+  A2 := AA0 + C;
+  SS2 := AA0 + C;
+  B := AA0 = C;
+  B := AA0 < C;
+  U2 := C + AA0;
+  A2 := C + AA0;
+  SS2 := C + AA0;
+  B := C = AA0;
+  B := C < AA0;
+  U2 := AA0 + AC;
+  A2 := AA0 + AC;
+  SS2 := AA0 + AC;
+  B := AA0 = AC;
+  B := AA0 < AC;
+  U2 := AC + AA0;
+  A2 := AC + AA0;
+  SS2 := AC + AA0;
+  B := AC = AA0;
+  B := AC < AA0;
+  B := AA0 = PC;
+  B := AA0 < PC;
+  B := PC = AA0;
+  B := PC < AA0;
+  B := AA0 = PA;
+  B := AA0 < PA;
+  B := PA = AA0;
+  B := PA < AA0;
+  U2 := AA0 + V;
+  A2 := AA0 + V;
+  SS2 := AA0 + V;
+  B := AA0 = V;
+  B := AA0 < V;
+  U2 := V + AA0;
+  A2 := V + AA0;
+  SS2 := V + AA0;
+  B := V = AA0;
+  B := V < AA0;
+  U2 := AA0 + 'x';
+  A2 := AA0 + 'x';
+  SS2 := AA0 + 'x';
+  B := AA0 = 'x';
+  B := AA0 < 'x';
+  U2 := 'x' + AA0;
+  A2 := 'x' + AA0;
+  SS2 := 'x' + AA0;
+  B := 'x' = AA0;
+  B := 'x' < AA0;
+  U2 := AA0 + 'xy';
+  A2 := AA0 + 'xy';
+  SS2 := AA0 + 'xy';
+  B := AA0 = 'xy';
+  B := AA0 < 'xy';
+  U2 := 'xy' + AA0;
+  A2 := 'xy' + AA0;
+  SS2 := 'xy' + AA0;
+  B := 'xy' = AA0;
+  B := 'xy' < AA0;
+  U2 := AA0 + #$E9;
+  A2 := AA0 + #$E9;
+  SS2 := AA0 + #$E9;
+  B := AA0 = #$E9;
+  B := AA0 < #$E9;
+  U2 := #$E9 + AA0;
+  A2 := #$E9 + AA0;
+  SS2 := #$E9 + AA0;
+  B := #$E9 = AA0;
+  B := #$E9 < AA0;
+  U2 := AA0 + AnsiChar('a');
+  A2 := AA0 + AnsiChar('a');
+  SS2 := AA0 + AnsiChar('a');
+  B := AA0 = AnsiChar('a');
+  B := AA0 < AnsiChar('a');
+  U2 := AnsiChar('a') + AA0;
+  A2 := AnsiChar('a') + AA0;
+  SS2 := AnsiChar('a') + AA0;
+  B := AnsiChar('a') = AA0;
+  B := AnsiChar('a') < AA0;
+  U2 := AA0 + KU;
+  A2 := AA0 + KU;
+  SS2 := AA0 + KU;
+  B := AA0 = KU;
+  B := AA0 < KU;
+  U2 := KU + AA0;
+  A2 := KU + AA0;
+  SS2 := KU + AA0;
+  B := KU = AA0;
+  B := KU < AA0;
+  U2 := AA0 + KA;
+  A2 := AA0 + KA;
+  SS2 := AA0 + KA;
+  B := AA0 = KA;
+  B := AA0 < KA;
+  U2 := KA + AA0;
+  A2 := KA + AA0;
+  SS2 := KA + AA0;
+  B := KA = AA0;
+  B := KA < AA0;
+  U2 := AA0 + KC;
+  A2 := AA0 + KC;
+  SS2 := AA0 + KC;
+  B := AA0 = KC;
+  B := AA0 < KC;
+  U2 := KC + AA0;
+  A2 := KC + AA0;
+  SS2 := KC + AA0;
+  B := KC = AA0;
+  B := KC < AA0;
+  U2 := AA0 + '';
+  A2 := AA0 + '';
+  SS2 := AA0 + '';
+  B := AA0 = '';
+  B := AA0 < '';
+  U2 := '' + AA0;
+  A2 := '' + AA0;
+  SS2 := '' + AA0;
+  B := '' = AA0;
+  B := '' < AA0;
+  U2 := AA1 + U;
+  A2 := AA1 + U;
+  SS2 := AA1 + U;
+  B := AA1 = U;
+  B := AA1 < U;
+  U2 := U + AA1;
+  A2 := U + AA1;
+  SS2 := U + AA1;
+  B := U = AA1;
+  B := U < AA1;
+  U2 := AA1 + W;
+  A2 := AA1 + W;
+  SS2 := AA1 + W;
+  B := AA1 = W;
+  B := AA1 < W;
+  U2 := W + AA1;
+  A2 := W + AA1;
+  SS2 := W + AA1;
+  B := W = AA1;
+  B := W < AA1;
+  U2 := AA1 + A;
+  A2 := AA1 + A;
+  SS2 := AA1 + A;
+  B := AA1 = A;
+  B := AA1 < A;
+  U2 := A + AA1;
+  A2 := A + AA1;
+  SS2 := A + AA1;
+  B := A = AA1;
+  B := A < AA1;
+  U2 := AA1 + U8;
+  A2 := AA1 + U8;
+  SS2 := AA1 + U8;
+  B := AA1 = U8;
+  B := AA1 < U8;
+  U2 := U8 + AA1;
+  A2 := U8 + AA1;
+  SS2 := U8 + AA1;
+  B := U8 = AA1;
+  B := U8 < AA1;
+  U2 := AA1 + RB;
+  A2 := AA1 + RB;
+  SS2 := AA1 + RB;
+  B := AA1 = RB;
+  B := AA1 < RB;
+  U2 := RB + AA1;
+  A2 := RB + AA1;
+  SS2 := RB + AA1;
+  B := RB = AA1;
+  B := RB < AA1;
+  U2 := AA1 + CY;
+  A2 := AA1 + CY;
+  SS2 := AA1 + CY;
+  B := AA1 = CY;
+  B := AA1 < CY;
+  U2 := CY + AA1;
+  A2 := CY + AA1;
+  SS2 := CY + AA1;
+  B := CY = AA1;
+  B := CY < AA1;
+  U2 := AA1 + SS;
+  A2 := AA1 + SS;
+  SS2 := AA1 + SS;
+  B := AA1 = SS;
+  B := AA1 < SS;
+  U2 := SS + AA1;
+  A2 := SS + AA1;
+  SS2 := SS + AA1;
+  B := SS = AA1;
+  B := SS < AA1;
+  U2 := AA1 + S5;
+  A2 := AA1 + S5;
+  SS2 := AA1 + S5;
+  B := AA1 = S5;
+  B := AA1 < S5;
+  U2 := S5 + AA1;
+  A2 := S5 + AA1;
+  SS2 := S5 + AA1;
+  B := S5 = AA1;
+  B := S5 < AA1;
+  U2 := AA1 + C;
+  A2 := AA1 + C;
+  SS2 := AA1 + C;
+  B := AA1 = C;
+  B := AA1 < C;
+  U2 := C + AA1;
+  A2 := C + AA1;
+  SS2 := C + AA1;
+  B := C = AA1;
+  B := C < AA1;
+  U2 := AA1 + AC;
+  A2 := AA1 + AC;
+  SS2 := AA1 + AC;
+  B := AA1 = AC;
+  B := AA1 < AC;
+  U2 := AC + AA1;
+  A2 := AC + AA1;
+  SS2 := AC + AA1;
+  B := AC = AA1;
+  B := AC < AA1;
+  U2 := AA1 + V;
+  A2 := AA1 + V;
+  SS2 := AA1 + V;
+  B := AA1 = V;
+  B := AA1 < V;
+  U2 := V + AA1;
+  A2 := V + AA1;
+  SS2 := V + AA1;
+  B := V = AA1;
+  B := V < AA1;
+  U2 := AA1 + 'x';
+  A2 := AA1 + 'x';
+  SS2 := AA1 + 'x';
+  B := AA1 = 'x';
+  B := AA1 < 'x';
+  U2 := 'x' + AA1;
+  A2 := 'x' + AA1;
+  SS2 := 'x' + AA1;
+  B := 'x' = AA1;
+  B := 'x' < AA1;
+  U2 := AA1 + 'xy';
+  A2 := AA1 + 'xy';
+  SS2 := AA1 + 'xy';
+  B := AA1 = 'xy';
+  B := AA1 < 'xy';
+  U2 := 'xy' + AA1;
+  A2 := 'xy' + AA1;
+  SS2 := 'xy' + AA1;
+  B := 'xy' = AA1;
+  B := 'xy' < AA1;
+  U2 := AA1 + #$E9;
+  A2 := AA1 + #$E9;
+  SS2 := AA1 + #$E9;
+  B := AA1 = #$E9;
+  B := AA1 < #$E9;
+  U2 := #$E9 + AA1;
+  A2 := #$E9 + AA1;
+  SS2 := #$E9 + AA1;
+  B := #$E9 = AA1;
+  B := #$E9 < AA1;
+  U2 := AA1 + AnsiChar('a');
+  A2 := AA1 + AnsiChar('a');
+  SS2 := AA1 + AnsiChar('a');
+  B := AA1 = AnsiChar('a');
+  B := AA1 < AnsiChar('a');
+  U2 := AnsiChar('a') + AA1;
+  A2 := AnsiChar('a') + AA1;
+  SS2 := AnsiChar('a') + AA1;
+  B := AnsiChar('a') = AA1;
+  B := AnsiChar('a') < AA1;
+  U2 := AA1 + KU;
+  A2 := AA1 + KU;
+  SS2 := AA1 + KU;
+  B := AA1 = KU;
+  B := AA1 < KU;
+  U2 := KU + AA1;
+  A2 := KU + AA1;
+  SS2 := KU + AA1;
+  B := KU = AA1;
+  B := KU < AA1;
+  U2 := AA1 + KA;
+  A2 := AA1 + KA;
+  SS2 := AA1 + KA;
+  B := AA1 = KA;
+  B := AA1 < KA;
+  U2 := KA + AA1;
+  A2 := KA + AA1;
+  SS2 := KA + AA1;
+  B := KA = AA1;
+  B := KA < AA1;
+  U2 := AA1 + KC;
+  A2 := AA1 + KC;
+  SS2 := AA1 + KC;
+  B := AA1 = KC;
+  B := AA1 < KC;
+  U2 := KC + AA1;
+  A2 := KC + AA1;
+  SS2 := KC + AA1;
+  B := KC = AA1;
+  B := KC < AA1;
+  U2 := AA1 + '';
+  A2 := AA1 + '';
+  SS2 := AA1 + '';
+  B := AA1 = '';
+  B := AA1 < '';
+  U2 := '' + AA1;
+  A2 := '' + AA1;
+  SS2 := '' + AA1;
+  B := '' = AA1;
+  B := '' < AA1;
+  U2 := AAB + U;
+  A2 := AAB + U;
+  SS2 := AAB + U;
+  B := AAB = U;
+  B := AAB < U;
+  U2 := U + AAB;
+  A2 := U + AAB;
+  SS2 := U + AAB;
+  B := U = AAB;
+  B := U < AAB;
+  U2 := AAB + W;
+  A2 := AAB + W;
+  SS2 := AAB + W;
+  B := AAB = W;
+  B := AAB < W;
+  U2 := W + AAB;
+  A2 := W + AAB;
+  SS2 := W + AAB;
+  B := W = AAB;
+  B := W < AAB;
+  U2 := AAB + A;
+  A2 := AAB + A;
+  SS2 := AAB + A;
+  B := AAB = A;
+  B := AAB < A;
+  U2 := A + AAB;
+  A2 := A + AAB;
+  SS2 := A + AAB;
+  B := A = AAB;
+  B := A < AAB;
+  U2 := AAB + U8;
+  A2 := AAB + U8;
+  SS2 := AAB + U8;
+  B := AAB = U8;
+  B := AAB < U8;
+  U2 := U8 + AAB;
+  A2 := U8 + AAB;
+  SS2 := U8 + AAB;
+  B := U8 = AAB;
+  B := U8 < AAB;
+  U2 := AAB + RB;
+  A2 := AAB + RB;
+  SS2 := AAB + RB;
+  B := AAB = RB;
+  B := AAB < RB;
+  U2 := RB + AAB;
+  A2 := RB + AAB;
+  SS2 := RB + AAB;
+  B := RB = AAB;
+  B := RB < AAB;
+  U2 := AAB + CY;
+  A2 := AAB + CY;
+  SS2 := AAB + CY;
+  B := AAB = CY;
+  B := AAB < CY;
+  U2 := CY + AAB;
+  A2 := CY + AAB;
+  SS2 := CY + AAB;
+  B := CY = AAB;
+  B := CY < AAB;
+  B := AAB = PC;
+  B := AAB < PC;
+  B := PC = AAB;
+  B := PC < AAB;
+  B := AAB = PA;
+  B := AAB < PA;
+  B := PA = AAB;
+  B := PA < AAB;
+  U2 := AAB + 'xy';
+  A2 := AAB + 'xy';
+  SS2 := AAB + 'xy';
+  B := AAB = 'xy';
+  B := AAB < 'xy';
+  U2 := 'xy' + AAB;
+  A2 := 'xy' + AAB;
+  SS2 := 'xy' + AAB;
+  B := 'xy' = AAB;
+  B := 'xy' < AAB;
+  U2 := AAB + KU;
+  A2 := AAB + KU;
+  SS2 := AAB + KU;
+  B := AAB = KU;
+  B := AAB < KU;
+  U2 := KU + AAB;
+  A2 := KU + AAB;
+  SS2 := KU + AAB;
+  B := KU = AAB;
+  B := KU < AAB;
+  U2 := AAB + KA;
+  A2 := AAB + KA;
+  SS2 := AAB + KA;
+  B := AAB = KA;
+  B := AAB < KA;
+  U2 := KA + AAB;
+  A2 := KA + AAB;
+  SS2 := KA + AAB;
+  B := KA = AAB;
+  B := KA < AAB;
+  U2 := AAB + '';
+  A2 := AAB + '';
+  SS2 := AAB + '';
+  B := AAB = '';
+  B := AAB < '';
+  U2 := '' + AAB;
+  A2 := '' + AAB;
+  SS2 := '' + AAB;
+  B := '' = AAB;
+  B := '' < AAB;
+  U2 := NCA + U;
+  A2 := NCA + U;
+  SS2 := NCA + U;
+  B := NCA = U;
+  B := NCA < U;
+  U2 := U + NCA;
+  A2 := U + NCA;
+  SS2 := U + NCA;
+  B := U = NCA;
+  B := U < NCA;
+  U2 := NCA + W;
+  A2 := NCA + W;
+  SS2 := NCA + W;
+  B := NCA = W;
+  B := NCA < W;
+  U2 := W + NCA;
+  A2 := W + NCA;
+  SS2 := W + NCA;
+  B := W = NCA;
+  B := W < NCA;
+  U2 := NCA + A;
+  A2 := NCA + A;
+  SS2 := NCA + A;
+  B := NCA = A;
+  B := NCA < A;
+  U2 := A + NCA;
+  A2 := A + NCA;
+  SS2 := A + NCA;
+  B := A = NCA;
+  B := A < NCA;
+  U2 := NCA + U8;
+  A2 := NCA + U8;
+  SS2 := NCA + U8;
+  B := NCA = U8;
+  B := NCA < U8;
+  U2 := U8 + NCA;
+  A2 := U8 + NCA;
+  SS2 := U8 + NCA;
+  B := U8 = NCA;
+  B := U8 < NCA;
+  U2 := NCA + RB;
+  A2 := NCA + RB;
+  SS2 := NCA + RB;
+  B := NCA = RB;
+  B := NCA < RB;
+  U2 := RB + NCA;
+  A2 := RB + NCA;
+  SS2 := RB + NCA;
+  B := RB = NCA;
+  B := RB < NCA;
+  U2 := NCA + CY;
+  A2 := NCA + CY;
+  SS2 := NCA + CY;
+  B := NCA = CY;
+  B := NCA < CY;
+  U2 := CY + NCA;
+  A2 := CY + NCA;
+  SS2 := CY + NCA;
+  B := CY = NCA;
+  B := CY < NCA;
+  B := NCA = PC;
+  B := NCA < PC;
+  B := PC = NCA;
+  B := PC < NCA;
+  B := NCA = PA;
+  B := NCA < PA;
+  B := PA = NCA;
+  B := PA < NCA;
+  U2 := NCA + 'xy';
+  A2 := NCA + 'xy';
+  SS2 := NCA + 'xy';
+  B := NCA = 'xy';
+  B := NCA < 'xy';
+  U2 := 'xy' + NCA;
+  A2 := 'xy' + NCA;
+  SS2 := 'xy' + NCA;
+  B := 'xy' = NCA;
+  B := 'xy' < NCA;
+  U2 := NCA + KU;
+  A2 := NCA + KU;
+  SS2 := NCA + KU;
+  B := NCA = KU;
+  B := NCA < KU;
+  U2 := KU + NCA;
+  A2 := KU + NCA;
+  SS2 := KU + NCA;
+  B := KU = NCA;
+  B := KU < NCA;
+  U2 := NCA + KA;
+  A2 := NCA + KA;
+  SS2 := NCA + KA;
+  B := NCA = KA;
+  B := NCA < KA;
+  U2 := KA + NCA;
+  A2 := KA + NCA;
+  SS2 := KA + NCA;
+  B := KA = NCA;
+  B := KA < NCA;
+  U2 := NCA + '';
+  A2 := NCA + '';
+  SS2 := NCA + '';
+  B := NCA = '';
+  B := NCA < '';
+  U2 := '' + NCA;
+  A2 := '' + NCA;
+  SS2 := '' + NCA;
+  B := '' = NCA;
+  B := '' < NCA;
+  U2 := NAA + U;
+  A2 := NAA + U;
+  SS2 := NAA + U;
+  B := NAA = U;
+  B := NAA < U;
+  U2 := U + NAA;
+  A2 := U + NAA;
+  SS2 := U + NAA;
+  B := U = NAA;
+  B := U < NAA;
+  U2 := NAA + W;
+  A2 := NAA + W;
+  SS2 := NAA + W;
+  B := NAA = W;
+  B := NAA < W;
+  U2 := W + NAA;
+  A2 := W + NAA;
+  SS2 := W + NAA;
+  B := W = NAA;
+  B := W < NAA;
+  U2 := NAA + A;
+  A2 := NAA + A;
+  SS2 := NAA + A;
+  B := NAA = A;
+  B := NAA < A;
+  U2 := A + NAA;
+  A2 := A + NAA;
+  SS2 := A + NAA;
+  B := A = NAA;
+  B := A < NAA;
+  U2 := NAA + U8;
+  A2 := NAA + U8;
+  SS2 := NAA + U8;
+  B := NAA = U8;
+  B := NAA < U8;
+  U2 := U8 + NAA;
+  A2 := U8 + NAA;
+  SS2 := U8 + NAA;
+  B := U8 = NAA;
+  B := U8 < NAA;
+  U2 := NAA + RB;
+  A2 := NAA + RB;
+  SS2 := NAA + RB;
+  B := NAA = RB;
+  B := NAA < RB;
+  U2 := RB + NAA;
+  A2 := RB + NAA;
+  SS2 := RB + NAA;
+  B := RB = NAA;
+  B := RB < NAA;
+  U2 := NAA + CY;
+  A2 := NAA + CY;
+  SS2 := NAA + CY;
+  B := NAA = CY;
+  B := NAA < CY;
+  U2 := CY + NAA;
+  A2 := CY + NAA;
+  SS2 := CY + NAA;
+  B := CY = NAA;
+  B := CY < NAA;
+  U2 := NAA + SS;
+  A2 := NAA + SS;
+  SS2 := NAA + SS;
+  B := NAA = SS;
+  B := NAA < SS;
+  U2 := SS + NAA;
+  A2 := SS + NAA;
+  SS2 := SS + NAA;
+  B := SS = NAA;
+  B := SS < NAA;
+  U2 := NAA + S5;
+  A2 := NAA + S5;
+  SS2 := NAA + S5;
+  B := NAA = S5;
+  B := NAA < S5;
+  U2 := S5 + NAA;
+  A2 := S5 + NAA;
+  SS2 := S5 + NAA;
+  B := S5 = NAA;
+  B := S5 < NAA;
+  U2 := NAA + C;
+  A2 := NAA + C;
+  SS2 := NAA + C;
+  B := NAA = C;
+  B := NAA < C;
+  U2 := C + NAA;
+  A2 := C + NAA;
+  SS2 := C + NAA;
+  B := C = NAA;
+  B := C < NAA;
+  U2 := NAA + AC;
+  A2 := NAA + AC;
+  SS2 := NAA + AC;
+  B := NAA = AC;
+  B := NAA < AC;
+  U2 := AC + NAA;
+  A2 := AC + NAA;
+  SS2 := AC + NAA;
+  B := AC = NAA;
+  B := AC < NAA;
+  B := NAA = PC;
+  B := NAA < PC;
+  B := PC = NAA;
+  B := PC < NAA;
+  B := NAA = PA;
+  B := NAA < PA;
+  B := PA = NAA;
+  B := PA < NAA;
+  U2 := NAA + V;
+  A2 := NAA + V;
+  SS2 := NAA + V;
+  B := NAA = V;
+  B := NAA < V;
+  U2 := V + NAA;
+  A2 := V + NAA;
+  SS2 := V + NAA;
+  B := V = NAA;
+  B := V < NAA;
+  U2 := NAA + 'x';
+  A2 := NAA + 'x';
+  SS2 := NAA + 'x';
+  B := NAA = 'x';
+  B := NAA < 'x';
+  U2 := 'x' + NAA;
+  A2 := 'x' + NAA;
+  SS2 := 'x' + NAA;
+  B := 'x' = NAA;
+  B := 'x' < NAA;
+  U2 := NAA + 'xy';
+  A2 := NAA + 'xy';
+  SS2 := NAA + 'xy';
+  B := NAA = 'xy';
+  B := NAA < 'xy';
+  U2 := 'xy' + NAA;
+  A2 := 'xy' + NAA;
+  SS2 := 'xy' + NAA;
+  B := 'xy' = NAA;
+  B := 'xy' < NAA;
+  U2 := NAA + #$E9;
+  A2 := NAA + #$E9;
+  SS2 := NAA + #$E9;
+  B := NAA = #$E9;
+  B := NAA < #$E9;
+  U2 := #$E9 + NAA;
+  A2 := #$E9 + NAA;
+  SS2 := #$E9 + NAA;
+  B := #$E9 = NAA;
+  B := #$E9 < NAA;
+  U2 := NAA + AnsiChar('a');
+  A2 := NAA + AnsiChar('a');
+  SS2 := NAA + AnsiChar('a');
+  B := NAA = AnsiChar('a');
+  B := NAA < AnsiChar('a');
+  U2 := AnsiChar('a') + NAA;
+  A2 := AnsiChar('a') + NAA;
+  SS2 := AnsiChar('a') + NAA;
+  B := AnsiChar('a') = NAA;
+  B := AnsiChar('a') < NAA;
+  U2 := NAA + KU;
+  A2 := NAA + KU;
+  SS2 := NAA + KU;
+  B := NAA = KU;
+  B := NAA < KU;
+  U2 := KU + NAA;
+  A2 := KU + NAA;
+  SS2 := KU + NAA;
+  B := KU = NAA;
+  B := KU < NAA;
+  U2 := NAA + KA;
+  A2 := NAA + KA;
+  SS2 := NAA + KA;
+  B := NAA = KA;
+  B := NAA < KA;
+  U2 := KA + NAA;
+  A2 := KA + NAA;
+  SS2 := KA + NAA;
+  B := KA = NAA;
+  B := KA < NAA;
+  U2 := NAA + KC;
+  A2 := NAA + KC;
+  SS2 := NAA + KC;
+  B := NAA = KC;
+  B := NAA < KC;
+  U2 := KC + NAA;
+  A2 := KC + NAA;
+  SS2 := KC + NAA;
+  B := KC = NAA;
+  B := KC < NAA;
+  U2 := NAA + '';
+  A2 := NAA + '';
+  SS2 := NAA + '';
+  B := NAA = '';
+  B := NAA < '';
+  U2 := '' + NAA;
+  A2 := '' + NAA;
+  SS2 := '' + NAA;
+  B := '' = NAA;
+  B := '' < NAA;
+  U2 := R.FC + U;
+  A2 := R.FC + U;
+  SS2 := R.FC + U;
+  B := R.FC = U;
+  B := R.FC < U;
+  U2 := U + R.FC;
+  A2 := U + R.FC;
+  SS2 := U + R.FC;
+  B := U = R.FC;
+  B := U < R.FC;
+  U2 := R.FC + W;
+  A2 := R.FC + W;
+  SS2 := R.FC + W;
+  B := R.FC = W;
+  B := R.FC < W;
+  U2 := W + R.FC;
+  A2 := W + R.FC;
+  SS2 := W + R.FC;
+  B := W = R.FC;
+  B := W < R.FC;
+  U2 := R.FC + A;
+  A2 := R.FC + A;
+  SS2 := R.FC + A;
+  B := R.FC = A;
+  B := R.FC < A;
+  U2 := A + R.FC;
+  A2 := A + R.FC;
+  SS2 := A + R.FC;
+  B := A = R.FC;
+  B := A < R.FC;
+  U2 := R.FC + U8;
+  A2 := R.FC + U8;
+  SS2 := R.FC + U8;
+  B := R.FC = U8;
+  B := R.FC < U8;
+  U2 := U8 + R.FC;
+  A2 := U8 + R.FC;
+  SS2 := U8 + R.FC;
+  B := U8 = R.FC;
+  B := U8 < R.FC;
+  U2 := R.FC + RB;
+  A2 := R.FC + RB;
+  SS2 := R.FC + RB;
+  B := R.FC = RB;
+  B := R.FC < RB;
+  U2 := RB + R.FC;
+  A2 := RB + R.FC;
+  SS2 := RB + R.FC;
+  B := RB = R.FC;
+  B := RB < R.FC;
+  U2 := R.FC + CY;
+  A2 := R.FC + CY;
+  SS2 := R.FC + CY;
+  B := R.FC = CY;
+  B := R.FC < CY;
+  U2 := CY + R.FC;
+  A2 := CY + R.FC;
+  SS2 := CY + R.FC;
+  B := CY = R.FC;
+  B := CY < R.FC;
+  B := R.FC = PC;
+  B := R.FC < PC;
+  B := PC = R.FC;
+  B := PC < R.FC;
+  B := R.FC = PA;
+  B := R.FC < PA;
+  B := PA = R.FC;
+  B := PA < R.FC;
+  U2 := R.FC + 'xy';
+  A2 := R.FC + 'xy';
+  SS2 := R.FC + 'xy';
+  B := R.FC = 'xy';
+  B := R.FC < 'xy';
+  U2 := 'xy' + R.FC;
+  A2 := 'xy' + R.FC;
+  SS2 := 'xy' + R.FC;
+  B := 'xy' = R.FC;
+  B := 'xy' < R.FC;
+  U2 := R.FC + KU;
+  A2 := R.FC + KU;
+  SS2 := R.FC + KU;
+  B := R.FC = KU;
+  B := R.FC < KU;
+  U2 := KU + R.FC;
+  A2 := KU + R.FC;
+  SS2 := KU + R.FC;
+  B := KU = R.FC;
+  B := KU < R.FC;
+  U2 := R.FC + KA;
+  A2 := R.FC + KA;
+  SS2 := R.FC + KA;
+  B := R.FC = KA;
+  B := R.FC < KA;
+  U2 := KA + R.FC;
+  A2 := KA + R.FC;
+  SS2 := KA + R.FC;
+  B := KA = R.FC;
+  B := KA < R.FC;
+  U2 := R.FC + '';
+  A2 := R.FC + '';
+  SS2 := R.FC + '';
+  B := R.FC = '';
+  B := R.FC < '';
+  U2 := '' + R.FC;
+  A2 := '' + R.FC;
+  SS2 := '' + R.FC;
+  B := '' = R.FC;
+  B := '' < R.FC;
+  U2 := R.FA + U;
+  A2 := R.FA + U;
+  SS2 := R.FA + U;
+  B := R.FA = U;
+  B := R.FA < U;
+  U2 := U + R.FA;
+  A2 := U + R.FA;
+  SS2 := U + R.FA;
+  B := U = R.FA;
+  B := U < R.FA;
+  U2 := R.FA + W;
+  A2 := R.FA + W;
+  SS2 := R.FA + W;
+  B := R.FA = W;
+  B := R.FA < W;
+  U2 := W + R.FA;
+  A2 := W + R.FA;
+  SS2 := W + R.FA;
+  B := W = R.FA;
+  B := W < R.FA;
+  U2 := R.FA + A;
+  A2 := R.FA + A;
+  SS2 := R.FA + A;
+  B := R.FA = A;
+  B := R.FA < A;
+  U2 := A + R.FA;
+  A2 := A + R.FA;
+  SS2 := A + R.FA;
+  B := A = R.FA;
+  B := A < R.FA;
+  U2 := R.FA + U8;
+  A2 := R.FA + U8;
+  SS2 := R.FA + U8;
+  B := R.FA = U8;
+  B := R.FA < U8;
+  U2 := U8 + R.FA;
+  A2 := U8 + R.FA;
+  SS2 := U8 + R.FA;
+  B := U8 = R.FA;
+  B := U8 < R.FA;
+  U2 := R.FA + RB;
+  A2 := R.FA + RB;
+  SS2 := R.FA + RB;
+  B := R.FA = RB;
+  B := R.FA < RB;
+  U2 := RB + R.FA;
+  A2 := RB + R.FA;
+  SS2 := RB + R.FA;
+  B := RB = R.FA;
+  B := RB < R.FA;
+  U2 := R.FA + CY;
+  A2 := R.FA + CY;
+  SS2 := R.FA + CY;
+  B := R.FA = CY;
+  B := R.FA < CY;
+  U2 := CY + R.FA;
+  A2 := CY + R.FA;
+  SS2 := CY + R.FA;
+  B := CY = R.FA;
+  B := CY < R.FA;
+  U2 := R.FA + SS;
+  A2 := R.FA + SS;
+  SS2 := R.FA + SS;
+  B := R.FA = SS;
+  B := R.FA < SS;
+  U2 := SS + R.FA;
+  A2 := SS + R.FA;
+  SS2 := SS + R.FA;
+  B := SS = R.FA;
+  B := SS < R.FA;
+  U2 := R.FA + S5;
+  A2 := R.FA + S5;
+  SS2 := R.FA + S5;
+  B := R.FA = S5;
+  B := R.FA < S5;
+  U2 := S5 + R.FA;
+  A2 := S5 + R.FA;
+  SS2 := S5 + R.FA;
+  B := S5 = R.FA;
+  B := S5 < R.FA;
+  U2 := R.FA + C;
+  A2 := R.FA + C;
+  SS2 := R.FA + C;
+  B := R.FA = C;
+  B := R.FA < C;
+  U2 := C + R.FA;
+  A2 := C + R.FA;
+  SS2 := C + R.FA;
+  B := C = R.FA;
+  B := C < R.FA;
+  U2 := R.FA + AC;
+  A2 := R.FA + AC;
+  SS2 := R.FA + AC;
+  B := R.FA = AC;
+  B := R.FA < AC;
+  U2 := AC + R.FA;
+  A2 := AC + R.FA;
+  SS2 := AC + R.FA;
+  B := AC = R.FA;
+  B := AC < R.FA;
+  B := R.FA = PC;
+  B := R.FA < PC;
+  B := PC = R.FA;
+  B := PC < R.FA;
+  B := R.FA = PA;
+  B := R.FA < PA;
+  B := PA = R.FA;
+  B := PA < R.FA;
+  U2 := R.FA + V;
+  A2 := R.FA + V;
+  SS2 := R.FA + V;
+  B := R.FA = V;
+  B := R.FA < V;
+  U2 := V + R.FA;
+  A2 := V + R.FA;
+  SS2 := V + R.FA;
+  B := V = R.FA;
+  B := V < R.FA;
+  U2 := R.FA + 'x';
+  A2 := R.FA + 'x';
+  SS2 := R.FA + 'x';
+  B := R.FA = 'x';
+  B := R.FA < 'x';
+  U2 := 'x' + R.FA;
+  A2 := 'x' + R.FA;
+  SS2 := 'x' + R.FA;
+  B := 'x' = R.FA;
+  B := 'x' < R.FA;
+  U2 := R.FA + 'xy';
+  A2 := R.FA + 'xy';
+  SS2 := R.FA + 'xy';
+  B := R.FA = 'xy';
+  B := R.FA < 'xy';
+  U2 := 'xy' + R.FA;
+  A2 := 'xy' + R.FA;
+  SS2 := 'xy' + R.FA;
+  B := 'xy' = R.FA;
+  B := 'xy' < R.FA;
+  U2 := R.FA + #$E9;
+  A2 := R.FA + #$E9;
+  SS2 := R.FA + #$E9;
+  B := R.FA = #$E9;
+  B := R.FA < #$E9;
+  U2 := #$E9 + R.FA;
+  A2 := #$E9 + R.FA;
+  SS2 := #$E9 + R.FA;
+  B := #$E9 = R.FA;
+  B := #$E9 < R.FA;
+  U2 := R.FA + AnsiChar('a');
+  A2 := R.FA + AnsiChar('a');
+  SS2 := R.FA + AnsiChar('a');
+  B := R.FA = AnsiChar('a');
+  B := R.FA < AnsiChar('a');
+  U2 := AnsiChar('a') + R.FA;
+  A2 := AnsiChar('a') + R.FA;
+  SS2 := AnsiChar('a') + R.FA;
+  B := AnsiChar('a') = R.FA;
+  B := AnsiChar('a') < R.FA;
+  U2 := R.FA + KU;
+  A2 := R.FA + KU;
+  SS2 := R.FA + KU;
+  B := R.FA = KU;
+  B := R.FA < KU;
+  U2 := KU + R.FA;
+  A2 := KU + R.FA;
+  SS2 := KU + R.FA;
+  B := KU = R.FA;
+  B := KU < R.FA;
+  U2 := R.FA + KA;
+  A2 := R.FA + KA;
+  SS2 := R.FA + KA;
+  B := R.FA = KA;
+  B := R.FA < KA;
+  U2 := KA + R.FA;
+  A2 := KA + R.FA;
+  SS2 := KA + R.FA;
+  B := KA = R.FA;
+  B := KA < R.FA;
+  U2 := R.FA + KC;
+  A2 := R.FA + KC;
+  SS2 := R.FA + KC;
+  B := R.FA = KC;
+  B := R.FA < KC;
+  U2 := KC + R.FA;
+  A2 := KC + R.FA;
+  SS2 := KC + R.FA;
+  B := KC = R.FA;
+  B := KC < R.FA;
+  U2 := R.FA + '';
+  A2 := R.FA + '';
+  SS2 := R.FA + '';
+  B := R.FA = '';
+  B := R.FA < '';
+  U2 := '' + R.FA;
+  A2 := '' + R.FA;
+  SS2 := '' + R.FA;
+  B := '' = R.FA;
+  B := '' < R.FA;
+  U2 := P^.FA + U;
+  A2 := P^.FA + U;
+  SS2 := P^.FA + U;
+  B := P^.FA = U;
+  B := P^.FA < U;
+  U2 := U + P^.FA;
+  A2 := U + P^.FA;
+  SS2 := U + P^.FA;
+  B := U = P^.FA;
+  B := U < P^.FA;
+  U2 := P^.FA + W;
+  A2 := P^.FA + W;
+  SS2 := P^.FA + W;
+  B := P^.FA = W;
+  B := P^.FA < W;
+  U2 := W + P^.FA;
+  A2 := W + P^.FA;
+  SS2 := W + P^.FA;
+  B := W = P^.FA;
+  B := W < P^.FA;
+  U2 := P^.FA + A;
+  A2 := P^.FA + A;
+  SS2 := P^.FA + A;
+  B := P^.FA = A;
+  B := P^.FA < A;
+  U2 := A + P^.FA;
+  A2 := A + P^.FA;
+  SS2 := A + P^.FA;
+  B := A = P^.FA;
+  B := A < P^.FA;
+  U2 := P^.FA + U8;
+  A2 := P^.FA + U8;
+  SS2 := P^.FA + U8;
+  B := P^.FA = U8;
+  B := P^.FA < U8;
+  U2 := U8 + P^.FA;
+  A2 := U8 + P^.FA;
+  SS2 := U8 + P^.FA;
+  B := U8 = P^.FA;
+  B := U8 < P^.FA;
+  U2 := P^.FA + RB;
+  A2 := P^.FA + RB;
+  SS2 := P^.FA + RB;
+  B := P^.FA = RB;
+  B := P^.FA < RB;
+  U2 := RB + P^.FA;
+  A2 := RB + P^.FA;
+  SS2 := RB + P^.FA;
+  B := RB = P^.FA;
+  B := RB < P^.FA;
+  U2 := P^.FA + CY;
+  A2 := P^.FA + CY;
+  SS2 := P^.FA + CY;
+  B := P^.FA = CY;
+  B := P^.FA < CY;
+  U2 := CY + P^.FA;
+  A2 := CY + P^.FA;
+  SS2 := CY + P^.FA;
+  B := CY = P^.FA;
+  B := CY < P^.FA;
+  U2 := P^.FA + SS;
+  A2 := P^.FA + SS;
+  SS2 := P^.FA + SS;
+  B := P^.FA = SS;
+  B := P^.FA < SS;
+  U2 := SS + P^.FA;
+  A2 := SS + P^.FA;
+  SS2 := SS + P^.FA;
+  B := SS = P^.FA;
+  B := SS < P^.FA;
+  U2 := P^.FA + S5;
+  A2 := P^.FA + S5;
+  SS2 := P^.FA + S5;
+  B := P^.FA = S5;
+  B := P^.FA < S5;
+  U2 := S5 + P^.FA;
+  A2 := S5 + P^.FA;
+  SS2 := S5 + P^.FA;
+  B := S5 = P^.FA;
+  B := S5 < P^.FA;
+  U2 := P^.FA + C;
+  A2 := P^.FA + C;
+  SS2 := P^.FA + C;
+  B := P^.FA = C;
+  B := P^.FA < C;
+  U2 := C + P^.FA;
+  A2 := C + P^.FA;
+  SS2 := C + P^.FA;
+  B := C = P^.FA;
+  B := C < P^.FA;
+  U2 := P^.FA + AC;
+  A2 := P^.FA + AC;
+  SS2 := P^.FA + AC;
+  B := P^.FA = AC;
+  B := P^.FA < AC;
+  U2 := AC + P^.FA;
+  A2 := AC + P^.FA;
+  SS2 := AC + P^.FA;
+  B := AC = P^.FA;
+  B := AC < P^.FA;
+  B := P^.FA = PC;
+  B := P^.FA < PC;
+  B := PC = P^.FA;
+  B := PC < P^.FA;
+  B := P^.FA = PA;
+  B := P^.FA < PA;
+  B := PA = P^.FA;
+  B := PA < P^.FA;
+  U2 := P^.FA + V;
+  A2 := P^.FA + V;
+  SS2 := P^.FA + V;
+  B := P^.FA = V;
+  B := P^.FA < V;
+  U2 := V + P^.FA;
+  A2 := V + P^.FA;
+  SS2 := V + P^.FA;
+  B := V = P^.FA;
+  B := V < P^.FA;
+  U2 := P^.FA + 'x';
+  A2 := P^.FA + 'x';
+  SS2 := P^.FA + 'x';
+  B := P^.FA = 'x';
+  B := P^.FA < 'x';
+  U2 := 'x' + P^.FA;
+  A2 := 'x' + P^.FA;
+  SS2 := 'x' + P^.FA;
+  B := 'x' = P^.FA;
+  B := 'x' < P^.FA;
+  U2 := P^.FA + 'xy';
+  A2 := P^.FA + 'xy';
+  SS2 := P^.FA + 'xy';
+  B := P^.FA = 'xy';
+  B := P^.FA < 'xy';
+  U2 := 'xy' + P^.FA;
+  A2 := 'xy' + P^.FA;
+  SS2 := 'xy' + P^.FA;
+  B := 'xy' = P^.FA;
+  B := 'xy' < P^.FA;
+  U2 := P^.FA + #$E9;
+  A2 := P^.FA + #$E9;
+  SS2 := P^.FA + #$E9;
+  B := P^.FA = #$E9;
+  B := P^.FA < #$E9;
+  U2 := #$E9 + P^.FA;
+  A2 := #$E9 + P^.FA;
+  SS2 := #$E9 + P^.FA;
+  B := #$E9 = P^.FA;
+  B := #$E9 < P^.FA;
+  U2 := P^.FA + AnsiChar('a');
+  A2 := P^.FA + AnsiChar('a');
+  SS2 := P^.FA + AnsiChar('a');
+  B := P^.FA = AnsiChar('a');
+  B := P^.FA < AnsiChar('a');
+  U2 := AnsiChar('a') + P^.FA;
+  A2 := AnsiChar('a') + P^.FA;
+  SS2 := AnsiChar('a') + P^.FA;
+  B := AnsiChar('a') = P^.FA;
+  B := AnsiChar('a') < P^.FA;
+  U2 := P^.FA + KU;
+  A2 := P^.FA + KU;
+  SS2 := P^.FA + KU;
+  B := P^.FA = KU;
+  B := P^.FA < KU;
+  U2 := KU + P^.FA;
+  A2 := KU + P^.FA;
+  SS2 := KU + P^.FA;
+  B := KU = P^.FA;
+  B := KU < P^.FA;
+  U2 := P^.FA + KA;
+  A2 := P^.FA + KA;
+  SS2 := P^.FA + KA;
+  B := P^.FA = KA;
+  B := P^.FA < KA;
+  U2 := KA + P^.FA;
+  A2 := KA + P^.FA;
+  SS2 := KA + P^.FA;
+  B := KA = P^.FA;
+  B := KA < P^.FA;
+  U2 := P^.FA + KC;
+  A2 := P^.FA + KC;
+  SS2 := P^.FA + KC;
+  B := P^.FA = KC;
+  B := P^.FA < KC;
+  U2 := KC + P^.FA;
+  A2 := KC + P^.FA;
+  SS2 := KC + P^.FA;
+  B := KC = P^.FA;
+  B := KC < P^.FA;
+  U2 := P^.FA + '';
+  A2 := P^.FA + '';
+  SS2 := P^.FA + '';
+  B := P^.FA = '';
+  B := P^.FA < '';
+  U2 := '' + P^.FA;
+  A2 := '' + P^.FA;
+  SS2 := '' + P^.FA;
+  B := '' = P^.FA;
+  B := '' < P^.FA;
+  U2 := P.FC + U;
+  A2 := P.FC + U;
+  SS2 := P.FC + U;
+  B := P.FC = U;
+  B := P.FC < U;
+  U2 := U + P.FC;
+  A2 := U + P.FC;
+  SS2 := U + P.FC;
+  B := U = P.FC;
+  B := U < P.FC;
+  U2 := P.FC + W;
+  A2 := P.FC + W;
+  SS2 := P.FC + W;
+  B := P.FC = W;
+  B := P.FC < W;
+  U2 := W + P.FC;
+  A2 := W + P.FC;
+  SS2 := W + P.FC;
+  B := W = P.FC;
+  B := W < P.FC;
+  U2 := P.FC + A;
+  A2 := P.FC + A;
+  SS2 := P.FC + A;
+  B := P.FC = A;
+  B := P.FC < A;
+  U2 := A + P.FC;
+  A2 := A + P.FC;
+  SS2 := A + P.FC;
+  B := A = P.FC;
+  B := A < P.FC;
+  U2 := P.FC + U8;
+  A2 := P.FC + U8;
+  SS2 := P.FC + U8;
+  B := P.FC = U8;
+  B := P.FC < U8;
+  U2 := U8 + P.FC;
+  A2 := U8 + P.FC;
+  SS2 := U8 + P.FC;
+  B := U8 = P.FC;
+  B := U8 < P.FC;
+  U2 := P.FC + RB;
+  A2 := P.FC + RB;
+  SS2 := P.FC + RB;
+  B := P.FC = RB;
+  B := P.FC < RB;
+  U2 := RB + P.FC;
+  A2 := RB + P.FC;
+  SS2 := RB + P.FC;
+  B := RB = P.FC;
+  B := RB < P.FC;
+  U2 := P.FC + CY;
+  A2 := P.FC + CY;
+  SS2 := P.FC + CY;
+  B := P.FC = CY;
+  B := P.FC < CY;
+  U2 := CY + P.FC;
+  A2 := CY + P.FC;
+  SS2 := CY + P.FC;
+  B := CY = P.FC;
+  B := CY < P.FC;
+  B := P.FC = PC;
+  B := P.FC < PC;
+  B := PC = P.FC;
+  B := PC < P.FC;
+  B := P.FC = PA;
+  B := P.FC < PA;
+  B := PA = P.FC;
+  B := PA < P.FC;
+  U2 := P.FC + 'xy';
+  A2 := P.FC + 'xy';
+  SS2 := P.FC + 'xy';
+  B := P.FC = 'xy';
+  B := P.FC < 'xy';
+  U2 := 'xy' + P.FC;
+  A2 := 'xy' + P.FC;
+  SS2 := 'xy' + P.FC;
+  B := 'xy' = P.FC;
+  B := 'xy' < P.FC;
+  U2 := P.FC + KU;
+  A2 := P.FC + KU;
+  SS2 := P.FC + KU;
+  B := P.FC = KU;
+  B := P.FC < KU;
+  U2 := KU + P.FC;
+  A2 := KU + P.FC;
+  SS2 := KU + P.FC;
+  B := KU = P.FC;
+  B := KU < P.FC;
+  U2 := P.FC + KA;
+  A2 := P.FC + KA;
+  SS2 := P.FC + KA;
+  B := P.FC = KA;
+  B := P.FC < KA;
+  U2 := KA + P.FC;
+  A2 := KA + P.FC;
+  SS2 := KA + P.FC;
+  B := KA = P.FC;
+  B := KA < P.FC;
+  U2 := P.FC + '';
+  A2 := P.FC + '';
+  SS2 := P.FC + '';
+  B := P.FC = '';
+  B := P.FC < '';
+  U2 := '' + P.FC;
+  A2 := '' + P.FC;
+  SS2 := '' + P.FC;
+  B := '' = P.FC;
+  B := '' < P.FC;
+  B := CA0 = CA0;
+  B := CA0 < CA0;
+  B := CA0 = CA1;
+  B := CA0 < CA1;
+  B := CA0 = NCA;
+  B := CA0 < NCA;
+  B := CA0 = R.FA;
+  B := CA0 < R.FA;
+  B := CA0 = P^.FA;
+  B := CA0 < P^.FA;
+  B := CA1 = CA0;
+  B := CA1 < CA0;
+  B := CA1 = CA1;
+  B := CA1 < CA1;
+  B := CA1 = NCA;
+  B := CA1 < NCA;
+  B := CA1 = R.FA;
+  B := CA1 < R.FA;
+  B := CA1 = P^.FA;
+  B := CA1 < P^.FA;
+  U2 := AA0 + AA0;
+  A2 := AA0 + AA0;
+  SS2 := AA0 + AA0;
+  B := AA0 = AA0;
+  B := AA0 < AA0;
+  U2 := AA0 + AA1;
+  A2 := AA0 + AA1;
+  SS2 := AA0 + AA1;
+  B := AA0 = AA1;
+  B := AA0 < AA1;
+  U2 := AA0 + NAA;
+  A2 := AA0 + NAA;
+  SS2 := AA0 + NAA;
+  B := AA0 = NAA;
+  B := AA0 < NAA;
+  U2 := AA0 + R.FA;
+  A2 := AA0 + R.FA;
+  SS2 := AA0 + R.FA;
+  U2 := AA0 + P^.FA;
+  A2 := AA0 + P^.FA;
+  SS2 := AA0 + P^.FA;
+  U2 := AA1 + AA0;
+  A2 := AA1 + AA0;
+  SS2 := AA1 + AA0;
+  B := AA1 = AA0;
+  B := AA1 < AA0;
+  U2 := AA1 + AA1;
+  A2 := AA1 + AA1;
+  SS2 := AA1 + AA1;
+  B := AA1 = AA1;
+  B := AA1 < AA1;
+  U2 := AA1 + NAA;
+  A2 := AA1 + NAA;
+  SS2 := AA1 + NAA;
+  B := AA1 = NAA;
+  B := AA1 < NAA;
+  U2 := AA1 + R.FA;
+  A2 := AA1 + R.FA;
+  SS2 := AA1 + R.FA;
+  U2 := AA1 + P^.FA;
+  A2 := AA1 + P^.FA;
+  SS2 := AA1 + P^.FA;
+  B := AAB = AAB;
+  B := AAB < AAB;
+  B := NCA = CA0;
+  B := NCA < CA0;
+  B := NCA = CA1;
+  B := NCA < CA1;
+  B := NCA = NCA;
+  B := NCA < NCA;
+  B := NCA = R.FA;
+  B := NCA < R.FA;
+  B := NCA = P^.FA;
+  B := NCA < P^.FA;
+  U2 := NAA + AA0;
+  A2 := NAA + AA0;
+  SS2 := NAA + AA0;
+  B := NAA = AA0;
+  B := NAA < AA0;
+  U2 := NAA + AA1;
+  A2 := NAA + AA1;
+  SS2 := NAA + AA1;
+  B := NAA = AA1;
+  B := NAA < AA1;
+  U2 := NAA + NAA;
+  A2 := NAA + NAA;
+  SS2 := NAA + NAA;
+  B := NAA = NAA;
+  B := NAA < NAA;
+  U2 := NAA + R.FA;
+  A2 := NAA + R.FA;
+  SS2 := NAA + R.FA;
+  U2 := NAA + P^.FA;
+  A2 := NAA + P^.FA;
+  SS2 := NAA + P^.FA;
+  B := R.FC = R.FC;
+  B := R.FC < R.FC;
+  B := R.FC = P.FC;
+  B := R.FC < P.FC;
+  B := R.FA = CA0;
+  B := R.FA < CA0;
+  B := R.FA = CA1;
+  B := R.FA < CA1;
+  U2 := R.FA + AA0;
+  A2 := R.FA + AA0;
+  SS2 := R.FA + AA0;
+  U2 := R.FA + AA1;
+  A2 := R.FA + AA1;
+  SS2 := R.FA + AA1;
+  B := R.FA = NCA;
+  B := R.FA < NCA;
+  U2 := R.FA + NAA;
+  A2 := R.FA + NAA;
+  SS2 := R.FA + NAA;
+  U2 := R.FA + R.FA;
+  A2 := R.FA + R.FA;
+  SS2 := R.FA + R.FA;
+  B := R.FA = R.FA;
+  B := R.FA < R.FA;
+  U2 := R.FA + P^.FA;
+  A2 := R.FA + P^.FA;
+  SS2 := R.FA + P^.FA;
+  B := R.FA = P^.FA;
+  B := R.FA < P^.FA;
+  B := P^.FA = CA0;
+  B := P^.FA < CA0;
+  B := P^.FA = CA1;
+  B := P^.FA < CA1;
+  U2 := P^.FA + AA0;
+  A2 := P^.FA + AA0;
+  SS2 := P^.FA + AA0;
+  U2 := P^.FA + AA1;
+  A2 := P^.FA + AA1;
+  SS2 := P^.FA + AA1;
+  B := P^.FA = NCA;
+  B := P^.FA < NCA;
+  U2 := P^.FA + NAA;
+  A2 := P^.FA + NAA;
+  SS2 := P^.FA + NAA;
+  U2 := P^.FA + R.FA;
+  A2 := P^.FA + R.FA;
+  SS2 := P^.FA + R.FA;
+  B := P^.FA = R.FA;
+  B := P^.FA < R.FA;
+  U2 := P^.FA + P^.FA;
+  A2 := P^.FA + P^.FA;
+  SS2 := P^.FA + P^.FA;
+  B := P^.FA = P^.FA;
+  B := P^.FA < P^.FA;
+  B := P.FC = R.FC;
+  B := P.FC < R.FC;
+  B := P.FC = P.FC;
+  B := P.FC < P.FC;
+  U2 := U + AA0 + AA0;
+  U2 := AA0 + AA0 + U;
+  U2 := A + AA0 + U;
+  A2 := A + AA0 + AA1;
+  A2 := AA0 + AA1 + A;
+  U2 := AA0 + AA0 + AA0;
+  A2 := CA0 + U + A;
+  U2 := CA0 + U + A;
+  U2 := AA0 + 'x' + AA0;
+  U2 := 'x' + AA0 + 'y';
+  U2 := SS + AA0 + S5;
+  U2 := AC + AA0;
+  U2 := AA0 + AC + AC;
+  U2 := U8 + AA0;
+  A2 := U8 + AA0;
+  A2 := CY + AA0;
+  CY := CY + AA0;
+  U8 := U8 + AA0;
+  U8 := AA0 + AA0;
+  RB := AA0 + AA0;
+  W := AA0 + AA0;
+  W := CA0 + W;
+  W := AA0 + W;
+  V := AA0 + AA0;
+  V := AA0 + U;
+  V := CA0 + A;
+  B := (AA0 + AA0) = U;
+  B := (AA0 + U) = A;
+  B := (CA0 + U) = A;
+  B := AA0 = AA0;
+  B := CA0 = CA1;
+  B := AA0 <> NAA;
+  B := R.FA >= P^.FA;
+end.
+== m_chararr.dpr(25) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(30) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(31) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(35) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(36) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(40) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(41) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(44) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(44) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(45) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(46) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(47) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(48) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(49) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(49) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(50) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(51) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(52) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(53) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(54) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(54) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(54) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(55) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(55) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(55) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(55) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(56) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(56) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(56) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(56) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(57) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(57) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(57) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(58) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(58) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(58) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(59) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(59) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(59) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(60) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(60) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(60) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(60) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(61) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(61) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(61) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(62) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(62) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(62) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(63) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(63) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(63) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(64) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(64) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(65) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(66) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(67) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(68) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(69) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(69) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(70) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(71) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(72) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(73) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(74) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(74) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(74) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(75) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(75) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(75) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(75) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(76) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(76) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(76) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(77) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(77) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(77) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(78) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(78) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(78) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(79) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(79) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(79) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(80) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(80) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(80) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(80) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(81) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(81) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(81) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(81) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(82) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(82) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(82) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(83) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(83) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(83) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(93) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(94) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(98) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(99) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(103) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(104) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(108) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(109) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(112) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(112) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(113) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(114) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(115) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(116) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(117) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(117) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(118) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(119) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(120) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(121) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(123) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(124) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(128) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(129) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(133) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(134) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(138) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(139) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(143) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(144) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(148) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(149) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(152) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(152) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(153) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(154) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(155) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(156) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(157) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(157) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(158) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(159) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(160) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(161) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(162) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(162) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(162) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(163) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(163) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(163) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(163) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(164) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(164) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(164) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(164) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(165) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(165) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(165) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(166) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(166) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(166) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(167) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(167) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(167) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(168) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(168) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(168) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(168) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(169) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(169) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(169) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(169) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(170) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(170) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(170) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(171) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(171) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(171) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(172) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(172) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(173) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(174) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(175) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(176) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(177) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(177) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(178) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(179) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(180) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(181) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(182) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(182) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(182) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(183) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(183) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(183) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(183) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(184) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(184) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(184) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(184) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(185) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(185) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(185) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(186) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(186) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(186) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(187) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(187) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(187) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(188) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(188) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(188) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(188) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(189) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(189) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(189) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(189) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(190) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(190) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(190) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(191) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(191) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(191) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(193) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(194) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(198) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(199) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(203) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(204) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(208) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(209) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(212) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(212) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(213) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(214) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(215) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(216) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(217) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(217) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(218) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(219) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(220) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(221) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(223) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(224) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(228) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(229) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(232) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(233) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(233) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(234) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(234) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(235) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(236) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(237) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(238) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(238) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(239) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(239) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(240) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(241) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(242) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(243) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(243) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(244) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(244) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(245) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(246) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(247) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(248) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(248) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(249) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(249) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(250) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(251) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(252) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(257) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(262) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(262) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(263) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(263) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(263) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(264) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(264) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(264) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(265) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(265) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(266) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(266) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(267) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(267) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(268) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(268) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(268) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(269) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(269) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(269) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(270) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(270) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(271) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(271) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(272) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(277) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(282) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(282) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(283) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(283) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(283) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(284) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(284) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(284) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(285) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(285) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(286) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(286) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(287) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(287) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(288) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(288) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(288) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(289) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(289) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(289) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(290) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(290) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(291) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(291) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(292) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(297) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(302) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(307) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(312) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(312) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(313) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(314) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(315) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(316) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(317) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(317) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(318) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(319) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(320) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(321) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(322) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(327) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(340) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(340) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(341) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(342) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(343) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(344) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(345) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(345) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(346) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(347) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(348) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(349) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(350) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(355) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(361) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(362) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(366) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(367) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(370) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(375) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(380) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(385) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(391) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(392) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(396) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(397) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(400) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(405) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(410) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(415) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(421) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(422) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(426) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(427) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(430) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(431) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(431) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(432) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(432) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(433) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(434) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(435) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(436) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(436) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(437) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(437) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(438) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(439) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(440) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(441) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(441) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(442) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(442) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(443) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(444) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(445) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(446) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(446) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(447) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(447) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(448) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(449) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(450) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(455) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(460) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(460) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(461) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(461) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(461) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(462) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(462) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(462) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(463) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(463) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(464) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(464) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(465) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(465) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(466) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(466) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(466) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(467) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(467) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(467) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(468) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(468) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(469) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(469) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(470) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(475) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(480) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(480) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(481) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(481) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(481) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(482) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(482) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(482) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(483) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(483) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(484) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(484) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(485) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(485) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(486) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(486) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(486) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(487) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(487) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(487) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(488) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(488) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(489) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(489) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(490) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(495) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(500) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(505) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(510) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(510) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(511) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(512) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(513) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(514) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(515) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(515) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(516) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(517) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(518) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(519) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(520) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(525) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(530) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(530) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(531) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(532) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(533) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(534) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(535) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(535) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(536) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(537) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(538) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(539) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(540) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(545) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(551) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(552) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(556) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(557) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(560) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(565) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(570) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(575) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(581) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(582) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(586) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(587) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(590) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(595) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(600) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(605) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(611) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(612) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(616) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(617) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(620) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(621) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(621) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(622) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(622) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(623) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(624) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(625) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(626) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(626) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(627) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(627) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(628) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(629) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(630) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(631) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(631) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(632) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(632) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(633) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(634) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(635) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(636) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(636) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(637) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(637) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(638) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(639) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(640) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(645) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(650) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(650) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(651) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(651) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(651) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(652) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(652) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(652) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(653) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(653) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(654) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(654) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(655) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(655) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(656) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(656) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(656) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(657) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(657) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(657) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(658) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(658) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(659) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(659) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(660) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(665) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(670) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(670) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(671) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(671) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(671) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(672) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(672) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(672) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(673) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(673) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(674) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(674) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(675) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(675) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(676) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(676) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(676) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(677) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(677) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(677) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(678) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(678) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(679) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(679) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(689) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(690) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(694) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(695) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(699) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(700) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(704) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(705) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(708) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(713) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(719) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(720) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(724) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(725) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(729) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(730) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(734) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(735) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(739) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(740) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(744) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(745) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(748) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(748) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(749) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(750) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(751) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(752) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(753) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(753) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(754) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(755) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(756) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(757) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(758) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(758) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(758) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(759) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(759) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(759) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(759) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(760) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(760) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(760) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(760) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(761) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(761) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(761) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(762) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(762) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(762) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(763) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(763) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(763) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(764) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(764) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(764) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(764) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(765) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(765) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(765) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(765) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(766) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(766) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(766) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(767) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(767) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(767) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(768) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(768) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(769) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(770) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(771) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(772) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(773) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(773) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(774) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(775) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(776) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(777) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(778) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(778) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(778) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(779) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(779) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(779) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(779) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(780) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(780) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(780) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(780) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(781) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(781) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(781) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(782) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(782) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(782) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(783) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(783) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(783) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(784) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(784) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(784) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(784) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(785) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(785) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(785) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(785) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(786) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(786) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(786) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(787) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(787) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(787) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(797) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(798) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(802) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(803) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(807) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(808) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(812) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(813) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(816) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(816) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(817) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(818) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(819) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(820) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(821) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(821) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(822) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(823) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(824) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(825) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(827) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(828) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(832) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(833) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(836) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(837) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(837) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(838) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(838) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(839) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(840) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(841) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(842) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(842) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(843) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(843) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(844) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(845) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(846) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(847) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(847) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(848) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(848) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(849) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(850) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(851) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(852) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(852) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(853) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(853) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(854) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(855) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(856) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(861) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(866) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(866) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(867) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(867) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(867) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(868) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(868) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(868) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(869) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(869) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(870) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(870) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(871) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(871) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(872) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(872) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(872) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(873) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(873) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(873) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(874) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(874) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(875) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(875) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(876) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(881) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(886) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(886) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(887) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(887) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(887) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(888) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(888) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(888) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(889) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(889) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(890) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(890) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(891) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(891) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(892) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(892) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(892) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(893) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(893) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(893) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(894) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(894) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(895) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(895) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(896) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(901) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(906) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(911) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(916) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(916) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(917) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(918) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(919) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(920) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(921) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(921) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(922) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(923) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(924) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(925) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(926) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(931) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(944) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(944) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(945) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(946) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(947) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(948) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(949) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(949) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(950) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(951) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(952) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(953) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(954) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(959) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(965) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(966) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(970) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(971) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(974) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(979) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(984) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(989) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(995) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(996) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1000) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1001) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1004) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1009) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1014) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1019) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1025) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1026) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1030) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1031) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1035) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1036) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1040) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1041) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1045) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1046) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1050) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1051) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1054) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1054) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1055) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1056) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1057) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1058) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1059) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1059) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1060) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1061) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1062) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1063) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1064) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1064) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1064) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1065) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1065) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1065) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1065) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1066) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1066) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1066) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1066) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1067) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1067) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1067) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1068) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1068) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1068) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1069) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1069) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1069) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1070) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1070) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1070) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1070) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1071) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1071) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1071) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1071) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1072) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1072) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1072) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1073) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1073) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1073) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1074) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1074) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1075) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1076) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1077) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1078) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1079) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1079) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(1080) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1081) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1082) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1083) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1084) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1084) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1084) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1085) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1085) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1085) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1085) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1086) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1086) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1086) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1086) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1087) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1087) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1087) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1088) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1088) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1088) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1089) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1089) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1089) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1090) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1090) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1090) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1090) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1091) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1091) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1091) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1091) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1092) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1092) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1092) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1093) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1093) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1093) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1103) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1104) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1108) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1109) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1113) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1114) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1118) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1119) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1122) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1122) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1123) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1124) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1125) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1126) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1127) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1127) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1128) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1129) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1130) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1131) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1133) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1134) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1138) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1139) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1142) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1143) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1143) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1144) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1144) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1145) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1146) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1147) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1148) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1148) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1149) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1149) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1150) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1151) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1152) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1153) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1153) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1154) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1154) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1155) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1156) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1157) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1158) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1158) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1159) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1159) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1160) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1161) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1162) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1167) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1172) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1172) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1173) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1173) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1173) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1174) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1174) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1174) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1175) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1175) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1176) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1176) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1177) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1177) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1178) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1178) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1178) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1179) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1179) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1179) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1180) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1180) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1181) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1181) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1182) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1187) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(1192) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1192) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1193) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1193) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1193) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1194) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1194) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1194) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1195) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1195) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1196) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1196) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1197) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1197) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1198) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1198) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1198) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1199) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1199) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1199) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1200) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1200) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1201) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1201) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1202) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1207) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1212) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1217) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1222) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1222) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1223) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1224) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1225) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1226) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1227) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1227) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1228) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1229) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1230) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1231) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1232) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1237) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1250) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1250) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1251) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1252) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1253) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1254) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1255) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1255) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1256) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1257) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1258) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1259) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1260) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1265) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1271) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1272) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1276) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1277) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1280) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1285) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1290) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1295) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1301) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1302) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1306) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1307) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1310) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1315) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1320) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1325) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1331) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1332) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1336) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1337) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1340) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1341) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1341) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1342) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1342) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1343) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1344) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1345) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1346) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1346) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1347) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1347) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1348) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1349) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1350) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1351) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1351) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1352) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1352) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1353) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1354) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1355) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1356) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1356) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1357) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1357) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1358) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1359) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1360) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1365) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1370) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1370) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1371) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1371) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1371) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1372) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1372) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1372) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1373) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1373) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1374) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1374) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1375) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1375) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1376) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1376) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1376) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1377) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1377) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1377) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1378) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1378) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1379) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1379) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1380) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1385) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(1390) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1390) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1391) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1391) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1391) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1392) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1392) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1392) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1393) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1393) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1394) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1394) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1395) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1395) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1396) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1396) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1396) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1397) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1397) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1397) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1398) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1398) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1399) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1399) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1400) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1405) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1410) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1415) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1420) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1420) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1421) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1422) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1423) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1424) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1425) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1425) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1426) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1427) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1428) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1429) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1430) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1435) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1448) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1448) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1449) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1450) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1451) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1452) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1453) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1453) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1454) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1455) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1456) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1457) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+== m_chararr.dpr(1458) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1463) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1469) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1470) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1474) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1475) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1478) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1483) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1488) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1493) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1499) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1500) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1504) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1505) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1508) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1513) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1518) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1523) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1529) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1530) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1534) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1535) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1539) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1540) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1544) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1545) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1549) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1550) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1554) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== m_chararr.dpr(1555) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+== m_chararr.dpr(1558) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1558) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1559) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1560) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1561) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1562) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1563) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1563) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1564) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1565) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1566) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1567) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1568) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1568) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1568) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1569) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1569) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1569) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1569) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1570) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1570) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1570) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1570) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1571) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1571) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1571) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1572) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1572) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1572) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1573) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1573) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1573) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1574) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1574) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1574) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1574) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1575) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1575) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1575) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1575) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1576) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1576) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1576) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1577) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1577) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1577) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1578) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1578) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1579) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1580) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1581) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1582) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1583) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1583) W1057 Implicit string cast from 'RawByteString' to 'string'
+== m_chararr.dpr(1584) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1585) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1586) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1587) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1588) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1588) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1588) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1589) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1589) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1589) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1589) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1590) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1590) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1590) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1590) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1591) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1591) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1591) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1592) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1592) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1592) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1593) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1593) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1593) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1594) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1594) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1594) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1594) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1595) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1595) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1595) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1595) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1596) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1596) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1596) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1597) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1597) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1597) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1607) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1608) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1612) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1613) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1617) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1618) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1622) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1623) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1626) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1626) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1627) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1628) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1629) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1630) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1631) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1631) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1632) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1633) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1634) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1635) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1637) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1638) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1642) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1643) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== m_chararr.dpr(1666) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1671) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1676) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1681) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1684) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1687) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1692) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1697) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1702) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1705) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1720) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1725) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1730) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1735) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1738) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1749) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1752) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1757) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1760) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1765) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1774) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1777) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1782) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1785) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1790) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1799) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1800) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1801) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1804) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1805) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1805) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1806) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1807) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1808) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1809) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1810) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1811) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1812) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1812) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1813) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1813) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1813) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1814) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1814) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1814) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== m_chararr.dpr(1815) W1057 Implicit string cast from 'TCy' to 'string'
+== m_chararr.dpr(1815) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1815) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== m_chararr.dpr(1816) W1057 Implicit string cast from 'UTF8String' to 'string'
+== m_chararr.dpr(1816) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1816) W1057 Implicit string cast from 'string' to 'UTF8String'
+== m_chararr.dpr(1819) W1057 Implicit string cast from 'ShortString' to 'WideString'
+== m_chararr.dpr(1821) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== m_chararr.dpr(1823) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1824) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== m_chararr.dpr(1825) W1057 Implicit string cast from 'ShortString' to 'string'
+== m_chararr.dpr(1826) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== m_chararr.dpr(1826) W1057 Implicit string cast from 'AnsiString' to 'string'
+== m_chararr.dpr(1827) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s11_chararr_unit cp=1252
+@@ s11.dpr
+program s11;
+uses s11u;
+var
+  R: TRec; S: string; A: AnsiString; AC: AnsiChar; S5: TS5;
+begin
+  AC := 'a'; S5 := 'b';
+  S := R.IP + AC;
+  S := R.IP + S5;
+  S := R.Big + A;
+  S := R.NA + 'x';
+  S := GBuf + AC;
+  A := R.IP + R.NA;
+  S := R.IP + R.NA;
+  A := R.Name + A;
+  S := S + R.IP;
+end.
+@@ s11u.pas
+unit s11u;
+interface
+const
+  CLen = 15;
+type
+  TS5 = string[5];
+  TNA = array[1..8] of AnsiChar;
+  TRec = record
+    IP: array[0..CLen] of AnsiChar;
+    Big: array[0..299] of AnsiChar;
+    Name: array[0..15] of Char;
+    NA: TNA;
+  end;
+var
+  GBuf: array[0..250] of AnsiChar;
+implementation
+end.
+== s11.dpr(7) W1057 Implicit string cast from 'ShortString' to 'string'
+== s11.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== s11.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s11.dpr(10) W1057 Implicit string cast from 'ShortString' to 'string'
+== s11.dpr(11) W1057 Implicit string cast from 'ShortString' to 'string'
+== s11.dpr(13) W1057 Implicit string cast from 'ShortString' to 'string'
+== s11.dpr(14) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== s11.dpr(15) W1057 Implicit string cast from 'AnsiChar' to 'string'
+
+### s12_short_sum_array cp=1252
+@@ s12.dpr
+program s12;
+type TS5 = string[5]; TS1 = string[1]; TS4 = string[4];
+var
+  A127: array[0..126] of AnsiChar; A126: array[0..125] of AnsiChar; A128: array[0..127] of AnsiChar;
+  A253: array[0..252] of AnsiChar; A254: array[0..253] of AnsiChar; A250: array[0..249] of AnsiChar;
+  A249: array[1..249] of AnsiChar; A252: array[0..251] of AnsiChar;
+  AC: AnsiChar; S5: TS5; S1: TS1; S4: TS4; U: string;
+begin
+  U := A127 + A127;
+  U := A126 + A127;
+  U := A126 + A126;
+  U := A127 + A128;
+  U := A253 + AC;
+  U := A253 + 'x';
+  U := A253 + S1;
+  U := A252 + S1;
+  U := A250 + S4;
+  U := A249 + S5;
+  U := A249 + S4;
+  U := A252 + AC + AC;
+  U := A126 + A126 + AC;
+  U := A126 + A126 + AC + AC;
+  U := A253 + AC + AC;
+  U := A253 + AC + S1;
+  U := A127 + A127 + AC;
+  U := AC + A253;
+  U := S1 + A254;
+end.
+== s12.dpr(9) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(10) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(11) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(12) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s12.dpr(13) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(14) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(15) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(16) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(17) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(18) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(19) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(20) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(21) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(22) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(23) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s12.dpr(24) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s12.dpr(25) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s12.dpr(26) W1057 Implicit string cast from 'ShortString' to 'string'
+== s12.dpr(27) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s13_short_sum cp=1252
+@@ s13.dpr
+program s13;
+type T250 = string[250]; T5 = string[5]; T4 = string[4]; T254 = string[254]; T253 = string[253]; T127 = string[127]; T128 = string[128];
+var
+  S250: T250; S5: T5; S4: T4; S254: T254; S253: T253; S127: T127; S128: T128; AC: AnsiChar; U: string;
+  A250: array[0..249] of AnsiChar; A251: array[0..250] of AnsiChar;
+begin
+  U := S250 + S5;
+  U := S250 + S4;
+  U := S254 + AC;
+  U := S253 + AC;
+  U := S127 + S128;
+  U := S127 + S127;
+  U := S253 + AC + AC;
+  U := A250 + S4;
+  U := A250 + S5;
+  U := A251 + S4;
+  U := S4 + A250;
+  U := S5 + A250;
+  U := S4 + A251;
+end.
+== s13.dpr(7) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== s13.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(10) W1057 Implicit string cast from 'ShortString' to 'string'
+== s13.dpr(11) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(12) W1057 Implicit string cast from 'ShortString' to 'string'
+== s13.dpr(13) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(14) W1057 Implicit string cast from 'ShortString' to 'string'
+== s13.dpr(15) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(16) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(17) W1057 Implicit string cast from 'ShortString' to 'string'
+== s13.dpr(18) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s13.dpr(19) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_short_sum_const cp=1252
+@@ s14.dpr
+program s14;
+type T254 = string[254]; T253 = string[253]; T252 = string[252];
+var
+  S254: T254; S253: T253; S252: T252; SS: ShortString; U: string;
+  A253: array[0..252] of AnsiChar; A254: array[0..253] of AnsiChar; A255: array[0..254] of AnsiChar;
+begin
+  U := S254 + 'x';
+  U := S253 + 'x';
+  U := S253 + 'xy';
+  U := S252 + 'xy';
+  U := 'x' + S254;
+  U := 'x' + S253;
+  U := SS + 'x';
+  U := S254 + #$E9;
+  U := S253 + #$E9;
+  U := A253 + 'x';
+  U := A254 + 'x';
+  U := A255 + 'x';
+  U := 'x' + A253;
+  U := 'x' + A254;
+  U := A253 + #$E9;
+  U := A254 + #$E9;
+end.
+== s14.dpr(7) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(10) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(11) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(12) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(13) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(14) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(15) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(16) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(17) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(18) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(19) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(20) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14.dpr(21) W1057 Implicit string cast from 'ShortString' to 'string'
+== s14.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'

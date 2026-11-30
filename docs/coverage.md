@@ -211,12 +211,12 @@ Reported at parity with dcc 37.0 over the probe set
   method W1020 names when a class with one is constructed.
 - *the overload is PasTree's choice.* A name of an overloaded set is judged
   by the routine the passes chose for the call. Where they recorded no
-  choice, or weighed an argument they could not type - a variable of an
-  array type written in place (`Buf: array[0..255] of Char`), an
-  expression with no type - the name is reported only for the kinds EVERY
-  routine of the set carries: `Printer.GetPrinter(Device, Driver, Port,
-  Mode)` over such buffers, which dcc binds to the deprecated PChar
-  overload, is silent. And where the typer's ranking differs from dcc's the
+  choice, or weighed an argument they could not type - an expression with
+  no type - the name is reported only for the kinds EVERY routine of the
+  set carries. (A variable or field of an array type written in place is a
+  typed argument: `Printer.GetPrinter(Device, Driver, Port, Mode)` over
+  `array[0..200] of Char` buffers reports the deprecated PChar overload dcc
+  binds.) And where the typer's ranking differs from dcc's the
   warning follows the typer: a static Char array between `string` and
   `PChar` parameters, a descendant's `override` of one overload against
   the ancestor's set.
@@ -804,14 +804,23 @@ dcc reports and PasTree does not, unless it says otherwise:
   generic method called with written type arguments
   (`Make<AnsiString>(U)`); an open array's `[...]` is judged.
 - *a guessed overload is no verdict.* A call bound among overloads with an
-  argument the walk did not type - a variable of an array type written in
-  place, `UpperCase(Buf)` - or with a character constant typed by a cast
-  (`F(S, AnsiChar('/'))`) reports neither its arguments' conversions nor
-  its result's; so does anything inside a `with` whose target is untyped.
+  argument the walk did not type or with a character constant typed by a
+  cast (`F(S, AnsiChar('/'))`) reports neither its arguments' conversions
+  nor its result's; so does anything inside a `with` whose target is
+  untyped.
 - *types with no class:* a value of a character SUBRANGE type (`TSub =
-  'a'..'z'`), a field of an array type written in place reached through a
-  dereference (`P^.Name` of an `array[0..15] of AnsiChar`), a
-  `type AnsiString(N)` whose N is no constant PasTree folds.
+  'a'..'z'`), a `type AnsiString(N)` whose N is no constant PasTree
+  folds.
+- *a static array of characters as an operand* of `+` or a comparison is
+  judged by the rows of 4.7. Not judged: an AnsiChar array whose length
+  is not a range of constants (`array[Boolean] of AnsiChar`, `array[TEnum]
+  of AnsiChar`) beside a short string, an AnsiChar or a one-character
+  constant; an AnsiChar array with a low bound other than 0 under `+` with
+  a `PChar` / `PAnsiChar`; an array among `Concat`'s arguments.
+- *a `string[N]` written in place as an operand* reads as a ShortString of
+  255 (`var S5: string[5]` beside a short value: the common type is taken
+  for an AnsiString where dcc makes a ShortString); a named `string[N]`
+  type is read by its capacity.
 - *W1014 for a field of a constant record* declared `string[N]` in place
   (the capacity is read for a named `string[N]` type and for a variable's
   own).
@@ -850,7 +859,12 @@ dcc reports and PasTree does not, unless it says otherwise:
 
 ### 8.2.2 Dynamic arrays
 - `+` over a `[...]` operand is not judged, nor `+` of a static array with
-  a scalar (`S + 1`); `Copy` of a character array is taken for a string's.
+  a scalar (`S + 1`).
+- `+` and a comparison over a static array of characters are not checked
+  for the pairs dcc rejects (two Char arrays under `+`, a Char array beside
+  a short string or a character: E2008; two character arrays of different
+  sizes compared: E2015), and such a `+` has no type of its own - only the
+  string conversion warnings read it.
 
 ## 09-records.md
 
@@ -1204,9 +1218,8 @@ these differences:
 
 Implemented with the option on (`docs/hints-and-warnings.md`). Rows dcc
 says and PasTree does not:
-- an argument the analysis gives no type: `P^` of an untyped pointer, an
-  element of an array type written in place, a field reached through a
-  closed generic instance (`TG<Integer>`'s `F: T`).
+- an argument the analysis gives no type: `P^` of an untyped pointer, a
+  field reached through a closed generic instance (`TG<Integer>`'s `F: T`).
 - a record or static array one of whose fields' types does not resolve is
   not judged at all.
 

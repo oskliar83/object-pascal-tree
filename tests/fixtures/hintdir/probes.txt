@@ -2672,3 +2672,207 @@ procedure TPrn.One(A: PAnsiChar); begin end;
 procedure TPrn.One(const A: string); begin end;
 end.
 == g04.dpr(14) W1000 Symbol 'GetPrinter' is deprecated
+
+### g05_inplace_array
+@@ g05.dpr
+program g05;
+type
+  THandle = NativeUInt;
+  TBuf = array[0..200] of WideChar;
+  TP = class
+    FBuf: array[0..9] of Char;
+    procedure GetP(ADevice, ADriver, APort: PChar; var AMode: THandle); overload; deprecated;
+    procedure GetP(var ADevice, ADriver, APort: string; var AMode: THandle); overload;
+    procedure GetP(var ADevice, ADriver, APort: string; var AMode: NativeInt); overload;
+    procedure Q(P: PChar); overload; deprecated;
+    procedure Q(var S: string); overload;
+    procedure R(P: PAnsiChar); overload; deprecated;
+    procedure R(P: PChar); overload;
+    procedure T(P: PChar; N: Integer); overload; deprecated;
+    procedure T(const S: string; N: Integer); overload;
+    procedure M;
+  end;
+procedure TP.GetP(ADevice, ADriver, APort: PChar; var AMode: THandle); begin end;
+procedure TP.GetP(var ADevice, ADriver, APort: string; var AMode: THandle); begin end;
+procedure TP.GetP(var ADevice, ADriver, APort: string; var AMode: NativeInt); begin end;
+procedure TP.Q(P: PChar); begin end;
+procedure TP.Q(var S: string); begin end;
+procedure TP.R(P: PAnsiChar); begin end;
+procedure TP.R(P: PChar); begin end;
+procedure TP.T(P: PChar; N: Integer); begin end;
+procedure TP.T(const S: string; N: Integer); begin end;
+procedure TP.M;
+var
+  L: array[0..5] of Char;
+begin
+  Q(L);
+  Q(FBuf);
+  T(L, 1);
+  T(FBuf, 1);
+end;
+var
+  GDev, GDrv, GPort: array[0..200] of WideChar;
+  GA: array[0..9] of AnsiChar;
+  GN: TBuf;
+  P: TP;
+  H: THandle;
+procedure Run;
+var
+  Device, Driver, Port: array[0..200] of {$ifdef UNICODE} WideChar {$else} char {$endif};
+  A: array[0..9] of AnsiChar;
+  N: TBuf;
+  Tmp: THandle;
+  S: string;
+begin
+  P.GetP(Device, Driver, Port, Tmp);
+  P.GetP(N, N, N, Tmp);
+  P.GetP(S, S, S, Tmp);
+  P.Q(Device);
+  P.Q(N);
+  P.Q(S);
+  P.R(A);
+  P.R(Device);
+  P.T(Device, 1);
+  P.T(S, 1);
+  P.T('lit', 1);
+end;
+begin
+  P := TP.Create;
+  P.GetP(GDev, GDrv, GPort, H);
+  P.Q(GDev);
+  P.Q(GN);
+  P.R(GA);
+  P.R(GDev);
+  P.T(GDev, 2);
+  Run;
+end.
+== g05.dpr(31) W1000 Symbol 'Q' is deprecated
+== g05.dpr(32) W1000 Symbol 'Q' is deprecated
+== g05.dpr(50) W1000 Symbol 'GetP' is deprecated
+== g05.dpr(51) W1000 Symbol 'GetP' is deprecated
+== g05.dpr(53) W1000 Symbol 'Q' is deprecated
+== g05.dpr(54) W1000 Symbol 'Q' is deprecated
+== g05.dpr(56) W1000 Symbol 'R' is deprecated
+== g05.dpr(64) W1000 Symbol 'GetP' is deprecated
+== g05.dpr(65) W1000 Symbol 'Q' is deprecated
+== g05.dpr(66) W1000 Symbol 'Q' is deprecated
+== g05.dpr(67) W1000 Symbol 'R' is deprecated
+
+### g06_array_overloads
+@@ g06.dpr
+program g06;
+type
+  TNA = array[0..15] of AnsiChar;
+  TNC = array[0..15] of Char;
+  TBA = array[0..3] of Byte;
+  TDynB = array of Byte;
+  TRec = record
+    IA: array[0..15] of AnsiChar;
+    IC: array[0..15] of Char;
+    NA: TNA;
+  end;
+  TOv = class
+    procedure OS(const S: string); overload;
+    procedure OS(const S: AnsiString); overload; deprecated;
+    procedure OP(P: PAnsiChar); overload; deprecated;
+    procedure OP(P: PWideChar); overload;
+    procedure OU(const A); overload; deprecated;
+    procedure OU(const A: TDynB); overload;
+    procedure OV(A: Integer); overload;
+    procedure OV(const A); overload; deprecated;
+    procedure OW(const A: array of Byte); overload; deprecated;
+    procedure OW(const A); overload;
+    procedure OX(const A: string); overload;
+    procedure OX(const A: array of AnsiChar); overload; deprecated;
+    procedure OY(const A: AnsiString); overload;
+    procedure OY(P: PAnsiChar); overload; deprecated;
+    procedure OZ(const A: AnsiString); overload; deprecated;
+    procedure OZ(P: PAnsiChar); overload;
+  end;
+procedure TOv.OS(const S: string); begin end;
+procedure TOv.OS(const S: AnsiString); begin end;
+procedure TOv.OP(P: PAnsiChar); begin end;
+procedure TOv.OP(P: PWideChar); begin end;
+procedure TOv.OU(const A); begin end;
+procedure TOv.OU(const A: TDynB); begin end;
+procedure TOv.OV(A: Integer); begin end;
+procedure TOv.OV(const A); begin end;
+procedure TOv.OW(const A: array of Byte); begin end;
+procedure TOv.OW(const A); begin end;
+procedure TOv.OX(const A: string); begin end;
+procedure TOv.OX(const A: array of AnsiChar); begin end;
+procedure TOv.OY(const A: AnsiString); begin end;
+procedure TOv.OY(P: PAnsiChar); begin end;
+procedure TOv.OZ(const A: AnsiString); begin end;
+procedure TOv.OZ(P: PAnsiChar); begin end;
+procedure Run;
+var
+  R: TRec;
+  A: AnsiString;
+  S: string;
+  PA: PAnsiChar;
+  NB: TBA; IB: array[0..3] of Byte;
+  LA: array[0..3] of AnsiChar;
+  LC: array[0..3] of Char;
+  NA: TNA;
+  I: Integer; O: TOv;
+begin
+  O.OS(A);
+  O.OS(S);
+  O.OS(R.NA);
+  O.OS(NA);
+  O.OS(R.IA);
+  O.OS(LA);
+  O.OS(LC);
+  O.OP(PA);
+  O.OP(NA);
+  O.OP(R.IA);
+  O.OP(LA);
+  O.OP(LC);
+  O.OU(I);
+  O.OU(NB);
+  O.OU(IB);
+  O.OU(R);
+  O.OV(I);
+  O.OV(NB);
+  O.OV(IB);
+  O.OV(LA);
+  O.OV(R);
+  O.OW(NB);
+  O.OW(IB);
+  O.OW(LA);
+  O.OX(LA);
+  O.OX(R.IA);
+  O.OX(NA);
+  O.OY(LA);
+  O.OY(NA);
+  O.OZ(LA);
+  O.OZ(R.IA);
+end;
+begin
+  Run;
+end.
+== g06.dpr(58) W1000 Symbol 'OS' is deprecated
+== g06.dpr(60) W1000 Symbol 'OS' is deprecated
+== g06.dpr(61) W1000 Symbol 'OS' is deprecated
+== g06.dpr(62) W1000 Symbol 'OS' is deprecated
+== g06.dpr(63) W1000 Symbol 'OS' is deprecated
+== g06.dpr(65) W1000 Symbol 'OP' is deprecated
+== g06.dpr(66) W1000 Symbol 'OP' is deprecated
+== g06.dpr(67) W1000 Symbol 'OP' is deprecated
+== g06.dpr(68) W1000 Symbol 'OP' is deprecated
+== g06.dpr(70) W1000 Symbol 'OU' is deprecated
+== g06.dpr(71) W1000 Symbol 'OU' is deprecated
+== g06.dpr(72) W1000 Symbol 'OU' is deprecated
+== g06.dpr(73) W1000 Symbol 'OU' is deprecated
+== g06.dpr(75) W1000 Symbol 'OV' is deprecated
+== g06.dpr(76) W1000 Symbol 'OV' is deprecated
+== g06.dpr(77) W1000 Symbol 'OV' is deprecated
+== g06.dpr(78) W1000 Symbol 'OV' is deprecated
+== g06.dpr(79) W1000 Symbol 'OW' is deprecated
+== g06.dpr(80) W1000 Symbol 'OW' is deprecated
+== g06.dpr(82) W1000 Symbol 'OX' is deprecated
+== g06.dpr(83) W1000 Symbol 'OX' is deprecated
+== g06.dpr(84) W1000 Symbol 'OX' is deprecated
+== g06.dpr(87) W1000 Symbol 'OZ' is deprecated
+== g06.dpr(88) W1000 Symbol 'OZ' is deprecated
