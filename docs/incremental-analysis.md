@@ -726,7 +726,8 @@ only the ORDER of a unit's interface declarations, which the interface
 prefix guard already holds fixed. Measured on the client closure: the `helpers` stage went
 from 141-159 ms to 0-5 ms, the whole pass tail of a one-module run from
 ~155 ms to 3-14 ms. The per-stage split is in `StageTimings` as
-`mp=resolve:N,helpers:N,decl:N,inherited:N,with:N,calls:N,bindx:N,xtype:N;`.
+`mp=resolve:N,helpers:N,decl:N,inherited:N,with:N,calls:N,bindx:N,xtype:N;`
+(with hints or warnings on, a `hintuse:N` lap follows `xtype`).
 What is left of the fixed cost is the re-parse of the edited unit (~100 ms
 for the 300 KB core unit) and, on an interface edit, the decision over the
 reach: `decide=` in the stage string, split as
