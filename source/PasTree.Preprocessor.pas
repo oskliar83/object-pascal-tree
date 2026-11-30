@@ -441,6 +441,11 @@ type
     // pointer math where the state is ON at the operator or was ON at the
     // pointer type's declaration (10.1.4) - read through PointerMathAt.
     PointerMathEvents: TArray<TPasStateEvent>;
+    // {$HIGHCHARUNICODE} state changes, Value 1 / 0, ascending by VisIndex;
+    // empty for nearly every unit (OFF by default). A `#$80`..`#$FF` escape
+    // is a WideChar where the state is ON at its own token, an AnsiChar
+    // otherwise (7.3.2) - read through HighCharUnicodeAt.
+    HighCharEvents: TArray<TPasStateEvent>;
     // Names a `$IF Declared(X)` guard asked about that no one could answer,
     // in source order, deduplicated. Empty unless the unit uses that guard AND
     // the run had no OnDeclared to ask - which is the signal a caller with a
@@ -519,6 +524,9 @@ type
     function ScopedEnumsAt(AVisIndex: Integer): Boolean;
     // The POINTERMATH state in effect at AVisIndex (False = OFF, the default).
     function PointerMathAt(AVisIndex: Integer): Boolean;
+    // The HIGHCHARUNICODE state in effect at AVisIndex (False = OFF, the
+    // default): a character escape reads it at its own token.
+    function HighCharUnicodeAt(AVisIndex: Integer): Boolean;
     // The minimum-enum-size in effect at AVisIndex (1 = the default).
     function MinEnumSizeAt(AVisIndex: Integer): Integer;
     // The record field-alignment CAP in effect at AVisIndex (8 = the default).
@@ -644,7 +652,7 @@ type
       lsReferenceInfo, lsTypeInfo, lsDefinitionInfo, lsStackChecks, lsYD,
       lsAppType, lsImportedData, lsVarStringChecks, lsScopedEnums, lsRtti,
       lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath,
-      lsMethodInfo, lsZeroBasedStrings);
+      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode);
   private type
     // One open conditional: whether the code around it is live
     // (ParentActive), whether a branch has been taken (AnyTaken), whether the
@@ -673,6 +681,9 @@ type
     FOpt: TPasOptState;
     FScopedEnumsEvents: TList<TPasStateEvent>;
     FPointerMathEvents: TList<TPasStateEvent>;
+    // {$HIGHCHARUNICODE}: its state and the journal of its changes.
+    FHighChar: Boolean;
+    FHighCharEvents: TList<TPasStateEvent>;
     FMinEnumEvents: TList<TPasStateEvent>;
     FAlignEvents: TList<TPasStateEvent>;
     // PAS_SEMA_SWITCHES - journaled by AddOptionRef, which sees every option
@@ -1025,7 +1036,7 @@ const
     'STACKCHECKS', 'YD', 'APPTYPE', 'IMPORTEDDATA', 'VARSTRINGCHECKS',
     'SCOPEDENUMS', 'RTTI', 'MINENUMSIZE', 'ALIGN', 'VARPROPSETTER',
     'LEGACYIFEND', 'POINTERMATH', 'METHODINFO',
-    'ZEROBASEDSTRINGS');
+    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE');
 
 // The long switch the word AText/ALen names (any case), lsNone for any other
 // - a length test first, so a passthrough word builds no string and compares
@@ -1131,6 +1142,12 @@ end;
 function TPasPreprocessed.PointerMathAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(PointerMathEvents, AVisIndex, 0) <> 0;   // OFF
+end;
+
+function TPasPreprocessed.HighCharUnicodeAt(AVisIndex: Integer): Boolean;
+begin
+  Result := (HighCharEvents <> nil) and
+    (StateAt(HighCharEvents, AVisIndex, 0) <> 0);   // OFF
 end;
 
 function TPasPreprocessed.ScopedEnumsAt(AVisIndex: Integer): Boolean;
@@ -1401,6 +1418,7 @@ begin
   FPushSites := TList<TPair<Integer, Integer>>.Create;
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
+  FHighCharEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
   FAlignEvents := TList<TPasStateEvent>.Create;
   FSwitchEvents := TList<TPasStateEvent>.Create;
@@ -1690,6 +1708,7 @@ begin
   FFileNames.Free;
   FScopedEnumsEvents.Free;
   FPointerMathEvents.Free;
+  FHighCharEvents.Free;
   FMinEnumEvents.Free;
   FAlignEvents.Free;
   FSwitchEvents.Free;
@@ -1817,6 +1836,8 @@ begin
   FSwitchStack.Clear;
   FScopedEnumsEvents.Clear;
   FPointerMathEvents.Clear;
+  FHighCharEvents.Clear;
+  FHighChar := False;
   FMinEnumEvents.Clear;
   FAlignEvents.Clear;
   FSwitchEvents.Clear;
@@ -1892,6 +1913,8 @@ begin
   Result.Diagnostics := FDiags.ToArray;
   Result.ScopedEnumsEvents := FScopedEnumsEvents.ToArray;
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
+  if FHighCharEvents.Count > 0 then
+    Result.HighCharEvents := FHighCharEvents.ToArray;
   Result.UnresolvedDeclared := FUnresolvedDeclared.ToArray;
   Result.DeclaredAsks := FDeclaredAsks.ToArray;
   Result.UnresolvedSymbols := FUnresolvedSymbols.ToArray;
@@ -2964,6 +2987,15 @@ begin
     if not TryOnOff(AArg, LOn) then
       Exit;
     SetPointerMath(LOn);
+  end
+  else if AKind = lsHighCharUnicode then
+  begin
+    // Long-form only, positional (7.3.2): read at each character escape
+    // - see HighCharEvents.
+    if not TryOnOff(AArg, LOn) or (LOn = FHighChar) then
+      Exit;
+    FHighChar := LOn;
+    Journal(FHighCharEvents, Ord(LOn));
   end
   else if AKind = lsMethodInfo then
   begin

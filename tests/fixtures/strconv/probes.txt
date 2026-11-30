@@ -18635,3 +18635,2192 @@ end.
 == s14.dpr(20) W1057 Implicit string cast from 'AnsiString' to 'string'
 == s14.dpr(21) W1057 Implicit string cast from 'ShortString' to 'string'
 == s14.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s16_char_subrange_bound cp=1252
+@@ t1b.dpr
+program t1b;
+type
+  TSubH = #$80..#$FF;
+const
+  KA = AnsiChar('a');
+  KZ = AnsiChar('z');
+  KC = 'a';
+  KD = 'z';
+  KW = WideChar('a');
+  KH = #$FF;
+  KAA = KA;
+type
+  T01 = KC..KZ;
+  T02 = KA..KD;
+  T03 = KA..#$FF;
+  T04 = 'a'..KH;
+  T05 = 'a'..KZ;
+  T07 = Chr(65)..Chr(90);
+  T08 = Chr($80)..Chr($FF);
+  T09 = Succ(KA)..KZ;
+  T10 = Pred(KD)..KD;
+  T11 = Low(TSubH)..#$90;
+  T12 = KW..'z';
+  T13 = KAA..KZ;
+  T15 = #0..#$7F;
+  T16 = #$7F..#$80;
+  T18 = 'a'..High(AnsiChar);
+  T19 = Low(AnsiChar)..'z';
+  T20 = #200..#250;
+  T21 = #$0080..#$00FF;
+  T22 = #$080..#255;
+  TSet = set of T20;
+  TArr = array[T20] of Integer;
+var
+  U: string; A: AnsiString; B: Boolean;
+  V01: T01; V02: T02; V03: T03; V04: T04; V05: T05; V07: T07;
+  V08: T08; V09: T09; V10: T10; V11: T11; V12: T12; V13: T13;
+  V15: T15; V16: T16; V18: T18; V19: T19; V20: T20; V21: T21; V22: T22;
+procedure T;
+var
+  L: T20;
+  M: 'a'..'z';
+begin
+  A := V01;
+  U := V01;
+  A := V02;
+  U := V02;
+  A := V03;
+  U := V03;
+  A := V04;
+  U := V04;
+  A := V05;
+  U := V05;
+  A := V07;
+  U := V07;
+  A := V08;
+  U := V08;
+  A := V09;
+  U := V09;
+  A := V10;
+  U := V10;
+  A := V11;
+  U := V11;
+  A := V12;
+  U := V12;
+  A := V13;
+  U := V13;
+  A := V15;
+  U := V15;
+  A := V16;
+  U := V16;
+  A := V18;
+  U := V18;
+  A := V19;
+  U := V19;
+  A := V20;
+  U := V20;
+  A := V21;
+  U := V21;
+  A := V22;
+  U := V22;
+  L := #201;
+  M := 'b';
+  A := L;
+  U := L;
+  A := M;
+  U := M;
+  for L := Low(T20) to High(T20) do U := L;
+  for L in [#200..#210] do U := L;
+  A := Low(T20);
+  U := Low(T20);
+  U := High(T20);
+end;
+begin
+  T;
+end.
+== t1b.dpr(44) W1058 Implicit string cast with potential data loss from 'T01' to 'AnsiString'
+== t1b.dpr(47) W1057 Implicit string cast from 'T02' to 'string'
+== t1b.dpr(49) W1057 Implicit string cast from 'T03' to 'string'
+== t1b.dpr(50) W1058 Implicit string cast with potential data loss from 'T04' to 'AnsiString'
+== t1b.dpr(52) W1058 Implicit string cast with potential data loss from 'T05' to 'AnsiString'
+== t1b.dpr(54) W1058 Implicit string cast with potential data loss from 'T07' to 'AnsiString'
+== t1b.dpr(56) W1058 Implicit string cast with potential data loss from 'T08' to 'AnsiString'
+== t1b.dpr(59) W1057 Implicit string cast from 'T09' to 'string'
+== t1b.dpr(60) W1058 Implicit string cast with potential data loss from 'T10' to 'AnsiString'
+== t1b.dpr(63) W1057 Implicit string cast from 'T11' to 'string'
+== t1b.dpr(64) W1058 Implicit string cast with potential data loss from 'T12' to 'AnsiString'
+== t1b.dpr(67) W1057 Implicit string cast from 'T13' to 'string'
+== t1b.dpr(68) W1058 Implicit string cast with potential data loss from 'T15' to 'AnsiString'
+== t1b.dpr(70) W1058 Implicit string cast with potential data loss from 'T16' to 'AnsiString'
+== t1b.dpr(72) W1058 Implicit string cast with potential data loss from 'T18' to 'AnsiString'
+== t1b.dpr(75) W1057 Implicit string cast from 'T19' to 'string'
+== t1b.dpr(77) W1057 Implicit string cast from 'T20' to 'string'
+== t1b.dpr(78) W1058 Implicit string cast with potential data loss from 'T21' to 'AnsiString'
+== t1b.dpr(80) W1058 Implicit string cast with potential data loss from 'T22' to 'AnsiString'
+== t1b.dpr(85) W1057 Implicit string cast from 'T20' to 'string'
+== t1b.dpr(86) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t1b.dpr(88) W1057 Implicit string cast from 'T20' to 'string'
+== t1b.dpr(89) W1057 Implicit string cast from 'T20' to 'string'
+### s18_w1014_aggregate cp=1252
+@@ t2.dpr
+program t2;
+type
+  TS3 = string[3];
+  TR = record A: AnsiString; S: string[5]; N: Integer; T: TS3; end;
+  TIn = record X: string[2]; Y: string[4]; end;
+  TOut = record I: TIn; Z: string[3]; Arr: array[0..1] of string[2]; end;
+  TV = record
+    case Integer of
+      0: (P: string[4]);
+      1: (Q: string[2]; W: string[1]);
+  end;
+  TObj = object S: string[3]; end;
+const
+  K6 = 'abcdef';
+  CAP = 4;
+  R1: TR = (A: 'abc'; S: 'abcdefgh'; N: 1; T: 'abcd');
+  R2: TR = (A: 'abc'; S: 'abcde'; N: 1; T: 'abc');
+  R3: TR = (S: K6; T: K6);
+  R4: TR = (S: 'abc' + 'def');
+  R5: TR = (S: #65#66#67#68#69#70);
+  O1: TOut = (I: (X: 'abc'; Y: 'abcde'); Z: 'abcd'; Arr: ('abc', 'ab'));
+  O2: TOut = (I: (X: 'ab'; Y: 'abcd'); Z: 'abc'; Arr: ('ab', 'abcd'));
+  V1: TV = (P: 'abcde');
+  V2: TV = (Q: 'abc'; W: 'ab');
+  AR: array[0..1] of TR = ((S: 'abcdef'), (S: 'abc'; T: 'abcdef'));
+  AS2: array[0..2] of string[2] = ('a', 'abc', 'ab');
+  B1: TObj = (S: 'abcd');
+  R6: TR = (A: 'x'; S: 'ab'#$4E2D'cdefg');
+var
+  G1: TR = (S: 'abcdefg');
+  G2: record S: string[CAP]; T: string[2]; end;
+  G3: array[0..1] of string[3] = ('abcd', 'abc');
+  G4: string[3] = 'abcd';
+procedure T;
+const
+  L1: TR = (S: 'abcdefghij');
+var
+  X: TR;
+begin
+  X.S := 'abcdefg';
+  X.T := 'abcd';
+  G2.S := 'abcde';
+  G2.T := 'abc';
+  G3[0] := 'abcd';
+  G1.S := K6;
+end;
+begin
+  T;
+end.
+== t2.dpr(16) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(16) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(18) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(18) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(19) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(20) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(21) W1014 String constant truncated to fit STRING[2]
+== t2.dpr(21) W1014 String constant truncated to fit STRING[4]
+== t2.dpr(21) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(22) W1014 String constant truncated to fit STRING[2]
+== t2.dpr(23) W1014 String constant truncated to fit STRING[4]
+== t2.dpr(24) W1014 String constant truncated to fit STRING[2]
+== t2.dpr(24) W1014 String constant truncated to fit STRING[1]
+== t2.dpr(25) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(25) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(26) W1014 String constant truncated to fit STRING[2]
+== t2.dpr(27) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(28) W1062 Narrowing given wide string constant lost information
+== t2.dpr(28) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(30) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(32) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(33) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(36) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(40) W1014 String constant truncated to fit STRING[5]
+== t2.dpr(41) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(42) W1014 String constant truncated to fit STRING[4]
+== t2.dpr(43) W1014 String constant truncated to fit STRING[2]
+== t2.dpr(44) W1014 String constant truncated to fit STRING[3]
+== t2.dpr(45) W1014 String constant truncated to fit STRING[5]
+### s19_short_wide_const cp=1252
+@@ t2b.dpr
+program t2b;
+type
+  TS3 = string[3];
+  TR = record S: string[5]; T: TS3; A: AnsiString; end;
+const
+  R1: TR = (S: 'ab'#$4E2D'cdefg');
+  R2: TR = (S: 'ab'#$4E2D);
+  R3: TR = (T: 'ab'#$4E2D'cdefg');
+  R4: TR = (T: #$4E2D);
+  R5: TR = (A: 'ab'#$4E2D);
+  K1: TS3 = 'ab'#$4E2D'c';
+  K2: TS3 = #$4E2D;
+  K3: string[5] = 'ab'#$4E2D'cdefg';
+  K4: string[5] = #$4E2D;
+  K5: ShortString = #$4E2D;
+  AR: array[0..1] of TS3 = (#$4E2D, 'a'#$4E2D'cd');
+var
+  S3: TS3; S5: string[5]; SS: ShortString; R: TR;
+procedure T;
+begin
+  S3 := #$4E2D;
+  S3 := 'ab'#$4E2D'c';
+  S5 := 'ab'#$4E2D'cdefg';
+  SS := #$4E2D;
+  R.S := 'ab'#$4E2D'cdefg';
+  R.T := 'ab'#$4E2D'cdefg';
+end;
+begin
+  T;
+end.
+== t2b.dpr(6) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(6) W1014 String constant truncated to fit STRING[5]
+== t2b.dpr(7) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(8) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(8) W1014 String constant truncated to fit STRING[3]
+== t2b.dpr(9) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(10) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t2b.dpr(10) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(11) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(11) W1014 String constant truncated to fit STRING[3]
+== t2b.dpr(12) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(13) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(13) W1014 String constant truncated to fit STRING[5]
+== t2b.dpr(14) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(15) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(16) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(16) W1014 String constant truncated to fit STRING[3]
+== t2b.dpr(21) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(22) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(22) W1014 String constant truncated to fit STRING[3]
+== t2b.dpr(23) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(23) W1014 String constant truncated to fit STRING[5]
+== t2b.dpr(24) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(25) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(25) W1014 String constant truncated to fit STRING[5]
+== t2b.dpr(26) W1062 Narrowing given wide string constant lost information
+== t2b.dpr(26) W1014 String constant truncated to fit STRING[3]
+### s20_highcharunicode cp=1252
+@@ t3.dpr
+program t3;
+type
+  TCy = type AnsiString(1251);
+const
+  K0 = #$E9;
+  K0S = 'a'#$E9;
+{$HIGHCHARUNICODE ON}
+  K1 = #$E9;
+  K1S = 'a'#$E9;
+{$HIGHCHARUNICODE OFF}
+var
+  U: string; A: AnsiString; Cy: TCy; AC: AnsiChar; C: Char; S: ShortString;
+procedure T;
+begin
+  Cy := #$E9;
+  Cy := 'a'#$E9;
+  Cy := K0;
+  Cy := K1;
+  Cy := K0S;
+  Cy := K1S;
+  Cy := #$0080;
+  Cy := #$00E9;
+  Cy := #$0E9;
+  Cy := #0233;
+  Cy := #233;
+  Cy := #00233;
+  Cy := #$E_9;
+  Cy := #$000000E9;
+  Cy := #$FF;
+  Cy := #$0FF;
+  Cy := #255;
+  Cy := #0255;
+  Cy := #$7F;
+  Cy := #$80;
+  AC := #$E9;
+  AC := #$00E9;
+  {$HIGHCHARUNICODE ON}
+  Cy := #$E9;
+  Cy := 'a'#$E9;
+  Cy := K0;
+  Cy := K1;
+  Cy := {$HIGHCHARUNICODE OFF} #$E9 {$HIGHCHARUNICODE ON};
+  Cy := {$HIGHCHARUNICODE OFF} #$E9;
+  Cy := #$E9 {$HIGHCHARUNICODE ON};
+  Cy := #$E9 {$HIGHCHARUNICODE OFF};
+  Cy := #$E9;
+  Cy := {$HIGHCHARUNICODE ON} #$E9 {$HIGHCHARUNICODE OFF};
+  {$HIGHCHARUNICODE ON}
+  Cy := #233;
+  Cy := #$0E9;
+  AC := #$E9;
+  AC := #$80;
+  C := #$E9;
+  U := #$E9;
+  S := #$E9;
+  A := #$80;
+  A := #$E9;
+  U := U + #$E9;
+  A := A + #$E9;
+  Cy := Cy + #$E9;
+  if Cy = #$E9 then ;
+  if AC = #$E9 then ;
+  if AC = #$80 then ;
+  var X1 := #$E9; U := X1; A := X1;
+  var X2 := K0; U := X2; A := X2;
+  var X3 := K1; U := X3; A := X3;
+  {$HIGHCHARUNICODE OFF}
+  var Y1 := #$E9; U := Y1; A := Y1;
+  var Y2 := K0; U := Y2; A := Y2;
+  var Y3 := K1; U := Y3; A := Y3;
+  var Y4 := #$00E9; U := Y4; A := Y4;
+  var Y5 := #233; U := Y5; A := Y5;
+  var Y6 := #$7F; U := Y6; A := Y6;
+end;
+begin
+  T;
+end.
+== t3.dpr(16) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== t3.dpr(16) W1062 Narrowing given wide string constant lost information
+== t3.dpr(18) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(18) W1062 Narrowing given wide string constant lost information
+== t3.dpr(19) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== t3.dpr(19) W1062 Narrowing given wide string constant lost information
+== t3.dpr(20) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== t3.dpr(20) W1062 Narrowing given wide string constant lost information
+== t3.dpr(21) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(21) W1062 Narrowing given wide string constant lost information
+== t3.dpr(22) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(22) W1062 Narrowing given wide string constant lost information
+== t3.dpr(23) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(23) W1062 Narrowing given wide string constant lost information
+== t3.dpr(28) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(28) W1062 Narrowing given wide string constant lost information
+== t3.dpr(30) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(30) W1062 Narrowing given wide string constant lost information
+== t3.dpr(38) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(38) W1062 Narrowing given wide string constant lost information
+== t3.dpr(39) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== t3.dpr(39) W1062 Narrowing given wide string constant lost information
+== t3.dpr(41) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(41) W1062 Narrowing given wide string constant lost information
+== t3.dpr(45) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(45) W1062 Narrowing given wide string constant lost information
+== t3.dpr(47) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(47) W1062 Narrowing given wide string constant lost information
+== t3.dpr(49) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(49) W1062 Narrowing given wide string constant lost information
+== t3.dpr(50) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== t3.dpr(50) W1062 Narrowing given wide string constant lost information
+== t3.dpr(52) W1061 Narrowing given WideChar constant (#$0080) to AnsiChar lost information
+== t3.dpr(56) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t3.dpr(56) W1062 Narrowing given wide string constant lost information
+== t3.dpr(60) W1062 Narrowing given wide string constant lost information
+== t3.dpr(61) W1062 Narrowing given wide string constant lost information
+== t3.dpr(63) W1061 Narrowing given WideChar constant (#$0080) to AnsiChar lost information
+== t3.dpr(64) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t3.dpr(65) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t3.dpr(66) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t3.dpr(68) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t3.dpr(69) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t3.dpr(70) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t3.dpr(71) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t3.dpr(72) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t3.dpr(73) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+### r05_const_plus rtl cp=1252
+@@ t4.dpr
+program t4;
+uses System.SysUtils;
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KL = 'lit' + sLineBreak;
+  KL2 = sLineBreak + 'lit';
+  KL3 = sLineBreak + sLineBreak;
+  KL4 = sLineBreak;
+  KP = 'a' + 'b';
+  KP2 = KA + 'x';
+  KP3 = 'x' + KA;
+  KP4 = KA + KA;
+  KP5 = KAC + KAC;
+  KP6 = KAC + 'x';
+  KP7 = 'x' + KAC;
+  KP8 = KA + KAC;
+  KP9 = #$E9 + 'a';
+  KPA = #$E9 + #$EA;
+  KPB = KAC + sLineBreak;
+  KPC = KA + sLineBreak;
+  KPD = PathDelim + 'x';
+  KPE = 'x' + PathDelim;
+  KPF = PathDelim;
+  KS = ShortString('abc');
+  KS2 = KS + 'x';
+  KU8 = UTF8String('abc');
+  KU82 = KU8 + 'x';
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var X1 := KL; U := X1; A := X1;
+  var X2 := KL2; U := X2; A := X2;
+  var X3 := KL3; U := X3; A := X3;
+  var X4 := KL4; U := X4; A := X4;
+  var X5 := KP; U := X5; A := X5;
+  var X6 := KP2; U := X6; A := X6;
+  var X7 := KP3; U := X7; A := X7;
+  var X8 := KP4; U := X8; A := X8;
+  var X9 := KP5; U := X9; A := X9;
+  var Y1 := KP6; U := Y1; A := Y1;
+  var Y2 := KP7; U := Y2; A := Y2;
+  var Y3 := KP8; U := Y3; A := Y3;
+  var Y4 := KP9; U := Y4; A := Y4;
+  var Y5 := KPA; U := Y5; A := Y5;
+  var Y6 := KPB; U := Y6; A := Y6;
+  var Y7 := KPC; U := Y7; A := Y7;
+  var Y8 := KPD; U := Y8; A := Y8;
+  var Y9 := KPE; U := Y9; A := Y9;
+  var Z1 := KPF; U := Z1; A := Z1;
+  var Z2 := KS2; U := Z2; A := Z2;
+  var Z3 := KU82; U := Z3; A := Z3;
+  var Z4 := KA; U := Z4; A := Z4;
+  var Z5 := KAC; U := Z5; A := Z5;
+  var Z6 := KS; U := Z6; A := Z6;
+  var Z7 := KA + 'x'; U := Z7; A := Z7;
+  var Z8 := 'x' + KA; U := Z8; A := Z8;
+  var Z9 := KAC + 'x'; U := Z9; A := Z9;
+  var W1 := 'lit' + sLineBreak; U := W1; A := W1;
+  var W2 := sLineBreak + 'lit'; U := W2; A := W2;
+  var W3 := KAC + KAC; U := W3; A := W3;
+  var W4 := KA + KA; U := W4; A := W4;
+end;
+begin
+  T;
+end.
+== t4.dpr(33) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(34) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(35) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(37) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(38) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(39) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(40) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(41) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(42) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(43) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(44) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(45) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(46) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(47) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(48) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(49) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(50) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(51) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t4.dpr(52) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(53) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(54) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(55) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t4.dpr(56) W1057 Implicit string cast from 'ShortString' to 'string'
+== t4.dpr(57) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(58) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(59) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(60) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4.dpr(62) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4.dpr(63) W1057 Implicit string cast from 'AnsiString' to 'string'
+### m_lit_prog_hcu rtl cp=1252
+@@ M.dpr
+program M;
+{$HIGHCHARUNICODE ON}
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+  TS5 = string[5];
+  TSCA = array[0..9] of Char;
+  TSAA = array[0..9] of AnsiChar;
+  TDCA = array of Char;
+  TDAA = array of AnsiChar;
+var
+  dU, sU: string;
+  dUS, sUS: UnicodeString;
+  dWS, sWS: WideString;
+  dA, sA: AnsiString;
+  dCy, sCy: TCy;
+  dC2, sC2: TC2;
+  dU8, sU8: UTF8String;
+  dRB, sRB: RawByteString;
+  dDA, sDA: TDA;
+  dSS, sSS: ShortString;
+  dS5, sS5: TS5;
+  dC, sC: Char;
+  dAC, sAC: AnsiChar;
+  dPC, sPC: PChar;
+  dPA, sPA: PAnsiChar;
+  dSCA, sSCA: TSCA;
+  dSAA, sSAA: TSAA;
+  dDCA, sDCA: TDCA;
+  dDAA, sDAA: TDAA;
+  dV, sV: Variant;
+  dOV, sOV: OleVariant;
+  dU4, sU4: UCS4String;
+const
+  KS = 'abc';
+  KC = 'a';
+  KW = #$416#$416;
+  KTA: AnsiString = 'abc';
+  KTU: string = 'abc';
+  KTC: Char = 'a';
+  KTAC: AnsiChar = 'a';
+resourcestring
+  RS = 'res';
+begin
+  dU := 'a';
+  dU := 'abc';
+  dU := '';
+  dU := 'abcdefg';
+  dU := #$80;
+  dU := #$E9;
+  dU := #$FF;
+  dU := #$100;
+  dU := #$416;
+  dU := #$4E2D;
+  dU := 'a'#$80;
+  dU := 'a'#$E9;
+  dU := 'a'#$416;
+  dU := 'a'#$4E2D;
+  dU := #127;
+  dU := #200;
+  dU := KS;
+  dU := KC;
+  dU := KW;
+  dU := KTA;
+  dU := KTU;
+  dU := KTC;
+  dU := KTAC;
+  dU := KS + 'x';
+  dU := RS;
+  dU := AnsiChar('a');
+  dU := WideChar('a');
+  dU := Chr(65);
+  dU := AnsiString('abc');
+  dUS := 'a';
+  dUS := 'abc';
+  dUS := '';
+  dUS := 'abcdefg';
+  dUS := #$80;
+  dUS := #$E9;
+  dUS := #$FF;
+  dUS := #$100;
+  dUS := #$416;
+  dUS := #$4E2D;
+  dUS := 'a'#$80;
+  dUS := 'a'#$E9;
+  dUS := 'a'#$416;
+  dUS := 'a'#$4E2D;
+  dUS := #127;
+  dUS := #200;
+  dUS := KS;
+  dUS := KC;
+  dUS := KW;
+  dUS := KTA;
+  dUS := KTU;
+  dUS := KTC;
+  dUS := KTAC;
+  dUS := KS + 'x';
+  dUS := RS;
+  dUS := AnsiChar('a');
+  dUS := WideChar('a');
+  dUS := Chr(65);
+  dUS := AnsiString('abc');
+  dWS := 'a';
+  dWS := 'abc';
+  dWS := '';
+  dWS := 'abcdefg';
+  dWS := #$80;
+  dWS := #$E9;
+  dWS := #$FF;
+  dWS := #$100;
+  dWS := #$416;
+  dWS := #$4E2D;
+  dWS := 'a'#$80;
+  dWS := 'a'#$E9;
+  dWS := 'a'#$416;
+  dWS := 'a'#$4E2D;
+  dWS := #127;
+  dWS := #200;
+  dWS := KS;
+  dWS := KC;
+  dWS := KW;
+  dWS := KTA;
+  dWS := KTU;
+  dWS := KTC;
+  dWS := KTAC;
+  dWS := KS + 'x';
+  dWS := RS;
+  dWS := AnsiChar('a');
+  dWS := WideChar('a');
+  dWS := Chr(65);
+  dWS := AnsiString('abc');
+  dA := 'a';
+  dA := 'abc';
+  dA := '';
+  dA := 'abcdefg';
+  dA := #$80;
+  dA := #$E9;
+  dA := #$FF;
+  dA := #$100;
+  dA := #$416;
+  dA := #$4E2D;
+  dA := 'a'#$80;
+  dA := 'a'#$E9;
+  dA := 'a'#$416;
+  dA := 'a'#$4E2D;
+  dA := #127;
+  dA := #200;
+  dA := KS;
+  dA := KC;
+  dA := KW;
+  dA := KTA;
+  dA := KTU;
+  dA := KTC;
+  dA := KTAC;
+  dA := KS + 'x';
+  dA := RS;
+  dA := AnsiChar('a');
+  dA := WideChar('a');
+  dA := Chr(65);
+  dA := AnsiString('abc');
+  dCy := 'a';
+  dCy := 'abc';
+  dCy := '';
+  dCy := 'abcdefg';
+  dCy := #$80;
+  dCy := #$E9;
+  dCy := #$FF;
+  dCy := #$100;
+  dCy := #$416;
+  dCy := #$4E2D;
+  dCy := 'a'#$80;
+  dCy := 'a'#$E9;
+  dCy := 'a'#$416;
+  dCy := 'a'#$4E2D;
+  dCy := #127;
+  dCy := #200;
+  dCy := KS;
+  dCy := KC;
+  dCy := KW;
+  dCy := KTA;
+  dCy := KTU;
+  dCy := KTC;
+  dCy := KTAC;
+  dCy := KS + 'x';
+  dCy := RS;
+  dCy := AnsiChar('a');
+  dCy := WideChar('a');
+  dCy := Chr(65);
+  dCy := AnsiString('abc');
+  dC2 := 'a';
+  dC2 := 'abc';
+  dC2 := '';
+  dC2 := 'abcdefg';
+  dC2 := #$80;
+  dC2 := #$E9;
+  dC2 := #$FF;
+  dC2 := #$100;
+  dC2 := #$416;
+  dC2 := #$4E2D;
+  dC2 := 'a'#$80;
+  dC2 := 'a'#$E9;
+  dC2 := 'a'#$416;
+  dC2 := 'a'#$4E2D;
+  dC2 := #127;
+  dC2 := #200;
+  dC2 := KS;
+  dC2 := KC;
+  dC2 := KW;
+  dC2 := KTA;
+  dC2 := KTU;
+  dC2 := KTC;
+  dC2 := KTAC;
+  dC2 := KS + 'x';
+  dC2 := RS;
+  dC2 := AnsiChar('a');
+  dC2 := WideChar('a');
+  dC2 := Chr(65);
+  dC2 := AnsiString('abc');
+  dU8 := 'a';
+  dU8 := 'abc';
+  dU8 := '';
+  dU8 := 'abcdefg';
+  dU8 := #$80;
+  dU8 := #$E9;
+  dU8 := #$FF;
+  dU8 := #$100;
+  dU8 := #$416;
+  dU8 := #$4E2D;
+  dU8 := 'a'#$80;
+  dU8 := 'a'#$E9;
+  dU8 := 'a'#$416;
+  dU8 := 'a'#$4E2D;
+  dU8 := #127;
+  dU8 := #200;
+  dU8 := KS;
+  dU8 := KC;
+  dU8 := KW;
+  dU8 := KTA;
+  dU8 := KTU;
+  dU8 := KTC;
+  dU8 := KTAC;
+  dU8 := KS + 'x';
+  dU8 := RS;
+  dU8 := AnsiChar('a');
+  dU8 := WideChar('a');
+  dU8 := Chr(65);
+  dU8 := AnsiString('abc');
+  dRB := 'a';
+  dRB := 'abc';
+  dRB := '';
+  dRB := 'abcdefg';
+  dRB := #$80;
+  dRB := #$E9;
+  dRB := #$FF;
+  dRB := #$100;
+  dRB := #$416;
+  dRB := #$4E2D;
+  dRB := 'a'#$80;
+  dRB := 'a'#$E9;
+  dRB := 'a'#$416;
+  dRB := 'a'#$4E2D;
+  dRB := #127;
+  dRB := #200;
+  dRB := KS;
+  dRB := KC;
+  dRB := KW;
+  dRB := KTA;
+  dRB := KTU;
+  dRB := KTC;
+  dRB := KTAC;
+  dRB := KS + 'x';
+  dRB := RS;
+  dRB := AnsiChar('a');
+  dRB := WideChar('a');
+  dRB := Chr(65);
+  dRB := AnsiString('abc');
+  dDA := 'a';
+  dDA := 'abc';
+  dDA := '';
+  dDA := 'abcdefg';
+  dDA := #$80;
+  dDA := #$E9;
+  dDA := #$FF;
+  dDA := #$100;
+  dDA := #$416;
+  dDA := #$4E2D;
+  dDA := 'a'#$80;
+  dDA := 'a'#$E9;
+  dDA := 'a'#$416;
+  dDA := 'a'#$4E2D;
+  dDA := #127;
+  dDA := #200;
+  dDA := KS;
+  dDA := KC;
+  dDA := KW;
+  dDA := KTA;
+  dDA := KTU;
+  dDA := KTC;
+  dDA := KTAC;
+  dDA := KS + 'x';
+  dDA := RS;
+  dDA := AnsiChar('a');
+  dDA := WideChar('a');
+  dDA := Chr(65);
+  dDA := AnsiString('abc');
+  dSS := 'a';
+  dSS := 'abc';
+  dSS := '';
+  dSS := 'abcdefg';
+  dSS := #$80;
+  dSS := #$E9;
+  dSS := #$FF;
+  dSS := #$100;
+  dSS := #$416;
+  dSS := #$4E2D;
+  dSS := 'a'#$80;
+  dSS := 'a'#$E9;
+  dSS := 'a'#$416;
+  dSS := 'a'#$4E2D;
+  dSS := #127;
+  dSS := #200;
+  dSS := KS;
+  dSS := KC;
+  dSS := KW;
+  dSS := KTA;
+  dSS := KTU;
+  dSS := KTC;
+  dSS := KTAC;
+  dSS := KS + 'x';
+  dSS := RS;
+  dSS := AnsiChar('a');
+  dSS := WideChar('a');
+  dSS := Chr(65);
+  dSS := AnsiString('abc');
+  dS5 := 'a';
+  dS5 := 'abc';
+  dS5 := '';
+  dS5 := 'abcdefg';
+  dS5 := #$80;
+  dS5 := #$E9;
+  dS5 := #$FF;
+  dS5 := #$100;
+  dS5 := #$416;
+  dS5 := #$4E2D;
+  dS5 := 'a'#$80;
+  dS5 := 'a'#$E9;
+  dS5 := 'a'#$416;
+  dS5 := 'a'#$4E2D;
+  dS5 := #127;
+  dS5 := #200;
+  dS5 := KS;
+  dS5 := KC;
+  dS5 := KW;
+  dS5 := KTA;
+  dS5 := KTU;
+  dS5 := KTC;
+  dS5 := KTAC;
+  dS5 := KS + 'x';
+  dS5 := RS;
+  dS5 := AnsiChar('a');
+  dS5 := WideChar('a');
+  dS5 := Chr(65);
+  dS5 := AnsiString('abc');
+  dC := 'a';
+  dC := #$80;
+  dC := #$E9;
+  dC := #$FF;
+  dC := #$100;
+  dC := #$416;
+  dC := #$4E2D;
+  dC := #127;
+  dC := #200;
+  dC := KC;
+  dC := KTC;
+  dC := AnsiChar('a');
+  dC := WideChar('a');
+  dC := Chr(65);
+  dAC := 'a';
+  dAC := #$80;
+  dAC := #$E9;
+  dAC := #$FF;
+  dAC := #$100;
+  dAC := #$416;
+  dAC := #$4E2D;
+  dAC := #127;
+  dAC := #200;
+  dAC := KC;
+  dAC := KTAC;
+  dAC := AnsiChar('a');
+  dAC := WideChar('a');
+  dAC := Chr(65);
+  dPC := 'a';
+  dPC := 'abc';
+  dPC := '';
+  dPC := 'abcdefg';
+  dPC := #$80;
+  dPC := #$E9;
+  dPC := #$FF;
+  dPC := #$100;
+  dPC := #$416;
+  dPC := #$4E2D;
+  dPC := 'a'#$80;
+  dPC := 'a'#$E9;
+  dPC := 'a'#$416;
+  dPC := 'a'#$4E2D;
+  dPC := #127;
+  dPC := #200;
+  dPC := KS;
+  dPC := KC;
+  dPC := KW;
+  dPC := KS + 'x';
+  dPC := AnsiChar('a');
+  dPC := WideChar('a');
+  dPC := Chr(65);
+  dPC := AnsiString('abc');
+  dPA := 'a';
+  dPA := 'abc';
+  dPA := '';
+  dPA := 'abcdefg';
+  dPA := #$80;
+  dPA := #$E9;
+  dPA := #$FF;
+  dPA := #$100;
+  dPA := #$416;
+  dPA := #$4E2D;
+  dPA := 'a'#$80;
+  dPA := 'a'#$E9;
+  dPA := 'a'#$416;
+  dPA := 'a'#$4E2D;
+  dPA := #127;
+  dPA := #200;
+  dPA := KS;
+  dPA := KC;
+  dPA := KW;
+  dPA := KS + 'x';
+  dPA := AnsiChar('a');
+  dPA := WideChar('a');
+  dPA := Chr(65);
+  dPA := AnsiString('abc');
+  dSCA := 'a';
+  dSCA := 'abc';
+  dSCA := '';
+  dSCA := 'abcdefg';
+  dSCA := #$80;
+  dSCA := #$E9;
+  dSCA := #$FF;
+  dSCA := #$100;
+  dSCA := #$416;
+  dSCA := #$4E2D;
+  dSCA := 'a'#$80;
+  dSCA := 'a'#$E9;
+  dSCA := 'a'#$416;
+  dSCA := 'a'#$4E2D;
+  dSCA := #127;
+  dSCA := #200;
+  dSCA := KS;
+  dSCA := KC;
+  dSCA := KW;
+  dSCA := KS + 'x';
+  dSCA := AnsiChar('a');
+  dSCA := WideChar('a');
+  dSCA := Chr(65);
+  dSCA := AnsiString('abc');
+  dSAA := 'a';
+  dSAA := 'abc';
+  dSAA := '';
+  dSAA := 'abcdefg';
+  dSAA := #$80;
+  dSAA := #$E9;
+  dSAA := #$FF;
+  dSAA := #$100;
+  dSAA := #$416;
+  dSAA := #$4E2D;
+  dSAA := 'a'#$80;
+  dSAA := 'a'#$E9;
+  dSAA := 'a'#$416;
+  dSAA := 'a'#$4E2D;
+  dSAA := #127;
+  dSAA := #200;
+  dSAA := KS;
+  dSAA := KC;
+  dSAA := KW;
+  dSAA := KS + 'x';
+  dSAA := AnsiChar('a');
+  dSAA := WideChar('a');
+  dSAA := Chr(65);
+  dSAA := AnsiString('abc');
+  dV := 'a';
+  dV := 'abc';
+  dV := '';
+  dV := 'abcdefg';
+  dV := #$80;
+  dV := #$E9;
+  dV := #$FF;
+  dV := #$100;
+  dV := #$416;
+  dV := #$4E2D;
+  dV := 'a'#$80;
+  dV := 'a'#$E9;
+  dV := 'a'#$416;
+  dV := 'a'#$4E2D;
+  dV := #127;
+  dV := #200;
+  dV := KS;
+  dV := KC;
+  dV := KW;
+  dV := KTA;
+  dV := KTU;
+  dV := KTC;
+  dV := KTAC;
+  dV := KS + 'x';
+  dV := RS;
+  dV := AnsiChar('a');
+  dV := WideChar('a');
+  dV := Chr(65);
+  dV := AnsiString('abc');
+  dOV := 'a';
+  dOV := 'abc';
+  dOV := '';
+  dOV := 'abcdefg';
+  dOV := #$80;
+  dOV := #$E9;
+  dOV := #$FF;
+  dOV := #$100;
+  dOV := #$416;
+  dOV := #$4E2D;
+  dOV := 'a'#$80;
+  dOV := 'a'#$E9;
+  dOV := 'a'#$416;
+  dOV := 'a'#$4E2D;
+  dOV := #127;
+  dOV := #200;
+  dOV := KS;
+  dOV := KC;
+  dOV := KW;
+  dOV := KTA;
+  dOV := KTU;
+  dOV := KTC;
+  dOV := KTAC;
+  dOV := KS + 'x';
+  dOV := RS;
+  dOV := AnsiChar('a');
+  dOV := WideChar('a');
+  dOV := Chr(65);
+  dOV := AnsiString('abc');
+end.
+== M.dpr(65) W1057 Implicit string cast from 'AnsiString' to 'string'
+== M.dpr(68) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== M.dpr(94) W1057 Implicit string cast from 'AnsiString' to 'string'
+== M.dpr(97) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== M.dpr(123) W1057 Implicit string cast from 'AnsiString' to 'WideString'
+== M.dpr(126) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== M.dpr(137) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== M.dpr(137) W1062 Narrowing given wide string constant lost information
+== M.dpr(140) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== M.dpr(140) W1062 Narrowing given wide string constant lost information
+== M.dpr(141) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== M.dpr(141) W1062 Narrowing given wide string constant lost information
+== M.dpr(142) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== M.dpr(142) W1062 Narrowing given wide string constant lost information
+== M.dpr(143) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(143) W1062 Narrowing given wide string constant lost information
+== M.dpr(145) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(145) W1062 Narrowing given wide string constant lost information
+== M.dpr(146) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(146) W1062 Narrowing given wide string constant lost information
+== M.dpr(151) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(151) W1062 Narrowing given wide string constant lost information
+== M.dpr(153) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(154) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== M.dpr(157) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(166) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(166) W1062 Narrowing given wide string constant lost information
+== M.dpr(167) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(167) W1062 Narrowing given wide string constant lost information
+== M.dpr(168) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(168) W1062 Narrowing given wide string constant lost information
+== M.dpr(169) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(169) W1062 Narrowing given wide string constant lost information
+== M.dpr(171) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(171) W1062 Narrowing given wide string constant lost information
+== M.dpr(172) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(172) W1062 Narrowing given wide string constant lost information
+== M.dpr(173) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(173) W1062 Narrowing given wide string constant lost information
+== M.dpr(175) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(175) W1062 Narrowing given wide string constant lost information
+== M.dpr(177) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(177) W1062 Narrowing given wide string constant lost information
+== M.dpr(181) W1057 Implicit string cast from 'AnsiString' to 'string'
+== M.dpr(181) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(182) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(183) W1058 Implicit string cast with potential data loss from 'Char' to 'TCy'
+== M.dpr(186) W1058 Implicit string cast with potential data loss from 'string' to 'TCy'
+== M.dpr(195) W1058 Implicit string cast with potential data loss from 'Char' to 'TC2'
+== M.dpr(195) W1062 Narrowing given wide string constant lost information
+== M.dpr(198) W1058 Implicit string cast with potential data loss from 'Char' to 'TC2'
+== M.dpr(198) W1062 Narrowing given wide string constant lost information
+== M.dpr(199) W1058 Implicit string cast with potential data loss from 'Char' to 'TC2'
+== M.dpr(199) W1062 Narrowing given wide string constant lost information
+== M.dpr(200) W1058 Implicit string cast with potential data loss from 'Char' to 'TC2'
+== M.dpr(200) W1062 Narrowing given wide string constant lost information
+== M.dpr(201) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(201) W1062 Narrowing given wide string constant lost information
+== M.dpr(203) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(203) W1062 Narrowing given wide string constant lost information
+== M.dpr(204) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(204) W1062 Narrowing given wide string constant lost information
+== M.dpr(209) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(209) W1062 Narrowing given wide string constant lost information
+== M.dpr(211) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(212) W1058 Implicit string cast with potential data loss from 'Char' to 'TC2'
+== M.dpr(215) W1058 Implicit string cast with potential data loss from 'string' to 'TC2'
+== M.dpr(239) W1057 Implicit string cast from 'AnsiString' to 'string'
+== M.dpr(239) W1057 Implicit string cast from 'string' to 'UTF8String'
+== M.dpr(240) W1057 Implicit string cast from 'string' to 'UTF8String'
+== M.dpr(241) W1057 Implicit string cast from 'Char' to 'UTF8String'
+== M.dpr(244) W1057 Implicit string cast from 'string' to 'UTF8String'
+== M.dpr(253) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(253) W1062 Narrowing given wide string constant lost information
+== M.dpr(254) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(255) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(256) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(256) W1062 Narrowing given wide string constant lost information
+== M.dpr(257) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(257) W1062 Narrowing given wide string constant lost information
+== M.dpr(258) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(258) W1062 Narrowing given wide string constant lost information
+== M.dpr(259) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(259) W1062 Narrowing given wide string constant lost information
+== M.dpr(260) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(261) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(261) W1062 Narrowing given wide string constant lost information
+== M.dpr(262) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(262) W1062 Narrowing given wide string constant lost information
+== M.dpr(264) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(267) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(267) W1062 Narrowing given wide string constant lost information
+== M.dpr(269) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(270) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== M.dpr(273) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== M.dpr(282) W1058 Implicit string cast with potential data loss from 'Char' to 'TDA'
+== M.dpr(282) W1062 Narrowing given wide string constant lost information
+== M.dpr(285) W1058 Implicit string cast with potential data loss from 'Char' to 'TDA'
+== M.dpr(285) W1062 Narrowing given wide string constant lost information
+== M.dpr(286) W1058 Implicit string cast with potential data loss from 'Char' to 'TDA'
+== M.dpr(286) W1062 Narrowing given wide string constant lost information
+== M.dpr(287) W1058 Implicit string cast with potential data loss from 'Char' to 'TDA'
+== M.dpr(287) W1062 Narrowing given wide string constant lost information
+== M.dpr(288) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(288) W1062 Narrowing given wide string constant lost information
+== M.dpr(290) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(290) W1062 Narrowing given wide string constant lost information
+== M.dpr(291) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(291) W1062 Narrowing given wide string constant lost information
+== M.dpr(296) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(296) W1062 Narrowing given wide string constant lost information
+== M.dpr(298) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(299) W1058 Implicit string cast with potential data loss from 'Char' to 'TDA'
+== M.dpr(302) W1058 Implicit string cast with potential data loss from 'string' to 'TDA'
+== M.dpr(311) W1062 Narrowing given wide string constant lost information
+== M.dpr(314) W1062 Narrowing given wide string constant lost information
+== M.dpr(315) W1062 Narrowing given wide string constant lost information
+== M.dpr(316) W1062 Narrowing given wide string constant lost information
+== M.dpr(317) W1062 Narrowing given wide string constant lost information
+== M.dpr(319) W1062 Narrowing given wide string constant lost information
+== M.dpr(320) W1062 Narrowing given wide string constant lost information
+== M.dpr(325) W1062 Narrowing given wide string constant lost information
+== M.dpr(327) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(328) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(331) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(339) W1014 String constant truncated to fit STRING[5]
+== M.dpr(340) W1062 Narrowing given wide string constant lost information
+== M.dpr(343) W1062 Narrowing given wide string constant lost information
+== M.dpr(344) W1062 Narrowing given wide string constant lost information
+== M.dpr(345) W1062 Narrowing given wide string constant lost information
+== M.dpr(346) W1062 Narrowing given wide string constant lost information
+== M.dpr(348) W1062 Narrowing given wide string constant lost information
+== M.dpr(349) W1062 Narrowing given wide string constant lost information
+== M.dpr(354) W1062 Narrowing given wide string constant lost information
+== M.dpr(356) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(357) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(360) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== M.dpr(380) W1061 Narrowing given WideChar constant (#$0080) to AnsiChar lost information
+== M.dpr(383) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== M.dpr(384) W1061 Narrowing given WideChar constant (#$0416) to AnsiChar lost information
+== M.dpr(385) W1061 Narrowing given WideChar constant (#$4E2D) to AnsiChar lost information
+== M.dpr(421) W1062 Narrowing given wide string constant lost information
+== M.dpr(424) W1062 Narrowing given wide string constant lost information
+== M.dpr(425) W1062 Narrowing given wide string constant lost information
+== M.dpr(426) W1062 Narrowing given wide string constant lost information
+== M.dpr(427) W1062 Narrowing given wide string constant lost information
+== M.dpr(429) W1062 Narrowing given wide string constant lost information
+== M.dpr(430) W1062 Narrowing given wide string constant lost information
+== M.dpr(435) W1062 Narrowing given wide string constant lost information
+== M.dpr(469) W1062 Narrowing given wide string constant lost information
+== M.dpr(472) W1062 Narrowing given wide string constant lost information
+== M.dpr(473) W1062 Narrowing given wide string constant lost information
+== M.dpr(474) W1062 Narrowing given wide string constant lost information
+== M.dpr(475) W1062 Narrowing given wide string constant lost information
+== M.dpr(477) W1062 Narrowing given wide string constant lost information
+== M.dpr(478) W1062 Narrowing given wide string constant lost information
+== M.dpr(483) W1062 Narrowing given wide string constant lost information
+### s15_char_subrange rtl cp=1252
+@@ t1.dpr
+program t1;
+type
+  TSub = 'a'..'z';
+  TSubE = #32..#127;
+  TSubH = #$80..#$FF;
+  TSubH2 = #128..#200;
+  TSubM = #$20..#$FF;
+  TSubM2 = 'a'..#$FF;
+  TSubW = #$100..#$200;
+  TSubLH = Low(Char)..High(Char);
+  TASubLH = Low(AnsiChar)..High(AnsiChar);
+  TDSub = type TSub;
+  TSub2 = TSub;
+  TDASub = type TSubH;
+  TASub2 = TSubH;
+  TS5 = string[5];
+  TCy = type AnsiString(1251);
+const
+  KA = AnsiChar('a');
+  KZ = AnsiChar('z');
+  KC = 'a';
+  KD = 'z';
+  KH1 = #$80;
+  KH2 = #$FF;
+type
+  TKSub = KA..KZ;
+  TKCSub = KC..KD;
+  TKHSub = KH1..KH2;
+  TSubOfA = Low(TSubH)..High(TSubH);
+  TR = record F: TSub; G: TSubH; H: 'a'..'z'; end;
+var
+  U: string; A: AnsiString; S: ShortString; W: WideString; U8: UTF8String;
+  R: RawByteString; S5: TS5; Cy: TCy; C: Char; AC: AnsiChar; V: Variant;
+  Sub: TSub; SubE: TSubE; SubH: TSubH; SubH2: TSubH2; SubM: TSubM; SubM2: TSubM2;
+  SubW: TSubW; SubLH: TSubLH;
+  ASubLH: TASubLH; DSub: TDSub; Sub2: TSub2; DASub: TDASub; ASub2: TASub2;
+  KSub: TKSub; KCSub: TKCSub; KHSub: TKHSub; SubOfA: TSubOfA;
+  IS1: 'a'..'z'; IS2: #$80..#$FF; IS3: Low(AnsiChar)..High(AnsiChar);
+  Rec: TR;
+  PCh: PChar; PA1: PAnsiChar;
+procedure PA(X: AnsiString); begin end;
+procedure PU(const X: string); begin end;
+procedure PS(X: ShortString); begin end;
+function FA: AnsiString; begin Result := Sub; end;
+function FU: string; begin Result := SubH; end;
+function FX: AnsiString; begin Exit(Sub); end;
+procedure T;
+begin
+  A := Sub;
+  U := Sub;
+  S := Sub;
+  W := Sub;
+  U8 := Sub;
+  R := Sub;
+  S5 := Sub;
+  Cy := Sub;
+  V := Sub;
+  A := SubE;
+  U := SubE;
+  S := SubE;
+  A := SubH;
+  U := SubH;
+  S := SubH;
+  W := SubH;
+  U8 := SubH;
+  R := SubH;
+  Cy := SubH;
+  S5 := SubH;
+  V := SubH;
+  A := SubH2;
+  U := SubH2;
+  A := SubM;
+  U := SubM;
+  A := SubM2;
+  U := SubM2;
+  A := SubW;
+  U := SubW;
+  A := SubLH;
+  U := SubLH;
+  S := SubLH;
+  A := ASubLH;
+  U := ASubLH;
+  S := ASubLH;
+  W := ASubLH;
+  A := DSub;
+  U := DSub;
+  A := Sub2;
+  U := Sub2;
+  A := DASub;
+  U := DASub;
+  A := ASub2;
+  U := ASub2;
+  A := KSub;
+  U := KSub;
+  S := KSub;
+  A := KCSub;
+  U := KCSub;
+  S := KCSub;
+  A := KHSub;
+  U := KHSub;
+  A := SubOfA;
+  U := SubOfA;
+  A := IS1;
+  U := IS1;
+  S := IS1;
+  A := IS2;
+  U := IS2;
+  A := IS3;
+  U := IS3;
+  A := Rec.F;
+  U := Rec.F;
+  A := Rec.G;
+  U := Rec.G;
+  A := Rec.H;
+  U := Rec.H;
+  PA(Sub);
+  PU(Sub);
+  PS(Sub);
+  PA(SubH);
+  PU(SubH);
+  PS(SubH);
+  A := FA;
+  U := FU;
+  A := FX;
+  C := Sub;
+  Sub := C;
+  AC := SubH;
+  SubH := AC;
+  AC := ASubLH;
+  AC := KSub;
+  C := SubE;
+  C := SubLH;
+  Sub := 'b';
+  SubH := #$90;
+  PCh := @Sub;
+  PA1 := @SubH;
+end;
+begin
+  T;
+end.
+== t1.dpr(44) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(45) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1.dpr(46) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(49) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(51) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(53) W1057 Implicit string cast from 'TSub' to 'UTF8String'
+== t1.dpr(54) W1058 Implicit string cast with potential data loss from 'TSub' to 'RawByteString'
+== t1.dpr(55) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(56) W1058 Implicit string cast with potential data loss from 'TSub' to 'TCy'
+== t1.dpr(58) W1058 Implicit string cast with potential data loss from 'TSubE' to 'AnsiString'
+== t1.dpr(60) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(62) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1.dpr(64) W1057 Implicit string cast from 'TSubH' to 'WideString'
+== t1.dpr(71) W1057 Implicit string cast from 'TSubH2' to 'string'
+== t1.dpr(72) W1058 Implicit string cast with potential data loss from 'TSubM' to 'AnsiString'
+== t1.dpr(74) W1058 Implicit string cast with potential data loss from 'TSubM2' to 'AnsiString'
+== t1.dpr(76) W1058 Implicit string cast with potential data loss from 'TSubW' to 'AnsiString'
+== t1.dpr(78) W1058 Implicit string cast with potential data loss from 'TSubLH' to 'AnsiString'
+== t1.dpr(80) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(82) W1057 Implicit string cast from 'TASubLH' to 'string'
+== t1.dpr(84) W1057 Implicit string cast from 'TASubLH' to 'WideString'
+== t1.dpr(85) W1058 Implicit string cast with potential data loss from 'TDSub' to 'AnsiString'
+== t1.dpr(87) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(90) W1057 Implicit string cast from 'TDASub' to 'string'
+== t1.dpr(92) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1.dpr(94) W1057 Implicit string cast from 'TKSub' to 'string'
+== t1.dpr(96) W1058 Implicit string cast with potential data loss from 'TKCSub' to 'AnsiString'
+== t1.dpr(98) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(100) W1057 Implicit string cast from 'TKHSub' to 'string'
+== t1.dpr(102) W1057 Implicit string cast from 'TSubOfA' to 'string'
+== t1.dpr(103) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t1.dpr(105) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(107) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1.dpr(109) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1.dpr(110) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(113) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1.dpr(114) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t1.dpr(116) W1058 Implicit string cast with potential data loss from 'TSub' to 'AnsiString'
+== t1.dpr(118) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1.dpr(120) W1057 Implicit string cast from 'TSubH' to 'string'
+### s17_char_subrange_ops rtl cp=1252
+@@ t1o.dpr
+program t1o;
+type
+  TSub = 'a'..'z';
+  TSubH = #$80..#$FF;
+  TS5 = string[5];
+var
+  U: string; A: AnsiString; S: ShortString; W: WideString; U8: UTF8String;
+  R: RawByteString; S5: TS5; C: Char; AC: AnsiChar; V: Variant;
+  Sub: TSub; SubH: TSubH; PCh: PChar; PA1: PAnsiChar; B: Boolean;
+procedure T;
+begin
+  U := U + Sub;
+  U := U + C;
+  A := A + Sub;
+  A := A + C;
+  S := S + Sub;
+  S := S + C;
+  W := W + Sub;
+  W := W + C;
+  U8 := U8 + Sub;
+  U8 := U8 + C;
+  U := Sub + U;
+  U := C + U;
+  A := Sub + A;
+  A := C + A;
+  S := Sub + S;
+  S := C + S;
+  U := Sub + Sub;
+  U := C + C;
+  A := Sub + Sub;
+  A := C + C;
+  U := Sub + C;
+  U := C + Sub;
+  A := Sub + 'x';
+  A := C + 'x';
+  A := Sub + 'xy';
+  A := C + 'xy';
+  U := Sub + AC;
+  U := C + AC;
+  U := AC + Sub;
+  U := AC + C;
+  U := Sub + PCh;
+  U := C + PCh;
+  U := Sub + PA1;
+  U := C + PA1;
+  U := Sub + SubH;
+  U := C + SubH;
+  U := SubH + Sub;
+  B := A = Sub;
+  B := A = C;
+  B := U = Sub;
+  B := U = C;
+  B := S = Sub;
+  B := S = C;
+  B := Sub = A;
+  B := C = A;
+  B := Sub = S;
+  B := C = S;
+  B := Sub = C;
+  B := Sub = 'a';
+  B := Sub < Sub;
+  U := U + SubH;
+  U := U + AC;
+  A := A + SubH;
+  A := A + AC;
+  S := S + SubH;
+  S := S + AC;
+  S5 := S5 + SubH;
+  S5 := S5 + AC;
+  W := W + SubH;
+  W := W + AC;
+  U8 := U8 + SubH;
+  U8 := U8 + AC;
+  R := R + SubH;
+  R := R + AC;
+  U := SubH + U;
+  U := AC + U;
+  A := SubH + A;
+  A := AC + A;
+  S := SubH + S;
+  S := AC + S;
+  U := SubH + SubH;
+  U := AC + AC;
+  A := SubH + SubH;
+  A := AC + AC;
+  S := SubH + SubH;
+  S := AC + AC;
+  U := SubH + AC;
+  U := AC + SubH;
+  U := SubH + 'x';
+  U := AC + 'x';
+  U := SubH + 'xy';
+  U := AC + 'xy';
+  A := SubH + 'x';
+  A := AC + 'x';
+  U := SubH + #$E9;
+  U := AC + #$E9;
+  U := SubH + C;
+  U := AC + C;
+  U := SubH + PCh;
+  U := AC + PCh;
+  U := SubH + PA1;
+  U := AC + PA1;
+  U := SubH + V;
+  U := AC + V;
+  U := Sub + V;
+  U := C + V;
+  B := A = SubH;
+  B := A = AC;
+  B := U = SubH;
+  B := U = AC;
+  B := S = SubH;
+  B := S = AC;
+  B := SubH = U;
+  B := AC = U;
+  B := SubH = AC;
+  B := SubH = 'a';
+  B := SubH = #$100;
+  B := AC = #$100;
+  B := Sub in ['a'..'c'];
+  B := C in ['a'..'c'];
+  B := SubH in ['a'..'c'];
+  U := Concat(U, Sub);
+  U := Concat(U, SubH);
+  U := Concat(A, Sub);
+  U := Concat(A, C);
+  A := AnsiString(Sub);
+  A := AnsiString(C);
+  U := string(SubH);
+  U := string(AC);
+  S := ShortString(Sub);
+  S := ShortString(C);
+end;
+begin
+  T;
+end.
+== t1o.dpr(14) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(14) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(15) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(15) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(16) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(16) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(17) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(17) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(20) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t1o.dpr(20) W1057 Implicit string cast from 'string' to 'UTF8String'
+== t1o.dpr(21) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t1o.dpr(21) W1057 Implicit string cast from 'string' to 'UTF8String'
+== t1o.dpr(24) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(24) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(25) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(25) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(26) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(27) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(27) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(30) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(31) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(34) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(35) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(36) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(37) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(38) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(39) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(40) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(41) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(44) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(44) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(45) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t1o.dpr(45) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(46) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(47) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(48) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(49) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(50) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(53) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(54) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(55) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(56) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(57) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(58) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(62) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(63) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(70) W1057 Implicit string cast from 'TSubH' to 'WideString'
+== t1o.dpr(71) W1057 Implicit string cast from 'AnsiChar' to 'WideString'
+== t1o.dpr(72) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t1o.dpr(72) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(72) W1057 Implicit string cast from 'string' to 'UTF8String'
+== t1o.dpr(73) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t1o.dpr(73) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(73) W1057 Implicit string cast from 'string' to 'UTF8String'
+== t1o.dpr(76) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(77) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(82) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(83) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(88) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(89) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(94) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(95) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t1o.dpr(96) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(97) W1057 Implicit string cast from 'ShortString' to 'string'
+== t1o.dpr(98) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(99) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(100) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(101) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(102) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(103) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(110) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(111) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(114) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(115) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t1o.dpr(118) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== t1o.dpr(119) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== t1o.dpr(120) W1050 WideChar reduced to byte char in set expressions.  Consider using 'CharInSet' function in 'SysUtils' unit.
+== t1o.dpr(121) W1050 WideChar reduced to byte char in set expressions.  Consider using 'CharInSet' function in 'SysUtils' unit.
+== t1o.dpr(124) W1057 Implicit string cast from 'TSubH' to 'string'
+== t1o.dpr(125) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t1o.dpr(126) W1057 Implicit string cast from 'AnsiString' to 'string'
+### r06_const_plus_types rtl cp=1252
+@@ t4b.dpr
+program t4b;
+type
+  TCy = type AnsiString(1251);
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KR = RawByteString('abc');
+  KC = 'a';
+  KW = WideChar('a');
+  KUS = string('abc');
+  Q01 = KS + KS;
+  Q02 = KU8 + KU8;
+  Q03 = KU8 + KA;
+  Q04 = KA + KU8;
+  Q05 = KS + KAC;
+  Q06 = KA + #$E9;
+  Q07 = 'a'#$E9 + #$EA;
+  Q08 = #$E9#$EA + KA;
+  Q09 = KAC + KAC + 'x';
+  Q10 = 'x' + KAC + KAC;
+  Q11 = KAC + (KAC + KAC);
+  Q12 = KCy + KCy;
+  Q13 = KCy + KA;
+  Q14 = KR + KR;
+  Q15 = KA + KC;
+  Q16 = KA + KW;
+  Q17 = KA + KUS;
+  Q18 = KA + '';
+  Q19 = KAC + #13;
+  Q20 = KAC + #$7F;
+  Q21 = KAC + #$80;
+  Q22 = KA + #$100;
+  Q23 = KU8 + 'x';
+  Q24 = KS + KA;
+  Q25 = KAC + KS;
+  Q26 = Q05 + Q05;
+  Q27 = Q06 + 'x';
+  Q28 = #$E9;
+  Q29 = #$E9#$EA;
+  Q30 = 'a'#$E9;
+  Q31 = KAC + ^A;
+  Q32 = KA + KA + KA;
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var X01 := Q01; U := X01; A := X01;
+  var X02 := Q02; U := X02; A := X02;
+  var X03 := Q03; U := X03; A := X03;
+  var X04 := Q04; U := X04; A := X04;
+  var X05 := Q05; U := X05; A := X05;
+  var X06 := Q06; U := X06; A := X06;
+  var X07 := Q07; U := X07; A := X07;
+  var X08 := Q08; U := X08; A := X08;
+  var X09 := Q09; U := X09; A := X09;
+  var X10 := Q10; U := X10; A := X10;
+  var X11 := Q11; U := X11; A := X11;
+  var X12 := Q12; U := X12; A := X12;
+  var X13 := Q13; U := X13; A := X13;
+  var X14 := Q14; U := X14; A := X14;
+  var X15 := Q15; U := X15; A := X15;
+  var X16 := Q16; U := X16; A := X16;
+  var X17 := Q17; U := X17; A := X17;
+  var X18 := Q18; U := X18; A := X18;
+  var X19 := Q19; U := X19; A := X19;
+  var X20 := Q20; U := X20; A := X20;
+  var X21 := Q21; U := X21; A := X21;
+  var X22 := Q22; U := X22; A := X22;
+  var X23 := Q23; U := X23; A := X23;
+  var X24 := Q24; U := X24; A := X24;
+  var X25 := Q25; U := X25; A := X25;
+  var X26 := Q26; U := X26; A := X26;
+  var X27 := Q27; U := X27; A := X27;
+  var X28 := Q28; U := X28; A := X28;
+  var X29 := Q29; U := X29; A := X29;
+  var X30 := Q30; U := X30; A := X30;
+  var X31 := Q31; U := X31; A := X31;
+  var X32 := Q32; U := X32; A := X32;
+  var Y01 := KS + KS; U := Y01; A := Y01;
+  var Y02 := KU8 + KU8; U := Y02; A := Y02;
+  var Y03 := KU8 + KA; U := Y03; A := Y03;
+  var Y05 := KS + KAC; U := Y05; A := Y05;
+  var Y06 := KA + #$E9; U := Y06; A := Y06;
+  var Y12 := KCy + KCy; U := Y12; A := Y12;
+  var Y14 := KR + KR; U := Y14; A := Y14;
+  var Y19 := KAC + #13; U := Y19; A := Y19;
+  var Y28 := #$E9; U := Y28; A := Y28;
+  var Y29 := #$E9#$EA; U := Y29; A := Y29;
+  var Y30 := 'a'#$E9; U := Y30; A := Y30;
+  var Y32 := KA + KA + KA; U := Y32; A := Y32;
+  var Y33 := KU8; U := Y33; A := Y33;
+  var Y34 := KCy; U := Y34; A := Y34;
+  var Y35 := KR; U := Y35; A := Y35;
+end;
+begin
+  T;
+end.
+== t4b.dpr(50) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(51) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t4b.dpr(51) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(52) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(53) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(54) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(55) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(56) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(57) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(58) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(59) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(60) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(61) W1057 Implicit string cast from 'TCy' to 'string'
+== t4b.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(62) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(63) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4b.dpr(64) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(65) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(66) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(67) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(68) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(69) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(70) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(71) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(72) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(73) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(74) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(75) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(77) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t4b.dpr(78) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(79) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(80) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(81) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(82) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(83) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t4b.dpr(83) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(84) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(85) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(86) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(87) W1057 Implicit string cast from 'TCy' to 'string'
+== t4b.dpr(87) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(88) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4b.dpr(89) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(90) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t4b.dpr(91) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(92) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(93) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4b.dpr(94) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t4b.dpr(94) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(95) W1057 Implicit string cast from 'TCy' to 'string'
+== t4b.dpr(95) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4b.dpr(96) W1057 Implicit string cast from 'RawByteString' to 'string'
+### r07_const_plus_pages rtl cp=1252
+@@ t4c.dpr
+program t4c;
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KC2 = TC2('abc');
+  KDA = TDA('abc');
+  KR = RawByteString('abc');
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var Y01 := KU8 + KAC; U := Y01; A := Y01;
+  var Y02 := KAC + KU8; U := Y02; A := Y02;
+  var Y03 := KCy + KAC; U := Y03; A := Y03;
+  var Y04 := KS + KCy; U := Y04; A := Y04;
+  var Y05 := KCy + KA; U := Y05; A := Y05;
+  var Y06 := KA + KCy; U := Y06; A := Y06;
+  var Y07 := KC2 + KA; U := Y07; A := Y07;
+  var Y08 := KA + KC2; U := Y08; A := Y08;
+  var Y09 := KR + KA; U := Y09; A := Y09;
+  var Y10 := KA + KR; U := Y10; A := Y10;
+  var Y11 := KR + KU8; U := Y11; A := Y11;
+  var Y12 := KDA + KA; U := Y12; A := Y12;
+  var Y13 := KA + KDA; U := Y13; A := Y13;
+  var Y14 := KDA + KDA; U := Y14; A := Y14;
+  var Y15 := KDA + KAC; U := Y15; A := Y15;
+  var Y16 := KAC + KDA; U := Y16; A := Y16;
+  var Y17 := KR + KAC; U := Y17; A := Y17;
+  var Y18 := KS + KR; U := Y18; A := Y18;
+  var Y19 := KU8 + #$E9; U := Y19; A := Y19;
+  var Y20 := KCy + KC2; U := Y20; A := Y20;
+  var Y21 := KDA; U := Y21; A := Y21;
+end;
+begin
+  T;
+end.
+== t4c.dpr(19) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(20) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(21) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(23) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(24) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(25) W1057 Implicit string cast from 'TC2' to 'string'
+== t4c.dpr(26) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(27) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(28) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(29) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(30) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(31) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(32) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(33) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(34) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(35) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(37) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(38) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(39) W1057 Implicit string cast from 'TDA' to 'string'
+### r08_const_plus_short rtl cp=1252
+@@ t4d.dpr
+program t4d;
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+  TS5 = string[5];
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KS5 = TS5('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KC2 = TC2('abc');
+  KDA = TDA('abc');
+  KR = RawByteString('abc');
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var Y01 := KS + KU8; U := Y01; A := Y01;
+  var Y02 := KS + KCy; U := Y02; A := Y02;
+  var Y03 := KS + KC2; U := Y03; A := Y03;
+  var Y04 := KS + KR; U := Y04; A := Y04;
+  var Y05 := KS + KDA; U := Y05; A := Y05;
+  var Y06 := KAC + KU8; U := Y06; A := Y06;
+  var Y07 := KAC + KCy; U := Y07; A := Y07;
+  var Y08 := KAC + KC2; U := Y08; A := Y08;
+  var Y09 := KAC + KR; U := Y09; A := Y09;
+  var Y10 := #$E9 + KU8; U := Y10; A := Y10;
+  var Y11 := #$E9 + KCy; U := Y11; A := Y11;
+  var Y12 := KS5 + KU8; U := Y12; A := Y12;
+  var Y13 := KS5 + KCy; U := Y13; A := Y13;
+  var Y14 := KU8 + KS; U := Y14; A := Y14;
+  var Y15 := KCy + KS; U := Y15; A := Y15;
+  var Y16 := KC2 + KS; U := Y16; A := Y16;
+  var Y17 := KR + KS; U := Y17; A := Y17;
+  var Y18 := KS + KS + KU8; U := Y18; A := Y18;
+  var Y19 := KAC + KAC + KU8; U := Y19; A := Y19;
+  var Y20 := KS + KAC + KCy; U := Y20; A := Y20;
+  var Y21 := KS; U := Y21; A := Y21;
+  var Y23 := KS5 + KS5; U := Y23; A := Y23;
+end;
+begin
+  T;
+end.
+== t4d.dpr(21) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(23) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(24) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(25) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(27) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(28) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(29) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(30) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(31) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(32) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(33) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(34) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(35) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(37) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(38) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(39) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(40) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(41) W1057 Implicit string cast from 'ShortString' to 'string'
+== t4d.dpr(42) W1057 Implicit string cast from 'AnsiString' to 'string'
+### r07_const_plus_pages_cp1251 rtl cp=1251
+@@ t4c.dpr
+program t4c;
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KC2 = TC2('abc');
+  KDA = TDA('abc');
+  KR = RawByteString('abc');
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var Y01 := KU8 + KAC; U := Y01; A := Y01;
+  var Y02 := KAC + KU8; U := Y02; A := Y02;
+  var Y03 := KCy + KAC; U := Y03; A := Y03;
+  var Y04 := KS + KCy; U := Y04; A := Y04;
+  var Y05 := KCy + KA; U := Y05; A := Y05;
+  var Y06 := KA + KCy; U := Y06; A := Y06;
+  var Y07 := KC2 + KA; U := Y07; A := Y07;
+  var Y08 := KA + KC2; U := Y08; A := Y08;
+  var Y09 := KR + KA; U := Y09; A := Y09;
+  var Y10 := KA + KR; U := Y10; A := Y10;
+  var Y11 := KR + KU8; U := Y11; A := Y11;
+  var Y12 := KDA + KA; U := Y12; A := Y12;
+  var Y13 := KA + KDA; U := Y13; A := Y13;
+  var Y14 := KDA + KDA; U := Y14; A := Y14;
+  var Y15 := KDA + KAC; U := Y15; A := Y15;
+  var Y16 := KAC + KDA; U := Y16; A := Y16;
+  var Y17 := KR + KAC; U := Y17; A := Y17;
+  var Y18 := KS + KR; U := Y18; A := Y18;
+  var Y19 := KU8 + #$E9; U := Y19; A := Y19;
+  var Y20 := KCy + KC2; U := Y20; A := Y20;
+  var Y21 := KDA; U := Y21; A := Y21;
+end;
+begin
+  T;
+end.
+== t4c.dpr(19) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(20) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(21) W1057 Implicit string cast from 'TCy' to 'string'
+== t4c.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(23) W1057 Implicit string cast from 'TCy' to 'string'
+== t4c.dpr(24) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(25) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(27) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(28) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(29) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(30) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(31) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(32) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(33) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(34) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(35) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(37) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(38) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(39) W1057 Implicit string cast from 'TDA' to 'string'
+### r07_const_plus_pages_cp65001 rtl cp=65001
+@@ t4c.dpr
+program t4c;
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KC2 = TC2('abc');
+  KDA = TDA('abc');
+  KR = RawByteString('abc');
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var Y01 := KU8 + KAC; U := Y01; A := Y01;
+  var Y02 := KAC + KU8; U := Y02; A := Y02;
+  var Y03 := KCy + KAC; U := Y03; A := Y03;
+  var Y04 := KS + KCy; U := Y04; A := Y04;
+  var Y05 := KCy + KA; U := Y05; A := Y05;
+  var Y06 := KA + KCy; U := Y06; A := Y06;
+  var Y07 := KC2 + KA; U := Y07; A := Y07;
+  var Y08 := KA + KC2; U := Y08; A := Y08;
+  var Y09 := KR + KA; U := Y09; A := Y09;
+  var Y10 := KA + KR; U := Y10; A := Y10;
+  var Y11 := KR + KU8; U := Y11; A := Y11;
+  var Y12 := KDA + KA; U := Y12; A := Y12;
+  var Y13 := KA + KDA; U := Y13; A := Y13;
+  var Y14 := KDA + KDA; U := Y14; A := Y14;
+  var Y15 := KDA + KAC; U := Y15; A := Y15;
+  var Y16 := KAC + KDA; U := Y16; A := Y16;
+  var Y17 := KR + KAC; U := Y17; A := Y17;
+  var Y18 := KS + KR; U := Y18; A := Y18;
+  var Y19 := KU8 + #$E9; U := Y19; A := Y19;
+  var Y20 := KCy + KC2; U := Y20; A := Y20;
+  var Y21 := KDA; U := Y21; A := Y21;
+end;
+begin
+  T;
+end.
+== t4c.dpr(19) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t4c.dpr(20) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(21) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(23) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(24) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(25) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(26) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(27) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(28) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(29) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(30) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(31) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(32) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(33) W1057 Implicit string cast from 'TDA' to 'string'
+== t4c.dpr(34) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(35) W1057 Implicit string cast from 'RawByteString' to 'string'
+== t4c.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4c.dpr(37) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t4c.dpr(38) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4c.dpr(39) W1057 Implicit string cast from 'TDA' to 'string'
+### r08_const_plus_short_cp65001 rtl cp=65001
+@@ t4d.dpr
+program t4d;
+type
+  TCy = type AnsiString(1251);
+  TC2 = type AnsiString(1252);
+  TDA = type AnsiString;
+  TS5 = string[5];
+const
+  KA = AnsiString('abc');
+  KAC = AnsiChar('a');
+  KS = ShortString('abc');
+  KS5 = TS5('abc');
+  KU8 = UTF8String('abc');
+  KCy = TCy('abc');
+  KC2 = TC2('abc');
+  KDA = TDA('abc');
+  KR = RawByteString('abc');
+var
+  U: string; A: AnsiString;
+procedure T;
+begin
+  var Y01 := KS + KU8; U := Y01; A := Y01;
+  var Y02 := KS + KCy; U := Y02; A := Y02;
+  var Y03 := KS + KC2; U := Y03; A := Y03;
+  var Y04 := KS + KR; U := Y04; A := Y04;
+  var Y05 := KS + KDA; U := Y05; A := Y05;
+  var Y06 := KAC + KU8; U := Y06; A := Y06;
+  var Y07 := KAC + KCy; U := Y07; A := Y07;
+  var Y08 := KAC + KC2; U := Y08; A := Y08;
+  var Y09 := KAC + KR; U := Y09; A := Y09;
+  var Y10 := #$E9 + KU8; U := Y10; A := Y10;
+  var Y11 := #$E9 + KCy; U := Y11; A := Y11;
+  var Y12 := KS5 + KU8; U := Y12; A := Y12;
+  var Y13 := KS5 + KCy; U := Y13; A := Y13;
+  var Y14 := KU8 + KS; U := Y14; A := Y14;
+  var Y15 := KCy + KS; U := Y15; A := Y15;
+  var Y16 := KC2 + KS; U := Y16; A := Y16;
+  var Y17 := KR + KS; U := Y17; A := Y17;
+  var Y18 := KS + KS + KU8; U := Y18; A := Y18;
+  var Y19 := KAC + KAC + KU8; U := Y19; A := Y19;
+  var Y20 := KS + KAC + KCy; U := Y20; A := Y20;
+  var Y21 := KS; U := Y21; A := Y21;
+  var Y23 := KS5 + KS5; U := Y23; A := Y23;
+end;
+begin
+  T;
+end.
+== t4d.dpr(21) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(22) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(23) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(24) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(25) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(26) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(27) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(28) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(29) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(30) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(31) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(32) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(33) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(34) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(35) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(36) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(37) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(38) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(39) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t4d.dpr(40) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t4d.dpr(41) W1057 Implicit string cast from 'ShortString' to 'string'
+== t4d.dpr(42) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s21_subrange_unit cp=1252
+@@ t5.dpr
+program t5;
+uses t5u;
+type
+  TCy = type AnsiString(1251);
+const
+  R1: TRec = (S: 'abcde'; T: 'abc'; Arr: ('abcd', 'abc'));
+var
+  U: string; A: AnsiString; Cy: TCy; R: TRec;
+procedure T;
+begin
+  A := GSub;
+  U := GSub;
+  A := GSubH;
+  U := GSubH;
+  U := GSubK;
+  A := GSubK;
+  U := GSubL;
+  A := R.C;
+  U := R.H;
+  U := U + GSubH;
+  A := A + GSub;
+  R.S := 'abcde';
+  R.T := 'abc';
+  R.Arr[0] := 'abcd';
+  GArr[1] := 'abcd';
+  Cy := KHi;
+  var X1 := KJoin; U := X1; A := X1;
+  var X2 := KBoth; U := X2; A := X2;
+  var X3 := KHi; U := X3; A := X3;
+  var X4 := KWide; U := X4; A := X4;
+  var X5 := KNest; U := X5; A := X5;
+  GArr3[0] := 'abcd';
+  GS2 := 'abc';
+  A := GIn;
+end;
+begin
+  T;
+end.
+@@ t5u.pas
+unit t5u;
+interface
+const
+  CCap = 4;
+  KHi = #$E9;
+  KA = AnsiString('abc');
+  KJoin = 'lit' + KA;
+  KBoth = KA + KA;
+  KCyr = #$416;
+  KNest = KJoin + KA;
+  KLit = 'abcdef';
+{$HIGHCHARUNICODE ON}
+  KWide = #$E9;
+{$HIGHCHARUNICODE OFF}
+type
+  TSub = 'a'..'z';
+  TSubH = #$80..#$FF;
+  TSubK = KHi..#$FF;
+  TSubL = Low(TSubH)..High(TSubH);
+  TSet = set of TSubH;
+  TS3 = string[3];
+  TArr3 = array[0..1] of string[3];
+  TRec = record
+    S: string[CCap];
+    T: string[2];
+    C: 'a'..'z';
+    H: #$80..#$FF;
+    Arr: array[0..1] of string[3];
+  end;
+var
+  GSub: TSub; GSubH: TSubH; GSubK: TSubK; GSubL: TSubL;
+  GArr: array[0..1] of string[3];
+  GArr3: TArr3;
+  GIn: 'a'..'z';
+  GS2: string[2];
+implementation
+end.
+== t5.dpr(6) W1014 String constant truncated to fit STRING[4]
+== t5.dpr(6) W1014 String constant truncated to fit STRING[2]
+== t5.dpr(6) W1014 String constant truncated to fit STRING[3]
+== t5.dpr(11) W1058 Implicit string cast with potential data loss from 't5u.TSub' to 'AnsiString'
+== t5.dpr(14) W1057 Implicit string cast from 't5u.TSubH' to 'string'
+== t5.dpr(15) W1057 Implicit string cast from 't5u.TSubK' to 'string'
+== t5.dpr(17) W1057 Implicit string cast from 't5u.TSubL' to 'string'
+== t5.dpr(18) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t5.dpr(19) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t5.dpr(20) W1057 Implicit string cast from 't5u.TSubH' to 'string'
+== t5.dpr(21) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t5.dpr(21) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t5.dpr(22) W1014 String constant truncated to fit STRING[4]
+== t5.dpr(23) W1014 String constant truncated to fit STRING[2]
+== t5.dpr(24) W1014 String constant truncated to fit STRING[3]
+== t5.dpr(25) W1014 String constant truncated to fit STRING[3]
+== t5.dpr(27) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t5.dpr(28) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t5.dpr(29) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t5.dpr(30) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t5.dpr(31) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t5.dpr(32) W1014 String constant truncated to fit STRING[3]
+== t5.dpr(33) W1014 String constant truncated to fit STRING[2]
+== t5.dpr(34) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'

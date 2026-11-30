@@ -795,7 +795,7 @@ is said only where both are certain. Rows dcc says and PasTree does not:
 W1014, W1044, W1050, W1057-W1064 and W1068 are reported at parity with dcc
 37.0 over the probe set (`tests/fixtures/strconv`) and over 37 library
 units compiled with their own `{$WARN ... OFF}` blanked (682 rows of dcc's,
-681 shared, none of PasTree's alone), with these differences - each a row
+682 shared, none of PasTree's alone), with these differences - each a row
 dcc reports and PasTree does not, unless it says otherwise:
 - *a user conversion.* The leg of a record's `class operator Implicit`
   (`R := U` through `Implicit(const S: AnsiString)`, `U := R`), the
@@ -811,9 +811,11 @@ dcc reports and PasTree does not, unless it says otherwise:
   cast (`F(S, AnsiChar('/'))`) reports neither its arguments' conversions
   nor its result's; so does anything inside a `with` whose target is
   untyped.
-- *types with no class:* a value of a character SUBRANGE type (`TSub =
-  'a'..'z'`), a `type AnsiString(N)` whose N is no constant PasTree
-  folds.
+- *types with no class:* a `type AnsiString(N)` whose N is no constant
+  PasTree folds; a character subrange whose low bound is not read (a bound
+  bound in another unit through anything but a true constant or a type);
+  the value of `Succ` / `Pred` over a variable of a subrange written in
+  place.
 - *a static array of characters as an operand* of `+` or a comparison is
   judged by the rows of 4.7. Not judged: an AnsiChar array whose length
   is not a range of constants (`array[Boolean] of AnsiChar`, `array[TEnum]
@@ -824,19 +826,31 @@ dcc reports and PasTree does not, unless it says otherwise:
   255 (`var S5: string[5]` beside a short value: the common type is taken
   for an AnsiString where dcc makes a ShortString); a named `string[N]`
   type is read by its capacity.
-- *W1014 for a field of a constant record* declared `string[N]` in place
-  (the capacity is read for a named `string[N]` type and for a variable's
-  own).
-- *`{$HIGHCHARUNICODE ON}` is not read:* `#$80`..`#$FF` are AnsiChar
-  constants of the compiler code page whatever the directive.
+- *W1014 for the fields of a variable whose RECORD type is written in
+  place* (`G: record S: string[4] end = (S: 'abcde')`): an in-place
+  record is no type here; a named record's fields, an array's elements and
+  a variable's own `string[N]` are read.
+- *`{$HIGHCHARUNICODE}`* is read at each character escape; its state is
+  taken to start OFF in every unit (a project-wide setting is not read) and
+  is not saved by `{$PUSHOPT}`.
+- *a constant's text of another unit, in a module run:* a string or
+  character constant declared in a unit whose text was demoted is a
+  constant of unknown text there (no W1014 / W1058 + W1062 of its
+  characters), where the full analysis reads it; its type, a subrange's
+  character type and a `string[N]` capacity are kept.
 - *intrinsics:* `Concat`, `Insert`, `Str`, `Val`, `Inc` / `Dec` and
   `Exit` are judged; the other compiler routines by the types the walk
   gives their values (`Copy`, `StringOfChar`), their own argument
   conversions not.
-- *one row PasTree reports and dcc does not:* an inline variable
-  initialized from a named constant that is itself a `+` of 1-byte
-  constants (`const KL = 'x' + sLineBreak; var X := KL`) is typed
-  AnsiString where dcc types `string`, so its uses convert.
+- *the type of a constant.* A `+` of string constants is typed as dcc
+  folds it (3.1.3), named or written in place. Still not dcc's: a literal
+  of two or more `#$80`..`#$FF` escapes standing ALONE under a multi-byte
+  compiler code page (`var X := #$E9#$EA` under 65001 is an AnsiString in
+  dcc, a `string` here); a constant cast to a named `string[N]` type
+  (`KS5 = TS5('abc'); var X := KS5` is named `'TS5'` where dcc says
+  `'ShortString'`). A true constant that is one `#$80`..`#$FF` escape
+  keeps the type Char outside an inline variable's inference (dcc: an
+  AnsiChar; overload ranking reads the type).
 - W1068's row for a `var` argument and for `Inc` stands at the token after
   the argument; dcc's line is the same, the state position was probed for
   the assignment alone.
