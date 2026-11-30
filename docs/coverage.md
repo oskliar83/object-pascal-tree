@@ -359,14 +359,18 @@ with dcc 37.0 over the probe set (`tests/fixtures/intwarn`; the whole set,
 201 programs on dcc64 and dcc32, is the gate of local/warnings/probe-b4),
 with these differences - each a row dcc reports and PasTree does not,
 unless it says otherwise:
-- *two constants compared or combined* (`if K5 < 300`, `-1 + 4294967295`,
-  `I64 := 18446744073709551615 + 0`): dcc judges each constant against the
-  other's value-sized type and folds with W1024 / W1012 of its own; nothing
-  is reported.
-- *a constant written with a sign or a `not` at the very left* of a
-  comparison or an operator (`-1 < Sh` is W1023 in dcc, `-2147483648 + C`
-  and `not 0 + C` are silent where the parenthesized forms warn): no
-  verdict.
+- *two constants compared or combined* (`if K5 < 300`, `128 < -1`, `-1 +
+  4294967295`) are judged (4.5, 4.2.1) - but for a constant that does not
+  fold here (`SizeOf` of a record, `High` / `Low` of a static array), `Lo`
+  / `Hi` / `Swap` of a negative constant, `Ord(#nn)`, and the W1012 of a
+  folded value past High(Int64) (`I64 := 18446744073709551615 + 0`).
+- *a constant under a sign at the very left* of a comparison or an
+  operator: a `-` is read as dcc reads it (`-1 < Sh` W1023, `-2147483648 +
+  C` silent). Not judged: a `-` over a Cardinal or a 64-bit operand under
+  `=` / `<>` (`-2147483648 = B`: W1021 and W1023 in dcc); the mix of a
+  constant under `not` or `+` there that is typed (`not Integer(5) < Sh`,
+  `+-1 < C`), or that stands beside another constant; `- -200` beside
+  another constant.
 - *an operand whose sign is not known here*: an Integer operator one of
   whose operands is a call that is no cast (`(Length(S) - 1) < C`,
   `C + Ord(Ch) * 2`), or an operand the walk did not type; a value an
@@ -385,8 +389,16 @@ unless it says otherwise:
   intrinsic other than `Length`, `High`, `Ord`, `Abs`, `Succ`, `Pred`,
   `Trunc`, `Round`, `Sqr`, `Hi`, `Lo` (`Swap`); a for-in element; a
   target of an in-place subrange type (it has no name to print).
-- *W1012*: `High(UInt64)` is read, but no other typed intrinsic of a value
-  above High(Int64); the folded form above.
+- *W1012 / E1012*: a constant typed by a cast or an intrinsic is judged as
+  one read by its value is (`B := Word(300)` is E1012, with the option off
+  too). `High(UInt64)`, a literal past High(Int64) and `UInt64(K)` of a
+  negative K (`I64 := UInt64(-1)`) are read, but no other typed constant
+  of a value above High(Int64) - a named one
+  (`KBig = $FFFFFFFFFFFFFFFF`), `UInt64($FFFFFFFFFFFFFFFF)`, a folded
+  operator (`not UInt64(8)`, `UInt64(3) shl 62`): the fold holds no value
+  past High(Int64), so their W1012 into an Int64 and the E2099 of an
+  operator over one (`(not UInt64(8)) + 9`, `High(UInt64) + 1`) are not
+  reported.
 - *W1013*: a dynamic-array or class-reference target is not judged (dcc:
   E2010 for both).
 
