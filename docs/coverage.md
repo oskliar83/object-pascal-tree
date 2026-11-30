@@ -294,7 +294,8 @@ H2164 is reported at parity with dcc for the probed shapes
 - a variable whose name is written where the analysis bound nothing is not
   reported (an untyped `with`, an unresolved unit); nor is a unit variable
   of a unit with a `{$L}` directive, used or not.
-- after an error the cut-off follows PasTree's own first error, not dcc's;
+- after an error the cut-off (kept under `DccErrorCut` alone) follows
+  PasTree's own first error, not dcc's;
   the routines of a program whose used unit failed are still reported.
 - dcc32's limit of 31 variables is NOT kept, on purpose: for Win32 PasTree
   says H2164 of every unused variable, where the 32-bit compiler stops after

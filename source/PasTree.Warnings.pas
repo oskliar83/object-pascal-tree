@@ -36,6 +36,13 @@ type
   TPasReportOption = (roHints, roWarnings);
   TPasReportOptions = set of TPasReportOption;
 
+const
+  // The routine-end rows reported of one body that ends at or past its
+  // unit's first error (TPasSemaProject.DccErrorCut).
+  PAS_ROWS_PAST_ERROR = 10;
+
+type
+
   TPasWarnIdInfo = record
     Number: Integer;      // 1000 for W1000
     Name: string;         // the `{$WARN}` identifier, upper case

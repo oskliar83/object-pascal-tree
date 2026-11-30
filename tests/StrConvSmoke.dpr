@@ -232,6 +232,7 @@ begin
   try
     Result.SwitchStart := PasStartOptState(ASwitches);
     Result.ReportOptions := AReport;
+    Result.DccErrorCut := True;   // the probes hold dcc's rows
     Result.CodePage := ACodePage;
     if ALight <> nil then
       Result.LightPaths := ALight;

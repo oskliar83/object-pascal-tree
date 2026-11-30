@@ -950,6 +950,70 @@ begin
   end;
 end;
 
+{ Past a unit's first error: dcc says no routine-end message of a body that
+  ends at or past it (DccErrorCut); by default such a body is judged like any
+  other and the first PAS_ROWS_PAST_ERROR of its rows are said - an editor
+  nearly always holds an error somewhere. }
+procedure TestPastError;
+const
+  UNIT_E =
+    'unit UE;'#10'interface'#10'implementation'#10 +                    // 1 - 3
+    'procedure A; var X: Integer; begin end;'#10 +                      // 4
+    'procedure B; const K = MaxInt + 1; begin end;'#10 +                // 5
+    'procedure C; var V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, ' +
+    'V12, I: Integer; begin if I > 0 then ; end;'#10 +                  // 6
+    'procedure D; var Y: Integer; begin end;'#10 +                      // 7
+    'end.'#10;
+var
+  LDir, LRows: string;
+
+  function CountOf(const ASub, AText: string): Integer;
+  var
+    LAt: Integer;
+  begin
+    Result := 0;
+    LAt := Pos(ASub, AText);
+    while LAt > 0 do
+    begin
+      Inc(Result);
+      LAt := Pos(ASub, AText, LAt + Length(ASub));
+    end;
+  end;
+
+  procedure Analyze(ACut: Boolean);
+  begin
+    GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+    GProj.ReportOptions := [roHints, roWarnings];
+    GProj.DccErrorCut := ACut;
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'P.dpr'));
+    LRows := ' ' + Rows(ModelByName('ue')) + ' ';
+  end;
+
+begin
+  LDir := FreshDir('pastree_warn_pasterr');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'), SYSTEM_STUB);
+  TFile.WriteAllText(TPath.Combine(LDir, 'UE.pas'), UNIT_E);
+  TFile.WriteAllText(TPath.Combine(LDir, 'P.dpr'),
+    'program P;'#10'uses UE;'#10'begin'#10'end.'#10);
+  try
+    Analyze(False);
+    Ok('past error: a body before it is judged [' + LRows + ']',
+      CountOf(' 4:H2164?', LRows) = 1);
+    Ok('past error: a body past it is judged, ten rows of its thirteen [' +
+      IntToStr(CountOf(' 6:', LRows)) + ']',
+      CountOf(' 6:', LRows) = PAS_ROWS_PAST_ERROR);
+    Ok('past error: the cap is a body''s own', CountOf(' 7:H2164?', LRows) = 1);
+    FreeAndNil(GProj);
+    Analyze(True);
+    Ok('past error, dcc''s cut-off: the body before it [' + LRows + ']',
+      CountOf(' 4:H2164?', LRows) = 1);
+    Ok('past error, dcc''s cut-off: nothing past it',
+      (CountOf(' 6:', LRows) = 0) and (CountOf(' 7:', LRows) = 0));
+  finally
+    FreeAndNil(GProj);
+  end;
+end;
+
 begin
   GCounter.Init;
   try
@@ -973,6 +1037,7 @@ begin
     TestProject;
     TestModulePath;
     TestDonorGate;
+    TestPastError;
   except
     on E: Exception do
     begin

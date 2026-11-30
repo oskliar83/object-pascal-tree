@@ -435,9 +435,10 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
   anonymous method, the unit's name, `Finalization`. Both messages name a
   generic method with the constraints of its declaration
   (`G<T:Unit.TBase>`), whatever the implementation heading writes.
-- **After an error** in the unit (an error diagnostic of PasTree's own)
-  H2164 stops as dcc's does: routines ending before its line are reported,
-  later ones and the unit's own variables are not. H2219 is not affected.
+- **After an error** in the unit dcc's H2164 stops: routines ending before
+  its line are reported, later ones and the unit's own variables are not.
+  PasTree keeps judging them, ten rows a body at most ("Departures from
+  dcc"); `DccErrorCut` gives dcc's cut-off. H2219 is not affected.
 - **dcc32's limit is not kept** - a deliberate departure from parity. The
   32-bit compiler says H2164 of the first 31 variables its code generator
   numbers in a routine alone (and again from the 128th on); an unused
@@ -550,7 +551,8 @@ probe; `tests/FlowWarnSmoke` holds the probes with dcc's own rows
   that reads Result, or the token after the function's `end` when the end
   is the first. `TSemaDiag.Node` is the name read or stored - a host
   takes the range from it. All under the state of the token after the
-  OUTERMOST routine's final `end`; none after the unit's first error.
+  OUTERMOST routine's final `end`; after the unit's first error ten rows a
+  body at most (dcc: none - "Departures from dcc").
   Result is named as dcc names the routine (`TCls.M`, `Unit.TGen<T>.M`,
   `Outer.[0]`).
 - **Libraries.** Nothing is reported inside a light unit or a `.dcu`.
@@ -595,8 +597,8 @@ dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
   argument, after the counter, after the call), in dead code, in a generic
   routine, after an earlier error. The `while` half of H2135 is its dead
   code pass's: under the state after the OUTERMOST routine's `end`, not in
-  code a fold already removed, not in a generic routine, not after the
-  unit's first error - the flow rows' manners, and the same helpers
+  code a fold already removed, not in a generic routine, capped after
+  the unit's first error - the flow rows' manners, and the same helpers
   (`StateTokOf`, `PastError`, `CondOf`).
 - **Constants** are the typer's own fold (`FoldedIntValueOver`: operators,
   casts, `SizeOf`, `Ord`, `High` / `Low` of a numeric type, an
@@ -693,8 +695,9 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
 - **Position and state.** H2443 on the first line of the statement the call
   stands in (an inline variable's at its value, `Exit(F)` at the argument),
   H2445 on the line of the calling routine's `end`; both under the state of
-  the token after the OUTERMOST routine's final `end`, none after the
-  unit's first error, none in the branch a constant `if` drops.
+  the token after the OUTERMOST routine's final `end`, capped after the
+  unit's first error as the flow rows are, none in the branch a constant
+  `if` drops.
   `TSemaDiag.Node` is the call's name.
 - **W1075 and W1046** sit in `CheckDeclWarnings` beside W1009: the same
   ancestor lookup, then two index types compared by size and sign for the
@@ -731,7 +734,7 @@ Where PasTree is narrower than dcc for these messages: `docs/coverage.md`,
 
 ## Departures from dcc
 
-Parity is the rule; two things go past it, on purpose.
+Parity is the rule; three things go past it, on purpose.
 
 - **No limit on the variables judged.** dcc's flow analysis judges the 31
   heaviest variables of a body (both compilers) and the 32-bit compiler
@@ -744,6 +747,17 @@ Parity is the rule; two things go past it, on purpose.
   for its limit answers to the settings like any other: where the project
   raises its number to an error (`DCC_NO_RETVAL`, `DCC_USE_BEFORE_DEF` =
   `error`) it is reported as an error, in code dcc builds.
+
+- **Bodies past a unit's first error are judged.** dcc says no routine-end
+  message - `H2164`, the flow rows, the `while` half of `H2135`, `H2443` /
+  `H2445` - of a body that ends at or past the unit's first error. An
+  editor nearly always holds an error somewhere, and one false error would
+  silence every true row below it, so PasTree judges such a body like any
+  other and reports the first ten of its rows (`PAS_ROWS_PAST_ERROR`; the
+  rows of the nested routines count with their outermost one). A host that
+  compares with a compiler's log sets `TPasSemaProject.DccErrorCut` (the
+  CLI's `-errorcut`; the harness sets it for `-dcc:`): no row of such a
+  body, as in dcc.
 
 Not a departure but worth knowing: rows are also reported in units a
 project build does not compile - a library present as source beside its
@@ -835,8 +849,8 @@ compiled one by one with their warning directives blanked:
   with the identifier switched on). That is not one rule but half a dozen,
   each with its own naming; it stays unimplemented.
 
-dcc stops reporting the routine-end messages after a unit's first error:
-modelled for H2164 and the flow analysis (the first error PasTree itself
+dcc stops reporting the routine-end messages after a unit's first error.
+PasTree does so only under `DccErrorCut` (by the first error PasTree itself
 reports); a program whose used unit failed (`F2063`) is still judged.
 
 ## Not emitted

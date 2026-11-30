@@ -61,6 +61,12 @@ program PasTreeSemaProject;
          two 1-byte strings and narrow constants by. With -dproj it goes over
          the .dproj's DCC_CodePage; with neither, the system's ANSI code page.
 
+  -errorcut  with -hints / -warnings: dcc's cut-off - no routine-end message
+         (H2164, the flow rows, H2443 / H2445) of a body that ends at or past
+         its unit's first error (TPasSemaProject.DccErrorCut), for a
+         comparison with a compiler's log. Without it such a body is judged
+         and at most 10 of its rows are reported.
+
   -hints, -warnings  turn ON dcc's hints / warnings (TPasSemaProject.
          ReportOptions; spec 1.3.6) - off by default, and with both off the
          output is what it was before the option existed. They are reported
@@ -165,6 +171,7 @@ var
   GExtraPaths: TArray<string>;   // -L<dir>, repeatable; see the arg loop
   GSwitches: TArray<string>;     // -$X+ / -$A4 ..., dcc's command-line switches
   GReport: TPasReportOptions;    // -hints / -warnings
+  GErrorCut: Boolean;            // -errorcut
   GCodePage: Cardinal;           // --codepage:N, dcc's own switch (0: none)
   GConsole: Boolean;             // -CC, dcc's console target
   // -overrides:TClass.Method / -impls:IIntf.Method, repeatable: Find
@@ -1103,6 +1110,7 @@ begin
       AProj.SwitchStart := PasStartOptState(LD.Switches + LD.WarnSwitches +
         GSwitches);
       AProj.ReportOptions := GReport;
+      AProj.DccErrorCut := GErrorCut;
       if GCodePage <> 0 then
         AProj.CodePage := GCodePage
       else
@@ -1663,6 +1671,8 @@ begin
         Include(GReport, roHints)
       else if SameText(ParamStr(GIdx), '-warnings') then
         Include(GReport, roWarnings)
+      else if SameText(ParamStr(GIdx), '-errorcut') then
+        GErrorCut := True
       else if ParamStr(GIdx).StartsWith('--codepage:', True) then
         GCodePage := Cardinal(StrToIntDef(Copy(ParamStr(GIdx), 12, MaxInt), 0))
       else if SameText(ParamStr(GIdx), '-CC') then
@@ -1721,6 +1731,7 @@ begin
       GProj.ReportGuessedIfs := GIfs;
       GProj.SwitchStart := PasStartOptState(GSwitches);
       GProj.ReportOptions := GReport;
+      GProj.DccErrorCut := GErrorCut;
       GProj.CodePage := GCodePage;
       GProj.ConsoleTarget := GConsole;
       GProj.LightPaths := LightTrees;

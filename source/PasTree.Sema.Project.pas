@@ -551,6 +551,7 @@ type
     // otherwise; FProgramFile is that program's full path.
     FSwitchStart: TPasOptState;
     FReportOptions: TPasReportOptions;
+    FDccErrorCut: Boolean;
     FCodePage: Cardinal;
     // Lower-cased names of the virtual methods carrying a hint directive
     // (CollectHintVirtuals); nil until a run reports warnings.
@@ -2113,6 +2114,14 @@ type
       default: the system's ANSI code page, as dcc assumes with no switch.
       Read only under roWarnings. Set BEFORE analyzing. }
     property CodePage: Cardinal read FCodePage write FCodePage;
+    { The routine-end messages (H2164, H2077, W1035 - W1037, the `while`
+      half of H2135, H2443 / H2445) of a body that ends at or past the unit's
+      first error. False, the default: such a body is judged like any other,
+      and at most PAS_ROWS_PAST_ERROR of its rows are reported - an editor
+      nearly always holds an error somewhere, and one false error of ours
+      would silence every true row below it. True: none is reported, as dcc
+      reports none - for a comparison with a compiler's log. }
+    property DccErrorCut: Boolean read FDccErrorCut write FDccErrorCut;
     { dcc's -CC (a .dproj's DCC_ConsoleTarget): CONSOLE is defined in the
       main program's own text and in every unit, unless the program's last
       APPTYPE directive before its `uses` says GUI. Without it (-CG, or
@@ -18527,6 +18536,7 @@ var
   LIfaceBuilt: Boolean;
   LOverrides: TDictionary<string, Boolean>;
   LDotTok, LFinalEndTok, LFirstErrLine, LFirstErrFile: Integer;
+  LPastKey, LPastCnt: TArray<Integer>;   // FlushHits: rows said per body past the error
   LHasInit: Boolean;
   LRowsState: Integer;        // PrepareRows: 0 not asked, 1 ready, 2 no rows
 
@@ -18878,9 +18888,8 @@ var
       Result := LDotTok;
   end;
 
-  // After the unit's first error dcc says no more of these: of a body whose
-  // end is at or past it.
-  function PastError(AEndTok: Integer): Boolean;
+  // Does the body ending at AEndTok end at or past the unit's first error?
+  function EndsPastError(AEndTok: Integer): Boolean;
   var
     LFile, LLine, LCol: Integer;
   begin
@@ -18890,6 +18899,14 @@ var
     if not TokenLineCol(LM, AEndTok, LFile, LLine, LCol) then
       Exit;
     Result := (LFile = LFirstErrFile) and (LLine >= LFirstErrLine);
+  end;
+
+  // After the unit's first error dcc says no more of the routine-end
+  // messages: of a body whose end is at or past it. Kept under DccErrorCut
+  // alone; without it the body is judged and FlushHits caps its rows.
+  function PastError(AEndTok: Integer): Boolean;
+  begin
+    Result := FDccErrorCut and EndsPastError(AEndTok);
   end;
 
   function TextHasWord(AFirst, ALast: Integer; const AWord: string): Boolean;
@@ -20119,6 +20136,40 @@ var
     Result := True;
   end;
 
+  // A routine-end row - one read under the state after its outermost
+  // routine's end, which is the body's key here - of a body past the unit's
+  // first error: the first PAS_ROWS_PAST_ERROR of a body are said. The
+  // `for` half of H2135 is read at its own token and is no such row.
+  function RoomPastError(const AHit: TUnusedHit): Boolean;
+  var
+    LAt: Integer;
+  begin
+    Result := True;
+    if FDccErrorCut or (LFirstErrLine <= 0) or (AHit.StateTok <= 0) or
+       (AHit.StateTok = AHit.Tok) then
+      Exit;
+    if (AHit.Code <> 'H2164') and (AHit.Code <> 'H2077') and
+       (AHit.Code <> 'W1035') and (AHit.Code <> 'W1036') and
+       (AHit.Code <> 'W1037') and (AHit.Code <> 'H2135') and
+       (AHit.Code <> 'H2443') and (AHit.Code <> 'H2445') then
+      Exit;
+    if not EndsPastError(AHit.StateTok - 1) then
+      Exit;
+    LAt := 0;
+    while (LAt < Length(LPastKey)) and (LPastKey[LAt] <> AHit.StateTok) do
+      Inc(LAt);
+    if LAt = Length(LPastKey) then
+    begin
+      SetLength(LPastKey, LAt + 1);
+      SetLength(LPastCnt, LAt + 1);
+      LPastKey[LAt] := AHit.StateTok;
+      LPastCnt[LAt] := 0;
+    end;
+    Result := LPastCnt[LAt] < PAS_ROWS_PAST_ERROR;
+    if Result then
+      Inc(LPastCnt[LAt]);
+  end;
+
   // The rows collected so far, in the order of their tokens, each under the
   // state of its token (and of its second one).
   procedure FlushHits;
@@ -20144,6 +20195,8 @@ var
          not LM.ReportsAt(LHits[LIdx].StateTok2, LHits[LIdx].Code, LSev2) then
         Continue;
       if not LM.ReportsAt(LHits[LIdx].StateTok, LHits[LIdx].Code, LSev) then
+        Continue;
+      if not RoomPastError(LHits[LIdx]) then
         Continue;
       if TokenLineCol(LM, LHits[LIdx].Tok, LFile, LLine, LCol) then
         LM.AddDiag(MakeWarnDiag(LHits[LIdx].Code, LHits[LIdx].Msg, LSev,

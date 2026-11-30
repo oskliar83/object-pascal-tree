@@ -207,6 +207,8 @@ begin
   begin
     Result.SwitchStart := PasStartOptState(GSwitches);
     Result.ReportOptions := GReport;
+    // A comparison with dcc's rows: dcc's cut-off after a unit's first error.
+    Result.DccErrorCut := GDccLog <> '';
   end;
   Result.CodePage := GCodePage;
   if GLight then
