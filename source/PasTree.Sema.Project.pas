@@ -18129,6 +18129,290 @@ var
     end;
   end;
 
+  // Is W<ANumber> on anywhere in this unit - at its start or after one of
+  // its directives? What an off-by-default message's walk waits for.
+  function MaybeOn(ANumber: Integer): Boolean;
+  var
+    LIdx: Integer;
+    LVerdict: TPasSeverity;
+  begin
+    Result := PasMessageVerdict(LM.Tree.Source.WarnStart, 'W', ANumber,
+      LVerdict);
+    if not Result then
+      for LIdx := 0 to High(LM.Tree.Source.WarnRefs) do
+        if PasMessageVerdict(LM.Tree.Source.WarnRefs[LIdx].State, 'W', ANumber,
+             LVerdict) then
+          Exit(True);
+  end;
+
+  // W1066 (2.3.1; off by default, a target whose Extended is Double): every
+  // real literal the compiler reads whose value a Double does not hold, at
+  // the literal and under the state there - whatever it is written for (a
+  // Single, a Currency, an argument). Not a literal held as an exact decimal
+  // (PasRealLiteralLosesExtended).
+  procedure LostExtended;
+  var
+    LTok: Integer;
+  begin
+    for LTok := 0 to High(LM.Tree.Source.Visible) do
+      if (LM.Tree.Source.VisibleKind(LTok) = tkRealLiteral) and
+         PasRealLiteralLosesExtended(LM.Tree.Source.VisibleText(LTok)) then
+        AddHit(NIL_NODE, LTok, LTok, 0, 'W1066', SW1066_LostExtended);
+  end;
+
+  // W1047 (4.8; off by default): each use of a construct of dcc's list, by
+  // the name dcc gives it, where dcc reads it - `^` at the token after it,
+  // `@` at the token after its operand (not of a routine's name, not of a
+  // variable of a procedural type unless `@@`), `Addr`, `Ptr`, `GetMem`,
+  // `ReallocMem`, `FreeMem`, `BlockRead`, `BlockWrite` at the token after
+  // the name, `absolute` and `asm` at the word, and an element of a long
+  // string written in place: assigned (at the token after `:=`), passed by
+  // reference or its address taken (at the token after the argument). One
+  // row per use: dcc prints each, on one line too.
+  procedure UnsafeCode;
+
+    procedure Say(ANode, ATok: Integer; const AWhat: string);
+    begin
+      if (ATok >= 0) and (ATok <= High(LM.Tree.Source.Visible)) then
+        AddHit(ANode, ATok, ATok, 0, 'W1047', Format(SW1047_UnsafeCode,
+          [AWhat]));
+    end;
+
+    function XAt(ANode: Integer): TSemaXType;
+    begin
+      Result := XNil;
+      if ANode = NIL_NODE then
+        Exit;
+      if LM.ExprTypeX.TryGetValue(ANode, Result) and XValid(Result) then
+        Exit;
+      Result := XNil;
+      if (ANode <= High(LM.ExprType)) and (LM.ExprType[ANode] <> NIL_SYM) then
+        Result := XPlain(AId, LM.ExprType[ANode]);
+    end;
+
+    // `S[I]` through its parentheses, S a long string (not a ShortString,
+    // not a PChar).
+    function LongStrElem(ANode: Integer): Boolean;
+    var
+      LCore, LBase: Integer;
+      LX: TSemaXType;
+    begin
+      Result := False;
+      LCore := PeelParens(LM.Tree, ANode);
+      if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIndex) then
+        Exit;
+      LBase := LM.Tree.Nodes[LCore].FirstChild;
+      LX := XAt(LBase);
+      if not XValid(LX) then
+        Exit;
+      LX := CanonTypeX(LX);
+      Result := XValid(LX) and not OpenX(LX) and (XCatOf(LX) = tcString) and
+        (OpFactsX(AId, NIL_NODE, LX).Text in [stkUni, stkWide, stkAnsi,
+          stkRaw, stkCodePage]);
+    end;
+
+    // The symbol the name ending the designator ANode is bound to.
+    function BoundSym(ANode: Integer; out AMid, ASym: Integer): Boolean;
+    var
+      LCore: Integer;
+      LExt: TPasExtRef;
+    begin
+      Result := False;
+      AMid := AId;
+      ASym := NIL_SYM;
+      LCore := PeelParens(LM.Tree, ANode);
+      if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkTypeArgs) then
+        LCore := LM.Tree.Nodes[LCore].FirstChild;
+      if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkMember) then
+        LCore := LM.Tree.LastChild(LCore);
+      if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIdent) then
+        Exit;
+      ASym := SymAt(LCore);
+      if ASym = NIL_SYM then
+      begin
+        if not LM.ExtRefMap.TryGetValue(LCore, LExt) or
+           (Cardinal(LExt.UnitId) >= Cardinal(FModels.Count)) or
+           (FModels[LExt.UnitId] = nil) or (LExt.Sym < 0) or
+           (LExt.Sym >= FModels[LExt.UnitId].SymCount) then
+          Exit;
+        AMid := LExt.UnitId;
+        ASym := LExt.Sym;
+      end;
+      Result := True;
+    end;
+
+    procedure AddressOf(ANode: Integer);
+    var
+      LCore, LMid, LSym, LTok: Integer;
+      LX: TSemaXType;
+      LBound: Boolean;
+    begin
+      LCore := PeelParens(LM.Tree, LM.Tree.Nodes[ANode].FirstChild);
+      if LCore = NIL_NODE then
+        Exit;
+      LTok := LM.Tree.Nodes[ANode].LastToken + 1;
+      // `@@V` is reported whatever V is; the inner `@V` of it is a plain one.
+      if not ((LM.Tree.Nodes[LCore].Kind = nkUnaryOp) and
+              (LM.Tree.Nodes[LCore].Aux >= 0) and
+              (LM.Tree.Nodes[LCore].Aux <= High(LM.Tree.Source.Visible)) and
+              (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCore].Aux) =
+                tkAt)) then
+      begin
+        LBound := BoundSym(LCore, LMid, LSym);
+        if LBound and (FModels[LMid].Symbols[LSym].Kind = skRoutine) then
+          Exit;
+        LX := XAt(LCore);
+        if XValid(LX) then
+        begin
+          LX := CanonTypeX(LX);
+          if XValid(LX) and (XCatOf(LX) = tcProc) then
+            Exit;
+        end
+        else if not LBound and
+                not (LM.Tree.Nodes[LCore].Kind in [nkIndex, nkDeref]) then
+          Exit;   // nothing known of the operand: no verdict
+      end;
+      Say(ANode, LTok, '@ operator');
+      if LongStrElem(LCore) then
+        Say(ANode, LTok, 'String index to var param');
+    end;
+
+    procedure CallSite(ACall: Integer);
+    var
+      LHead, LArg, LMid, LSym, LIdx, LMode, LLocal: Integer;
+      LOm: TPasSemaModel;
+      LName, LWhat: string;
+      LPars: TArray<Integer>;
+      LChosen: TPasExtRef;
+      LAny: Boolean;
+    begin
+      LHead := LM.Tree.Nodes[ACall].FirstChild;
+      if (LHead = NIL_NODE) or not BoundSym(LHead, LMid, LSym) then
+        Exit;
+      LOm := FModels[LMid];
+      if LOm.Symbols[LSym].Kind <> skRoutine then
+        Exit;
+      LArg := LM.Tree.Nodes[LHead].NextSibling;
+      if sfBuiltin in LOm.Symbols[LSym].Flags then
+      begin
+        LName := LOm.Symbols[LSym].NameLower;
+        LWhat := '';
+        if LName = 'addr' then
+          LWhat := 'Addr'
+        else if LName = 'ptr' then
+          LWhat := 'Ptr'
+        else if LName = 'getmem' then
+          LWhat := 'GetMem'
+        else if LName = 'reallocmem' then
+          LWhat := 'ReallocMem'
+        else if LName = 'freemem' then
+          LWhat := 'FreeMem'
+        else if LName = 'blockread' then
+          LWhat := 'BlockRead'
+        else if LName = 'blockwrite' then
+          LWhat := 'BlockWrite';
+        if LWhat <> '' then
+          Say(ACall, LM.Tree.Nodes[LHead].LastToken + 1, LWhat);
+        // The intrinsics that take a string's element by reference.
+        if (LArg <> NIL_NODE) and ((LName = 'addr') or (LName = 'inc') or
+           (LName = 'dec') or (LName = 'fillchar') or (LName = 'move')) then
+        begin
+          if LongStrElem(LArg) then
+            Say(ACall, LM.Tree.Nodes[LArg].LastToken + 1,
+              'String index to var param');
+          LArg := LM.Tree.Nodes[LArg].NextSibling;
+          if (LName = 'move') and (LArg <> NIL_NODE) and
+             LongStrElem(LArg) then
+            Say(ACall, LM.Tree.Nodes[LArg].LastToken + 1,
+              'String index to var param');
+        end;
+        Exit;
+      end;
+      // A routine: an element passed for a `var`, an `out` or an untyped
+      // `const` parameter of the overload the passes chose.
+      LAny := False;
+      LIdx := LArg;
+      while (LIdx <> NIL_NODE) and not LAny do
+      begin
+        LAny := LongStrElem(LIdx);
+        LIdx := LM.Tree.Nodes[LIdx].NextSibling;
+      end;
+      if not LAny then
+        Exit;
+      if LM.CallTargetX.TryGetValue(ACall, LChosen) and
+         (Cardinal(LChosen.UnitId) < Cardinal(FModels.Count)) and
+         (FModels[LChosen.UnitId] <> nil) and (LChosen.Sym >= 0) and
+         (LChosen.Sym < FModels[LChosen.UnitId].SymCount) then
+      begin
+        LMid := LChosen.UnitId;
+        LSym := LChosen.Sym;
+      end
+      else if LM.CallTarget.TryGetValue(ACall, LLocal) and (LLocal >= 0) and
+              (LLocal < LM.SymCount) then
+      begin
+        LMid := AId;
+        LSym := LLocal;
+      end
+      else if (LOm.Symbols[LSym].NextOverload <> NIL_SYM) or
+              (sfOverload in LOm.Symbols[LSym].Flags) then
+        Exit;   // a set no choice was recorded for
+      LOm := FModels[LMid];
+      if (LOm.Symbols[LSym].Kind <> skRoutine) or
+         (sfVarArgs in LOm.Symbols[LSym].Flags) then
+        Exit;
+      LPars := XParamSyms(LMid, LSym);
+      LIdx := 0;
+      while (LArg <> NIL_NODE) and (LIdx <= High(LPars)) do
+      begin
+        if LongStrElem(LArg) then
+        begin
+          LMode := ParamModeOf(LOm, LPars[LIdx]);
+          if (LMode in [2, 3]) or ((LMode = 1) and
+             (LOm.Symbols[LPars[LIdx]].TypeNode = NIL_NODE)) then
+            Say(ACall, LM.Tree.Nodes[LArg].LastToken + 1,
+              'String index to var param');
+        end;
+        Inc(LIdx);
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      end;
+    end;
+
+  var
+    LNode, LKid: Integer;
+  begin
+    for LNode := 0 to High(LM.Tree.Nodes) do
+      case LM.Tree.Nodes[LNode].Kind of
+        nkDeref:
+          Say(LNode, LM.Tree.Nodes[LNode].LastToken + 1, '^ operator');
+        nkUnaryOp:
+          if (LM.Tree.Nodes[LNode].Aux >= 0) and
+             (LM.Tree.Nodes[LNode].Aux <= High(LM.Tree.Source.Visible)) and
+             (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LNode].Aux) = tkAt) then
+            AddressOf(LNode);
+        nkCall:
+          CallSite(LNode);
+        nkAssign:
+          begin
+            LKid := LM.Tree.Nodes[LNode].FirstChild;
+            if (LKid <> NIL_NODE) and
+               (LM.Tree.Nodes[LKid].NextSibling <> NIL_NODE) and
+               LongStrElem(LKid) then
+              Say(LNode, LM.Tree.NodeLeftmostVis(
+                LM.Tree.Nodes[LKid].NextSibling), 'String index to var param');
+          end;
+        nkAsmStmt:
+          Say(LNode, LM.Tree.Nodes[LNode].FirstToken, 'ASM');
+        nkVarDecl:
+          // Aux 1: `absolute V` in the initializer's slot.
+          if LM.Tree.Nodes[LNode].Aux = 1 then
+          begin
+            LKid := LM.Tree.LastChild(LNode);
+            if LKid <> NIL_NODE then
+              Say(LNode, LM.Tree.NodeLeftmostVis(LKid) - 1, 'absolute');
+          end;
+      end;
+  end;
+
 var
   LNode, LDecl, LName, LSym, LIdx, LEndTok, LEofLine, LFile, LLine,
     LCol: Integer;
@@ -18198,6 +18482,11 @@ begin
       end;
     if LWarn then
     begin
+      // The two off-by-default walks, only where their message can be on.
+      if MaybeOn(1047) then
+        UnsafeCode;
+      if (FPlatform = pfWin64) and MaybeOn(1066) then
+        LostExtended;
       for LNode := 0 to Min(High(LM.RefMap), High(LM.Tree.Nodes)) do
       begin
         LSym := LM.RefMap[LNode];
@@ -47296,8 +47585,11 @@ var
   // (not an `overload`).
   procedure InterfaceImpls;
   var
-    LSym, LDef, LRef, LIdx, LDecl, LSec, LNameTok, LStateTok, LEndTok: Integer;
-    LHasClause: Boolean;
+    LSym, LDef, LRef, LIdx, LDecl, LSec, LNameTok, LStateTok, LEndTok,
+      LSysId: Integer;
+    LHasClause, LHResult: Boolean;
+    LIntX: TSemaXType;
+    LHRMemo: TDictionary<Int64, Boolean>;
 
     // The class's own `function I.M = Impl;` for the method named AName:
     // Impl's name, '' when it writes none.
@@ -47333,13 +47625,161 @@ var
       end;
     end;
 
+    // W1008 (14.2.1): the canonical type AX is Integer (1), HRESULT (2) or
+    // another (0).
+    function HRKind(const AX: TSemaXType): Integer;
+    begin
+      Result := 0;
+      if not XValid(AX) then
+        Exit;
+      if XValid(LIntX) and XSameType(AX, LIntX) then
+        Exit(1);
+      if (FModels[AX.UnitId].Symbols[AX.Sym].NameLower = 'hresult') and
+         (FModels[AX.UnitId].Symbols[AX.Sym].Kind in [skType,
+           skBuiltinType]) and ((AX.UnitId = LSysId) or
+          (sfBuiltin in FModels[AX.UnitId].Symbols[AX.Sym].Flags)) then
+        Result := 2;
+    end;
+
+    // The type of one place of a signature, canonical: a parameter's (an
+    // open array's element, AOpen) or, AParam False, the routine's result.
+    // AUntyped: a parameter with no type. XNil where it cannot be compared
+    // (an `array of const`, an open type parameter, a type not read).
+    function SigType(AMid, ASym, AInst: Integer; AParam: Boolean;
+      out AOpen, AUntyped: Boolean): TSemaXType;
+    var
+      LOfConst: Boolean;
+    begin
+      AOpen := False;
+      AUntyped := False;
+      if AParam then
+      begin
+        if FModels[AMid].Symbols[ASym].TypeNode = NIL_NODE then
+        begin
+          AUntyped := True;
+          Exit(XNil);
+        end;
+        Result := ParamFitTypeX(AMid, ASym, AInst, AOpen, LOfConst);
+        if LOfConst then
+          Exit(XNil);
+      end
+      else
+        Result := SubstX(SymDeclTypeX(AMid, ASym), AInst, 0);
+      if XValid(Result) then
+        Result := CanonTypeX(Result);
+      if XValid(Result) and OpenX(Result) then
+        Result := XNil;
+    end;
+
+    // Has the interface method AMid.AMeth a place of type Integer or
+    // HRESULT - what an interchange needs? Once per method.
+    function HRMethod(AMid, AMeth, AInst: Integer): Boolean;
+    var
+      LKey: Int64;
+      LPar: Integer;
+      LOpen, LUntyped: Boolean;
+    begin
+      LKey := (Int64(AMid) shl 32) or Cardinal(AMeth);
+      if LHRMemo = nil then
+        LHRMemo := TDictionary<Int64, Boolean>.Create
+      else if LHRMemo.TryGetValue(LKey, Result) then
+        Exit;
+      Result := (FModels[AMid].RoutineHead(AMeth) = rhFunction) and
+        (HRKind(SigType(AMid, AMeth, AInst, False, LOpen, LUntyped)) <> 0);
+      if not Result then
+        for LPar in XParamSyms(AMid, AMeth) do
+          if HRKind(SigType(AMid, LPar, AInst, True, LOpen,
+               LUntyped)) <> 0 then
+          begin
+            Result := True;
+            Break;
+          end;
+      LHRMemo.AddOrSetValue(LKey, Result);
+    end;
+
+    // The class's method ACMid.ACand against the interface's AIMid.AIMeth:
+    // 1 the same signature, 2 the same but for Integer and HRESULT standing
+    // for each other in some place, 0 another, -1 not known. The calling
+    // convention takes no part (dcc reports the interchange beside the
+    // error a differing one is).
+    function HRRel(AIMid, AIMeth, AIInst, ACMid, ACand: Integer): Integer;
+    var
+      LIp, LCp: TArray<Integer>;
+      LPos, LModeI, LModeC: Integer;
+      LInter: Boolean;
+
+      function Place(AISym, ACSym: Integer; AParam: Boolean): Integer;
+      var
+        LXi, LXc: TSemaXType;
+        LOpenI, LOpenC, LUntI, LUntC: Boolean;
+      begin
+        LXi := SigType(AIMid, AISym, AIInst, AParam, LOpenI, LUntI);
+        LXc := SigType(ACMid, ACSym, NIL_INST, AParam, LOpenC, LUntC);
+        if LUntI or LUntC then
+        begin
+          if LUntI and LUntC then
+            Exit(1);
+          Exit(0);
+        end;
+        if not XValid(LXi) or not XValid(LXc) then
+          Exit(-1);
+        if LOpenI <> LOpenC then
+          Exit(0);
+        if XSameType(LXi, LXc) then
+          Exit(1);
+        if HRKind(LXi) + HRKind(LXc) = 3 then
+          Exit(2);
+        Result := 0;
+      end;
+
+    begin
+      Result := 0;
+      if (FModels[ACMid].Symbols[ACand].Kind <> skRoutine) or
+         (FModels[AIMid].RoutineHead(AIMeth) <>
+          FModels[ACMid].RoutineHead(ACand)) or
+         FModels[ACMid].IsClassRoutine(ACand) or
+         (sfGeneric in FModels[ACMid].Symbols[ACand].Flags) then
+        Exit;
+      LIp := XParamSyms(AIMid, AIMeth);
+      LCp := XParamSyms(ACMid, ACand);
+      if Length(LIp) <> Length(LCp) then
+        Exit;
+      LInter := False;
+      for LPos := 0 to High(LIp) do
+      begin
+        LModeI := ParamModeOf(FModels[AIMid], LIp[LPos]);
+        LModeC := ParamModeOf(FModels[ACMid], LCp[LPos]);
+        if (LModeI < 0) or (LModeC < 0) then
+          Exit(-1);
+        if LModeI <> LModeC then
+          Exit(0);
+        case Place(LIp[LPos], LCp[LPos], True) of
+          -1: Exit(-1);
+          0: Exit(0);
+          2: LInter := True;
+        end;
+      end;
+      if FModels[AIMid].RoutineHead(AIMeth) = rhFunction then
+        case Place(AIMeth, ACand, False) of
+          -1: Exit(-1);
+          0: Exit(0);
+          2: LInter := True;
+        end;
+      if LInter then
+        Result := 2
+      else
+        Result := 1;
+    end;
+
     procedure OneInterface(const AIntf: TSemaXType);
     var
       LCur: TSemaXType;
       LIm: TPasSemaModel;
-      LScope, LMeth, LMid, LMem, LCtx, LCand, LPick, LDepth: Integer;
+      LScope, LMeth, LMid, LMem, LCtx, LCand, LPick, LDepth, LVerdict,
+        LGuard: Integer;
       LName, LImpl: string;
       LKinds: TSemaSymbolFlags;
+      LHinted: Boolean;
     begin
       LCur := AIntf;
       LDepth := 0;
@@ -47359,12 +47799,42 @@ var
               LImpl := ClauseTarget(LName);
             if LImpl = '' then
               LImpl := LName;
-            if not FHintMethods.ContainsKey(LImpl) then
+            LHinted := (FHintMethods <> nil) and
+              FHintMethods.ContainsKey(LImpl);
+            if not LHinted and not (LHResult and HRMethod(LCur.UnitId, LMeth,
+                 LCur.Inst)) then
               Continue;
             if not FindMemberX(AId, XPlain(AId, LSym), LImpl, LMid, LMem, LCtx,
                  0, True) or (LMid < 0) or (LMid >= FModels.Count) or
                (FModels[LMid] = nil) or (LMem < 0) or
                (LMem >= FModels[LMid].SymCount) then
+              Continue;
+            // W1008: the first of the name's methods that takes the
+            // interface method's place does so with Integer and HRESULT
+            // interchanged. At the class and at the section's end, as the
+            // hint rows below.
+            if LHResult then
+            begin
+              LVerdict := 0;
+              LGuard := 0;
+              LCand := LMem;
+              while (LCand <> NIL_SYM) and (LGuard < 256) and
+                    (LVerdict = 0) do
+              begin
+                LVerdict := HRRel(LCur.UnitId, LMeth, LCur.Inst, LMid, LCand);
+                LCand := FModels[LMid].Symbols[LCand].NextOverload;
+                Inc(LGuard);
+              end;
+              if LVerdict = 2 then
+              begin
+                AddHit(LM.Symbols[LSym].DeclNode, LNameTok, LStateTok, 4,
+                  'W1008', SW1008_HResultCompat);
+                if LEndTok >= 0 then
+                  AddHit(LM.Symbols[LSym].DeclNode, LEndTok, LEndTok, 4,
+                    'W1008', SW1008_HResultCompat);
+              end;
+            end;
+            if not LHinted then
               Continue;
             // Among the name's overloads, the one of the interface method's
             // signature; a lone declaration as it stands.
@@ -47403,9 +47873,34 @@ var
 
   var
     LIntf: TSemaXType;
+    LVerdictSev: TPasSeverity;
   begin
-    if (FHintMethods = nil) or (FHintMethods.Count = 0) then
+    // W1008 is on by default: asked of the unit's start and of its
+    // directives once.
+    LHResult := PasMessageVerdict(LM.Tree.Source.WarnStart, 'W', 1008,
+      LVerdictSev);
+    if not LHResult then
+      for LIdx := 0 to High(LM.Tree.Source.WarnRefs) do
+        if PasMessageVerdict(LM.Tree.Source.WarnRefs[LIdx].State, 'W', 1008,
+             LVerdictSev) then
+        begin
+          LHResult := True;
+          Break;
+        end;
+    if not LHResult and
+       ((FHintMethods = nil) or (FHintMethods.Count = 0)) then
       Exit;
+    LHRMemo := nil;
+    LIntX := XNil;
+    LSysId := -1;
+    if LHResult then
+    begin
+      LIntX := BuiltinX(AId, 'integer');
+      if XValid(LIntX) then
+        LIntX := CanonTypeX(LIntX);
+      LSysId := EnsureSystemUnit;
+    end;
+    try
     for LSym := 0 to LM.SymCount - 1 do
     begin
       if (LM.Symbols[LSym].Kind <> skType) or
@@ -47468,6 +47963,9 @@ var
           OneInterface(LIntf);
         LRef := LM.Tree.Nodes[LRef].NextSibling;
       end;
+    end;
+    finally
+      LHRMemo.Free;
     end;
   end;
 

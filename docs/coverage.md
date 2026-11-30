@@ -129,14 +129,17 @@ of less work, not a gap in following the language; its consequences are in
   unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), the flow analysis's
   H2077, W1035, W1036, W1037 (5.8), the statement messages W1015, W1019,
   H2135, H2243, H2244 (5.5.1, 20.3.4), and the last batch: H2443, H2445
-  (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079.
+  (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079,
+  and W1047, W1066, W1008 (spec C.2.48, 2.3.1, 14.2.1).
+- of those three: W1047 says nothing for the `@` of an operand that is
+  neither typed nor bound, and for a string element passed to a routine
+  whose overload no pass settled or to an intrinsic other than `Inc`,
+  `Dec`, `FillChar`, `Move`, `Addr`; W1066 is reported for Win64 alone
+  (the other targets whose Extended is 8 bytes were not probed); W1008 is
+  not reported beside the error E2291 (a pair that differs in something
+  else too), and not for a generic method or a place of an open type.
 - NOT emitted, of what dcc 37.0 can be made to say about source code:
-  W1047 `Unsafe code` (off by default; the constructs and where each is
-  read are known - spec C.2.48 -, the rule of its repeats inside a
-  statement is not), W1066 `Lost Extended floating point precision` (off
-  by default, Win64 alone; which constants it takes was not found), W1008
-  `Integer and HRESULT interchanged` (seen only beside the error E2291).
-  The rest of dcc's table - the linker's and the package builder's
+  the rest of dcc's table - the linker's and the package builder's
   messages, the XML documentation ones (W1201-W1208, under `--doc`), the
   .NET-era and obsolete ones dcc 37.0 never printed in a probe - is listed
   with the reason in spec appendix C.

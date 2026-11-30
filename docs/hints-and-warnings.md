@@ -5,8 +5,8 @@ under the settings the project gives the compiler. The language-side rules
 are spec 1.3.6; this file is what the library does with them and how a
 checker plugs in. The first target is parity with dcc 37.0.
 
-**Status: complete for the messages a source analysis can decide.** 62 of
-the 130 hint and warning numbers of dcc 37.0 are reported (51 warnings, 11
+**Status: complete for the messages a source analysis can decide.** 65 of
+the 130 hint and warning numbers of dcc 37.0 are reported (54 warnings, 11
 hints), and `W1030` as the error `E1030` it is:
 
 | Family | Numbers |
@@ -19,9 +19,10 @@ hints), and `W1030` as the error `E1030` it is:
 | flow analysis | `H2077`, `W1035`, `W1036`, `W1037` |
 | statements | `W1015`, `W1019`, `H2135`, `H2243`, `H2244` |
 | inline, casts, the rest | `H2443`, `H2445`, `W1075`, `W1076`, `W1077`, `W1048`, `W1046`, `W1079`, `E1030` |
+| unsafe code, real literals, interface bindings | `W1047`, `W1066`, `W1008` |
 | emitted before the option existed | `W1011`, `W1074` (with its `W1025` twin), `W1078`, `{$MESSAGE}` (`W1054` / `H1054`) |
 
-The other 67 and why are under "Not emitted"; the shapes of an emitted
+The other 64 and why are under "Not emitted"; the shapes of an emitted
 message that PasTree does not match are in `docs/coverage.md` under the
 section that governs each, and summed up under "Known differences".
 
@@ -891,17 +892,46 @@ dcc stops reporting the routine-end messages after a unit's first error.
 PasTree does so only under `DccErrorCut` (by the first error PasTree itself
 reports); a program whose used unit failed (`F2063`) is still judged.
 
+## W1047, W1066, W1008
+
+Three messages the first pass over dcc's table left out, each for want of
+its rule; the probes that settled them are `tests/fixtures/tailwarn`
+(`s01` - `s04`, `t01` - `t03`, `v01`, `v02`).
+
+| Message | What | Spec |
+|---|---|---|
+| `W1047` (off by default) | each use of `^`, `@` (not of a routine's name or a procedural variable), `Addr`, `Ptr`, `GetMem`, `ReallocMem`, `FreeMem`, `BlockRead`, `BlockWrite`, `absolute`, `asm`, and an element of a long string assigned, passed by reference or addressed (`String index to var param`) | C.2.48 |
+| `W1066` (off by default, Win64) | a real literal whose value a Double does not hold, unless it is written as a Currency holds it | 2.3.1 |
+| `W1008` | a class method that implements an interface method with `Integer` and `HRESULT` interchanged | 14.2.1 |
+
+- **W1047 has no rule of repeats.** The earlier note "`I := P^ + P^` is
+  one row" was the comparison's own doing (a row dcc prints twice counts
+  once): dcc prints a row for every use. `CheckDeclWarnings.UnsafeCode`
+  walks the nodes once - only in a unit where the message can be on (its
+  start state or one of its `$WARN` directives) - and reports each at dcc's
+  token: after the `^`, after the operand of `@`, after the routine's
+  name, at `absolute` / `asm`, after `:=` for an assigned string element.
+- **W1066 is the lexer's.** Every real literal token is tested by
+  `PasRealLiteralLosesExtended` (`PasTree.Warnings`): the decimal value,
+  rounded to 64 bits of mantissa with exact arithmetic, must be a Double;
+  a literal with no exponent, at most four fractional digits and a value
+  within Currency's range is exempt. 906 literals against dcc64, no
+  difference. Reported for `pfWin64` alone.
+- **W1008 rides on the interface bindings** `CheckHintUses` already walks
+  for the hint directives: an interface method with an `Integer` or
+  `HRESULT` place is compared with the class's methods of its name, in
+  declaration order, place by place; the first that fits decides. Two
+  rows, at the class and at the token ending the type section, as dcc.
+  The interchange beside an error (`E2291`: another place differs, the
+  `safecall` / `stdcall` pair) is not reported.
+- An `asm` statement inside a `begin` block is reported for Win64 too,
+  where dcc64 refuses the statement (`E1025`), an error PasTree does not
+  say.
+
 ## Not emitted
 
-67 of the 130 numbers (`W1030` apart, which is the error `E1030`), by reason:
+64 of the 130 numbers (`W1030` apart, which is the error `E1030`), by reason:
 
-- **The rule was not found by probing** (2): `W1047 Unsafe code` (off by
-  default; the constructs and their positions are known, the rule of the
-  repeats within one statement is not), `W1066 Lost Extended floating point
-  precision` (off by default, the 64-bit compiler; which constants it
-  takes was not settled).
-- **Seen only beside an error** (1): `W1008 Integer and HRESULT
-  interchanged` (with `E2291`).
 - **Never reproduced with dcc 37.0** (14): the rest of the inline family
   (`H2440`, `H2444`, `H2456`, `H2457`, `H2578`), `H2218`, `H2586`, `H2593`,
   `H2655`, `H2656`, `W1201` - `W1204`.
