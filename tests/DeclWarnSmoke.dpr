@@ -58,8 +58,8 @@ const
   // The probes dcc was also asked with the used units as .dcu alone
   // (local/warnings/probe-b2/dcuonly.sh): its rows for the root file were
   // the ones of the compile from source.
-  DCU_PROBES: array[0..6] of string = ('a05_vis', 'a07_names', 'a16_helper',
-    'a17_invis', 'a21_names2', 'b02_vis', 'd02_which');
+  DCU_PROBES: array[0..7] of string = ('a05_vis', 'a07_names', 'a16_helper',
+    'a17_invis', 'a21_names2', 'b02_vis', 'd02_which', 'c10_dcu_ancestor');
 
 procedure Ok(const AName: string; ACond: Boolean);
 begin
@@ -307,11 +307,12 @@ end;
 procedure TestWin32;
 var
   LProbe: TProbe;
-  LDir, LRows: string;
+  LDir, LRows, LSwitch, LDiff: string;
   LProj: TPasSemaProject;
-  LSeen: Integer;
+  LSeen, LPackaged: Integer;
 begin
   LSeen := 0;
+  LPackaged := 0;
   for LProbe in GProbes do
   begin
     if not LProbe.Name.StartsWith('g0') or (Length(LProbe.Rows) = 0) or
@@ -333,8 +334,57 @@ begin
     finally
       LProj.Free;
     end;
+    // Under C++ output dcc32 says dcc64's rows (local/gd/cpp29.js: the six
+    // probes under -JPHNE, -JP and -JH, 0 differences; -JL, the package
+    // form, says none): the switch as a .dproj's DCC_CBuilderOutput gives
+    // it.
+    for LSwitch in TArray<string>.Create('-JPHNE', '-JP', '-JL') do
+    begin
+      if LProbe.Rtl then
+        LProj := Analyze([LDir] + RtlDirs, TPath.Combine(LDir,
+          LProbe.Files[0].Key), [roWarnings, roHints], [LSwitch], RtlDirs,
+          pfWin32)
+      else
+        LProj := Analyze([LDir], TPath.Combine(LDir, LProbe.Files[0].Key),
+          [roWarnings, roHints], [LSwitch], nil, pfWin32);
+      try
+        if LSwitch = '-JL' then
+          Ok(Format('%s for Win32 under -JL: no W1029', [LProbe.Name]),
+            Length(ProjectRows(LProj, '')) = 0)
+        else
+          Ok(Format('%s for Win32 under %s: dcc''s rows%s', [LProbe.Name,
+            LSwitch, IfThen(Same(Expected(LProbe, ''), ProjectRows(LProj, ''),
+            LDiff), '', LDiff)]), LDiff = '');
+      finally
+        LProj.Free;
+      end;
+    end;
+    // A package's units are reported by dcc32 with no switch at all
+    // (local/gd/p29: pk29.dpk, 2 rows).
+    if LProbe.Files[0].Key.EndsWith('.pas', True) then
+    begin
+      TFile.WriteAllText(TPath.Combine(LDir, 'pk29.dpk'),
+        'package pk29;'#13#10'contains ' +
+        ChangeFileExt(LProbe.Files[0].Key, '') + ' in ''' +
+        LProbe.Files[0].Key + ''';'#13#10'end.'#13#10, TEncoding.ANSI);
+      if LProbe.Rtl then
+        LProj := Analyze([LDir] + RtlDirs, TPath.Combine(LDir, 'pk29.dpk'),
+          [roWarnings, roHints], [], RtlDirs, pfWin32)
+      else
+        LProj := Analyze([LDir], TPath.Combine(LDir, 'pk29.dpk'),
+          [roWarnings, roHints], [], nil, pfWin32);
+      try
+        Ok(Format('%s in a package for Win32: dcc''s rows%s', [LProbe.Name,
+          IfThen(Same(Expected(LProbe, ''), ProjectRows(LProj, ''), LDiff),
+          '', LDiff)]), LDiff = '');
+        Inc(LPackaged);
+      finally
+        LProj.Free;
+      end;
+    end;
   end;
   Ok('W1029 probes were there to analyze for Win32', LSeen >= 2);
+  Ok('a W1029 probe was analyzed as a package''s unit', LPackaged >= 1);
 end;
 
 { ---- the used units as .dcu alone ---- }

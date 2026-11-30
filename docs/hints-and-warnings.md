@@ -158,7 +158,17 @@ carries one (W1004-W1007). The rules are spec 2.5.2 and 1.2.1, each a dcc64
   own kind, the overload a call chose. It also reports the uses no name
   stands for: an `override` of a marked method, a bare `inherited`, the
   second message of a dispatched call and of a property's virtual accessor
-  at the routine's `end`, a class's method bound to an interface's.
+  at the routine's `end`, a class's method bound to an interface's - and
+  the ones the compiler makes itself: the class operator an operator, a
+  conversion, a cast or `Inc` / `Dec` / `Round` / `Trunc` applies (named
+  `&op_Addition`, at the token after the expression; the operator is the
+  one the operands choose, scored as the typer scores it), the
+  `GetEnumerator` / `MoveNext` / `Current` of a for-in loop, a name inside
+  a `{$IF}` expression (`TPasPreprocessed.IfNameRefs`, at the name's own
+  line under the state at the directive). The walk of the operators and of
+  the loops runs only when some operator or some method of the analysis
+  carries a directive. The abstract methods of a class constructed are
+  `CheckDeclWarnings`'s, beside their W1020 rows.
 - **Libraries.** A light unit is read for its interface, where the
   directives are, so a project unit's uses of library symbols are reported
   in light mode as in full; nothing is reported INSIDE a light unit or a
@@ -190,7 +200,7 @@ rows (`tests/fixtures/declwarn/probes.txt`).
 | `W1009` | a property declared with a type whose name finds an inherited member that is not a property | 13.1.1 |
 | `W1055` | a `published` section in a class with no `{$M+}` and no ancestor with RTTI | 13.2.1 |
 | `W1020` | a constructor called through a class's name while a name of an abstract method still finds one | 12.2.4 |
-| `W1029` | two constructors of one type with one parameter list, a second destructor - Win64, a unit's interface | 11.3.1 |
+| `W1029` | two constructors of one type with one parameter list, a second destructor - a unit's interface; for Win64, and elsewhere under C++ output (a `-J` switch, `DCC_CBuilderOutput`) or in a package | 11.3.1 |
 | `H2365` | an `override` spelled in another letter case than the method introducing its slot | 12.2.1 |
 | `H2269` | an `override` in a lower visibility level than the method overridden - a unit's interface | 12.2.1 |
 | `H2509` | a type parameter of a generic method or nested generic type named like a container's | 16.2.1 |

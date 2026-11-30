@@ -290,6 +290,7 @@ const
     '    <DCC_WIDENING_STRING_LOST>false</DCC_WIDENING_STRING_LOST>'#10 +
     '    <DCC_CVT_WIDENING_STRING_LOST>error</DCC_CVT_WIDENING_STRING_LOST>'#10 +
     '    <DCC_Optimize>false</DCC_Optimize>'#10 +
+    '    <DCC_CBuilderOutput>None</DCC_CBuilderOutput>'#10 +
     '  </PropertyGroup>'#10 +
     '  <PropertyGroup Condition="''$(Base_Win32)''!='''' or ''$(Platform)''==''Win32''">'#10 +
     '    <DCC_NO_RETVAL>false</DCC_NO_RETVAL>'#10 +
@@ -302,6 +303,7 @@ const
     '    <DCC_Warnings>Error</DCC_Warnings>'#10 +
     '    <DCC_SYMBOL_PLATFORM>true</DCC_SYMBOL_PLATFORM>'#10 +
     '    <DCC_UNSAFE_CODE>false</DCC_UNSAFE_CODE>'#10 +
+    '    <DCC_CBuilderOutput>JPHNE</DCC_CBuilderOutput>'#10 +
     '  </PropertyGroup>'#10 +
     '</Project>'#10;
 
@@ -344,7 +346,18 @@ begin
     Ok('dproj: Release / Win32 - base, platform and config groups chained [' +
       string.Join(' ', LD.WarnSwitches) + ']',
       string.Join(' ', LD.WarnSwitches) =
-      '-H- -W^ -W-NO_RETVAL -W-CVT_WIDENING_STRING_LOST');
+      '-H- -W^ -W-NO_RETVAL -W-CVT_WIDENING_STRING_LOST -JPHNE');
+    // DCC_CBuilderOutput is dcc's -J switch: C++ output, which W1029 is
+    // said under by the compilers other than dcc64 (11.3.1). `None` in the
+    // base group gave Debug no switch.
+    Ok('dproj: DCC_CBuilderOutput=JPHNE is C++ output',
+      PasStartOptState(LD.Switches + LD.WarnSwitches).Warn.CppOutput);
+    Ok('switch: -JL and -JF:COFFI are no C++ output, -J and -JH are',
+      not PasStartOptState(['-JL']).Warn.CppOutput and
+      not PasStartOptState(['-JF:COFFI']).Warn.CppOutput and
+      not PasStartOptState([]).Warn.CppOutput and
+      PasStartOptState(['-J']).Warn.CppOutput and
+      PasStartOptState(['-JH']).Warn.CppOutput);
   finally
     LD.Free;
   end;

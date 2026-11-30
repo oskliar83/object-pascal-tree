@@ -504,7 +504,13 @@ begin
     Exit;
   LHead := GenericHead(Esc(StripArity(AType.Name)), AType);
   if AType.Kind = tkClass then
-    FForwards.Add(LHead + ' = class;')
+  begin
+    // The class's RTTI flag is read at the forward declaration (13.2.1).
+    if (AType.ClassFlags[3] and cfTypeInfo) <> 0 then
+      FForwards.Add('{$M+} ' + LHead + ' = class; {$M-}')
+    else
+      FForwards.Add(LHead + ' = class;');
+  end
   else if AType.IsDispInterface then
     FForwards.Add(LHead + ' = dispinterface;')
   else
@@ -2088,8 +2094,10 @@ const
     ('op_IntDivide', 'IntDivide'), ('op_Modulus', 'Modulus'),
     ('op_LeftShift', 'LeftShift'), ('op_RightShift', 'RightShift'),
     ('op_LogicalAnd', 'LogicalAnd'), ('op_LogicalOr', 'LogicalOr'),
-    ('op_LogicalXor', 'LogicalXor'), ('op_BitwiseAnd', 'BitwiseAnd'),
-    ('op_BitwiseOr', 'BitwiseOr'), ('op_ExclusiveOr', 'BitwiseXor'),
+    // dcc's own names, as its W1000 rows print them: `LogicalXor` is
+    // `&op_ExclusiveOr`, `BitwiseXor` is `&op_BitwiseXOR`.
+    ('op_ExclusiveOr', 'LogicalXor'), ('op_BitwiseAnd', 'BitwiseAnd'),
+    ('op_BitwiseOr', 'BitwiseOr'), ('op_BitwiseXOR', 'BitwiseXor'),
     ('op_Initialize', 'Initialize'), ('op_Finalize', 'Finalize'));
 var
   LIdx: Integer;
@@ -2669,8 +2677,17 @@ var
   LIdx: Integer;
   LInvoke: TPasDcuDecl;
   LProcType: TPasDcuType;
+  LTypeInfo: Boolean;
 begin
   FPrinting.AddOrSetValue(AType.Index, True);
+  // A class with RTTI stands between {$M+} and {$M-}: the one directive a
+  // .dcu's text carries, so that what is declared below such a class knows
+  // it (W1055, the default visibility of a descendant's members). The text
+  // is under {$M-} everywhere else.
+  LTypeInfo := (AType.Kind = tkClass) and
+    ((AType.ClassFlags[3] and cfTypeInfo) <> 0);
+  if LTypeInfo then
+    Line('{$M+}');
   try
     case AType.Kind of
       tkRecord:
@@ -2793,6 +2810,8 @@ begin
     Line('end' + AHints + ';');
   finally
     FPrinting.Remove(AType.Index);
+    if LTypeInfo then
+      Line('{$M-}');
   end;
 end;
 

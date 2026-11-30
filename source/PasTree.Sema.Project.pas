@@ -559,6 +559,27 @@ type
     // The same of every method carrying one, virtual or not.
     FHintMethods: TDictionary<string, Byte>;
     FAnyHints: Boolean;   // some model's symbol carries a hint flag
+    // Some class operator carries one; some method or a `Current` property
+    // does: what lets CheckHintUses skip its walk of the operators and of
+    // the for-in loops.
+    FHintOps, FHintForIn: Boolean;
+    // The record types that declare an operator carrying one: (model shl 32
+    // or symbol). Only a value of such a type, or one that goes to a place
+    // of such a type, can apply a marked operator.
+    FHintOpOwners: TDictionary<Int64, Byte>;
+    // Some marked conversion operator goes INTO its record (its parameter
+    // is of another type): then a value of any type may apply it, where the
+    // place is of the record's type.
+    FHintOpInto: Boolean;
+    // By model: its `uses` closure reaches a unit that declares such a
+    // record - no expression of another unit can be of its type.
+    FHintOpReach: TArray<Boolean>;
+    // Lower-cased names of the marked symbols that are no members: a name
+    // in a `$IF` expression is looked up only when it is one of them.
+    FHintNames: TDictionary<string, Byte>;
+    // The analysis holds a package: its units are compiled for one, which
+    // W1029 is said under by every compiler (11.3.1).
+    FHintPackage: Boolean;
     // The properties read or written through a virtual accessor that carries
     // a hint directive: (model shl 32 or symbol) -> the accessors, Sym
     // NIL_SYM for one that is none (CollectHintVirtuals). FHintPropModels:
@@ -1307,6 +1328,8 @@ type
     { The hint-directive warnings of one model, W1000-W1007 (spec 2.5.2,
       1.2.1) - see the implementation. RunHintUseOver: over a set of models,
       after their cross-type pass; nothing without roWarnings. }
+    function HintContextOf(AModel: TPasSemaModel;
+      ANode: Integer): TSemaSymbolFlags;
     procedure CheckHintUses(AId: Integer);
     procedure CollectHintVirtuals;
     procedure SnapshotTypeArgs(AMid: Integer);
@@ -3752,6 +3775,8 @@ begin
   FConv.Free;
   FHintVirtuals.Free;
   FHintMethods.Free;
+  FHintOpOwners.Free;
+  FHintNames.Free;
   FHintProps.Free;
   FHintTextWanted.Free;
   FHintTextFailed.Free;
@@ -16254,7 +16279,7 @@ end;
   that has it or that took a `published` section without it (11.2.1: its
   members before the first section word are then published; 13.2.1)? 1 yes,
   0 no, -1 not known (an ancestor that does not resolve, a model with no
-  text, a .dcu's class). ADepth 0: the class asked about, whose own
+  text). ADepth 0: the class asked about, whose own
   `published` section is not its RTTI yet. }
 function TPasSemaProject.ClassTypeInfoX(const AX: TSemaXType;
   ADepth: Integer; AHint: Boolean): Integer;
@@ -16289,10 +16314,13 @@ begin
       LKid := LM.Tree.Nodes[LKid].NextSibling;
     end;
   end;
-  // A .dcu's text has no directives: its class's flag is not known.
+  // A .dcu's class: the flag its text carries (the printer writes {$M+}
+  // before a class the compiled unit marks as having RTTI - its own, an
+  // ancestor's or a `published` section's alike), so one without it has
+  // none, whatever stands above it.
   if (Length(LM.Tree.Source.FileNames) > 0) and
      TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0]) then
-    Exit;
+    Exit(0);
   case HeritageHopX(AX.UnitId, AX.Sym, LDef, LNext) of
     hhNone: Result := 0;
     hhNext: Result := ClassTypeInfoX(LNext, ADepth + 1, AHint);
@@ -17913,6 +17941,8 @@ var
     LDef, LKid, LName, LSym, LA, LF, LS, LMid, LMem, LCtx: Integer;
     LDirs: TPasMethodDirs;
     LAbs: Boolean;
+    LMarks: TSemaSymbolFlags;
+    LText: string;
   begin
     LKey := Format('%d:%d:%d', [ACls.UnitId, ACls.Sym, ACls.Inst]);
     if LAbstractRows.TryGetValue(LKey, Result) then
@@ -17946,9 +17976,36 @@ var
                  LCtx, 0, False, False, ASiteTok) and
                (FModels[LMid].Symbols[LMem].Kind = skRoutine) and
                IsVirtualDecl(FModels[LMid], LMem, LAbs) and LAbs then
-              Result := Result + [Format(SW1020_ConstructingAbstract,
+            begin
+              // The abstract method is used here: one that carries a hint
+              // directive is reported before its own row (2.5.3).
+              LMarks := FModels[LMid].Symbols[LMem].Flags * SemaHintFlags;
+              if sfHintDeprecated in LMarks then
+              begin
+                if FModels[LMid].HintTexts.TryGetValue(LMem, LText) then
+                  Result := Result + ['W1000'#9 + Format(
+                    SW1000_SymbolDeprecatedText,
+                    [FModels[LMid].Symbols[LMem].Name, LText])]
+                else
+                  Result := Result + ['W1000'#9 + Format(
+                    SW1000_SymbolDeprecated,
+                    [FModels[LMid].Symbols[LMem].Name])];
+              end;
+              if sfHintLibrary in LMarks then
+                Result := Result + ['W1001'#9 + Format(SW1001_SymbolLibrary,
+                  [FModels[LMid].Symbols[LMem].Name])];
+              if sfHintPlatform in LMarks then
+                Result := Result + ['W1002'#9 + Format(SW1002_SymbolPlatform,
+                  [FModels[LMid].Symbols[LMem].Name])];
+              if sfHintExperimental in LMarks then
+                Result := Result + ['W1003'#9 + Format(
+                  SW1003_SymbolExperimental,
+                  [FModels[LMid].Symbols[LMem].Name])];
+              Result := Result + ['W1020'#9 + Format(
+                SW1020_ConstructingAbstract,
                 [DccTypeName(ACls, True), DccTypeName(LCur, True),
                  LCm.Symbols[LSym].Name])];
+            end;
           end;
         end;
         LKid := LCm.Tree.Nodes[LKid].NextSibling;
@@ -18001,6 +18058,9 @@ var
     LMember, LBase, LType, LUp, LDef, LTok: Integer;
     LCls: TSemaXType;
     LRows: TArray<string>;
+    LCode: string;
+    LSilent: TSemaSymbolFlags;
+    LHaveSilent: Boolean;
   begin
     if FModels[AMid].RoutineHead(ASym) <> rhConstructor then
       Exit;
@@ -18046,8 +18106,27 @@ var
       LTok := LM.Tree.Nodes[ANode].LastToken + 1;
     if LTok > High(LM.Tree.Source.Visible) then
       Exit;
+    LSilent := [];
+    LHaveSilent := False;
     for var LRow in LRows do
-      AddHit(LMember, LTok, LTok, 0, 'W1020', LRow);
+    begin
+      LCode := Copy(LRow, 1, 5);
+      if LCode <> 'W1020' then
+      begin
+        // A hint row: the place silences its own kind, as for a name.
+        if not LHaveSilent then
+        begin
+          LSilent := HintContextOf(LM, ANode);
+          LHaveSilent := True;
+        end;
+        if ((LCode = 'W1000') and (sfHintDeprecated in LSilent)) or
+           ((LCode = 'W1001') and (sfHintLibrary in LSilent)) or
+           ((LCode = 'W1002') and (sfHintPlatform in LSilent)) or
+           ((LCode = 'W1003') and (sfHintExperimental in LSilent)) then
+          Continue;
+      end;
+      AddHit(LMember, LTok, LTok, 0, LCode, Copy(LRow, 7, MaxInt));
+    end;
   end;
 
 var
@@ -18070,12 +18149,13 @@ begin
   LIsUnit := LM.Tree.Nodes[0].Kind = nkUnit;
   LHitN := 0;
   // W1029's place: the line after the one the file ends on, the state of
-  // the unit's last token. dcc64's message: dcc32 and the compilers of the
-  // other platforms say it under C++ output alone (-JPHNE; probe-b2 cc32.js),
-  // which no project setting read here asks for.
+  // the unit's last token. dcc64's message; dcc32 and the compilers of the
+  // other platforms say it of a package's units and under C++ output alone
+  // (a `-J` switch but `-JL`: the .dproj's DCC_CBuilderOutput).
   LEndTok := High(LM.Tree.Source.Visible);
   LEofLine := 0;
-  if LIsUnit and LWarn and (FPlatform = pfWin64) and (LEndTok >= 0) then
+  if LIsUnit and LWarn and (LEndTok >= 0) and ((FPlatform = pfWin64) or
+     FHintPackage or LM.Tree.Source.WarnStart.CppOutput) then
     with LM.Tree.Source do
     begin
       Files[Visible[0].FileId].OffsetToLineCol(
@@ -46397,6 +46477,73 @@ begin
     EmitE2003(AModel, AName, AId);
 end;
 
+// The hint kinds the place of ANode silences (2.5.3): the unit's own, and
+// those of every routine whose body encloses it - a standalone routine's own,
+// a method's type's and the ones its implementation heading writes.
+function TPasSemaProject.HintContextOf(AModel: TPasSemaModel;
+  ANode: Integer): TSemaSymbolFlags;
+var
+  LCur, LUp, LKid, LName, LNames, LSym: Integer;
+begin
+  Result := AModel.UnitHints;
+  LCur := ANode;
+  while LCur <> NIL_NODE do
+  begin
+    LUp := AModel.Tree.Nodes[LCur].Parent;
+    if (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LCur].Kind = nkRoutineBody) and
+       (AModel.Tree.Nodes[LUp].Kind = nkRoutine) then
+    begin
+      LNames := 0;
+      LName := NIL_NODE;
+      LKid := AModel.Tree.Nodes[LUp].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        if (AModel.Tree.Nodes[LKid].Kind = nkIdent) and
+           (nfName in AModel.Tree.Nodes[LKid].Flags) then
+        begin
+          Inc(LNames);
+          LName := LKid;
+        end
+        else if not (AModel.Tree.Nodes[LKid].Kind in [nkAttrGroup,
+                  nkGenericParams]) then
+          Break;
+        LKid := AModel.Tree.Nodes[LKid].NextSibling;
+      end;
+      if LNames = 1 then
+      begin
+        LSym := AModel.RefMap[LName];
+        if (LSym <> NIL_SYM) and (AModel.Symbols[LSym].Kind = skRoutine) then
+          Result := Result + AModel.Symbols[LSym].Flags * SemaHintFlags;
+      end
+      else if LNames > 1 then
+      begin
+        // A method: its type's hints, and the ones its implementation
+        // heading writes itself - not the declaration's in the class.
+        LSym := StructSymOfNode(AModel, LCur);
+        if LSym <> NIL_SYM then
+          Result := Result + AModel.Symbols[LSym].Flags * SemaHintFlags;
+        LKid := AModel.Tree.Nodes[LUp].FirstChild;
+        while LKid <> NIL_NODE do
+        begin
+          if AModel.Tree.Nodes[LKid].Kind = nkDirective then
+          begin
+            if AModel.Tree.NodeTextEquals(LKid, 'deprecated') then
+              Include(Result, sfHintDeprecated)
+            else if AModel.Tree.NodeTextEquals(LKid, 'platform') then
+              Include(Result, sfHintPlatform)
+            else if AModel.Tree.NodeTextEquals(LKid, 'library') then
+              Include(Result, sfHintLibrary)
+            else if AModel.Tree.NodeTextEquals(LKid, 'experimental') then
+              Include(Result, sfHintExperimental);
+          end;
+          LKid := AModel.Tree.Nodes[LKid].NextSibling;
+        end;
+      end;
+    end;
+    LCur := LUp;
+  end;
+end;
+
 { W1000-W1003 and W1004-W1007 (spec 2.5.2, 1.2.1; dcc64 37.0,
   local/warnings/probe-b1): the uses of symbols declared with a hint
   directive, and the `uses` entries naming a unit whose heading carries one.
@@ -46439,12 +46586,21 @@ procedure TPasSemaProject.CheckHintUses(AId: Integer);
 type
   THintHit = record
     Tok, StateTok, Node, Rank: Integer;
+    // Line > 0: a row at a place of its own - a name inside a directive, in
+    // file FileId - under the state after Seq rows of the settings journal.
+    FileId, Line, Col, Seq: Integer;
     Code, Msg: string;
   end;
 var
   LM: TPasSemaModel;
   LHits: TArray<THintHit>;
   LHitN: Integer;
+  LCalleeMemo: TDictionary<Int64, Boolean>;
+  // HintOpRec's cache: the key plus one (0: an empty slot), the answer.
+  LOpRecKeys: array[0..4095] of Int64;
+  LOpRecVals: array[0..4095] of Boolean;
+  // ForInAt's: the collection types whose loop uses nothing marked.
+  LForKeys: array[0..1023] of Int64;
 
   procedure AddHit(ANode, ATok, AStateTok, ARank: Integer;
     const ACode, AMsg: string);
@@ -46457,6 +46613,10 @@ var
     LHits[LHitN].Tok := ATok;
     LHits[LHitN].StateTok := AStateTok;
     LHits[LHitN].Rank := ARank;
+    LHits[LHitN].FileId := 0;
+    LHits[LHitN].Line := 0;
+    LHits[LHitN].Col := 0;
+    LHits[LHitN].Seq := 0;
     LHits[LHitN].Code := ACode;
     LHits[LHitN].Msg := AMsg;
     Inc(LHitN);
@@ -46477,12 +46637,16 @@ var
     end;
   end;
 
+  // AName: the name the row prints where it is not the declared one (a
+  // class operator's `&op_Addition`).
   procedure Report(ANode, ATok, AStateTok, AMid, ASym: Integer;
-    AKinds: TSemaSymbolFlags);
+    AKinds: TSemaSymbolFlags; const AName: string = '');
   var
     LName, LText: string;
   begin
-    LName := HintName(AMid, ASym);
+    LName := AName;
+    if LName = '' then
+      LName := HintName(AMid, ASym);
     if sfHintDeprecated in AKinds then
     begin
       LText := '';
@@ -46504,76 +46668,17 @@ var
         Format(SW1003_SymbolExperimental, [LName]));
   end;
 
-  // The hint kinds ANode's place silences: the unit's own, and those of
-  // every routine whose body encloses it - a standalone routine's own, a
-  // method's type's.
   function ContextHints(ANode: Integer): TSemaSymbolFlags;
-  var
-    LCur, LUp, LKid, LName, LNames, LSym: Integer;
   begin
-    Result := LM.UnitHints;
-    LCur := ANode;
-    while LCur <> NIL_NODE do
-    begin
-      LUp := LM.Tree.Nodes[LCur].Parent;
-      if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LCur].Kind = nkRoutineBody) and
-         (LM.Tree.Nodes[LUp].Kind = nkRoutine) then
-      begin
-        LNames := 0;
-        LName := NIL_NODE;
-        LKid := LM.Tree.Nodes[LUp].FirstChild;
-        while LKid <> NIL_NODE do
-        begin
-          if (LM.Tree.Nodes[LKid].Kind = nkIdent) and
-             (nfName in LM.Tree.Nodes[LKid].Flags) then
-          begin
-            Inc(LNames);
-            LName := LKid;
-          end
-          else if not (LM.Tree.Nodes[LKid].Kind in [nkAttrGroup,
-                    nkGenericParams]) then
-            Break;
-          LKid := LM.Tree.Nodes[LKid].NextSibling;
-        end;
-        if LNames = 1 then
-        begin
-          LSym := LM.RefMap[LName];
-          if (LSym <> NIL_SYM) and (LM.Symbols[LSym].Kind = skRoutine) then
-            Result := Result + LM.Symbols[LSym].Flags * SemaHintFlags;
-        end
-        else if LNames > 1 then
-        begin
-          // A method: its type's hints, and the ones its implementation
-          // heading writes itself - not the declaration's in the class.
-          LSym := StructSymOfNode(LM, LCur);
-          if LSym <> NIL_SYM then
-            Result := Result + LM.Symbols[LSym].Flags * SemaHintFlags;
-          LKid := LM.Tree.Nodes[LUp].FirstChild;
-          while LKid <> NIL_NODE do
-          begin
-            if LM.Tree.Nodes[LKid].Kind = nkDirective then
-            begin
-              if LM.Tree.NodeTextEquals(LKid, 'deprecated') then
-                Include(Result, sfHintDeprecated)
-              else if LM.Tree.NodeTextEquals(LKid, 'platform') then
-                Include(Result, sfHintPlatform)
-              else if LM.Tree.NodeTextEquals(LKid, 'library') then
-                Include(Result, sfHintLibrary)
-              else if LM.Tree.NodeTextEquals(LKid, 'experimental') then
-                Include(Result, sfHintExperimental);
-            end;
-            LKid := LM.Tree.Nodes[LKid].NextSibling;
-          end;
-        end;
-      end;
-      LCur := LUp;
-    end;
+    Result := HintContextOf(LM, ANode);
   end;
 
   // The last token of ASym's declaration (this model's), its type's when
   // the hint is the type's: where the hint starts to hold. AFirst: the
   // declaration's first token.
-  function HintHoldsAfter(ASym: Integer; out AFirst: Integer): Integer;
+  // AOwnOnly: the member's own declaration alone, not its type's.
+  function HintHoldsAfter(ASym: Integer; out AFirst: Integer;
+    AOwnOnly: Boolean = False): Integer;
   var
     LRoot, LOwner, LScope, LDummy: Integer;
   begin
@@ -46587,7 +46692,7 @@ var
     end;
     if LM.HintImplTok.TryGetValue(ASym, LDummy) then
       Result := Max(Result, LDummy);
-    if sfClassMember in LM.Symbols[ASym].Flags then
+    if not AOwnOnly and (sfClassMember in LM.Symbols[ASym].Flags) then
     begin
       LScope := LM.Symbols[ASym].Scope;
       if LScope <> NIL_SCOPE then
@@ -46945,7 +47050,22 @@ var
       LAfter := HintHoldsAfter(ASym, LFirst);
       if (LTok <= LAfter) and not ((LUp <> NIL_NODE) and
          (LM.Tree.Nodes[LUp].Kind = nkPointerType) and (LTok < LFirst)) then
-        Exit;
+      begin
+        // Inside its type's declaration and past its own: the kinds the
+        // member's own directive gives hold already, the type's share not
+        // yet (a marked class cannot hold a member marked alike, so the
+        // two do not meet). A property naming its `platform` accessor in a
+        // `deprecated` class reports the platform alone.
+        if LSet or not (sfClassMember in LM.Symbols[ASym].Flags) or
+           (LM.Symbols[ASym].Scope = NIL_SCOPE) or
+           (LM.Scopes[LM.Symbols[ASym].Scope].StructSym = NIL_SYM) or
+           (LTok <= HintHoldsAfter(ASym, LFirst, True)) then
+          Exit;
+        LKinds := LKinds - LM.Symbols[LM.Scopes[LM.Symbols[ASym].Scope]
+          .StructSym].Flags * SemaHintFlags;
+        if LKinds = [] then
+          Exit;
+      end;
     end;
     if (LT.Symbols[ASym].Kind = skType) and NamedThroughUnit(ANode, LRef) and
        not InTypePosition(LRef) then
@@ -47439,9 +47559,1152 @@ var
     end;
   end;
 
+  // ---- The uses the compiler makes where no name is written (2.5.3):
+  // a class operator an operator, a conversion or an intrinsic applies, the
+  // methods a for-in loop calls, a name inside a `$IF` expression. ----
+
+  // dcc's name of the class operator declared as ALower ('add'): what the
+  // row prints (`'&op_Addition'`). '' for one never seen printed.
+  function OperatorInternal(const ALower: string): string;
+  const
+    CNames: array[0..29, 0..1] of string = (
+      ('add', 'Addition'), ('subtract', 'Subtraction'),
+      ('multiply', 'Multiply'), ('divide', 'Division'),
+      ('intdivide', 'IntDivide'), ('modulus', 'Modulus'),
+      ('leftshift', 'LeftShift'), ('rightshift', 'RightShift'),
+      ('bitwiseand', 'BitwiseAnd'), ('bitwiseor', 'BitwiseOr'),
+      ('bitwisexor', 'BitwiseXOR'), ('negative', 'UnaryNegation'),
+      ('positive', 'UnaryPlus'), ('logicalnot', 'LogicalNot'),
+      ('equal', 'Equality'), ('notequal', 'Inequality'),
+      ('lessthan', 'LessThan'), ('lessthanorequal', 'LessThanOrEqual'),
+      ('greaterthan', 'GreaterThan'),
+      ('greaterthanorequal', 'GreaterThanOrEqual'), ('in', 'In'),
+      ('implicit', 'Implicit'), ('explicit', 'Explicit'),
+      ('inc', 'Increment'), ('dec', 'Decrement'), ('round', 'Round'),
+      ('trunc', 'Trunc'), ('logicaland', 'LogicalAnd'),
+      ('logicalor', 'LogicalOr'), ('logicalxor', 'ExclusiveOr'));
+  var
+    LIdx: Integer;
+  begin
+    Result := '';
+    for LIdx := Low(CNames) to High(CNames) do
+      if CNames[LIdx, 0] = ALower then
+        Exit('&op_' + CNames[LIdx, 1]);
+  end;
+
+  // Is AX a record type one of whose operators carries a hint directive
+  // (FHintOpOwners), under any alias? Asked for nearly every expression of
+  // a unit, so the canonical type is found once per type symbol.
+  function HintOpRec(const AX: TSemaXType): Boolean;
+  var
+    LKey: Int64;
+    LSlot: Integer;
+    LCanon: TSemaXType;
+  begin
+    Result := False;
+    if not XValid(AX) then
+      Exit;
+    // A direct-mapped cache: a unit's expressions are of a few types.
+    LKey := (Int64(AX.UnitId) shl 32) or Cardinal(AX.Sym);
+    LSlot := (AX.UnitId * 131 + AX.Sym) and High(LOpRecKeys);
+    if LOpRecKeys[LSlot] = LKey + 1 then
+      Exit(LOpRecVals[LSlot]);
+    LCanon := CanonTypeX(AX);
+    Result := XValid(LCanon) and FHintOpOwners.ContainsKey(
+      (Int64(LCanon.UnitId) shl 32) or Cardinal(LCanon.Sym));
+    LOpRecKeys[LSlot] := LKey + 1;
+    LOpRecVals[LSlot] := Result;
+  end;
+
+  // Has the routine AMid.ASym, or an overload of its name, a parameter of
+  // such a record type - a place an argument of another type converts to?
+  // Once per name.
+  function CalleeTakesOpRec(AMid, ASym: Integer): Boolean;
+  var
+    LT: TPasSemaModel;
+    LKey: Int64;
+    LCur, LGuard, LPar: Integer;
+    LPX: TSemaXType;
+    LOpenArr, LOfConst: Boolean;
+  begin
+    Result := False;
+    LKey := (Int64(AMid) shl 32) or Cardinal(ASym);
+    if LCalleeMemo = nil then
+      LCalleeMemo := TDictionary<Int64, Boolean>.Create
+    else if LCalleeMemo.TryGetValue(LKey, Result) then
+      Exit;
+    LT := FModels[AMid];
+    LCur := ASym;
+    if (LT.Symbols[ASym].Kind = skRoutine) and
+       (LT.Symbols[ASym].Scope <> NIL_SCOPE) and
+       ((LT.Symbols[ASym].NextOverload <> NIL_SYM) or
+        (sfOverload in LT.Symbols[ASym].Flags)) then
+    begin
+      LCur := LT.FindLocalNoHelpers(LT.Symbols[ASym].Scope,
+        SemaKey(LT.Symbols[ASym].NameLower));
+      if LCur = NIL_SYM then
+        LCur := ASym;
+    end;
+    LGuard := 0;
+    while (LCur <> NIL_SYM) and (LGuard < 4096) and not Result do
+    begin
+      if LT.Symbols[LCur].Kind = skRoutine then
+        for LPar in XParamSyms(AMid, LCur) do
+        begin
+          // An open array's element, a dynamic array's: `[a, b]` goes there.
+          LPX := ParamFitTypeX(AMid, LPar, NIL_INST, LOpenArr, LOfConst);
+          if HintOpRec(LPX) or (not LOpenArr and XValid(LPX) and
+             HintOpRec(DynArrayElemX(CanonTypeX(LPX)))) then
+          begin
+            Result := True;
+            Break;
+          end;
+        end;
+      LCur := LT.Symbols[LCur].NextOverload;
+      Inc(LGuard);
+    end;
+    LCalleeMemo.AddOrSetValue(LKey, Result);
+  end;
+
+  // The canonical type of the expression ANode, as the passes typed it.
+  function OperandX(ANode: Integer): TSemaXType;
+  begin
+    Result := XNil;
+    if ANode = NIL_NODE then
+      Exit;
+    Result := TypeAt(ANode);
+    if XValid(Result) then
+      Result := CanonTypeX(Result);
+  end;
+
+  // An operand of type AArg for a parameter of type APar, scored as a call's
+  // argument is - RecordOperatorX's own scale (9.3.1), so the operator found
+  // here is the one whose result typed the expression. -1: it does not go
+  // there, or one of the two types was not read.
+  function OpFit(const APar, AArg: TSemaXType): Integer;
+  var
+    LConv: TSemaArgConv;
+    LFit, LRank: Integer;
+  begin
+    if not XValid(AArg) or not XValid(APar) then
+      Exit(-1);
+    LConv := ArgConvX(AArg.UnitId, NIL_NODE, AArg);
+    LFit := FConv.ArgFitCanon(AArg, APar, CanonTypeX(AArg), CanonTypeX(APar),
+      FModels[AArg.UnitId].Tree, NIL_NODE, False, False, @LConv, LRank);
+    if LFit < 0 then
+      Exit(-1);
+    Result := ScaledFit(2 * LFit, LRank);
+  end;
+
+  // Two routines marked alike: the same kinds, the same text.
+  function SameMarks(AMidA, ASymA, AMidB, ASymB: Integer): Boolean;
+  var
+    LTextA, LTextB: string;
+    LHasA, LHasB: Boolean;
+  begin
+    Result := FModels[AMidA].Symbols[ASymA].Flags * SemaHintFlags =
+      FModels[AMidB].Symbols[ASymB].Flags * SemaHintFlags;
+    if not Result then
+      Exit;
+    LHasA := FModels[AMidA].HintTexts.TryGetValue(ASymA, LTextA);
+    LHasB := FModels[AMidB].HintTexts.TryGetValue(ASymB, LTextB);
+    Result := (LHasA = LHasB) and (not LHasA or (LTextA = LTextB));
+  end;
+
+  // The class operator named AN0 (or AN1) with ACount parameters that the
+  // operands of types AL and AR choose, among those their record types
+  // declare: the best fit, as a call's arguments choose an overload. False
+  // with none that takes them, and with two that fit alike and are not
+  // marked alike. ATied: more than one fits best (their parameters may
+  // differ).
+  function PickOperator(const AN0, AN1: string; ACount: Integer;
+    const AL, AR: TSemaXType; out AMid, ASym: Integer;
+    out AOwner: TSemaXType; out ATied: Boolean): Boolean;
+  var
+    LBest, LWinMid, LWinSym: Integer;
+    LMixed, LTie: Boolean;
+    LWinOwner: TSemaXType;
+
+    procedure Consider(const AOwnerX: TSemaXType);
+    var
+      LOm: TPasSemaModel;
+      LScope, LSym, LScore, LFit, LIdx: Integer;
+      LParams: TArray<Integer>;
+      LPX: TSemaXType;
+    begin
+      if not XValid(AOwnerX) or (XCatOf(AOwnerX) <> tcRecord) then
+        Exit;
+      LOm := FModels[AOwnerX.UnitId];
+      LScope := LOm.Symbols[AOwnerX.Sym].MemberScope;
+      if LScope = NIL_SCOPE then
+        Exit;
+      for LSym in LOm.Scopes[LScope].Symbols do
+      begin
+        if (LOm.Symbols[LSym].Kind <> skRoutine) or
+           not ((LOm.Symbols[LSym].NameLower = AN0) or
+                ((AN1 <> '') and (LOm.Symbols[LSym].NameLower = AN1))) or
+           (LOm.RoutineHead(LSym) <> rhOperator) then
+          Continue;
+        LParams := XParamSyms(AOwnerX.UnitId, LSym);
+        if Length(LParams) <> ACount then
+          Continue;
+        LScore := 0;
+        for LIdx := 0 to High(LParams) do
+        begin
+          LPX := SubstX(DeclTypeX(AOwnerX.UnitId, LParams[LIdx]),
+            AOwnerX.Inst, 0);
+          if LIdx = 0 then
+            LFit := OpFit(LPX, AL)
+          else
+            LFit := OpFit(LPX, AR);
+          if LFit < 0 then
+          begin
+            LScore := -1;
+            Break;
+          end;
+          Inc(LScore, LFit);
+        end;
+        if LScore < 0 then
+          Continue;
+        if LScore > LBest then
+        begin
+          LBest := LScore;
+          LWinMid := AOwnerX.UnitId;
+          LWinSym := LSym;
+          LWinOwner := AOwnerX;
+          LMixed := False;
+          LTie := False;
+        end
+        else if LScore = LBest then
+        begin
+          LTie := True;
+          if not SameMarks(LWinMid, LWinSym, AOwnerX.UnitId, LSym) then
+            LMixed := True;
+        end;
+      end;
+    end;
+
+  begin
+    LBest := -1;
+    LWinMid := -1;
+    LWinSym := NIL_SYM;
+    LWinOwner := XNil;
+    LMixed := False;
+    LTie := False;
+    Consider(AL);
+    if (ACount = 2) and not (XValid(AL) and XValid(AR) and
+       XSameType(AL, AR)) then
+      Consider(AR);
+    AMid := LWinMid;
+    ASym := LWinSym;
+    AOwner := LWinOwner;
+    ATied := LTie;
+    Result := (LWinSym <> NIL_SYM) and not LMixed;
+  end;
+
+  // The conversion operator that takes a value of type ASrc to ADst (both
+  // canonical, one of them a record): among the `Implicit` operators of the
+  // two types - for a cast the `Explicit` ones first - the one from exactly
+  // ASrc to exactly ADst, else the best fit of the built-in conversion that
+  // completes it (the value to the operator's parameter, or its result to
+  // ADst). False with none, and with two that fit alike and are not marked
+  // alike.
+  function PickConv(const ADst, ASrc: TSemaXType; ACast: Boolean;
+    out AMid, ASym: Integer): Boolean;
+  var
+    LBest, LWinMid, LWinSym: Integer;
+    LMixed: Boolean;
+
+    procedure Consider(const AOwnerX: TSemaXType; const AName: string);
+    var
+      LOm: TPasSemaModel;
+      LScope, LSym, LScore: Integer;
+      LParams: TArray<Integer>;
+      LPX, LRX: TSemaXType;
+    begin
+      if not XValid(AOwnerX) or (XCatOf(AOwnerX) <> tcRecord) then
+        Exit;
+      LOm := FModels[AOwnerX.UnitId];
+      LScope := LOm.Symbols[AOwnerX.Sym].MemberScope;
+      if LScope = NIL_SCOPE then
+        Exit;
+      for LSym in LOm.Scopes[LScope].Symbols do
+      begin
+        if (LOm.Symbols[LSym].Kind <> skRoutine) or
+           (LOm.Symbols[LSym].NameLower <> AName) or
+           (LOm.RoutineHead(LSym) <> rhOperator) then
+          Continue;
+        LParams := XParamSyms(AOwnerX.UnitId, LSym);
+        if Length(LParams) <> 1 then
+          Continue;
+        LPX := SubstX(DeclTypeX(AOwnerX.UnitId, LParams[0]), AOwnerX.Inst, 0);
+        LRX := SubstX(DeclTypeX(AOwnerX.UnitId, LSym), AOwnerX.Inst, 0);
+        if not XValid(LPX) or not XValid(LRX) then
+          Continue;
+        LPX := CanonTypeX(LPX);
+        LRX := CanonTypeX(LRX);
+        if not XValid(LPX) or not XValid(LRX) then
+          Continue;
+        if XSameType(LRX, ADst) then
+        begin
+          if XSameType(LPX, ASrc) then
+            LScore := MaxInt div 2
+          else
+            LScore := OpFit(LPX, ASrc);
+        end
+        else if XSameType(LPX, ASrc) then
+          LScore := OpFit(ADst, LRX)
+        else
+          LScore := -1;
+        if LScore < 0 then
+          Continue;
+        if LScore > LBest then
+        begin
+          LBest := LScore;
+          LWinMid := AOwnerX.UnitId;
+          LWinSym := LSym;
+          LMixed := False;
+        end
+        else if (LScore = LBest) and
+                not ((LWinMid = AOwnerX.UnitId) and (LWinSym = LSym)) and
+                not SameMarks(LWinMid, LWinSym, AOwnerX.UnitId, LSym) then
+          LMixed := True;
+      end;
+    end;
+
+    procedure Both(const AName: string);
+    begin
+      Consider(ADst, AName);
+      if not XSameType(ADst, ASrc) then
+        Consider(ASrc, AName);
+    end;
+
+  begin
+    LBest := -1;
+    LWinMid := -1;
+    LWinSym := NIL_SYM;
+    LMixed := False;
+    if ACast then
+      Both('explicit');
+    if LBest < 0 then
+      Both('implicit');
+    AMid := LWinMid;
+    ASym := LWinSym;
+    Result := (LWinSym <> NIL_SYM) and not LMixed;
+  end;
+
+  // A use the compiler makes of AMid.ASym at ANode, reported at ATok - the
+  // token after the expression, whose state it answers to. The place
+  // silences its own kind and a declaration holds from its end, as for a
+  // name. AName: the name printed, '' the declared one. A method dispatched
+  // through the method table is reported once more at the body's `end`.
+  procedure UnnamedUse(ANode, ATok, AMid, ASym: Integer;
+    const AName: string; ADispatch: Boolean);
+  var
+    LKinds: TSemaSymbolFlags;
+    LFirst, LEnd: Integer;
+  begin
+    if (ATok < 0) or (ATok > High(LM.Tree.Source.Visible)) then
+      Exit;
+    LKinds := FModels[AMid].Symbols[ASym].Flags * SemaHintFlags;
+    if LKinds = [] then
+      Exit;
+    if (AMid = AId) and (ATok <= HintHoldsAfter(ASym, LFirst)) then
+      Exit;
+    LKinds := LKinds - ContextHints(ANode);
+    if LKinds = [] then
+      Exit;
+    Report(ANode, ATok, ATok, AMid, ASym, LKinds, AName);
+    if ADispatch and DispatchedCall(ANode, AMid, ASym) then
+    begin
+      LEnd := BodyEndTok(ANode);
+      if LEnd >= 0 then
+        Report(ANode, LEnd, LEnd + 1, AMid, ASym, LKinds, AName);
+    end;
+  end;
+
+  procedure OperatorUse(ANode, ATok, AMid, ASym: Integer);
+  var
+    LName: string;
+  begin
+    LName := OperatorInternal(FModels[AMid].Symbols[ASym].NameLower);
+    if LName <> '' then
+      UnnamedUse(ANode, ATok, AMid, ASym, LName, False);
+  end;
+
+  // The value ASrc where a value of type ADstX is wanted - an assignment's
+  // right side, an argument, a condition, a cast's operand (ACast): the
+  // conversion operator that takes it there. The row stands at ATok.
+  procedure ConvAt(const ADstX: TSemaXType; ASrc, ATok: Integer;
+    ACast: Boolean = False);
+  var
+    LDst, LSrc: TSemaXType;
+    LMid, LSym: Integer;
+  begin
+    if (ASrc = NIL_NODE) or not XValid(ADstX) then
+      Exit;
+    if not (HintOpRec(ADstX) or HintOpRec(TypeAt(ASrc))) then
+      Exit;
+    LDst := CanonTypeX(ADstX);
+    LSrc := OperandX(ASrc);
+    if not XValid(LDst) or not XValid(LSrc) or XSameType(LDst, LSrc) or
+       ((XCatOf(LDst) <> tcRecord) and (XCatOf(LSrc) <> tcRecord)) then
+      Exit;
+    if PickConv(LDst, LSrc, ACast, LMid, LSym) then
+      OperatorUse(ASrc, ATok, LMid, LSym);
+  end;
+
+  // The elements of the constructor `[a, b]` at ASrc where an array of
+  // AElemX is wanted - an open array parameter's argument, a dynamic array's
+  // value: each converts on its own, at the token after it. False when ASrc
+  // is no such constructor.
+  function CtorNode(ASrc: Integer): Integer; forward;
+
+  function CtorElems(const AElemX: TSemaXType; ASrc: Integer): Boolean;
+  var
+    LCore, LElem: Integer;
+  begin
+    LCore := CtorNode(ASrc);
+    Result := LCore <> NIL_NODE;
+    if not Result or not XValid(AElemX) then
+      Exit;
+    LElem := LM.Tree.Nodes[LCore].FirstChild;
+    while LElem <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LElem].Kind <> nkRange then
+        ConvAt(AElemX, LElem, LM.Tree.Nodes[LElem].LastToken + 1);
+      LElem := LM.Tree.Nodes[LElem].NextSibling;
+    end;
+  end;
+
+  // ASrc through its parentheses when it is a `[..]` constructor, else
+  // NIL_NODE.
+  function CtorNode(ASrc: Integer): Integer;
+  var
+    LCore: Integer;
+  begin
+    LCore := ASrc;
+    while (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkParen) and
+          (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+          (LM.Tree.Nodes[LM.Tree.Nodes[LCore].FirstChild].NextSibling =
+           NIL_NODE) do
+      LCore := LM.Tree.Nodes[LCore].FirstChild;
+    if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkSetCtor) then
+      Result := LCore
+    else
+      Result := NIL_NODE;
+  end;
+
+  // `A + B`, `-A`, `not A` over a record: the class operator it applies, and
+  // the conversions that take its operands to the operator's parameters -
+  // all at the token after the expression.
+  procedure OperatorAt(ANode: Integer);
+  var
+    LL, LR, LTok, LMid, LSym, LIdx: Integer;
+    LXL, LXR, LOwner: TSemaXType;
+    LUnary, LTied: Boolean;
+    LN0, LN1: string;
+    LParams: TArray<Integer>;
+  begin
+    if (LM.Tree.Nodes[ANode].Aux < 0) or
+       (LM.Tree.Nodes[ANode].Aux > High(LM.Tree.Source.Visible)) then
+      Exit;
+    LUnary := LM.Tree.Nodes[ANode].Kind = nkUnaryOp;
+    LL := LM.Tree.Nodes[ANode].FirstChild;
+    if LL = NIL_NODE then
+      Exit;
+    LR := LM.Tree.Nodes[LL].NextSibling;
+    if LUnary <> (LR = NIL_NODE) then
+      Exit;
+    if not (HintOpRec(TypeAt(LL)) or
+            ((LR <> NIL_NODE) and HintOpRec(TypeAt(LR)))) then
+      Exit;
+    LXL := OperandX(LL);
+    LXR := OperandX(LR);
+    if not ((XValid(LXL) and (XCatOf(LXL) = tcRecord)) or
+            (XValid(LXR) and (XCatOf(LXR) = tcRecord))) then
+      Exit;
+    LN0 := '';
+    LN1 := '';
+    if LUnary then
+      case LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ANode].Aux) of
+        tkMinus: LN0 := 'negative';
+        tkPlus: LN0 := 'positive';
+        tkNot: LN0 := 'logicalnot';
+      end
+    else
+      case LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ANode].Aux) of
+        tkPlus: LN0 := 'add';
+        tkMinus: LN0 := 'subtract';
+        tkStar: LN0 := 'multiply';
+        tkSlash: LN0 := 'divide';
+        tkDiv: LN0 := 'intdivide';
+        tkMod: LN0 := 'modulus';
+        tkShl: LN0 := 'leftshift';
+        tkShr: LN0 := 'rightshift';
+        tkAnd: begin LN0 := 'bitwiseand'; LN1 := 'logicaland'; end;
+        tkOr: begin LN0 := 'bitwiseor'; LN1 := 'logicalor'; end;
+        tkXor: begin LN0 := 'bitwisexor'; LN1 := 'logicalxor'; end;
+        tkEqual: LN0 := 'equal';
+        tkNotEqual: LN0 := 'notequal';
+        tkLess: LN0 := 'lessthan';
+        tkLessEqual: LN0 := 'lessthanorequal';
+        tkGreater: LN0 := 'greaterthan';
+        tkGreaterEqual: LN0 := 'greaterthanorequal';
+        tkIn: LN0 := 'in';
+      end;
+    if (LN0 = '') or (nfNegated in LM.Tree.Nodes[ANode].Flags) then
+      Exit;
+    if not PickOperator(LN0, LN1, 2 - Ord(LUnary), LXL, LXR, LMid, LSym,
+         LOwner, LTied) then
+      Exit;
+    LTok := LM.Tree.Nodes[ANode].LastToken + 1;
+    OperatorUse(ANode, LTok, LMid, LSym);
+    if LTied then
+      Exit;
+    LParams := XParamSyms(LMid, LSym);
+    for LIdx := 0 to High(LParams) do
+      if LIdx = 0 then
+        ConvAt(SubstX(DeclTypeX(LMid, LParams[LIdx]), LOwner.Inst, 0), LL, LTok)
+      else if LIdx = 1 then
+        ConvAt(SubstX(DeclTypeX(LMid, LParams[LIdx]), LOwner.Inst, 0), LR, LTok);
+  end;
+
+  // The routine the call ACall calls, where the passes settled it: the
+  // overload its arguments chose, or the one routine of its name. False for
+  // a set no choice was recorded for, and for what is no bound name.
+  function CalleeSym(ACall: Integer; out AMid, ASym: Integer): Boolean;
+  var
+    LHead, LLocal: Integer;
+    LChosen: TPasExtRef;
+  begin
+    Result := False;
+    AMid := AId;
+    ASym := NIL_SYM;
+    if LM.CallTargetX.TryGetValue(ACall, LChosen) and
+       (Cardinal(LChosen.UnitId) < Cardinal(FModels.Count)) and
+       (FModels[LChosen.UnitId] <> nil) and (LChosen.Sym >= 0) and
+       (LChosen.Sym < FModels[LChosen.UnitId].SymCount) then
+    begin
+      AMid := LChosen.UnitId;
+      ASym := LChosen.Sym;
+      Exit(True);
+    end;
+    if LM.CallTarget.TryGetValue(ACall, LLocal) and (LLocal >= 0) and
+       (LLocal < LM.SymCount) then
+    begin
+      ASym := LLocal;
+      Exit(True);
+    end;
+    LHead := LM.Tree.Nodes[ACall].FirstChild;
+    if (LHead <> NIL_NODE) and (LM.Tree.Nodes[LHead].Kind = nkTypeArgs) then
+      LHead := LM.Tree.Nodes[LHead].FirstChild;
+    if (LHead <> NIL_NODE) and (LM.Tree.Nodes[LHead].Kind = nkMember) then
+      LHead := LM.Tree.LastChild(LHead);
+    if (LHead = NIL_NODE) or (LM.Tree.Nodes[LHead].Kind <> nkIdent) or
+       (LHead > High(LM.RefMap)) then
+      Exit;
+    ASym := LM.RefMap[LHead];
+    if ASym = NIL_SYM then
+    begin
+      if not LM.ExtRefMap.TryGetValue(LHead, LChosen) or
+         (Cardinal(LChosen.UnitId) >= Cardinal(FModels.Count)) or
+         (FModels[LChosen.UnitId] = nil) or (LChosen.Sym < 0) or
+         (LChosen.Sym >= FModels[LChosen.UnitId].SymCount) then
+        Exit;
+      AMid := LChosen.UnitId;
+      ASym := LChosen.Sym;
+    end;
+    Result := not ((FModels[AMid].Symbols[ASym].Kind = skRoutine) and
+      ((FModels[AMid].Symbols[ASym].NextOverload <> NIL_SYM) or
+       (sfOverload in FModels[AMid].Symbols[ASym].Flags)));
+  end;
+
+  // A call: a cast `T(V)` (an `Explicit` operator, else an `Implicit` one),
+  // `Inc` / `Dec` / `Round` / `Trunc` of a record with that operator,
+  // `Exit(V)` against the function's result, and each argument a value
+  // parameter converts. An argument of an open array parameter and a call
+  // whose overload was not settled are not judged.
+  procedure CallAt(ACall: Integer);
+  var
+    LHead, LArg, LCore, LMid, LSym, LScope, LRes, LPI, LPDecl, LOpMid,
+      LOpSym: Integer;
+    LOm: TPasSemaModel;
+    LPars: TArray<Integer>;
+    LX, LOwner: TSemaXType;
+    LName: string;
+    LTied, LOpenArr, LOfConst, LAnyRec: Boolean;
+  begin
+    LHead := LM.Tree.Nodes[ACall].FirstChild;
+    if LHead = NIL_NODE then
+      Exit;
+    LArg := LM.Tree.Nodes[LHead].NextSibling;
+    if LArg = NIL_NODE then
+      Exit;
+    // Nothing to find unless an argument is of a record type with a marked
+    // operator - or, where some marked conversion goes INTO its record, the
+    // callee has a place of such a type (looked at below).
+    LAnyRec := False;
+    LPI := LArg;
+    while (LPI <> NIL_NODE) and not LAnyRec do
+    begin
+      LAnyRec := HintOpRec(TypeAt(LPI));
+      LPI := LM.Tree.Nodes[LPI].NextSibling;
+    end;
+    if not LAnyRec and not FHintOpInto then
+      Exit;
+    // The callee names a type: a cast.
+    LCore := LHead;
+    if LM.Tree.Nodes[LCore].Kind = nkTypeArgs then
+      LCore := LM.Tree.Nodes[LCore].FirstChild;
+    if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkMember) then
+      LCore := LM.Tree.LastChild(LCore);
+    if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIdent) or
+       (LCore > High(LM.RefMap)) then
+      Exit;
+    LMid := AId;
+    LSym := LM.RefMap[LCore];
+    if LSym = NIL_SYM then
+    begin
+      var LExt: TPasExtRef;
+      if LM.ExtRefMap.TryGetValue(LCore, LExt) and
+         (Cardinal(LExt.UnitId) < Cardinal(FModels.Count)) and
+         (FModels[LExt.UnitId] <> nil) and (LExt.Sym >= 0) and
+         (LExt.Sym < FModels[LExt.UnitId].SymCount) then
+      begin
+        LMid := LExt.UnitId;
+        LSym := LExt.Sym;
+      end;
+    end;
+    if LSym = NIL_SYM then
+      Exit;
+    if FModels[LMid].Symbols[LSym].Kind in [skType, skBuiltinType] then
+    begin
+      if (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) and
+         (LAnyRec or HintOpRec(XPlain(LMid, LSym))) then
+        ConvAt(ResolveTypeExpr(AId, LHead), LArg,
+          LM.Tree.Nodes[ACall].LastToken + 1, True);
+      Exit;
+    end;
+    if FModels[LMid].Symbols[LSym].Kind <> skRoutine then
+      Exit;
+    // Nothing to find unless an argument is of such a record type or the
+    // name has a parameter of one (`Exit(V)`: the function's result).
+    if not LAnyRec and
+       not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
+       not CalleeTakesOpRec(LMid, LSym) then
+      Exit;
+    if not CalleeSym(ACall, LMid, LSym) then
+      Exit;
+    LOm := FModels[LMid];
+    if LOm.Symbols[LSym].Kind <> skRoutine then
+      Exit;
+    if sfBuiltin in LOm.Symbols[LSym].Flags then
+    begin
+      LName := LOm.Symbols[LSym].NameLower;
+      if LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE then
+        Exit;
+      if LName = 'exit' then
+      begin
+        if ACall > High(LM.NodeScope) then
+          Exit;
+        LScope := LM.NodeScope[ACall];
+        while (LScope <> NIL_SCOPE) and
+              (LM.Scopes[LScope].Kind <> sckRoutine) do
+          LScope := LM.Scopes[LScope].Parent;
+        if LScope = NIL_SCOPE then
+          Exit;
+        LRes := LM.FindLocal(LScope, 'result');
+        if (LRes <> NIL_SYM) and (LM.Symbols[LRes].Kind = skVar) and
+           (LM.Symbols[LRes].DeclNode = NIL_NODE) and
+           (LM.Symbols[LRes].TypeNode <> NIL_NODE) then
+          ConvAt(DeclTypeX(AId, LRes), LArg,
+            LM.Tree.Nodes[LArg].LastToken + 1);
+      end
+      else if (LName = 'inc') or (LName = 'dec') or (LName = 'round') or
+              (LName = 'trunc') then
+      begin
+        LX := OperandX(LArg);
+        if XValid(LX) and (XCatOf(LX) = tcRecord) and
+           PickOperator(LName, '', 1, LX, LX, LOpMid, LOpSym, LOwner,
+             LTied) then
+          OperatorUse(ACall, LM.Tree.Nodes[ACall].LastToken + 1, LOpMid,
+            LOpSym);
+      end;
+      Exit;
+    end;
+    if sfVarArgs in LOm.Symbols[LSym].Flags then
+      Exit;
+    LPars := XParamSyms(LMid, LSym);
+    LPI := 0;
+    while (LArg <> NIL_NODE) and (LPI <= High(LPars)) do
+    begin
+      if LM.Tree.Nodes[LArg].Kind in [nkError, nkMissing] then
+        Break;
+      LX := OperandX(LArg);
+      // The parameter's own declaration is read only for an argument that
+      // may convert: a record, or a value for a record.
+      if XValid(LX) then
+      begin
+        LPDecl := LOm.Symbols[LPars[LPI]].DeclNode;
+        while (LPDecl <> NIL_NODE) and
+              (LOm.Tree.Nodes[LPDecl].Kind <> nkParam) do
+          LPDecl := LOm.Tree.Nodes[LPDecl].Parent;
+        if (LPDecl <> NIL_NODE) and
+           (LOm.Tree.Nodes[LPDecl].Flags * [nfVar, nfOut] = []) then
+          ConvAt(DeclTypeX(LMid, LPars[LPI]), LArg,
+            LM.Tree.Nodes[LArg].LastToken + 1);
+      end
+      else if FModels[LMid].Symbols[LPars[LPI]].TypeNode <> NIL_NODE then
+      begin
+        // `[a, b]` for an open array or a dynamic array parameter.
+        LX := ParamFitTypeX(LMid, LPars[LPI], NIL_INST, LOpenArr, LOfConst);
+        if LOfConst or (CtorNode(LArg) = NIL_NODE) then
+          // array of const; no constructor
+        else if LOpenArr then
+          CtorElems(LX, LArg)
+        else if XValid(LX) then
+          CtorElems(DynArrayElemX(CanonTypeX(LX)), LArg);
+      end;
+      Inc(LPI);
+      LArg := LM.Tree.Nodes[LArg].NextSibling;
+    end;
+  end;
+
+  // Of the overloads of AMid.ASym the one a call with no argument takes;
+  // NIL_SYM when it is not one alone.
+  function NoArgOverload(AMid, ASym: Integer): Integer;
+  var
+    LT: TPasSemaModel;
+    LHead, LCur, LGuard, LReq, LTot, LPicks: Integer;
+    LVariadic: Boolean;
+  begin
+    LT := FModels[AMid];
+    Result := ASym;
+    if LT.Symbols[ASym].Kind <> skRoutine then
+      Exit(NIL_SYM);
+    if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
+       not (sfOverload in LT.Symbols[ASym].Flags) then
+      Exit;
+    LHead := NIL_SYM;
+    if LT.Symbols[ASym].Scope <> NIL_SCOPE then
+      LHead := LT.FindLocalNoHelpers(LT.Symbols[ASym].Scope,
+        SemaKey(LT.Symbols[ASym].NameLower));
+    if LHead = NIL_SYM then
+      LHead := ASym;
+    Result := NIL_SYM;
+    LPicks := 0;
+    LCur := LHead;
+    LGuard := 0;
+    while (LCur <> NIL_SYM) and (LGuard < 4096) do
+    begin
+      if (LT.Symbols[LCur].Kind = skRoutine) and
+         RoutineArity(AMid, LCur, LReq, LTot, LVariadic) and (LReq = 0) then
+      begin
+        Result := LCur;
+        Inc(LPicks);
+      end;
+      LCur := LT.Symbols[LCur].NextOverload;
+      Inc(LGuard);
+    end;
+    if LPicks <> 1 then
+      Result := NIL_SYM;
+  end;
+
+  // `for X in Coll do`: the collection's `GetEnumerator`, the enumerator's
+  // `MoveNext`, its `Current` property and the method that property reads -
+  // all at the token after the collection (the `do`), under its state. An
+  // array, a string and a set have none.
+  procedure ForInAt(ANode: Integer);
+  var
+    LElem, LColl, LTok, LMid, LSym, LCtx, LDecl, LSpec, LName: Integer;
+    LX, LEnum: TSemaXType;
+    LU: TPasSemaModel;
+    LGet: TPasExtRef;
+    LKey: Int64;
+    LSlot: Integer;
+    LAny: Boolean;
+
+    // Is AMid.ASym marked at all - before the place has its say?
+    procedure Seen(AMid, ASym: Integer);
+    begin
+      if FModels[AMid].Symbols[ASym].Flags * SemaHintFlags <> [] then
+        LAny := True;
+    end;
+
+  begin
+    LElem := LM.Tree.Nodes[ANode].FirstChild;
+    if LElem = NIL_NODE then
+      Exit;
+    LColl := LM.Tree.Nodes[LElem].NextSibling;
+    if LColl = NIL_NODE then
+      Exit;
+    LX := TypeAt(LColl);
+    if not XValid(LX) then
+      Exit;
+    // A collection type whose loop uses nothing marked is remembered: the
+    // loops of a unit walk a few types, and the lookups below are four.
+    LKey := (Int64(LX.UnitId) shl 32) or Cardinal(LX.Sym);
+    LSlot := (LX.UnitId * 131 + LX.Sym) and High(LForKeys);
+    if LForKeys[LSlot] = LKey + 1 then
+      Exit;
+    LAny := False;
+    try
+    LX := CanonTypeX(LX);
+    if not XValid(LX) or not (XCatOf(LX) in [tcClass, tcRecord,
+         tcInterface]) then
+      Exit;
+    LTok := LM.Tree.Nodes[LColl].LastToken + 1;
+    if not FindMemberX(AId, LX, 'getenumerator', LMid, LSym, LCtx) then
+      Exit;
+    LSym := NoArgOverload(LMid, LSym);
+    if LSym = NIL_SYM then
+    begin
+      LAny := True;   // not settled: asked again
+      Exit;
+    end;
+    Seen(LMid, LSym);
+    UnnamedUse(LColl, LTok, LMid, LSym, '', True);
+    LEnum := SubstX(SymDeclTypeX(LMid, LSym), LCtx, 0);
+    if not XValid(LEnum) then
+      Exit;
+    LEnum := CanonTypeX(LEnum);
+    if not XValid(LEnum) then
+      Exit;
+    if FindMemberX(AId, LEnum, 'movenext', LMid, LSym, LCtx) then
+    begin
+      LSym := NoArgOverload(LMid, LSym);
+      if LSym <> NIL_SYM then
+      begin
+        Seen(LMid, LSym);
+        UnnamedUse(LColl, LTok, LMid, LSym, '', True);
+      end
+      else
+        LAny := True;
+    end;
+    if not FindMemberX(AId, LEnum, 'current', LMid, LSym, LCtx) or
+       (FModels[LMid].Symbols[LSym].Kind <> skProperty) then
+      Exit;
+    Seen(LMid, LSym);
+    UnnamedUse(LColl, LTok, LMid, LSym, '', False);
+    // The method its `read` names.
+    LU := FModels[LMid];
+    if (LU.Tree.Nodes = nil) or (LU.Symbols[LSym].DeclNode = NIL_NODE) then
+      Exit;
+    LDecl := LU.Tree.Nodes[LU.Symbols[LSym].DeclNode].Parent;
+    if (LDecl = NIL_NODE) or (LU.Tree.Nodes[LDecl].Kind <> nkPropertyDecl) then
+      Exit;
+    LSpec := LU.Tree.Nodes[LDecl].FirstChild;
+    while LSpec <> NIL_NODE do
+    begin
+      if (LU.Tree.Nodes[LSpec].Kind = nkPropSpec) and
+         (LU.PropSpecWord(LSpec) = 1) then
+      begin
+        LName := LU.Tree.Nodes[LSpec].FirstChild;
+        if (LName <> NIL_NODE) and (LU.Tree.Nodes[LName].Kind = nkIdent) and
+           (LName <= High(LU.RefMap)) then
+        begin
+          LGet.UnitId := LMid;
+          LGet.Sym := LU.RefMap[LName];
+          if LGet.Sym = NIL_SYM then
+            if not LU.ExtRefMap.TryGetValue(LName, LGet) then
+              LGet.Sym := NIL_SYM;
+          if (LGet.Sym <> NIL_SYM) and
+             (Cardinal(LGet.UnitId) < Cardinal(FModels.Count)) and
+             (FModels[LGet.UnitId] <> nil) and (LGet.Sym >= 0) and
+             (LGet.Sym < FModels[LGet.UnitId].SymCount) and
+             (FModels[LGet.UnitId].Symbols[LGet.Sym].Kind = skRoutine) then
+          begin
+            Seen(LGet.UnitId, LGet.Sym);
+            UnnamedUse(LColl, LTok, LGet.UnitId, LGet.Sym, '', True);
+          end;
+        end;
+        Break;
+      end;
+      LSpec := LU.Tree.Nodes[LSpec].NextSibling;
+    end;
+    finally
+      if not LAny then
+        LForKeys[LSlot] := LKey + 1;
+    end;
+  end;
+
+  // The walk of the nodes for the two families above: every operator, every
+  // place a value goes to a place of another type, every for-in loop.
+  procedure UnnamedUses;
+  var
+    LNode, LKid, LNext, LType, LInit: Integer;
+    LBool, LDst: TSemaXType;
+    LOps: Boolean;
+  begin
+    if not (FHintOps or FHintForIn) then
+      Exit;
+    // A marked operator is applied to a value of its record's type, or -
+    // a conversion INTO the record - where a place of that type takes
+    // another value. With no conversion of the second kind in the analysis
+    // a unit none of whose expressions is of such a type applies none: one
+    // scan of the types the passes recorded, instead of the walk below.
+    LOps := FHintOps;
+    // (And no expression is of a type the unit cannot see: one declared in
+    // a unit its `uses` closure does not reach - FHintOpReach.)
+    if LOps and not FHintOpInto and
+       ((AId > High(FHintOpReach)) or not FHintOpReach[AId]) then
+      LOps := False;
+    if LOps and not FHintOpInto then
+    begin
+      LOps := False;
+      for var LTyped in LM.ExprTypeX do
+        if HintOpRec(LTyped.Value) then
+        begin
+          LOps := True;
+          Break;
+        end;
+      // A type of this unit itself: a record that owns such an operator,
+      // an alias of one.
+      if not LOps then
+        for LNode := 0 to LM.SymCount - 1 do
+          if (LM.Symbols[LNode].Kind = skType) and
+             (LM.Symbols[LNode].TypeCat in [tcRecord, tcUnknown]) and
+             HintOpRec(XPlain(AId, LNode)) then
+          begin
+            LOps := True;
+            Break;
+          end;
+    end;
+    if not (LOps or FHintForIn) then
+      Exit;
+    LBool := XNil;
+    for LNode := 0 to High(LM.Tree.Nodes) do
+      case LM.Tree.Nodes[LNode].Kind of
+        nkBinaryOp, nkUnaryOp:
+          if LOps then
+            OperatorAt(LNode);
+        nkCall:
+          if LOps then
+            CallAt(LNode);
+        nkAssign:
+          if LOps then
+          begin
+            LKid := LM.Tree.Nodes[LNode].FirstChild;
+            if LKid <> NIL_NODE then
+            begin
+              LNext := LM.Tree.Nodes[LKid].NextSibling;
+              if LNext <> NIL_NODE then
+              begin
+                LDst := TypeAt(LKid);
+                if not XValid(LDst) then
+                  // an untyped target
+                else if CtorNode(LNext) <> NIL_NODE then
+                  CtorElems(DynArrayElemX(CanonTypeX(LDst)), LNext)
+                else
+                  ConvAt(LDst, LNext, LM.Tree.Nodes[LNext].LastToken + 1);
+              end;
+            end;
+          end;
+        nkIfStmt, nkWhileStmt, nkRepeatStmt:
+          if LOps then
+          begin
+            // The condition: the first child, a repeat's the last.
+            LKid := LM.Tree.Nodes[LNode].FirstChild;
+            if LM.Tree.Nodes[LNode].Kind = nkRepeatStmt then
+              LKid := LM.Tree.LastChild(LNode);
+            if LKid <> NIL_NODE then
+            begin
+              if not XValid(LBool) then
+                LBool := BuiltinX(AId, 'boolean');
+              ConvAt(LBool, LKid, LM.Tree.Nodes[LKid].LastToken + 1);
+            end;
+          end;
+        nkForStmt:
+          if LOps then
+          begin
+            // counter, from, to: each bound against the counter's type.
+            LKid := LM.Tree.Nodes[LNode].FirstChild;
+            if (LKid <> NIL_NODE) and
+               (LM.Tree.Nodes[LKid].Kind <> nkInlineVar) then
+            begin
+              LNext := LM.Tree.Nodes[LKid].NextSibling;
+              if LNext <> NIL_NODE then
+              begin
+                ConvAt(TypeAt(LKid), LNext,
+                  LM.Tree.Nodes[LNext].LastToken + 1);
+                LNext := LM.Tree.Nodes[LNext].NextSibling;
+                if (LNext <> NIL_NODE) and
+                   (LM.Tree.Nodes[LNext].NextSibling <> NIL_NODE) then
+                  ConvAt(TypeAt(LKid), LNext,
+                    LM.Tree.Nodes[LNext].LastToken + 1);
+              end;
+            end;
+          end;
+        nkInlineVar, nkInlineConst:
+          if LOps and (LM.Tree.Nodes[LNode].Aux = 1) then
+          begin
+            // names, a written type, the initializer.
+            LInit := LM.Tree.LastChild(LNode);
+            LType := NIL_NODE;
+            LKid := LM.Tree.Nodes[LNode].FirstChild;
+            while (LKid <> NIL_NODE) and (LKid <> LInit) do
+            begin
+              if not ((LM.Tree.Nodes[LKid].Kind = nkIdent) and
+                      (nfName in LM.Tree.Nodes[LKid].Flags)) and
+                 (LM.Tree.Nodes[LKid].Kind <> nkAttrGroup) then
+                LType := LKid;
+              LKid := LM.Tree.Nodes[LKid].NextSibling;
+            end;
+            if (LType <> NIL_NODE) and (LInit <> NIL_NODE) then
+              ConvAt(ResolveTypeExpr(AId, LType), LInit,
+                LM.Tree.Nodes[LInit].LastToken + 1);
+          end;
+        nkForInStmt:
+          if FHintForIn then
+            ForInAt(LNode);
+      end;
+  end;
+
+  // A name inside a `$IF` / `$ELSEIF` expression - a constant compared, the
+  // argument of `Declared`, `SizeOf` or `High` - is a use of what it finds,
+  // in a directive of a skipped region and after a branch already taken
+  // too: at the name's line, under the state at the directive. `Declared(
+  // U.Name)` with a unit qualifier says nothing.
+  procedure IfNames;
+  var
+    LRef: TPasIfNameRef;
+    LLower, LText: string;
+    LMid, LSym, LVis, LSeq, LFirst, LLine, LCol, LNode, LImplTok, LIdx, LAt,
+      LFrom: Integer;
+    LKinds: TSemaSymbolFlags;
+    LQualified: Boolean;
+  begin
+    if (LM.Tree.Source.IfNameRefs = nil) or (FHintNames = nil) or
+       (FHintNames.Count = 0) then
+      Exit;
+    LImplTok := MaxInt;
+    for LRef in LM.Tree.Source.IfNameRefs do
+    begin
+      LLower := PasFoldName(LRef.Name);
+      if not FHintNames.ContainsKey(LLower) then
+        Continue;
+      LMid := AId;
+      LSym := NIL_SYM;
+      if LM.OwnDeclScope <> NIL_SCOPE then
+        LSym := LM.Resolve(LM.OwnDeclScope, LLower);
+      // A seed is not the unit's own.
+      if (LSym <> NIL_SYM) and (LM.Symbols[LSym].DeclNode = NIL_NODE) then
+        LSym := NIL_SYM;
+      if LSym = NIL_SYM then
+        if not ResolveRealDecl(AId, LLower, LMid, LSym) then
+          Continue;
+      if (LMid < 0) or (LMid >= FModels.Count) or (FModels[LMid] = nil) or
+         (LSym < 0) or (LSym >= FModels[LMid].SymCount) then
+        Continue;
+      LKinds := FModels[LMid].Symbols[LSym].Flags * SemaHintFlags -
+        LM.UnitHints;
+      if LKinds = [] then
+        Continue;
+      if (LRef.FileId < 0) or (LRef.FileId > High(LM.Tree.Source.Files)) then
+        Continue;
+      // `Declared(U.Name)`: the text before the name is a qualifier, and
+      // what opens the parenthesis around both is `Declared`.
+      LText := LM.Tree.Source.Files[LRef.FileId].Source;
+      LAt := LRef.Start;   // 1-based index of the character before the name
+      while (LAt >= 1) and (LAt <= Length(LText)) and (LText[LAt] <= ' ') do
+        Dec(LAt);
+      LQualified := (LAt >= 1) and (LAt <= Length(LText)) and
+        (LText[LAt] = '.');
+      if LQualified then
+      begin
+        while (LAt >= 1) and (CharInSet(LText[LAt], ['A'..'Z', 'a'..'z',
+                '0'..'9', '_', '.', '&']) or (LText[LAt] <= ' ')) do
+          Dec(LAt);
+        if (LAt >= 1) and (LText[LAt] = '(') then
+        begin
+          Dec(LAt);
+          while (LAt >= 1) and (LText[LAt] <= ' ') do
+            Dec(LAt);
+          LFrom := LAt;
+          while (LFrom >= 1) and CharInSet(LText[LFrom], ['A'..'Z',
+                  'a'..'z', '0'..'9', '_']) do
+            Dec(LFrom);
+          if SameText(Copy(LText, LFrom + 1, LAt - LFrom), 'Declared') then
+            Continue;
+        end;
+      end;
+      // The first token after the directive.
+      LVis := Length(LM.Tree.Source.Visible);
+      for LIdx := 0 to High(LM.Tree.Source.Visible) do
+        if (LM.Tree.Source.Visible[LIdx].FileId = LRef.FileId) and
+           (LM.Tree.Source.Files[LRef.FileId].Tokens[
+              LM.Tree.Source.Visible[LIdx].TokenIndex].Start > LRef.Start) then
+        begin
+          LVis := LIdx;
+          Break;
+        end;
+      // In the declaring unit the directive holds from the declaration's
+      // end; a unit the implementation alone uses is not seen above it.
+      if LMid = AId then
+      begin
+        if LVis <= HintHoldsAfter(LSym, LFirst) then
+          Continue;
+      end
+      else
+      begin
+        if LImplTok = MaxInt then
+        begin
+          LImplTok := MaxInt - 1;
+          LNode := LM.Tree.Nodes[0].FirstChild;
+          while LNode <> NIL_NODE do
+          begin
+            if LM.Tree.Nodes[LNode].Kind = nkImplementationSec then
+              LImplTok := LM.Tree.Nodes[LNode].FirstToken;
+            LNode := LM.Tree.Nodes[LNode].NextSibling;
+          end;
+        end;
+        LQualified := False;
+        if (LImplTok < MaxInt - 1) and (LVis <= LImplTok) then
+          for LIdx := 0 to High(LM.UsesList) do
+            if (LM.UsesList[LIdx].UnitId = LMid) and
+               LM.UsesList[LIdx].InImpl then
+              LQualified := True;
+        if LQualified then
+          Continue;
+      end;
+      // The place silences its own kind: a routine body around it.
+      for LNode := 0 to High(LM.Tree.Nodes) do
+        if (LM.Tree.Nodes[LNode].Kind = nkRoutineBody) and
+           (LM.Tree.Nodes[LNode].FirstToken <= LVis) and
+           (LM.Tree.Nodes[LNode].LastToken >= LVis) then
+          LKinds := LKinds - ContextHints(LNode);
+      if LKinds = [] then
+        Continue;
+      // The state at the directive: the rows before the token after it,
+      // less those of directives written past it.
+      LSeq := LM.Tree.Source.WarnSeqAt(LVis);
+      while (LSeq > 0) and (LSeq <= Length(LM.Tree.Source.WarnRefs)) and
+            (LM.Tree.Source.WarnRefs[LSeq - 1].VisIndex = LVis) and
+            (LM.Tree.Source.WarnRefs[LSeq - 1].FileId = LRef.FileId) and
+            (LM.Tree.Source.WarnRefs[LSeq - 1].Start > LRef.Start) do
+        Dec(LSeq);
+      LM.Tree.Source.Files[LRef.FileId].OffsetToLineCol(LRef.Start, LLine,
+        LCol);
+      LIdx := LHitN;
+      Report(NIL_NODE, LVis, LVis, LMid, LSym, LKinds);
+      while LIdx < LHitN do
+      begin
+        LHits[LIdx].FileId := LRef.FileId;
+        LHits[LIdx].Line := LLine;
+        LHits[LIdx].Col := LCol;
+        LHits[LIdx].Seq := LSeq;
+        Inc(LIdx);
+      end;
+    end;
+  end;
+
 var
   LNode, LSym, LIdx: Integer;
   LU: TPasSemaModel;
+  LKind: Char;
+  LNumber: Integer;
+  LSev: TPasSeverity;
 begin
   if not (roWarnings in FReportOptions) or (AId < 0) or
      (AId >= FModels.Count) then
@@ -47493,6 +48756,18 @@ begin
   Overrides;
   InterfaceImpls;
   UsedUnits;
+  if FAnyHints then
+  begin
+    FillChar(LOpRecKeys, SizeOf(LOpRecKeys), 0);
+    FillChar(LForKeys, SizeOf(LForKeys), 0);
+    LCalleeMemo := nil;
+    try
+      UnnamedUses;
+    finally
+      LCalleeMemo.Free;
+    end;
+    IfNames;
+  end;
   if LHitN = 0 then
     Exit;
   SetLength(LHits, LHitN);
@@ -47503,6 +48778,8 @@ begin
     begin
       Result := ALeft.Tok - ARight.Tok;
       if Result = 0 then
+        Result := ALeft.Line - ARight.Line;
+      if Result = 0 then
         Result := ALeft.Rank - ARight.Rank;
       if Result = 0 then
         Result := CompareStr(ALeft.Msg, ARight.Msg);
@@ -47511,10 +48788,20 @@ begin
   begin
     // The same row twice (two dispatched calls reported at one `end`).
     if (LIdx > 0) and (LHits[LIdx].Tok = LHits[LIdx - 1].Tok) and
+       (LHits[LIdx].Line = LHits[LIdx - 1].Line) and
        (LHits[LIdx].Msg = LHits[LIdx - 1].Msg) then
       Continue;
-    EmitWarnAtToken(LM, LHits[LIdx].Node, LHits[LIdx].Tok,
-      LHits[LIdx].StateTok, LHits[LIdx].Code, LHits[LIdx].Msg);
+    if LHits[LIdx].Line > 0 then
+    begin
+      if PasSplitDiagCode(LHits[LIdx].Code, LKind, LNumber) and
+         LM.Tree.Source.MessageAfter(LHits[LIdx].Seq, LKind, LNumber,
+           LSev) then
+        LM.AddDiag(MakeWarnDiag(LHits[LIdx].Code, LHits[LIdx].Msg, LSev,
+          NIL_NODE, LHits[LIdx].FileId, LHits[LIdx].Line, LHits[LIdx].Col));
+    end
+    else
+      EmitWarnAtToken(LM, LHits[LIdx].Node, LHits[LIdx].Tok,
+        LHits[LIdx].StateTok, LHits[LIdx].Code, LHits[LIdx].Msg);
   end;
 end;
 
@@ -47527,6 +48814,8 @@ var
   LAnyVirtual: Boolean;
   LAcc: TPasHintAccessors;
   LTarget: TPasExtRef;
+  LOpPars: TArray<Integer>;
+  LOpX: TSemaXType;
 begin
   if FHintVirtuals = nil then
     FHintVirtuals := TDictionary<string, Byte>.Create
@@ -47543,25 +48832,78 @@ begin
   FHintPropModels := nil;
   SetLength(FHintPropModels, FModels.Count);
   FAnyHints := False;
+  FHintOps := False;
+  FHintForIn := False;
+  FHintPackage := False;
+  FHintOpInto := False;
+  if FHintOpOwners = nil then
+    FHintOpOwners := TDictionary<Int64, Byte>.Create
+  else
+    FHintOpOwners.Clear;
+  if FHintNames = nil then
+    FHintNames := TDictionary<string, Byte>.Create
+  else
+    FHintNames.Clear;
   for LMid := 0 to FModels.Count - 1 do
   begin
     LU := FModels[LMid];
+    if (LU <> nil) and (LU.Tree.Nodes <> nil) and
+       (LU.Tree.Nodes[0].Kind = nkPackage) then
+      FHintPackage := True;
     if (LU = nil) or not LU.HasHints then
       Continue;
     FAnyHints := True;
     LAnyVirtual := False;
     for LSym := 0 to LU.SymCount - 1 do
-      if (LU.Symbols[LSym].Kind = skRoutine) and
+    begin
+      // The names a `$IF` expression can find marked: what is no member.
+      if (LU.Symbols[LSym].Flags * SemaHintFlags <> []) and
+         not (sfClassMember in LU.Symbols[LSym].Flags) then
+        FHintNames.AddOrSetValue(LU.Symbols[LSym].NameLower, 0);
+      if (LU.Symbols[LSym].Kind = skProperty) and
          (LU.Symbols[LSym].Flags * SemaHintFlags <> []) then
       begin
+        if LU.Symbols[LSym].NameLower = 'current' then
+          FHintForIn := True;
+      end
+      else if (LU.Symbols[LSym].Kind = skRoutine) and
+         (LU.Symbols[LSym].Flags * SemaHintFlags <> []) then
+      begin
+        if LU.RoutineHead(LSym) = rhOperator then
+        begin
+          FHintOps := True;
+          if (LU.Symbols[LSym].Scope <> NIL_SCOPE) and
+             (LU.Scopes[LU.Symbols[LSym].Scope].StructSym <> NIL_SYM) then
+            FHintOpOwners.AddOrSetValue((Int64(LMid) shl 32) or
+              Cardinal(LU.Scopes[LU.Symbols[LSym].Scope].StructSym), 0);
+          // A conversion whose parameter is not its own record's type.
+          if not FHintOpInto and
+             ((LU.Symbols[LSym].NameLower = 'implicit') or
+              (LU.Symbols[LSym].NameLower = 'explicit')) then
+          begin
+            LOpPars := XParamSyms(LMid, LSym);
+            LOpX := XNil;
+            if Length(LOpPars) = 1 then
+              LOpX := CanonTypeX(DeclTypeX(LMid, LOpPars[0]));
+            FHintOpInto := not XValid(LOpX) or (LOpX.UnitId <> LMid) or
+              (LU.Symbols[LSym].Scope = NIL_SCOPE) or
+              (LOpX.Sym <> LU.Scopes[LU.Symbols[LSym].Scope].StructSym);
+          end;
+        end;
         if sfClassMember in LU.Symbols[LSym].Flags then
+        begin
+          // An enumerator's methods, the getter of its `Current` under any
+          // name.
+          FHintForIn := True;
           FHintMethods.AddOrSetValue(LU.Symbols[LSym].NameLower, 0);
+        end;
         if sfVirtual in LU.Symbols[LSym].Flags then
         begin
           FHintVirtuals.AddOrSetValue(LU.Symbols[LSym].NameLower, 0);
           LAnyVirtual := True;
         end;
       end;
+    end;
     // The properties of this unit over such an accessor: the specifier's
     // name is bound where the property is declared.
     if not LAnyVirtual or (LU.Tree.Nodes = nil) then
@@ -47617,6 +48959,35 @@ begin
         FHintPropModels[LMid] := True;
       end;
     end;
+  end;
+  // The units that can see a record with a marked operator: the ones that
+  // declare one, and every unit whose `uses` lists - of either section -
+  // lead to one. A fixed point over the uses lists; nothing when no
+  // operator is marked.
+  FHintOpReach := nil;
+  if FHintOpOwners.Count > 0 then
+  begin
+    SetLength(FHintOpReach, FModels.Count);
+    for var LOwner in FHintOpOwners.Keys do
+      FHintOpReach[Integer(LOwner shr 32)] := True;
+    repeat
+      LAnyVirtual := False;
+      for LMid := 0 to FModels.Count - 1 do
+      begin
+        LU := FModels[LMid];
+        if (LU = nil) or FHintOpReach[LMid] then
+          Continue;
+        for LSym := 0 to High(LU.UsesList) do
+          if (LU.UsesList[LSym].UnitId >= 0) and
+             (LU.UsesList[LSym].UnitId < FModels.Count) and
+             FHintOpReach[LU.UsesList[LSym].UnitId] then
+          begin
+            FHintOpReach[LMid] := True;
+            LAnyVirtual := True;
+            Break;
+          end;
+      end;
+    until not LAnyVirtual;
   end;
 end;
 

@@ -266,6 +266,10 @@ type
     // directive lifts; NoInline - the source's `{$INLINE OFF}`.
     InlineOff: Boolean;
     NoInline: Boolean;
+    // C++ output asked for on the command line (`-JPHNE`, any `-J` form
+    // but the package one `-JL`; MSBuild's DCC_CBuilderOutput): what makes
+    // the compilers other than dcc64 say W1029 (spec 11.3.1).
+    CppOutput: Boolean;
     function Id(AIndex: Integer): TPasWarnState; inline;
     procedure SetId(AIndex: Integer; AState: TPasWarnState);
   end;
@@ -549,6 +553,7 @@ function PasSameWarnSettings(const A, B: TPasWarnSettings): Boolean;
 begin
   Result := (A.Hints = B.Hints) and (A.Warnings = B.Warnings) and
     (A.InlineOff = B.InlineOff) and (A.NoInline = B.NoInline) and
+    (A.CppOutput = B.CppOutput) and
     CompareMem(@A.FIds, @B.FIds, SizeOf(A.FIds));
 end;
 
@@ -604,12 +609,24 @@ begin
   Result := -1;
 end;
 
+function PasIsCppOutputSwitch(const AArg: string): Boolean; forward;
+
 function PasIsWarnSwitch(const AArg: string): Boolean;
 begin
   Result := ((Length(AArg) >= 3) and (AArg[1] = '-') and
     CharInSet(AArg[2], ['W', 'w', 'H', 'h']) and
     CharInSet(AArg[3], ['+', '-', '^'])) or
-    AArg.StartsWith('--inline:', True);
+    AArg.StartsWith('--inline:', True) or PasIsCppOutputSwitch(AArg);
+end;
+
+// `-J`, `-JP..`, `-JH..`: object files or headers for C++. Not `-JL` (the
+// package form, which changes nothing for a unit) and not `-JF:` (the object
+// file format).
+function PasIsCppOutputSwitch(const AArg: string): Boolean;
+begin
+  Result := (Length(AArg) >= 2) and (AArg[1] = '-') and
+    CharInSet(AArg[2], ['J', 'j']) and
+    ((Length(AArg) = 2) or CharInSet(AArg[3], ['P', 'p', 'H', 'h']));
 end;
 
 function PasApplyWarnSwitch(var ASettings: TPasWarnSettings;
@@ -626,6 +643,11 @@ begin
   if AArg.StartsWith('--inline:', True) then
   begin
     ASettings.InlineOff := SameText(Copy(AArg, 10, MaxInt), 'off');
+    Exit(True);
+  end;
+  if PasIsCppOutputSwitch(AArg) then
+  begin
+    ASettings.CppOutput := True;
     Exit(True);
   end;
   case AArg[3] of
