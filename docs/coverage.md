@@ -384,17 +384,22 @@ unless it says otherwise:
   operand* (`C * SizeOf(TRec)`, a Cardinal for dcc) beside a UInt64: read
   by its operands - unsigned when one of them is and they do not widen, no
   verdict when they do not say.
-- *W1071 / W1072*: the value of `and` / `or` / `xor` over a subrange
-  operand (dcc computes it in a type no rule gives, 4.2.1); the value of an
-  intrinsic other than `Length`, `High`, `Ord`, `Abs`, `Succ`, `Pred`,
-  `Trunc`, `Round`, `Sqr`, `Hi`, `Lo` (`Swap`); a for-in element; a
-  target of an in-place subrange type (it has no name to print).
+- *W1071 / W1072*: the value of an intrinsic other than `Length`, `High`,
+  `Ord`, `Abs`, `Succ`, `Pred`, `Trunc`, `Round`, `Sqr`, `Hi`, `Lo`,
+  `Swap` - and `Swap` of a Byte (a 'signed 16-bit integer' in dcc) or of a
+  64-bit value; a value an overload choice typed (`B := Random(10)`, `B :=
+  Pos('a', S)`); the element of a for-in over an enumerator's `Current`,
+  over a `[...]` written in place or over a set whose type is written in
+  place (`var S: set of Byte`); a target of an in-place subrange type (it
+  has no name to print). The value of `and` / `or` / `xor` is read in the
+  cover type of 4.2.1 - a subrange operand and a constant past the other
+  operand's type included (`B := Su and Sh`, `B := B and 300`).
 - *W1012 / E1012*: a constant typed by a cast or an intrinsic is judged as
   one read by its value is (`B := Word(300)` is E1012, with the option off
   too). `High(UInt64)`, a literal past High(Int64) and `UInt64(K)` of a
   negative K (`I64 := UInt64(-1)`) are read, but no other typed constant
-  of a value above High(Int64) - a named one
-  (`KBig = $FFFFFFFFFFFFFFFF`), `UInt64($FFFFFFFFFFFFFFFF)`, a folded
+  of a value above High(Int64) but `UInt64(<literal>)` - a named one
+  (`KBig = $FFFFFFFFFFFFFFFF`), a folded
   operator (`not UInt64(8)`, `UInt64(3) shl 62`): the fold holds no value
   past High(Int64), so their W1012 into an Int64 and the E2099 of an
   operator over one (`(not UInt64(8)) + 9`, `High(UInt64) + 1`) are not

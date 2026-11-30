@@ -39214,7 +39214,15 @@ var
           AV := -1;
           ABig := True;
           Result := True;
-        end;
+        end
+        // `UInt64($FFFFFFFFFFFFFFFF)`: the literal, cast to its own type.
+        else if (LHead <> NIL_NODE) and (LArg <> NIL_NODE) and
+                (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) and
+                (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) and
+                (LM.Tree.Nodes[PeelParens(LM.Tree, LArg)].Kind = nkIntLit) and
+                IsTypeDesignator(LHead) and
+                IntTypeOpnd(GetX(ANode)).Full64 then
+          Result := IntBigLit(LArg, AV, ABig) and ABig;
         Exit;
       end;
       LNeg := False;
@@ -40258,35 +40266,71 @@ var
       IntOpRows(N, True, LMix);
     end;
 
-    // `and` / `or` / `xor` with an operand of a subrange type: dcc
-    // computes it in a type no rule here gives (4.2.1) - its value's loss
-    // is not judged.
-    function IntBitSubrange(ACore: Integer): Boolean;
-    var
-      LKid: Integer;
-      LX: TSemaXType;
-      LF: TSemaOpFacts;
+    // `and` / `or` / `xor`: the typer's answer is not always what dcc
+    // computes the value in - a subrange operand, a constant past the
+    // other operand's type (`B and 300`) - so its value is IntBitCover's.
+    function IntBitOp(ACore: Integer): Boolean;
     begin
-      Result := False;
-      if (LM.Tree.Nodes[ACore].Kind <> nkBinaryOp) or
-         (LM.Tree.Nodes[ACore].Aux < 0) or
-         (LM.Tree.Nodes[ACore].Aux > High(LM.Tree.Source.Visible)) or
-         not (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) in [tkAnd,
-           tkOr, tkXor]) then
+      Result := (ACore <> NIL_NODE) and
+        (LM.Tree.Nodes[ACore].Kind = nkBinaryOp) and
+        (LM.Tree.Nodes[ACore].Aux >= 0) and
+        (LM.Tree.Nodes[ACore].Aux <= High(LM.Tree.Source.Visible)) and
+        (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) in [tkAnd,
+          tkOr, tkXor]);
+    end;
+
+    { What `and` / `or` / `xor` computes in (4.2.1, step 3; dcc64 / dcc32
+      37.0, 2026-11-30, local/gi/m bx / bk): with a 64-bit operand UInt64
+      when one is unsigned 64-bit, else Int64; `or` / `xor` of a 4-byte
+      unsigned operand with one that can be negative Int64 (the W1024
+      mix); else the first of ShortInt, Byte, SmallInt, Word, Integer,
+      Cardinal that holds both operands' ranges - a subrange's own bounds,
+      a constant's value - and Cardinal where none does (`C and Sh`). Not
+      Ok: an operand not read here. }
+    function IntBitCover(ACore: Integer): TPasIntOpnd;
+    var
+      LL, LR: Integer;
+      LA, LB, LHull: TPasIntOpnd;
+      LLo, LHi: Int64;
+    begin
+      Result := Default(TPasIntOpnd);
+      LL := LM.Tree.Nodes[ACore].FirstChild;
+      if LL = NIL_NODE then
         Exit;
-      LKid := LM.Tree.Nodes[ACore].FirstChild;
-      while LKid <> NIL_NODE do
-      begin
-        LX := GetX(LKid);
-        if XValid(LX) then
-        begin
-          LF := OpFactsX(AId, LKid, LX);
-          if (LF.Cat = tcInteger) and not LF.IntConst and
-             ((LF.Rank = 0) or LF.SubBase) then
-            Exit(True);
-        end;
-        LKid := LM.Tree.Nodes[LKid].NextSibling;
-      end;
+      LR := LM.Tree.Nodes[LL].NextSibling;
+      if LR = NIL_NODE then
+        Exit;
+      LA := IntOpndOf(LL);
+      LB := IntOpndOf(LR);
+      if not LA.Ok or not LB.Ok then
+        Exit;
+      if LA.Full64 or LB.Full64 then
+        Exit(PasIntOpndType(8, True));
+      if (LA.Size = 8) or (LB.Size = 8) then
+        Exit(PasIntOpndType(8, False));
+      if (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) <> tkAnd) and
+         (((LA.Size = 4) and LA.Uns) or ((LB.Size = 4) and LB.Uns)) and
+         (PasIntMix(piokOrXor, PasIntBeside(LA, LB),
+            PasIntBeside(LB, LA)) = pimWiden) then
+        Exit(PasIntOpndType(8, False));
+      LLo := LA.Lo;
+      if LB.Lo < LLo then
+        LLo := LB.Lo;
+      LHi := LA.Hi;
+      if LB.Hi > LHi then
+        LHi := LB.Hi;
+      LHull := PasIntOpndRange(LLo, LHi);
+      if not LHull.Ok then
+        Exit;
+      if LHull.Size = 8 then
+        Result := PasIntOpndType(4, True)
+      else
+        Result := PasIntOpndType(LHull.Size, LHull.Uns);
+      // Operands that cannot be negative leave a value that cannot be -
+      // in a SmallInt or an Integer; a ShortInt cover keeps -128 .. 127 (`B
+      // := Su and Su2` of two `0..9` is W1071).
+      if not Result.Uns and (Result.Size >= 2) and (LLo >= 0) then
+        Result.Lo := 0;
     end;
 
     // The value ASrc going to a target of type ADstX at the statement AStmt
@@ -40297,7 +40341,7 @@ var
     procedure IntConvAt(const ADstX: TSemaXType; ASrc, AStmt: Integer);
     var
       LSrc, LDst: TPasIntOpnd;
-      LCore, LTok: Integer;
+      LCore, LTok, LArg: Integer;
       LSrcName, LDstName: string;
       LMix: TPasIntMix;
       LLoss: TPasIntLoss;
@@ -40351,6 +40395,13 @@ var
       LSrc := IntOpndOf(ASrc);
       if not LSrc.Ok or LSrc.IsConst or IntConstAt(ASrc) then
         Exit;
+      LCore := PeelParens(LM.Tree, ASrc);
+      if IntBitOp(LCore) then
+      begin
+        LSrc := IntBitCover(LCore);
+        if not LSrc.Ok then
+          Exit;
+      end;
       LLoss := PasIntLoss(LSrc, LDst);
       if LLoss = pilNone then
         Exit;
@@ -40362,7 +40413,7 @@ var
         // A signed operand read as unsigned beside a UInt64 (W1073): the
         // value's loss is not said again.
         IntOpRows(LCore, False, LMix);
-        if (LMix = pimUnsigned64) or IntBitSubrange(LCore) then
+        if LMix = pimUnsigned64 then
           Exit;
         // An operator's value is named by what it computes in; `not`
         // keeps its operand's type and name.
@@ -40390,6 +40441,30 @@ var
            (LSrcName = 'round') or (LSrcName = 'sqr') or (LSrcName = 'hi') or
            (LSrcName = 'lo') then
           LSrcName := PasIntOpName(LSrc.Size, LSrc.Uns)
+        else if LSrcName = 'swap' then
+        begin
+          // `Swap(X)` is a value of X's own type, named so - of a 2- or
+          // 4-byte X (of a Byte it is a 'signed 16-bit integer', of an
+          // Int64 nothing is said: no verdict).
+          LArg := CallFirstArg(LM.Tree, LCore);
+          if LArg = NIL_NODE then
+            Exit;
+          LSX := GetX(LArg);
+          if not XValid(LSX) and
+             (LM.Tree.Nodes[PeelParens(LM.Tree, LArg)].Kind in [nkIdent,
+               nkMember]) and
+             TargetSym(PeelParens(LM.Tree, LArg), LMid, LSym) and
+             (FModels[LMid].Symbols[LSym].Kind in [skVar, skField,
+               skParam]) then
+            LSX := DeclTypeX(LMid, LSym);
+          if not XValid(LSX) then
+            Exit;
+          LSrc := IntTypeOpnd(LSX);
+          if not LSrc.Ok or not (LSrc.Size in [2, 4]) or
+             (PasIntLoss(LSrc, LDst) <> LLoss) then
+            Exit;
+          LSrcName := IntTypeName(LSX, LSrc);
+        end
         else
           Exit;
       end
@@ -43397,6 +43472,69 @@ var
         EmitAt(LM, LType, 'E2021', SE2021_ClassTypeRequired);
     end;
 
+    { W1071 / W1072 for the element of a for-in over an array or a set
+      going to a loop variable that does not hold its range (2.6.3; dcc64
+      / dcc32 37.0, 2026-11-30): `for B in AI` of an `array of Integer` is
+      W1072 from 'Integer', `for Sh in SetB` of a `set of Byte` W1071, an
+      enumeration's element for a subrange of it W1071. Named by the
+      element's type; at the token after the collection. An enumerator's
+      Current and a `[...]` written in place are not judged. }
+    procedure IntForInLoss(N, AColl: Integer; const AVarX, ACollX,
+      AElemX: TSemaXType);
+    var
+      LSrc, LDst: TPasIntOpnd;
+      LLoss: TPasIntLoss;
+      LFD, LFS: TSemaOrdFacts;
+      LSrcName, LDstName: string;
+      LCore: Integer;
+    begin
+      LCore := PeelParens(LM.Tree, AColl);
+      if not XValid(AVarX) or not XValid(AElemX) or (LCore = NIL_NODE) or
+         not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkIndex,
+           nkDeref]) or
+         (XCatOf(CanonTypeX(ACollX)) in [tcClass, tcRecord, tcInterface])
+      then
+        Exit;
+      case XCatOf(CanonTypeX(AVarX)) of
+        tcInteger:
+          begin
+            if XCatOf(CanonTypeX(AElemX)) <> tcInteger then
+              Exit;
+            LSrc := IntTypeOpnd(AElemX);
+            LDst := IntTypeOpnd(AVarX);
+            LLoss := PasIntLoss(LSrc, LDst);
+            if LLoss = pilNone then
+              Exit;
+            LSrcName := IntTypeName(AElemX, LSrc);
+            LDstName := IntTypeName(AVarX, LDst);
+          end;
+        tcEnum:
+          begin
+            if XCatOf(CanonTypeX(AElemX)) <> tcEnum then
+              Exit;
+            LFD := OrdFactsX(AId, NIL_NODE, AVarX);
+            LFS := OrdFactsX(AId, NIL_NODE, AElemX);
+            if not LFD.HasRange or not LFS.HasRange or
+               ((LFS.Lo >= LFD.Lo) and (LFS.Hi <= LFD.Hi)) then
+              Exit;
+            LLoss := pilSign;
+            LSrcName := XTypeText(CanonTypeX(AElemX));
+            LDstName := XTypeText(CanonTypeX(AVarX));
+          end;
+      else
+        Exit;
+      end;
+      if (LSrcName = '') or (LDstName = '') or InUntypedWith(N) or
+         Unreliable(N, AColl, ACollX) then
+        Exit;
+      if LLoss = pilSign then
+        StrEmit(AColl, StrTokAfter(AColl), 'W1071', Format(
+          SW1071_IntegerCastLoss, [LSrcName, LDstName]))
+      else
+        StrEmit(AColl, StrTokAfter(AColl), 'W1072', Format(
+          SW1072_ConversionLoss, [LSrcName, LDstName]));
+    end;
+
     procedure CheckForIn(N: Integer);
     var
       LVar, LColl, LCore, LHead, LMid, LSym: Integer;
@@ -43529,6 +43667,8 @@ var
         Exit;
       if LStrWarn then
         StrConvTypes(LVarX, LElemX, LVar, StrTokAfter(LColl));
+      if LIntLoss then
+        IntForInLoss(N, LColl, LVarX, LCollX, LElemX);
       CheckConv(N, LVar, LColl, LVar, LVarX, LElemX);
     end;
 

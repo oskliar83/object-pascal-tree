@@ -364,10 +364,18 @@ a statement per pair of operand types or per (target, constant) pair).
   constant read by its value that does not fold here (`SizeOf` of a
   record of another unit, a constant naming one, `High` of a static array
   - it would adapt by a value not known); a constant under `not` or `+` at
-  the very left of an operator where it is typed; `and` / `or` / `xor`
-  over a subrange operand as the source of W1071 / W1072. These are the
+  the very left of an operator where it is typed. These are the
   false-positive classes the library oracle found, each closed by
   withholding.
+- **The value of `and` / `or` / `xor`** going to a target is `IntBitCover`'s,
+  not the typer's type of the node: the first of ShortInt, Byte, SmallInt,
+  Word, Integer, Cardinal that holds both operands' ranges - a subrange's
+  own bounds, a constant's value - Int64 for the W1024 mix of `or` / `xor`,
+  the pair's 64-bit type beside a 64-bit operand. A SmallInt or Integer
+  cover of operands that cannot be negative starts at 0, a ShortInt cover
+  does not. `Swap(X)` is a value of X's type; the element of a for-in over
+  an array or a set is a value going to the loop variable
+  (`IntForInLoss`).
 - **Two constants, and a sign at the left.** `IntOpRows` judges a pair of
   constants by the rule of 4.5: each is the constant for the other read
   as a value of its own type (`PasIntCompareDecided` twice - `128 < 0` is
