@@ -55,7 +55,9 @@ const
   // the ones of the compile from source.
   // (Not c04_multi: a .dcu does not tell `deprecated ''` from `deprecated`,
   // and dcc itself then prints no text.)
-  DCU_PROBES: array[0..17] of string = ('b07_dcu', 'u01_basic',
+  DCU_PROBES: array[0..22] of string = ('b07_dcu', 'u01_basic',
+    'h01_operators', 'h02_conversions', 'h03_forin_abstract',
+    'h04_if_names', 'h05_operator_overloads',
     'a01_sites', 'a02_members', 'b01_qual', 'c01_unitqual', 'e08_helpers',
     'b05_generic', 'u02_text', 'a05_const_alias', 'a08_library', 'a15_misc',
     'c03_virtual', 'e06_override', 'u06_dotted', 'c14_propacc',

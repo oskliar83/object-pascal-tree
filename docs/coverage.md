@@ -129,14 +129,17 @@ of less work, not a gap in following the language; its consequences are in
   unused hints H2164 and H2219 (3.3.1 and 11.2.1 below), the flow analysis's
   H2077, W1035, W1036, W1037 (5.8), the statement messages W1015, W1019,
   H2135, H2243, H2244 (5.5.1, 20.3.4), and the last batch: H2443, H2445
-  (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079.
+  (6.4.1 below), W1075, W1046, W1048, W1076, W1077 (4.10 below), W1079,
+  and W1047, W1066, W1008 (spec C.2.48, 2.3.1, 14.2.1).
+- of those three: W1047 says nothing for the `@` of an operand that is
+  neither typed nor bound, and for a string element passed to a routine
+  whose overload no pass settled or to an intrinsic other than `Inc`,
+  `Dec`, `FillChar`, `Move`, `Addr`; W1066 is reported for Win64 alone
+  (the other targets whose Extended is 8 bytes were not probed); W1008 is
+  not reported beside the error E2291 (a pair that differs in something
+  else too), and not for a generic method or a place of an open type.
 - NOT emitted, of what dcc 37.0 can be made to say about source code:
-  W1047 `Unsafe code` (off by default; the constructs and where each is
-  read are known - spec C.2.48 -, the rule of its repeats inside a
-  statement is not), W1066 `Lost Extended floating point precision` (off
-  by default, Win64 alone; which constants it takes was not found), W1008
-  `Integer and HRESULT interchanged` (seen only beside the error E2291).
-  The rest of dcc's table - the linker's and the package builder's
+  the rest of dcc's table - the linker's and the package builder's
   messages, the XML documentation ones (W1201-W1208, under `--doc`), the
   .NET-era and obsolete ones dcc 37.0 never printed in a probe - is listed
   with the reason in spec appendix C.
@@ -204,11 +207,18 @@ of less work, not a gap in following the language; its consequences are in
 ### 2.5.2 Hint directives (W1000-W1007)
 Reported at parity with dcc 37.0 over the probe set
 (`tests/fixtures/hintdir`), with these differences:
-- *uses dcc makes itself, not reported:* a marked class operator (`A + B`,
-  an `Implicit` / `Explicit` conversion - dcc's `'&op_Addition'`), the
-  `GetEnumerator` / `MoveNext` / `Current` of a `for ... in`, a name in
-  a `{$IF}` expression (`{$IF Declared(OldProc)}`), and the abstract
-  method W1020 names when a class with one is constructed.
+- *uses dcc makes itself* - a marked class operator (`A + B`, an `Implicit`
+  / `Explicit` conversion, `Inc` / `Dec` / `Round` / `Trunc`), the
+  `GetEnumerator` / `MoveNext` / `Current` of a `for ... in`, a name in a
+  `{$IF}` expression, the abstract method W1020 names - are reported. Not
+  reported of them: an operator or a conversion over an operand the passes
+  did not type, in a call whose overload no pass settled, for a parameter
+  of an open type parameter, and for the elements of an array constructor
+  joined to an array (`D := D + [3]`); an operator among several that fit
+  the operands alike and are marked differently (no verdict); the
+  `Initialize` / `Finalize` / `Assign` operators of a managed record; a
+  `{$IF}` name found in a unit only the implementation's `uses` lists
+  while the directive stands in the interface.
 - *the overload is PasTree's choice.* A name of an overloaded set is judged
   by the routine the passes chose for the call. Where they recorded no
   choice, or weighed an argument they could not type - an expression with
@@ -1040,18 +1050,21 @@ dcc reports and PasTree does not, unless it says otherwise:
 W1009, W1010, W1020, W1029, W1055, H2269, H2365 and H2509 are reported at
 parity with dcc 37.0 over the probe set (`tests/fixtures/declwarn`), with
 these differences:
-- *a `.dcu`'s class has no `{$M}` flag.* The printed text of a `.dcu`
-  carries no directive, so whether a class known only as a `.dcu` has RTTI
-  is not known unless it has a `published` section: a descendant's
-  `published` section then reports no W1055 where dcc does (and none where
-  dcc is silent, e.g. below TPersistent read from a `.dcu`).
+- *a `.dcu`'s class* has the RTTI flag the compiled unit records for it
+  (its own `{$M+}`, an ancestor's or a `published` section's - one bit,
+  which the printed text carries as `{$M+}` before the class), so W1055
+  below a class known only as a `.dcu` is the source's. Under a project
+  started with `{$M+}` on the command line every class of a `.dcu` reads
+  as having RTTI (the text does not restate `{$M-}`).
 - *a signature that cannot be compared* - a parameter of an open type
   parameter, a type written in place, an unresolved type - ends the check
   silently: W1010 against an overload set, W1029's pair, and H2365 / H2269
   when two overloads of the ancestor could both be the one overridden.
-- *W1029 is Win64's.* dcc32 and the compilers of the other platforms say
-  it under C++ output alone (`-JPHNE`); no project setting for C++ output
-  is read, so it is reported for `pfWin64` and nowhere else.
+- *W1029 outside Win64* is reported as dcc32 says it: under C++ output - a
+  `-J` switch other than `-JL` among the start switches, which a .dproj's
+  `DCC_CBuilderOutput` gives (`TPasDProj.WarnSwitches`) - and for the units
+  of an analysis that holds a package. The compilers of the other
+  platforms were probed for the switch alone, not for the package.
 - *W1020's rows* follow the names PasTree binds: the constructor must be a
   bound name of a class written as a type name; a class reached through an
   expression PasTree does not type is silent.

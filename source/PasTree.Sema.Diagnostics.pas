@@ -148,6 +148,10 @@ const
     'Initialize/Finalize - need ^ operator?';
   // Declarations and casts of the off-by-default family, and W1075.
   SW1046_UnsafeType = 'W1046 Unsafe type ''%s''';
+  SW1047_UnsafeCode = 'W1047 Unsafe code ''%s''';
+  SW1066_LostExtended = 'W1066 Lost Extended floating point precision. ' +
+    'Reduced to Double';
+  SW1008_HResultCompat = 'W1008 Integer and HRESULT interchanged';
   SW1048_UnsafeCast = 'W1048 Unsafe typecast of ''%s'' to ''%s''';
   SW1075_OverloadingArrayProperty = 'W1075 Overloading a similar index ' +
     'type by declaring an array property ''%s''';

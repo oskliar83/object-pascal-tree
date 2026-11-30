@@ -10162,482 +10162,6 @@ program m02;
 begin
 end.
 
-### n01 rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
-@@ n01.dpr
-program n01;
-{$APPTYPE CONSOLE}
-type
-  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
-  TPR = record A: Integer; end;
-  PPR = ^TPR;
-  PI2 = ^Integer;
-  TOb = object A: Integer; end;
-  TF = file of Integer;
-  TR48 = Real48;
-  TPC = PChar;
-  TAbs = record A: Integer; end;
-  TCls = class
-    FV: TVR;
-    FP: Pointer;
-  end;
-  TProc = procedure;
-  TArrP = array[0..1] of Pointer;
-  TSet = set of Byte;
-  TVarRec2 = TVarRec;
-const
-  E1: Extended = 1.234567890123456789012345;
-  E2: Extended = 1.5;
-  E3 = 1.234567890123456789012345;
-  E4: Double = 1.234567890123456789012345;
-  E5: Extended = 0.1;
-  E6: Extended = 1.0E300;
-  E7: Extended = 1.0E400;
-  E8: Extended = 3;
-  E9: Extended = 1/3;
-  S1: Single = 0.1;
-var
-  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
-  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
-procedure PV(var Ch: Char); begin end;
-procedure PVI(var X: Integer); begin end;
-procedure Asm1;
-asm
-  nop
-end;
-procedure Mix;
-begin
-  asm
-    nop
-  end;
-end;
-begin
-  X := 1.234567890123456789012345;
-  X := X + 0.1;
-  X := X * 1.234567890123456789012345;
-  D := 1.234567890123456789012345;
-  X := 0.5;
-  X := E3;
-  X := 1/3;
-  P := @I;
-  P := Addr(I);
-  I := PI_^;
-  PI_^ := 1;
-  I := PInteger(P)^;
-  GetMem(P, 10);
-  FreeMem(P);
-  ReallocMem(P, 20);
-  New(PI_);
-  Dispose(PI_);
-  PV(S[1]);
-  PVI(A[1]);
-  Inc(PI_);
-  Dec(PC);
-  Move(I, J, 4);
-  FillChar(I, 4, 0);
-  PC := PChar(S);
-  PC := @S[1];
-  I := PR^.A;
-  I := PR.A;
-  PR := @R;
-  I := V.A;
-  V.B := 1;
-  I := C.FV.A;
-  P := C.FP;
-  U := @P;
-  P := U^;
-  I := Integer(P^);
-  PC^ := 'a';
-  I := Ord(PC[1]);
-  I := Ord((PC + 1)^);
-  P := Ptr(0);
-  P := nil;
-  if Assigned(P) then;
-  P := @Asm1;
-  P := @TCls.ClassName;
-  I := SizeOf(Pointer);
-  I := J;
-end.
-== n01.dpr(4) W1046 Unsafe type 'TVR'
-== n01.dpr(5) W1046 Unsafe type 'TVR2'
-
-### n01_dcc32 rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
-@@ n01.dpr
-program n01;
-{$APPTYPE CONSOLE}
-type
-  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
-  TPR = record A: Integer; end;
-  PPR = ^TPR;
-  PI2 = ^Integer;
-  TOb = object A: Integer; end;
-  TF = file of Integer;
-  TR48 = Real48;
-  TPC = PChar;
-  TAbs = record A: Integer; end;
-  TCls = class
-    FV: TVR;
-    FP: Pointer;
-  end;
-  TProc = procedure;
-  TArrP = array[0..1] of Pointer;
-  TSet = set of Byte;
-  TVarRec2 = TVarRec;
-const
-  E1: Extended = 1.234567890123456789012345;
-  E2: Extended = 1.5;
-  E3 = 1.234567890123456789012345;
-  E4: Double = 1.234567890123456789012345;
-  E5: Extended = 0.1;
-  E6: Extended = 1.0E300;
-  E7: Extended = 1.0E400;
-  E8: Extended = 3;
-  E9: Extended = 1/3;
-  S1: Single = 0.1;
-var
-  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
-  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
-procedure PV(var Ch: Char); begin end;
-procedure PVI(var X: Integer); begin end;
-procedure Asm1;
-asm
-  nop
-end;
-procedure Mix;
-begin
-  asm
-    nop
-  end;
-end;
-begin
-  X := 1.234567890123456789012345;
-  X := X + 0.1;
-  X := X * 1.234567890123456789012345;
-  D := 1.234567890123456789012345;
-  X := 0.5;
-  X := E3;
-  X := 1/3;
-  P := @I;
-  P := Addr(I);
-  I := PI_^;
-  PI_^ := 1;
-  I := PInteger(P)^;
-  GetMem(P, 10);
-  FreeMem(P);
-  ReallocMem(P, 20);
-  New(PI_);
-  Dispose(PI_);
-  PV(S[1]);
-  PVI(A[1]);
-  Inc(PI_);
-  Dec(PC);
-  Move(I, J, 4);
-  FillChar(I, 4, 0);
-  PC := PChar(S);
-  PC := @S[1];
-  I := PR^.A;
-  I := PR.A;
-  PR := @R;
-  I := V.A;
-  V.B := 1;
-  I := C.FV.A;
-  P := C.FP;
-  U := @P;
-  P := U^;
-  I := Integer(P^);
-  PC^ := 'a';
-  I := Ord(PC[1]);
-  I := Ord((PC + 1)^);
-  P := Ptr(0);
-  P := nil;
-  if Assigned(P) then;
-  P := @Asm1;
-  P := @TCls.ClassName;
-  I := SizeOf(Pointer);
-  I := J;
-end.
-== n01.dpr(4) W1046 Unsafe type 'TVR'
-== n01.dpr(5) W1046 Unsafe type 'TVR2'
-
-### n02 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
-@@ n02.dpr
-program n02;
-{$APPTYPE CONSOLE}
-uses n02u;
-type
-  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TVR3 = record
-    X: Integer;
-    case Tag: Byte of
-      0: (A: Integer);
-      1: (B: Byte);
-  end;
-  TOuter = record
-    I: Integer;
-    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  end;
-  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  {$WARN UNSAFE_TYPE OFF}
-  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  {$WARN UNSAFE_TYPE ON}
-  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
-  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
-  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
-  {$WARN UNSAFE_TYPE ON}
-  TCls = class
-    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  end;
-var
-  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
-  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
-  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
-  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-procedure PV(var Ch: Char); begin end;
-procedure PVA(var Ch: AnsiChar); begin end;
-procedure PVW(var Ch: WideChar); begin end;
-procedure PC1(const Ch: Char); begin end;
-procedure PO(out Ch: Char); begin end;
-procedure PU(var X); begin end;
-procedure Asm1;
-asm
-  nop
-end;
-procedure T1;
-var LI: Integer; LJ: Integer absolute LI;
-begin
-  P := @I;
-  P :=
-    @
-    I;
-  P := Addr(I);
-  P := Addr(
-    I
-    );
-  I := PI_^;
-  I := PI_
-    ^;
-  I := PI_^ + PI_^;
-  PI_^ := 1;
-  GetMem(P, 10);
-  GetMem(P,
-    10);
-  FreeMem(P);
-  ReallocMem(P, 20);
-  P := Ptr(0);
-  PV(S[1]);
-  PV(S[
-    1]
-    );
-  PVA(AS1[1]);
-  PVW(W[1]);
-  PVA(SS[1]);
-  PC1(S[1]);
-  PO(S[1]);
-  PU(S[1]);
-  FillChar(S[1], 2, 0);
-  Move(S[1], I, 2);
-  PC := @S[1];
-  P := @P;
-  P := @T1;
-  P := @Asm1;
-  P := @TCls.ClassName;
-  P := PPointer(@P)^;
-  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
-  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
-  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
-  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
-  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
-  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
-  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
-  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
-end;
-{$WARN UNSAFE_CODE OFF}
-procedure Asm2;
-asm
-  nop
-end;
-{$WARN UNSAFE_CODE ON}
-procedure Asm3;
-{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
-  nop
-end;
-procedure Asm4;
-asm
-  nop
-{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
-begin
-end.
-@@ n02u.pas
-unit n02u;
-interface
-type
-  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-var UI: Integer; UJ: Integer absolute UI;
-implementation
-type
-  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-end.
-== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(16) W1046 Unsafe type 'TG`1'
-== n02.dpr(17) W1046 Unsafe type 'TPk'
-== n02.dpr(21) W1046 Unsafe type 'TS1'
-== n02.dpr(22) W1046 Unsafe type 'TS2'
-== n02.dpr(23) W1046 Unsafe type 'TS3'
-== n02.dpr(24) W1046 Unsafe type 'TS4'
-== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(5) W1046 Unsafe type 'TVR'
-== n02.dpr(8) W1046 Unsafe type 'TVR3'
-== n02u.pas(4) W1046 Unsafe type 'TUV'
-== n02u.pas(8) W1046 Unsafe type 'TIV'
-
-### n02_dcc32 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
-@@ n02.dpr
-program n02;
-{$APPTYPE CONSOLE}
-uses n02u;
-type
-  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TVR3 = record
-    X: Integer;
-    case Tag: Byte of
-      0: (A: Integer);
-      1: (B: Byte);
-  end;
-  TOuter = record
-    I: Integer;
-    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  end;
-  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  {$WARN UNSAFE_TYPE OFF}
-  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-  {$WARN UNSAFE_TYPE ON}
-  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
-  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
-  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
-  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
-  {$WARN UNSAFE_TYPE ON}
-  TCls = class
-    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  end;
-var
-  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
-  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
-  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
-  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
-  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-procedure PV(var Ch: Char); begin end;
-procedure PVA(var Ch: AnsiChar); begin end;
-procedure PVW(var Ch: WideChar); begin end;
-procedure PC1(const Ch: Char); begin end;
-procedure PO(out Ch: Char); begin end;
-procedure PU(var X); begin end;
-procedure Asm1;
-asm
-  nop
-end;
-procedure T1;
-var LI: Integer; LJ: Integer absolute LI;
-begin
-  P := @I;
-  P :=
-    @
-    I;
-  P := Addr(I);
-  P := Addr(
-    I
-    );
-  I := PI_^;
-  I := PI_
-    ^;
-  I := PI_^ + PI_^;
-  PI_^ := 1;
-  GetMem(P, 10);
-  GetMem(P,
-    10);
-  FreeMem(P);
-  ReallocMem(P, 20);
-  P := Ptr(0);
-  PV(S[1]);
-  PV(S[
-    1]
-    );
-  PVA(AS1[1]);
-  PVW(W[1]);
-  PVA(SS[1]);
-  PC1(S[1]);
-  PO(S[1]);
-  PU(S[1]);
-  FillChar(S[1], 2, 0);
-  Move(S[1], I, 2);
-  PC := @S[1];
-  P := @P;
-  P := @T1;
-  P := @Asm1;
-  P := @TCls.ClassName;
-  P := PPointer(@P)^;
-  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
-  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
-  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
-  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
-  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
-  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
-  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
-  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
-  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
-end;
-{$WARN UNSAFE_CODE OFF}
-procedure Asm2;
-asm
-  nop
-end;
-{$WARN UNSAFE_CODE ON}
-procedure Asm3;
-{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
-  nop
-end;
-procedure Asm4;
-asm
-  nop
-{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
-begin
-end.
-@@ n02u.pas
-unit n02u;
-interface
-type
-  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-var UI: Integer; UJ: Integer absolute UI;
-implementation
-type
-  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
-end.
-== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(16) W1046 Unsafe type 'TG`1'
-== n02.dpr(17) W1046 Unsafe type 'TPk'
-== n02.dpr(21) W1046 Unsafe type 'TS1'
-== n02.dpr(22) W1046 Unsafe type 'TS2'
-== n02.dpr(23) W1046 Unsafe type 'TS3'
-== n02.dpr(24) W1046 Unsafe type 'TS4'
-== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
-== n02.dpr(5) W1046 Unsafe type 'TVR'
-== n02.dpr(8) W1046 Unsafe type 'TVR3'
-== n02u.pas(4) W1046 Unsafe type 'TUV'
-== n02u.pas(8) W1046 Unsafe type 'TIV'
-
 ### o01 rtl
 @@ o01.dpr
 program o01;
@@ -13911,3 +13435,4313 @@ end.
 == s04.dpr(8) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
 == s04.dpr(82) H2443 Inline function 'THolder.M' has not been expanded because unit 'UY' is not specified in USES list
 == s04.dpr(93) H2443 Inline function 'InlRoutine' has not been expanded because unit 'UY' is not specified in USES list
+### s01_extended_digits
+@@ e01.dpr
+program e01;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 1.;
+  K1 = 1.2;
+  K2 = 1.23;
+  K3 = 1.234;
+  K4 = 1.2345;
+  K5 = 1.23456;
+  K6 = 1.234567;
+  K7 = 1.2345678;
+  K8 = 1.23456789;
+  K9 = 1.234567890;
+  K10 = 1.2345678901;
+  K11 = 1.23456789012;
+  K12 = 1.234567890123;
+  K13 = 1.2345678901234;
+  K14 = 1.23456789012345;
+  K15 = 1.234567890123456;
+  K16 = 1.2345678901234567;
+  K17 = 1.23456789012345678;
+  K18 = 1.234567890123456789;
+  K19 = 1.2345678901234567890;
+  K20 = 1.23456789012345678901;
+  K21 = 1.234567890123456789012;
+  K22 = 1.2345678901234567890123;
+  K23 = 1.23456789012345678901234;
+  K24 = 1.0;
+  K25 = 12.0;
+  K26 = 123.0;
+  K27 = 1234.0;
+  K28 = 12345.0;
+  K29 = 123456.0;
+  K30 = 1234567.0;
+  K31 = 12345678.0;
+  K32 = 123456789.0;
+  K33 = 1234567890.0;
+  K34 = 12345678901.0;
+  K35 = 123456789012.0;
+  K36 = 1234567890123.0;
+  K37 = 12345678901234.0;
+  K38 = 123456789012345.0;
+  K39 = 1234567890123456.0;
+  K40 = 12345678901234567.0;
+  K41 = 123456789012345678.0;
+  K42 = 1234567890123456789.0;
+  K43 = 12345678901234567890.0;
+  K44 = 123456789012345678901.0;
+  K45 = 1234567890123456789012.0;
+  K46 = 12345678901234567890123.0;
+  K47 = 123456789012345678901234.0;
+  K48 = 1.0E1;
+  K49 = 1.5E1;
+  K50 = 1.0E5;
+  K51 = 1.5E5;
+  K52 = 1.0E10;
+  K53 = 1.5E10;
+  K54 = 1.0E15;
+  K55 = 1.5E15;
+  K56 = 1.0E16;
+  K57 = 1.5E16;
+  K58 = 1.0E17;
+  K59 = 1.5E17;
+  K60 = 1.0E18;
+  K61 = 1.5E18;
+  K62 = 1.0E19;
+  K63 = 1.5E19;
+  K64 = 1.0E20;
+  K65 = 1.5E20;
+  K66 = 1.0E21;
+  K67 = 1.5E21;
+  K68 = 1.0E22;
+  K69 = 1.5E22;
+  K70 = 1.0E23;
+  K71 = 1.5E23;
+  K72 = 1.0E24;
+  K73 = 1.5E24;
+  K74 = 1.0E25;
+  K75 = 1.5E25;
+  K76 = 1.0E27;
+  K77 = 1.5E27;
+  K78 = 1.0E28;
+  K79 = 1.5E28;
+  K80 = 1.0E30;
+  K81 = 1.5E30;
+  K82 = 1.0E50;
+  K83 = 1.5E50;
+  K84 = 1.0E100;
+  K85 = 1.5E100;
+  K86 = 1.0E200;
+  K87 = 1.5E200;
+  K88 = 1.0E300;
+  K89 = 1.5E300;
+  K90 = 1.0E308;
+  K91 = 1.5E308;
+  K92 = 1.0E-1;
+  K93 = 1.5E-1;
+  K94 = 1.0E-5;
+  K95 = 1.5E-5;
+  K96 = 1.0E-10;
+  K97 = 1.5E-10;
+  K98 = 1.0E-15;
+  K99 = 1.5E-15;
+  K100 = 1.0E-20;
+  K101 = 1.5E-20;
+  K102 = 1.0E-22;
+  K103 = 1.5E-22;
+  K104 = 1.0E-23;
+  K105 = 1.5E-23;
+  K106 = 1.0E-27;
+  K107 = 1.5E-27;
+  K108 = 1.0E-28;
+  K109 = 1.5E-28;
+  K110 = 1.0E-30;
+  K111 = 1.5E-30;
+  K112 = 1.0E-100;
+  K113 = 1.5E-100;
+  K114 = 1.0E-300;
+  K115 = 1.5E-300;
+  K116 = 1.0E-320;
+  K117 = 1.5E-320;
+  K118 = 0.1;
+  K119 = 0.5;
+  K120 = 0.25;
+  K121 = 0.3;
+  K122 = 1.5;
+  K123 = 3.14159;
+  K124 = 3.141592653589793;
+  K125 = 3.1415926535897932;
+  K126 = 3.14159265358979323846;
+  K127 = 0.1234567890123456;
+  K128 = 0.12345678901234567;
+  K129 = 0.123456789012345678;
+  K130 = 0.1234567890123456789;
+  K131 = 0.12345678901234567890;
+  K132 = 1.0000000000000000;
+  K133 = 1.00000000000000000000;
+  K134 = 100000000000000000000.0;
+  K135 = 1E0;
+  K136 = 1E1;
+  K137 = 2E22;
+  K138 = 9E22;
+  K139 = 1E23;
+  K140 = 4.9E-324;
+  K141 = 1.7976931348623157E308;
+  K142 = 0.000000000000000000001;
+  K143 = 0.0000000000000000000012345;
+  K144 = 9007199254740993.0;
+  K145 = 9007199254740992.0;
+  K146 = 18446744073709551615.0;
+  K147 = 18446744073709551616.0;
+  K148 = 9223372036854775807.0;
+  K149 = 9223372036854775808.0;
+  K150 = 1.1E19;
+  K151 = 1.8E19;
+  K152 = 1.9E19;
+  K153 = 3E19;
+  K154 = 1E19;
+  K155 = 1.0E4932;
+  K156 = 123456789.123456789;
+  K157 = 0.3333333333333333333;
+begin
+end.
+== e01.dpr(9) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(10) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(11) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(12) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(13) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(14) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(15) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(16) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(17) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(18) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(19) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(20) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(21) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(22) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(23) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(24) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(25) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(26) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(27) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(44) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(45) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(46) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(47) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(48) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(49) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(50) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(51) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(74) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(75) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(76) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(77) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(78) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(79) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(80) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(81) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(82) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(83) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(84) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(85) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(86) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(87) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(88) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(89) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(90) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(91) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(92) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(93) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(94) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(95) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(96) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(97) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(98) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(99) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(100) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(101) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(102) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(103) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(104) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(105) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(106) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(107) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(108) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(109) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(110) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(111) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(112) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(113) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(114) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(115) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(116) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(117) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(118) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(119) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(120) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(121) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(127) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(128) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(129) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(130) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(131) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(132) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(133) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(134) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(135) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(142) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(143) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(144) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(145) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(146) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(147) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(148) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(150) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(152) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(159) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(160) W1066 Lost Extended floating point precision. Reduced to Double
+== e01.dpr(161) W1066 Lost Extended floating point precision. Reduced to Double
+### s01_extended_digits_dcc32
+@@ e01.dpr
+program e01;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 1.;
+  K1 = 1.2;
+  K2 = 1.23;
+  K3 = 1.234;
+  K4 = 1.2345;
+  K5 = 1.23456;
+  K6 = 1.234567;
+  K7 = 1.2345678;
+  K8 = 1.23456789;
+  K9 = 1.234567890;
+  K10 = 1.2345678901;
+  K11 = 1.23456789012;
+  K12 = 1.234567890123;
+  K13 = 1.2345678901234;
+  K14 = 1.23456789012345;
+  K15 = 1.234567890123456;
+  K16 = 1.2345678901234567;
+  K17 = 1.23456789012345678;
+  K18 = 1.234567890123456789;
+  K19 = 1.2345678901234567890;
+  K20 = 1.23456789012345678901;
+  K21 = 1.234567890123456789012;
+  K22 = 1.2345678901234567890123;
+  K23 = 1.23456789012345678901234;
+  K24 = 1.0;
+  K25 = 12.0;
+  K26 = 123.0;
+  K27 = 1234.0;
+  K28 = 12345.0;
+  K29 = 123456.0;
+  K30 = 1234567.0;
+  K31 = 12345678.0;
+  K32 = 123456789.0;
+  K33 = 1234567890.0;
+  K34 = 12345678901.0;
+  K35 = 123456789012.0;
+  K36 = 1234567890123.0;
+  K37 = 12345678901234.0;
+  K38 = 123456789012345.0;
+  K39 = 1234567890123456.0;
+  K40 = 12345678901234567.0;
+  K41 = 123456789012345678.0;
+  K42 = 1234567890123456789.0;
+  K43 = 12345678901234567890.0;
+  K44 = 123456789012345678901.0;
+  K45 = 1234567890123456789012.0;
+  K46 = 12345678901234567890123.0;
+  K47 = 123456789012345678901234.0;
+  K48 = 1.0E1;
+  K49 = 1.5E1;
+  K50 = 1.0E5;
+  K51 = 1.5E5;
+  K52 = 1.0E10;
+  K53 = 1.5E10;
+  K54 = 1.0E15;
+  K55 = 1.5E15;
+  K56 = 1.0E16;
+  K57 = 1.5E16;
+  K58 = 1.0E17;
+  K59 = 1.5E17;
+  K60 = 1.0E18;
+  K61 = 1.5E18;
+  K62 = 1.0E19;
+  K63 = 1.5E19;
+  K64 = 1.0E20;
+  K65 = 1.5E20;
+  K66 = 1.0E21;
+  K67 = 1.5E21;
+  K68 = 1.0E22;
+  K69 = 1.5E22;
+  K70 = 1.0E23;
+  K71 = 1.5E23;
+  K72 = 1.0E24;
+  K73 = 1.5E24;
+  K74 = 1.0E25;
+  K75 = 1.5E25;
+  K76 = 1.0E27;
+  K77 = 1.5E27;
+  K78 = 1.0E28;
+  K79 = 1.5E28;
+  K80 = 1.0E30;
+  K81 = 1.5E30;
+  K82 = 1.0E50;
+  K83 = 1.5E50;
+  K84 = 1.0E100;
+  K85 = 1.5E100;
+  K86 = 1.0E200;
+  K87 = 1.5E200;
+  K88 = 1.0E300;
+  K89 = 1.5E300;
+  K90 = 1.0E308;
+  K91 = 1.5E308;
+  K92 = 1.0E-1;
+  K93 = 1.5E-1;
+  K94 = 1.0E-5;
+  K95 = 1.5E-5;
+  K96 = 1.0E-10;
+  K97 = 1.5E-10;
+  K98 = 1.0E-15;
+  K99 = 1.5E-15;
+  K100 = 1.0E-20;
+  K101 = 1.5E-20;
+  K102 = 1.0E-22;
+  K103 = 1.5E-22;
+  K104 = 1.0E-23;
+  K105 = 1.5E-23;
+  K106 = 1.0E-27;
+  K107 = 1.5E-27;
+  K108 = 1.0E-28;
+  K109 = 1.5E-28;
+  K110 = 1.0E-30;
+  K111 = 1.5E-30;
+  K112 = 1.0E-100;
+  K113 = 1.5E-100;
+  K114 = 1.0E-300;
+  K115 = 1.5E-300;
+  K116 = 1.0E-320;
+  K117 = 1.5E-320;
+  K118 = 0.1;
+  K119 = 0.5;
+  K120 = 0.25;
+  K121 = 0.3;
+  K122 = 1.5;
+  K123 = 3.14159;
+  K124 = 3.141592653589793;
+  K125 = 3.1415926535897932;
+  K126 = 3.14159265358979323846;
+  K127 = 0.1234567890123456;
+  K128 = 0.12345678901234567;
+  K129 = 0.123456789012345678;
+  K130 = 0.1234567890123456789;
+  K131 = 0.12345678901234567890;
+  K132 = 1.0000000000000000;
+  K133 = 1.00000000000000000000;
+  K134 = 100000000000000000000.0;
+  K135 = 1E0;
+  K136 = 1E1;
+  K137 = 2E22;
+  K138 = 9E22;
+  K139 = 1E23;
+  K140 = 4.9E-324;
+  K141 = 1.7976931348623157E308;
+  K142 = 0.000000000000000000001;
+  K143 = 0.0000000000000000000012345;
+  K144 = 9007199254740993.0;
+  K145 = 9007199254740992.0;
+  K146 = 18446744073709551615.0;
+  K147 = 18446744073709551616.0;
+  K148 = 9223372036854775807.0;
+  K149 = 9223372036854775808.0;
+  K150 = 1.1E19;
+  K151 = 1.8E19;
+  K152 = 1.9E19;
+  K153 = 3E19;
+  K154 = 1E19;
+  K155 = 1.0E4932;
+  K156 = 123456789.123456789;
+  K157 = 0.3333333333333333333;
+begin
+end.
+### s02_extended_currency
+@@ e02.dpr
+program e02;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 0.15;
+  K1 = 0.12345;
+  K2 = 0.1234;
+  K3 = 0.10000;
+  K4 = 0.12340;
+  K5 = 0.123400;
+  K6 = 0.00001;
+  K7 = 0.0001;
+  K8 = 0.0003;
+  K9 = 0.00003;
+  K10 = 123456789012.1234;
+  K11 = 922337203685477.5807;
+  K12 = 922337203685477.5808;
+  K13 = 1234567890123456.1;
+  K14 = 92233720368547758.07;
+  K15 = 9223372036854775.807;
+  K16 = 10.1;
+  K17 = 100000.3;
+  K18 = 99999999999999.9999;
+  K19 = 999999999999999.9999;
+  K20 = 9999999999999999.9999;
+  K21 = 1E-1;
+  K22 = 15E-2;
+  K23 = 0.1E0;
+  K24 = 0.1E1;
+  K25 = 0.01E1;
+  K26 = 1.0E-1;
+  K27 = 0.3E0;
+  K28 = 3E-1;
+  K29 = 0.7;
+  K30 = 0.9;
+  K31 = 0.99;
+  K32 = 0.999;
+  K33 = 0.9999;
+  K34 = 0.99999;
+  K35 = 2.5;
+  K36 = 2.7;
+  K37 = 1234.5678;
+  K38 = 12345.6789;
+  K39 = 123456.789;
+  K40 = 1234567.89;
+  K41 = 0.1e0;
+  K42 = 1.2E0;
+  K43 = 12E-1;
+  K44 = 1.2e+0;
+  K45 = 33.3333;
+  K46 = 0.3333;
+  K47 = 0.33333;
+begin
+end.
+== e02.dpr(5) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(7) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(8) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(9) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(10) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(13) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(16) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(17) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(18) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(19) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(23) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(25) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(26) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(27) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(29) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(30) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(31) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(32) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(38) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(45) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(46) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(47) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(48) W1066 Lost Extended floating point precision. Reduced to Double
+== e02.dpr(51) W1066 Lost Extended floating point precision. Reduced to Double
+### s02_extended_currency_dcc32
+@@ e02.dpr
+program e02;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 0.15;
+  K1 = 0.12345;
+  K2 = 0.1234;
+  K3 = 0.10000;
+  K4 = 0.12340;
+  K5 = 0.123400;
+  K6 = 0.00001;
+  K7 = 0.0001;
+  K8 = 0.0003;
+  K9 = 0.00003;
+  K10 = 123456789012.1234;
+  K11 = 922337203685477.5807;
+  K12 = 922337203685477.5808;
+  K13 = 1234567890123456.1;
+  K14 = 92233720368547758.07;
+  K15 = 9223372036854775.807;
+  K16 = 10.1;
+  K17 = 100000.3;
+  K18 = 99999999999999.9999;
+  K19 = 999999999999999.9999;
+  K20 = 9999999999999999.9999;
+  K21 = 1E-1;
+  K22 = 15E-2;
+  K23 = 0.1E0;
+  K24 = 0.1E1;
+  K25 = 0.01E1;
+  K26 = 1.0E-1;
+  K27 = 0.3E0;
+  K28 = 3E-1;
+  K29 = 0.7;
+  K30 = 0.9;
+  K31 = 0.99;
+  K32 = 0.999;
+  K33 = 0.9999;
+  K34 = 0.99999;
+  K35 = 2.5;
+  K36 = 2.7;
+  K37 = 1234.5678;
+  K38 = 12345.6789;
+  K39 = 123456.789;
+  K40 = 1234567.89;
+  K41 = 0.1e0;
+  K42 = 1.2E0;
+  K43 = 12E-1;
+  K44 = 1.2e+0;
+  K45 = 33.3333;
+  K46 = 0.3333;
+  K47 = 0.33333;
+begin
+end.
+### s03_extended_sites
+@@ e03.dpr
+program e03;
+{$WARN LOST_EXTENDED_PRECISION ON}
+type
+  TR = record X: Double; Y: Single; end;
+const
+  C1 = 1.23456;
+  C2: Extended = 1.23456;
+  C3: Double = 1.23456;
+  C4: Single = 1.23456;
+  C5: Currency = 1.23456;
+  C6: Comp = 1.23456E5;
+  C7: Real = 1.23456;
+  C8 = -1.23456;
+  C9 = 1.23456 + 2.34567;
+  CA = C1;
+  CB = C1 * 2;
+  CC: array[0..1] of Double = (1.23456, 2.34567);
+  CD: TR = (X: 1.23456; Y: 2.34567);
+  CE = Round(1.23456);
+  CF = Trunc(1.23456E3);
+  CG = 1.23456 > 1;
+  CH = 'x';
+  CI = 123456;
+  CJ = $123456;
+  CK =
+    1.23456
+    ;
+  CL = 1.23456 {$WARN LOST_EXTENDED_PRECISION OFF} ; {$WARN LOST_EXTENDED_PRECISION ON}
+  CM = {$WARN LOST_EXTENDED_PRECISION OFF} 1.23456 {$WARN LOST_EXTENDED_PRECISION ON} ;
+  {$WARN LOST_EXTENDED_PRECISION OFF}
+  CN = 1.23456;
+  {$WARN LOST_EXTENDED_PRECISION ON}
+procedure P(D: Double; S: Single = 1.23456); begin end;
+function F(X: Extended): Extended; begin Result := X * 1.23456; end;
+var
+  X: Extended; D: Double; S: Single; Cu: Currency; I: Integer;
+  V: Double = 1.23456;
+  W: Variant;
+begin
+  X := 1.23456;
+  D := 1.23456;
+  S := 1.23456;
+  Cu := 1.23456;
+  W := 1.23456;
+  X := X + 1.23456;
+  X := 1.23456 + 2.34567;
+  X := C1;
+  X := C1 + 1;
+  P(1.23456);
+  P(1.23456,
+    2.34567);
+  I := Round(1.23456);
+  I := Trunc(X * 1.23456);
+  if X > 1.23456 then ;
+  case I of
+    1: X := 1.23456;
+  end;
+  X := -1.23456;
+  X := F(1.23456);
+  Writeln(1.23456);
+  Writeln(1.23456:10:2);
+  X := 1.23456; D := 1.23456;
+  X := 1.2345;
+  X := 1.2345 + 0.00005;
+  {$IFDEF NEVER}
+  X := 1.23456;
+  {$ENDIF}
+end.
+== e03.dpr(6) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(7) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(8) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(9) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(10) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(12) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(13) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(14) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(17) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(18) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(19) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(20) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(21) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(26) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(28) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(33) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(34) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(37) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(40) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(41) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(42) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(43) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(44) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(45) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(46) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(49) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(50) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(51) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(52) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(53) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(54) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(56) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(58) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(59) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(60) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(61) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(62) W1066 Lost Extended floating point precision. Reduced to Double
+== e03.dpr(64) W1066 Lost Extended floating point precision. Reduced to Double
+### s03_extended_sites_dcc32
+@@ e03.dpr
+program e03;
+{$WARN LOST_EXTENDED_PRECISION ON}
+type
+  TR = record X: Double; Y: Single; end;
+const
+  C1 = 1.23456;
+  C2: Extended = 1.23456;
+  C3: Double = 1.23456;
+  C4: Single = 1.23456;
+  C5: Currency = 1.23456;
+  C6: Comp = 1.23456E5;
+  C7: Real = 1.23456;
+  C8 = -1.23456;
+  C9 = 1.23456 + 2.34567;
+  CA = C1;
+  CB = C1 * 2;
+  CC: array[0..1] of Double = (1.23456, 2.34567);
+  CD: TR = (X: 1.23456; Y: 2.34567);
+  CE = Round(1.23456);
+  CF = Trunc(1.23456E3);
+  CG = 1.23456 > 1;
+  CH = 'x';
+  CI = 123456;
+  CJ = $123456;
+  CK =
+    1.23456
+    ;
+  CL = 1.23456 {$WARN LOST_EXTENDED_PRECISION OFF} ; {$WARN LOST_EXTENDED_PRECISION ON}
+  CM = {$WARN LOST_EXTENDED_PRECISION OFF} 1.23456 {$WARN LOST_EXTENDED_PRECISION ON} ;
+  {$WARN LOST_EXTENDED_PRECISION OFF}
+  CN = 1.23456;
+  {$WARN LOST_EXTENDED_PRECISION ON}
+procedure P(D: Double; S: Single = 1.23456); begin end;
+function F(X: Extended): Extended; begin Result := X * 1.23456; end;
+var
+  X: Extended; D: Double; S: Single; Cu: Currency; I: Integer;
+  V: Double = 1.23456;
+  W: Variant;
+begin
+  X := 1.23456;
+  D := 1.23456;
+  S := 1.23456;
+  Cu := 1.23456;
+  W := 1.23456;
+  X := X + 1.23456;
+  X := 1.23456 + 2.34567;
+  X := C1;
+  X := C1 + 1;
+  P(1.23456);
+  P(1.23456,
+    2.34567);
+  I := Round(1.23456);
+  I := Trunc(X * 1.23456);
+  if X > 1.23456 then ;
+  case I of
+    1: X := 1.23456;
+  end;
+  X := -1.23456;
+  X := F(1.23456);
+  Writeln(1.23456);
+  Writeln(1.23456:10:2);
+  X := 1.23456; D := 1.23456;
+  X := 1.2345;
+  X := 1.2345 + 0.00005;
+  {$IFDEF NEVER}
+  X := 1.23456;
+  {$ENDIF}
+end.
+### s04_extended_random
+@@ e04.dpr
+program e04;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 8.4880;
+  K1 = 188060288.0;
+  K2 = 88600868046444.0;
+  K3 = 88022682.0;
+  K4 = 9028428048860.04;
+  K5 = 7606480848.2402;
+  K6 = 2464808220.8402;
+  K7 = 7284440642848204202.6888;
+  K8 = 82286806.0;
+  K9 = 122042.84;
+  K10 = 2884822008484.0;
+  K11 = 6440284066028042882.2866;
+  K12 = 14200284.0;
+  K13 = 84242664242840606.24;
+  K14 = 9000026408446622244.88;
+  K15 = 2442626868.0;
+  K16 = 72084082688668404.0;
+  K17 = 5486.8242;
+  K18 = 960426.08;
+  K19 = 644444.24;
+  K20 = 82088.28;
+  K21 = 56066604008.0;
+  K22 = 54.0222;
+  K23 = 1.04;
+  K24 = 182064860.6222;
+  K25 = 462420.0;
+  K26 = 3082062086408.68;
+  K27 = 362224288808404.0;
+  K28 = 328684626242200466.0664;
+  K29 = 24888460604006442.4864;
+  K30 = 54462.48;
+  K31 = 222.28;
+  K32 = 2064608.8684;
+  K33 = 24266408.26;
+  K34 = 96.22;
+  K35 = 1264864022.24;
+  K36 = 4282206084882420046.4622;
+  K37 = 4428062040006402642.2262;
+  K38 = 760266.60;
+  K39 = 646640.0;
+  K40 = 98880020688.80;
+  K41 = 7844600684862286.0;
+  K42 = 56.0;
+  K43 = 3840246.0064;
+  K44 = 62.48;
+  K45 = 30228684482882.0;
+  K46 = 48002668622.0;
+  K47 = 7008424.60;
+  K48 = 728668688422682864.24;
+  K49 = 70086440082.02;
+  K50 = 5440882.0;
+  K51 = 8280202064042608282.0;
+  K52 = 12.0;
+  K53 = 3284424.88;
+  K54 = 2044.00;
+  K55 = 3220260826408880.4820;
+  K56 = 42666808666062.8842;
+  K57 = 6088684044280.24;
+  K58 = 98442066.0;
+  K59 = 4644220002264204.28;
+  K60 = 3046820.06;
+  K61 = 36062.2082;
+  K62 = 644048646282420282.4604;
+  K63 = 30420648428.0;
+  K64 = 4228264420.0;
+  K65 = 9.82;
+  K66 = 5046222864.0;
+  K67 = 604486842.0;
+  K68 = 806800422180042.0;
+  K69 = 4202422868444.0;
+  K70 = 662.0;
+  K71 = 68262884.02;
+  K72 = 48624220682.00;
+  K73 = 7.24;
+  K74 = 54402888826446.8026;
+  K75 = 8400248.60;
+  K76 = 606.4282;
+  K77 = 46880484202088.26;
+  K78 = 580242688404020.0402;
+  K79 = 40488662628.46;
+  K80 = 3440423242008.0444;
+  K81 = 8644264244686824.0;
+  K82 = 3262046680246822006.0;
+  K83 = 16.2682;
+  K84 = 448242606602022642.64;
+  K85 = 92864468.4642;
+  K86 = 6626.0;
+  K87 = 342204846808626.0240;
+  K88 = 2046246020000460.48;
+  K89 = 24060686448042.0;
+  K90 = 28.0;
+  K91 = 3208.800;
+  K92 = 244.0;
+  K93 = 1.2262;
+  K94 = 166824482606668.0;
+  K95 = 86286.2800;
+  K96 = 7882.0;
+  K97 = 648.0;
+  K98 = 9488486228000.0;
+  K99 = 866.0;
+  K100 = 66644.80;
+  K101 = 94208080.02;
+  K102 = 6444040000040222680.06;
+  K103 = 628048408.8426;
+  K104 = 142020388228282.0;
+  K105 = 5802468046824420.0;
+  K106 = 808242828644844.0482;
+  K107 = 2.80;
+  K108 = 348262082260686202.60;
+  K109 = 6282648.0;
+  K110 = 98822484068448468.0;
+  K111 = 824484406004286.0;
+  K112 = 222.00;
+  K113 = 445840022282842420.0;
+  K114 = 9.0;
+  K115 = 66460244048.0;
+  K116 = 4028262860280824628.0;
+  K117 = 262686.68;
+  K118 = 500008404242062020.48;
+  K119 = 760648424248000.4204;
+  K120 = 562646.88;
+  K121 = 360004228004080.0246;
+  K122 = 9622426008622284220.4202;
+  K123 = 440446.48;
+  K124 = 5864044822400060062.26;
+  K125 = 66.22;
+  K126 = 562440402086060866.0;
+  K127 = 8.24;
+  K128 = 746824028666.2440;
+  K129 = 36426208002.0;
+  K130 = 3080666002842660.0028;
+  K131 = 44204.22;
+  K132 = 94460624602.0;
+  K133 = 24244026062848.0;
+  K134 = 9046604622440.0;
+  K135 = 880026680822448.0;
+  K136 = 9228480420662888.42;
+  K137 = 900626.0;
+  K138 = 5242482862680004.64;
+  K139 = 18300.44;
+  K140 = 660662.0;
+  K141 = 626244284228.4284;
+  K142 = 400684662.42;
+  K143 = 14686420040.90;
+  K144 = 728006844884640.0488;
+  K145 = 82.80;
+  K146 = 12820868024622.8408;
+  K147 = 74666.2624;
+  K148 = 70.2442;
+  K149 = 6488484868684208244.0;
+  K150 = 50600820644268282.0;
+  K151 = 42428.2604;
+  K152 = 86240808406.0420;
+  K153 = 78840646284008480.0;
+  K154 = 1080824262006224.88;
+  K155 = 104280644886424.0;
+  K156 = 44268.0488;
+  K157 = 3.0;
+  K158 = 5428862202888.0;
+  K159 = 324.86;
+  K160 = 3488046884.6668;
+  K161 = 54002.0;
+  K162 = 24448.0;
+  K163 = 54868246020624002.2080;
+  K164 = 108680820824026.0;
+  K165 = 9202.80;
+  K166 = 820868048.6486;
+  K167 = 5.0;
+  K168 = 648866626006062426.44;
+  K169 = 102280880.0060;
+  K170 = 70802262860640.0026;
+  K171 = 7264806682.2480;
+  K172 = 6466064400228020.0;
+  K173 = 542028224426.6602;
+  K174 = 6202428.0242;
+  K175 = 9062284864446802.20;
+  K176 = 90240608088844248.60;
+  K177 = 5228640648680.0;
+  K178 = 3486424024428804266.4240;
+  K179 = 520480082826.0;
+  K180 = 96646244044442.28;
+  K181 = 508864468266822682.0;
+  K182 = 90440846.0;
+  K183 = 36420424424644608.84;
+  K184 = 9800602224068800046.08;
+  K185 = 9280846.46;
+  K186 = 564446.6860;
+  K187 = 404822424.2680;
+  K188 = 288230376151711743.0;
+  K189 = 5066688666408.46;
+  K190 = 58402408082026.8484;
+  K191 = 18664426220.0;
+  K192 = 56460664448.4224;
+  K193 = 78244842020.4820;
+  K194 = 38820862244.6484;
+  K195 = 9628408428686800860.66;
+  K196 = 768288260.0;
+  K197 = 84268.8842;
+  K198 = 49248840620462.0;
+  K199 = 92668820404200642.0;
+  K200 = 2282800446260448.0220;
+  K201 = 60.0;
+  K202 = 5040882268466440.0;
+  K203 = 3666646640640448886.08;
+  K204 = 384.0;
+  K205 = 4220622860262040.4846;
+  K206 = 3282.24;
+  K207 = 882.0;
+  K208 = 884664400882846268.40;
+  K209 = 5246.6248;
+  K210 = 5442048622882260822.2244;
+  K211 = 24804026224422.06;
+  K212 = 400442028260.28;
+  K213 = 8240.42;
+  K214 = 441462.2866;
+  K215 = 8260406848060642.0;
+  K216 = 78426.0;
+  K217 = 800620042086042864.24;
+  K218 = 3226824024.6008;
+  K219 = 4860086644006426880.82;
+  K220 = 82862206802026202.2886;
+  K221 = 7080828448942.0;
+  K222 = 504280002220.6044;
+  K223 = 886268066820624202.0;
+  K224 = 16022860642242262.2046;
+  K225 = 5082208448242880.64;
+  K226 = 7044080246040820024.26;
+  K227 = 54044460628242288.0;
+  K228 = 9.04;
+  K229 = 58446822284842.0;
+  K230 = 166666402664844.2442;
+  K231 = 320264620680824684.0;
+  K232 = 10.4088;
+  K233 = 8.0;
+  K234 = 824688264448.2666;
+  K235 = 7668.0;
+  K236 = 5442.0;
+  K237 = 66046648882.6088;
+  K238 = 86668262668064.0;
+  K239 = 24886.4882;
+  K240 = 1804.0;
+  K241 = 2.8466;
+  K242 = 18060440022420420.0;
+  K243 = 265660862244.0;
+  K244 = 684068266424062.48;
+  K245 = 8684.0888;
+  K246 = 6.06;
+  K247 = 964248.68;
+  K248 = 6808220664066880.80;
+  K249 = 504406882208060088.64;
+  K250 = 388000822944844.0026;
+  K251 = 240.4064;
+  K252 = 6060464666002.40;
+  K253 = 4204482484628.84;
+  K254 = 580.0;
+  K255 = 58224040442.0;
+  K256 = 2.0;
+  K257 = 5242848268642244662.0;
+  K258 = 224296824840.6224;
+  K259 = 70844080668.0;
+  K260 = 1084462426.42;
+  K261 = 6628244840808888.60;
+  K262 = 22866846020288.0;
+  K263 = 98.4806;
+  K264 = 8062.0;
+  K265 = 44.02;
+  K266 = 9462060684860400.20;
+  K267 = 1.0;
+  K268 = 3.8064;
+  K269 = 128444860486428466.84;
+  K270 = 6042460.20;
+  K271 = 80.08;
+  K272 = 984820.6848;
+  K273 = 986660000808864604.6064;
+  K274 = 6228042466000044804.6260;
+  K275 = 7282.4460;
+  K276 = 808644286066680880.4244;
+  K277 = 868642042.22;
+  K278 = 9664288640208848.2684;
+  K279 = 6780226820604062.0;
+  K280 = 940262442.0;
+  K281 = 64604.47;
+  K282 = 6484626808044206280.26;
+  K283 = 7.20;
+  K284 = 8848.42;
+  K285 = 708226682008222.6628;
+  K286 = 688408262084640.0;
+  K287 = 5286628040.0240;
+  K288 = 56622026440244668.0222;
+  K289 = 82.40;
+  K290 = 886688424.08;
+  K291 = 2.0;
+  K292 = 120.40;
+  K293 = 620688282266.46;
+  K294 = 5808226.0;
+  K295 = 126446802.6244;
+  K296 = 222266046.6020;
+  K297 = 24462800888664204.62;
+  K298 = 3462046866620808866.0868;
+  K299 = 46224022442.6860;
+  K300 = 94.0;
+  K301 = 664.62;
+  K302 = 3604244024.2827;
+  K303 = 980468424004424808.08;
+  K304 = 640460444244.0;
+  K305 = 126464288282046.0;
+  K306 = 1844262886404246.0228;
+  K307 = 404.0880;
+  K308 = 702820860.0;
+  K309 = 7640080024882064248.80;
+  K310 = 6248.60;
+  K311 = 26030.08;
+  K312 = 1688068420088.68;
+  K313 = 1060.0;
+  K314 = 3404.4660;
+  K315 = 308280068224.4660;
+  K316 = 926066482.6086;
+  K317 = 8082004424066.0;
+  K318 = 6242.0;
+  K319 = 3228226822820686.60;
+  K320 = 5002840.0;
+  K321 = 28802868248828608.0;
+  K322 = 62.82;
+  K323 = 4022048004224884.04;
+  K324 = 3660402804446200.68;
+  K325 = 24244862808.0;
+  K326 = 9684008844688424.0;
+  K327 = 208.4888;
+  K328 = 3464440822846680.4068;
+  K329 = 22260862044204888.2864;
+  K330 = 7860.84;
+  K331 = 4486804660802066.4008;
+  K332 = 6.48;
+  K333 = 100086.0;
+  K334 = 10224.6608;
+  K335 = 762822468824.4806;
+  K336 = 142886046840.4280;
+  K337 = 40446828880446.06;
+  K338 = 74204480042.0002;
+  K339 = 4844.40;
+  K340 = 9020662064880844020.0;
+  K341 = 6268828.80;
+  K342 = 8288664646044480.48;
+  K343 = 28684.86;
+  K344 = 9264066224.02;
+  K345 = 5440424608842828.88;
+  K346 = 366.48;
+  K347 = 8008.82;
+  K348 = 9206488208664224.0;
+  K349 = 1648866.6020;
+  K350 = 2.0;
+  K351 = 7626.20;
+  K352 = 546268.68622;
+  K353 = 800684404842246.64;
+  K354 = 48.2846;
+  K355 = 5886886600640.4240;
+  K356 = 84.64;
+  K357 = 2406848080646462880.0;
+  K358 = 244266.6480;
+  K359 = 88024868006842820.6088;
+  K360 = 66846624240806.2820;
+  K361 = 362003.0;
+  K362 = 1008468.0642;
+  K363 = 1060804.60;
+  K364 = 1242260.2088;
+  K365 = 4002840020066866242.44;
+  K366 = 6684888688042260482.0;
+  K367 = 968622420628448066.0;
+  K368 = 52846044662866622.26;
+  K369 = 548.0;
+  K370 = 222804006044.0;
+  K371 = 888206824084246624.86;
+  K372 = 8822.8286;
+  K373 = 5242080046006.08;
+  K374 = 362866208840846866.04;
+  K375 = 98.2440;
+  K376 = 36.0;
+  K377 = 54082208222026.62;
+  K378 = 32488226468242648.0;
+  K379 = 762.0;
+  K380 = 6882822.0;
+  K381 = 980828422.40;
+  K382 = 70820828446824440.4200;
+  K383 = 566842.40;
+  K384 = 9262862868.46;
+  K385 = 7802.0;
+  K386 = 3840204.80;
+  K387 = 26466460202286648.6668;
+  K388 = 8886882.8400;
+  K389 = 702664000026.68;
+  K390 = 34802862468804.2648;
+  K391 = 1624020226.6882;
+  K392 = 646408662868.0;
+  K393 = 92226084.62;
+  K394 = 624066.0;
+  K395 = 622680862268820.68;
+  K396 = 260682846860.06;
+  K397 = 1462844086282802.0;
+  K398 = 980668006022624004.0;
+  K399 = 5460806.0;
+  K400 = 28204682.0;
+  K401 = 9240880228228.22;
+  K402 = 36868660202.0;
+  K403 = 32282420.66;
+  K404 = 22882802.6206;
+  K405 = 148860446080826286.24;
+  K406 = 7222688226026.8602;
+  K407 = 2044628400.22;
+  K408 = 20.46;
+  K409 = 280.66;
+  K410 = 22200224042402668.80;
+  K411 = 74246286220600.40;
+  K412 = 2048204848.22;
+  K413 = 84.0;
+  K414 = 202220482.68;
+  K415 = 926860604.0;
+  K416 = 22.0;
+  K417 = 462006826002.80;
+  K418 = 4.4648;
+  K419 = 40068064642660.86;
+  K420 = 524206468802.0;
+  K421 = 9428042.84;
+  K422 = 648464220484040.84;
+  K423 = 76808.64;
+  K424 = 660.0624;
+  K425 = 384402.0;
+  K426 = 2.0;
+  K427 = 6086442482082.40;
+  K428 = 9448.2046;
+  K429 = 8020082422230466.48;
+  K430 = 2.6088;
+  K431 = 9020644608.80;
+  K432 = 200084444206602648.0248;
+  K433 = 56.0;
+  K434 = 9806260.0;
+  K435 = 3.0;
+  K436 = 2240484020084480.2246;
+  K437 = 322202608620.68;
+  K438 = 2004260628.26;
+  K439 = 222624202.4860;
+  K440 = 964886.6888;
+  K441 = 9288864886024208288.0;
+  K442 = 628609466.0;
+  K443 = 908464024.4822;
+  K444 = 1068246442.8842;
+  K445 = 3.04;
+  K446 = 420242608088840004.00;
+  K447 = 88624020462448.0;
+  K448 = 8268244402664666684.24;
+  K449 = 8222062.0866;
+  K450 = 8662.4620;
+  K451 = 1260.8024;
+  K452 = 74208.40;
+  K453 = 52446888248.86;
+  K454 = 106424.0;
+  K455 = 764620880266004.0;
+  K456 = 38400682026.02;
+  K457 = 308248648420000.8442;
+  K458 = 3648.62;
+  K459 = 804226664040.4204;
+  K460 = 766204026044.62;
+  K461 = 2662460602268882880.4242;
+  K462 = 126626264084204.0206;
+  K463 = 822204020640820.28;
+  K464 = 5686886.0;
+  K465 = 1662600668002206.0;
+  K466 = 662.0;
+  K467 = 2286846.0066;
+  K468 = 4060202.44;
+  K469 = 3400608008202860.0;
+  K470 = 5442400022880448684.0488;
+  K471 = 92246800428028.46;
+  K472 = 324462824.0;
+  K473 = 90004446686.02;
+  K474 = 908.0468;
+  K475 = 5220600868.20;
+  K476 = 7248.8224;
+  K477 = 442406082.88;
+  K478 = 804262.0;
+  K479 = 3442622660844660680.0;
+  K480 = 6826266024606206204.28;
+  K481 = 660220000060.0;
+  K482 = 9.4804;
+  K483 = 24.8408;
+  K484 = 246220848.0;
+  K485 = 960486688.0060;
+  K486 = 62226.0;
+  K487 = 5640.0;
+  K488 = 66662.0;
+  K489 = 928222008200.4624;
+  K490 = 8268244.0;
+  K491 = 686840804.0;
+  K492 = 7.6424;
+  K493 = 140228424.86;
+  K494 = 420224242884.0;
+  K495 = 544242.46;
+  K496 = 38848406204266.26;
+  K497 = 2008.64;
+  K498 = 34808.8446;
+  K499 = 43428620.60;
+  K500 = 202644.0;
+  K501 = 70460448888.0;
+  K502 = 9040026.0;
+  K503 = 7244602842.0;
+  K504 = 50684.04;
+  K505 = 148208424.0;
+  K506 = 48086.6816;
+  K507 = 124468060.0;
+  K508 = 78442800220264262.0;
+  K509 = 76426006.0;
+  K510 = 224628468628228.68;
+  K511 = 64846.20;
+  K512 = 642.2424;
+  K513 = 1268468246806.24;
+  K514 = 744408.26;
+  K515 = 64684486846602402.0;
+  K516 = 84880082.0;
+  K517 = 8246822856.02;
+  K518 = 9222.0;
+  K519 = 528480424882468.66;
+  K520 = 82224202424064248.0;
+  K521 = 54648.66;
+  K522 = 7.24;
+  K523 = 882808660.0;
+  K524 = 74404862.4080;
+  K525 = 708662622.0642;
+  K526 = 3040426272022882.0;
+  K527 = 7.0;
+  K528 = 928042024.0;
+  K529 = 980224826086.8804;
+  K530 = 3446000264442028600.84;
+  K531 = 308002428.0;
+  K532 = 3640480642868284.0;
+  K533 = 966862688.62;
+  K534 = 34.0;
+  K535 = 402.0;
+  K536 = 5220264400.0484;
+  K537 = 1400.0;
+  K538 = 780024689826208.42;
+  K539 = 640860240440488.88;
+  K540 = 126462.68;
+  K541 = 4886040448206664488.0;
+  K542 = 82220244404082624.0264;
+  K543 = 644820442640.0;
+  K544 = 84884.64;
+  K545 = 4882666884622284.2264;
+  K546 = 86086020228.0;
+  K547 = 6442244068240.82;
+  K548 = 386864.08;
+  K549 = 8488286408.44;
+  K550 = 88020.68;
+  K551 = 9860062244688018466.0;
+  K552 = 9648226648826.8488;
+  K553 = 862080082042420.68;
+  K554 = 2208.8622;
+  K555 = 7420.22;
+  K556 = 682808820202648862.46;
+  K557 = 76468600.0;
+  K558 = 24444200.2608;
+  K559 = 568600.24;
+  K560 = 106800420406.0;
+  K561 = 92628.24;
+  K562 = 16384.0;
+  K563 = 9862.0;
+  K564 = 8666.0844;
+  K565 = 664408482862.04;
+  K566 = 92688022240048466.0420;
+  K567 = 1208026622.62;
+  K568 = 6864882202.88;
+  K569 = 700.0;
+  K570 = 986880688.0;
+  K571 = 36800.6608;
+  K572 = 58488880802.84;
+  K573 = 6842066824.0642;
+  K574 = 982046222820444.0;
+  K575 = 5.0248;
+  K576 = 6882482.60;
+  K577 = 346.0;
+  K578 = 28260666842842.0486;
+  K579 = 4086088602826288.24;
+  K580 = 5.0040;
+  K581 = 50248484668.0;
+  K582 = 8.4082;
+  K583 = 92824880268404.0;
+  K584 = 48642842600.2480;
+  K585 = 5080240.0;
+  K586 = 966642.8682;
+  K587 = 344886484.2006;
+  K588 = 504688.66;
+  K589 = 60866422228008080.40;
+  K590 = 586406686008082.6262;
+  K591 = 760824060006428484.4284;
+  K592 = 68264002004640.84;
+  K593 = 9.80;
+  K594 = 226.86;
+  K595 = 58064.0;
+  K596 = 9664.0;
+  K597 = 1428420426808882.0;
+  K598 = 64884422642.8402;
+  K599 = 5820.0;
+  K600 = 38888426660862860.0408;
+  K601 = 3004.24;
+  K602 = 72.8884;
+  K603 = 8088646840204.86;
+  K604 = 6408604686682.08;
+  K605 = 46.0;
+  K606 = 742066062664.8244;
+  K607 = 5028866002626.48;
+  K608 = 9040844828208280.0;
+  K609 = 662888246020664.4202;
+  K610 = 4046208220682444660.0;
+  K611 = 4844820.0;
+  K612 = 5082244.0404;
+  K613 = 2464686.8484;
+  K614 = 34080.2226;
+  K615 = 14220660206.0;
+  K616 = 3660.0;
+  K617 = 50822246026848004.0;
+  K618 = 18.44;
+  K619 = 2048082404600408.0;
+  K620 = 1262222622.0;
+  K621 = 26.0;
+  K622 = 9822426.6068;
+  K623 = 84.4820;
+  K624 = 3006284400006822800.44;
+  K625 = 38400602.4440;
+  K626 = 46600.4044;
+  K627 = 302088080002.82;
+  K628 = 86.0;
+  K629 = 62844466620666062.60;
+  K630 = 848206046440440684.68;
+  K631 = 980880000220480422.80;
+  K632 = 5.8880;
+  K633 = 17592186044415.0;
+  K634 = 4842248484.0848;
+  K635 = 160664840888.6402;
+  K636 = 382824024002684840.6266;
+  K637 = 86.0;
+  K638 = 126.44;
+  K639 = 1024084228888228.04;
+  K640 = 7260.4246;
+  K641 = 762648220884064.22;
+  K642 = 48608006668.84;
+  K643 = 16626202620082480.0;
+  K644 = 9046480.82;
+  K645 = 42.28;
+  K646 = 6216804.0;
+  K647 = 9264264.00;
+  K648 = 284226866480640.0;
+  K649 = 98.6402;
+  K650 = 9640226042068.8600;
+  K651 = 564648424.2066;
+  K652 = 8842244082424626.0;
+  K653 = 82244806424062.62;
+  K654 = 448882242268668.0;
+  K655 = 86000.0;
+  K656 = 8424820000840864422.4042;
+  K657 = 5022660288800.8202;
+  K658 = 602.24;
+  K659 = 304.08;
+  K660 = 360082646.24;
+  K661 = 842480620020860844.6608;
+  K662 = 3060426468424.0;
+  K663 = 20860242680.0;
+  K664 = 4280000004862444.46;
+  K665 = 94.0;
+  K666 = 4642664.4628;
+  K667 = 8.0620;
+  K668 = 8608.4688;
+  K669 = 2.0840;
+  K670 = 566806208084.2826;
+  K671 = 280282688486048226.0;
+  K672 = 762670468208684.0;
+  K673 = 30066224.0;
+  K674 = 28080.0;
+  K675 = 360822606.6624;
+  K676 = 486844066.0462;
+  K677 = 5026.66;
+  K678 = 2468884000086.0;
+  K679 = 206886680422468610.8248;
+  K680 = 20.0;
+  K681 = 4446886.0822;
+  K682 = 46.0644;
+  K683 = 128624262866262.42;
+  K684 = 74.66;
+  K685 = 80240220080.0;
+  K686 = 8020840.06;
+  K687 = 882380200280.2424;
+  K688 = 648826648.46;
+  K689 = 20402862268.0;
+  K690 = 4400688840840806.8828;
+  K691 = 626.08;
+  K692 = 640.6886;
+  K693 = 84920.42;
+  K694 = 68688662.0;
+  K695 = 7.0;
+  K696 = 34820680082.88;
+  K697 = 348086860886864324.40;
+  K698 = 186268000.0;
+  K699 = 4864.4628;
+begin
+end.
+== e04.dpr(11) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(15) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(17) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(18) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(20) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(32) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(33) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(40) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(41) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(52) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(55) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(59) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(63) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(66) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(86) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(88) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(92) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(106) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(112) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(114) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(117) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(120) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(122) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(126) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(128) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(130) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(134) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(140) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(142) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(153) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(154) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(158) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(167) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(172) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(179) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(180) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(182) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(185) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(187) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(188) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(192) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(199) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(203) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(204) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(207) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(209) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(212) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(214) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(221) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(223) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(224) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(227) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(228) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(229) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(230) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(235) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(252) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(253) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(261) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(265) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(270) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(273) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(277) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(278) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(280) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(282) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(286) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(292) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(301) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(302) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(307) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(310) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(313) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(323) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(327) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(328) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(332) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(333) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(335) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(344) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(346) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(349) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(356) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(361) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(363) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(369) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(370) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(371) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(372) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(375) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(378) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(386) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(391) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(402) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(409) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(414) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(433) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(436) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(440) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(445) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(450) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(452) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(465) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(474) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(483) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(484) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(512) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(519) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(524) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(534) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(545) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(546) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(549) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(555) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(560) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(570) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(583) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(593) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(595) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(604) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(614) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(621) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(628) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(633) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(634) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(635) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(640) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(643) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(660) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(665) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(668) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(675) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(683) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(694) W1066 Lost Extended floating point precision. Reduced to Double
+== e04.dpr(701) W1066 Lost Extended floating point precision. Reduced to Double
+### s04_extended_random_dcc32
+@@ e04.dpr
+program e04;
+{$WARN LOST_EXTENDED_PRECISION ON}
+const
+  K0 = 8.4880;
+  K1 = 188060288.0;
+  K2 = 88600868046444.0;
+  K3 = 88022682.0;
+  K4 = 9028428048860.04;
+  K5 = 7606480848.2402;
+  K6 = 2464808220.8402;
+  K7 = 7284440642848204202.6888;
+  K8 = 82286806.0;
+  K9 = 122042.84;
+  K10 = 2884822008484.0;
+  K11 = 6440284066028042882.2866;
+  K12 = 14200284.0;
+  K13 = 84242664242840606.24;
+  K14 = 9000026408446622244.88;
+  K15 = 2442626868.0;
+  K16 = 72084082688668404.0;
+  K17 = 5486.8242;
+  K18 = 960426.08;
+  K19 = 644444.24;
+  K20 = 82088.28;
+  K21 = 56066604008.0;
+  K22 = 54.0222;
+  K23 = 1.04;
+  K24 = 182064860.6222;
+  K25 = 462420.0;
+  K26 = 3082062086408.68;
+  K27 = 362224288808404.0;
+  K28 = 328684626242200466.0664;
+  K29 = 24888460604006442.4864;
+  K30 = 54462.48;
+  K31 = 222.28;
+  K32 = 2064608.8684;
+  K33 = 24266408.26;
+  K34 = 96.22;
+  K35 = 1264864022.24;
+  K36 = 4282206084882420046.4622;
+  K37 = 4428062040006402642.2262;
+  K38 = 760266.60;
+  K39 = 646640.0;
+  K40 = 98880020688.80;
+  K41 = 7844600684862286.0;
+  K42 = 56.0;
+  K43 = 3840246.0064;
+  K44 = 62.48;
+  K45 = 30228684482882.0;
+  K46 = 48002668622.0;
+  K47 = 7008424.60;
+  K48 = 728668688422682864.24;
+  K49 = 70086440082.02;
+  K50 = 5440882.0;
+  K51 = 8280202064042608282.0;
+  K52 = 12.0;
+  K53 = 3284424.88;
+  K54 = 2044.00;
+  K55 = 3220260826408880.4820;
+  K56 = 42666808666062.8842;
+  K57 = 6088684044280.24;
+  K58 = 98442066.0;
+  K59 = 4644220002264204.28;
+  K60 = 3046820.06;
+  K61 = 36062.2082;
+  K62 = 644048646282420282.4604;
+  K63 = 30420648428.0;
+  K64 = 4228264420.0;
+  K65 = 9.82;
+  K66 = 5046222864.0;
+  K67 = 604486842.0;
+  K68 = 806800422180042.0;
+  K69 = 4202422868444.0;
+  K70 = 662.0;
+  K71 = 68262884.02;
+  K72 = 48624220682.00;
+  K73 = 7.24;
+  K74 = 54402888826446.8026;
+  K75 = 8400248.60;
+  K76 = 606.4282;
+  K77 = 46880484202088.26;
+  K78 = 580242688404020.0402;
+  K79 = 40488662628.46;
+  K80 = 3440423242008.0444;
+  K81 = 8644264244686824.0;
+  K82 = 3262046680246822006.0;
+  K83 = 16.2682;
+  K84 = 448242606602022642.64;
+  K85 = 92864468.4642;
+  K86 = 6626.0;
+  K87 = 342204846808626.0240;
+  K88 = 2046246020000460.48;
+  K89 = 24060686448042.0;
+  K90 = 28.0;
+  K91 = 3208.800;
+  K92 = 244.0;
+  K93 = 1.2262;
+  K94 = 166824482606668.0;
+  K95 = 86286.2800;
+  K96 = 7882.0;
+  K97 = 648.0;
+  K98 = 9488486228000.0;
+  K99 = 866.0;
+  K100 = 66644.80;
+  K101 = 94208080.02;
+  K102 = 6444040000040222680.06;
+  K103 = 628048408.8426;
+  K104 = 142020388228282.0;
+  K105 = 5802468046824420.0;
+  K106 = 808242828644844.0482;
+  K107 = 2.80;
+  K108 = 348262082260686202.60;
+  K109 = 6282648.0;
+  K110 = 98822484068448468.0;
+  K111 = 824484406004286.0;
+  K112 = 222.00;
+  K113 = 445840022282842420.0;
+  K114 = 9.0;
+  K115 = 66460244048.0;
+  K116 = 4028262860280824628.0;
+  K117 = 262686.68;
+  K118 = 500008404242062020.48;
+  K119 = 760648424248000.4204;
+  K120 = 562646.88;
+  K121 = 360004228004080.0246;
+  K122 = 9622426008622284220.4202;
+  K123 = 440446.48;
+  K124 = 5864044822400060062.26;
+  K125 = 66.22;
+  K126 = 562440402086060866.0;
+  K127 = 8.24;
+  K128 = 746824028666.2440;
+  K129 = 36426208002.0;
+  K130 = 3080666002842660.0028;
+  K131 = 44204.22;
+  K132 = 94460624602.0;
+  K133 = 24244026062848.0;
+  K134 = 9046604622440.0;
+  K135 = 880026680822448.0;
+  K136 = 9228480420662888.42;
+  K137 = 900626.0;
+  K138 = 5242482862680004.64;
+  K139 = 18300.44;
+  K140 = 660662.0;
+  K141 = 626244284228.4284;
+  K142 = 400684662.42;
+  K143 = 14686420040.90;
+  K144 = 728006844884640.0488;
+  K145 = 82.80;
+  K146 = 12820868024622.8408;
+  K147 = 74666.2624;
+  K148 = 70.2442;
+  K149 = 6488484868684208244.0;
+  K150 = 50600820644268282.0;
+  K151 = 42428.2604;
+  K152 = 86240808406.0420;
+  K153 = 78840646284008480.0;
+  K154 = 1080824262006224.88;
+  K155 = 104280644886424.0;
+  K156 = 44268.0488;
+  K157 = 3.0;
+  K158 = 5428862202888.0;
+  K159 = 324.86;
+  K160 = 3488046884.6668;
+  K161 = 54002.0;
+  K162 = 24448.0;
+  K163 = 54868246020624002.2080;
+  K164 = 108680820824026.0;
+  K165 = 9202.80;
+  K166 = 820868048.6486;
+  K167 = 5.0;
+  K168 = 648866626006062426.44;
+  K169 = 102280880.0060;
+  K170 = 70802262860640.0026;
+  K171 = 7264806682.2480;
+  K172 = 6466064400228020.0;
+  K173 = 542028224426.6602;
+  K174 = 6202428.0242;
+  K175 = 9062284864446802.20;
+  K176 = 90240608088844248.60;
+  K177 = 5228640648680.0;
+  K178 = 3486424024428804266.4240;
+  K179 = 520480082826.0;
+  K180 = 96646244044442.28;
+  K181 = 508864468266822682.0;
+  K182 = 90440846.0;
+  K183 = 36420424424644608.84;
+  K184 = 9800602224068800046.08;
+  K185 = 9280846.46;
+  K186 = 564446.6860;
+  K187 = 404822424.2680;
+  K188 = 288230376151711743.0;
+  K189 = 5066688666408.46;
+  K190 = 58402408082026.8484;
+  K191 = 18664426220.0;
+  K192 = 56460664448.4224;
+  K193 = 78244842020.4820;
+  K194 = 38820862244.6484;
+  K195 = 9628408428686800860.66;
+  K196 = 768288260.0;
+  K197 = 84268.8842;
+  K198 = 49248840620462.0;
+  K199 = 92668820404200642.0;
+  K200 = 2282800446260448.0220;
+  K201 = 60.0;
+  K202 = 5040882268466440.0;
+  K203 = 3666646640640448886.08;
+  K204 = 384.0;
+  K205 = 4220622860262040.4846;
+  K206 = 3282.24;
+  K207 = 882.0;
+  K208 = 884664400882846268.40;
+  K209 = 5246.6248;
+  K210 = 5442048622882260822.2244;
+  K211 = 24804026224422.06;
+  K212 = 400442028260.28;
+  K213 = 8240.42;
+  K214 = 441462.2866;
+  K215 = 8260406848060642.0;
+  K216 = 78426.0;
+  K217 = 800620042086042864.24;
+  K218 = 3226824024.6008;
+  K219 = 4860086644006426880.82;
+  K220 = 82862206802026202.2886;
+  K221 = 7080828448942.0;
+  K222 = 504280002220.6044;
+  K223 = 886268066820624202.0;
+  K224 = 16022860642242262.2046;
+  K225 = 5082208448242880.64;
+  K226 = 7044080246040820024.26;
+  K227 = 54044460628242288.0;
+  K228 = 9.04;
+  K229 = 58446822284842.0;
+  K230 = 166666402664844.2442;
+  K231 = 320264620680824684.0;
+  K232 = 10.4088;
+  K233 = 8.0;
+  K234 = 824688264448.2666;
+  K235 = 7668.0;
+  K236 = 5442.0;
+  K237 = 66046648882.6088;
+  K238 = 86668262668064.0;
+  K239 = 24886.4882;
+  K240 = 1804.0;
+  K241 = 2.8466;
+  K242 = 18060440022420420.0;
+  K243 = 265660862244.0;
+  K244 = 684068266424062.48;
+  K245 = 8684.0888;
+  K246 = 6.06;
+  K247 = 964248.68;
+  K248 = 6808220664066880.80;
+  K249 = 504406882208060088.64;
+  K250 = 388000822944844.0026;
+  K251 = 240.4064;
+  K252 = 6060464666002.40;
+  K253 = 4204482484628.84;
+  K254 = 580.0;
+  K255 = 58224040442.0;
+  K256 = 2.0;
+  K257 = 5242848268642244662.0;
+  K258 = 224296824840.6224;
+  K259 = 70844080668.0;
+  K260 = 1084462426.42;
+  K261 = 6628244840808888.60;
+  K262 = 22866846020288.0;
+  K263 = 98.4806;
+  K264 = 8062.0;
+  K265 = 44.02;
+  K266 = 9462060684860400.20;
+  K267 = 1.0;
+  K268 = 3.8064;
+  K269 = 128444860486428466.84;
+  K270 = 6042460.20;
+  K271 = 80.08;
+  K272 = 984820.6848;
+  K273 = 986660000808864604.6064;
+  K274 = 6228042466000044804.6260;
+  K275 = 7282.4460;
+  K276 = 808644286066680880.4244;
+  K277 = 868642042.22;
+  K278 = 9664288640208848.2684;
+  K279 = 6780226820604062.0;
+  K280 = 940262442.0;
+  K281 = 64604.47;
+  K282 = 6484626808044206280.26;
+  K283 = 7.20;
+  K284 = 8848.42;
+  K285 = 708226682008222.6628;
+  K286 = 688408262084640.0;
+  K287 = 5286628040.0240;
+  K288 = 56622026440244668.0222;
+  K289 = 82.40;
+  K290 = 886688424.08;
+  K291 = 2.0;
+  K292 = 120.40;
+  K293 = 620688282266.46;
+  K294 = 5808226.0;
+  K295 = 126446802.6244;
+  K296 = 222266046.6020;
+  K297 = 24462800888664204.62;
+  K298 = 3462046866620808866.0868;
+  K299 = 46224022442.6860;
+  K300 = 94.0;
+  K301 = 664.62;
+  K302 = 3604244024.2827;
+  K303 = 980468424004424808.08;
+  K304 = 640460444244.0;
+  K305 = 126464288282046.0;
+  K306 = 1844262886404246.0228;
+  K307 = 404.0880;
+  K308 = 702820860.0;
+  K309 = 7640080024882064248.80;
+  K310 = 6248.60;
+  K311 = 26030.08;
+  K312 = 1688068420088.68;
+  K313 = 1060.0;
+  K314 = 3404.4660;
+  K315 = 308280068224.4660;
+  K316 = 926066482.6086;
+  K317 = 8082004424066.0;
+  K318 = 6242.0;
+  K319 = 3228226822820686.60;
+  K320 = 5002840.0;
+  K321 = 28802868248828608.0;
+  K322 = 62.82;
+  K323 = 4022048004224884.04;
+  K324 = 3660402804446200.68;
+  K325 = 24244862808.0;
+  K326 = 9684008844688424.0;
+  K327 = 208.4888;
+  K328 = 3464440822846680.4068;
+  K329 = 22260862044204888.2864;
+  K330 = 7860.84;
+  K331 = 4486804660802066.4008;
+  K332 = 6.48;
+  K333 = 100086.0;
+  K334 = 10224.6608;
+  K335 = 762822468824.4806;
+  K336 = 142886046840.4280;
+  K337 = 40446828880446.06;
+  K338 = 74204480042.0002;
+  K339 = 4844.40;
+  K340 = 9020662064880844020.0;
+  K341 = 6268828.80;
+  K342 = 8288664646044480.48;
+  K343 = 28684.86;
+  K344 = 9264066224.02;
+  K345 = 5440424608842828.88;
+  K346 = 366.48;
+  K347 = 8008.82;
+  K348 = 9206488208664224.0;
+  K349 = 1648866.6020;
+  K350 = 2.0;
+  K351 = 7626.20;
+  K352 = 546268.68622;
+  K353 = 800684404842246.64;
+  K354 = 48.2846;
+  K355 = 5886886600640.4240;
+  K356 = 84.64;
+  K357 = 2406848080646462880.0;
+  K358 = 244266.6480;
+  K359 = 88024868006842820.6088;
+  K360 = 66846624240806.2820;
+  K361 = 362003.0;
+  K362 = 1008468.0642;
+  K363 = 1060804.60;
+  K364 = 1242260.2088;
+  K365 = 4002840020066866242.44;
+  K366 = 6684888688042260482.0;
+  K367 = 968622420628448066.0;
+  K368 = 52846044662866622.26;
+  K369 = 548.0;
+  K370 = 222804006044.0;
+  K371 = 888206824084246624.86;
+  K372 = 8822.8286;
+  K373 = 5242080046006.08;
+  K374 = 362866208840846866.04;
+  K375 = 98.2440;
+  K376 = 36.0;
+  K377 = 54082208222026.62;
+  K378 = 32488226468242648.0;
+  K379 = 762.0;
+  K380 = 6882822.0;
+  K381 = 980828422.40;
+  K382 = 70820828446824440.4200;
+  K383 = 566842.40;
+  K384 = 9262862868.46;
+  K385 = 7802.0;
+  K386 = 3840204.80;
+  K387 = 26466460202286648.6668;
+  K388 = 8886882.8400;
+  K389 = 702664000026.68;
+  K390 = 34802862468804.2648;
+  K391 = 1624020226.6882;
+  K392 = 646408662868.0;
+  K393 = 92226084.62;
+  K394 = 624066.0;
+  K395 = 622680862268820.68;
+  K396 = 260682846860.06;
+  K397 = 1462844086282802.0;
+  K398 = 980668006022624004.0;
+  K399 = 5460806.0;
+  K400 = 28204682.0;
+  K401 = 9240880228228.22;
+  K402 = 36868660202.0;
+  K403 = 32282420.66;
+  K404 = 22882802.6206;
+  K405 = 148860446080826286.24;
+  K406 = 7222688226026.8602;
+  K407 = 2044628400.22;
+  K408 = 20.46;
+  K409 = 280.66;
+  K410 = 22200224042402668.80;
+  K411 = 74246286220600.40;
+  K412 = 2048204848.22;
+  K413 = 84.0;
+  K414 = 202220482.68;
+  K415 = 926860604.0;
+  K416 = 22.0;
+  K417 = 462006826002.80;
+  K418 = 4.4648;
+  K419 = 40068064642660.86;
+  K420 = 524206468802.0;
+  K421 = 9428042.84;
+  K422 = 648464220484040.84;
+  K423 = 76808.64;
+  K424 = 660.0624;
+  K425 = 384402.0;
+  K426 = 2.0;
+  K427 = 6086442482082.40;
+  K428 = 9448.2046;
+  K429 = 8020082422230466.48;
+  K430 = 2.6088;
+  K431 = 9020644608.80;
+  K432 = 200084444206602648.0248;
+  K433 = 56.0;
+  K434 = 9806260.0;
+  K435 = 3.0;
+  K436 = 2240484020084480.2246;
+  K437 = 322202608620.68;
+  K438 = 2004260628.26;
+  K439 = 222624202.4860;
+  K440 = 964886.6888;
+  K441 = 9288864886024208288.0;
+  K442 = 628609466.0;
+  K443 = 908464024.4822;
+  K444 = 1068246442.8842;
+  K445 = 3.04;
+  K446 = 420242608088840004.00;
+  K447 = 88624020462448.0;
+  K448 = 8268244402664666684.24;
+  K449 = 8222062.0866;
+  K450 = 8662.4620;
+  K451 = 1260.8024;
+  K452 = 74208.40;
+  K453 = 52446888248.86;
+  K454 = 106424.0;
+  K455 = 764620880266004.0;
+  K456 = 38400682026.02;
+  K457 = 308248648420000.8442;
+  K458 = 3648.62;
+  K459 = 804226664040.4204;
+  K460 = 766204026044.62;
+  K461 = 2662460602268882880.4242;
+  K462 = 126626264084204.0206;
+  K463 = 822204020640820.28;
+  K464 = 5686886.0;
+  K465 = 1662600668002206.0;
+  K466 = 662.0;
+  K467 = 2286846.0066;
+  K468 = 4060202.44;
+  K469 = 3400608008202860.0;
+  K470 = 5442400022880448684.0488;
+  K471 = 92246800428028.46;
+  K472 = 324462824.0;
+  K473 = 90004446686.02;
+  K474 = 908.0468;
+  K475 = 5220600868.20;
+  K476 = 7248.8224;
+  K477 = 442406082.88;
+  K478 = 804262.0;
+  K479 = 3442622660844660680.0;
+  K480 = 6826266024606206204.28;
+  K481 = 660220000060.0;
+  K482 = 9.4804;
+  K483 = 24.8408;
+  K484 = 246220848.0;
+  K485 = 960486688.0060;
+  K486 = 62226.0;
+  K487 = 5640.0;
+  K488 = 66662.0;
+  K489 = 928222008200.4624;
+  K490 = 8268244.0;
+  K491 = 686840804.0;
+  K492 = 7.6424;
+  K493 = 140228424.86;
+  K494 = 420224242884.0;
+  K495 = 544242.46;
+  K496 = 38848406204266.26;
+  K497 = 2008.64;
+  K498 = 34808.8446;
+  K499 = 43428620.60;
+  K500 = 202644.0;
+  K501 = 70460448888.0;
+  K502 = 9040026.0;
+  K503 = 7244602842.0;
+  K504 = 50684.04;
+  K505 = 148208424.0;
+  K506 = 48086.6816;
+  K507 = 124468060.0;
+  K508 = 78442800220264262.0;
+  K509 = 76426006.0;
+  K510 = 224628468628228.68;
+  K511 = 64846.20;
+  K512 = 642.2424;
+  K513 = 1268468246806.24;
+  K514 = 744408.26;
+  K515 = 64684486846602402.0;
+  K516 = 84880082.0;
+  K517 = 8246822856.02;
+  K518 = 9222.0;
+  K519 = 528480424882468.66;
+  K520 = 82224202424064248.0;
+  K521 = 54648.66;
+  K522 = 7.24;
+  K523 = 882808660.0;
+  K524 = 74404862.4080;
+  K525 = 708662622.0642;
+  K526 = 3040426272022882.0;
+  K527 = 7.0;
+  K528 = 928042024.0;
+  K529 = 980224826086.8804;
+  K530 = 3446000264442028600.84;
+  K531 = 308002428.0;
+  K532 = 3640480642868284.0;
+  K533 = 966862688.62;
+  K534 = 34.0;
+  K535 = 402.0;
+  K536 = 5220264400.0484;
+  K537 = 1400.0;
+  K538 = 780024689826208.42;
+  K539 = 640860240440488.88;
+  K540 = 126462.68;
+  K541 = 4886040448206664488.0;
+  K542 = 82220244404082624.0264;
+  K543 = 644820442640.0;
+  K544 = 84884.64;
+  K545 = 4882666884622284.2264;
+  K546 = 86086020228.0;
+  K547 = 6442244068240.82;
+  K548 = 386864.08;
+  K549 = 8488286408.44;
+  K550 = 88020.68;
+  K551 = 9860062244688018466.0;
+  K552 = 9648226648826.8488;
+  K553 = 862080082042420.68;
+  K554 = 2208.8622;
+  K555 = 7420.22;
+  K556 = 682808820202648862.46;
+  K557 = 76468600.0;
+  K558 = 24444200.2608;
+  K559 = 568600.24;
+  K560 = 106800420406.0;
+  K561 = 92628.24;
+  K562 = 16384.0;
+  K563 = 9862.0;
+  K564 = 8666.0844;
+  K565 = 664408482862.04;
+  K566 = 92688022240048466.0420;
+  K567 = 1208026622.62;
+  K568 = 6864882202.88;
+  K569 = 700.0;
+  K570 = 986880688.0;
+  K571 = 36800.6608;
+  K572 = 58488880802.84;
+  K573 = 6842066824.0642;
+  K574 = 982046222820444.0;
+  K575 = 5.0248;
+  K576 = 6882482.60;
+  K577 = 346.0;
+  K578 = 28260666842842.0486;
+  K579 = 4086088602826288.24;
+  K580 = 5.0040;
+  K581 = 50248484668.0;
+  K582 = 8.4082;
+  K583 = 92824880268404.0;
+  K584 = 48642842600.2480;
+  K585 = 5080240.0;
+  K586 = 966642.8682;
+  K587 = 344886484.2006;
+  K588 = 504688.66;
+  K589 = 60866422228008080.40;
+  K590 = 586406686008082.6262;
+  K591 = 760824060006428484.4284;
+  K592 = 68264002004640.84;
+  K593 = 9.80;
+  K594 = 226.86;
+  K595 = 58064.0;
+  K596 = 9664.0;
+  K597 = 1428420426808882.0;
+  K598 = 64884422642.8402;
+  K599 = 5820.0;
+  K600 = 38888426660862860.0408;
+  K601 = 3004.24;
+  K602 = 72.8884;
+  K603 = 8088646840204.86;
+  K604 = 6408604686682.08;
+  K605 = 46.0;
+  K606 = 742066062664.8244;
+  K607 = 5028866002626.48;
+  K608 = 9040844828208280.0;
+  K609 = 662888246020664.4202;
+  K610 = 4046208220682444660.0;
+  K611 = 4844820.0;
+  K612 = 5082244.0404;
+  K613 = 2464686.8484;
+  K614 = 34080.2226;
+  K615 = 14220660206.0;
+  K616 = 3660.0;
+  K617 = 50822246026848004.0;
+  K618 = 18.44;
+  K619 = 2048082404600408.0;
+  K620 = 1262222622.0;
+  K621 = 26.0;
+  K622 = 9822426.6068;
+  K623 = 84.4820;
+  K624 = 3006284400006822800.44;
+  K625 = 38400602.4440;
+  K626 = 46600.4044;
+  K627 = 302088080002.82;
+  K628 = 86.0;
+  K629 = 62844466620666062.60;
+  K630 = 848206046440440684.68;
+  K631 = 980880000220480422.80;
+  K632 = 5.8880;
+  K633 = 17592186044415.0;
+  K634 = 4842248484.0848;
+  K635 = 160664840888.6402;
+  K636 = 382824024002684840.6266;
+  K637 = 86.0;
+  K638 = 126.44;
+  K639 = 1024084228888228.04;
+  K640 = 7260.4246;
+  K641 = 762648220884064.22;
+  K642 = 48608006668.84;
+  K643 = 16626202620082480.0;
+  K644 = 9046480.82;
+  K645 = 42.28;
+  K646 = 6216804.0;
+  K647 = 9264264.00;
+  K648 = 284226866480640.0;
+  K649 = 98.6402;
+  K650 = 9640226042068.8600;
+  K651 = 564648424.2066;
+  K652 = 8842244082424626.0;
+  K653 = 82244806424062.62;
+  K654 = 448882242268668.0;
+  K655 = 86000.0;
+  K656 = 8424820000840864422.4042;
+  K657 = 5022660288800.8202;
+  K658 = 602.24;
+  K659 = 304.08;
+  K660 = 360082646.24;
+  K661 = 842480620020860844.6608;
+  K662 = 3060426468424.0;
+  K663 = 20860242680.0;
+  K664 = 4280000004862444.46;
+  K665 = 94.0;
+  K666 = 4642664.4628;
+  K667 = 8.0620;
+  K668 = 8608.4688;
+  K669 = 2.0840;
+  K670 = 566806208084.2826;
+  K671 = 280282688486048226.0;
+  K672 = 762670468208684.0;
+  K673 = 30066224.0;
+  K674 = 28080.0;
+  K675 = 360822606.6624;
+  K676 = 486844066.0462;
+  K677 = 5026.66;
+  K678 = 2468884000086.0;
+  K679 = 206886680422468610.8248;
+  K680 = 20.0;
+  K681 = 4446886.0822;
+  K682 = 46.0644;
+  K683 = 128624262866262.42;
+  K684 = 74.66;
+  K685 = 80240220080.0;
+  K686 = 8020840.06;
+  K687 = 882380200280.2424;
+  K688 = 648826648.46;
+  K689 = 20402862268.0;
+  K690 = 4400688840840806.8828;
+  K691 = 626.08;
+  K692 = 640.6886;
+  K693 = 84920.42;
+  K694 = 68688662.0;
+  K695 = 7.0;
+  K696 = 34820680082.88;
+  K697 = 348086860886864324.40;
+  K698 = 186268000.0;
+  K699 = 4864.4628;
+begin
+end.
+### t01_unsafe_repeats rtl
+@@ u01.dpr
+program u01;
+{$WARN UNSAFE_CODE ON}
+type
+  PR = ^TR;
+  TR = record A, B: Integer; N: PR; end;
+  PPI = ^PInteger;
+function F2(A, B: Integer): Integer; begin Result := A + B; end;
+procedure PV(var C: Char); begin end;
+procedure T1;
+var
+  I, J: Integer;
+  P, Q: PInteger;
+  PP: PPI;
+  R: PR;
+  X: Pointer;
+  S, S2: string;
+begin
+  I := P^ + P^;
+  I := P^ +
+    P^;
+  I := P^ + Q^;
+  I := P^ + Q^ + P^;
+  I := P^; J := P^;
+  I := P^; J := Q^;
+  I := F2(P^, P^);
+  I := F2(P^, Q^);
+  I := F2(P^,
+    P^);
+  I := PP^^;
+  I := PP^^ + PP^^;
+  I := R^.A + R^.B;
+  I := R^.N^.A;
+  I := R.A + R.B;
+  P^ := P^;
+  P^ := Q^;
+  P^ := P^ + 1;
+  X := @I; X := @J;
+  X := @I; X := @I;
+  X := Pointer(NativeInt(@I) + NativeInt(@I));
+  X := Pointer(NativeInt(@I) + NativeInt(@J));
+  X := @P^;
+  X := @R^.A;
+  X := Addr(I); X := Addr(J);
+  X := Addr(I); X := @I;
+  PV(S[1]); PV(S[1]);
+  PV(S[1]); PV(S2[1]);
+  PV(S[1]); PV(S[2]);
+  S[1] := 'a'; S[2] := 'b';
+  S[1] := 'a';
+  S[1] := S[2];
+  GetMem(X, 1); GetMem(X, 2);
+  GetMem(X, 1); FreeMem(X);
+  if P^ = P^ then I := P^;
+  if P^ = Q^ then I := P^;
+  while P^ > Q^ do Dec(P^);
+  Inc(P^); Inc(P^);
+  I := P^ * P^ + P^ * P^;
+  I := (P^) + (P^);
+  I := P^ + PInteger(X)^;
+  I := PInteger(X)^ + PInteger(X)^;
+  I := P^ + R^.A;
+end;
+begin
+end.
+== u01.dpr(18) W1047 Unsafe code '^ operator'
+== u01.dpr(19) W1047 Unsafe code '^ operator'
+== u01.dpr(20) W1047 Unsafe code '^ operator'
+== u01.dpr(21) W1047 Unsafe code '^ operator'
+== u01.dpr(22) W1047 Unsafe code '^ operator'
+== u01.dpr(23) W1047 Unsafe code '^ operator'
+== u01.dpr(24) W1047 Unsafe code '^ operator'
+== u01.dpr(25) W1047 Unsafe code '^ operator'
+== u01.dpr(26) W1047 Unsafe code '^ operator'
+== u01.dpr(27) W1047 Unsafe code '^ operator'
+== u01.dpr(28) W1047 Unsafe code '^ operator'
+== u01.dpr(29) W1047 Unsafe code '^ operator'
+== u01.dpr(30) W1047 Unsafe code '^ operator'
+== u01.dpr(31) W1047 Unsafe code '^ operator'
+== u01.dpr(32) W1047 Unsafe code '^ operator'
+== u01.dpr(34) W1047 Unsafe code '^ operator'
+== u01.dpr(35) W1047 Unsafe code '^ operator'
+== u01.dpr(36) W1047 Unsafe code '^ operator'
+== u01.dpr(37) W1047 Unsafe code '@ operator'
+== u01.dpr(38) W1047 Unsafe code '@ operator'
+== u01.dpr(39) W1047 Unsafe code '@ operator'
+== u01.dpr(40) W1047 Unsafe code '@ operator'
+== u01.dpr(41) W1047 Unsafe code '^ operator'
+== u01.dpr(41) W1047 Unsafe code '@ operator'
+== u01.dpr(42) W1047 Unsafe code '^ operator'
+== u01.dpr(42) W1047 Unsafe code '@ operator'
+== u01.dpr(43) W1047 Unsafe code 'Addr'
+== u01.dpr(44) W1047 Unsafe code 'Addr'
+== u01.dpr(44) W1047 Unsafe code '@ operator'
+== u01.dpr(45) W1047 Unsafe code 'String index to var param'
+== u01.dpr(46) W1047 Unsafe code 'String index to var param'
+== u01.dpr(47) W1047 Unsafe code 'String index to var param'
+== u01.dpr(48) W1047 Unsafe code 'String index to var param'
+== u01.dpr(49) W1047 Unsafe code 'String index to var param'
+== u01.dpr(50) W1047 Unsafe code 'String index to var param'
+== u01.dpr(51) W1047 Unsafe code 'GetMem'
+== u01.dpr(52) W1047 Unsafe code 'GetMem'
+== u01.dpr(52) W1047 Unsafe code 'FreeMem'
+== u01.dpr(53) W1047 Unsafe code '^ operator'
+== u01.dpr(54) W1047 Unsafe code '^ operator'
+== u01.dpr(55) W1047 Unsafe code '^ operator'
+== u01.dpr(56) W1047 Unsafe code '^ operator'
+== u01.dpr(57) W1047 Unsafe code '^ operator'
+== u01.dpr(58) W1047 Unsafe code '^ operator'
+== u01.dpr(59) W1047 Unsafe code '^ operator'
+== u01.dpr(60) W1047 Unsafe code '^ operator'
+== u01.dpr(61) W1047 Unsafe code '^ operator'
+### t01_unsafe_repeats_dcc32 rtl
+@@ u01.dpr
+program u01;
+{$WARN UNSAFE_CODE ON}
+type
+  PR = ^TR;
+  TR = record A, B: Integer; N: PR; end;
+  PPI = ^PInteger;
+function F2(A, B: Integer): Integer; begin Result := A + B; end;
+procedure PV(var C: Char); begin end;
+procedure T1;
+var
+  I, J: Integer;
+  P, Q: PInteger;
+  PP: PPI;
+  R: PR;
+  X: Pointer;
+  S, S2: string;
+begin
+  I := P^ + P^;
+  I := P^ +
+    P^;
+  I := P^ + Q^;
+  I := P^ + Q^ + P^;
+  I := P^; J := P^;
+  I := P^; J := Q^;
+  I := F2(P^, P^);
+  I := F2(P^, Q^);
+  I := F2(P^,
+    P^);
+  I := PP^^;
+  I := PP^^ + PP^^;
+  I := R^.A + R^.B;
+  I := R^.N^.A;
+  I := R.A + R.B;
+  P^ := P^;
+  P^ := Q^;
+  P^ := P^ + 1;
+  X := @I; X := @J;
+  X := @I; X := @I;
+  X := Pointer(NativeInt(@I) + NativeInt(@I));
+  X := Pointer(NativeInt(@I) + NativeInt(@J));
+  X := @P^;
+  X := @R^.A;
+  X := Addr(I); X := Addr(J);
+  X := Addr(I); X := @I;
+  PV(S[1]); PV(S[1]);
+  PV(S[1]); PV(S2[1]);
+  PV(S[1]); PV(S[2]);
+  S[1] := 'a'; S[2] := 'b';
+  S[1] := 'a';
+  S[1] := S[2];
+  GetMem(X, 1); GetMem(X, 2);
+  GetMem(X, 1); FreeMem(X);
+  if P^ = P^ then I := P^;
+  if P^ = Q^ then I := P^;
+  while P^ > Q^ do Dec(P^);
+  Inc(P^); Inc(P^);
+  I := P^ * P^ + P^ * P^;
+  I := (P^) + (P^);
+  I := P^ + PInteger(X)^;
+  I := PInteger(X)^ + PInteger(X)^;
+  I := P^ + R^.A;
+end;
+begin
+end.
+== u01.dpr(18) W1047 Unsafe code '^ operator'
+== u01.dpr(19) W1047 Unsafe code '^ operator'
+== u01.dpr(20) W1047 Unsafe code '^ operator'
+== u01.dpr(21) W1047 Unsafe code '^ operator'
+== u01.dpr(22) W1047 Unsafe code '^ operator'
+== u01.dpr(23) W1047 Unsafe code '^ operator'
+== u01.dpr(24) W1047 Unsafe code '^ operator'
+== u01.dpr(25) W1047 Unsafe code '^ operator'
+== u01.dpr(26) W1047 Unsafe code '^ operator'
+== u01.dpr(27) W1047 Unsafe code '^ operator'
+== u01.dpr(28) W1047 Unsafe code '^ operator'
+== u01.dpr(29) W1047 Unsafe code '^ operator'
+== u01.dpr(30) W1047 Unsafe code '^ operator'
+== u01.dpr(31) W1047 Unsafe code '^ operator'
+== u01.dpr(32) W1047 Unsafe code '^ operator'
+== u01.dpr(34) W1047 Unsafe code '^ operator'
+== u01.dpr(35) W1047 Unsafe code '^ operator'
+== u01.dpr(36) W1047 Unsafe code '^ operator'
+== u01.dpr(37) W1047 Unsafe code '@ operator'
+== u01.dpr(38) W1047 Unsafe code '@ operator'
+== u01.dpr(39) W1047 Unsafe code '@ operator'
+== u01.dpr(40) W1047 Unsafe code '@ operator'
+== u01.dpr(41) W1047 Unsafe code '^ operator'
+== u01.dpr(41) W1047 Unsafe code '@ operator'
+== u01.dpr(42) W1047 Unsafe code '^ operator'
+== u01.dpr(42) W1047 Unsafe code '@ operator'
+== u01.dpr(43) W1047 Unsafe code 'Addr'
+== u01.dpr(44) W1047 Unsafe code 'Addr'
+== u01.dpr(44) W1047 Unsafe code '@ operator'
+== u01.dpr(45) W1047 Unsafe code 'String index to var param'
+== u01.dpr(46) W1047 Unsafe code 'String index to var param'
+== u01.dpr(47) W1047 Unsafe code 'String index to var param'
+== u01.dpr(48) W1047 Unsafe code 'String index to var param'
+== u01.dpr(49) W1047 Unsafe code 'String index to var param'
+== u01.dpr(50) W1047 Unsafe code 'String index to var param'
+== u01.dpr(51) W1047 Unsafe code 'GetMem'
+== u01.dpr(52) W1047 Unsafe code 'GetMem'
+== u01.dpr(52) W1047 Unsafe code 'FreeMem'
+== u01.dpr(53) W1047 Unsafe code '^ operator'
+== u01.dpr(54) W1047 Unsafe code '^ operator'
+== u01.dpr(55) W1047 Unsafe code '^ operator'
+== u01.dpr(56) W1047 Unsafe code '^ operator'
+== u01.dpr(57) W1047 Unsafe code '^ operator'
+== u01.dpr(58) W1047 Unsafe code '^ operator'
+== u01.dpr(59) W1047 Unsafe code '^ operator'
+== u01.dpr(60) W1047 Unsafe code '^ operator'
+== u01.dpr(61) W1047 Unsafe code '^ operator'
+### t02_unsafe_shapes rtl
+@@ u02.dpr
+program u02;
+{$WARN UNSAFE_CODE ON}
+type
+  TProc = procedure;
+  TMeth = procedure of object;
+  PR = ^TR;
+  TR = record A: Integer; S: string; P: PInteger; end;
+  TArr = array[0..3] of Integer;
+  PArr = ^TArr;
+  TC = class
+    F: Integer;
+    FS: string;
+    procedure M;
+    class procedure CM;
+    property PS: string read FS write FS;
+  end;
+  TG<T> = class
+    F: T;
+    function Ad: Pointer;
+  end;
+procedure Plain; begin end;
+function Fn: Integer; begin Result := 0; end;
+procedure PV(var C: Char); begin end;
+procedure PCh(C: Char); begin end;
+procedure PS(var S: string); begin end;
+procedure PP(P: Pointer); begin end;
+procedure PPC(P: PChar); begin end;
+var
+  GI: Integer;
+  GP: Pointer = @GI;
+  GQ: PInteger = @GI;
+const
+  CP: Pointer = @GI;
+procedure TC.M;
+var X: Pointer; Mt: TMeth;
+begin
+  X := @Self;
+  X := @F;
+  X := @Self.F;
+  Mt := M;
+  Mt := Self.M;
+  X := @TC.M;
+  FS[1] := 'a';
+  PV(FS[1]);
+end;
+class procedure TC.CM; begin end;
+function TG<T>.Ad: Pointer;
+begin
+  Result := @F;
+end;
+procedure T2;
+var
+  I: Integer;
+  P: PInteger;
+  X: Pointer;
+  Prc: TProc;
+  Mt: TMeth;
+  R: TR;
+  RP: PR;
+  A: TArr;
+  AP: PArr;
+  S: string;
+  SS: ShortString;
+  WS: WideString;
+  US: UnicodeString;
+  AS1: AnsiString;
+  RS: RawByteString;
+  U8: UTF8String;
+  PC: PChar;
+  C: TC;
+  D: array of Integer;
+  Ch: Char;
+  F: file;
+  N: Integer;
+  Buf: array[0..9] of Byte;
+begin
+  Prc := Plain;
+  Prc := @Plain;
+  X := @Prc;
+  X := @@Prc;
+  X := Addr(Plain);
+  X := Addr(Prc);
+  X := @Fn;
+  X := @R;
+  X := @R.A;
+  X := @A[1];
+  X := @A;
+  X := @D[0];
+  X := @C.F;
+  X := @RP^;
+  X := @RP.A;
+  X := @RP^.A;
+  X := @(I);
+  X := @PInteger(X)^;
+  I := RP.A;
+  I := RP^.A;
+  I := AP[1];
+  I := AP^[1];
+  I := (P)^;
+  I := PInteger(X)^;
+  I := R.P^;
+  I := RP.P^;
+  with RP^ do I := A;
+  with RP^, RP^ do I := A;
+  Ch := PC^;
+  Ch := PC[1];
+  PC^ := 'a';
+  Inc(P);
+  Inc(P^);
+  S[1] := 'a';
+  S[
+    1]
+    :=
+    'a';
+  SS[1] := 'a';
+  WS[1] := 'a';
+  US[1] := 'a';
+  AS1[1] := 'a';
+  RS[1] := 'a';
+  U8[1] := 'a';
+  R.S[1] := 'a';
+  RP.S[1] := 'a';
+  C.FS[1] := 'a';
+  Ch := S[1];
+  PCh(S[1]);
+  PS(S);
+  PP(@S[1]);
+  PPC(@S[1]);
+  PPC(PChar(S));
+  PV(R.S[1]);
+  PV(PC^);
+  PV(Ch);
+  Inc(S[1]);
+  Read(S[1]);
+  Str(I, S);
+  Val(S, I, N);
+  BlockRead(F, Buf, 1);
+  BlockRead(F, Buf, 1, N);
+  BlockWrite(F, Buf, 1);
+  BlockWrite(
+    F,
+    Buf, 1);
+  GetMem(X, 1);
+  ReallocMem(X, 2);
+  FreeMem(X);
+  FreeMem(X, 2);
+  X := Ptr(1);
+  New(P);
+  Dispose(P);
+  X := AllocMem(4);
+  Move(I, I, 1);
+  Move(P^, I, 1);
+  FillChar(I, 4, 0);
+  FillChar(P^, 4, 0);
+  FillChar(S[1], 4, 0);
+  FillChar(Pointer(S)^, 4, 0);
+  FillChar(SS[1], 4, 0);
+  X := @S;
+  X := Pointer(S);
+  X := Pointer(@S);
+  PPC(Addr(S[1]));
+  I := Integer(@I);
+  I := SizeOf(P^);
+  I := SizeOf(@I);
+  X := TypeInfo(Integer);
+  if Assigned(@Prc) then ;
+  if @Prc = nil then ;
+  if @Prc = @Plain then ;
+end;
+procedure Asm1; assembler;
+asm
+  nop
+end;
+begin
+end.
+== u02.dpr(30) W1047 Unsafe code '@ operator'
+== u02.dpr(31) W1047 Unsafe code '@ operator'
+== u02.dpr(33) W1047 Unsafe code '@ operator'
+== u02.dpr(37) W1047 Unsafe code '@ operator'
+== u02.dpr(38) W1047 Unsafe code '@ operator'
+== u02.dpr(39) W1047 Unsafe code '@ operator'
+== u02.dpr(43) W1047 Unsafe code 'String index to var param'
+== u02.dpr(44) W1047 Unsafe code 'String index to var param'
+== u02.dpr(49) W1047 Unsafe code '@ operator'
+== u02.dpr(80) W1047 Unsafe code '@ operator'
+== u02.dpr(81) W1047 Unsafe code 'Addr'
+== u02.dpr(82) W1047 Unsafe code 'Addr'
+== u02.dpr(84) W1047 Unsafe code '@ operator'
+== u02.dpr(85) W1047 Unsafe code '@ operator'
+== u02.dpr(86) W1047 Unsafe code '@ operator'
+== u02.dpr(87) W1047 Unsafe code '@ operator'
+== u02.dpr(88) W1047 Unsafe code '@ operator'
+== u02.dpr(89) W1047 Unsafe code '@ operator'
+== u02.dpr(90) W1047 Unsafe code '^ operator'
+== u02.dpr(90) W1047 Unsafe code '@ operator'
+== u02.dpr(91) W1047 Unsafe code '@ operator'
+== u02.dpr(92) W1047 Unsafe code '^ operator'
+== u02.dpr(92) W1047 Unsafe code '@ operator'
+== u02.dpr(93) W1047 Unsafe code '@ operator'
+== u02.dpr(94) W1047 Unsafe code '^ operator'
+== u02.dpr(94) W1047 Unsafe code '@ operator'
+== u02.dpr(96) W1047 Unsafe code '^ operator'
+== u02.dpr(98) W1047 Unsafe code '^ operator'
+== u02.dpr(99) W1047 Unsafe code '^ operator'
+== u02.dpr(100) W1047 Unsafe code '^ operator'
+== u02.dpr(101) W1047 Unsafe code '^ operator'
+== u02.dpr(102) W1047 Unsafe code '^ operator'
+== u02.dpr(103) W1047 Unsafe code '^ operator'
+== u02.dpr(104) W1047 Unsafe code '^ operator'
+== u02.dpr(105) W1047 Unsafe code '^ operator'
+== u02.dpr(107) W1047 Unsafe code '^ operator'
+== u02.dpr(109) W1047 Unsafe code '^ operator'
+== u02.dpr(110) W1047 Unsafe code 'String index to var param'
+== u02.dpr(114) W1047 Unsafe code 'String index to var param'
+== u02.dpr(116) W1047 Unsafe code 'String index to var param'
+== u02.dpr(117) W1047 Unsafe code 'String index to var param'
+== u02.dpr(118) W1047 Unsafe code 'String index to var param'
+== u02.dpr(119) W1047 Unsafe code 'String index to var param'
+== u02.dpr(120) W1047 Unsafe code 'String index to var param'
+== u02.dpr(121) W1047 Unsafe code 'String index to var param'
+== u02.dpr(122) W1047 Unsafe code 'String index to var param'
+== u02.dpr(123) W1047 Unsafe code 'String index to var param'
+== u02.dpr(127) W1047 Unsafe code '@ operator'
+== u02.dpr(127) W1047 Unsafe code 'String index to var param'
+== u02.dpr(128) W1047 Unsafe code '@ operator'
+== u02.dpr(128) W1047 Unsafe code 'String index to var param'
+== u02.dpr(130) W1047 Unsafe code 'String index to var param'
+== u02.dpr(131) W1047 Unsafe code '^ operator'
+== u02.dpr(133) W1047 Unsafe code 'String index to var param'
+== u02.dpr(137) W1047 Unsafe code 'BlockRead'
+== u02.dpr(138) W1047 Unsafe code 'BlockRead'
+== u02.dpr(139) W1047 Unsafe code 'BlockWrite'
+== u02.dpr(140) W1047 Unsafe code 'BlockWrite'
+== u02.dpr(143) W1047 Unsafe code 'GetMem'
+== u02.dpr(144) W1047 Unsafe code 'ReallocMem'
+== u02.dpr(145) W1047 Unsafe code 'FreeMem'
+== u02.dpr(146) W1047 Unsafe code 'FreeMem'
+== u02.dpr(147) W1047 Unsafe code 'Ptr'
+== u02.dpr(152) W1047 Unsafe code '^ operator'
+== u02.dpr(154) W1047 Unsafe code '^ operator'
+== u02.dpr(155) W1047 Unsafe code 'String index to var param'
+== u02.dpr(156) W1047 Unsafe code '^ operator'
+== u02.dpr(158) W1047 Unsafe code '@ operator'
+== u02.dpr(160) W1047 Unsafe code '@ operator'
+== u02.dpr(161) W1047 Unsafe code 'Addr'
+== u02.dpr(161) W1047 Unsafe code 'String index to var param'
+== u02.dpr(162) W1047 Unsafe code '@ operator'
+== u02.dpr(163) W1047 Unsafe code '^ operator'
+== u02.dpr(164) W1047 Unsafe code '@ operator'
+== u02.dpr(171) W1047 Unsafe code 'ASM'
+### t02_unsafe_shapes_dcc32 rtl
+@@ u02.dpr
+program u02;
+{$WARN UNSAFE_CODE ON}
+type
+  TProc = procedure;
+  TMeth = procedure of object;
+  PR = ^TR;
+  TR = record A: Integer; S: string; P: PInteger; end;
+  TArr = array[0..3] of Integer;
+  PArr = ^TArr;
+  TC = class
+    F: Integer;
+    FS: string;
+    procedure M;
+    class procedure CM;
+    property PS: string read FS write FS;
+  end;
+  TG<T> = class
+    F: T;
+    function Ad: Pointer;
+  end;
+procedure Plain; begin end;
+function Fn: Integer; begin Result := 0; end;
+procedure PV(var C: Char); begin end;
+procedure PCh(C: Char); begin end;
+procedure PS(var S: string); begin end;
+procedure PP(P: Pointer); begin end;
+procedure PPC(P: PChar); begin end;
+var
+  GI: Integer;
+  GP: Pointer = @GI;
+  GQ: PInteger = @GI;
+const
+  CP: Pointer = @GI;
+procedure TC.M;
+var X: Pointer; Mt: TMeth;
+begin
+  X := @Self;
+  X := @F;
+  X := @Self.F;
+  Mt := M;
+  Mt := Self.M;
+  X := @TC.M;
+  FS[1] := 'a';
+  PV(FS[1]);
+end;
+class procedure TC.CM; begin end;
+function TG<T>.Ad: Pointer;
+begin
+  Result := @F;
+end;
+procedure T2;
+var
+  I: Integer;
+  P: PInteger;
+  X: Pointer;
+  Prc: TProc;
+  Mt: TMeth;
+  R: TR;
+  RP: PR;
+  A: TArr;
+  AP: PArr;
+  S: string;
+  SS: ShortString;
+  WS: WideString;
+  US: UnicodeString;
+  AS1: AnsiString;
+  RS: RawByteString;
+  U8: UTF8String;
+  PC: PChar;
+  C: TC;
+  D: array of Integer;
+  Ch: Char;
+  F: file;
+  N: Integer;
+  Buf: array[0..9] of Byte;
+begin
+  Prc := Plain;
+  Prc := @Plain;
+  X := @Prc;
+  X := @@Prc;
+  X := Addr(Plain);
+  X := Addr(Prc);
+  X := @Fn;
+  X := @R;
+  X := @R.A;
+  X := @A[1];
+  X := @A;
+  X := @D[0];
+  X := @C.F;
+  X := @RP^;
+  X := @RP.A;
+  X := @RP^.A;
+  X := @(I);
+  X := @PInteger(X)^;
+  I := RP.A;
+  I := RP^.A;
+  I := AP[1];
+  I := AP^[1];
+  I := (P)^;
+  I := PInteger(X)^;
+  I := R.P^;
+  I := RP.P^;
+  with RP^ do I := A;
+  with RP^, RP^ do I := A;
+  Ch := PC^;
+  Ch := PC[1];
+  PC^ := 'a';
+  Inc(P);
+  Inc(P^);
+  S[1] := 'a';
+  S[
+    1]
+    :=
+    'a';
+  SS[1] := 'a';
+  WS[1] := 'a';
+  US[1] := 'a';
+  AS1[1] := 'a';
+  RS[1] := 'a';
+  U8[1] := 'a';
+  R.S[1] := 'a';
+  RP.S[1] := 'a';
+  C.FS[1] := 'a';
+  Ch := S[1];
+  PCh(S[1]);
+  PS(S);
+  PP(@S[1]);
+  PPC(@S[1]);
+  PPC(PChar(S));
+  PV(R.S[1]);
+  PV(PC^);
+  PV(Ch);
+  Inc(S[1]);
+  Read(S[1]);
+  Str(I, S);
+  Val(S, I, N);
+  BlockRead(F, Buf, 1);
+  BlockRead(F, Buf, 1, N);
+  BlockWrite(F, Buf, 1);
+  BlockWrite(
+    F,
+    Buf, 1);
+  GetMem(X, 1);
+  ReallocMem(X, 2);
+  FreeMem(X);
+  FreeMem(X, 2);
+  X := Ptr(1);
+  New(P);
+  Dispose(P);
+  X := AllocMem(4);
+  Move(I, I, 1);
+  Move(P^, I, 1);
+  FillChar(I, 4, 0);
+  FillChar(P^, 4, 0);
+  FillChar(S[1], 4, 0);
+  FillChar(Pointer(S)^, 4, 0);
+  FillChar(SS[1], 4, 0);
+  X := @S;
+  X := Pointer(S);
+  X := Pointer(@S);
+  PPC(Addr(S[1]));
+  I := Integer(@I);
+  I := SizeOf(P^);
+  I := SizeOf(@I);
+  X := TypeInfo(Integer);
+  if Assigned(@Prc) then ;
+  if @Prc = nil then ;
+  if @Prc = @Plain then ;
+end;
+procedure Asm1; assembler;
+asm
+  nop
+end;
+begin
+end.
+== u02.dpr(30) W1047 Unsafe code '@ operator'
+== u02.dpr(31) W1047 Unsafe code '@ operator'
+== u02.dpr(33) W1047 Unsafe code '@ operator'
+== u02.dpr(37) W1047 Unsafe code '@ operator'
+== u02.dpr(38) W1047 Unsafe code '@ operator'
+== u02.dpr(39) W1047 Unsafe code '@ operator'
+== u02.dpr(43) W1047 Unsafe code 'String index to var param'
+== u02.dpr(44) W1047 Unsafe code 'String index to var param'
+== u02.dpr(49) W1047 Unsafe code '@ operator'
+== u02.dpr(80) W1047 Unsafe code '@ operator'
+== u02.dpr(81) W1047 Unsafe code 'Addr'
+== u02.dpr(82) W1047 Unsafe code 'Addr'
+== u02.dpr(84) W1047 Unsafe code '@ operator'
+== u02.dpr(85) W1047 Unsafe code '@ operator'
+== u02.dpr(86) W1047 Unsafe code '@ operator'
+== u02.dpr(87) W1047 Unsafe code '@ operator'
+== u02.dpr(88) W1047 Unsafe code '@ operator'
+== u02.dpr(89) W1047 Unsafe code '@ operator'
+== u02.dpr(90) W1047 Unsafe code '^ operator'
+== u02.dpr(90) W1047 Unsafe code '@ operator'
+== u02.dpr(91) W1047 Unsafe code '@ operator'
+== u02.dpr(92) W1047 Unsafe code '^ operator'
+== u02.dpr(92) W1047 Unsafe code '@ operator'
+== u02.dpr(93) W1047 Unsafe code '@ operator'
+== u02.dpr(94) W1047 Unsafe code '^ operator'
+== u02.dpr(94) W1047 Unsafe code '@ operator'
+== u02.dpr(96) W1047 Unsafe code '^ operator'
+== u02.dpr(98) W1047 Unsafe code '^ operator'
+== u02.dpr(99) W1047 Unsafe code '^ operator'
+== u02.dpr(100) W1047 Unsafe code '^ operator'
+== u02.dpr(101) W1047 Unsafe code '^ operator'
+== u02.dpr(102) W1047 Unsafe code '^ operator'
+== u02.dpr(103) W1047 Unsafe code '^ operator'
+== u02.dpr(104) W1047 Unsafe code '^ operator'
+== u02.dpr(105) W1047 Unsafe code '^ operator'
+== u02.dpr(107) W1047 Unsafe code '^ operator'
+== u02.dpr(109) W1047 Unsafe code '^ operator'
+== u02.dpr(110) W1047 Unsafe code 'String index to var param'
+== u02.dpr(114) W1047 Unsafe code 'String index to var param'
+== u02.dpr(116) W1047 Unsafe code 'String index to var param'
+== u02.dpr(117) W1047 Unsafe code 'String index to var param'
+== u02.dpr(118) W1047 Unsafe code 'String index to var param'
+== u02.dpr(119) W1047 Unsafe code 'String index to var param'
+== u02.dpr(120) W1047 Unsafe code 'String index to var param'
+== u02.dpr(121) W1047 Unsafe code 'String index to var param'
+== u02.dpr(122) W1047 Unsafe code 'String index to var param'
+== u02.dpr(123) W1047 Unsafe code 'String index to var param'
+== u02.dpr(127) W1047 Unsafe code '@ operator'
+== u02.dpr(127) W1047 Unsafe code 'String index to var param'
+== u02.dpr(128) W1047 Unsafe code '@ operator'
+== u02.dpr(128) W1047 Unsafe code 'String index to var param'
+== u02.dpr(130) W1047 Unsafe code 'String index to var param'
+== u02.dpr(131) W1047 Unsafe code '^ operator'
+== u02.dpr(133) W1047 Unsafe code 'String index to var param'
+== u02.dpr(137) W1047 Unsafe code 'BlockRead'
+== u02.dpr(138) W1047 Unsafe code 'BlockRead'
+== u02.dpr(139) W1047 Unsafe code 'BlockWrite'
+== u02.dpr(140) W1047 Unsafe code 'BlockWrite'
+== u02.dpr(143) W1047 Unsafe code 'GetMem'
+== u02.dpr(144) W1047 Unsafe code 'ReallocMem'
+== u02.dpr(145) W1047 Unsafe code 'FreeMem'
+== u02.dpr(146) W1047 Unsafe code 'FreeMem'
+== u02.dpr(147) W1047 Unsafe code 'Ptr'
+== u02.dpr(152) W1047 Unsafe code '^ operator'
+== u02.dpr(154) W1047 Unsafe code '^ operator'
+== u02.dpr(155) W1047 Unsafe code 'String index to var param'
+== u02.dpr(156) W1047 Unsafe code '^ operator'
+== u02.dpr(158) W1047 Unsafe code '@ operator'
+== u02.dpr(160) W1047 Unsafe code '@ operator'
+== u02.dpr(161) W1047 Unsafe code 'Addr'
+== u02.dpr(161) W1047 Unsafe code 'String index to var param'
+== u02.dpr(162) W1047 Unsafe code '@ operator'
+== u02.dpr(163) W1047 Unsafe code '^ operator'
+== u02.dpr(164) W1047 Unsafe code '@ operator'
+== u02.dpr(171) W1047 Unsafe code 'ASM'
+### t03_unsafe_places rtl
+@@ u03.dpr
+program u03;
+{$WARN UNSAFE_CODE ON}
+type
+  TProc = procedure;
+  PRec = ^TRec;
+  TRec = record A: Integer; S: string; P: PInteger; end;
+  TC = class
+    FS: string;
+    property PS: string read FS write FS;
+  end;
+procedure PV(var C: Char); begin end;
+procedure PP(P: Pointer); begin end;
+procedure PPC(P: PChar); begin end;
+procedure PPW(var P: PChar); begin end;
+function FP(P: Pointer): Pointer; begin Result := P; end;
+procedure T3;
+var
+  I: Integer;
+  X: Pointer;
+  RP: PRec;
+  S: string;
+  PC: PChar;
+  PA: PAnsiChar;
+  AS1: AnsiString;
+  Ch: Char;
+  C: TC;
+begin
+  S[1] :=
+    'a'
+    ;
+  S[1]
+    := 'a';
+  S[1] {$WARN UNSAFE_CODE OFF} := {$WARN UNSAFE_CODE ON} 'a';
+  S[1] := {$WARN UNSAFE_CODE OFF} 'a' {$WARN UNSAFE_CODE ON};
+  S[1] := 'a' {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  {$WARN UNSAFE_CODE OFF} S[1] {$WARN UNSAFE_CODE ON} := 'a';
+  S[1 {$WARN UNSAFE_CODE OFF} ] {$WARN UNSAFE_CODE ON} := 'a';
+  PC := @S[1];
+  PC :=
+    @S[1]
+    ;
+  X := @S[1];
+  PA := @AS1[1];
+  PP(@S[1]);
+  PPC(@S[1]);
+  X := FP(@S[1]);
+  PC := PChar(@S[1]);
+  PC := Addr(S[1]);
+  I := Integer(S[1]);
+  Ch := S[1];
+  X := @RP.A;
+  X := @RP^.A;
+  I := RP.A;
+  I := RP^.A;
+  I := RP.P^;
+  with RP^ do I := A;
+  RP.S[1] := 'a';
+  C.FS[1] := 'a';
+  X := @PC[1];
+  X := @PC^;
+  Ch := (PC + 1)^;
+  PC^ := #0;
+  (PC + 1)^ := #0;
+  RP^ := RP^;
+  RP^.A := 1;
+  RP.A := 1;
+  X := @I {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  X := @RP^ {$WARN UNSAFE_CODE OFF} . {$WARN UNSAFE_CODE ON} A;
+  X := @RP {$WARN UNSAFE_CODE OFF} ^ {$WARN UNSAFE_CODE ON} .A;
+  X := @RP^.A {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  X := Addr {$WARN UNSAFE_CODE OFF} ( {$WARN UNSAFE_CODE ON} I);
+  X := {$WARN UNSAFE_CODE OFF} Addr {$WARN UNSAFE_CODE ON} (I);
+  X :=
+    @
+    RP
+    ^
+    .
+    A
+    ;
+  PV(S[1]
+    );
+  PV(S[1] {$WARN UNSAFE_CODE OFF} ) {$WARN UNSAFE_CODE ON};
+  Inc(S[1]
+    );
+  Inc(S[1], 2);
+end;
+var
+  GI: Integer;
+  GP: Pointer =
+    @GI
+    ;
+  GJ: Integer
+    absolute
+    GI
+    ;
+  GQ: Pointer = {$WARN UNSAFE_CODE OFF} @GI {$WARN UNSAFE_CODE ON} ;
+  GR: Pointer = @GI {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+begin
+end.
+== u03.dpr(29) W1047 Unsafe code 'String index to var param'
+== u03.dpr(32) W1047 Unsafe code 'String index to var param'
+== u03.dpr(33) W1047 Unsafe code 'String index to var param'
+== u03.dpr(35) W1047 Unsafe code 'String index to var param'
+== u03.dpr(36) W1047 Unsafe code 'String index to var param'
+== u03.dpr(37) W1047 Unsafe code 'String index to var param'
+== u03.dpr(38) W1047 Unsafe code '@ operator'
+== u03.dpr(38) W1047 Unsafe code 'String index to var param'
+== u03.dpr(41) W1047 Unsafe code '@ operator'
+== u03.dpr(41) W1047 Unsafe code 'String index to var param'
+== u03.dpr(42) W1047 Unsafe code '@ operator'
+== u03.dpr(42) W1047 Unsafe code 'String index to var param'
+== u03.dpr(43) W1047 Unsafe code '@ operator'
+== u03.dpr(43) W1047 Unsafe code 'String index to var param'
+== u03.dpr(44) W1047 Unsafe code '@ operator'
+== u03.dpr(44) W1047 Unsafe code 'String index to var param'
+== u03.dpr(45) W1047 Unsafe code '@ operator'
+== u03.dpr(45) W1047 Unsafe code 'String index to var param'
+== u03.dpr(46) W1047 Unsafe code '@ operator'
+== u03.dpr(46) W1047 Unsafe code 'String index to var param'
+== u03.dpr(47) W1047 Unsafe code '@ operator'
+== u03.dpr(47) W1047 Unsafe code 'String index to var param'
+== u03.dpr(48) W1047 Unsafe code 'Addr'
+== u03.dpr(48) W1047 Unsafe code 'String index to var param'
+== u03.dpr(51) W1047 Unsafe code '@ operator'
+== u03.dpr(52) W1047 Unsafe code '^ operator'
+== u03.dpr(52) W1047 Unsafe code '@ operator'
+== u03.dpr(54) W1047 Unsafe code '^ operator'
+== u03.dpr(55) W1047 Unsafe code '^ operator'
+== u03.dpr(56) W1047 Unsafe code '^ operator'
+== u03.dpr(57) W1047 Unsafe code 'String index to var param'
+== u03.dpr(58) W1047 Unsafe code 'String index to var param'
+== u03.dpr(59) W1047 Unsafe code '@ operator'
+== u03.dpr(60) W1047 Unsafe code '^ operator'
+== u03.dpr(60) W1047 Unsafe code '@ operator'
+== u03.dpr(61) W1047 Unsafe code '^ operator'
+== u03.dpr(62) W1047 Unsafe code '^ operator'
+== u03.dpr(63) W1047 Unsafe code '^ operator'
+== u03.dpr(64) W1047 Unsafe code '^ operator'
+== u03.dpr(65) W1047 Unsafe code '^ operator'
+== u03.dpr(68) W1047 Unsafe code '@ operator'
+== u03.dpr(69) W1047 Unsafe code '^ operator'
+== u03.dpr(69) W1047 Unsafe code '@ operator'
+== u03.dpr(70) W1047 Unsafe code '^ operator'
+== u03.dpr(72) W1047 Unsafe code 'Addr'
+== u03.dpr(77) W1047 Unsafe code '^ operator'
+== u03.dpr(79) W1047 Unsafe code '@ operator'
+== u03.dpr(81) W1047 Unsafe code 'String index to var param'
+== u03.dpr(84) W1047 Unsafe code 'String index to var param'
+== u03.dpr(85) W1047 Unsafe code 'String index to var param'
+== u03.dpr(91) W1047 Unsafe code '@ operator'
+== u03.dpr(93) W1047 Unsafe code 'absolute'
+== u03.dpr(96) W1047 Unsafe code '@ operator'
+### t03_unsafe_places_dcc32 rtl
+@@ u03.dpr
+program u03;
+{$WARN UNSAFE_CODE ON}
+type
+  TProc = procedure;
+  PRec = ^TRec;
+  TRec = record A: Integer; S: string; P: PInteger; end;
+  TC = class
+    FS: string;
+    property PS: string read FS write FS;
+  end;
+procedure PV(var C: Char); begin end;
+procedure PP(P: Pointer); begin end;
+procedure PPC(P: PChar); begin end;
+procedure PPW(var P: PChar); begin end;
+function FP(P: Pointer): Pointer; begin Result := P; end;
+procedure T3;
+var
+  I: Integer;
+  X: Pointer;
+  RP: PRec;
+  S: string;
+  PC: PChar;
+  PA: PAnsiChar;
+  AS1: AnsiString;
+  Ch: Char;
+  C: TC;
+begin
+  S[1] :=
+    'a'
+    ;
+  S[1]
+    := 'a';
+  S[1] {$WARN UNSAFE_CODE OFF} := {$WARN UNSAFE_CODE ON} 'a';
+  S[1] := {$WARN UNSAFE_CODE OFF} 'a' {$WARN UNSAFE_CODE ON};
+  S[1] := 'a' {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  {$WARN UNSAFE_CODE OFF} S[1] {$WARN UNSAFE_CODE ON} := 'a';
+  S[1 {$WARN UNSAFE_CODE OFF} ] {$WARN UNSAFE_CODE ON} := 'a';
+  PC := @S[1];
+  PC :=
+    @S[1]
+    ;
+  X := @S[1];
+  PA := @AS1[1];
+  PP(@S[1]);
+  PPC(@S[1]);
+  X := FP(@S[1]);
+  PC := PChar(@S[1]);
+  PC := Addr(S[1]);
+  I := Integer(S[1]);
+  Ch := S[1];
+  X := @RP.A;
+  X := @RP^.A;
+  I := RP.A;
+  I := RP^.A;
+  I := RP.P^;
+  with RP^ do I := A;
+  RP.S[1] := 'a';
+  C.FS[1] := 'a';
+  X := @PC[1];
+  X := @PC^;
+  Ch := (PC + 1)^;
+  PC^ := #0;
+  (PC + 1)^ := #0;
+  RP^ := RP^;
+  RP^.A := 1;
+  RP.A := 1;
+  X := @I {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  X := @RP^ {$WARN UNSAFE_CODE OFF} . {$WARN UNSAFE_CODE ON} A;
+  X := @RP {$WARN UNSAFE_CODE OFF} ^ {$WARN UNSAFE_CODE ON} .A;
+  X := @RP^.A {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+  X := Addr {$WARN UNSAFE_CODE OFF} ( {$WARN UNSAFE_CODE ON} I);
+  X := {$WARN UNSAFE_CODE OFF} Addr {$WARN UNSAFE_CODE ON} (I);
+  X :=
+    @
+    RP
+    ^
+    .
+    A
+    ;
+  PV(S[1]
+    );
+  PV(S[1] {$WARN UNSAFE_CODE OFF} ) {$WARN UNSAFE_CODE ON};
+  Inc(S[1]
+    );
+  Inc(S[1], 2);
+end;
+var
+  GI: Integer;
+  GP: Pointer =
+    @GI
+    ;
+  GJ: Integer
+    absolute
+    GI
+    ;
+  GQ: Pointer = {$WARN UNSAFE_CODE OFF} @GI {$WARN UNSAFE_CODE ON} ;
+  GR: Pointer = @GI {$WARN UNSAFE_CODE OFF} ; {$WARN UNSAFE_CODE ON}
+begin
+end.
+== u03.dpr(29) W1047 Unsafe code 'String index to var param'
+== u03.dpr(32) W1047 Unsafe code 'String index to var param'
+== u03.dpr(33) W1047 Unsafe code 'String index to var param'
+== u03.dpr(35) W1047 Unsafe code 'String index to var param'
+== u03.dpr(36) W1047 Unsafe code 'String index to var param'
+== u03.dpr(37) W1047 Unsafe code 'String index to var param'
+== u03.dpr(38) W1047 Unsafe code '@ operator'
+== u03.dpr(38) W1047 Unsafe code 'String index to var param'
+== u03.dpr(41) W1047 Unsafe code '@ operator'
+== u03.dpr(41) W1047 Unsafe code 'String index to var param'
+== u03.dpr(42) W1047 Unsafe code '@ operator'
+== u03.dpr(42) W1047 Unsafe code 'String index to var param'
+== u03.dpr(43) W1047 Unsafe code '@ operator'
+== u03.dpr(43) W1047 Unsafe code 'String index to var param'
+== u03.dpr(44) W1047 Unsafe code '@ operator'
+== u03.dpr(44) W1047 Unsafe code 'String index to var param'
+== u03.dpr(45) W1047 Unsafe code '@ operator'
+== u03.dpr(45) W1047 Unsafe code 'String index to var param'
+== u03.dpr(46) W1047 Unsafe code '@ operator'
+== u03.dpr(46) W1047 Unsafe code 'String index to var param'
+== u03.dpr(47) W1047 Unsafe code '@ operator'
+== u03.dpr(47) W1047 Unsafe code 'String index to var param'
+== u03.dpr(48) W1047 Unsafe code 'Addr'
+== u03.dpr(48) W1047 Unsafe code 'String index to var param'
+== u03.dpr(51) W1047 Unsafe code '@ operator'
+== u03.dpr(52) W1047 Unsafe code '^ operator'
+== u03.dpr(52) W1047 Unsafe code '@ operator'
+== u03.dpr(54) W1047 Unsafe code '^ operator'
+== u03.dpr(55) W1047 Unsafe code '^ operator'
+== u03.dpr(56) W1047 Unsafe code '^ operator'
+== u03.dpr(57) W1047 Unsafe code 'String index to var param'
+== u03.dpr(58) W1047 Unsafe code 'String index to var param'
+== u03.dpr(59) W1047 Unsafe code '@ operator'
+== u03.dpr(60) W1047 Unsafe code '^ operator'
+== u03.dpr(60) W1047 Unsafe code '@ operator'
+== u03.dpr(61) W1047 Unsafe code '^ operator'
+== u03.dpr(62) W1047 Unsafe code '^ operator'
+== u03.dpr(63) W1047 Unsafe code '^ operator'
+== u03.dpr(64) W1047 Unsafe code '^ operator'
+== u03.dpr(65) W1047 Unsafe code '^ operator'
+== u03.dpr(68) W1047 Unsafe code '@ operator'
+== u03.dpr(69) W1047 Unsafe code '^ operator'
+== u03.dpr(69) W1047 Unsafe code '@ operator'
+== u03.dpr(70) W1047 Unsafe code '^ operator'
+== u03.dpr(72) W1047 Unsafe code 'Addr'
+== u03.dpr(77) W1047 Unsafe code '^ operator'
+== u03.dpr(79) W1047 Unsafe code '@ operator'
+== u03.dpr(81) W1047 Unsafe code 'String index to var param'
+== u03.dpr(84) W1047 Unsafe code 'String index to var param'
+== u03.dpr(85) W1047 Unsafe code 'String index to var param'
+== u03.dpr(91) W1047 Unsafe code '@ operator'
+== u03.dpr(93) W1047 Unsafe code 'absolute'
+== u03.dpr(96) W1047 Unsafe code '@ operator'
+### v01_hresult rtl
+@@ v01.dpr
+program v01;
+type
+  I1 = interface
+    function A: HRESULT; stdcall;
+    function B: Integer; stdcall;
+    function C(X: HRESULT): Integer;
+    function D(X: Integer): Integer;
+    function E(out X: HRESULT): Integer;
+    function F(var X: Integer): Integer;
+    procedure G(const X: HRESULT);
+    function H: HRESULT;
+    function J: Integer;
+    function K: Longint; stdcall;
+    function L: HRESULT; safecall;
+  end;
+  T1 = class(TInterfacedObject, I1)
+    function A: Integer; stdcall;
+    function B: HRESULT; stdcall;
+    function C(X: Integer): Integer;
+    function D(X: HRESULT): Integer;
+    function E(out X: Integer): Integer;
+    function F(var X: HRESULT): Integer;
+    procedure G(const X: Integer);
+    function H: Integer;
+    function J: HRESULT;
+    function K: HRESULT; stdcall;
+    function L: Integer; safecall;
+  end;
+function T1.A: Integer; begin Result := 0; end;
+function T1.B: HRESULT; begin Result := 0; end;
+function T1.C(X: Integer): Integer; begin Result := 0; end;
+function T1.D(X: HRESULT): Integer; begin Result := 0; end;
+function T1.E(out X: Integer): Integer; begin Result := 0; end;
+function T1.F(var X: HRESULT): Integer; begin Result := 0; end;
+procedure T1.G(const X: Integer); begin end;
+function T1.H: Integer; begin Result := 0; end;
+function T1.J: HRESULT; begin Result := 0; end;
+function T1.K: HRESULT; begin Result := 0; end;
+function T1.L: Integer; begin Result := 0; end;
+begin
+end.
+== v01.dpr(16) W1008 Integer and HRESULT interchanged
+== v01.dpr(29) W1008 Integer and HRESULT interchanged
+### v01_hresult_dcc32 rtl
+@@ v01.dpr
+program v01;
+type
+  I1 = interface
+    function A: HRESULT; stdcall;
+    function B: Integer; stdcall;
+    function C(X: HRESULT): Integer;
+    function D(X: Integer): Integer;
+    function E(out X: HRESULT): Integer;
+    function F(var X: Integer): Integer;
+    procedure G(const X: HRESULT);
+    function H: HRESULT;
+    function J: Integer;
+    function K: Longint; stdcall;
+    function L: HRESULT; safecall;
+  end;
+  T1 = class(TInterfacedObject, I1)
+    function A: Integer; stdcall;
+    function B: HRESULT; stdcall;
+    function C(X: Integer): Integer;
+    function D(X: HRESULT): Integer;
+    function E(out X: Integer): Integer;
+    function F(var X: HRESULT): Integer;
+    procedure G(const X: Integer);
+    function H: Integer;
+    function J: HRESULT;
+    function K: HRESULT; stdcall;
+    function L: Integer; safecall;
+  end;
+function T1.A: Integer; begin Result := 0; end;
+function T1.B: HRESULT; begin Result := 0; end;
+function T1.C(X: Integer): Integer; begin Result := 0; end;
+function T1.D(X: HRESULT): Integer; begin Result := 0; end;
+function T1.E(out X: Integer): Integer; begin Result := 0; end;
+function T1.F(var X: HRESULT): Integer; begin Result := 0; end;
+procedure T1.G(const X: Integer); begin end;
+function T1.H: Integer; begin Result := 0; end;
+function T1.J: HRESULT; begin Result := 0; end;
+function T1.K: HRESULT; begin Result := 0; end;
+function T1.L: Integer; begin Result := 0; end;
+begin
+end.
+== v01.dpr(16) W1008 Integer and HRESULT interchanged
+== v01.dpr(29) W1008 Integer and HRESULT interchanged
+### v02_hresult_rules rtl
+@@ v02.dpr
+program v02;
+type
+  TMyHR = HRESULT;
+  TMyInt = Integer;
+  TDist = type Integer;
+  I1 = interface
+    function A: HRESULT;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+  end;
+  I2 = interface(I1)
+    function P: HRESULT;
+  end;
+  T0 = class(TInterfacedObject)
+    function N: Integer;
+  end;
+  T1 = class(T0, I1)
+    function A: TMyInt;
+    function B(X: Integer; out Y: Integer): Integer;
+    function C: Integer;
+    function D: Longint;
+    function E: Int32;
+    function F: FixedInt;
+    function G: Integer; overload;
+    function G(X: Integer): HRESULT; overload;
+    function H: HRESULT; overload;
+    function H(X: Integer): Integer; overload;
+    function J: System.Integer;
+    function K: System.HRESULT;
+    function L(X: array of Integer): Integer;
+    function M(X: HRESULT): Integer; overload;
+    function M(X: string): Integer; overload;
+    function OImpl: Integer;
+    function I1.O = OImpl;
+  end;
+  T2 = class(T1, I2)
+    function P: Integer;
+  end;
+  T3 = class(TInterfacedObject, I2)
+    function A: Integer;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+    function P: HRESULT;
+  end;
+  {$WARN HRESULT_COMPAT OFF}
+  T4 = class(TInterfacedObject, I2)
+    function A: Integer;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+    function P: HRESULT;
+  end;
+  {$WARN HRESULT_COMPAT ON}
+
+function T0.N: Integer; begin Result := 0; end;
+function T1.A: TMyInt; begin Result := 0; end;
+function T1.B(X: Integer; out Y: Integer): Integer; begin Result := 0; end;
+function T1.C: Integer; begin Result := 0; end;
+function T1.D: Longint; begin Result := 0; end;
+function T1.E: Int32; begin Result := 0; end;
+function T1.F: FixedInt; begin Result := 0; end;
+function T1.G: Integer; begin Result := 0; end;
+function T1.G(X: Integer): HRESULT; begin Result := 0; end;
+function T1.H: HRESULT; begin Result := 0; end;
+function T1.H(X: Integer): Integer; begin Result := 0; end;
+function T1.J: System.Integer; begin Result := 0; end;
+function T1.K: System.HRESULT; begin Result := 0; end;
+function T1.L(X: array of Integer): Integer; begin Result := 0; end;
+function T1.M(X: HRESULT): Integer; begin Result := 0; end;
+function T1.M(X: string): Integer; begin Result := 0; end;
+function T1.OImpl: Integer; begin Result := 0; end;
+function T2.P: Integer; begin Result := 0; end;
+function T3.A: Integer; begin Result := 0; end;
+function T3.B(X: HRESULT; out Y: HRESULT): HRESULT; begin Result := 0; end;
+function T3.C: TMyHR; begin Result := 0; end;
+function T3.D: HRESULT; begin Result := 0; end;
+function T3.E: HRESULT; begin Result := 0; end;
+function T3.F: HRESULT; begin Result := 0; end;
+function T3.G: HRESULT; begin Result := 0; end;
+function T3.H: HRESULT; begin Result := 0; end;
+function T3.J: HRESULT; begin Result := 0; end;
+function T3.K: Integer; begin Result := 0; end;
+function T3.L(X: array of HRESULT): Integer; begin Result := 0; end;
+function T3.M(X: Integer): Integer; begin Result := 0; end;
+function T3.M(X: string): Integer; begin Result := 0; end;
+function T3.N: HRESULT; begin Result := 0; end;
+function T3.O: HRESULT; begin Result := 0; end;
+function T3.P: HRESULT; begin Result := 0; end;
+function T4.A: Integer; begin Result := 0; end;
+function T4.B(X: HRESULT; out Y: HRESULT): HRESULT; begin Result := 0; end;
+function T4.C: TMyHR; begin Result := 0; end;
+function T4.D: HRESULT; begin Result := 0; end;
+function T4.E: HRESULT; begin Result := 0; end;
+function T4.F: HRESULT; begin Result := 0; end;
+function T4.G: HRESULT; begin Result := 0; end;
+function T4.H: HRESULT; begin Result := 0; end;
+function T4.J: HRESULT; begin Result := 0; end;
+function T4.K: Integer; begin Result := 0; end;
+function T4.L(X: array of HRESULT): Integer; begin Result := 0; end;
+function T4.M(X: Integer): Integer; begin Result := 0; end;
+function T4.M(X: string): Integer; begin Result := 0; end;
+function T4.N: HRESULT; begin Result := 0; end;
+function T4.O: HRESULT; begin Result := 0; end;
+function T4.P: HRESULT; begin Result := 0; end;
+begin
+end.
+== v02.dpr(29) W1008 Integer and HRESULT interchanged
+== v02.dpr(48) W1008 Integer and HRESULT interchanged
+== v02.dpr(51) W1008 Integer and HRESULT interchanged
+== v02.dpr(70) W1008 Integer and HRESULT interchanged
+== v02.dpr(90) W1008 Integer and HRESULT interchanged
+### v02_hresult_rules_dcc32 rtl
+@@ v02.dpr
+program v02;
+type
+  TMyHR = HRESULT;
+  TMyInt = Integer;
+  TDist = type Integer;
+  I1 = interface
+    function A: HRESULT;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+  end;
+  I2 = interface(I1)
+    function P: HRESULT;
+  end;
+  T0 = class(TInterfacedObject)
+    function N: Integer;
+  end;
+  T1 = class(T0, I1)
+    function A: TMyInt;
+    function B(X: Integer; out Y: Integer): Integer;
+    function C: Integer;
+    function D: Longint;
+    function E: Int32;
+    function F: FixedInt;
+    function G: Integer; overload;
+    function G(X: Integer): HRESULT; overload;
+    function H: HRESULT; overload;
+    function H(X: Integer): Integer; overload;
+    function J: System.Integer;
+    function K: System.HRESULT;
+    function L(X: array of Integer): Integer;
+    function M(X: HRESULT): Integer; overload;
+    function M(X: string): Integer; overload;
+    function OImpl: Integer;
+    function I1.O = OImpl;
+  end;
+  T2 = class(T1, I2)
+    function P: Integer;
+  end;
+  T3 = class(TInterfacedObject, I2)
+    function A: Integer;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+    function P: HRESULT;
+  end;
+  {$WARN HRESULT_COMPAT OFF}
+  T4 = class(TInterfacedObject, I2)
+    function A: Integer;
+    function B(X: HRESULT; out Y: HRESULT): HRESULT;
+    function C: TMyHR;
+    function D: HRESULT;
+    function E: HRESULT;
+    function F: HRESULT;
+    function G: HRESULT;
+    function H: HRESULT;
+    function J: HRESULT;
+    function K: Integer;
+    function L(X: array of HRESULT): Integer;
+    function M(X: Integer): Integer; overload;
+    function M(X: string): Integer; overload;
+    function N: HRESULT;
+    function O: HRESULT;
+    function P: HRESULT;
+  end;
+  {$WARN HRESULT_COMPAT ON}
+
+function T0.N: Integer; begin Result := 0; end;
+function T1.A: TMyInt; begin Result := 0; end;
+function T1.B(X: Integer; out Y: Integer): Integer; begin Result := 0; end;
+function T1.C: Integer; begin Result := 0; end;
+function T1.D: Longint; begin Result := 0; end;
+function T1.E: Int32; begin Result := 0; end;
+function T1.F: FixedInt; begin Result := 0; end;
+function T1.G: Integer; begin Result := 0; end;
+function T1.G(X: Integer): HRESULT; begin Result := 0; end;
+function T1.H: HRESULT; begin Result := 0; end;
+function T1.H(X: Integer): Integer; begin Result := 0; end;
+function T1.J: System.Integer; begin Result := 0; end;
+function T1.K: System.HRESULT; begin Result := 0; end;
+function T1.L(X: array of Integer): Integer; begin Result := 0; end;
+function T1.M(X: HRESULT): Integer; begin Result := 0; end;
+function T1.M(X: string): Integer; begin Result := 0; end;
+function T1.OImpl: Integer; begin Result := 0; end;
+function T2.P: Integer; begin Result := 0; end;
+function T3.A: Integer; begin Result := 0; end;
+function T3.B(X: HRESULT; out Y: HRESULT): HRESULT; begin Result := 0; end;
+function T3.C: TMyHR; begin Result := 0; end;
+function T3.D: HRESULT; begin Result := 0; end;
+function T3.E: HRESULT; begin Result := 0; end;
+function T3.F: HRESULT; begin Result := 0; end;
+function T3.G: HRESULT; begin Result := 0; end;
+function T3.H: HRESULT; begin Result := 0; end;
+function T3.J: HRESULT; begin Result := 0; end;
+function T3.K: Integer; begin Result := 0; end;
+function T3.L(X: array of HRESULT): Integer; begin Result := 0; end;
+function T3.M(X: Integer): Integer; begin Result := 0; end;
+function T3.M(X: string): Integer; begin Result := 0; end;
+function T3.N: HRESULT; begin Result := 0; end;
+function T3.O: HRESULT; begin Result := 0; end;
+function T3.P: HRESULT; begin Result := 0; end;
+function T4.A: Integer; begin Result := 0; end;
+function T4.B(X: HRESULT; out Y: HRESULT): HRESULT; begin Result := 0; end;
+function T4.C: TMyHR; begin Result := 0; end;
+function T4.D: HRESULT; begin Result := 0; end;
+function T4.E: HRESULT; begin Result := 0; end;
+function T4.F: HRESULT; begin Result := 0; end;
+function T4.G: HRESULT; begin Result := 0; end;
+function T4.H: HRESULT; begin Result := 0; end;
+function T4.J: HRESULT; begin Result := 0; end;
+function T4.K: Integer; begin Result := 0; end;
+function T4.L(X: array of HRESULT): Integer; begin Result := 0; end;
+function T4.M(X: Integer): Integer; begin Result := 0; end;
+function T4.M(X: string): Integer; begin Result := 0; end;
+function T4.N: HRESULT; begin Result := 0; end;
+function T4.O: HRESULT; begin Result := 0; end;
+function T4.P: HRESULT; begin Result := 0; end;
+begin
+end.
+== v02.dpr(29) W1008 Integer and HRESULT interchanged
+== v02.dpr(48) W1008 Integer and HRESULT interchanged
+== v02.dpr(51) W1008 Integer and HRESULT interchanged
+== v02.dpr(70) W1008 Integer and HRESULT interchanged
+== v02.dpr(90) W1008 Integer and HRESULT interchanged
+### n01_dcc32 rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n01.dpr
+program n01;
+{$APPTYPE CONSOLE}
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
+  TPR = record A: Integer; end;
+  PPR = ^TPR;
+  PI2 = ^Integer;
+  TOb = object A: Integer; end;
+  TF = file of Integer;
+  TR48 = Real48;
+  TPC = PChar;
+  TAbs = record A: Integer; end;
+  TCls = class
+    FV: TVR;
+    FP: Pointer;
+  end;
+  TProc = procedure;
+  TArrP = array[0..1] of Pointer;
+  TSet = set of Byte;
+  TVarRec2 = TVarRec;
+const
+  E1: Extended = 1.234567890123456789012345;
+  E2: Extended = 1.5;
+  E3 = 1.234567890123456789012345;
+  E4: Double = 1.234567890123456789012345;
+  E5: Extended = 0.1;
+  E6: Extended = 1.0E300;
+  E7: Extended = 1.0E400;
+  E8: Extended = 3;
+  E9: Extended = 1/3;
+  S1: Single = 0.1;
+var
+  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
+  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
+procedure PV(var Ch: Char); begin end;
+procedure PVI(var X: Integer); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure Mix;
+begin
+  asm
+    nop
+  end;
+end;
+begin
+  X := 1.234567890123456789012345;
+  X := X + 0.1;
+  X := X * 1.234567890123456789012345;
+  D := 1.234567890123456789012345;
+  X := 0.5;
+  X := E3;
+  X := 1/3;
+  P := @I;
+  P := Addr(I);
+  I := PI_^;
+  PI_^ := 1;
+  I := PInteger(P)^;
+  GetMem(P, 10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  New(PI_);
+  Dispose(PI_);
+  PV(S[1]);
+  PVI(A[1]);
+  Inc(PI_);
+  Dec(PC);
+  Move(I, J, 4);
+  FillChar(I, 4, 0);
+  PC := PChar(S);
+  PC := @S[1];
+  I := PR^.A;
+  I := PR.A;
+  PR := @R;
+  I := V.A;
+  V.B := 1;
+  I := C.FV.A;
+  P := C.FP;
+  U := @P;
+  P := U^;
+  I := Integer(P^);
+  PC^ := 'a';
+  I := Ord(PC[1]);
+  I := Ord((PC + 1)^);
+  P := Ptr(0);
+  P := nil;
+  if Assigned(P) then;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  I := SizeOf(Pointer);
+  I := J;
+end.
+== n01.dpr(4) W1046 Unsafe type 'TVR'
+== n01.dpr(5) W1046 Unsafe type 'TVR2'
+== n01.dpr(34) W1047 Unsafe code 'absolute'
+== n01.dpr(39) W1047 Unsafe code 'ASM'
+== n01.dpr(44) W1047 Unsafe code 'ASM'
+== n01.dpr(56) W1047 Unsafe code '@ operator'
+== n01.dpr(57) W1047 Unsafe code 'Addr'
+== n01.dpr(58) W1047 Unsafe code '^ operator'
+== n01.dpr(59) W1047 Unsafe code '^ operator'
+== n01.dpr(60) W1047 Unsafe code '^ operator'
+== n01.dpr(61) W1047 Unsafe code 'GetMem'
+== n01.dpr(62) W1047 Unsafe code 'FreeMem'
+== n01.dpr(63) W1047 Unsafe code 'ReallocMem'
+== n01.dpr(66) W1047 Unsafe code 'String index to var param'
+== n01.dpr(73) W1047 Unsafe code '@ operator'
+== n01.dpr(73) W1047 Unsafe code 'String index to var param'
+== n01.dpr(74) W1047 Unsafe code '^ operator'
+== n01.dpr(76) W1047 Unsafe code '@ operator'
+== n01.dpr(81) W1047 Unsafe code '@ operator'
+== n01.dpr(82) W1047 Unsafe code '^ operator'
+== n01.dpr(83) W1047 Unsafe code '^ operator'
+== n01.dpr(84) W1047 Unsafe code '^ operator'
+== n01.dpr(86) W1047 Unsafe code '^ operator'
+== n01.dpr(87) W1047 Unsafe code 'Ptr'
+### n02 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n02.dpr
+program n02;
+{$APPTYPE CONSOLE}
+uses n02u;
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR3 = record
+    X: Integer;
+    case Tag: Byte of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+  TOuter = record
+    I: Integer;
+    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  {$WARN UNSAFE_TYPE OFF}
+  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  {$WARN UNSAFE_TYPE ON}
+  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
+  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
+  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
+  {$WARN UNSAFE_TYPE ON}
+  TCls = class
+    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+var
+  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
+  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
+  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
+  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+procedure PV(var Ch: Char); begin end;
+procedure PVA(var Ch: AnsiChar); begin end;
+procedure PVW(var Ch: WideChar); begin end;
+procedure PC1(const Ch: Char); begin end;
+procedure PO(out Ch: Char); begin end;
+procedure PU(var X); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure T1;
+var LI: Integer; LJ: Integer absolute LI;
+begin
+  P := @I;
+  P :=
+    @
+    I;
+  P := Addr(I);
+  P := Addr(
+    I
+    );
+  I := PI_^;
+  I := PI_
+    ^;
+  I := PI_^ + PI_^;
+  PI_^ := 1;
+  GetMem(P, 10);
+  GetMem(P,
+    10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  P := Ptr(0);
+  PV(S[1]);
+  PV(S[
+    1]
+    );
+  PVA(AS1[1]);
+  PVW(W[1]);
+  PVA(SS[1]);
+  PC1(S[1]);
+  PO(S[1]);
+  PU(S[1]);
+  FillChar(S[1], 2, 0);
+  Move(S[1], I, 2);
+  PC := @S[1];
+  P := @P;
+  P := @T1;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  P := PPointer(@P)^;
+  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
+  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
+  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
+  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
+  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
+  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
+end;
+{$WARN UNSAFE_CODE OFF}
+procedure Asm2;
+asm
+  nop
+end;
+{$WARN UNSAFE_CODE ON}
+procedure Asm3;
+{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
+  nop
+end;
+procedure Asm4;
+asm
+  nop
+{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
+begin
+end.
+@@ n02u.pas
+unit n02u;
+interface
+type
+  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+var UI: Integer; UJ: Integer absolute UI;
+implementation
+type
+  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+end.
+== n02u.pas(4) W1046 Unsafe type 'TUV'
+== n02u.pas(5) W1047 Unsafe code 'absolute'
+== n02u.pas(8) W1046 Unsafe type 'TIV'
+== n02.dpr(5) W1046 Unsafe type 'TVR'
+== n02.dpr(8) W1046 Unsafe type 'TVR3'
+== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(16) W1046 Unsafe type 'TG`1'
+== n02.dpr(17) W1046 Unsafe type 'TPk'
+== n02.dpr(21) W1046 Unsafe type 'TS1'
+== n02.dpr(22) W1046 Unsafe type 'TS2'
+== n02.dpr(23) W1046 Unsafe type 'TS3'
+== n02.dpr(24) W1046 Unsafe type 'TS4'
+== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(30) W1047 Unsafe code 'absolute'
+== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(33) W1047 Unsafe code 'absolute'
+== n02.dpr(34) W1047 Unsafe code 'absolute'
+== n02.dpr(42) W1047 Unsafe code 'ASM'
+== n02.dpr(46) W1047 Unsafe code 'absolute'
+== n02.dpr(48) W1047 Unsafe code '@ operator'
+== n02.dpr(51) W1047 Unsafe code '@ operator'
+== n02.dpr(52) W1047 Unsafe code 'Addr'
+== n02.dpr(53) W1047 Unsafe code 'Addr'
+== n02.dpr(56) W1047 Unsafe code '^ operator'
+== n02.dpr(58) W1047 Unsafe code '^ operator'
+== n02.dpr(59) W1047 Unsafe code '^ operator'
+== n02.dpr(60) W1047 Unsafe code '^ operator'
+== n02.dpr(61) W1047 Unsafe code 'GetMem'
+== n02.dpr(62) W1047 Unsafe code 'GetMem'
+== n02.dpr(64) W1047 Unsafe code 'FreeMem'
+== n02.dpr(65) W1047 Unsafe code 'ReallocMem'
+== n02.dpr(66) W1047 Unsafe code 'Ptr'
+== n02.dpr(67) W1047 Unsafe code 'String index to var param'
+== n02.dpr(70) W1047 Unsafe code 'String index to var param'
+== n02.dpr(71) W1047 Unsafe code 'String index to var param'
+== n02.dpr(72) W1047 Unsafe code 'String index to var param'
+== n02.dpr(75) W1047 Unsafe code 'String index to var param'
+== n02.dpr(76) W1047 Unsafe code 'String index to var param'
+== n02.dpr(77) W1047 Unsafe code 'String index to var param'
+== n02.dpr(78) W1047 Unsafe code 'String index to var param'
+== n02.dpr(79) W1047 Unsafe code '@ operator'
+== n02.dpr(79) W1047 Unsafe code 'String index to var param'
+== n02.dpr(80) W1047 Unsafe code '@ operator'
+== n02.dpr(84) W1047 Unsafe code '@ operator'
+== n02.dpr(84) W1047 Unsafe code '^ operator'
+== n02.dpr(85) W1047 Unsafe code '@ operator'
+== n02.dpr(86) W1047 Unsafe code '@ operator'
+== n02.dpr(88) W1047 Unsafe code '^ operator'
+== n02.dpr(91) W1047 Unsafe code 'GetMem'
+== n02.dpr(92) W1047 Unsafe code 'GetMem'
+== n02.dpr(94) W1047 Unsafe code 'String index to var param'
+== n02.dpr(95) W1047 Unsafe code 'String index to var param'
+== n02.dpr(96) W1047 Unsafe code 'String index to var param'
+== n02.dpr(109) W1047 Unsafe code 'ASM'
+### n02_dcc32 rtl -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n02.dpr
+program n02;
+{$APPTYPE CONSOLE}
+uses n02u;
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR3 = record
+    X: Integer;
+    case Tag: Byte of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+  TOuter = record
+    I: Integer;
+    N: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+  TG<T> = record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  TPk = packed record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  {$WARN UNSAFE_TYPE OFF}
+  TOff = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  {$WARN UNSAFE_TYPE ON}
+  TS1 = {$WARN UNSAFE_TYPE OFF}record{$WARN UNSAFE_TYPE ON} case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TS2 = record case Integer of 0: (A: Integer); 1: (B: Single); {$WARN UNSAFE_TYPE OFF}end{$WARN UNSAFE_TYPE ON};
+  TS3 = record case Integer of 0: (A: Integer); 1: (B: Single); end{$WARN UNSAFE_TYPE OFF};{$WARN UNSAFE_TYPE ON}
+  TS4 = record case Integer of 0: (A: Integer); 1: (B: Single); end;{$WARN UNSAFE_TYPE OFF}
+  {$WARN UNSAFE_TYPE ON}
+  TCls = class
+    FV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  end;
+var
+  I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar; AS1: AnsiString; W: WideString; SS: ShortString;
+  LV: record case Integer of 0: (A: Integer); 1: (B: Byte); end;
+  K: Integer {$WARN UNSAFE_CODE OFF}absolute{$WARN UNSAFE_CODE ON} I;
+  L: Integer absolute{$WARN UNSAFE_CODE OFF} I{$WARN UNSAFE_CODE ON};
+  M: Integer absolute I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+procedure PV(var Ch: Char); begin end;
+procedure PVA(var Ch: AnsiChar); begin end;
+procedure PVW(var Ch: WideChar); begin end;
+procedure PC1(const Ch: Char); begin end;
+procedure PO(out Ch: Char); begin end;
+procedure PU(var X); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+procedure T1;
+var LI: Integer; LJ: Integer absolute LI;
+begin
+  P := @I;
+  P :=
+    @
+    I;
+  P := Addr(I);
+  P := Addr(
+    I
+    );
+  I := PI_^;
+  I := PI_
+    ^;
+  I := PI_^ + PI_^;
+  PI_^ := 1;
+  GetMem(P, 10);
+  GetMem(P,
+    10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  P := Ptr(0);
+  PV(S[1]);
+  PV(S[
+    1]
+    );
+  PVA(AS1[1]);
+  PVW(W[1]);
+  PVA(SS[1]);
+  PC1(S[1]);
+  PO(S[1]);
+  PU(S[1]);
+  FillChar(S[1], 2, 0);
+  Move(S[1], I, 2);
+  PC := @S[1];
+  P := @P;
+  P := @T1;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  P := PPointer(@P)^;
+  P := {$WARN UNSAFE_CODE OFF}@{$WARN UNSAFE_CODE ON}I;
+  P := @{$WARN UNSAFE_CODE OFF}I{$WARN UNSAFE_CODE ON};
+  P := @I{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  I := PI_{$WARN UNSAFE_CODE OFF}^{$WARN UNSAFE_CODE ON};
+  I := PI_^{$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  GetMem{$WARN UNSAFE_CODE OFF}({$WARN UNSAFE_CODE ON}P, 10);
+  GetMem(P, 10{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  GetMem(P, 10){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S[1]{$WARN UNSAFE_CODE OFF}){$WARN UNSAFE_CODE ON};
+  PV(S[1]){$WARN UNSAFE_CODE OFF};{$WARN UNSAFE_CODE ON}
+  PV(S{$WARN UNSAFE_CODE OFF}[{$WARN UNSAFE_CODE ON}1]);
+  PV(S[1{$WARN UNSAFE_CODE OFF}]{$WARN UNSAFE_CODE ON});
+end;
+{$WARN UNSAFE_CODE OFF}
+procedure Asm2;
+asm
+  nop
+end;
+{$WARN UNSAFE_CODE ON}
+procedure Asm3;
+{$WARN UNSAFE_CODE OFF}asm{$WARN UNSAFE_CODE ON}
+  nop
+end;
+procedure Asm4;
+asm
+  nop
+{$WARN UNSAFE_CODE OFF}end{$WARN UNSAFE_CODE ON};
+begin
+end.
+@@ n02u.pas
+unit n02u;
+interface
+type
+  TUV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+var UI: Integer; UJ: Integer absolute UI;
+implementation
+type
+  TIV = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+end.
+== n02u.pas(4) W1046 Unsafe type 'TUV'
+== n02u.pas(5) W1047 Unsafe code 'absolute'
+== n02u.pas(8) W1046 Unsafe type 'TIV'
+== n02.dpr(5) W1046 Unsafe type 'TVR'
+== n02.dpr(8) W1046 Unsafe type 'TVR3'
+== n02.dpr(14) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(16) W1046 Unsafe type 'TG`1'
+== n02.dpr(17) W1046 Unsafe type 'TPk'
+== n02.dpr(21) W1046 Unsafe type 'TS1'
+== n02.dpr(22) W1046 Unsafe type 'TS2'
+== n02.dpr(23) W1046 Unsafe type 'TS3'
+== n02.dpr(24) W1046 Unsafe type 'TS4'
+== n02.dpr(27) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(30) W1047 Unsafe code 'absolute'
+== n02.dpr(31) W1046 Unsafe type '<anonymous record>'
+== n02.dpr(33) W1047 Unsafe code 'absolute'
+== n02.dpr(34) W1047 Unsafe code 'absolute'
+== n02.dpr(42) W1047 Unsafe code 'ASM'
+== n02.dpr(46) W1047 Unsafe code 'absolute'
+== n02.dpr(48) W1047 Unsafe code '@ operator'
+== n02.dpr(51) W1047 Unsafe code '@ operator'
+== n02.dpr(52) W1047 Unsafe code 'Addr'
+== n02.dpr(53) W1047 Unsafe code 'Addr'
+== n02.dpr(56) W1047 Unsafe code '^ operator'
+== n02.dpr(58) W1047 Unsafe code '^ operator'
+== n02.dpr(59) W1047 Unsafe code '^ operator'
+== n02.dpr(60) W1047 Unsafe code '^ operator'
+== n02.dpr(61) W1047 Unsafe code 'GetMem'
+== n02.dpr(62) W1047 Unsafe code 'GetMem'
+== n02.dpr(64) W1047 Unsafe code 'FreeMem'
+== n02.dpr(65) W1047 Unsafe code 'ReallocMem'
+== n02.dpr(66) W1047 Unsafe code 'Ptr'
+== n02.dpr(67) W1047 Unsafe code 'String index to var param'
+== n02.dpr(70) W1047 Unsafe code 'String index to var param'
+== n02.dpr(71) W1047 Unsafe code 'String index to var param'
+== n02.dpr(72) W1047 Unsafe code 'String index to var param'
+== n02.dpr(75) W1047 Unsafe code 'String index to var param'
+== n02.dpr(76) W1047 Unsafe code 'String index to var param'
+== n02.dpr(77) W1047 Unsafe code 'String index to var param'
+== n02.dpr(78) W1047 Unsafe code 'String index to var param'
+== n02.dpr(79) W1047 Unsafe code '@ operator'
+== n02.dpr(79) W1047 Unsafe code 'String index to var param'
+== n02.dpr(80) W1047 Unsafe code '@ operator'
+== n02.dpr(84) W1047 Unsafe code '@ operator'
+== n02.dpr(84) W1047 Unsafe code '^ operator'
+== n02.dpr(85) W1047 Unsafe code '@ operator'
+== n02.dpr(86) W1047 Unsafe code '@ operator'
+== n02.dpr(88) W1047 Unsafe code '^ operator'
+== n02.dpr(91) W1047 Unsafe code 'GetMem'
+== n02.dpr(92) W1047 Unsafe code 'GetMem'
+== n02.dpr(94) W1047 Unsafe code 'String index to var param'
+== n02.dpr(95) W1047 Unsafe code 'String index to var param'
+== n02.dpr(96) W1047 Unsafe code 'String index to var param'
+== n02.dpr(109) W1047 Unsafe code 'ASM'
+### n01w rtl -W+LOST_EXTENDED_PRECISION -W+UNSAFE_TYPE -W+UNSAFE_CODE
+@@ n01w.dpr
+program n01w;
+{$APPTYPE CONSOLE}
+type
+  TVR = record case Integer of 0: (A: Integer); 1: (B: Single); end;
+  TVR2 = record X: Integer; case Boolean of False: (A: Integer); True: (B: Byte); end;
+  TPR = record A: Integer; end;
+  PPR = ^TPR;
+  PI2 = ^Integer;
+  TOb = object A: Integer; end;
+  TF = file of Integer;
+  TR48 = Real48;
+  TPC = PChar;
+  TAbs = record A: Integer; end;
+  TCls = class
+    FV: TVR;
+    FP: Pointer;
+  end;
+  TProc = procedure;
+  TArrP = array[0..1] of Pointer;
+  TSet = set of Byte;
+  TVarRec2 = TVarRec;
+const
+  E1: Extended = 1.234567890123456789012345;
+  E2: Extended = 1.5;
+  E3 = 1.234567890123456789012345;
+  E4: Double = 1.234567890123456789012345;
+  E5: Extended = 0.1;
+  E6: Extended = 1.0E300;
+  E7: Extended = 1.0E400;
+  E8: Extended = 3;
+  E9: Extended = 1/3;
+  S1: Single = 0.1;
+var
+  X: Extended; D: Double; I: Integer; J: Integer absolute I; P: Pointer; PI_: PInteger; S: string; PC: PChar;
+  V: TVR; R: TPR; PR: PPR; A: array[0..3] of Integer; C: TCls; R48: Real48; U: PPointer; F: TF;
+procedure PV(var Ch: Char); begin end;
+procedure PVI(var X: Integer); begin end;
+procedure Asm1;
+asm
+  nop
+end;
+begin
+  X := 1.234567890123456789012345;
+  X := X + 0.1;
+  X := X * 1.234567890123456789012345;
+  D := 1.234567890123456789012345;
+  X := 0.5;
+  X := E3;
+  X := 1/3;
+  P := @I;
+  P := Addr(I);
+  I := PI_^;
+  PI_^ := 1;
+  I := PInteger(P)^;
+  GetMem(P, 10);
+  FreeMem(P);
+  ReallocMem(P, 20);
+  New(PI_);
+  Dispose(PI_);
+  PV(S[1]);
+  PVI(A[1]);
+  Inc(PI_);
+  Dec(PC);
+  Move(I, J, 4);
+  FillChar(I, 4, 0);
+  PC := PChar(S);
+  PC := @S[1];
+  I := PR^.A;
+  I := PR.A;
+  PR := @R;
+  I := V.A;
+  V.B := 1;
+  I := C.FV.A;
+  P := C.FP;
+  U := @P;
+  P := U^;
+  I := Integer(P^);
+  PC^ := 'a';
+  I := Ord(PC[1]);
+  I := Ord((PC + 1)^);
+  P := Ptr(0);
+  P := nil;
+  if Assigned(P) then;
+  P := @Asm1;
+  P := @TCls.ClassName;
+  I := SizeOf(Pointer);
+  I := J;
+end.
+== n01w.dpr(4) W1046 Unsafe type 'TVR'
+== n01w.dpr(5) W1046 Unsafe type 'TVR2'
+== n01w.dpr(23) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(25) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(26) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(28) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(29) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(34) W1047 Unsafe code 'absolute'
+== n01w.dpr(39) W1047 Unsafe code 'ASM'
+== n01w.dpr(43) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(45) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(46) W1066 Lost Extended floating point precision. Reduced to Double
+== n01w.dpr(50) W1047 Unsafe code '@ operator'
+== n01w.dpr(51) W1047 Unsafe code 'Addr'
+== n01w.dpr(52) W1047 Unsafe code '^ operator'
+== n01w.dpr(53) W1047 Unsafe code '^ operator'
+== n01w.dpr(54) W1047 Unsafe code '^ operator'
+== n01w.dpr(55) W1047 Unsafe code 'GetMem'
+== n01w.dpr(56) W1047 Unsafe code 'FreeMem'
+== n01w.dpr(57) W1047 Unsafe code 'ReallocMem'
+== n01w.dpr(60) W1047 Unsafe code 'String index to var param'
+== n01w.dpr(67) W1047 Unsafe code '@ operator'
+== n01w.dpr(67) W1047 Unsafe code 'String index to var param'
+== n01w.dpr(68) W1047 Unsafe code '^ operator'
+== n01w.dpr(70) W1047 Unsafe code '@ operator'
+== n01w.dpr(75) W1047 Unsafe code '@ operator'
+== n01w.dpr(76) W1047 Unsafe code '^ operator'
+== n01w.dpr(77) W1047 Unsafe code '^ operator'
+== n01w.dpr(78) W1047 Unsafe code '^ operator'
+== n01w.dpr(80) W1047 Unsafe code '^ operator'
+== n01w.dpr(81) W1047 Unsafe code 'Ptr'

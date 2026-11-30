@@ -4599,3 +4599,124 @@ end.
 == k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Get'
 == k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.GetCount'
 == k04.dpr(23) W1020 Constructing instance of 'TMyStrings' containing abstract method 'TStrings.Insert'
+### c10_dcu_ancestor
+@@ c10.dpr
+program c10;
+uses c10u;
+type
+  DT1 = class(T1)
+  published
+    procedure P;
+  end;
+  DT2 = class(T2)
+  published
+    procedure P;
+  end;
+  DT3 = class(T3)
+  published
+    procedure P;
+  end;
+  DT4 = class(T4)
+  published
+    procedure P;
+  end;
+  DT5 = class(T5)
+  published
+    procedure P;
+  end;
+  DT6 = class(T6)
+  published
+    procedure P;
+  end;
+  DT9 = class(T9)
+  published
+    procedure P;
+  end;
+  DTA = class(TA)
+  published
+    procedure P;
+  end;
+  DTB = class(TB)
+  published
+    procedure P;
+  end;
+  DTC = class(TC)
+  published
+    procedure P;
+  end;
+  DTF = class(TF)
+  published
+    procedure P;
+  end;
+  DTG = class(TG)
+  published
+    procedure P;
+  end;
+  DTH = class(TH)
+  published
+    procedure P;
+  end;
+  DD1 = class(DT1)
+  published
+    procedure Q;
+  end;
+procedure DT1.P; begin end;
+procedure DT2.P; begin end;
+procedure DT3.P; begin end;
+procedure DT4.P; begin end;
+procedure DT5.P; begin end;
+procedure DT6.P; begin end;
+procedure DT9.P; begin end;
+procedure DTA.P; begin end;
+procedure DTB.P; begin end;
+procedure DTC.P; begin end;
+procedure DTF.P; begin end;
+procedure DTG.P; begin end;
+procedure DTH.P; begin end;
+procedure DD1.Q; begin end;
+begin
+end.
+@@ c10u.pas
+unit c10u;
+interface
+type
+  {$M-}
+  T1 = class end;
+  {$M+}
+  T2 = class end;
+  {$M-}
+  T3 = class(T2) end;
+  T4 = class
+  published
+    procedure P;
+  end;
+  T5 = class(T4) end;
+  {$TYPEINFO ON}
+  T6 = class end;
+  T7 = class sealed end;
+  {$TYPEINFO OFF}
+  T9 = class(T1) end;
+  TA = class(T3) end;
+  TB = class(T5) end;
+  TC = class abstract end;
+  TF = class;
+  TG = class(T1)
+    F: TF;
+  end;
+  {$M+}
+  TH = class;
+  {$M-}
+  TF = class(T1) end;
+  TH = class(T1)
+    procedure Q;
+  end;
+implementation
+procedure T4.P; begin end;
+procedure TH.Q; begin end;
+end.
+== c10u.pas(11) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'T4'
+== c10.dpr(5) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'DT1'
+== c10.dpr(29) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'DT9'
+== c10.dpr(41) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'DTC'
+== c10.dpr(45) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'DTF'
+== c10.dpr(49) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'DTG'

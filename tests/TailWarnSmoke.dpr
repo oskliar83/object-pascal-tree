@@ -161,7 +161,7 @@ begin
   case LNum of
     2443, 2445:
       Result := ACode[1] = 'H';
-    1046, 1048, 1075, 1076, 1077, 1079:
+    1008, 1046, 1047, 1048, 1066, 1075, 1076, 1077, 1079:
       begin
         Result := True;
         ARow := 'W' + Copy(ACode, 2, 4);
@@ -371,6 +371,20 @@ const
     'begin'#13#10 +
     'end.'#13#10;
 
+const
+  OFF_SRC =
+    'program off;'#13#10 +
+    'var'#13#10 +
+    '  I: Integer; P: ^Integer; X: Extended;'#13#10 +
+    'begin'#13#10 +
+    '  I := 0;'#13#10 +
+    '  P := @I;'#13#10 +
+    '  I := P^;'#13#10 +
+    '  X := 1.23456;'#13#10 +
+    '  X := 0.1 + X + I;'#13#10 +
+    '  if X > 0 then ;'#13#10 +
+    'end.'#13#10;
+
 function RowsOf(const ASrc, AName: string; const ASwitches: array of string;
   AReport: TPasReportOptions; APlatform: TPasPlatform = pfWin64;
   AAll: Boolean = False; ALight: Boolean = False): string;
@@ -483,6 +497,45 @@ begin
     LRows = '2 E1030|3 E1030|4 E1030|');
   LRows := RowsOf(BAD_SRC, 'bad.dpr', [], [roHints], pfWin64, True);
   Ok('the same for hints alone', LRows = '2 E1030|3 E1030|4 E1030|');
+  // W1047 and W1066 are off by default; W1066 is the 64-bit compiler's.
+  LRows := RowsOf(OFF_SRC, 'off.dpr', [], [roWarnings]);
+  Ok('W1047 and W1066 are off by default [' + LRows + ']',
+    (Count(LRows, 'W1047') = 0) and (Count(LRows, 'W1066') = 0));
+  LRows := RowsOf(OFF_SRC, 'off.dpr', ['-W+UNSAFE_CODE',
+    '-W+LOST_EXTENDED_PRECISION'], [roWarnings]);
+  Ok('-W+UNSAFE_CODE -W+LOST_EXTENDED_PRECISION: both [' + LRows + ']',
+    (Pos('off.dpr(6) W1047 Unsafe code ''@ operator''', LRows) > 0) and
+    (Pos('off.dpr(7) W1047 Unsafe code ''^ operator''', LRows) > 0) and
+    (Pos('off.dpr(8) W1066 Lost Extended floating point precision. ' +
+      'Reduced to Double', LRows) > 0) and (Count(LRows, 'W1047') = 2) and
+    (Count(LRows, 'W1066') = 1));
+  LRows := RowsOf(OFF_SRC, 'off.dpr', ['-W+UNSAFE_CODE',
+    '-W+LOST_EXTENDED_PRECISION'], [roWarnings], pfWin32);
+  Ok('Win32: Extended keeps its precision - W1047 alone [' + LRows + ']',
+    (Count(LRows, 'W1047') = 2) and (Count(LRows, 'W1066') = 0));
+  LRows := RowsOf(OFF_SRC, 'off.dpr', ['-W^UNSAFE_CODE'], [roWarnings]);
+  Ok('-W^UNSAFE_CODE: errors [' + LRows + ']',
+    Pos('off.dpr(6) W1047 Unsafe code ''@ operator'' !', LRows) > 0);
+  // The literal test itself (spec 2.3.1): exact values and exact decimals
+  // are kept, everything else a Double rounds is not.
+  Ok('W1066: which literals lose precision',
+    not PasRealLiteralLosesExtended('0.1') and
+    not PasRealLiteralLosesExtended('1.2345') and
+    not PasRealLiteralLosesExtended('1.5') and
+    not PasRealLiteralLosesExtended('2E22') and
+    not PasRealLiteralLosesExtended('922337203685477.5807') and
+    not PasRealLiteralLosesExtended('9007199254740992.0') and
+    not PasRealLiteralLosesExtended('9999999999999999.9999') and
+    not PasRealLiteralLosesExtended('0.0') and
+    PasRealLiteralLosesExtended('1.0E-1') and
+    PasRealLiteralLosesExtended('1.23456') and
+    PasRealLiteralLosesExtended('0.10000') and
+    PasRealLiteralLosesExtended('9E22') and
+    PasRealLiteralLosesExtended('922337203685477.5808') and
+    PasRealLiteralLosesExtended('9007199254740993.0') and
+    PasRealLiteralLosesExtended('1.0E300') and
+    PasRealLiteralLosesExtended('1.0E4932') and
+    PasRealLiteralLosesExtended('4.9E-324'));
 end;
 
 begin

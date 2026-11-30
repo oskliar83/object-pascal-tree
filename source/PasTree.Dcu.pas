@@ -403,6 +403,11 @@ const
   // overrides the only abstract method, still carries it) - it cannot be
   // attributed to the keyword and is not printed.
   cfAbstractOrInherits = $4;
+  // $1: the class has RTTI - declared under {$M+} / {$TYPEINFO ON}, descended
+  // from such a class, or given it by a `published` section (W1055). Probed
+  // 2026-11-30 with dcc 35, 36 and 37, Win32 and Win64: twelve classes of
+  // one unit, the bit follows the three ways and nothing else.
+  cfTypeInfo = $1;
   // Fixup kinds: a declaration's bytes in the data block run from its
   // fxStart row to the next fxStart/fxEnd row; every other kind patches a
   // pointer at that offset with the address of the slot it names.

@@ -1052,6 +1052,18 @@ begin
       if LVars.TryGetValue('DCC_Inlining', LVal) and
          SameText(Trim(LVal), 'off') then
         FWarnSwitches := FWarnSwitches + ['--inline:off'];
+      // DCC_CBuilderOutput is dcc's -J switch, the value its letters
+      // (`JPHNE`); `All` is the package form -JL and `None` none. What the
+      // compilers other than dcc64 say W1029 under (11.3.1).
+      if LVars.TryGetValue('DCC_CBuilderOutput', LVal) and
+         (Trim(LVal) <> '') and not SameText(Trim(LVal), 'None') and
+         not SameText(Trim(LVal), 'All') then
+      begin
+        if CharInSet(Trim(LVal)[1], ['J', 'j']) then
+          FWarnSwitches := FWarnSwitches + ['-' + Trim(LVal)]
+        else
+          FWarnSwitches := FWarnSwitches + ['-J' + Trim(LVal)];
+      end;
       FCodePage := 0;
       if LVars.TryGetValue('DCC_CodePage', LVal) then
         FCodePage := Cardinal(StrToIntDef(Trim(LVal), 0));

@@ -2876,3 +2876,1338 @@ end.
 == g06.dpr(84) W1000 Symbol 'OX' is deprecated
 == g06.dpr(87) W1000 Symbol 'OZ' is deprecated
 == g06.dpr(88) W1000 Symbol 'OZ' is deprecated
+### h01_operators
+@@ h01.dpr
+program h01;
+uses h01u;
+
+procedure TakeR(const R: TR); begin end;
+procedure TakeI(I: Integer); begin end;
+function GiveR: TR; begin Result := 5; end;
+function GiveI(const R: TR): Integer; begin Result := R; end;
+function GiveX(const R: TR): TR; begin Exit(7); end;
+
+procedure InRoutine;
+var
+  A, B: TR;
+  I: Integer;
+  Bo: Boolean;
+begin
+  A := A + B;
+  A := A + B + A;
+  A := (A + B) - (B + A);
+  A :=
+    A
+    +
+    B;
+  A := A +
+
+    B
+    ;
+  if A = B then
+    I := 1;
+  while A < B do
+    Break;
+  repeat until A <> B;
+  TakeR(A + B);
+  TakeR(5);
+  TakeI(A);
+  A := 5;
+  I := A;
+  I := A
+    ;
+  A :=
+    6;
+  Bo := A in B;
+  A := -A;
+  A := not
+    A;
+  {$WARN SYMBOL_DEPRECATED OFF}
+  A := A + B;
+  {$WARN SYMBOL_DEPRECATED ON}
+  A := A {$WARN SYMBOL_DEPRECATED OFF} + {$WARN SYMBOL_DEPRECATED ON} B;
+  A := A + {$WARN SYMBOL_DEPRECATED OFF} B {$WARN SYMBOL_DEPRECATED ON};
+  A := A + B {$WARN SYMBOL_DEPRECATED OFF} ; {$WARN SYMBOL_DEPRECATED ON}
+  A := A + B ; {$WARN SYMBOL_DEPRECATED OFF} {$WARN SYMBOL_DEPRECATED ON}
+  {$WARN SYMBOL_DEPRECATED OFF} A := {$WARN SYMBOL_DEPRECATED ON} 5;
+  A := 5 {$WARN SYMBOL_DEPRECATED OFF} ; {$WARN SYMBOL_DEPRECATED ON}
+  A := {$WARN SYMBOL_DEPRECATED OFF} 5 {$WARN SYMBOL_DEPRECATED ON};
+  Inc(A);
+  Dec(A);
+  I := Round(A);
+  I := Trunc(A);
+  I := Integer(A);
+  A := TR(1.5);
+  A := A + 1;
+  A := 1 + A;
+  A := A * B;
+  A := A * 2;
+  A := 2 * A;
+end;
+
+procedure OldCaller; deprecated;
+var A, B: TR;
+begin
+  A := A + B;
+  A := 5;
+end;
+
+var
+  A, B: TR;
+  S: TS;
+  I: Integer;
+begin
+  A := A + B;
+  A := 5;
+  I := A;
+  TakeR(A + B);
+  S := S + S;
+  S := 5;
+  I := GiveI(GiveX(GiveR));
+end.
+@@ h01u.pas
+unit h01u;
+interface
+type
+  TR = record
+    V: Integer;
+    class operator Add(const A, B: TR): TR; deprecated;
+    class operator Subtract(const A, B: TR): TR; deprecated 'sub';
+    class operator Multiply(const A, B: TR): TR; deprecated;
+    class operator Multiply(const A: TR; B: Integer): TR;
+    class operator Multiply(A: Integer; const B: TR): TR; platform;
+    class operator Equal(const A, B: TR): Boolean; deprecated;
+    class operator NotEqual(const A, B: TR): Boolean; platform;
+    class operator LessThan(const A, B: TR): Boolean; deprecated; platform;
+    class operator In(const A, B: TR): Boolean; library;
+    class operator Negative(const A: TR): TR; experimental;
+    class operator LogicalNot(const A: TR): TR; deprecated;
+    class operator Implicit(A: Integer): TR; deprecated 'impl';
+    class operator Implicit(const A: TR): Integer; deprecated;
+    class operator Explicit(A: Double): TR; deprecated 'expl';
+    class operator Inc(const A: TR): TR; deprecated;
+    class operator Dec(const A: TR): TR; deprecated;
+    class operator Round(const A: TR): Integer; deprecated;
+    class operator Trunc(const A: TR): Integer; deprecated;
+    procedure Own;
+  end;
+  TS = record
+    class operator Add(const A, B: TS): TS;
+    class operator Implicit(A: Integer): TS;
+  end deprecated;
+implementation
+class operator TR.Add(const A, B: TR): TR; begin end;
+class operator TR.Subtract(const A, B: TR): TR; begin end;
+class operator TR.Multiply(const A, B: TR): TR; begin end;
+class operator TR.Multiply(const A: TR; B: Integer): TR; begin end;
+class operator TR.Multiply(A: Integer; const B: TR): TR; begin end;
+class operator TR.Equal(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.NotEqual(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.LessThan(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.In(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.Negative(const A: TR): TR; begin end;
+class operator TR.LogicalNot(const A: TR): TR; begin end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Explicit(A: Double): TR; begin end;
+class operator TR.Inc(const A: TR): TR; begin end;
+class operator TR.Dec(const A: TR): TR; begin end;
+class operator TR.Round(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Trunc(const A: TR): Integer; begin Result := 0; end;
+procedure TR.Own;
+var A, B: TR;
+begin
+  A := A + B;
+  A := 5;
+end;
+class operator TS.Add(const A, B: TS): TS; begin end;
+class operator TS.Implicit(A: Integer): TS; begin end;
+end.
+== h01u.pas(52) W1000 Symbol '&op_Addition' is deprecated
+== h01u.pas(53) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01u.pas(55) W1000 Symbol 'TS' is deprecated
+== h01u.pas(56) W1000 Symbol 'TS' is deprecated
+== h01.dpr(6) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(7) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(8) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(16) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(17) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(18) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(18) W1000 Symbol '&op_Subtraction' is deprecated: 'sub'
+== h01.dpr(22) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(26) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(27) W1000 Symbol '&op_Equality' is deprecated
+== h01.dpr(29) W1000 Symbol '&op_LessThan' is deprecated
+== h01.dpr(29) W1002 Symbol '&op_LessThan' is specific to a platform
+== h01.dpr(31) W1002 Symbol '&op_Inequality' is specific to a platform
+== h01.dpr(32) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(33) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(34) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(35) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(36) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(38) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(40) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(41) W1001 Symbol '&op_In' is specific to a library
+== h01.dpr(42) W1003 Symbol '&op_UnaryNegation' is experimental
+== h01.dpr(44) W1000 Symbol '&op_LogicalNot' is deprecated
+== h01.dpr(48) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(49) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(51) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(52) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(54) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(55) W1000 Symbol '&op_Increment' is deprecated
+== h01.dpr(56) W1000 Symbol '&op_Decrement' is deprecated
+== h01.dpr(57) W1000 Symbol '&op_Round' is deprecated
+== h01.dpr(58) W1000 Symbol '&op_Trunc' is deprecated
+== h01.dpr(59) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(60) W1000 Symbol '&op_Explicit' is deprecated: 'expl'
+== h01.dpr(61) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(61) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(62) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(62) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(63) W1000 Symbol '&op_Multiply' is deprecated
+== h01.dpr(65) W1002 Symbol '&op_Multiply' is specific to a platform
+== h01.dpr(77) W1000 Symbol 'TS' is deprecated
+== h01.dpr(80) W1000 Symbol '&op_Addition' is deprecated
+== h01.dpr(81) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01.dpr(82) W1000 Symbol '&op_Implicit' is deprecated
+== h01.dpr(83) W1000 Symbol '&op_Addition' is deprecated
+### h04_if_names
+@@ h04.dpr
+program h04;
+uses h04u;
+{$IF Declared(OldProc)}
+const A1 = 1;
+{$IFEND}
+{$IF OldK = 5}
+const A2 = 1;
+{$IFEND}
+{$IF SizeOf(TOld) = 4}
+const A3 = 1;
+{$IFEND}
+{$IF Defined(XX) or (OldK > 1)}
+const A4 = 1;
+{$IFEND}
+{$IF Declared(OldProc) and Declared(OldK)}
+const A5 = 1;
+{$IFEND}
+{$IF
+  OldK
+  = 5}
+const A6 = 1;
+{$IFEND}
+{$IF Defined(XX)}
+{$ELSEIF OldK = 5}
+const A7 = 1;
+{$IFEND}
+{$IF not Defined(XX)}
+const A8 = 1;
+{$ELSEIF OldK = 5}
+{$IFEND}
+{$IFDEF XX}
+  {$IF OldK = 5}
+  {$IFEND}
+{$ENDIF}
+{$IF OldK = PlatK}
+{$IFEND}
+{$IF h04u.OldK = 5}
+{$IFEND}
+{$IF High(TOld) > 0}
+{$IFEND}
+{$IF Declared(TOldRec)}
+{$IFEND}
+{$IF SizeOf(TOldRec) > 0}
+{$IFEND}
+{$IF Declared(h04u.OldProc)}
+{$IFEND}
+{$IF Declared(Nothing) or (OldK = 5)}
+{$IFEND}
+{$IF True or (OldK = 5)}
+{$IFEND}
+{$IF False and (OldK = 5)}
+{$IFEND}
+{$WARN SYMBOL_DEPRECATED OFF}
+{$IF OldK = 5}
+{$IFEND}
+{$WARN SYMBOL_DEPRECATED ON}
+{$IF OldK = 5} {$WARN SYMBOL_DEPRECATED OFF}
+{$IFEND}
+{$WARN SYMBOL_DEPRECATED ON}
+
+procedure OldP; deprecated;
+begin
+  {$IF OldK = 5}
+  {$IFEND}
+end;
+
+begin
+  {$IF OldK = 5}
+  {$IFEND}
+  {$IF OldK = 5} {$ELSE} {$ENDIF}
+end.
+@@ h04u.pas
+unit h04u;
+interface
+type
+  TOld = Integer deprecated;
+  TOldRec = record A: Integer; end deprecated 'rec';
+const OldK = 5 deprecated;
+const PlatK = 5 platform;
+procedure OldProc; deprecated;
+implementation
+{$IF OldK = 5}
+{$IFEND}
+procedure OldProc; begin end;
+end.
+== h04u.pas(10) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(3) W1000 Symbol 'OldProc' is deprecated
+== h04.dpr(6) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(9) W1000 Symbol 'TOld' is deprecated
+== h04.dpr(12) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(15) W1000 Symbol 'OldProc' is deprecated
+== h04.dpr(15) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(19) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(24) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(29) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(32) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(35) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(35) W1002 Symbol 'PlatK' is specific to a platform
+== h04.dpr(37) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(39) W1000 Symbol 'TOld' is deprecated
+== h04.dpr(41) W1000 Symbol 'TOldRec' is deprecated: 'rec'
+== h04.dpr(43) W1000 Symbol 'TOldRec' is deprecated: 'rec'
+== h04.dpr(47) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(49) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(51) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(57) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(68) W1000 Symbol 'OldK' is deprecated
+== h04.dpr(70) W1000 Symbol 'OldK' is deprecated
+### h06_trivia_lines
+@@ t01.dpr
+program t01;
+uses
+  t01a
+  ,
+  t01b { c }
+  { d }
+  , t01c // x
+  ,
+  t01d in 't01d.pas'
+  ,
+  t01e
+  in
+  't01e.pas'
+  , t01f {$IFDEF XX} , zz {$ENDIF}
+  ,
+  {$WARN UNIT_DEPRECATED OFF} t01g {$WARN UNIT_DEPRECATED ON}
+  ,
+  t01h
+  (* multi
+     line *)
+  ;
+
+var
+  V: TOld
+    ;
+  W:
+    TOld;
+begin
+  OldProc
+    ;
+  OldProc
+
+    ;
+  OldProc { c }
+    { d } ;
+  OldFn
+    (
+    1
+    )
+    ;
+  V := OldK
+    + 1;
+  t01a
+    .
+    OldProc
+    ;
+end.
+@@ t01a.pas
+unit t01a deprecated;
+interface
+type TOld = Integer deprecated;
+const OldK = 1 deprecated;
+procedure OldProc; deprecated;
+function OldFn(I: Integer): Integer; deprecated;
+implementation
+procedure OldProc; begin end;
+function OldFn(I: Integer): Integer; begin Result := I; end;
+end.
+@@ t01b.pas
+unit t01b platform;
+interface
+implementation
+end.
+@@ t01c.pas
+unit t01c library;
+interface
+implementation
+end.
+@@ t01d.pas
+unit t01d experimental;
+interface
+implementation
+end.
+@@ t01e.pas
+unit t01e deprecated 'e';
+interface
+implementation
+end.
+@@ t01f.pas
+unit t01f platform;
+interface
+implementation
+end.
+@@ t01g.pas
+unit t01g deprecated;
+interface
+implementation
+end.
+@@ t01h.pas
+unit t01h platform library;
+interface
+implementation
+end.
+== t01.dpr(4) W1006 Unit 't01a' is deprecated
+== t01.dpr(7) W1005 Unit 't01b' is specific to a platform
+== t01.dpr(8) W1004 Unit 't01c' is specific to a library
+== t01.dpr(9) W1007 Unit 't01d' is experimental
+== t01.dpr(12) W1006 Unit 't01e' is deprecated
+== t01.dpr(15) W1005 Unit 't01f' is specific to a platform
+== t01.dpr(21) W1004 Unit 't01h' is specific to a library
+== t01.dpr(21) W1005 Unit 't01h' is specific to a platform
+== t01.dpr(24) W1000 Symbol 'TOld' is deprecated
+== t01.dpr(27) W1000 Symbol 'TOld' is deprecated
+== t01.dpr(29) W1000 Symbol 'OldProc' is deprecated
+== t01.dpr(31) W1000 Symbol 'OldProc' is deprecated
+== t01.dpr(34) W1000 Symbol 'OldProc' is deprecated
+== t01.dpr(36) W1000 Symbol 'OldFn' is deprecated
+== t01.dpr(41) W1000 Symbol 'OldK' is deprecated
+== t01.dpr(45) W1000 Symbol 'OldProc' is deprecated
+### h07_implicit_forin
+@@ a16.dpr
+program a16;
+uses a16u;
+var
+  A, B: TR;
+  C: TColl;
+  I: Integer;
+begin
+  A := A + B;
+  A := 5;
+  I := A;
+  C := TColl.Create;
+  for I in C do ;
+end.
+@@ a16u.pas
+unit a16u;
+interface
+type
+  TR = record
+    class operator Add(const A, B: TR): TR; deprecated;
+    class operator Implicit(A: Integer): TR; deprecated 'impl';
+    class operator Implicit(const A: TR): Integer; deprecated;
+  end;
+  TEnum = class
+    function GetCurrent: Integer; deprecated;
+    function MoveNext: Boolean; deprecated;
+    property Current: Integer read GetCurrent;
+  end;
+  TColl = class
+    function GetEnumerator: TEnum; deprecated;
+  end;
+implementation
+class operator TR.Add(const A, B: TR): TR; begin end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 0; end;
+function TEnum.GetCurrent: Integer; begin Result := 0; end;
+function TEnum.MoveNext: Boolean; begin Result := False; end;
+function TColl.GetEnumerator: TEnum; begin Result := TEnum.Create; end;
+end.
+== a16u.pas(12) W1000 Symbol 'GetCurrent' is deprecated
+== a16.dpr(8) W1000 Symbol '&op_Addition' is deprecated
+== a16.dpr(9) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== a16.dpr(10) W1000 Symbol '&op_Implicit' is deprecated
+== a16.dpr(12) W1000 Symbol 'GetEnumerator' is deprecated
+== a16.dpr(12) W1000 Symbol 'MoveNext' is deprecated
+== a16.dpr(12) W1000 Symbol 'GetCurrent' is deprecated
+### h08_every_operator
+@@ b04.dpr
+program b04;
+uses b04u;
+var
+  A, B: TR;
+  I: Integer;
+  F: Double;
+  Bo: Boolean;
+begin
+  A := A + B;
+  A := A - B;
+  A := A * B;
+  A := A / B;
+  A := A div B;
+  A := A mod B;
+  A := A shl B;
+  A := A shr B;
+  A := A and B;
+  A := A or B;
+  A := A xor B;
+  A := -A;
+  A := +A;
+  A := not A;
+  Bo := A = B;
+  Bo := A <> B;
+  Bo := A < B;
+  Bo := A > B;
+  Bo := A <= B;
+  Bo := A >= B;
+  Bo := A in B;
+  Inc(A);
+  Dec(A);
+  I := Round(A);
+  I := Trunc(A);
+  F := Double(A);
+  A := TR(I);
+end.
+@@ b04u.pas
+unit b04u;
+interface
+type
+  TR = record
+    class operator Add(const A, B: TR): TR; deprecated;
+    class operator Subtract(const A, B: TR): TR; deprecated;
+    class operator Multiply(const A, B: TR): TR; deprecated;
+    class operator Divide(const A, B: TR): TR; deprecated;
+    class operator IntDivide(const A, B: TR): TR; deprecated;
+    class operator Modulus(const A, B: TR): TR; deprecated;
+    class operator LeftShift(const A, B: TR): TR; deprecated;
+    class operator RightShift(const A, B: TR): TR; deprecated;
+    class operator BitwiseAnd(const A, B: TR): TR; deprecated;
+    class operator BitwiseOr(const A, B: TR): TR; deprecated;
+    class operator BitwiseXor(const A, B: TR): TR; deprecated;
+    class operator Negative(const A: TR): TR; deprecated;
+    class operator Positive(const A: TR): TR; deprecated;
+    class operator LogicalNot(const A: TR): TR; deprecated;
+    class operator Equal(const A, B: TR): Boolean; deprecated;
+    class operator NotEqual(const A, B: TR): Boolean; deprecated;
+    class operator LessThan(const A, B: TR): Boolean; deprecated;
+    class operator GreaterThan(const A, B: TR): Boolean; deprecated;
+    class operator LessThanOrEqual(const A, B: TR): Boolean; deprecated;
+    class operator GreaterThanOrEqual(const A, B: TR): Boolean; deprecated;
+    class operator In(const A, B: TR): Boolean; deprecated;
+    class operator Inc(const A: TR): TR; deprecated;
+    class operator Dec(const A: TR): TR; deprecated;
+    class operator Round(const A: TR): Integer; deprecated;
+    class operator Trunc(const A: TR): Integer; deprecated;
+    class operator Explicit(const A: TR): Double; deprecated;
+    class operator Explicit(A: Integer): TR; deprecated;
+  end;
+implementation
+class operator TR.Add(const A, B: TR): TR; begin end;
+class operator TR.Subtract(const A, B: TR): TR; begin end;
+class operator TR.Multiply(const A, B: TR): TR; begin end;
+class operator TR.Divide(const A, B: TR): TR; begin end;
+class operator TR.IntDivide(const A, B: TR): TR; begin end;
+class operator TR.Modulus(const A, B: TR): TR; begin end;
+class operator TR.LeftShift(const A, B: TR): TR; begin end;
+class operator TR.RightShift(const A, B: TR): TR; begin end;
+class operator TR.BitwiseAnd(const A, B: TR): TR; begin end;
+class operator TR.BitwiseOr(const A, B: TR): TR; begin end;
+class operator TR.BitwiseXor(const A, B: TR): TR; begin end;
+class operator TR.Negative(const A: TR): TR; begin end;
+class operator TR.Positive(const A: TR): TR; begin end;
+class operator TR.LogicalNot(const A: TR): TR; begin end;
+class operator TR.Equal(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.NotEqual(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.LessThan(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.GreaterThan(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.LessThanOrEqual(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.GreaterThanOrEqual(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.In(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.Inc(const A: TR): TR; begin end;
+class operator TR.Dec(const A: TR): TR; begin end;
+class operator TR.Round(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Trunc(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Explicit(const A: TR): Double; begin Result := 0; end;
+class operator TR.Explicit(A: Integer): TR; begin end;
+end.
+== b04.dpr(9) W1000 Symbol '&op_Addition' is deprecated
+== b04.dpr(10) W1000 Symbol '&op_Subtraction' is deprecated
+== b04.dpr(11) W1000 Symbol '&op_Multiply' is deprecated
+== b04.dpr(12) W1000 Symbol '&op_Division' is deprecated
+== b04.dpr(13) W1000 Symbol '&op_IntDivide' is deprecated
+== b04.dpr(14) W1000 Symbol '&op_Modulus' is deprecated
+== b04.dpr(15) W1000 Symbol '&op_LeftShift' is deprecated
+== b04.dpr(16) W1000 Symbol '&op_RightShift' is deprecated
+== b04.dpr(17) W1000 Symbol '&op_BitwiseAnd' is deprecated
+== b04.dpr(18) W1000 Symbol '&op_BitwiseOr' is deprecated
+== b04.dpr(19) W1000 Symbol '&op_BitwiseXOR' is deprecated
+== b04.dpr(20) W1000 Symbol '&op_UnaryNegation' is deprecated
+== b04.dpr(21) W1000 Symbol '&op_UnaryPlus' is deprecated
+== b04.dpr(22) W1000 Symbol '&op_LogicalNot' is deprecated
+== b04.dpr(23) W1000 Symbol '&op_Equality' is deprecated
+== b04.dpr(24) W1000 Symbol '&op_Inequality' is deprecated
+== b04.dpr(25) W1000 Symbol '&op_LessThan' is deprecated
+== b04.dpr(26) W1000 Symbol '&op_GreaterThan' is deprecated
+== b04.dpr(27) W1000 Symbol '&op_LessThanOrEqual' is deprecated
+== b04.dpr(28) W1000 Symbol '&op_GreaterThanOrEqual' is deprecated
+== b04.dpr(29) W1000 Symbol '&op_In' is deprecated
+== b04.dpr(30) W1000 Symbol '&op_Increment' is deprecated
+== b04.dpr(31) W1000 Symbol '&op_Decrement' is deprecated
+== b04.dpr(32) W1000 Symbol '&op_Round' is deprecated
+== b04.dpr(33) W1000 Symbol '&op_Trunc' is deprecated
+== b04.dpr(34) W1000 Symbol '&op_Explicit' is deprecated
+== b04.dpr(35) W1000 Symbol '&op_Explicit' is deprecated
+### h09_if
+@@ c11.dpr
+program c11;
+uses c11u;
+{$IF Declared(OldProc)}
+const A1 = 1;
+{$IFEND}
+{$IF OldK = 5}
+const A2 = 1;
+{$IFEND}
+{$IF SizeOf(TOld) = 4}
+const A3 = 1;
+{$IFEND}
+{$IF Defined(XX) or (OldK > 1)}
+const A4 = 1;
+{$IFEND}
+begin
+end.
+@@ c11u.pas
+unit c11u;
+interface
+type
+  TOld = Integer deprecated;
+const OldK = 5 deprecated;
+procedure OldProc; deprecated;
+implementation
+procedure OldProc; begin end;
+end.
+== c11.dpr(3) W1000 Symbol 'OldProc' is deprecated
+== c11.dpr(6) W1000 Symbol 'OldK' is deprecated
+== c11.dpr(9) W1000 Symbol 'TOld' is deprecated
+== c11.dpr(12) W1000 Symbol 'OldK' is deprecated
+### h02_conversions
+@@ h02.dpr
+program h02;
+uses h01u, h02u;
+
+procedure TakeR(const R: TR); begin end;
+procedure TakeRI(const R: TR; I: Integer); begin end;
+procedure TakeV(var R: TR); begin end;
+procedure TakeO(const R: array of TR); begin end;
+procedure TakeD(const R: TR; const Q: TR); begin end;
+function AsBool(const N: TN): Boolean;
+begin
+  Result := N;
+end;
+
+type TDyn = array of TR;
+procedure Sites;
+var
+  A, B: TR;
+  I: Integer;
+  N: TN;
+  Arr: array[0..1] of TR;
+  D: TDyn;
+begin
+  A := A +
+    1
+    ;
+  A := 1
+    + A
+    ;
+  TakeR(
+    5
+    );
+  TakeRI(5
+    , 6);
+  TakeRI(5,
+    A
+    );
+  TakeV(A);
+  TakeO([1, 2]);
+  TakeO([A, 2
+    ]);
+  TakeD(1, 2);
+  I := Integer(
+    A
+    )
+    ;
+  A := TR(
+    1.5
+    )
+    ;
+  Inc(
+    A
+    )
+    ;
+  I := Round(
+    A
+    )
+    ;
+  Arr[0] := 5;
+  D := [1, 2];
+  if N then
+    I := 1;
+  if
+    N
+    then
+    I := 2;
+  while N do Break;
+  repeat until N;
+  if not N then I := 3;
+  if N and N then I := 4;
+  if N or (I = 3) then I := 5;
+  I := 3 + A;
+  I := A + 3;
+  for I := A to 3 do ;
+  for I := 0 to A do ;
+  if N xor N then I := 6;
+  var X: TR := 5;
+  var Y: Integer := A;
+  const Z: TR = 5;
+  B := A;
+  with A do
+    B := 5;
+end;
+
+function R1: TR;
+begin
+  Exit(
+    5
+    );
+end;
+
+function R2: Integer;
+var A: TR;
+begin
+  Result := A;
+  Exit(A);
+end;
+
+type
+  TC = class
+    FA: TR;
+    FI: Integer;
+    property PA: TR read FA write FA;
+    property PI: Integer read FI write FI;
+    procedure M(const X: TR);
+  end;
+procedure TC.M(const X: TR);
+begin
+  PA := 5;
+  PI := FA;
+  FA := PI;
+end;
+
+var
+  G: TR = (V: 1);
+begin
+end.
+@@ h01u.pas
+unit h01u;
+interface
+type
+  TR = record
+    V: Integer;
+    class operator Add(const A, B: TR): TR; deprecated;
+    class operator Subtract(const A, B: TR): TR; deprecated 'sub';
+    class operator Multiply(const A, B: TR): TR; deprecated;
+    class operator Multiply(const A: TR; B: Integer): TR;
+    class operator Multiply(A: Integer; const B: TR): TR; platform;
+    class operator Equal(const A, B: TR): Boolean; deprecated;
+    class operator NotEqual(const A, B: TR): Boolean; platform;
+    class operator LessThan(const A, B: TR): Boolean; deprecated; platform;
+    class operator In(const A, B: TR): Boolean; library;
+    class operator Negative(const A: TR): TR; experimental;
+    class operator LogicalNot(const A: TR): TR; deprecated;
+    class operator Implicit(A: Integer): TR; deprecated 'impl';
+    class operator Implicit(const A: TR): Integer; deprecated;
+    class operator Explicit(A: Double): TR; deprecated 'expl';
+    class operator Inc(const A: TR): TR; deprecated;
+    class operator Dec(const A: TR): TR; deprecated;
+    class operator Round(const A: TR): Integer; deprecated;
+    class operator Trunc(const A: TR): Integer; deprecated;
+    procedure Own;
+  end;
+  TS = record
+    class operator Add(const A, B: TS): TS;
+    class operator Implicit(A: Integer): TS;
+  end deprecated;
+implementation
+class operator TR.Add(const A, B: TR): TR; begin end;
+class operator TR.Subtract(const A, B: TR): TR; begin end;
+class operator TR.Multiply(const A, B: TR): TR; begin end;
+class operator TR.Multiply(const A: TR; B: Integer): TR; begin end;
+class operator TR.Multiply(A: Integer; const B: TR): TR; begin end;
+class operator TR.Equal(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.NotEqual(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.LessThan(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.In(const A, B: TR): Boolean; begin Result := False; end;
+class operator TR.Negative(const A: TR): TR; begin end;
+class operator TR.LogicalNot(const A: TR): TR; begin end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Explicit(A: Double): TR; begin end;
+class operator TR.Inc(const A: TR): TR; begin end;
+class operator TR.Dec(const A: TR): TR; begin end;
+class operator TR.Round(const A: TR): Integer; begin Result := 0; end;
+class operator TR.Trunc(const A: TR): Integer; begin Result := 0; end;
+procedure TR.Own;
+var A, B: TR;
+begin
+  A := A + B;
+  A := 5;
+end;
+class operator TS.Add(const A, B: TS): TS; begin end;
+class operator TS.Implicit(A: Integer): TS; begin end;
+end.
+@@ h02u.pas
+unit h02u;
+interface
+type
+  TN = record
+    V: Integer;
+    class operator Implicit(const A: TN): Boolean; deprecated 'bool';
+    class operator LogicalNot(const A: TN): Boolean; platform;
+    class operator LogicalAnd(const A, B: TN): Boolean; deprecated 'and';
+    class operator LogicalOr(const A: TN; B: Boolean): Boolean; deprecated 'or';
+    class operator LogicalXor(const A, B: TN): Boolean; deprecated 'xor';
+  end;
+implementation
+class operator TN.Implicit(const A: TN): Boolean; begin Result := False; end;
+class operator TN.LogicalNot(const A: TN): Boolean; begin Result := False; end;
+class operator TN.LogicalAnd(const A, B: TN): Boolean; begin Result := False; end;
+class operator TN.LogicalOr(const A: TN; B: Boolean): Boolean; begin Result := False; end;
+class operator TN.LogicalXor(const A, B: TN): Boolean; begin Result := False; end;
+end.
+== h01u.pas(52) W1000 Symbol '&op_Addition' is deprecated
+== h01u.pas(53) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h01u.pas(55) W1000 Symbol 'TS' is deprecated
+== h01u.pas(56) W1000 Symbol 'TS' is deprecated
+== h02.dpr(11) W1000 Symbol '&op_Implicit' is deprecated: 'bool'
+== h02.dpr(25) W1000 Symbol '&op_Addition' is deprecated
+== h02.dpr(25) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(28) W1000 Symbol '&op_Addition' is deprecated
+== h02.dpr(28) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(31) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(33) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(34) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(36) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(38) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(40) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(41) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(45) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(49) W1000 Symbol '&op_Explicit' is deprecated: 'expl'
+== h02.dpr(53) W1000 Symbol '&op_Increment' is deprecated
+== h02.dpr(57) W1000 Symbol '&op_Round' is deprecated
+== h02.dpr(58) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(59) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(60) W1000 Symbol '&op_Implicit' is deprecated: 'bool'
+== h02.dpr(64) W1000 Symbol '&op_Implicit' is deprecated: 'bool'
+== h02.dpr(66) W1000 Symbol '&op_Implicit' is deprecated: 'bool'
+== h02.dpr(67) W1000 Symbol '&op_Implicit' is deprecated: 'bool'
+== h02.dpr(68) W1002 Symbol '&op_LogicalNot' is specific to a platform
+== h02.dpr(69) W1000 Symbol '&op_LogicalAnd' is deprecated: 'and'
+== h02.dpr(70) W1000 Symbol '&op_LogicalOr' is deprecated: 'or'
+== h02.dpr(71) W1000 Symbol '&op_Addition' is deprecated
+== h02.dpr(71) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(71) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(72) W1000 Symbol '&op_Addition' is deprecated
+== h02.dpr(72) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(72) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(73) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(74) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(75) W1000 Symbol '&op_ExclusiveOr' is deprecated: 'xor'
+== h02.dpr(76) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(77) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(78) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(81) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(88) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(94) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(95) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(108) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h02.dpr(109) W1000 Symbol '&op_Implicit' is deprecated
+== h02.dpr(110) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+### h03_forin_abstract
+@@ h03.dpr
+program h03;
+uses h03u;
+
+procedure Loops;
+var
+  C: TColl;
+  C2: TColl2;
+  C3: TColl3;
+  R: TRColl;
+  I: Integer;
+begin
+  C := nil; C2 := nil; C3 := nil;
+  for I in C do ;
+  for I in
+    C
+    do
+    ;
+  for I in C do
+  begin
+    if I = 0 then Break;
+  end;
+  {$WARN SYMBOL_DEPRECATED OFF}
+  for I in C do ;
+  {$WARN SYMBOL_DEPRECATED ON}
+  for I in C {$WARN SYMBOL_DEPRECATED OFF} do {$WARN SYMBOL_DEPRECATED ON} ;
+  for I in {$WARN SYMBOL_DEPRECATED OFF} C {$WARN SYMBOL_DEPRECATED ON} do ;
+  for I in C do {$WARN SYMBOL_DEPRECATED OFF} ; {$WARN SYMBOL_DEPRECATED ON}
+  for I {$WARN SYMBOL_DEPRECATED OFF} in {$WARN SYMBOL_DEPRECATED ON} C do ;
+  for I in C2 do ;
+  for I in C3 do ;
+  for I in R do ;
+  for var J in C do ;
+  for var K: Integer in C2 do ;
+end;
+
+procedure OldLoop; deprecated;
+var C: TColl; I: Integer;
+begin
+  C := nil;
+  for I in C do ;
+end;
+
+procedure Abstracts;
+var
+  A: TAbs;
+  B: TAbs2;
+  D: TAbsD;
+begin
+  A := TAbs.Create;
+  B := TAbs2.Create;
+  D := TAbsD.Create;
+  A :=
+    TAbs
+    .Create
+    ;
+  A := TAbs.Create {$WARN SYMBOL_DEPRECATED OFF} ; {$WARN SYMBOL_DEPRECATED ON}
+  A := TAbs {$WARN SYMBOL_DEPRECATED OFF} .Create {$WARN SYMBOL_DEPRECATED ON} ;
+  A := TAbs. {$WARN SYMBOL_DEPRECATED OFF} Create {$WARN SYMBOL_DEPRECATED ON} ;
+  {$WARN CONSTRUCTING_ABSTRACT OFF}
+  A := TAbs.Create;
+  {$WARN CONSTRUCTING_ABSTRACT ON}
+  A := TAbs.Make(1);
+end;
+
+begin
+end.
+@@ h03u.pas
+unit h03u;
+interface
+type
+  TEnum = class
+    function GetCurrent: Integer; deprecated 'cur';
+    function MoveNext: Boolean; deprecated;
+    property Current: Integer read GetCurrent;
+  end;
+  TColl = class
+    function GetEnumerator: TEnum; deprecated;
+  end;
+  TEnum2 = class
+    FCur: Integer;
+    function MoveNext: Boolean; platform;
+    property Current: Integer read FCur;
+  end deprecated;
+  TColl2 = class
+    function GetEnumerator: TEnum2;
+  end;
+  TEnum3 = class
+    function GetCurrent: Integer; virtual; deprecated;
+    function MoveNext: Boolean; virtual; deprecated;
+    property Current: Integer read GetCurrent;
+  end;
+  TColl3 = class
+    function GetEnumerator: TEnum3; virtual; deprecated;
+  end;
+  TREnum = record
+    function GetCurrent: Integer; library;
+    function MoveNext: Boolean; experimental;
+    property Current: Integer read GetCurrent;
+  end;
+  TRColl = record
+    function GetEnumerator: TREnum; deprecated 'rec';
+  end;
+  TAbs = class
+    constructor Create;
+    constructor Make(I: Integer);
+    procedure A; virtual; deprecated; abstract;
+    procedure B; virtual; abstract;
+    procedure C; virtual; platform; abstract;
+  end;
+  TAbs2 = class
+    constructor Create;
+    procedure B; virtual; abstract;
+    procedure A; virtual; deprecated 'two'; abstract;
+  end;
+  TAbsD = class(TAbs)
+    procedure A; override;
+  end;
+implementation
+function TEnum.GetCurrent: Integer; begin Result := 0; end;
+function TEnum.MoveNext: Boolean; begin Result := False; end;
+function TColl.GetEnumerator: TEnum; begin Result := TEnum.Create; end;
+function TEnum2.MoveNext: Boolean; begin Result := False; end;
+function TColl2.GetEnumerator: TEnum2; begin Result := nil; end;
+function TEnum3.GetCurrent: Integer; begin Result := 0; end;
+function TEnum3.MoveNext: Boolean; begin Result := False; end;
+function TColl3.GetEnumerator: TEnum3; begin Result := nil; end;
+function TREnum.GetCurrent: Integer; begin Result := 0; end;
+function TREnum.MoveNext: Boolean; begin Result := False; end;
+function TRColl.GetEnumerator: TREnum; begin end;
+constructor TAbs.Create; begin end;
+constructor TAbs2.Create; begin end;
+constructor TAbs.Make(I: Integer); begin end;
+procedure TAbsD.A; begin end;
+end.
+== h03u.pas(7) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03u.pas(18) W1000 Symbol 'TEnum2' is deprecated
+== h03u.pas(23) W1000 Symbol 'GetCurrent' is deprecated
+== h03u.pas(31) W1001 Symbol 'GetCurrent' is specific to a library
+== h03u.pas(49) W1000 Symbol 'A' is deprecated
+== h03u.pas(56) W1000 Symbol 'TEnum2' is deprecated
+== h03.dpr(13) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(13) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(13) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(16) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(16) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(16) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(18) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(18) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(18) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(26) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(26) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(26) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(27) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(27) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(27) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(28) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(28) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(28) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(29) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(29) W1002 Symbol 'MoveNext' is specific to a platform
+== h03.dpr(29) W1000 Symbol 'Current' is deprecated
+== h03.dpr(30) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(30) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(30) W1000 Symbol 'GetCurrent' is deprecated
+== h03.dpr(31) W1000 Symbol 'GetEnumerator' is deprecated: 'rec'
+== h03.dpr(31) W1003 Symbol 'MoveNext' is experimental
+== h03.dpr(31) W1001 Symbol 'GetCurrent' is specific to a library
+== h03.dpr(32) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(32) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(32) W1000 Symbol 'GetCurrent' is deprecated: 'cur'
+== h03.dpr(33) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(33) W1002 Symbol 'MoveNext' is specific to a platform
+== h03.dpr(33) W1000 Symbol 'Current' is deprecated
+== h03.dpr(34) W1000 Symbol 'GetEnumerator' is deprecated
+== h03.dpr(34) W1000 Symbol 'GetCurrent' is deprecated
+== h03.dpr(34) W1000 Symbol 'MoveNext' is deprecated
+== h03.dpr(49) W1000 Symbol 'A' is deprecated
+== h03.dpr(49) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(50) W1000 Symbol 'A' is deprecated: 'two'
+== h03.dpr(51) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(55) W1000 Symbol 'A' is deprecated
+== h03.dpr(55) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(56) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(57) W1000 Symbol 'A' is deprecated
+== h03.dpr(57) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(58) W1000 Symbol 'A' is deprecated
+== h03.dpr(58) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(60) W1000 Symbol 'A' is deprecated
+== h03.dpr(60) W1002 Symbol 'C' is specific to a platform
+== h03.dpr(62) W1000 Symbol 'A' is deprecated
+== h03.dpr(62) W1002 Symbol 'C' is specific to a platform
+### h05_operator_overloads
+@@ h05.dpr
+program h05;
+uses h05u;
+
+procedure OldAbs; deprecated;
+var A: TAbs;
+begin
+  A := TAbs.Create;
+end;
+
+procedure PlatAbs; platform;
+var A: TAbs;
+begin
+  A := TAbs.Create;
+end;
+
+procedure Loops;
+var
+  C4: TColl4;
+  C5: TColl5;
+  II: IColl;
+  I: Integer;
+  G: TG<Integer>;
+  N: TNul<Integer>;
+  K: TK;
+  L: TL;
+  M: TM;
+  S: string;
+begin
+  C4 := nil; C5 := nil; II := nil;
+  for I in C4 do ;
+  for I in C5 do ;
+  for I in II do ;
+  G := G + G;
+  N := 5;
+  I := N;
+  I := 5 + K;
+  K := K + 5;
+  K := TK(I);
+  K := I;
+  I := Integer(K);
+  L := K;
+  K := L;
+  M := K;
+  K := M;
+  S := M;
+  M := S;
+  M := 'x';
+  M := 1.5;
+  M := I;
+  M := M + 1;
+  M := M + 'a';
+  M := M + 1.5;
+  M := -M;
+  if M = 1 then ;
+  if M = 'a' then ;
+end;
+
+begin
+end.
+@@ h05u.pas
+unit h05u;
+interface
+type
+  TAbs = class
+    constructor Create;
+    procedure A; virtual; deprecated; abstract;
+    procedure C; virtual; platform; abstract;
+  end;
+  TEnum4 = class
+    function GetCurrent: Integer; platform;
+    function MoveNext: Boolean;
+    property Current: Integer read GetCurrent;
+  end deprecated;
+  TColl4 = class
+  end;
+  TColl4Helper = class helper for TColl4
+    function GetEnumerator: TEnum4; deprecated 'helper';
+  end;
+  IEnum = interface
+    function GetCurrent: Integer; deprecated 'icur';
+    function MoveNext: Boolean; deprecated 'imove';
+    property Current: Integer read GetCurrent;
+  end;
+  IColl = interface
+    function GetEnumerator: IEnum; deprecated 'ienum';
+  end;
+  TEnum5 = class
+    function GetCurrent: Integer;
+    function MoveNext: Boolean; overload; deprecated;
+    function MoveNext(I: Integer): Boolean; overload;
+    property Current: Integer read GetCurrent;
+  end;
+  TColl5 = class
+    function GetEnumerator: TEnum5; overload;
+    function GetEnumerator(I: Integer): TEnum5; overload; deprecated;
+  end;
+  TG<T> = record
+    class operator Add(const A, B: TG<T>): TG<T>; deprecated 'gen';
+  end;
+  TNul<T> = record
+    class operator Implicit(const A: T): TNul<T>; deprecated 'to';
+    class operator Implicit(const A: TNul<T>): T; deprecated 'from';
+  end;
+  TK = record
+    class operator Add(A: Integer; const B: TK): TK; deprecated 'ik';
+    class operator Add(const A: TK; B: Integer): TK; platform;
+    class operator Explicit(A: Integer): TK; deprecated 'expl';
+    class operator Implicit(A: Integer): TK; deprecated 'impl';
+    class operator Implicit(const A: TK): Integer; platform;
+    class operator Explicit(const A: TK): Integer; deprecated 'explout';
+  end;
+  TL = record
+    class operator Implicit(const A: TK): TL; deprecated 'k2l';
+    class operator Implicit(const A: TL): TK; deprecated 'l2k';
+  end;
+  TM = record
+    class operator Implicit(const A: TK): TM; deprecated 'k2m';
+    class operator Implicit(const A: TM): TK; platform;
+    class operator Implicit(const A: TM): string; library;
+    class operator Implicit(const A: string): TM; deprecated 's2m';
+    class operator Implicit(A: Double): TM; deprecated 'd2m';
+    class operator Implicit(A: Integer): TM;
+    class operator Add(const A, B: TM): TM; deprecated 'mm';
+    class operator Add(const A: TM; B: Integer): TM; deprecated 'mi';
+    class operator Negative(const A: TM): TM;
+    class operator Equal(const A, B: TM): Boolean; deprecated 'eq';
+    class operator Equal(const A: TM; const B: string): Boolean; platform;
+    class operator NotEqual(const A, B: TM): Boolean;
+    class operator NotEqual(const A: TM; const B: string): Boolean;
+  end;
+implementation
+constructor TAbs.Create; begin end;
+function TEnum4.GetCurrent: Integer; begin Result := 0; end;
+function TEnum4.MoveNext: Boolean; begin Result := False; end;
+function TColl4Helper.GetEnumerator: TEnum4; begin Result := nil; end;
+function TEnum5.GetCurrent: Integer; begin Result := 0; end;
+function TEnum5.MoveNext: Boolean; begin Result := False; end;
+function TEnum5.MoveNext(I: Integer): Boolean; begin Result := False; end;
+function TColl5.GetEnumerator: TEnum5; begin Result := nil; end;
+function TColl5.GetEnumerator(I: Integer): TEnum5; begin Result := nil; end;
+class operator TG<T>.Add(const A, B: TG<T>): TG<T>; begin end;
+class operator TNul<T>.Implicit(const A: T): TNul<T>; begin end;
+class operator TNul<T>.Implicit(const A: TNul<T>): T; begin Result := Default(T); end;
+class operator TK.Add(A: Integer; const B: TK): TK; begin end;
+class operator TK.Add(const A: TK; B: Integer): TK; begin end;
+class operator TK.Explicit(A: Integer): TK; begin end;
+class operator TK.Implicit(A: Integer): TK; begin end;
+class operator TK.Implicit(const A: TK): Integer; begin Result := 0; end;
+class operator TK.Explicit(const A: TK): Integer; begin Result := 0; end;
+class operator TL.Implicit(const A: TK): TL; begin end;
+class operator TL.Implicit(const A: TL): TK; begin end;
+class operator TM.Implicit(const A: TK): TM; begin end;
+class operator TM.Implicit(const A: TM): TK; begin end;
+class operator TM.Implicit(const A: TM): string; begin end;
+class operator TM.Implicit(const A: string): TM; begin end;
+class operator TM.Implicit(A: Double): TM; begin end;
+class operator TM.Implicit(A: Integer): TM; begin end;
+class operator TM.Add(const A, B: TM): TM; begin end;
+class operator TM.Add(const A: TM; B: Integer): TM; begin end;
+class operator TM.Negative(const A: TM): TM; begin end;
+class operator TM.Equal(const A, B: TM): Boolean; begin Result := False; end;
+class operator TM.Equal(const A: TM; const B: string): Boolean; begin Result := False; end;
+class operator TM.NotEqual(const A, B: TM): Boolean; begin Result := False; end;
+class operator TM.NotEqual(const A: TM; const B: string): Boolean; begin Result := False; end;
+end.
+== h05u.pas(12) W1002 Symbol 'GetCurrent' is specific to a platform
+== h05u.pas(17) W1000 Symbol 'TEnum4' is deprecated
+== h05u.pas(22) W1000 Symbol 'GetCurrent' is deprecated: 'icur'
+== h05u.pas(75) W1000 Symbol 'TEnum4' is deprecated
+== h05.dpr(7) W1002 Symbol 'C' is specific to a platform
+== h05.dpr(13) W1000 Symbol 'A' is deprecated
+== h05.dpr(30) W1000 Symbol 'GetEnumerator' is deprecated: 'helper'
+== h05.dpr(30) W1000 Symbol 'MoveNext' is deprecated
+== h05.dpr(30) W1000 Symbol 'Current' is deprecated
+== h05.dpr(30) W1000 Symbol 'GetCurrent' is deprecated
+== h05.dpr(30) W1002 Symbol 'GetCurrent' is specific to a platform
+== h05.dpr(31) W1000 Symbol 'MoveNext' is deprecated
+== h05.dpr(32) W1000 Symbol 'GetEnumerator' is deprecated: 'ienum'
+== h05.dpr(32) W1000 Symbol 'MoveNext' is deprecated: 'imove'
+== h05.dpr(32) W1000 Symbol 'GetCurrent' is deprecated: 'icur'
+== h05.dpr(33) W1000 Symbol '&op_Addition' is deprecated: 'gen'
+== h05.dpr(34) W1000 Symbol '&op_Implicit' is deprecated: 'to'
+== h05.dpr(35) W1000 Symbol '&op_Implicit' is deprecated: 'from'
+== h05.dpr(36) W1000 Symbol '&op_Addition' is deprecated: 'ik'
+== h05.dpr(36) W1002 Symbol '&op_Implicit' is specific to a platform
+== h05.dpr(37) W1002 Symbol '&op_Addition' is specific to a platform
+== h05.dpr(38) W1000 Symbol '&op_Explicit' is deprecated: 'expl'
+== h05.dpr(39) W1000 Symbol '&op_Implicit' is deprecated: 'impl'
+== h05.dpr(40) W1000 Symbol '&op_Explicit' is deprecated: 'explout'
+== h05.dpr(41) W1000 Symbol '&op_Implicit' is deprecated: 'k2l'
+== h05.dpr(42) W1000 Symbol '&op_Implicit' is deprecated: 'l2k'
+== h05.dpr(43) W1000 Symbol '&op_Implicit' is deprecated: 'k2m'
+== h05.dpr(44) W1002 Symbol '&op_Implicit' is specific to a platform
+== h05.dpr(45) W1001 Symbol '&op_Implicit' is specific to a library
+== h05.dpr(46) W1000 Symbol '&op_Implicit' is deprecated: 's2m'
+== h05.dpr(47) W1000 Symbol '&op_Implicit' is deprecated: 's2m'
+== h05.dpr(48) W1000 Symbol '&op_Implicit' is deprecated: 'd2m'
+== h05.dpr(50) W1000 Symbol '&op_Addition' is deprecated: 'mi'
+== h05.dpr(51) W1000 Symbol '&op_Addition' is deprecated: 'mm'
+== h05.dpr(51) W1000 Symbol '&op_Implicit' is deprecated: 's2m'
+== h05.dpr(52) W1000 Symbol '&op_Addition' is deprecated: 'mm'
+== h05.dpr(52) W1000 Symbol '&op_Implicit' is deprecated: 'd2m'
+== h05.dpr(54) W1000 Symbol '&op_Equality' is deprecated: 'eq'
+== h05.dpr(55) W1002 Symbol '&op_Equality' is specific to a platform
+### h11_operator_reach
+@@ h11.dpr
+program h11;
+uses h11a, h11b;
+procedure TakeI(I: Integer); begin end;
+var I: Integer;
+begin
+  I := GetV;
+  TakeI(GV);
+  I := Sum;
+end.
+@@ h11a.pas
+unit h11a;
+interface
+uses h11o;
+type
+  TAlias = TV;
+  THold = class
+    FV: TV;
+    function Get: TV;
+    property V: TV read FV write FV;
+  end;
+var GV: TV;
+function GetV: TV;
+implementation
+function GetV: TV; begin Result := GV; end;
+function THold.Get: TV; begin Result := FV; end;
+end.
+@@ h11b.pas
+unit h11b;
+interface
+uses h11a;
+function Sum: Integer;
+implementation
+function Sum: Integer;
+var H: THold; A: TAlias;
+begin
+  H := nil;
+  Result := GetV;
+  Result := GV;
+  Result := H.Get;
+  Result := H.V;
+  A := GV + H.V;
+  A := -A;
+  Result := A;
+end;
+end.
+@@ h11o.pas
+unit h11o;
+interface
+type
+  TV = record
+    X: Integer;
+    class operator Implicit(const A: TV): Integer; deprecated 'homogenize';
+    class operator Add(const A, B: TV): TV; platform;
+    class operator Negative(const A: TV): TV;
+  end;
+implementation
+class operator TV.Implicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Add(const A, B: TV): TV; begin Result := A; end;
+class operator TV.Negative(const A: TV): TV; begin Result := A; end;
+end.
+== h11b.pas(10) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11b.pas(11) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11b.pas(12) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11b.pas(13) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11b.pas(14) W1002 Symbol '&op_Addition' is specific to a platform
+== h11b.pas(16) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11.dpr(6) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+== h11.dpr(7) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'

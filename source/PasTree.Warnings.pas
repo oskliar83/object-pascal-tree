@@ -266,6 +266,10 @@ type
     // directive lifts; NoInline - the source's `{$INLINE OFF}`.
     InlineOff: Boolean;
     NoInline: Boolean;
+    // C++ output asked for on the command line (`-JPHNE`, any `-J` form
+    // but the package one `-JL`; MSBuild's DCC_CBuilderOutput): what makes
+    // the compilers other than dcc64 say W1029 (spec 11.3.1).
+    CppOutput: Boolean;
     function Id(AIndex: Integer): TPasWarnState; inline;
     procedure SetId(AIndex: Integer; AState: TPasWarnState);
   end;
@@ -294,6 +298,9 @@ function PasApplyWarnSwitch(var ASettings: TPasWarnSettings;
 { True when AArg has the shape PasApplyWarnSwitch reads - `-W` or `-H` and
   one of + - ^ - whether or not its identifier is known. }
 function PasIsWarnSwitch(const AArg: string): Boolean;
+{ W1066: the real literal AText, as written, is a value a Double does not
+  hold where the compiler held an Extended - see the implementation. }
+function PasRealLiteralLosesExtended(const AText: string): Boolean;
 
 { The switches MSBuild's DCC task passes for a project's properties, in its
   order: AHints / AWarnings are DCC_Hints / DCC_Warnings, AIdValues[I] the
@@ -550,6 +557,7 @@ function PasSameWarnSettings(const A, B: TPasWarnSettings): Boolean;
 begin
   Result := (A.Hints = B.Hints) and (A.Warnings = B.Warnings) and
     (A.InlineOff = B.InlineOff) and (A.NoInline = B.NoInline) and
+    (A.CppOutput = B.CppOutput) and
     CompareMem(@A.FIds, @B.FIds, SizeOf(A.FIds));
 end;
 
@@ -605,12 +613,291 @@ begin
   Result := -1;
 end;
 
+{ W1066 (spec 2.3.1, C.2.67): does the real literal AText lose precision where
+  Extended is Double? The compiler holds the literal's value rounded to an
+  Extended's 64-bit mantissa and warns when a Double does not hold that value
+  exactly - but for a literal it can hold as an exact decimal: one written
+  with no exponent, at most four digits after the point and a value within
+  Currency's range (`0.1`, `1.2345`, `922337203685477.5807` are silent,
+  `1.0E-1`, `1.23456` and `922337203685477.5808` warn). 906 literals against
+  dcc64 37.0, no difference (local/gd/p66). }
+function PasRealLiteralLosesExtended(const AText: string): Boolean;
+type
+  TBig = TArray<Cardinal>;   // least significant limb first, no zero limb on top
+
+  function IsZero(const A: TBig): Boolean;
+  begin
+    Result := Length(A) = 0;
+  end;
+
+  procedure Trim(var A: TBig);
+  var
+    LLen: Integer;
+  begin
+    LLen := Length(A);
+    while (LLen > 0) and (A[LLen - 1] = 0) do
+      Dec(LLen);
+    SetLength(A, LLen);
+  end;
+
+  procedure MulAdd(var A: TBig; AMul, AAdd: Cardinal);
+  var
+    LIdx: Integer;
+    LAcc: UInt64;
+  begin
+    LAcc := AAdd;
+    for LIdx := 0 to High(A) do
+    begin
+      LAcc := UInt64(A[LIdx]) * AMul + LAcc;
+      A[LIdx] := Cardinal(LAcc and $FFFFFFFF);
+      LAcc := LAcc shr 32;
+    end;
+    if LAcc <> 0 then
+      A := A + [Cardinal(LAcc)];
+  end;
+
+  function BitLen(const A: TBig): Integer;
+  var
+    LTop: Cardinal;
+  begin
+    Result := 0;
+    if Length(A) = 0 then
+      Exit;
+    Result := (Length(A) - 1) * 32;
+    LTop := A[High(A)];
+    while LTop <> 0 do
+    begin
+      Inc(Result);
+      LTop := LTop shr 1;
+    end;
+  end;
+
+  procedure ShiftLeft(var A: TBig; ACount: Integer);
+  var
+    LLimbs, LBits, LIdx, LOld: Integer;
+    LRes: TBig;
+    LVal: UInt64;
+  begin
+    if (ACount <= 0) or (Length(A) = 0) then
+      Exit;
+    LLimbs := ACount div 32;
+    LBits := ACount mod 32;
+    LOld := Length(A);
+    SetLength(LRes, LOld + LLimbs + 1);
+    for LIdx := 0 to LOld - 1 do
+    begin
+      LVal := UInt64(A[LIdx]) shl LBits;
+      LRes[LIdx + LLimbs] := LRes[LIdx + LLimbs] or Cardinal(LVal and $FFFFFFFF);
+      LRes[LIdx + LLimbs + 1] := Cardinal(LVal shr 32);
+    end;
+    A := LRes;
+    Trim(A);
+  end;
+
+  function Compare(const A, B: TBig): Integer;
+  var
+    LIdx: Integer;
+  begin
+    if Length(A) <> Length(B) then
+      Exit(Length(A) - Length(B));
+    for LIdx := High(A) downto 0 do
+      if A[LIdx] <> B[LIdx] then
+      begin
+        if A[LIdx] > B[LIdx] then
+          Exit(1);
+        Exit(-1);
+      end;
+    Result := 0;
+  end;
+
+  // A := A - B, for A >= B.
+  procedure Subtract(var A: TBig; const B: TBig);
+  var
+    LIdx: Integer;
+    LDiff, LBorrow: Int64;
+  begin
+    LBorrow := 0;
+    for LIdx := 0 to High(A) do
+    begin
+      LDiff := Int64(A[LIdx]) - LBorrow;
+      if LIdx <= High(B) then
+        LDiff := LDiff - Int64(B[LIdx]);
+      if LDiff < 0 then
+      begin
+        LDiff := LDiff + Int64($100000000);
+        LBorrow := 1;
+      end
+      else
+        LBorrow := 0;
+      A[LIdx] := Cardinal(LDiff);
+    end;
+    Trim(A);
+  end;
+
+const
+  CCurrencyMax = '9223372036854775807';
+var
+  LInt, LFrac, LDigits, LScaled: string;
+  LIdx, LLen, LExp, LExpSign, LShift, LDrop, LBit: Integer;
+  LHasExp, LRound, LSticky: Boolean;
+  LNum, LDen: TBig;
+  LMant: UInt64;
+  LCh: Char;
+begin
+  Result := False;
+  LInt := '';
+  LFrac := '';
+  LExp := 0;
+  LExpSign := 1;
+  LHasExp := False;
+  LLen := Length(AText);
+  LIdx := 1;
+  while (LIdx <= LLen) and (CharInSet(AText[LIdx], ['0'..'9']) or
+        (AText[LIdx] = '_')) do
+  begin
+    if AText[LIdx] <> '_' then
+      LInt := LInt + AText[LIdx];
+    Inc(LIdx);
+  end;
+  if (LIdx <= LLen) and (AText[LIdx] = '.') then
+  begin
+    Inc(LIdx);
+    while (LIdx <= LLen) and (CharInSet(AText[LIdx], ['0'..'9']) or
+          (AText[LIdx] = '_')) do
+    begin
+      if AText[LIdx] <> '_' then
+        LFrac := LFrac + AText[LIdx];
+      Inc(LIdx);
+    end;
+  end;
+  if (LIdx <= LLen) and CharInSet(AText[LIdx], ['e', 'E']) then
+  begin
+    LHasExp := True;
+    Inc(LIdx);
+    if (LIdx <= LLen) and CharInSet(AText[LIdx], ['+', '-']) then
+    begin
+      if AText[LIdx] = '-' then
+        LExpSign := -1;
+      Inc(LIdx);
+    end;
+    while (LIdx <= LLen) and CharInSet(AText[LIdx], ['0'..'9']) do
+    begin
+      if LExp < 100000 then
+        LExp := LExp * 10 + Ord(AText[LIdx]) - Ord('0');
+      Inc(LIdx);
+    end;
+    LExp := LExp * LExpSign;
+  end;
+  // Not a real literal as the lexer reads one: no verdict.
+  if LIdx <= LLen then
+    Exit;
+  // Held as an exact decimal: no exponent, four fraction digits at most, the
+  // value times 10000 within Int64.
+  if not LHasExp and (Length(LFrac) <= 4) then
+  begin
+    LScaled := LInt + LFrac + StringOfChar('0', 4 - Length(LFrac));
+    LIdx := 1;
+    while (LIdx < Length(LScaled)) and (LScaled[LIdx] = '0') do
+      Inc(LIdx);
+    LScaled := Copy(LScaled, LIdx, MaxInt);
+    if (Length(LScaled) < Length(CCurrencyMax)) or
+       ((Length(LScaled) = Length(CCurrencyMax)) and
+        (LScaled <= CCurrencyMax)) then
+      Exit;
+  end;
+  // The value is LDigits * 10^LExp.
+  LDigits := LInt + LFrac;
+  LExp := LExp - Length(LFrac);
+  LIdx := 1;
+  while (LIdx <= Length(LDigits)) and (LDigits[LIdx] = '0') do
+    Inc(LIdx);
+  LDigits := Copy(LDigits, LIdx, MaxInt);
+  while (LDigits <> '') and (LDigits[Length(LDigits)] = '0') do
+  begin
+    SetLength(LDigits, Length(LDigits) - 1);
+    Inc(LExp);
+  end;
+  if LDigits = '' then
+    Exit;   // zero
+  // Far outside a Double's range either way.
+  if (Length(LDigits) - 1 + LExp > 400) or (Length(LDigits) - 1 + LExp < -400) then
+    Exit(True);
+  LNum := nil;
+  for LCh in LDigits do
+    MulAdd(LNum, 10, Ord(LCh) - Ord('0'));
+  LDen := [1];
+  if LExp >= 0 then
+    for LIdx := 1 to LExp do
+      MulAdd(LNum, 10, 0)
+  else
+    for LIdx := 1 to -LExp do
+      MulAdd(LDen, 10, 0);
+  // LNum / LDen as m * 2^LShift with m in [1, 2): 64 quotient bits, the next
+  // one and whether anything is left - round to nearest, ties to even.
+  LShift := BitLen(LNum) - BitLen(LDen);
+  if LShift >= 0 then
+    ShiftLeft(LDen, LShift)
+  else
+    ShiftLeft(LNum, -LShift);
+  if Compare(LNum, LDen) < 0 then
+  begin
+    ShiftLeft(LNum, 1);
+    Dec(LShift);
+  end;
+  LMant := 0;
+  for LBit := 1 to 64 do
+  begin
+    LMant := LMant shl 1;
+    if Compare(LNum, LDen) >= 0 then
+    begin
+      LMant := LMant or 1;
+      Subtract(LNum, LDen);
+    end;
+    ShiftLeft(LNum, 1);
+  end;
+  LRound := Compare(LNum, LDen) >= 0;
+  if LRound then
+    Subtract(LNum, LDen);
+  LSticky := not IsZero(LNum);
+  if LRound and (LSticky or Odd(LMant)) then
+  begin
+    if LMant = High(UInt64) then
+    begin
+      LMant := UInt64(1) shl 63;
+      Inc(LShift);
+    end
+    else
+      Inc(LMant);
+  end;
+  // A Double keeps 53 of the 64 bits, fewer below its normal range.
+  if LShift > 1023 then
+    Exit(True);
+  LDrop := 11;
+  if LShift < -1022 then
+    Inc(LDrop, -1022 - LShift);
+  if LDrop >= 64 then
+    Exit(True);
+  Result := (LMant and ((UInt64(1) shl LDrop) - 1)) <> 0;
+end;
+
+function PasIsCppOutputSwitch(const AArg: string): Boolean; forward;
+
 function PasIsWarnSwitch(const AArg: string): Boolean;
 begin
   Result := ((Length(AArg) >= 3) and (AArg[1] = '-') and
     CharInSet(AArg[2], ['W', 'w', 'H', 'h']) and
     CharInSet(AArg[3], ['+', '-', '^'])) or
-    AArg.StartsWith('--inline:', True);
+    AArg.StartsWith('--inline:', True) or PasIsCppOutputSwitch(AArg);
+end;
+
+// `-J`, `-JP..`, `-JH..`: object files or headers for C++. Not `-JL` (the
+// package form, which changes nothing for a unit) and not `-JF:` (the object
+// file format).
+function PasIsCppOutputSwitch(const AArg: string): Boolean;
+begin
+  Result := (Length(AArg) >= 2) and (AArg[1] = '-') and
+    CharInSet(AArg[2], ['J', 'j']) and
+    ((Length(AArg) = 2) or CharInSet(AArg[3], ['P', 'p', 'H', 'h']));
 end;
 
 function PasApplyWarnSwitch(var ASettings: TPasWarnSettings;
@@ -627,6 +914,11 @@ begin
   if AArg.StartsWith('--inline:', True) then
   begin
     ASettings.InlineOff := SameText(Copy(AArg, 10, MaxInt), 'off');
+    Exit(True);
+  end;
+  if PasIsCppOutputSwitch(AArg) then
+  begin
+    ASettings.CppOutput := True;
     Exit(True);
   end;
   case AArg[3] of
