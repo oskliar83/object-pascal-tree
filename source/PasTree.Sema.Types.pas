@@ -3887,6 +3887,7 @@ var
   LTok, LIdx: Integer;
   LU: UInt64;
   LSkipLetter: Boolean;
+  LDigits: Integer;
 begin
   Result := False;
   LSkipLetter := False;
@@ -3915,10 +3916,23 @@ begin
       if (LTxt = '') or (LTxt[1] = '%') or not TryStrToUInt64(LTxt, LU) or
          (LU > $FFFF) then
         Exit;
+      // `#$80`..`#$FF` is an AnsiChar - but a WideChar where the escape is
+      // written in hex with three digits or more (`#$0E9`, `#$00E9`; a
+      // decimal one's leading zeros change nothing) or under
+      // {$HIGHCHARUNICODE ON}, read at the escape's own token (7.3.2;
+      // dcc64 / dcc32 37.0, 2026-11-30).
       if LU > $FF then
         AWide := True
       else if LU > $7F then
-        AHigh := True;
+      begin
+        LDigits := 0;
+        if LTxt[1] = '$' then
+          LDigits := Length(LTxt) - 1;
+        if (LDigits >= 3) or ATree.Source.HighCharUnicodeAt(LTok) then
+          AWide := True
+        else
+          AHigh := True;
+      end;
       AText := AText + Char(LU);
     end
     else if (Length(LTxt) >= 2) and (LTxt[1] = '''') then

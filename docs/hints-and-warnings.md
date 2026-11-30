@@ -261,7 +261,7 @@ are spec 7.3.2 (the classes, the matrix, the names, constants, the code
 page), 4.7 (the operands of `+` and of a comparison), 4.10 (casts), 2.4.1
 (W1050), 2.2.3 (W1061 / W1063), 7.1.3 (W1014) and 7.2.1 (W1068) - each a
 dcc64 / dcc32 37.0 probe; `tests/StrConvSmoke` holds the probes with dcc's
-own rows (`tests/fixtures/strconv/probes.txt`: 44 programs, 4,439 rows,
+own rows (`tests/fixtures/strconv/probes.txt`: 74 programs, 6,767 rows,
 most of them matrices of a statement per (target, source) pair).
 
 - **One rule set, no model behind it.** `PasTree.Warnings` decides:
@@ -275,7 +275,12 @@ most of them matrices of a statement per (target, source) pair).
   assignment, the arguments of a bound call against the CHOSEN overload's
   parameters, `Exit(V)`, an initializer, a typed constant and its
   aggregate's leaves, a default parameter value, a for-in element, a case
-  label, the operands of `+` / a comparison / `in`, a cast, a set type.
+  label, the operands of `+` / a comparison / `in`, a cast, a set type,
+  the index arguments of an array property (`StrCheckIndex`), the elements
+  of a `[...]` for a dynamic array (`StrDynArrayValue`: the rows stand
+  where the constructor gets its type) and the built-in leg of a record's
+  conversion operator or of its own binary operator (`StrUserOp`,
+  `StrRecordOp` - the one operator that fits, no verdict among several).
   Nothing is typed for it: it reads the types the walk left, a `+` chain
   once, bottom up (no recursion along a 10,000-term chain), and a type's
   class once per unit.
@@ -295,10 +300,18 @@ most of them matrices of a statement per (target, source) pair).
   an operand of `+` and of a comparison with rows of its own (spec 4.7): an
   AnsiChar array a short value of its length, a Char array narrowed beside
   a 1-byte string (`Result := Result + P^.IPAddress` is `W1057 from
-  'AnsiChar' to 'string'`). Outside the option two typing rules changed with the batch,
-  both dcc's: a `+` over string constants infers `string` for an inline
-  variable (3.1.3), and a static array of characters prefers the string
-  overload of its own character (6.3.1).
+  'AnsiChar' to 'string'`). A character subrange is a value of its low
+  bound's character type under its own name (`CharTypeKindX`: `#$80..#$FF`
+  is an AnsiChar subrange, `'a'..'z'` a Char one). A `#$80`..`#$FF` escape
+  is read by `{$HIGHCHARUNICODE}` at its own token
+  (`TPasPreprocessed.HighCharUnicodeAt`) and is a WideChar when written in
+  hex with three digits or more. Outside the option the typing rules that
+  changed with these messages are dcc's: a `+` over string constants has
+  the type the operator gives its operands - a `string` beside a literal,
+  an AnsiString for two 1-byte ones (`ConstPlusTypeX`, 3.1.3) - for a true
+  constant and for an inline variable; an inline variable initialized by
+  one `#$80`..`#$FF` escape is an AnsiChar; and a static array of
+  characters prefers the string overload of its own character (6.3.1).
 - **Libraries.** As for the other messages: nothing is reported inside a
   light unit or a `.dcu`.
 - **Cost** (the option on, beside the other warning passes; frozen client,
@@ -908,7 +921,10 @@ rows of a module run are the rows of a rebuild all the same:
 - **Kept when the text goes** (`TPasSemaModel.PropSpecWord`, `DeclUnitName`,
   `DemotedIntArg`, `DemotedRange`): which accessor a property specifier is,
   the unit's name as written, the literal `N` of a `type AnsiString(N)` and
-  a `string[N]`, the bounds of every enumeration and subrange type - the
+  a `string[N]` (a field's, a variable's and an array element's written in
+  place too), the character type of a character subrange and of a true
+  constant that is one AnsiChar escape, the bounds of every enumeration and
+  subrange type - the
   last read by the typer for every unit (`OrdFactsX`), hints and warnings or
   not.
 - **Got back when a check needs more** (`TPasSemaProject.HintText`): the

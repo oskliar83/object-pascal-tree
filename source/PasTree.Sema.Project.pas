@@ -1417,6 +1417,12 @@ type
       const AL, AR: TSemaXType): TSemaXType;
     function StorageBaseX(const AX: TSemaXType): TSemaXType;
     procedure ConstValueNodeX(AMid, ANode: Integer; out AVMid, AVNode: Integer);
+    function CharBoundKindX(AMid, ANode, ADepth: Integer): Integer;
+    function CharTypeKindX(const AX: TSemaXType; ADepth: Integer = 0): Integer;
+    function InPlaceCharKindX(AMid, ATypeNode: Integer): Integer;
+    function AnsiCodePageX(const ALC: TSemaXType; out ACP: Word): Boolean;
+    function ConstPlusTypeX(AMid, ANode: Integer; AFollowForeign: Boolean;
+      ADepth: Integer = 0): TSemaXType;
     function OpFactsX(AMid, ANode: Integer;
       const AX: TSemaXType): TSemaOpFacts;
     function OpAnswerX(AMid: Integer; AAns: TSemaOpAnswer;
@@ -36142,6 +36148,7 @@ var
   var
     LLit, LMid, LSym: Integer;
     LNeg: Boolean;
+    LFoldX: TSemaXType;
   begin
     Result := XNil;
     if AInit = NIL_NODE then
@@ -36176,12 +36183,22 @@ var
           // `AnsiString('a') + 'b'` infer `string`, where `sLineBreak` or
           // the cast alone infers AnsiString (3.1.3; dcc64 37.0,
           // local/warnings/probe-b3 r01).
-          if XValid(Result) and (LM.Tree.Nodes[AInit].Kind = nkBinaryOp) and
-             (XCatOf(CanonTypeX(Result)) = tcString) and
-             (ParConvKindX(CanonTypeX(Result)) in [cnkAnsiString, cnkCodePage,
-               cnkRawByteString, cnkShortString]) and
+          // Two 1-byte constants keep a 1-byte type - `KA + KA`,
+          // `KAC + KAC` an AnsiString (ConstPlusTypeX has the rule).
+          if (LM.Tree.Nodes[AInit].Kind = nkBinaryOp) and
+             (not XValid(Result) or
+              (XCatOf(CanonTypeX(Result)) in [tcString, tcChar])) and
              IsConstArgX(AId, AInit) then
-            Result := BuiltinX(AId, 'string');
+          begin
+            LFoldX := ConstPlusTypeX(AId, AInit, True);
+            if XValid(LFoldX) then
+              Result := LFoldX
+            else if XValid(Result) and
+                    (XCatOf(CanonTypeX(Result)) = tcString) and
+                    (ParConvKindX(CanonTypeX(Result)) in [cnkAnsiString,
+                      cnkCodePage, cnkRawByteString, cnkShortString]) then
+              Result := BuiltinX(AId, 'string');
+          end;
           Exit;
         end;
     end;
@@ -36218,6 +36235,11 @@ var
         LX0 := InferInitX(AInit);
         if not XValid(LX0) then
           Exit;
+        // One `#$80`..`#$FF` escape, or a true constant naming one, is an
+        // AnsiChar (3.1.3, 7.3.2: `var X := #$E9`).
+        if (ATo = NIL_NODE) and (ParConvKindX(CanonTypeX(LX0)) = cnkChar) and
+           (CharBoundKindX(AId, AInit, 0) = 1) then
+          LX0 := BuiltinX(AId, 'ansichar');
         if ATo <> NIL_NODE then
           LX0 := ForCounterTypeX(AId, AInit, ATo, LX0, InferInitX(ATo));
       end;
@@ -39109,6 +39131,8 @@ var
       LStrValCount: Integer;
       // StrClsX's answers by type.
       LStrClsMemo: TDictionary<TSemaXType, Integer>;
+      // StrRecConv's answers by type (nil until the first).
+      LStrRecMemo: TDictionary<TSemaXType, Boolean>;
       LStrClsVals: TArray<TStrVal>;
       LStrClsCount: Integer;
 
@@ -39283,31 +39307,81 @@ var
 
     // The capacity of the `string[N]` a target designator is declared with
     // in place (`L: string[2]`: its type reads as ShortString); -1 else.
+    // The N of the `string[N]` type node ATN of model AMid; -1 for any
+    // other node or an N not read.
+    function StrTypeNodeCap(AMid, ATN: Integer): Integer;
+    var
+      LArg: Integer;
+      LV: Int64;
+      LOm: TPasSemaModel;
+    begin
+      Result := -1;
+      if (AMid < 0) or (ATN = NIL_NODE) then
+        Exit;
+      LOm := FModels[AMid];
+      if LOm.Tree.Nodes[ATN].Kind <> nkStringType then
+        Exit;
+      LArg := LOm.Tree.Nodes[ATN].FirstChild;
+      if LArg = NIL_NODE then
+        Exit;
+      // A text-demoted declaring unit: the snapshot, never its text.
+      if LOm.Demoted then
+      begin
+        if not LOm.DemotedIntArg(LArg, LV) then
+          Exit;
+      end
+      else if not IntLiteralValue(LOm.Tree, LArg, LV) and
+              not FoldedIntValue(LOm.Tree, LArg, 0, ConstFactsX(AMid),
+                OrdNameValueX(AMid), LV) then
+        Exit;
+      if (LV >= 0) and (LV <= 255) then
+        Result := LV;
+    end;
+
     function StrInlineCap(ADst: Integer): Integer;
     var
-      LCore, LMid, LSym, LTN, LArg: Integer;
-      LV: Int64;
-      LT: TPasTree;
+      LCore, LBase, LMid, LSym, LTN, LDims, LIdx: Integer;
+      LBX: TSemaXType;
     begin
       Result := -1;
       if ADst = NIL_NODE then
         Exit;
       LCore := PeelParens(LM.Tree, ADst);
-      if (LCore = NIL_NODE) or
-         not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) or
+      if LCore = NIL_NODE then
+        Exit;
+      // An element of an array whose element type is a `string[N]` written
+      // in place (`G: array[0..1] of string[3]`, a named array type's).
+      if LM.Tree.Nodes[LCore].Kind = nkIndex then
+      begin
+        LBase := LM.Tree.Nodes[LCore].FirstChild;
+        if LBase = NIL_NODE then
+          Exit;
+        LDims := 0;
+        LIdx := LM.Tree.Nodes[LBase].NextSibling;
+        while LIdx <> NIL_NODE do
+        begin
+          Inc(LDims);
+          LIdx := LM.Tree.Nodes[LIdx].NextSibling;
+        end;
+        LBX := GetX(LBase);
+        if not XValid(LBX) then
+          LBX := InlineTypeX(LBase);
+        LBX := CanonTypeX(LBX);
+        if not XValid(LBX) or OpenX(LBX) then
+          Exit;
+        LTN := TypeDefNodeOf(LBX.UnitId, LBX.Sym);
+        if (LTN = NIL_NODE) or
+           (FModels[LBX.UnitId].Tree.Nodes[LTN].Kind <> nkArrayType) or
+           (FModels[LBX.UnitId].Tree.Nodes[LTN].Aux = 1) or
+           (PasArrayDims(FModels[LBX.UnitId].Tree, LTN) <> LDims) then
+          Exit;
+        Exit(StrTypeNodeCap(LBX.UnitId,
+          PasArrayElemNode(FModels[LBX.UnitId].Tree, LTN)));
+      end;
+      if not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) or
          not TargetSym(LCore, LMid, LSym) then
         Exit;
-      LTN := FModels[LMid].Symbols[LSym].TypeNode;
-      LT := FModels[LMid].Tree;
-      if (LTN = NIL_NODE) or (LT.Nodes[LTN].Kind <> nkStringType) then
-        Exit;
-      LArg := LT.Nodes[LTN].FirstChild;
-      if (LArg <> NIL_NODE) and
-         (IntLiteralValue(LT, LArg, LV) or
-          FoldedIntValue(LT, LArg, 0, ConstFactsX(LMid),
-            OrdNameValueX(LMid), LV)) and
-         (LV >= 0) and (LV <= 255) then
-        Result := LV;
+      Result := StrTypeNodeCap(LMid, FModels[LMid].Symbols[LSym].TypeNode);
     end;
 
     { What the type AX is for the rules, and the name dcc prints for it:
@@ -39350,6 +39424,14 @@ var
                 if StrCodePageX(LC, LCP) then
                   Result := PasStrCls(pskAnsi, LCP);
               stkShort: Result := PasStrCls(pskShort, 0, StrShortCapX(LC));
+              // A character subrange is a value of its low bound's type
+              // under its own name (7.3.2).
+              stkNone:
+                if XCatOf(LC) = tcChar then
+                  case CharTypeKindX(LC) of
+                    1: Result := PasStrCls(pskAnsiChar, 0, 1);
+                    2: Result.Kind := pskChar;
+                  end;
             end;
           tcPointer:
             case ConvPtrKindX(LC) of
@@ -39389,6 +39471,93 @@ var
       LStrClsVals[LStrClsCount] := LVal;
       LStrClsMemo.AddOrSetValue(AX, LStrClsCount);
       Inc(LStrClsCount);
+    end;
+
+    // Is AX a record that declares a `class operator Implicit` (9.3.1)?
+    // By type, kept for the module: asked of every record argument.
+    function StrRecConv(const AX: TSemaXType): Boolean;
+    var
+      LC: TSemaXType;
+    begin
+      Result := False;
+      if not XValid(AX) then
+        Exit;
+      LC := CanonTypeX(AX);
+      if not XValid(LC) or (XCatOf(LC) <> tcRecord) or OpenX(LC) then
+        Exit;
+      if LStrRecMemo = nil then
+        LStrRecMemo := TDictionary<TSemaXType, Boolean>.Create
+      else if LStrRecMemo.TryGetValue(LC, Result) then
+        Exit;
+      Result := HasImplicitOperator(LC);
+      LStrRecMemo.Add(LC, Result);
+    end;
+
+    { The one conversion operator of the record ARec (canonical) that
+      takes a value of a string class and gives the record (AToRec), or
+      takes the record and gives one: AX the type on its other side - the
+      leg a conversion through it reports is the built-in one between that
+      type and the value or target (7.3.2; `RA := U` through
+      `Implicit(const S: AnsiString)` is `W1058 from 'string' to
+      'AnsiString'`, `U := RA` `W1057`). The operators are the record's
+      `Implicit`s - for a cast (ACast) its `Explicit`s beside them, which
+      report as an implicit conversion too. False with none, with an
+      operator not read and with several: which one dcc picks among them
+      is not stated here - no verdict. }
+    function StrUserOp(const ARec: TSemaXType; AToRec, ACast: Boolean;
+      out AX: TSemaXType): Boolean;
+    var
+      LIdx, LCount, LScope, LSym: Integer;
+      LOm: TPasSemaModel;
+      LPars: TArray<Integer>;
+      LQ, LR, LOwn, LSide: TSemaXType;
+      LN: string;
+    begin
+      Result := False;
+      AX := XNil;
+      LCount := 0;
+      LOm := FModels[ARec.UnitId];
+      LScope := LOm.Symbols[ARec.Sym].MemberScope;
+      if LScope = NIL_SCOPE then
+        Exit;
+      for LIdx := 0 to LOm.Scopes[LScope].Symbols.Count - 1 do
+      begin
+        LSym := LOm.Scopes[LScope].Symbols[LIdx];
+        if (LOm.Symbols[LSym].Kind <> skRoutine) or
+           (LOm.RoutineHead(LSym) <> rhOperator) or
+           not ((LOm.Symbols[LSym].NameLower = 'implicit') or
+                (ACast and (LOm.Symbols[LSym].NameLower = 'explicit'))) then
+          Continue;
+        LPars := XParamSyms(ARec.UnitId, LSym);
+        if Length(LPars) <> 1 then
+          Continue;
+        LQ := CanonTypeX(SubstX(DeclTypeX(ARec.UnitId, LPars[0]), ARec.Inst, 0));
+        LR := CanonTypeX(SubstX(DeclTypeX(ARec.UnitId, LSym), ARec.Inst, 0));
+        if not XValid(LQ) or not XValid(LR) then
+        begin
+          AX := XNil;
+          Exit;
+        end;
+        if AToRec then
+        begin
+          LOwn := LR;
+          LSide := LQ;
+        end
+        else
+        begin
+          LOwn := LQ;
+          LSide := LR;
+        end;
+        if (LOwn.UnitId <> ARec.UnitId) or (LOwn.Sym <> ARec.Sym) or
+           (LOwn.Inst <> ARec.Inst) or
+           (StrClsX(LSide, LN).Kind = pskNone) then
+          Continue;
+        Inc(LCount);
+        AX := LSide;
+      end;
+      Result := LCount = 1;
+      if not Result then
+        AX := XNil;
     end;
 
     // The text of the string or character constant ANode of model AMid -
@@ -39723,7 +39892,7 @@ var
     function StrValueOf(ANode, ADepth: Integer): TStrVal;
     var
       LCore, LHead, LArg, LMid, LSym, LDecl: Integer;
-      LX: TSemaXType;
+      LX, LRecX: TSemaXType;
       LAN: string;
       LTrue: Boolean;
 
@@ -39838,6 +40007,35 @@ var
       end;
       Result.Cls := StrClsX(LX, LAN);
       Result.Name := LAN;
+      // A variable or field of a character subrange written in place
+      // (`L: 'a'..'z'`): a value of the low bound's type, named as it.
+      if (Result.Cls.Kind = pskNone) and
+         (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+         TargetSym(LCore, LMid, LSym) and
+         (FModels[LMid].Symbols[LSym].Kind in [skVar, skField]) and
+         (FModels[LMid].Symbols[LSym].TypeNode <> NIL_NODE) and
+         (FModels[LMid].Tree.Nodes[FModels[LMid].Symbols[LSym].TypeNode].Kind =
+           nkSubrange) then
+        case InPlaceCharKindX(LMid, FModels[LMid].Symbols[LSym].TypeNode) of
+          1:
+            begin
+              Result.Cls := PasStrCls(pskAnsiChar, 0, 1);
+              Result.Name := 'AnsiChar';
+            end;
+          2:
+            begin
+              Result.Cls := PasStrCls(pskChar);
+              Result.Name := 'Char';
+            end;
+        end;
+      // A record that converts to ONE string type by its own `Implicit`
+      // is read as a value of that type (`U := RA`, `U + RA`, `PS(RA)`).
+      if (Result.Cls.Kind = pskNone) and StrRecConv(LX) and
+         StrUserOp(CanonTypeX(LX), False, False, LRecX) then
+      begin
+        Result.Cls := StrClsX(LRecX, LAN);
+        Result.Name := LAN;
+      end;
     end;
 
     procedure StrEmit(ANode, ATok: Integer; const ACode, AMsg: string);
@@ -39960,25 +40158,48 @@ var
     { The value ASrc where a target of type ADstX is expected: the rows at
       the token after ASrc. AStmt: the statement, for the reliability of
       the typing (as E2010 asks it); ADst: the target's node, NIL_NODE where
-      there is none (a parameter, a result). }
+      there is none (a parameter, a result); ACap: the capacity of a
+      `string[N]` target written in place, where the caller read it (a
+      field or an element of an aggregate); ATok: the token the rows stand
+      at where that is not the one after ASrc (an element of a `[...]` for
+      a dynamic array: the token after the `]`). }
     procedure StrConvAt(const ADstX: TSemaXType; ASrc, AStmt: Integer;
-      ADst: Integer = NIL_NODE);
+      ADst: Integer = NIL_NODE; ACap: Integer = -1; ATok: Integer = -1);
     var
       LDst: TPasStrCls;
       LDstName: string;
       LVal: TStrVal;
       LSteps: TPasStrSteps;
-      LCap: Integer;
+      LCap, LTok: Integer;
       LSrcName: string;
+      LUserX: TSemaXType;
     begin
       if not LStrWarn or (ASrc = NIL_NODE) or not XValid(ADstX) then
         Exit;
       if XCatOf(CanonTypeX(ADstX)) in [tcInteger, tcPointer, tcEnum] then
         IntConvAt(ADstX, ASrc, AStmt);
+      // A record that takes ONE string type by its own `Implicit`: the
+      // value converts to that operator's parameter (7.3.2), and a value
+      // that is itself such a record does not chain.
+      if StrRecConv(ADstX) then
+      begin
+        if not StrRecConv(GetX(ASrc)) and
+           StrUserOp(CanonTypeX(ADstX), True, False, LUserX) then
+        begin
+          LTok := ATok;
+          if LTok < 0 then
+            LTok := StrTokAfter(ASrc);
+          StrConvAt(LUserX, ASrc, AStmt, NIL_NODE, -1, LTok);
+        end;
+        Exit;
+      end;
       if not (XCatOf(ADstX) in [tcString, tcChar, tcPointer, tcArray,
            tcUnknown]) then
         Exit;
       LDst := StrClsX(ADstX, LDstName);
+      LTok := ATok;
+      if LTok < 0 then
+        LTok := StrTokAfter(ASrc);
       if not (LDst.Kind in [pskUni, pskWide, pskAnsi, pskShort, pskAnsiChar,
            pskPAnsiChar, pskAnsiCharArr, pskChar, pskCharArr]) then
         Exit;
@@ -39999,22 +40220,22 @@ var
             LSrcName := 'AnsiString';
           case LDst.Kind of
             pskUni:
-              StrEmit(ASrc, StrTokAfter(ASrc), 'W1057', Format(
+              StrEmit(ASrc, LTok, 'W1057', Format(
                 SW1057_ImplicitStringCast, [LSrcName, 'string']));
             pskWide:
-              StrEmit(ASrc, StrTokAfter(ASrc), 'W1057', Format(
+              StrEmit(ASrc, LTok, 'W1057', Format(
                 SW1057_ImplicitStringCast, [LSrcName, 'WideString']));
             pskChar:
               if Length(LVal.Text) = 1 then
-                StrEmit(ASrc, StrTokAfter(ASrc), 'W1063', Format(
+                StrEmit(ASrc, LTok, 'W1063', Format(
                   SW1063_WideningChar, [Ord(LVal.Text[1])]));
             pskCharArr:
-              StrEmit(ASrc, StrTokAfter(ASrc), 'W1064', SW1064_WideningString);
+              StrEmit(ASrc, LTok, 'W1064', SW1064_WideningString);
             pskAnsi:
               if (LDst.CodePage <> 0) and (LDst.CodePage <> LStrDefCP) and
                  (LDst.CodePage <> CPasRawCodePage) and
                  (Length(LVal.Text) > 1) then
-                StrEmit(ASrc, StrTokAfter(ASrc), 'W1057', Format(
+                StrEmit(ASrc, LTok, 'W1057', Format(
                   SW1057_ImplicitStringCast, [LSrcName, 'string']));
           end;
           if (LDst.Kind = pskAnsi) and (LDst.CodePage = CPasRawCodePage) then
@@ -40025,11 +40246,13 @@ var
         LCap := -1;
         if LDst.Kind = pskShort then
         begin
-          LCap := StrInlineCap(ADst);
+          LCap := ACap;
+          if LCap < 0 then
+            LCap := StrInlineCap(ADst);
           if LCap < 0 then
             LCap := LDst.MaxLen;
         end;
-        StrConstTo(LDst, LDstName, LVal, ASrc, StrTokAfter(ASrc), LCap);
+        StrConstTo(LDst, LDstName, LVal, ASrc, LTok, LCap);
         Exit;
       end;
       if LVal.Cls.Kind = pskNone then
@@ -40037,7 +40260,7 @@ var
       LSteps := PasStrConvSteps(LVal.Cls, LDst, LStrDefCP);
       if LSteps.Count = 0 then
         Exit;
-      StrEmitSteps(ASrc, StrTokAfter(ASrc), LSteps, False, LVal.Name,
+      StrEmitSteps(ASrc, LTok, LSteps, False, LVal.Name,
         LDstName);
     end;
 
@@ -40069,6 +40292,226 @@ var
       StrConvAt(ASelX, ALab, AStmt);
     end;
 
+    { The value ASrc where a dynamic array of type ADstX is expected
+      (7.3.2, 8.2.2): each element of a `[...]` converts to the array's
+      element type as a value assigned - of the `[...]` ASrc is, of every
+      one a `+` joins (`TA + [U] + [A]`), and of a `[...]` nested as an
+      element (`[[U], [A]]` for an array of arrays). The rows stand where
+      the constructor gets its type, and the state is read there: at the
+      token after the `+` that first joins it to an array value - after
+      the `]` for `TA + [U]`, after `TA` for `[U] + [U] + TA` - and with no
+      array value beside it at the token after the whole value (`TA := [U]
+      + [U];`: the `;`), ATok where the caller gives one. A nested one's
+      stand with its outer one's. dcc64 / dcc32 37.0, 2026-11-30. }
+    procedure StrDynArrayValue(const ADstX: TSemaXType; ASrc, AStmt: Integer;
+      ATok: Integer = -1);
+    var
+      LTop, LCur, LL, LR, LIdx, LCount, LPendCount: Integer;
+      LSpine, LPend: TArray<Integer>;
+      LElemX: TSemaXType;
+      LKnown, LOk, LUntyped: Boolean;
+
+      // The element type, asked at the first `[...]` met.
+      function Known: Boolean;
+      var
+        LC: TSemaXType;
+      begin
+        if not LKnown then
+        begin
+          LKnown := True;
+          LC := CanonTypeX(ADstX);
+          LOk := XValid(LC) and not OpenX(LC) and IsDynArrayTypeX(LC);
+          if LOk then
+          begin
+            LElemX := ArrayElemX(LC);
+            LOk := XValid(LElemX);
+          end;
+        end;
+        Result := LOk;
+      end;
+
+      procedure Elems(ACtor, ATokAt, ADepth: Integer; const AElemX: TSemaXType);
+      var
+        LElem, LCore: Integer;
+        LC, LInner: TSemaXType;
+      begin
+        LElem := LM.Tree.Nodes[ACtor].FirstChild;
+        while LElem <> NIL_NODE do
+        begin
+          LCore := PeelParens(LM.Tree, LElem);
+          if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkSetCtor) then
+          begin
+            // An array of arrays: the inner `[...]` against the element's
+            // own element.
+            LC := CanonTypeX(AElemX);
+            if (ADepth < 8) and XValid(LC) and not OpenX(LC) and
+               IsDynArrayTypeX(LC) then
+            begin
+              LInner := ArrayElemX(LC);
+              if XValid(LInner) then
+                Elems(LCore, ATokAt, ADepth + 1, LInner);
+            end;
+          end
+          else if not (LM.Tree.Nodes[LElem].Kind in [nkError, nkMissing,
+                    nkSubrange]) then
+            StrConvAt(AElemX, LElem, AStmt, NIL_NODE, -1, ATokAt);
+          LElem := LM.Tree.Nodes[LElem].NextSibling;
+        end;
+      end;
+
+      procedure Flush(ATokAt: Integer);
+      var
+        LP: Integer;
+      begin
+        if Known then
+          for LP := 0 to LPendCount - 1 do
+            Elems(LPend[LP], ATokAt, 0, LElemX);
+        LPendCount := 0;
+      end;
+
+      procedure Pend(ACtor: Integer);
+      begin
+        if LPendCount = Length(LPend) then
+          SetLength(LPend, LPendCount * 2 + 4);
+        LPend[LPendCount] := ACtor;
+        Inc(LPendCount);
+      end;
+
+    begin
+      LTop := PeelParens(LM.Tree, ASrc);
+      if (LTop = NIL_NODE) or
+         not ((LM.Tree.Nodes[LTop].Kind = nkSetCtor) or StrIsPlus(LTop)) then
+        Exit;
+      LKnown := False;
+      LOk := False;
+      LElemX := XNil;
+      LPendCount := 0;
+      // Down the left spine of the `+` chain, then up it.
+      LCount := 0;
+      LCur := LTop;
+      while StrIsPlus(LCur) do
+      begin
+        if LCount = Length(LSpine) then
+          SetLength(LSpine, LCount * 2 + 8);
+        LSpine[LCount] := LCur;
+        Inc(LCount);
+        LCur := LM.Tree.Nodes[LCur].FirstChild;
+        if LCur = NIL_NODE then
+          Exit;
+      end;
+      LUntyped := LM.Tree.Nodes[LCur].Kind = nkSetCtor;
+      if LUntyped then
+        Pend(LCur);
+      for LIdx := LCount - 1 downto 0 do
+      begin
+        LL := LM.Tree.Nodes[LSpine[LIdx]].FirstChild;
+        LR := LM.Tree.Nodes[LL].NextSibling;
+        if LR = NIL_NODE then
+          Exit;
+        if LM.Tree.Nodes[LR].Kind = nkSetCtor then
+        begin
+          Pend(LR);
+          // Beside an array value: at the token after this `+`.
+          if not LUntyped then
+            Flush(StrTokAfter(LSpine[LIdx]));
+        end
+        else if LUntyped then
+        begin
+          // The constructors so far meet their first array value.
+          Flush(StrTokAfter(LSpine[LIdx]));
+          LUntyped := False;
+        end;
+      end;
+      if LPendCount > 0 then
+        if ATok >= 0 then
+          Flush(ATok)
+        else
+          Flush(StrTokAfter(LTop));
+    end;
+
+    { The index arguments of an array property (7.3.2, 13.1.2): `O.P[A]`,
+      and `O[A]` through a default one, convert to the property's index
+      parameters as value arguments, each row at the token after its
+      argument. A default property declared more than once (overloaded
+      by its parameters) is no verdict. }
+    procedure StrCheckIndex(N: Integer);
+    var
+      LBase, LArg, LCount, LName, LMid, LSym, LInst, LIdx, LCand,
+        LSame: Integer;
+      LAX, LBX, LOwner: TSemaXType;
+      LPars: TArray<TSemaXType>;
+      LHave: Boolean;
+      LOm: TPasSemaModel;
+    begin
+      LBase := LM.Tree.Nodes[N].FirstChild;
+      if LBase = NIL_NODE then
+        Exit;
+      // Nothing to say of an index with no text argument: asked first.
+      LHave := False;
+      LCount := 0;
+      LArg := LM.Tree.Nodes[LBase].NextSibling;
+      while LArg <> NIL_NODE do
+      begin
+        Inc(LCount);
+        LAX := GetX(LArg);
+        LHave := LHave or (XValid(LAX) and (XCatOf(LAX) in [tcString, tcChar,
+          tcVariant, tcUnknown]));
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      end;
+      if not LHave then
+        Exit;
+      LPars := nil;
+      // The array property the base names (`O.P`, `P`), as CheckAssigns'
+      // PropertyDesignator reads it.
+      LName := PeelParens(LM.Tree, LBase);
+      if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkMember) then
+        LName := LM.Tree.LastChild(LName);
+      if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkIdent) and
+         TargetSym(LName, LMid, LSym) and
+         (FModels[LMid].Symbols[LSym].Kind = skProperty) and
+         (PropertyParamCount(LMid, LSym) > 0) then
+      begin
+        LInst := CtxAt(PeelParens(LM.Tree, LBase));
+        if LInst = NIL_INST then
+          LInst := CtxAt(LName);
+        LPars := PropertyParamXs(LMid, LSym, LInst);
+      end
+      else
+      begin
+        LBX := GetX(LBase);
+        if not XValid(LBX) or
+           not (XCatOf(CanonTypeX(LBX)) in [tcClass, tcRecord, tcInterface]) or
+           not DefaultArrayPropX(LBX, LMid, LSym, LOwner, AId,
+             LM.Tree.Nodes[N].FirstToken) then
+          Exit;
+        LOm := FModels[LMid];
+        if LOm.Symbols[LSym].Scope = NIL_SCOPE then
+          Exit;
+        LSame := 0;
+        for LIdx := 0 to LOm.Scopes[LOm.Symbols[LSym].Scope].Symbols.Count - 1 do
+        begin
+          LCand := LOm.Scopes[LOm.Symbols[LSym].Scope].Symbols[LIdx];
+          if (LOm.Symbols[LCand].Kind = skProperty) and
+             (LOm.Symbols[LCand].NameLower = LOm.Symbols[LSym].NameLower) then
+            Inc(LSame);
+        end;
+        if LSame <> 1 then
+          Exit;
+        LPars := PropertyParamXs(LMid, LSym, LOwner.Inst);
+      end;
+      if (LPars = nil) or (Length(LPars) <> LCount) or InUntypedWith(N) then
+        Exit;
+      LIdx := 0;
+      LArg := LM.Tree.Nodes[LBase].NextSibling;
+      while LArg <> NIL_NODE do
+      begin
+        if not (LM.Tree.Nodes[LArg].Kind in [nkError, nkMissing]) then
+          StrConvAt(LPars[LIdx], LArg, N);
+        Inc(LIdx);
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      end;
+    end;
+
     // An assignment: the value's conversion, and W1068 for an element of a
     // long string written (7.2.1) - read at the token after `:=`.
     procedure StrCheckAssign(N, ADst, ASrc: Integer);
@@ -40078,6 +40521,7 @@ var
       LSev: TPasSeverity;
     begin
       StrConvAt(GetX(ADst), ASrc, N, ADst);
+      StrDynArrayValue(GetX(ADst), ASrc, N);
       LCore := PeelParens(LM.Tree, ADst);
       if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIndex) then
         Exit;
@@ -40088,6 +40532,101 @@ var
       if (LBase <> NIL_NODE) and
          (StrClsX(GetX(LBase), LName).Kind in [pskUni, pskWide, pskAnsi]) then
         StrEmit(ADst, LTok, 'W1068', SW1068_ImmutableStrings);
+    end;
+
+    { `L op R` with a record among the operands (9.3.1, 7.3.2): True when
+      the verdict is given here. A record that declares ONE operator of the
+      name the token has (`Add`, `Equal`, ...) is called with the operands
+      as its arguments - each converts to its parameter, the rows at the
+      token after the right operand; several of that name are no verdict
+      (the choice among them is not stated here), and so are two record
+      operands with no such operator. False with no record operand, and
+      with one that declares no such operator: it is read as the value
+      its `Implicit` gives. }
+    function StrRecordOp(N: Integer; AOp: TPasTokenKind; AL, AR: Integer): Boolean;
+    var
+      LLC, LRC: TSemaXType;
+      LName: string;
+      LFound, LFoundMid, LFrame, LCount, LTok: Integer;
+      LPars: TArray<Integer>;
+      LLRec, LRRec: Boolean;
+
+      // The operators named LName the record AOwner declares, counted; the
+      // first one kept with its owner's frame.
+      procedure Scan(const AOwner: TSemaXType);
+      var
+        LOm: TPasSemaModel;
+        LScope, LIdx, LSym: Integer;
+      begin
+        LOm := FModels[AOwner.UnitId];
+        LScope := LOm.Symbols[AOwner.Sym].MemberScope;
+        if LScope = NIL_SCOPE then
+          Exit;
+        for LIdx := 0 to LOm.Scopes[LScope].Symbols.Count - 1 do
+        begin
+          LSym := LOm.Scopes[LScope].Symbols[LIdx];
+          if (LOm.Symbols[LSym].Kind = skRoutine) and
+             (LOm.Symbols[LSym].NameLower = LName) and
+             (LOm.RoutineHead(LSym) = rhOperator) then
+          begin
+            if LCount = 0 then
+            begin
+              LFound := LSym;
+              LFoundMid := AOwner.UnitId;
+              LFrame := AOwner.Inst;
+            end;
+            Inc(LCount);
+          end;
+        end;
+      end;
+
+    begin
+      Result := False;
+      LLC := CanonTypeX(GetX(AL));
+      LRC := CanonTypeX(GetX(AR));
+      LLRec := XValid(LLC) and (XCatOf(LLC) = tcRecord);
+      LRRec := XValid(LRC) and (XCatOf(LRC) = tcRecord);
+      if not LLRec and not LRRec then
+        Exit;
+      case AOp of
+        tkPlus: LName := 'add';
+        tkEqual: LName := 'equal';
+        tkNotEqual: LName := 'notequal';
+        tkLess: LName := 'lessthan';
+        tkGreater: LName := 'greaterthan';
+        tkLessEqual: LName := 'lessthanorequal';
+        tkGreaterEqual: LName := 'greaterthanorequal';
+      else
+        Exit(True);
+      end;
+      if (LLRec and OpenX(LLC)) or (LRRec and OpenX(LRC)) then
+        Exit(True);
+      LCount := 0;
+      LFound := NIL_SYM;
+      LFoundMid := -1;
+      LFrame := NIL_INST;
+      if LLRec then
+        Scan(LLC);
+      if LRRec and not (LLRec and (LRC.UnitId = LLC.UnitId) and
+         (LRC.Sym = LLC.Sym) and (LRC.Inst = LLC.Inst)) then
+        Scan(LRC);
+      if LCount = 0 then
+        // No operator of the name: one record operand is its `Implicit`'s
+        // value, two are no verdict.
+        Exit(LLRec and LRRec);
+      Result := True;
+      if (LCount <> 1) or InUntypedWith(N) then
+        Exit;
+      LPars := XParamSyms(LFoundMid, LFound);
+      if Length(LPars) <> 2 then
+        Exit;
+      LTok := StrTokAfter(N);
+      if not LLRec then
+        StrConvAt(SubstX(DeclTypeX(LFoundMid, LPars[0]), LFrame, 0), AL, N,
+          NIL_NODE, -1, LTok);
+      if not LRRec then
+        StrConvAt(SubstX(DeclTypeX(LFoundMid, LPars[1]), LFrame, 0), AR, N,
+          NIL_NODE, -1, LTok);
     end;
 
     // `+` and the comparisons over text operands; `in` with a WideChar on
@@ -40102,6 +40641,7 @@ var
       LLX, LRX: TSemaXType;
       LRC: Integer;
       LRightFirst: Boolean;
+      LOther: ^TStrVal;
     begin
       if (LM.Tree.Nodes[N].Aux < 0) or
          (LM.Tree.Nodes[N].Aux > High(LM.Tree.Source.Visible)) then
@@ -40121,13 +40661,18 @@ var
       // untyped - one over such an array - is read by its operands
       // (StrPlusValue), as an assignment reads it.
       LLX := GetX(LL);
+      // A record operand (9.3.1): the record's own operator of this name
+      // takes the operands, or - with none - the record is the value its
+      // `Implicit` gives (StrValueOf).
+      if (LOp <> tkIn) and StrRecordOp(N, LOp, LL, LR) then
+        Exit;
       if not XValid(LLX) then
       begin
         if not StrIsPlus(PeelParens(LM.Tree, LL)) then
           Exit;
       end
       else if not (XCatOf(LLX) in [tcString, tcChar, tcPointer, tcVariant,
-                tcArray, tcUnknown]) then
+                tcArray, tcUnknown]) and not StrRecConv(LLX) then
         Exit;
       LTok := StrTokAfter(N);
       if LOp = tkIn then
@@ -40168,13 +40713,35 @@ var
           Exit;
       end
       else if not (XCatOf(LRX) in [tcString, tcChar, tcPointer, tcVariant,
-                tcArray, tcUnknown]) then
+                tcArray, tcUnknown]) and not StrRecConv(LRX) then
         Exit;
       if StrIsPlus(PeelParens(LM.Tree, LL)) then
         LLV := StrPlusValue(PeelParens(LM.Tree, LL), 0)
       else
         LLV := StrValueOf(LL, 0);
       LRV := StrValueOf(LR, 0);
+      // A record read through its `Implicit` (4.7): judged beside a string
+      // value alone - beside a constant of two characters or more (or
+      // `''`) the constant is a `string` (`RS = 'abc'` is `W1057 from
+      // 'AnsiString'`), and a character, a short string or a
+      // one-character constant beside it is E2015 in dcc: no verdict.
+      if StrRecConv(LLX) or StrRecConv(LRX) then
+      begin
+        if StrRecConv(LLX) then
+          LOther := @LRV
+        else
+          LOther := @LLV;
+        if LOther.IsConst then
+        begin
+          if LOther.NoText or (Length(LOther.Text) = 1) then
+            Exit;
+          LOther^ := Default(TStrVal);
+          LOther.Cls := PasStrCls(pskUni);
+          LOther.Name := 'string';
+        end
+        else if not (LOther.Cls.Kind in [pskUni, pskWide, pskAnsi]) then
+          Exit;
+      end;
       StrOp(LLV, LRV, LOp = tkPlus, LLeft, LRight, LMsg, LVal, LRightFirst);
       if (LLeft.Count > 0) or (LRight.Count > 0) or (LMsg <> '') then
         if not InUntypedWith(N) then
@@ -40215,12 +40782,54 @@ var
       LDstName: string;
       LVal: TStrVal;
       LTok: Integer;
+      LUserX, LParX: TSemaXType;
+      LSrcName: string;
+      LSrcCls: TPasStrCls;
+
+      // A record with operators at all (a cast reads its `Explicit`s too).
+      function StrRecCast(const AX: TSemaXType): Boolean;
+      var
+        LC: TSemaXType;
+      begin
+        LC := CanonTypeX(AX);
+        Result := XValid(LC) and (XCatOf(LC) = tcRecord) and not OpenX(LC) and
+          (FModels[LC.UnitId].Symbols[LC.Sym].MemberScope <> NIL_SCOPE) and
+          (StrRecConv(LC) or FModels[LC.UnitId].DeclaresOperator(
+             FModels[LC.UnitId].Symbols[LC.Sym].MemberScope, 'explicit'));
+      end;
+
     begin
+      // A cast to a record that takes one string type by an `Implicit` or
+      // `Explicit` of its own: the argument converts to that operator's
+      // parameter, implicitly, at the token after the `)`.
+      if StrRecCast(GetX(N)) then
+      begin
+        LUserX := CanonTypeX(GetX(N));
+        if not StrRecConv(GetX(AArg)) and
+           StrUserOp(LUserX, True, True, LParX) then
+          StrConvAt(LParX, AArg, N, NIL_NODE, -1, StrTokAfter(N));
+        Exit;
+      end;
       LDst := StrClsX(GetX(N), LDstName);
       if LDst.Kind = pskNone then
         Exit;
       LVal := StrValueOf(AArg, 0);
       LTok := StrTokAfter(N);
+      // A record cast to a string type goes through its `Implicit` or
+      // `Explicit`: an implicit conversion of that operator's result
+      // (`string(RA)` is W1057, not W1059).
+      if not LVal.IsConst and StrRecCast(GetX(AArg)) then
+      begin
+        LUserX := CanonTypeX(GetX(AArg));
+        // The class first: its name is an out parameter of the same call.
+        if StrUserOp(LUserX, False, True, LParX) then
+        begin
+          LSrcCls := StrClsX(LParX, LSrcName);
+          StrEmitSteps(N, LTok, PasStrConvSteps(LSrcCls, LDst, LStrDefCP),
+            False, LSrcName, LDstName);
+        end;
+        Exit;
+      end;
       if LVal.IsConst then
       begin
         if (LDst.Kind in [pskAnsi, pskShort]) and
@@ -40276,9 +40885,31 @@ var
       LMsg, LDstName: string;
       LDst: TPasStrCls;
       LRightFirst: Boolean;
+      LAX: TSemaXType;
     begin
       if AName = 'concat' then
       begin
+        // Dynamic arrays joined (8.2.2): a `[...]` among them takes the
+        // element type of the first array value, its rows after its `]`.
+        LArg := AFirst;
+        while LArg <> NIL_NODE do
+        begin
+          LAX := CanonTypeX(GetX(LArg));
+          if XValid(LAX) and (XCatOf(LAX) = tcArray) and
+             (LM.Tree.Nodes[PeelParens(LM.Tree, LArg)].Kind <> nkSetCtor) then
+          begin
+            LTok := LArg;
+            LArg := AFirst;
+            while LArg <> NIL_NODE do
+            begin
+              if LArg <> LTok then
+                StrDynArrayValue(LAX, LArg, N);
+              LArg := LM.Tree.Nodes[LArg].NextSibling;
+            end;
+            Exit;
+          end;
+          LArg := LM.Tree.Nodes[LArg].NextSibling;
+        end;
         LAcc := StrValueOf(AFirst, 0);
         LArg := LM.Tree.Nodes[AFirst].NextSibling;
         while LArg <> NIL_NODE do
@@ -40304,6 +40935,13 @@ var
         LArg := LM.Tree.Nodes[AFirst].NextSibling;
         if LArg = NIL_NODE then
           Exit;
+        // `Insert([U], TA, I)` (8.2.2): the `[...]` against the target
+        // array's element, its rows at the token after the target.
+        if LM.Tree.Nodes[PeelParens(LM.Tree, AFirst)].Kind = nkSetCtor then
+        begin
+          StrDynArrayValue(GetX(LArg), AFirst, N, StrTokAfter(LArg));
+          Exit;
+        end;
         LDst := StrClsX(GetX(LArg), LDstName);
         LVal := StrValueOf(AFirst, 0);
         if LVal.IsConst or (LVal.Cls.Kind = pskNone) or
@@ -40354,10 +40992,13 @@ var
       if LBase = NIL_NODE then
         Exit;
       LWide := False;
+      // A subrange is of its low bound's type: `set of #$80..#$FF` is a
+      // set of AnsiChar, with no row.
       if LM.Tree.Nodes[LBase].Kind = nkSubrange then
         LWide := (LM.Tree.Nodes[LBase].FirstChild <> NIL_NODE) and
           (LM.Tree.Nodes[LM.Tree.Nodes[LBase].FirstChild].Kind in [nkStrLit,
-            nkCaretChar])
+            nkCaretChar]) and
+          (CharBoundKindX(AId, LM.Tree.Nodes[LBase].FirstChild, 0) <> 1)
       else if LM.Tree.Nodes[LBase].Kind in [nkIdent, nkMember] then
       begin
         LC := CanonTypeX(ResolveTypeExprNested(AId, LBase));
@@ -40372,7 +41013,8 @@ var
                   (FModels[LC.UnitId].Tree.Nodes[LDef].Kind = nkSubrange) and
                   (FModels[LC.UnitId].Tree.Nodes[LDef].FirstChild <> NIL_NODE)
                   and (FModels[LC.UnitId].Tree.Nodes[FModels[LC.UnitId].Tree
-                    .Nodes[LDef].FirstChild].Kind in [nkStrLit, nkCaretChar]);
+                    .Nodes[LDef].FirstChild].Kind in [nkStrLit, nkCaretChar])
+                  and (CharTypeKindX(LC) <> 1);
               end;
           end;
       end;
@@ -40383,12 +41025,15 @@ var
     procedure StrCheckCall(N: Integer);
     var
       LHead, LMid, LSym, LArg, LPI, LPDecl, LCore, LElem, LScope,
-        LRes: Integer;
+        LRes, LCtx, LFrame: Integer;
       LOm: TPasSemaModel;
       LPars: TArray<Integer>;
       LPX, LAX: TSemaXType;
-      LOA, LOC, LSet, LHave: Boolean;
+      LOA, LOC, LSet, LHave, LFrameAsked: Boolean;
     begin
+      LFrameAsked := False;
+      LCtx := NIL_INST;
+      LFrame := NIL_INST;
       // Nothing to say of a call with no text argument: asked first, before
       // the callee is looked up (most calls of a unit end here).
       LArg := CallFirstArg(LM.Tree, N);
@@ -40398,7 +41043,8 @@ var
         LAX := GetX(LArg);
         LHave := LPtrCast or not XValid(LAX) or (XCatOf(LAX) in [tcString,
           tcChar, tcPointer, tcVariant, tcArray, tcUnknown, tcSet]) or
-          ((XCatOf(LAX) = tcInteger) and (LIntLoss or IntZeroLit(LArg)));
+          ((XCatOf(LAX) = tcInteger) and (LIntLoss or IntZeroLit(LArg))) or
+          ((XCatOf(LAX) = tcRecord) and StrRecConv(LAX));
         LArg := LM.Tree.Nodes[LArg].NextSibling;
       end;
       if not LHave then
@@ -40433,6 +41079,29 @@ var
         if LPtrCast and (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) then
           PtrCheckCast(N, LArg);
         Exit;
+      end;
+      // `TArray<T>.Create(A, B)`, `TArr.Create(..)` (8.2.2): the array
+      // type's own constructor - each argument an element, converted as a
+      // value argument, its rows at the token after it.
+      if (LM.Tree.Nodes[LHead].Kind = nkMember) and
+         (LM.Tree.LastChild(LHead) <> NIL_NODE) and
+         LM.Tree.NodeTextEquals(LM.Tree.LastChild(LHead), 'Create') then
+      begin
+        LAX := CanonTypeX(GetX(N));
+        LPX := CanonTypeX(GetX(LM.Tree.Nodes[LHead].FirstChild));
+        if XValid(LAX) and XValid(LPX) and (LAX.UnitId = LPX.UnitId) and
+           (LAX.Sym = LPX.Sym) and (LAX.Inst = LPX.Inst) and not OpenX(LAX) and
+           (XCatOf(LAX) = tcArray) and IsDynArrayTypeX(LAX) then
+        begin
+          LPX := ArrayElemX(LAX);
+          while XValid(LPX) and (LArg <> NIL_NODE) do
+          begin
+            if not (LM.Tree.Nodes[LArg].Kind in [nkError, nkMissing]) then
+              StrConvAt(LPX, LArg, N);
+            LArg := LM.Tree.Nodes[LArg].NextSibling;
+          end;
+          Exit;
+        end;
       end;
       if not TargetSym(LHead, LMid, LSym) then
         Exit;
@@ -40474,8 +41143,10 @@ var
         LSet := (LCore <> NIL_NODE) and
           (LM.Tree.Nodes[LCore].Kind = nkSetCtor);
         LAX := GetX(LArg);
-        if LSet or (XValid(LAX) and ((XCatOf(LAX) in [tcString, tcChar,
+        if LSet or StrIsPlus(LCore) or (XValid(LAX) and ((XCatOf(LAX) in
+             [tcString, tcChar,
              tcPointer, tcVariant, tcArray, tcUnknown]) or
+             ((XCatOf(LAX) = tcRecord) and StrRecConv(LAX)) or
              ((XCatOf(LAX) = tcInteger) and
               (LIntLoss or IntZeroLit(LArg))))) then
         begin
@@ -40503,7 +41174,25 @@ var
           end
           else if LPDecl <> NIL_NODE then
           begin
-            LPX := ParamFitTypeX(LMid, LPars[LPI], CtxAt(LHead), LOA, LOC);
+            // A generic method called with its type arguments written
+            // (`T.Make<AnsiString>(U)`, 16.5.1): the owner's frame sits on
+            // the designator under them, the method's own closes the
+            // parameter's type.
+            if not LFrameAsked then
+            begin
+              LFrameAsked := True;
+              LCtx := CtxAt(LHead);
+              if LM.Tree.Nodes[LHead].Kind = nkTypeArgs then
+              begin
+                if (LCtx = NIL_INST) and
+                   (LM.Tree.Nodes[LHead].FirstChild <> NIL_NODE) then
+                  LCtx := CtxAt(LM.Tree.Nodes[LHead].FirstChild);
+                LFrame := MethodFrameX(N, LHead, LMid, LSym, LCtx);
+              end;
+            end;
+            LPX := ParamFitTypeX(LMid, LPars[LPI], LCtx, LOA, LOC);
+            if (LFrame <> NIL_INST) and XValid(LPX) then
+              LPX := SubstX(LPX, LFrame, 0);
             if LOC then
               // array of const
             else if LOA then
@@ -40519,7 +41208,13 @@ var
               end;
             end
             else if not LSet then
+            begin
               StrConvAt(LPX, LArg, N);
+              StrDynArrayValue(LPX, LArg, N);
+            end
+            else
+              // A `[...]` for a dynamic array parameter.
+              StrDynArrayValue(LPX, LArg, N);
           end;
         end;
         Inc(LPI);
@@ -44468,12 +45163,16 @@ var
       LChild, LName, LValue, LMemMid, LMemSym, LCtx, LDef, LElem: Integer;
       LExt: TPasExtRef;
 
-      procedure Leaf(AValue: Integer; const AElemX: TSemaXType);
+      // AElemMid / AElemNode: the type node the element or field is
+      // declared with (a `string[N]` in place has its capacity there).
+      procedure Leaf(AValue: Integer; const AElemX: TSemaXType; AElemMid,
+        AElemNode: Integer);
       var
         LFile, LLine, LCol: Integer;
       begin
         if LStrWarn then
-          StrConvAt(AElemX, AValue, ADecl);
+          StrConvAt(AElemX, AValue, ADecl, NIL_NODE,
+            StrTypeNodeCap(AElemMid, AElemNode));
         if (LM.Tree.Nodes[PeelParens(LM.Tree, AValue)].Kind = nkSetCtor) or
            not ConstOutsideConv(ADecl, AValue, AElemX) then
           Exit;
@@ -44506,7 +45205,7 @@ var
               CheckAggrConsts(ADecl, LChild, ATMid, LElem, -1, XNil,
                 ADepth + 1, ALine)
             else if LElem <> NIL_NODE then
-              Leaf(LChild, ResolveTypeExprNested(ATMid, LElem));
+              Leaf(LChild, ResolveTypeExprNested(ATMid, LElem), ATMid, LElem);
             LChild := LM.Tree.Nodes[LChild].NextSibling;
           end;
           Exit;
@@ -44553,7 +45252,8 @@ var
              (FModels[LMemMid].Symbols[LMemSym].Kind = skField) then
           begin
             if LM.Tree.Nodes[LValue].Kind <> nkAggregate then
-              Leaf(LValue, SymDeclTypeX(LMemMid, LMemSym))
+              Leaf(LValue, SymDeclTypeX(LMemMid, LMemSym), LMemMid,
+                FModels[LMemMid].Symbols[LMemSym].TypeNode)
             else if FModels[LMemMid].Symbols[LMemSym].TypeNode <> NIL_NODE then
               CheckAggrConsts(ADecl, LValue, LMemMid,
                 FModels[LMemMid].Symbols[LMemSym].TypeNode, -1, XNil,
@@ -44619,7 +45319,10 @@ var
       LDstX := DeclaredX(LName);
       LSrcX := GetX(LInit);
       if LStrWarn then
+      begin
         StrConvAt(LDstX, LInit, N, LName);
+        StrDynArrayValue(LDstX, LInit, N);
+      end;
       if not XValid(LDstX) or not XValid(LSrcX) then
         Exit;
       if (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind <> nkInlineVar) and
@@ -47651,6 +48354,7 @@ var
     LStrVals := nil;
     LStrValCount := 0;
     LStrClsMemo := nil;
+    LStrRecMemo := nil;
     LStrClsVals := nil;
     LStrClsCount := 0;
     for N := 0 to High(LM.Tree.Nodes) do
@@ -47763,6 +48467,9 @@ var
         nkSetType:
           if LStrWarn then
             StrCheckSetType(N);
+        nkIndex:
+          if LStrWarn then
+            StrCheckIndex(N);
       end;
     end;
     FreeAndNil(LNestTops);
@@ -47775,6 +48482,7 @@ var
     FreeAndNil(LRangeMemo);
     FreeAndNil(LDynMemo);
     FreeAndNil(LStrClsMemo);
+    FreeAndNil(LStrRecMemo);
     FreeAndNil(LIntTypeMemo);
     LStrMemo.Clear;
     LFoldMemo.Clear;
@@ -53896,6 +54604,460 @@ begin
       Result.Text := stkAnsiChar;
 end;
 
+{ The character type a character subrange is of (7.3.2): its LOW bound's.
+  `#$80..#$FF`, `Low(AnsiChar)..'z'` and `KA..KZ` for `KA = AnsiChar('a')`
+  are AnsiChar subranges, `'a'..'z'`, `#32..#$FF` and `Chr(128)..Chr(255)`
+  Char ones (dcc64 / dcc32 37.0, 2026-11-30). The bound ANode of model AMid:
+  1 an AnsiChar, 2 a Char, 0 not read. }
+function TPasSemaProject.CharBoundKindX(AMid, ANode, ADepth: Integer): Integer;
+var
+  LVMid, LVNode, LHead, LArg, LBMid, LBSym: Integer;
+  LM: TPasSemaModel;
+  LText: string;
+  LHigh, LWide: Boolean;
+  LSnap: Int64;
+
+  // The symbol the name ANameNode of LM is bound to.
+  function SymOf(ANameNode: Integer): Boolean;
+  var
+    LName: Integer;
+    LExt: TPasExtRef;
+  begin
+    Result := False;
+    LName := ANameNode;
+    if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkMember) then
+      LName := LM.Tree.LastChild(LName);
+    if (LName = NIL_NODE) or (LM.Tree.Nodes[LName].Kind <> nkIdent) or
+       (LName > High(LM.RefMap)) then
+      Exit;
+    if LM.RefMap[LName] <> NIL_SYM then
+    begin
+      LBMid := LVMid;
+      LBSym := LM.RefMap[LName];
+      Result := True;
+    end
+    else if LM.ExtRefMap.TryGetValue(LName, LExt) then
+    begin
+      LBMid := LExt.UnitId;
+      LBSym := LExt.Sym;
+      Result := True;
+    end;
+  end;
+
+begin
+  Result := 0;
+  if ADepth > 8 then
+    Exit;
+  ConstValueNodeX(AMid, ANode, LVMid, LVNode);
+  if LVNode = NIL_NODE then
+    Exit;
+  LM := FModels[LVMid];
+  // A text-demoted unit: the snapshot holds its AnsiChar literals
+  // (SnapshotTypeArgs), any other literal there is a Char; nothing else
+  // is read without the text.
+  if LM.Demoted then
+  begin
+    if LM.Tree.Nodes[LVNode].Kind in [nkStrLit, nkCaretChar] then
+      if LM.DemotedIntArg(LVNode, LSnap) and (LSnap = 1) then
+        Result := 1
+      else
+        Result := 2;
+    Exit;
+  end;
+  case LM.Tree.Nodes[LVNode].Kind of
+    nkStrLit, nkCaretChar:
+      begin
+        LText := '';
+        LHigh := False;
+        LWide := False;
+        if StrLitText(LM.Tree, LVNode, LText, LHigh, LWide) and
+           (Length(LText) = 1) then
+          if LHigh and not LWide then
+            Result := 1
+          else
+            Result := 2;
+      end;
+    nkCall:
+      begin
+        LHead := PeelParens(LM.Tree, LM.Tree.Nodes[LVNode].FirstChild);
+        LArg := CallFirstArg(LM.Tree, LVNode);
+        if (LHead = NIL_NODE) or (LArg = NIL_NODE) or
+           (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
+           not (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) then
+          Exit;
+        if SymOf(LHead) then
+        begin
+          // A cast: `AnsiChar('a')`, `WideChar(65)`.
+          if FModels[LBMid].Symbols[LBSym].Kind in [skType, skBuiltinType] then
+            Exit(CharTypeKindX(XPlain(LBMid, LBSym), ADepth + 1));
+          if not (sfBuiltin in FModels[LBMid].Symbols[LBSym].Flags) then
+            Exit;
+        end;
+        if LM.Tree.Nodes[LHead].Kind <> nkIdent then
+          Exit;
+        if LM.Tree.NodeTextEquals(LHead, 'Chr') then
+          Exit(2);
+        // Low / High of a type, Pred / Succ of a value: the argument's.
+        if LM.Tree.NodeTextEquals(LHead, 'Low') or
+           LM.Tree.NodeTextEquals(LHead, 'High') or
+           LM.Tree.NodeTextEquals(LHead, 'Pred') or
+           LM.Tree.NodeTextEquals(LHead, 'Succ') then
+        begin
+          LArg := PeelParens(LM.Tree, LArg);
+          if (LArg <> NIL_NODE) and
+             (LM.Tree.Nodes[LArg].Kind in [nkIdent, nkMember]) and
+             SymOf(LArg) and
+             (FModels[LBMid].Symbols[LBSym].Kind in [skType, skBuiltinType]) then
+            Exit(CharTypeKindX(XPlain(LBMid, LBSym), ADepth + 1));
+          Result := CharBoundKindX(LVMid, LArg, ADepth + 1);
+        end;
+      end;
+  end;
+end;
+
+{ The character type AX is: AnsiChar (1) or Char (2), a subrange by its low
+  bound (CharBoundKindX) - of a text-demoted unit by the snapshot
+  (SnapshotTypeArgs keeps the answer under the subrange's node); 0 for
+  anything else or not read. }
+function TPasSemaProject.CharTypeKindX(const AX: TSemaXType;
+  ADepth: Integer): Integer;
+var
+  LB: TSemaXType;
+  LDef: Integer;
+  LV: Int64;
+  LM: TPasSemaModel;
+begin
+  Result := 0;
+  if ADepth > 8 then
+    Exit;
+  LB := StorageBaseX(AX);
+  if not XValid(LB) then
+    Exit;
+  LM := FModels[LB.UnitId];
+  if (LM.Symbols[LB.Sym].Kind = skBuiltinType) or
+     (sfBuiltin in LM.Symbols[LB.Sym].Flags) then
+  begin
+    if LM.Symbols[LB.Sym].NameLower = 'ansichar' then
+      Result := 1
+    else if (LM.Symbols[LB.Sym].NameLower = 'char') or
+            (LM.Symbols[LB.Sym].NameLower = 'widechar') then
+      Result := 2;
+    Exit;
+  end;
+  LDef := TypeDefNodeOf(LB.UnitId, LB.Sym);
+  if (LDef = NIL_NODE) or (LM.Tree.Nodes[LDef].Kind <> nkSubrange) then
+    Exit;
+  if LM.Demoted then
+  begin
+    if LM.DemotedIntArg(LDef, LV) and (LV >= 1) and (LV <= 2) then
+      Result := LV;
+    Exit;
+  end;
+  Result := CharBoundKindX(LB.UnitId, LM.Tree.Nodes[LDef].FirstChild,
+    ADepth + 1);
+end;
+
+{ CharBoundKindX for the subrange type node ATypeNode a variable or field
+  of model AMid is declared with in place (`L: 'a'..'z'`): of a
+  text-demoted unit by the snapshot. }
+function TPasSemaProject.InPlaceCharKindX(AMid, ATypeNode: Integer): Integer;
+var
+  LM: TPasSemaModel;
+  LV: Int64;
+begin
+  Result := 0;
+  if (AMid < 0) or (ATypeNode = NIL_NODE) then
+    Exit;
+  LM := FModels[AMid];
+  if LM.Tree.Nodes[ATypeNode].Kind <> nkSubrange then
+    Exit;
+  if LM.Demoted then
+  begin
+    if LM.DemotedIntArg(ATypeNode, LV) and (LV >= 1) and (LV <= 2) then
+      Result := LV;
+    Exit;
+  end;
+  Result := CharBoundKindX(AMid, LM.Tree.Nodes[ATypeNode].FirstChild, 0);
+end;
+
+{ The code page of the long 1-byte string type ALC (canonical) names
+  (7.1.2): `UTF8String`, `RawByteString`, the N of a `type AnsiString(N)`;
+  False where N is not read. }
+function TPasSemaProject.AnsiCodePageX(const ALC: TSemaXType;
+  out ACP: Word): Boolean;
+var
+  LB: TSemaXType;
+  LDef, LArg: Integer;
+  LV: Int64;
+  LT: TPasTree;
+  LName: string;
+begin
+  Result := False;
+  ACP := 0;
+  LB := StorageBaseX(ALC);
+  if not XValid(LB) then
+    Exit;
+  LName := FModels[LB.UnitId].Symbols[LB.Sym].NameLower;
+  if LName = 'utf8string' then
+  begin
+    ACP := CPasUtf8CodePage;
+    Exit(True);
+  end;
+  if LName = 'rawbytestring' then
+  begin
+    ACP := CPasRawCodePage;
+    Exit(True);
+  end;
+  LDef := TypeDefNodeOf(LB.UnitId, LB.Sym);
+  if LDef = NIL_NODE then
+    Exit;
+  LT := FModels[LB.UnitId].Tree;
+  if LT.Nodes[LDef].Kind <> nkCall then
+    Exit;
+  LArg := CallFirstArg(LT, LDef);
+  if LArg = NIL_NODE then
+    Exit;
+  // A text-demoted declaring unit: the snapshot, never its text.
+  if FModels[LB.UnitId].Demoted then
+  begin
+    if not FModels[LB.UnitId].DemotedIntArg(LArg, LV) then
+      Exit;
+  end
+  else if not IntLiteralValue(LT, LArg, LV) and
+          not FoldedIntValue(LT, LArg, 0, ConstFactsX(LB.UnitId),
+            OrdNameValueX(LB.UnitId), LV) then
+    Exit;
+  if (LV < 0) or (LV > $FFFF) then
+    Exit;
+  ACP := Word(LV);
+  Result := True;
+end;
+
+{ The type of the constant `+` ANode of model AMid over string and
+  character constants (3.2.1, 4.7; dcc64 / dcc32 37.0, 2026-11-30): the
+  operator's common type over the operands' TYPES, where a literal is a
+  Unicode value - but one `#$80`..`#$FF` escape, an AnsiChar - and nothing
+  folds to a short string:
+  - a Unicode operand (a literal, a Char, a `string`) makes a `string`:
+    `'lit' + sLineBreak`, `AnsiString('a') + 'b'`, `KAC + #13`;
+  - a ShortString beside any 1-byte operand, and two AnsiChars, an
+    `AnsiString`, whatever the other's code page (`KS + KU8`, `KCy + KS`);
+  - a long 1-byte string beside an AnsiChar or another long one is the
+    LEFT operand's type, the AnsiChar read as an AnsiString - `KA + KA`,
+    `KU8 + KU8` a UTF8String, `KR + KA` a RawByteString - and where the two
+    code pages differ a `string` (`KU8 + KA`, `KU8 + KAC`; RawByteString
+    meets every one);
+  - under a multi-byte compiler code page a literal of `#$80`..`#$FF`
+    escapes that is no text of it is an AnsiString (7.3.2).
+  XNil where an operand is no such constant or its code page is not read:
+  the caller keeps its own answer. A chain is read up its left spine. }
+function TPasSemaProject.ConstPlusTypeX(AMid, ANode: Integer;
+  AFollowForeign: Boolean; ADepth: Integer): TSemaXType;
+type
+  // ocUni: Unicode; ocAnsiChar; ocShortStr: a short string; ocLong: a long
+  // 1-byte string, its type beside it.
+  TOpndCls = (ocNone, ocUni, ocAnsiChar, ocShortStr, ocLong);
+var
+  LM: TPasSemaModel;
+  LSpine: TArray<Integer>;
+  LCount, LCur, LL, LIdx: Integer;
+  LAcc, LR: TOpndCls;
+  LAccX, LRX: TSemaXType;
+  LDefCP: Cardinal;
+
+  function IsPlus(const ATree: TPasTree; N: Integer): Boolean;
+  begin
+    Result := (N <> NIL_NODE) and (ATree.Nodes[N].Kind = nkBinaryOp) and
+      (ATree.Nodes[N].Aux >= 0) and
+      (ATree.Nodes[N].Aux <= High(ATree.Source.Visible)) and
+      (ATree.Source.VisibleKind(ATree.Nodes[N].Aux) = tkPlus);
+  end;
+
+  function ClsOfType(const AX: TSemaXType; out AOutX: TSemaXType): TOpndCls;
+  begin
+    Result := ocNone;
+    AOutX := CanonTypeX(AX);
+    if not XValid(AOutX) or OpenX(AOutX) then
+      Exit;
+    case ParConvKindX(AOutX) of
+      cnkUString, cnkWideString, cnkChar: Result := ocUni;
+      cnkShortString: Result := ocShortStr;
+      cnkAnsiChar: Result := ocAnsiChar;
+      cnkAnsiString, cnkCodePage, cnkRawByteString: Result := ocLong;
+    end;
+  end;
+
+  // The code page of a long 1-byte type as the pair rule compares it.
+  function PageOf(const AX: TSemaXType; out ACP: Cardinal): Boolean;
+  var
+    LCP: Word;
+  begin
+    Result := True;
+    case ParConvKindX(AX) of
+      cnkAnsiString: ACP := LDefCP;
+      cnkRawByteString: ACP := CPasRawCodePage;
+      cnkCodePage:
+        begin
+          Result := AnsiCodePageX(AX, LCP);
+          ACP := LCP;
+          if Result and (ACP = 0) then
+            ACP := LDefCP;
+        end;
+    else
+      Result := False;
+    end;
+  end;
+
+  function OpndCls(AOpMid, AOpNode, ADepth: Integer;
+    out AOutX: TSemaXType): TOpndCls;
+  var
+    LVMid, LVNode: Integer;
+    LVM: TPasSemaModel;
+    LText: string;
+    LHigh, LWide: Boolean;
+    LSnap: Int64;
+  begin
+    Result := ocNone;
+    AOutX := XNil;
+    ConstValueNodeX(AOpMid, AOpNode, LVMid, LVNode);
+    if (LVNode = NIL_NODE) or ((LVMid <> AMid) and not AFollowForeign) then
+      Exit;
+    LVM := FModels[LVMid];
+    // A constant of a text-demoted unit: a literal by the snapshot (its
+    // AnsiChar ones are kept), anything else by the type the constant
+    // was given while the text was there.
+    if LVM.Demoted then
+    begin
+      if LVM.Tree.Nodes[LVNode].Kind in [nkStrLit, nkCaretChar] then
+      begin
+        if LVM.DemotedIntArg(LVNode, LSnap) and (LSnap = 1) then
+          Result := ocAnsiChar
+        else
+          Result := ocUni;
+      end
+      else if IsConstArgX(AOpMid, AOpNode) then
+        Result := ClsOfType(UntypedInitTypeX(AOpMid, AOpNode,
+          AFollowForeign), AOutX);
+      Exit;
+    end;
+    case LVM.Tree.Nodes[LVNode].Kind of
+      nkStrLit, nkCaretChar:
+        begin
+          LText := '';
+          LHigh := False;
+          LWide := False;
+          if not StrLitText(LVM.Tree, LVNode, LText, LHigh, LWide) then
+            Exit;
+          if (Length(LText) = 1) and LHigh and not LWide then
+            Result := ocAnsiChar
+          else if LHigh and not LWide and
+                  not PasAnsiBytesValid(LDefCP, LText) then
+          begin
+            Result := ocLong;
+            AOutX := BuiltinX(AMid, 'ansistring');
+          end
+          else
+            Result := ocUni;
+        end;
+      nkBinaryOp:
+        if IsPlus(LVM.Tree, LVNode) then
+          Result := ClsOfType(ConstPlusTypeX(LVMid, LVNode, AFollowForeign,
+            ADepth + 1), AOutX);
+    else
+      if IsConstArgX(LVMid, LVNode) then
+        Result := ClsOfType(UntypedInitTypeX(LVMid, LVNode, AFollowForeign),
+          AOutX);
+    end;
+  end;
+
+  procedure Join(ARight: TOpndCls; const ARightX: TSemaXType);
+  var
+    LLP, LRP: Cardinal;
+    LLX, LRXl: TSemaXType;
+  begin
+    if (LAcc = ocNone) or (ARight = ocNone) then
+      LAcc := ocNone
+    else if (LAcc = ocUni) or (ARight = ocUni) then
+    begin
+      LAcc := ocUni;
+      LAccX := BuiltinX(AMid, 'string');
+    end
+    else if (LAcc = ocShortStr) or (ARight = ocShortStr) or
+            ((LAcc = ocAnsiChar) and (ARight = ocAnsiChar)) then
+    begin
+      LAcc := ocLong;
+      LAccX := BuiltinX(AMid, 'ansistring');
+    end
+    else
+    begin
+      LLX := LAccX;
+      if LAcc = ocAnsiChar then
+        LLX := BuiltinX(AMid, 'ansistring');
+      LRXl := ARightX;
+      if ARight = ocAnsiChar then
+        LRXl := BuiltinX(AMid, 'ansistring');
+      if not XValid(LLX) or not XValid(LRXl) or not PageOf(LLX, LLP) or
+         not PageOf(LRXl, LRP) then
+        LAcc := ocNone
+      else if (LLP = LRP) or (LLP = CPasRawCodePage) or
+              (LRP = CPasRawCodePage) then
+      begin
+        LAcc := ocLong;
+        LAccX := LLX;
+      end
+      else
+      begin
+        LAcc := ocUni;
+        LAccX := BuiltinX(AMid, 'string');
+      end;
+    end;
+  end;
+
+begin
+  Result := XNil;
+  if (AMid < 0) or (ANode = NIL_NODE) or (ADepth > 12) then
+    Exit;
+  LM := FModels[AMid];
+  if LM.Demoted or not IsPlus(LM.Tree, ANode) then
+    Exit;
+  LDefCP := FCodePage;
+  if LDefCP = 0 then
+    LDefCP := PasDefaultCodePage;
+  LCount := 0;
+  LCur := ANode;
+  while True do
+  begin
+    if LCount = Length(LSpine) then
+      SetLength(LSpine, LCount * 2 + 8);
+    LSpine[LCount] := LCur;
+    Inc(LCount);
+    LL := PeelParens(LM.Tree, LM.Tree.Nodes[LCur].FirstChild);
+    if IsPlus(LM.Tree, LL) then
+      LCur := LL
+    else
+    begin
+      if LL = NIL_NODE then
+        Exit;
+      LAcc := OpndCls(AMid, LL, ADepth, LAccX);
+      if LAcc = ocUni then
+        LAccX := BuiltinX(AMid, 'string');
+      Break;
+    end;
+  end;
+  for LIdx := LCount - 1 downto 0 do
+  begin
+    if LAcc = ocNone then
+      Exit;
+    LL := LM.Tree.Nodes[LSpine[LIdx]].FirstChild;
+    if (LL = NIL_NODE) or (LM.Tree.Nodes[LL].NextSibling = NIL_NODE) then
+      Exit;
+    LR := OpndCls(AMid, LM.Tree.Nodes[LL].NextSibling, ADepth, LRX);
+    Join(LR, LRX);
+  end;
+  if (LAcc in [ocUni, ocLong]) and XValid(LAccX) then
+    Result := LAccX;
+end;
+
 { `if C then L else R` (5.4.1) from its branch nodes AThen / AElse of model
   AMid, typed AT / AE: `nil` takes the other branch (both: Pointer), a
   `[...]` the other branch's set type, two classes the one the other
@@ -54601,6 +55763,14 @@ begin
             Result := XNil;
           LNode := LM.Tree.Nodes[LNode].Parent;
         until False;
+        // A `+` of string constants has the type dcc folds it to
+        // (ConstPlusTypeX): `'lit' + sLineBreak` is a `string`.
+        if not XValid(Result) or (XCatOf(Result) in [tcString, tcChar]) then
+        begin
+          var LFold := ConstPlusTypeX(AMid, ANode, AFollowForeign);
+          if XValid(LFold) then
+            Result := LFold;
+        end;
       end;
     nkInlineIf:
       begin
@@ -60689,6 +61859,36 @@ var
   LV, LLo, LHi: Int64;
   LNames: TSemaOrdNameValue;
   LFacts: TSemaConstFactsFunc;
+
+  procedure Keep(ANode: Integer; AValue: Int64);
+  begin
+    if (ANode = NIL_NODE) or (AValue = 0) then
+      Exit;
+    if LCount = Length(LM.DemotedArgNodes) then
+    begin
+      SetLength(LM.DemotedArgNodes, LCount * 2 + 4);
+      SetLength(LM.DemotedArgVals, LCount * 2 + 4);
+    end;
+    LM.DemotedArgNodes[LCount] := ANode;
+    LM.DemotedArgVals[LCount] := AValue;
+    Inc(LCount);
+  end;
+
+  // The N of the `string[N]` node AStrNode, under the N's node (0 is kept
+  // as nothing: a `string[0]` reads as 255 then, with no row).
+  procedure KeepCap(AStrNode: Integer);
+  var
+    LN: Integer;
+    LCap: Int64;
+  begin
+    LN := LM.Tree.Nodes[AStrNode].FirstChild;
+    if (LN <> NIL_NODE) and
+       (IntLiteralValue(LM.Tree, LN, LCap) or
+        FoldedIntValue(LM.Tree, LN, 0, LFacts, LNames, LCap)) and
+       (LCap > 0) and (LCap <= 255) then
+      Keep(LN, LCap);
+  end;
+
 begin
   LM := FModels[AMid];
   if (LM = nil) or LM.Demoted then
@@ -60706,11 +61906,69 @@ begin
   LFacts := ConstFactsX(AMid);
   for LSym := 0 to LM.SymCount - 1 do
   begin
+    // What the string checks read at a declaration with no type symbol of
+    // its own: the type a variable or field is written with in place - a
+    // character subrange's kind (InPlaceCharKindX) under its node, a
+    // `string[N]`'s N (an array's element's too) under the N's node - and
+    // a true constant that is one AnsiChar escape, under its value's node
+    // (CharBoundKindX).
+    case LM.Symbols[LSym].Kind of
+      skVar, skField:
+        begin
+          LDef := LM.Symbols[LSym].TypeNode;
+          if (LDef <> NIL_NODE) and (LDef <= High(LM.Tree.Nodes)) then
+          begin
+            if (LM.Tree.Nodes[LDef].Kind = nkArrayType) and
+               (LM.Tree.Nodes[LDef].Aux <> 1) then
+              LDef := PasArrayElemNode(LM.Tree, LDef);
+            if LDef <> NIL_NODE then
+              case LM.Tree.Nodes[LDef].Kind of
+                nkSubrange:
+                  Keep(LDef, CharBoundKindX(AMid,
+                    LM.Tree.Nodes[LDef].FirstChild, 0));
+                nkStringType:
+                  KeepCap(LDef);
+              end;
+          end;
+          Continue;
+        end;
+      skConst:
+        begin
+          LDef := LM.Symbols[LSym].DeclNode;
+          if (LM.Symbols[LSym].TypeNode = NIL_NODE) and
+             (LM.Symbols[LSym].TypeSym = NIL_SYM) and (LDef <> NIL_NODE) and
+             (LDef <= High(LM.Tree.Nodes)) and
+             (LM.Tree.Nodes[LDef].Parent <> NIL_NODE) and
+             (LM.Tree.Nodes[LM.Tree.Nodes[LDef].Parent].Kind = nkConstDecl)
+          then
+          begin
+            LDef := PeelParens(LM.Tree, LM.Tree.Nodes[LDef].NextSibling);
+            if (LDef <> NIL_NODE) and
+               (LM.Tree.Nodes[LDef].Kind in [nkStrLit, nkCaretChar]) and
+               (CharBoundKindX(AMid, LDef, 0) = 1) then
+              Keep(LDef, 1);
+          end;
+          Continue;
+        end;
+    end;
     if LM.Symbols[LSym].Kind <> skType then
       Continue;
     LDef := TypeDefNodeOf(AMid, LSym);
     if (LDef = NIL_NODE) or (LDef > High(LM.Tree.Nodes)) then
       Continue;
+    // A character subrange: which character type it is of, under its
+    // node (CharTypeKindX reads the low bound's text).
+    if LM.Tree.Nodes[LDef].Kind = nkSubrange then
+      Keep(LDef, CharBoundKindX(AMid, LM.Tree.Nodes[LDef].FirstChild, 0));
+    // An array type's element written as a `string[N]`: its N.
+    if (LM.Tree.Nodes[LDef].Kind = nkArrayType) and
+       (LM.Tree.Nodes[LDef].Aux <> 1) then
+    begin
+      LArg := PasArrayElemNode(LM.Tree, LDef);
+      if (LArg <> NIL_NODE) and
+         (LM.Tree.Nodes[LArg].Kind = nkStringType) then
+        KeepCap(LArg);
+    end;
     if OrdinalDefRange(LM.Tree, LDef, LNames, LLo, LHi, LFacts) then
     begin
       if LRanges = Length(LM.DemotedRangeSyms) then
