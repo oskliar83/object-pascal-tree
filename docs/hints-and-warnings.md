@@ -255,7 +255,7 @@ are spec 7.3.2 (the classes, the matrix, the names, constants, the code
 page), 4.7 (the operands of `+` and of a comparison), 4.10 (casts), 2.4.1
 (W1050), 2.2.3 (W1061 / W1063), 7.1.3 (W1014) and 7.2.1 (W1068) - each a
 dcc64 / dcc32 37.0 probe; `tests/StrConvSmoke` holds the probes with dcc's
-own rows (`tests/fixtures/strconv/probes.txt`: 64 programs, 6,558 rows,
+own rows (`tests/fixtures/strconv/probes.txt`: 74 programs, 6,767 rows,
 most of them matrices of a statement per (target, source) pair).
 
 - **One rule set, no model behind it.** `PasTree.Warnings` decides:
@@ -269,7 +269,12 @@ most of them matrices of a statement per (target, source) pair).
   assignment, the arguments of a bound call against the CHOSEN overload's
   parameters, `Exit(V)`, an initializer, a typed constant and its
   aggregate's leaves, a default parameter value, a for-in element, a case
-  label, the operands of `+` / a comparison / `in`, a cast, a set type.
+  label, the operands of `+` / a comparison / `in`, a cast, a set type,
+  the index arguments of an array property (`StrCheckIndex`), the elements
+  of a `[...]` for a dynamic array (`StrDynArrayValue`: the rows stand
+  where the constructor gets its type) and the built-in leg of a record's
+  conversion operator or of its own binary operator (`StrUserOp`,
+  `StrRecordOp` - the one operator that fits, no verdict among several).
   Nothing is typed for it: it reads the types the walk left, a `+` chain
   once, bottom up (no recursion along a 10,000-term chain), and a type's
   class once per unit.

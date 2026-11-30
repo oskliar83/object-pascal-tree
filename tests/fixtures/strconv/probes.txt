@@ -20824,3 +20824,1188 @@ end.
 == t5.dpr(32) W1014 String constant truncated to fit STRING[3]
 == t5.dpr(33) W1014 String constant truncated to fit STRING[2]
 == t5.dpr(34) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+### s22_index_generic_dynarray rtl cp=1252
+@@ t6.dpr
+program t6;
+uses System.SysUtils, System.Generics.Collections;
+type
+  TC = class
+  private
+    function GetK(const K: AnsiString): string;
+    procedure SetK(const K: AnsiString; const V: string);
+    function GetD(const K: string): AnsiString;
+    procedure SetD(const K: string; const V: AnsiString);
+    function GetI(I: Integer; const K: AnsiString): string;
+    function GetC(K: AnsiChar): Integer;
+  public
+    property ByKey[const K: AnsiString]: string read GetK write SetK;
+    property Def[const K: string]: AnsiString read GetD write SetD; default;
+    property Two[I: Integer; const K: AnsiString]: string read GetI;
+    property ByChar[K: AnsiChar]: Integer read GetC;
+  end;
+  TG<T> = class
+    class function Make<U>(const V: U): U; static;
+    class function Take(const V: T): Integer; static;
+  end;
+  TRec = record
+    class function Id<U>(const V: U): U; static;
+  end;
+  TArrA = array of AnsiString;
+function TC.GetK(const K: AnsiString): string; begin Result := ''; end;
+procedure TC.SetK(const K: AnsiString; const V: string); begin end;
+function TC.GetD(const K: string): AnsiString; begin Result := ''; end;
+procedure TC.SetD(const K: string; const V: AnsiString); begin end;
+function TC.GetI(I: Integer; const K: AnsiString): string; begin Result := ''; end;
+function TC.GetC(K: AnsiChar): Integer; begin Result := 0; end;
+class function TG<T>.Make<U>(const V: U): U; begin Result := V; end;
+class function TG<T>.Take(const V: T): Integer; begin Result := 0; end;
+class function TRec.Id<U>(const V: U): U; begin Result := V; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+procedure PU(const V: TArray<string>); begin end;
+var
+  C: TC; U: string; A: AnsiString; I: Integer;
+  TA: TArray<AnsiString>; TU: TArray<string>; TAA: TArrA; TC1: TArray<AnsiChar>;
+  L: TList<AnsiString>; D: TDictionary<AnsiString, string>;
+procedure T;
+begin
+  U := C.ByKey[U];
+  U := C.ByKey[A];
+  C.ByKey[U] := U;
+  C.ByKey[U] := A;
+  C.ByKey[A] := A;
+  A := C[U];
+  A := C[A];
+  U := C[A];
+  C[A] := U;
+  C[U] := U;
+  A := C.Def[A];
+  U := C.Two[1, U];
+  U := C.Two[I, A];
+  I := C.ByChar['a'];
+  I := C.ByChar[#$4E2D];
+  A := TG<Integer>.Make<AnsiString>(U);
+  U := TG<Integer>.Make<string>(A);
+  U := TG<Integer>.Make<string>(U);
+  I := TG<AnsiString>.Take(U);
+  I := TG<string>.Take(A);
+  U := TRec.Id<string>(A);
+  A := TRec.Id<AnsiString>(U);
+  TA := [U, A];
+  TU := [U, A];
+  TA := [U,
+    U];
+  TAA := [U, A];
+  TA := TArray<AnsiString>.Create(U, A);
+  TU := TArray<string>.Create(U, A);
+  TAA := TArrA.Create(U, A);
+  TA := TA + [U];
+  TU := TU + [A];
+  TA := [U] + TA;
+  TA := TA + [U, A] + [U];
+  PA([U, A]);
+  PU([U, A]);
+  TC1 := ['a', #$4E2D];
+  TA := ['abc', #$4E2D, 'x'#$416];
+  var X: TArray<AnsiString> := [U, A];
+  U := D[U];
+  D[U] := A;
+  D[A] := U;
+  A := L[0];
+  L[0] := U;
+  U := L[0];
+end;
+begin
+  T;
+end.
+== t6.dpr(43) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(45) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(46) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(46) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(47) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(49) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(50) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(51) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(51) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(52) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(53) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(54) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(57) W1061 Narrowing given WideChar constant (#$4E2D) to AnsiChar lost information
+== t6.dpr(58) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(59) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(62) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(63) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(64) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(65) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(66) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(68) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(69) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(70) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(71) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(72) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(73) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(74) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(75) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(77) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(78) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(79) W1061 Narrowing given WideChar constant (#$4E2D) to AnsiChar lost information
+== t6.dpr(80) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t6.dpr(80) W1062 Narrowing given wide string constant lost information
+== t6.dpr(80) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(81) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(82) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(83) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(83) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6.dpr(86) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6.dpr(87) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s23_site_positions rtl cp=1252
+@@ t6p.dpr
+program t6p;
+uses System.SysUtils, System.Generics.Collections;
+type
+  TC = class
+  private
+    function GetK(const K: AnsiString): string;
+    procedure SetK(const K: AnsiString; const V: string);
+    function GetD(const K: string): AnsiString;
+    procedure SetD(const K: string; const V: AnsiString);
+    function GetI(I: Integer; const K: AnsiString): string;
+    function GetC(K: AnsiChar): Integer;
+  public
+    property ByKey[const K: AnsiString]: string read GetK write SetK;
+    property Def[const K: string]: AnsiString read GetD write SetD; default;
+    property Two[I: Integer; const K: AnsiString]: string read GetI;
+    property ByChar[K: AnsiChar]: Integer read GetC;
+  end;
+  TG<T> = class
+    class function Make<U>(const V: U): U; static;
+    class function Take(const V: T): Integer; static;
+  end;
+  TRec = record
+    class function Id<U>(const V: U): U; static;
+  end;
+  TArrA = array of AnsiString;
+function TC.GetK(const K: AnsiString): string; begin Result := ''; end;
+procedure TC.SetK(const K: AnsiString; const V: string); begin end;
+function TC.GetD(const K: string): AnsiString; begin Result := ''; end;
+procedure TC.SetD(const K: string; const V: AnsiString); begin end;
+function TC.GetI(I: Integer; const K: AnsiString): string; begin Result := ''; end;
+function TC.GetC(K: AnsiChar): Integer; begin Result := 0; end;
+class function TG<T>.Make<U>(const V: U): U; begin Result := V; end;
+class function TG<T>.Take(const V: T): Integer; begin Result := 0; end;
+class function TRec.Id<U>(const V: U): U; begin Result := V; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+procedure PU(const V: TArray<string>); begin end;
+var
+  C: TC; U: string; A: AnsiString; I: Integer;
+  TA: TArray<AnsiString>; TU: TArray<string>; TAA: TArrA; TC1: TArray<AnsiChar>;
+  L: TList<AnsiString>; D: TDictionary<AnsiString, string>;
+procedure T;
+begin
+  TA := [U,
+    A,
+    U
+    ]
+    ;
+  TA := TArray<AnsiString>.Create(U,
+    A,
+    U
+    )
+    ;
+  TA := TA
+    + [U,
+    U
+    ]
+    + [U
+    ]
+    ;
+  PA([U,
+    U
+    ]
+    )
+    ;
+  U := C.ByKey[U
+    ]
+    ;
+  C.ByKey[U
+    ]
+    := A
+    ;
+  U := C.Two[I, U
+    ]
+    ;
+  A := TG<Integer>.Make<AnsiString>(U
+    )
+    ;
+  U := D[U
+    ]
+    ;
+  TA := [U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}, U {$WARN IMPLICIT_STRING_CAST_LOSS ON}];
+  TA := [U, U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  TA := [U, U] {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  U := C.ByKey[U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  U := C.ByKey[U] {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  TA := TArray<AnsiString>.Create(U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}, U {$WARN IMPLICIT_STRING_CAST_LOSS ON});
+  TA := TArray<AnsiString>.Create(U, U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}) {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  TA := TA + [U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON} + [U];
+  TA := TA + [U] + [U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  TA := TA + [U] + [U] {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+end;
+begin
+  T;
+end.
+== t6p.dpr(47) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(48) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(51) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(57) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(59) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(63) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(66) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(69) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(71) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t6p.dpr(73) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(79) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(81) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(82) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(85) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(86) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(87) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(88) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(89) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t6p.dpr(90) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+### s24_site_edges rtl cp=1252
+@@ t7.dpr
+program t7;
+uses System.SysUtils, System.Generics.Collections;
+type
+  TSetC = set of AnsiChar;
+  TSt = array[0..1] of AnsiString;
+  TAA = TArray<TArray<AnsiString>>;
+  IIdx = interface
+    function GetV(const K: AnsiString): string;
+    property V[const K: AnsiString]: string read GetV; default;
+  end;
+  TBase = class
+  private
+    function GetK(const K: AnsiString): string;
+    function GetO1(I: Integer): string;
+    function GetO2(const S: AnsiString): string;
+    class function GetCP(const K: AnsiString): Integer; static;
+    function GetArr: TArray<AnsiString>;
+    procedure SetArr(const V: TArray<AnsiString>);
+  public
+    property ByKey[const K: AnsiString]: string read GetK;
+    property O[I: Integer]: string read GetO1; default;
+    property O[const S: AnsiString]: string read GetO2; default;
+    class property CP[const K: AnsiString]: Integer read GetCP;
+    property Arr: TArray<AnsiString> read GetArr write SetArr;
+  end;
+  TDer = class(TBase)
+  public
+    property ByKey;
+  end;
+  TGen<K, V> = class
+  private
+    function GetI(const AKey: K): V;
+  public
+    property Items[const AKey: K]: V read GetI; default;
+  end;
+  TRecP = record
+  private
+    function GetS(const K: string): AnsiString;
+  public
+    property S[const K: string]: AnsiString read GetS; default;
+  end;
+function TBase.GetK(const K: AnsiString): string; begin Result := ''; end;
+function TBase.GetO1(I: Integer): string; begin Result := ''; end;
+function TBase.GetO2(const S: AnsiString): string; begin Result := ''; end;
+class function TBase.GetCP(const K: AnsiString): Integer; begin Result := 0; end;
+function TBase.GetArr: TArray<AnsiString>; begin Result := nil; end;
+procedure TBase.SetArr(const V: TArray<AnsiString>); begin end;
+function TGen<K, V>.GetI(const AKey: K): V; begin Result := Default(V); end;
+function TRecP.GetS(const K: string): AnsiString; begin Result := ''; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+procedure PO(const V: array of AnsiString); begin end;
+procedure PV(const V: TArray<Variant>); begin end;
+var
+  B: TBase; D: TDer; G: TGen<AnsiString, string>; GU: TGen<string, AnsiString>;
+  R: TRecP; II: IIdx; U: string; A: AnsiString; I: Integer; AC: AnsiChar; C: Char;
+  TA: TArray<AnsiString>; TU: TArray<string>; TV: TArray<Variant>; AA: TAA;
+  SC: TSetC; St: TSt; TCh: TArray<Char>; TACh: TArray<AnsiChar>;
+  L: TList<AnsiString>;
+function FR: TArray<AnsiString>;
+begin
+  Result := [U, A];
+end;
+function FE: TArray<string>;
+begin
+  Result := [A, U];
+end;
+procedure T;
+const
+  KT: array[0..1] of AnsiString = ('a', 'b');
+begin
+  U := D.ByKey[U];
+  U := B.O[A];
+  U := B.O[1];
+  I := TBase.CP[U];
+  I := B.CP[A];
+  U := G[U];
+  U := G.Items[U];
+  A := GU[A];
+  A := GU.Items[U];
+  A := R[A];
+  A := R.S[A];
+  U := II[U];
+  U := II.V[U];
+  with B do U := ByKey[U];
+  U := U[1];
+  A := St[0];
+  C := U[I];
+  TA := [];
+  TA := nil;
+  SC := ['a', AC];
+  TU := ['a', AC];
+  TU := [AC];
+  TCh := ['a', 'b'];
+  TACh := ['a', AC];
+  TV := [U, A];
+  PV([U, A]);
+  AA := [[U], [A, U]];
+  AA := [TA, [U]];
+  B.Arr := [U, A];
+  B.Arr := B.Arr + [U];
+  PA(TA + [U]);
+  PA([U] + [U]);
+  PO([U, A]);
+  PO(TA);
+  TA := FR;
+  TU := FE;
+  TA := TA + TA;
+  TA := Concat(TA, [U]);
+  TA := (TA + [U]);
+  L := TList<AnsiString>.Create;
+  L.AddRange([U, A]);
+  L.Add(U);
+  TA := L.ToArray + [U];
+  SetLength(TA, 1);
+  TA[0] := U;
+  Insert([U], TA, 0);
+end;
+begin
+  T;
+end.
+== t7.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(65) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7.dpr(71) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(74) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(77) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(78) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7.dpr(80) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7.dpr(81) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7.dpr(82) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(83) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(84) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(91) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t7.dpr(92) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t7.dpr(97) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(98) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(99) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(100) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(101) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(102) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(103) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(108) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(109) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(111) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(112) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(113) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(115) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7.dpr(116) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+### s25_ctor_positions rtl cp=1252
+@@ t7p.dpr
+program t7p;
+uses System.SysUtils, System.Generics.Collections;
+type
+  TSetC = set of AnsiChar;
+  TSt = array[0..1] of AnsiString;
+  TAA = TArray<TArray<AnsiString>>;
+  IIdx = interface
+    function GetV(const K: AnsiString): string;
+    property V[const K: AnsiString]: string read GetV; default;
+  end;
+  TBase = class
+  private
+    function GetK(const K: AnsiString): string;
+    function GetO1(I: Integer): string;
+    function GetO2(const S: AnsiString): string;
+    class function GetCP(const K: AnsiString): Integer; static;
+    function GetArr: TArray<AnsiString>;
+    procedure SetArr(const V: TArray<AnsiString>);
+  public
+    property ByKey[const K: AnsiString]: string read GetK;
+    property O[I: Integer]: string read GetO1; default;
+    property O[const S: AnsiString]: string read GetO2; default;
+    class property CP[const K: AnsiString]: Integer read GetCP;
+    property Arr: TArray<AnsiString> read GetArr write SetArr;
+  end;
+  TDer = class(TBase)
+  public
+    property ByKey;
+  end;
+  TGen<K, V> = class
+  private
+    function GetI(const AKey: K): V;
+  public
+    property Items[const AKey: K]: V read GetI; default;
+  end;
+  TRecP = record
+  private
+    function GetS(const K: string): AnsiString;
+  public
+    property S[const K: string]: AnsiString read GetS; default;
+  end;
+function TBase.GetK(const K: AnsiString): string; begin Result := ''; end;
+function TBase.GetO1(I: Integer): string; begin Result := ''; end;
+function TBase.GetO2(const S: AnsiString): string; begin Result := ''; end;
+class function TBase.GetCP(const K: AnsiString): Integer; begin Result := 0; end;
+function TBase.GetArr: TArray<AnsiString>; begin Result := nil; end;
+procedure TBase.SetArr(const V: TArray<AnsiString>); begin end;
+function TGen<K, V>.GetI(const AKey: K): V; begin Result := Default(V); end;
+function TRecP.GetS(const K: string): AnsiString; begin Result := ''; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+procedure PO(const V: array of AnsiString); begin end;
+procedure PV(const V: TArray<Variant>); begin end;
+var
+  B: TBase; D: TDer; G: TGen<AnsiString, string>; GU: TGen<string, AnsiString>;
+  R: TRecP; II: IIdx; U: string; A: AnsiString; I: Integer; AC: AnsiChar; C: Char;
+  TA: TArray<AnsiString>; TU: TArray<string>; TV: TArray<Variant>; AA: TAA;
+  SC: TSetC; St: TSt; TCh: TArray<Char>; TACh: TArray<AnsiChar>;
+  L: TList<AnsiString>;
+function FR: TArray<AnsiString>;
+begin
+  Result := [U, A];
+end;
+function FE: TArray<string>;
+begin
+  Result := [A, U];
+end;
+procedure T;
+begin
+  AA := [[U
+    ]
+    ,
+    [A, U
+    ]
+    ]
+    ;
+  AA := [[U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON}];
+  AA := [[U] {$WARN IMPLICIT_STRING_CAST_LOSS OFF}] {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  AA := [[U]] {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  TA := Concat(TA,
+    [U
+    ]
+    ,
+    [U]
+    )
+    ;
+  Insert([U
+    ]
+    , TA
+    , 0
+    )
+    ;
+  PA([U
+    ]
+    + [U
+    ]
+    )
+    ;
+end;
+begin
+  T;
+end.
+== t7p.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(65) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7p.dpr(75) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(77) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(82) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(84) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(89) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7p.dpr(96) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+### s26_ctor_concat rtl cp=1252
+@@ t7q.dpr
+program t7q;
+uses System.SysUtils, System.Generics.Collections;
+type
+  TSetC = set of AnsiChar;
+  TSt = array[0..1] of AnsiString;
+  TAA = TArray<TArray<AnsiString>>;
+  IIdx = interface
+    function GetV(const K: AnsiString): string;
+    property V[const K: AnsiString]: string read GetV; default;
+  end;
+  TBase = class
+  private
+    function GetK(const K: AnsiString): string;
+    function GetO1(I: Integer): string;
+    function GetO2(const S: AnsiString): string;
+    class function GetCP(const K: AnsiString): Integer; static;
+    function GetArr: TArray<AnsiString>;
+    procedure SetArr(const V: TArray<AnsiString>);
+  public
+    property ByKey[const K: AnsiString]: string read GetK;
+    property O[I: Integer]: string read GetO1; default;
+    property O[const S: AnsiString]: string read GetO2; default;
+    class property CP[const K: AnsiString]: Integer read GetCP;
+    property Arr: TArray<AnsiString> read GetArr write SetArr;
+  end;
+  TDer = class(TBase)
+  public
+    property ByKey;
+  end;
+  TGen<K, V> = class
+  private
+    function GetI(const AKey: K): V;
+  public
+    property Items[const AKey: K]: V read GetI; default;
+  end;
+  TRecP = record
+  private
+    function GetS(const K: string): AnsiString;
+  public
+    property S[const K: string]: AnsiString read GetS; default;
+  end;
+function TBase.GetK(const K: AnsiString): string; begin Result := ''; end;
+function TBase.GetO1(I: Integer): string; begin Result := ''; end;
+function TBase.GetO2(const S: AnsiString): string; begin Result := ''; end;
+class function TBase.GetCP(const K: AnsiString): Integer; begin Result := 0; end;
+function TBase.GetArr: TArray<AnsiString>; begin Result := nil; end;
+procedure TBase.SetArr(const V: TArray<AnsiString>); begin end;
+function TGen<K, V>.GetI(const AKey: K): V; begin Result := Default(V); end;
+function TRecP.GetS(const K: string): AnsiString; begin Result := ''; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+procedure PO(const V: array of AnsiString); begin end;
+procedure PV(const V: TArray<Variant>); begin end;
+var
+  B: TBase; D: TDer; G: TGen<AnsiString, string>; GU: TGen<string, AnsiString>;
+  R: TRecP; II: IIdx; U: string; A: AnsiString; I: Integer; AC: AnsiChar; C: Char;
+  TA: TArray<AnsiString>; TU: TArray<string>; TV: TArray<Variant>; AA: TAA;
+  SC: TSetC; St: TSt; TCh: TArray<Char>; TACh: TArray<AnsiChar>;
+  L: TList<AnsiString>;
+function FR: TArray<AnsiString>;
+begin
+  Result := [U, A];
+end;
+function FE: TArray<string>;
+begin
+  Result := [A, U];
+end;
+procedure T;
+begin
+  TA := [U
+    ]
+    + [U
+    ]
+    + TA
+    ;
+  TA := [U
+    ]
+    + [U
+    ]
+    + [U
+    ]
+    ;
+  TA := [U
+    ]
+    + TA
+    + [U
+    ]
+    ;
+  TA := TA + [U
+    ]
+    + [U
+    ]
+    + [U
+    ]
+    ;
+end;
+begin
+  T;
+end.
+== t7q.dpr(61) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(65) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t7q.dpr(74) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(81) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(85) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(87) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(90) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(92) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t7q.dpr(94) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+### s29_user_conv_edges cp=1252
+@@ t9.dpr
+program t9;
+type
+  TNul<T> = record
+    V: T;
+    class operator Implicit(const A: T): TNul<T>;
+    class operator Implicit(const A: TNul<T>): T;
+    class operator Equal(const L, R: TNul<T>): Boolean;
+  end;
+  TRE = record
+    V: AnsiString;
+    class operator Explicit(const S: AnsiString): TRE;
+    class operator Explicit(const R: TRE): AnsiString;
+  end;
+  TRB = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TRB;
+    class operator Explicit(const S: string): TRB;
+    class operator Implicit(const R: TRB): AnsiString;
+    class operator Explicit(const R: TRB): string;
+  end;
+  TRV = record
+    V: Variant;
+    class operator Implicit(const S: Variant): TRV;
+    class operator Implicit(const S: AnsiString): TRV;
+    class operator Implicit(const R: TRV): Variant;
+  end;
+  TRT = record
+    V: string;
+    class operator Implicit(const S: string): TRT;
+    class operator Implicit(const R: TRT): string;
+    class operator Add(const L, R: TRT): TRT;
+    class operator Equal(const L, R: TRT): Boolean;
+  end;
+  TR2A = record
+    V: string;
+    class operator Implicit(const R: TR2A): AnsiString;
+    class operator Add(const L: TR2A; const R: string): TR2A;
+    class operator Add(const L: TR2A; const R: AnsiString): TR2A;
+  end;
+  TRC = record
+    V: Char;
+    class operator Implicit(C: AnsiChar): TRC;
+    class operator Implicit(const R: TRC): AnsiChar;
+  end;
+  TRP = record
+    V: string;
+    class operator Implicit(P: PAnsiChar): TRP;
+    class operator Implicit(const R: TRP): PAnsiChar;
+  end;
+  TRS = record
+    V: AnsiString;
+    class operator Implicit(const R: TRS): AnsiString;
+  end;
+class operator TNul<T>.Implicit(const A: T): TNul<T>; begin Result.V := A; end;
+class operator TNul<T>.Implicit(const A: TNul<T>): T; begin Result := A.V; end;
+class operator TNul<T>.Equal(const L, R: TNul<T>): Boolean; begin Result := True; end;
+class operator TRE.Explicit(const S: AnsiString): TRE; begin Result.V := S; end;
+class operator TRE.Explicit(const R: TRE): AnsiString; begin Result := R.V; end;
+class operator TRB.Implicit(const S: AnsiString): TRB; begin Result.V := S; end;
+class operator TRB.Explicit(const S: string): TRB; begin Result.V := ''; end;
+class operator TRB.Implicit(const R: TRB): AnsiString; begin Result := R.V; end;
+class operator TRB.Explicit(const R: TRB): string; begin Result := ''; end;
+class operator TRV.Implicit(const S: Variant): TRV; begin Result.V := S; end;
+class operator TRV.Implicit(const S: AnsiString): TRV; begin Result.V := S; end;
+class operator TRV.Implicit(const R: TRV): Variant; begin Result := R.V; end;
+class operator TRT.Implicit(const S: string): TRT; begin Result.V := S; end;
+class operator TRT.Implicit(const R: TRT): string; begin Result := R.V; end;
+class operator TRT.Add(const L, R: TRT): TRT; begin Result := L; end;
+class operator TRT.Equal(const L, R: TRT): Boolean; begin Result := True; end;
+class operator TR2A.Implicit(const R: TR2A): AnsiString; begin Result := ''; end;
+class operator TR2A.Add(const L: TR2A; const R: string): TR2A; begin Result := L; end;
+class operator TR2A.Add(const L: TR2A; const R: AnsiString): TR2A; begin Result := L; end;
+class operator TRC.Implicit(C: AnsiChar): TRC; begin Result.V := 'a'; end;
+class operator TRC.Implicit(const R: TRC): AnsiChar; begin Result := 'a'; end;
+class operator TRP.Implicit(P: PAnsiChar): TRP; begin Result.V := ''; end;
+class operator TRP.Implicit(const R: TRP): PAnsiChar; begin Result := nil; end;
+class operator TRS.Implicit(const R: TRS): AnsiString; begin Result := R.V; end;
+procedure PS(const S: string); overload; begin end;
+procedure PS(const S: AnsiString); overload; begin end;
+procedure PT(const S: string); overload; begin end;
+procedure PT(const R: TRT); overload; begin end;
+var
+  NA: TNul<AnsiString>; NU: TNul<string>; NI: TNul<Integer>;
+  RE: TRE; RB: TRB; RV: TRV; RT: TRT; R2A: TR2A; RC: TRC; RP: TRP; RS, RS2: TRS;
+  U: string; A: AnsiString; S: ShortString; C: Char; AC: AnsiChar; V: Variant;
+  B: Boolean; I: Integer; PA1: PAnsiChar;
+procedure T;
+begin
+  NA := U;
+  NA := A;
+  NU := A;
+  NU := U;
+  NI := I;
+  U := NA;
+  A := NA;
+  A := NU;
+  B := NA = U;
+  B := NA = A;
+  B := NU = A;
+  RE := TRE(U);
+  RE := TRE(A);
+  A := AnsiString(RE);
+  RB := U;
+  RB := A;
+  RB := TRB(U);
+  RB := TRB(A);
+  U := RB;
+  A := RB;
+  U := string(RB);
+  A := AnsiString(RB);
+  RV := U;
+  RV := A;
+  U := RV;
+  A := RV;
+  RT := RT + U;
+  RT := RT + A;
+  RT := U + RT;
+  RT := A + RT;
+  B := RT = U;
+  B := RT = A;
+  B := A = RT;
+  U := RT + U;
+  A := RT + A;
+  R2A := R2A + U;
+  R2A := R2A + A;
+  R2A := R2A + S;
+  U := R2A;
+  RC := AC;
+  AC := RC;
+  U := RC;
+  A := RC;
+  RP := PA1;
+  U := RP;
+  A := RP;
+  U := RS + 'xy';
+  B := RS = 'abc';
+  B := RS = '';
+  U := U + RS + RS;
+  A := A + RS + RS;
+  PS(RS);
+  PS(RT);
+  PT(RT);
+  PT(U);
+  PT(A);
+  U := RS;
+  U := RS2.V + RS;
+  RT := 'abc';
+  RT := #$4E2D;
+  RS2 := RS;
+end;
+begin
+  T;
+end.
+== t9.dpr(89) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(91) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(94) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(96) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(97) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(99) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(100) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(103) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(107) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(114) W1058 Implicit string cast with potential data loss from 'Variant' to 'AnsiString'
+== t9.dpr(116) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(118) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(120) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(121) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(123) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(123) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t9.dpr(127) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(130) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t9.dpr(133) W1057 Implicit string cast from 'PAnsiChar' to 'string'
+== t9.dpr(135) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(136) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(137) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(138) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(144) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(145) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t9.dpr(146) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s27_user_conv rtl cp=1252
+@@ t8.dpr
+program t8;
+type
+  TRA = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TRA;
+    class operator Implicit(const R: TRA): AnsiString;
+  end;
+  TRU = record
+    V: string;
+    class operator Implicit(const S: string): TRU;
+    class operator Implicit(const R: TRU): string;
+    class operator Add(const L: TRU; const R: string): TRU;
+    class operator Equal(const L: TRU; const R: string): Boolean;
+  end;
+  TRO = record
+    V: AnsiString;
+    class operator Add(const L: TRO; const R: AnsiString): TRO;
+    class operator Equal(const L: TRO; const R: AnsiString): Boolean;
+    class operator Subtract(const L: string; const R: TRO): TRO;
+    class operator LessThan(const L: TRO; const R: AnsiString): Boolean;
+  end;
+  TR2 = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TR2;
+    class operator Implicit(const S: UTF8String): TR2;
+  end;
+  TR3 = record
+    V: string;
+    class operator Implicit(const S: string): TR3;
+    class operator Implicit(I: Integer): TR3;
+    class operator Implicit(const R: TR3): ShortString;
+  end;
+  TR4 = record
+    V: string;
+    class operator Implicit(const R: TR4): AnsiString;
+    class operator Implicit(const R: TR4): Integer;
+  end;
+  THold = record F: TRA; G: TRU; end;
+class operator TRA.Implicit(const S: AnsiString): TRA; begin Result.V := S; end;
+class operator TRA.Implicit(const R: TRA): AnsiString; begin Result := R.V; end;
+class operator TRU.Implicit(const S: string): TRU; begin Result.V := S; end;
+class operator TRU.Implicit(const R: TRU): string; begin Result := R.V; end;
+class operator TRU.Add(const L: TRU; const R: string): TRU; begin Result.V := L.V + R; end;
+class operator TRU.Equal(const L: TRU; const R: string): Boolean; begin Result := L.V = R; end;
+class operator TRO.Add(const L: TRO; const R: AnsiString): TRO; begin Result.V := L.V + R; end;
+class operator TRO.Equal(const L: TRO; const R: AnsiString): Boolean; begin Result := L.V = R; end;
+class operator TRO.Subtract(const L: string; const R: TRO): TRO; begin Result := R; end;
+class operator TRO.LessThan(const L: TRO; const R: AnsiString): Boolean; begin Result := L.V < R; end;
+class operator TR2.Implicit(const S: AnsiString): TR2; begin Result.V := S; end;
+class operator TR2.Implicit(const S: UTF8String): TR2; begin Result.V := S; end;
+class operator TR3.Implicit(const S: string): TR3; begin Result.V := S; end;
+class operator TR3.Implicit(I: Integer): TR3; begin Result.V := ''; end;
+class operator TR3.Implicit(const R: TR3): ShortString; begin Result := ''; end;
+class operator TR4.Implicit(const R: TR4): AnsiString; begin Result := ''; end;
+class operator TR4.Implicit(const R: TR4): Integer; begin Result := 0; end;
+procedure PRA(const R: TRA); begin end;
+procedure PRU(R: TRU); begin end;
+procedure PS(const S: string); begin end;
+procedure PAn(const S: AnsiString); begin end;
+function FRA: TRA; begin Result := 'x'; end;
+var
+  RA: TRA; RU: TRU; RO: TRO; R2: TR2; R3: TR3; R4: TR4; H: THold;
+  U: string; A: AnsiString; S: ShortString; U8: UTF8String; W: WideString;
+  C: Char; AC: AnsiChar; I: Integer; B: Boolean;
+procedure T;
+begin
+  RA := U;
+  RA := A;
+  RA := S;
+  RA := U8;
+  RA := W;
+  RA := C;
+  RA := AC;
+  RA := 'abc';
+  RA := #$4E2D;
+  RA := U + U;
+  RA := A + U;
+  U := RA;
+  A := RA;
+  S := RA;
+  U8 := RA;
+  W := RA;
+  RU := A;
+  RU := U;
+  RU := AC;
+  A := RU;
+  U := RU;
+  S := RU;
+  PRA(U);
+  PRA(A);
+  PRU(A);
+  PRU(U);
+  PS(RA);
+  PAn(RA);
+  PS(RU);
+  PAn(RU);
+  U := FRA;
+  A := FRA;
+  H.F := U;
+  H.G := A;
+  U := H.F;
+  RU := RU + A;
+  RU := RU + U;
+  B := RU = A;
+  B := RU = U;
+  RO := RO + U;
+  RO := RO + A;
+  B := RO = U;
+  B := RO = A;
+  B := RO < U;
+  R2 := A;
+  R2 := U8;
+  R2 := S;
+  R3 := U;
+  R3 := A;
+  R3 := I;
+  U := R3;
+  A := R3;
+  S := R3;
+  A := R4;
+  U := R4;
+  I := R4;
+  RA := TRA(U);
+  RA := TRA(A);
+  U := string(RA);
+  A := AnsiString(RA);
+  A := AnsiString(RU);
+  U := U + RA;
+  A := A + RA;
+  B := U = RA;
+  B := A = RA;
+  U := U + RU;
+  A := A + RU;
+  var X: TRA := U;
+  var Y: string := RA;
+end;
+begin
+  T;
+end.
+== t8.dpr(50) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t8.dpr(50) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(67) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(70) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t8.dpr(70) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(71) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+== t8.dpr(72) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t8.dpr(75) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== t8.dpr(75) W1062 Narrowing given wide string constant lost information
+== t8.dpr(76) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(77) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(77) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(78) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(81) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(81) W1057 Implicit string cast from 'string' to 'UTF8String'
+== t8.dpr(82) W1057 Implicit string cast from 'AnsiString' to 'WideString'
+== t8.dpr(83) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(85) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== t8.dpr(86) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(88) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== t8.dpr(89) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(91) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(93) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(96) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(97) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(99) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(100) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(101) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(102) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(104) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(106) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(108) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(110) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(115) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(117) W1057 Implicit string cast from 'ShortString' to 'string'
+== t8.dpr(121) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(123) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(125) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(127) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(128) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(130) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(133) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8.dpr(133) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(134) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8.dpr(135) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s28_user_conv_positions rtl cp=1252
+@@ t8p.dpr
+program t8p;
+type
+  TRA = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TRA;
+    class operator Implicit(const R: TRA): AnsiString;
+  end;
+  TRU = record
+    V: string;
+    class operator Implicit(const S: string): TRU;
+    class operator Implicit(const R: TRU): string;
+    class operator Add(const L: TRU; const R: string): TRU;
+    class operator Equal(const L: TRU; const R: string): Boolean;
+  end;
+  TRO = record
+    V: AnsiString;
+    class operator Add(const L: TRO; const R: AnsiString): TRO;
+    class operator Equal(const L: TRO; const R: AnsiString): Boolean;
+    class operator Subtract(const L: string; const R: TRO): TRO;
+    class operator LessThan(const L: TRO; const R: AnsiString): Boolean;
+  end;
+  TR2 = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TR2;
+    class operator Implicit(const S: UTF8String): TR2;
+  end;
+  TR3 = record
+    V: string;
+    class operator Implicit(const S: string): TR3;
+    class operator Implicit(I: Integer): TR3;
+    class operator Implicit(const R: TR3): ShortString;
+  end;
+  TR4 = record
+    V: string;
+    class operator Implicit(const R: TR4): AnsiString;
+    class operator Implicit(const R: TR4): Integer;
+  end;
+  THold = record F: TRA; G: TRU; end;
+class operator TRA.Implicit(const S: AnsiString): TRA; begin Result.V := S; end;
+class operator TRA.Implicit(const R: TRA): AnsiString; begin Result := R.V; end;
+class operator TRU.Implicit(const S: string): TRU; begin Result.V := S; end;
+class operator TRU.Implicit(const R: TRU): string; begin Result := R.V; end;
+class operator TRU.Add(const L: TRU; const R: string): TRU; begin Result.V := L.V + R; end;
+class operator TRU.Equal(const L: TRU; const R: string): Boolean; begin Result := L.V = R; end;
+class operator TRO.Add(const L: TRO; const R: AnsiString): TRO; begin Result.V := L.V + R; end;
+class operator TRO.Equal(const L: TRO; const R: AnsiString): Boolean; begin Result := L.V = R; end;
+class operator TRO.Subtract(const L: string; const R: TRO): TRO; begin Result := R; end;
+class operator TRO.LessThan(const L: TRO; const R: AnsiString): Boolean; begin Result := L.V < R; end;
+class operator TR2.Implicit(const S: AnsiString): TR2; begin Result.V := S; end;
+class operator TR2.Implicit(const S: UTF8String): TR2; begin Result.V := S; end;
+class operator TR3.Implicit(const S: string): TR3; begin Result.V := S; end;
+class operator TR3.Implicit(I: Integer): TR3; begin Result.V := ''; end;
+class operator TR3.Implicit(const R: TR3): ShortString; begin Result := ''; end;
+class operator TR4.Implicit(const R: TR4): AnsiString; begin Result := ''; end;
+class operator TR4.Implicit(const R: TR4): Integer; begin Result := 0; end;
+procedure PRA(const R: TRA); begin end;
+procedure PRU(R: TRU); begin end;
+procedure PS(const S: string); begin end;
+procedure PAn(const S: AnsiString); begin end;
+function FRA: TRA; begin Result := 'x'; end;
+var
+  RA: TRA; RU: TRU; RO: TRO; R2: TR2; R3: TR3; R4: TR4; H: THold;
+  U: string; A: AnsiString; S: ShortString; U8: UTF8String; W: WideString;
+  C: Char; AC: AnsiChar; I: Integer; B: Boolean;
+procedure T;
+begin
+  RA := U
+    ;
+  U := RA
+    ;
+  RA := TRA(U
+    )
+    ;
+  U := string(RA
+    )
+    ;
+  RO := RO
+    + U
+    ;
+  U := U
+    + RA
+    ;
+  B := RO = U
+    ;
+  PRA(U
+    )
+    ;
+  PS(RA
+    )
+    ;
+  RA := U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  RA := {$WARN IMPLICIT_STRING_CAST_LOSS OFF} U {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  U := RA {$WARN IMPLICIT_STRING_CAST OFF}; {$WARN IMPLICIT_STRING_CAST ON}
+  RA := TRA(U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}) {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  RA := TRA(U) {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  U := string(RA {$WARN IMPLICIT_STRING_CAST OFF}) {$WARN IMPLICIT_STRING_CAST ON};
+  U := string(RA) {$WARN IMPLICIT_STRING_CAST OFF}; {$WARN IMPLICIT_STRING_CAST ON}
+  RO := RO + U {$WARN IMPLICIT_STRING_CAST_LOSS OFF}; {$WARN IMPLICIT_STRING_CAST_LOSS ON}
+  RO := RO {$WARN IMPLICIT_STRING_CAST_LOSS OFF} + U {$WARN IMPLICIT_STRING_CAST_LOSS ON};
+  U := U + RA {$WARN IMPLICIT_STRING_CAST OFF}; {$WARN IMPLICIT_STRING_CAST ON}
+end;
+begin
+  T;
+end.
+== t8p.dpr(50) W1057 Implicit string cast from 'UTF8String' to 'string'
+== t8p.dpr(50) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(68) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(70) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8p.dpr(73) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(76) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8p.dpr(79) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(82) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8p.dpr(84) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(86) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(89) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8p.dpr(92) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(94) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t8p.dpr(96) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t8p.dpr(99) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+### s30_sites_unit rtl cp=1252
+@@ t10.dpr
+program t10;
+uses t10u;
+var
+  C: TC; U: string; A: AnsiString; RA: TRA; TA: TArrA; B: Boolean;
+procedure T;
+begin
+  U := C.ByKey[U];
+  C.ByKey[U] := A;
+  A := C[A];
+  A := TG<Integer>.Make<AnsiString>(U);
+  TA := [U, A];
+  TA := TArrA.Create(U, A);
+  TA := TA + [U];
+  PA([U]);
+  RA := U;
+  U := RA;
+  RA := RA + U;
+  RA := TRA(U);
+  U := string(RA);
+  B := U = RA;
+end;
+begin
+  T;
+end.
+@@ t10u.pas
+unit t10u;
+interface
+type
+  TC = class
+  private
+    function GetK(const K: AnsiString): string;
+    procedure SetK(const K: AnsiString; const V: string);
+    function GetD(const K: string): AnsiString;
+  public
+    property ByKey[const K: AnsiString]: string read GetK write SetK;
+    property Def[const K: string]: AnsiString read GetD; default;
+  end;
+  TG<T> = class
+    class function Make<U>(const V: U): U; static;
+  end;
+  TRA = record
+    V: AnsiString;
+    class operator Implicit(const S: AnsiString): TRA;
+    class operator Implicit(const R: TRA): AnsiString;
+    class operator Add(const L: TRA; const R: AnsiString): TRA;
+  end;
+  TArrA = array of AnsiString;
+procedure PA(const V: TArray<AnsiString>);
+implementation
+function TC.GetK(const K: AnsiString): string; begin Result := ''; end;
+procedure TC.SetK(const K: AnsiString; const V: string); begin end;
+function TC.GetD(const K: string): AnsiString; begin Result := ''; end;
+class function TG<T>.Make<U>(const V: U): U; begin Result := V; end;
+class operator TRA.Implicit(const S: AnsiString): TRA; begin Result.V := S; end;
+class operator TRA.Implicit(const R: TRA): AnsiString; begin Result := R.V; end;
+class operator TRA.Add(const L: TRA; const R: AnsiString): TRA; begin Result := L; end;
+procedure PA(const V: TArray<AnsiString>); begin end;
+end.
+== t10.dpr(7) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(8) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(8) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t10.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t10.dpr(10) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(11) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(12) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(13) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(14) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(15) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(16) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t10.dpr(17) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(18) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== t10.dpr(19) W1057 Implicit string cast from 'AnsiString' to 'string'
+== t10.dpr(20) W1057 Implicit string cast from 'AnsiString' to 'string'

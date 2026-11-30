@@ -797,15 +797,21 @@ W1014, W1044, W1050, W1057-W1064 and W1068 are reported at parity with dcc
 units compiled with their own `{$WARN ... OFF}` blanked (682 rows of dcc's,
 682 shared, none of PasTree's alone), with these differences - each a row
 dcc reports and PasTree does not, unless it says otherwise:
-- *a user conversion.* The leg of a record's `class operator Implicit`
-  (`R := U` through `Implicit(const S: AnsiString)`, `U := R`), the
-  operands of a record's own operators and a cast to such a record are not
-  judged.
-- *an indexed property's index arguments* (`C.ByKey[U]` for a `const K:
-  AnsiString` index), the elements of a `[...]` for a DYNAMIC array
-  (`TA := [U, A]`, `TArray<AnsiString>.Create(U)`, `TA + [U]`) and a
-  generic method called with written type arguments
-  (`Make<AnsiString>(U)`); an open array's `[...]` is judged.
+- *a user conversion* is judged through the ONE operator that takes or
+  gives a string type (`RA := U`, `U := RA`, `TRA(U)`, `string(RA)`, a
+  record operand of `+` or a comparison, a record's own `Add` / `Equal` /
+  `LessThan` ...). Not judged: a record with several such operators on
+  the side asked (`Implicit(const S: AnsiString)` beside `Implicit(const
+  S: UTF8String)`, or beside one taking a Variant) - which one dcc picks is
+  not stated; several operators of one name (`Add` twice); a record's
+  operators other than `+` and the comparisons (`Subtract`, `Multiply`,
+  the unary ones); a record that declares `Explicit` alone as the
+  ARGUMENT of a cast to a string type (`string(RE)`; `TRE(U)` is judged).
+- *an array property's index arguments*, a generic method called with
+  written type arguments and the elements of a `[...]` for a dynamic
+  array are judged (7.3.2). Not judged: a default array property declared
+  more than once (overloaded by its index parameters); a `[...]` in
+  parentheses.
 - *a guessed overload is no verdict.* A call bound among overloads with an
   argument the walk did not type or with a character constant typed by a
   cast (`F(S, AnsiChar('/'))`) reports neither its arguments' conversions
