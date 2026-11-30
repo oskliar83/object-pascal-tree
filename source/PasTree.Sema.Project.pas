@@ -403,9 +403,6 @@ type
 
   // Raised only by TPasSemaProject.InjectModuleFault (tests).
   EPasInjectedFault = class(Exception);
-  // TPasSemaProject.HintText: a check of the hintuse stage met a text-demoted
-  // model. Caught by RunHintUseOver alone.
-  EPasHintNeedsText = class(Exception);
 
   { One step up a struct's ancestry (TPasSemaProject.HeritageHopX):
     hhNext - ANext is the ancestor (written or the implicit root);
@@ -47715,11 +47712,24 @@ end;
   inline routine's body). A model with no text at all - a .dcu's - has none,
   as before. A text-demoted one (DemoteText: every library unit of a memory-
   lean host, on each module run after it) is NOT read - its token layer is
-  gone and the read is an access violation - and is NOT answered "not known"
+  gone and the read is an access violation - and its "not known" is NOT kept
   either, which would make a module run's rows differ from a rebuild's: it is
-  noted, the check of this unit is abandoned (EPasHintNeedsText), and
+  noted, the unit's rows of this round are dropped (GHintTextMissed), and
   RunHintUseOver rehydrates what was noted on the driver thread and checks
-  the unit again. False for a demoted model that could not be rehydrated. }
+  the unit again. The check goes ON after the False, as it does for a model
+  that could not be rehydrated - so one round notes every model the unit asks
+  for, not the first alone: abandoned at the first (an exception, until
+  0.236.1), a unit that reads N library units took N rounds, each a whole
+  check of it - 1.4 to 2.3 s for nine units of a 2,850-unit closure, where
+  the pass over all of them takes 0.5 s. False for a demoted model that could
+  not be rehydrated. }
+threadvar
+  // HintText: the unit this thread checks asked for the text of a demoted
+  // model since RunHintUseOver's worker cleared the flag.
+  GHintTextMissed: Boolean;
+  // The last model so noted for that unit (HintText); nil for each unit.
+  GHintTextLast: Pointer;
+
 function TPasSemaProject.HintText(AModel: TPasSemaModel): Boolean;
 var
   LMid: Integer;
@@ -47728,6 +47738,13 @@ begin
     Exit(False);
   if not AModel.Demoted then
     Exit(AModel.Tree.Source.Visible <> nil);
+  // The model this thread's unit noted last: a check asks for the same
+  // ancestor's text method after method, and the list is behind a lock.
+  if Pointer(AModel) = GHintTextLast then
+  begin
+    GHintTextMissed := True;
+    Exit(False);
+  end;
   LMid := FModels.IndexOf(AModel);
   if LMid < 0 then
     Exit(False);
@@ -47740,7 +47757,9 @@ begin
   finally
     TMonitor.Exit(FHintTextWanted);
   end;
-  raise EPasHintNeedsText.Create('');
+  GHintTextMissed := True;
+  GHintTextLast := Pointer(AModel);
+  Result := False;
 end;
 
 procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>);
@@ -47762,8 +47781,10 @@ begin
     CollectHintVirtuals;
   LIds := AIds;
   // A round per set of demoted models some check wanted the text of: none in
-  // a build (nothing is demoted yet), one or two in a module run. Every
-  // round rehydrates at least one model or gives one up, so it ends.
+  // a build (nothing is demoted yet), one or two in a module run - a round
+  // notes every model its units ask for (HintText), and a second one only
+  // what a text read at last names in a third unit. Every round rehydrates
+  // at least one model or gives one up, so it ends.
   repeat
     LAgain := nil;
     SetLength(LAgain, Length(LIds));
@@ -47780,17 +47801,19 @@ begin
           LCount: Integer;
         begin
           LCount := FModels[LIds[ASlot]].DiagCount;
-          try
-            CheckHintUses(LIds[ASlot]);
-            CheckDeclWarnings(LIds[ASlot]);
-            CheckUnusedHints(LIds[ASlot]);
-          except
-            on EPasHintNeedsText do
-            begin
-              // The rows said so far are said again by the next round.
-              FModels[LIds[ASlot]].TruncateDiags(LCount);
-              LAgain[ASlot] := True;
-            end;
+          GHintTextMissed := False;
+          GHintTextLast := nil;
+          CheckHintUses(LIds[ASlot]);
+          CheckDeclWarnings(LIds[ASlot]);
+          CheckUnusedHints(LIds[ASlot]);
+          GHintTextLast := nil;
+          if GHintTextMissed then
+          begin
+            // Rows said over a text not read: the next round says the
+            // unit's again.
+            GHintTextMissed := False;
+            FModels[LIds[ASlot]].TruncateDiags(LCount);
+            LAgain[ASlot] := True;
           end;
         end,
         function(ASlot: Integer): Integer
