@@ -8336,6 +8336,54 @@ const
     tcClass, tcInterface, tcClassOf, tcFile];
 var
   LCond: Integer;
+
+  // The characters of a constant string written as a literal, a `+` of
+  // such, or a true constant of this unit naming one: 0 for '', 255 for
+  // more than that; -1 when it is none of these. A sum that is not two
+  // characters or more is left unknown ('a' + '' is not probed).
+  function ConstStrUnits(ANode, ADepth: Integer): Integer;
+  var
+    LN, LSym, LDecl, LL, LR: Integer;
+  begin
+    Result := -1;
+    LN := PeelParens(T, ANode);
+    if (LN = NIL_NODE) or (ADepth > 6) then
+      Exit;
+    case Kind(LN) of
+      nkStrLit:
+        Result := StrLitUnits(T, LN);
+      nkCaretChar:
+        Result := 1;
+      nkBinaryOp:
+        if T.Source.VisibleTextEquals(T.Nodes[LN].Aux, '+') and
+           (Child(LN) <> NIL_NODE) then
+        begin
+          LL := ConstStrUnits(Child(LN), ADepth + 1);
+          LR := ConstStrUnits(Sib(Child(LN)), ADepth + 1);
+          if (LL >= 0) and (LR >= 0) and (LL + LR >= 2) then
+            Result := LL + LR;
+        end;
+      nkIdent:
+        begin
+          if (LN > High(M.RefMap)) or (M.RefMap[LN] = NIL_SYM) then
+            Exit;
+          LSym := M.RefMap[LN];
+          if (M.Symbols[LSym].Kind <> skConst) or
+             (M.Symbols[LSym].TypeNode <> NIL_NODE) then
+            Exit;
+          LDecl := M.Symbols[LSym].DeclNode;
+          if (LDecl = NIL_NODE) or (T.Nodes[LDecl].Parent = NIL_NODE) or
+             not (Kind(T.Nodes[LDecl].Parent) in [nkConstDecl,
+               nkInlineConst]) or (Sib(LDecl) = NIL_NODE) or
+             (Sib(Sib(LDecl)) <> NIL_NODE) then
+            Exit;
+          Result := ConstStrUnits(Sib(LDecl), ADepth + 1);
+        end;
+    end;
+    if Result > 255 then
+      Result := 255;
+  end;
+
 begin
   LCond := NIL_NODE;
   case Kind(AStmt) of
@@ -8354,6 +8402,14 @@ begin
         if (LCond <> NIL_NODE) and not IsTypeNameOperand(LCond) and
            (CatOf(M.ExprType[LCond]) in CNotSelector) and
            not IsCharLiteralExpr(T, LCond) then
+          Diag('E2001', SE2001_OrdinalTypeRequired, LCond)
+        else if (LCond <> NIL_NODE) and
+                not (CatOf(M.ExprType[LCond]) in CNotSelector) and
+                (Kind(PeelParens(T, LCond)) = nkIdent) and
+                (ConstStrUnits(LCond, 0) in [0, 2 .. 255]) then
+          // A true constant of this unit that is a string of no or several
+          // characters, whatever the name is typed here (`const KS = 'ab';
+          // case KS of`, 5.3.2).
           Diag('E2001', SE2001_OrdinalTypeRequired, LCond);
         Exit;
       end;

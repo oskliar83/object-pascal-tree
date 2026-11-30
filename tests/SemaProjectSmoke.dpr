@@ -17503,6 +17503,9 @@ end;
 // compiles, as #65, ^A and a true constant naming one do; a longer literal,
 // an empty one and a string variable are E2001 (dcc64 / dcc32 37.0,
 // 2026-11-30). The literal's own type is a string: the selector was E2001.
+// A true constant that is a string of no or several characters is E2001
+// too - this unit's or another's, a `+` of literals alike - where it was
+// silent (local/uf c04: 11 rows, both compilers).
 procedure TestCaseCharSelector;
 var
   LDir: string;
@@ -17525,6 +17528,30 @@ begin
     '  case S of ''a'': Inc(I); end;'#10 +                               // 12 E2001
     '  case '''' of ''a'': Inc(I); end;'#10 +                            // 13 E2001
     'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'CaseStrU.pas'),
+    'unit CaseStrU;'#10'interface'#10 +
+    'const UKS = ''ab''; UK1 = ''a'';'#10'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'CaseStr.dpr'),
+    'program CaseStr;'#10 +                                              // 1
+    'uses CaseStrU;'#10 +                                                // 2
+    'const KS = ''ab''; KE = ''''; K1 = ''a''; KP = (''ab'');'#10 +     // 3
+    '  KC = ''a'' + ''b''; KH = #65#66; KA = #65; KQ = '''''''';'#10 +   // 4
+    'var I: Integer;'#10 +                                               // 5
+    'begin'#10 +                                                         // 6
+    '  I := 0;'#10 +                                                     // 7
+    '  case KS of ''a'': Inc(I); end;'#10 +                              // 8 E2001
+    '  case KE of ''a'': Inc(I); end;'#10 +                              // 9 E2001
+    '  case K1 of ''a'': Inc(I); end;'#10 +                              // 10
+    '  case KP of ''a'': Inc(I); end;'#10 +                              // 11 E2001
+    '  case KC of ''a'': Inc(I); end;'#10 +                              // 12 E2001
+    '  case KH of ''a'': Inc(I); end;'#10 +                              // 13 E2001
+    '  case KA of ''a'': Inc(I); end;'#10 +                              // 14
+    '  case KQ of ''a'': Inc(I); end;'#10 +                              // 15
+    '  case UKS of ''a'': Inc(I); end;'#10 +                             // 16 E2001
+    '  case UK1 of ''a'': Inc(I); end;'#10 +                             // 17
+    '  case (KS) of ''a'': Inc(I); end;'#10 +                            // 18 E2001
+    '  case CaseStrU.UKS of ''a'': Inc(I); end;'#10 +                    // 19 E2001
+    'end.'#10);
   GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
   try
     GProj.AnalyzeProject(TPath.Combine(LDir, 'CaseChar.dpr'));
@@ -17533,6 +17560,70 @@ begin
       DiagLinesOf(LM, 'E2001') = '11 12 13');
     Ok(Format('case selector: no other diagnostic (%d)', [Length(LM.Diags)]),
       Length(LM.Diags) = 3);
+    FreeAndNil(GProj);
+    GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'CaseStr.dpr'));
+    LM := ModelByName('casestr');
+    Ok('case over a string constant: E2001 lines [' +
+      DiagLinesOf(LM, 'E2001') + ']',
+      DiagLinesOf(LM, 'E2001') = '8 9 11 12 13 16 18 19');
+    Ok(Format('case over a string constant: no other diagnostic (%d)',
+      [Length(LM.Diags)]), Length(LM.Diags) = 8);
+  finally
+    FreeAndNil(GProj);
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
+// 5.5.1: a variable of another unit (bare through `uses` or qualified), a
+// threadvar and a variable declared `absolute` are no for counter - E1019
+// in a routine and in the main block alike, where nothing was said (dcc64
+// / dcc32 37.0, 2026-11-30; local/warnings/probe-b5 x_f02: 8 rows). The
+// program's own global stays W1019's (silent with the option off).
+procedure TestForCounterNeverLocal;
+var
+  LDir: string;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_forctr2');
+  WriteTypesSystem(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'ForCtrU.pas'),
+    'unit ForCtrU;'#10'interface'#10'var UG: Integer;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'ForCtr2.dpr'),
+    'program ForCtr2;'#10 +                                              // 1
+    'uses ForCtrU;'#10 +                                                 // 2
+    'var G: Integer;'#10 +                                               // 3
+    'threadvar TV: Integer;'#10 +                                        // 4
+    'var GA: Integer absolute G;'#10 +                                   // 5
+    'procedure R1;'#10 +                                                 // 6
+    'var L: Integer; LA: Integer absolute G; LL: Integer absolute L;'#10 + // 7
+    'begin'#10 +                                                         // 8
+    '  for G := 1 to 3 do ;'#10 +                                        // 9
+    '  for ForCtr2.G := 1 to 3 do ;'#10 +                                // 10
+    '  for UG := 1 to 3 do ;'#10 +                                       // 11 E1019
+    '  for ForCtrU.UG := 1 to 3 do ;'#10 +                               // 12 E1019
+    '  for TV := 1 to 3 do ;'#10 +                                       // 13 E1019
+    '  for GA := 1 to 3 do ;'#10 +                                       // 14 E1019
+    '  for LA := 1 to 3 do ;'#10 +                                       // 15 E1019
+    '  for LL := 1 to 3 do ;'#10 +                                       // 16 E1019
+    '  for L := 1 to 3 do ;'#10 +                                        // 17
+    'end;'#10 +                                                          // 18
+    'begin'#10 +                                                         // 19
+    '  for G := 1 to 3 do ;'#10 +                                        // 20
+    '  for UG := 1 to 3 do ;'#10 +                                       // 21 E1019
+    '  for TV := 1 to 3 do ;'#10 +                                       // 22 E1019
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'ForCtr2.dpr'));
+    LM := ModelByName('forctr2');
+    Ok('for counter, never a local: E1019 lines [' +
+      DiagLinesOf(LM, 'E1019') + ']',
+      DiagLinesOf(LM, 'E1019') = '11 12 13 14 15 16 21 22');
+    Ok(Format('for counter, never a local: no other diagnostic (%d)',
+      [Length(LM.Diags)]), Length(LM.Diags) = 8);
   finally
     FreeAndNil(GProj);
     if TDirectory.Exists(LDir) then
@@ -27933,6 +28024,7 @@ begin
   TestGenericInferErrors;
   TestPointerArithmetic;
   TestCaseCharSelector;
+  TestForCounterNeverLocal;
   TestFileTypeChecks;
   TestArrayOperands;
   TestInPlaceArrayTypes;

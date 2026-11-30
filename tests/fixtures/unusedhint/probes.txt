@@ -10447,3 +10447,1117 @@ end.
 == g_f03.dpr(10) H2164 Variable 'G' is declared but never used in 'g_f03'
 == g_f03.dpr(10) H2164 Variable 'GB' is declared but never used in 'g_f03'
 == g_f03.dpr(137) H2164 Variable 'I' is declared but never used in 'g_f03'
+### g_s01 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(34) H2164 Variable 'A2' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A4' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A6' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A8' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A10' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A12' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A14' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A16' is declared but never used in 'P1'
+== s01.dpr(57) H2164 Variable 'A1' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A2' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A3' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A4' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A6' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A8' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A10' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A12' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A13' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A14' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A16' is declared but never used in 'P2'
+== s01.dpr(80) H2164 Variable 'A1' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A4' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A6' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A7' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A8' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A9' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A10' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A11' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A12' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A13' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A14' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A15' is declared but never used in 'P3'
+== s01.dpr(103) H2164 Variable 'A2' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A4' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A5' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A6' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A7' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A8' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A10' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A11' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A12' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A14' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A15' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A16' is declared but never used in 'P4'
+== s01.dpr(126) H2164 Variable 'A2' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A4' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A6' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A8' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A9' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A11' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A12' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A14' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A16' is declared but never used in 'P5'
+== s01.dpr(149) H2164 Variable 'A1' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A2' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A3' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A4' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A6' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A7' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A8' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A10' is declared but never used in 'P6'
+== s01.dpr(166) H2164 Variable 'A1' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A3' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A4' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A5' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A6' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'I' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'J' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'K' is declared but never used in 'Q'
+### g_s01_dcc32 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(34) H2164 Variable 'A2' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A4' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A6' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A8' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A10' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A12' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A14' is declared but never used in 'P1'
+== s01.dpr(34) H2164 Variable 'A16' is declared but never used in 'P1'
+== s01.dpr(57) H2164 Variable 'A6' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A8' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A10' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A12' is declared but never used in 'P2'
+== s01.dpr(57) H2164 Variable 'A16' is declared but never used in 'P2'
+== s01.dpr(80) H2164 Variable 'A4' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A6' is declared but never used in 'P3'
+== s01.dpr(80) H2164 Variable 'A16' is declared but never used in 'P3'
+== s01.dpr(103) H2164 Variable 'A2' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A4' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A10' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A11' is declared but never used in 'P4'
+== s01.dpr(103) H2164 Variable 'A14' is declared but never used in 'P4'
+== s01.dpr(126) H2164 Variable 'A2' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A4' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A6' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A8' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A14' is declared but never used in 'P5'
+== s01.dpr(126) H2164 Variable 'A16' is declared but never used in 'P5'
+== s01.dpr(149) H2164 Variable 'A6' is declared but never used in 'P6'
+== s01.dpr(149) H2164 Variable 'A10' is declared but never used in 'P6'
+== s01.dpr(166) H2164 Variable 'A1' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A3' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A5' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'A6' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'I' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'J' is declared but never used in 'Q'
+== s01.dpr(166) H2164 Variable 'K' is declared but never used in 'Q'
+### g_wi2
+@@ wi2.dpr
+program wi2;
+{$APPTYPE CONSOLE}
+type
+  TRec = record X, Y: Integer; procedure M; end;
+  TR2 = record Z: Integer; R: TRec; end;
+  TObj = class F: Integer; G: TRec; procedure PM; procedure PN; end;
+const K1 = 1;
+var GX: Integer;
+procedure TRec.M; begin end;
+procedure W01; var V, W: TRec; begin with V, W do X := 1; end;
+procedure W02; var V: TRec; W: TObj; begin with V, W do F := 1; end;
+procedure W03; var V: TRec; W: TObj; begin with W, V do F := 1; end;
+procedure W04; var V: TRec; begin with V do Writeln(SizeOf(X)); end;
+procedure W05; var V: array[0..1] of TRec; begin with V[0] do GX := 1; end;
+procedure W06; var V: array[0..1] of TRec; begin with V[0] do X := 1; end;
+procedure W07; var V: TR2; begin with V.R do GX := 1; end;
+procedure W08; var V: TR2; begin with V, R do GX := 1; end;
+procedure W09; var V: TR2; begin with V, R do X := 1; end;
+procedure W10; var V: TRec; begin with V do if False then X := 1; end;
+procedure W11; var V: TRec; begin with V do begin GX := SizeOf(Y); GX := X; end; end;
+procedure W12; var V, W: TRec; begin with V do with W do X := 1; end;
+procedure W13; var V: TRec; W: TObj; begin W := nil; with V, W do begin F := 1; X := 2; end; end;
+procedure W14; var V: array[0..1] of TRec; begin with V[GX] do GX := 1; end;
+procedure W15; var U, V, W: TRec; begin with U, V, W do X := 1; end;
+procedure TObj.PM; var V: TRec; begin with V do F := 1; end;
+procedure TObj.PN; var V: TRec; begin with V do begin F := 1; X := 2; end; end;
+procedure W17; var V: TRec; begin with V do M; end;
+procedure W18; var V: array[0..1, 0..1] of TRec; begin with V[0, 1] do GX := 1; end;
+procedure W19; var P: ^TRec; begin with P^ do GX := 1; end;
+procedure W20; var V: TR2; begin with V.R do X := 1; end;
+procedure W21; var V: array[0..1] of TRec; begin with V[K1] do GX := 1; end;
+procedure W22; var V: TObj; begin with V do GX := 1; end;
+procedure W23; var V: array[0..1] of TR2; begin with V[0].R do GX := 1; end;
+procedure W24; var V: TR2; W: TRec; begin with V, W do Z := 1; end;
+procedure W25; var V: TR2; W: TRec; begin with V, W do begin Z := 1; X := 2; end; end;
+procedure W26; var V, W: TRec; begin with V, W do GX := SizeOf(X); end;
+procedure W27; var V: TRec; begin with V do GX := GX + 1; end;
+procedure W28; var V: TRec; I: Integer; begin I := 0; with V do begin var X1: Integer := I; GX := X1; end; end;
+procedure W29; var V: array[0..1] of TRec; I: Integer; begin I := 0; with V[I] do GX := 1; end;
+procedure W30; var V: array of TRec; begin with V[0] do GX := 1; end;
+procedure W31; var V: TR2; W: TObj; begin W := nil; with W, V, R do F := X; end;
+begin
+end.
+== wi2.dpr(10) H2164 Variable 'V' is declared but never used in 'W01'
+== wi2.dpr(11) H2164 Variable 'V' is declared but never used in 'W02'
+== wi2.dpr(12) H2164 Variable 'V' is declared but never used in 'W03'
+== wi2.dpr(13) H2164 Variable 'V' is declared but never used in 'W04'
+== wi2.dpr(14) H2164 Variable 'V' is declared but never used in 'W05'
+== wi2.dpr(16) H2164 Variable 'V' is declared but never used in 'W07'
+== wi2.dpr(17) H2164 Variable 'V' is declared but never used in 'W08'
+== wi2.dpr(19) H2164 Variable 'V' is declared but never used in 'W10'
+== wi2.dpr(21) H2164 Variable 'V' is declared but never used in 'W12'
+== wi2.dpr(24) H2164 Variable 'U' is declared but never used in 'W15'
+== wi2.dpr(24) H2164 Variable 'V' is declared but never used in 'W15'
+== wi2.dpr(25) H2164 Variable 'V' is declared but never used in 'TObj.PM'
+== wi2.dpr(28) H2164 Variable 'V' is declared but never used in 'W18'
+== wi2.dpr(31) H2164 Variable 'V' is declared but never used in 'W21'
+== wi2.dpr(32) H2164 Variable 'V' is declared but never used in 'W22'
+== wi2.dpr(33) H2164 Variable 'V' is declared but never used in 'W23'
+== wi2.dpr(34) H2164 Variable 'W' is declared but never used in 'W24'
+== wi2.dpr(36) H2164 Variable 'V' is declared but never used in 'W26'
+== wi2.dpr(36) H2164 Variable 'W' is declared but never used in 'W26'
+== wi2.dpr(37) H2164 Variable 'V' is declared but never used in 'W27'
+== wi2.dpr(38) H2164 Variable 'V' is declared but never used in 'W28'
+### g_wi2_dcc32
+@@ wi2.dpr
+program wi2;
+{$APPTYPE CONSOLE}
+type
+  TRec = record X, Y: Integer; procedure M; end;
+  TR2 = record Z: Integer; R: TRec; end;
+  TObj = class F: Integer; G: TRec; procedure PM; procedure PN; end;
+const K1 = 1;
+var GX: Integer;
+procedure TRec.M; begin end;
+procedure W01; var V, W: TRec; begin with V, W do X := 1; end;
+procedure W02; var V: TRec; W: TObj; begin with V, W do F := 1; end;
+procedure W03; var V: TRec; W: TObj; begin with W, V do F := 1; end;
+procedure W04; var V: TRec; begin with V do Writeln(SizeOf(X)); end;
+procedure W05; var V: array[0..1] of TRec; begin with V[0] do GX := 1; end;
+procedure W06; var V: array[0..1] of TRec; begin with V[0] do X := 1; end;
+procedure W07; var V: TR2; begin with V.R do GX := 1; end;
+procedure W08; var V: TR2; begin with V, R do GX := 1; end;
+procedure W09; var V: TR2; begin with V, R do X := 1; end;
+procedure W10; var V: TRec; begin with V do if False then X := 1; end;
+procedure W11; var V: TRec; begin with V do begin GX := SizeOf(Y); GX := X; end; end;
+procedure W12; var V, W: TRec; begin with V do with W do X := 1; end;
+procedure W13; var V: TRec; W: TObj; begin W := nil; with V, W do begin F := 1; X := 2; end; end;
+procedure W14; var V: array[0..1] of TRec; begin with V[GX] do GX := 1; end;
+procedure W15; var U, V, W: TRec; begin with U, V, W do X := 1; end;
+procedure TObj.PM; var V: TRec; begin with V do F := 1; end;
+procedure TObj.PN; var V: TRec; begin with V do begin F := 1; X := 2; end; end;
+procedure W17; var V: TRec; begin with V do M; end;
+procedure W18; var V: array[0..1, 0..1] of TRec; begin with V[0, 1] do GX := 1; end;
+procedure W19; var P: ^TRec; begin with P^ do GX := 1; end;
+procedure W20; var V: TR2; begin with V.R do X := 1; end;
+procedure W21; var V: array[0..1] of TRec; begin with V[K1] do GX := 1; end;
+procedure W22; var V: TObj; begin with V do GX := 1; end;
+procedure W23; var V: array[0..1] of TR2; begin with V[0].R do GX := 1; end;
+procedure W24; var V: TR2; W: TRec; begin with V, W do Z := 1; end;
+procedure W25; var V: TR2; W: TRec; begin with V, W do begin Z := 1; X := 2; end; end;
+procedure W26; var V, W: TRec; begin with V, W do GX := SizeOf(X); end;
+procedure W27; var V: TRec; begin with V do GX := GX + 1; end;
+procedure W28; var V: TRec; I: Integer; begin I := 0; with V do begin var X1: Integer := I; GX := X1; end; end;
+procedure W29; var V: array[0..1] of TRec; I: Integer; begin I := 0; with V[I] do GX := 1; end;
+procedure W30; var V: array of TRec; begin with V[0] do GX := 1; end;
+procedure W31; var V: TR2; W: TObj; begin W := nil; with W, V, R do F := X; end;
+begin
+end.
+== wi2.dpr(10) H2164 Variable 'V' is declared but never used in 'W01'
+== wi2.dpr(11) H2164 Variable 'V' is declared but never used in 'W02'
+== wi2.dpr(12) H2164 Variable 'V' is declared but never used in 'W03'
+== wi2.dpr(13) H2164 Variable 'V' is declared but never used in 'W04'
+== wi2.dpr(14) H2164 Variable 'V' is declared but never used in 'W05'
+== wi2.dpr(16) H2164 Variable 'V' is declared but never used in 'W07'
+== wi2.dpr(17) H2164 Variable 'V' is declared but never used in 'W08'
+== wi2.dpr(19) H2164 Variable 'V' is declared but never used in 'W10'
+== wi2.dpr(21) H2164 Variable 'V' is declared but never used in 'W12'
+== wi2.dpr(24) H2164 Variable 'U' is declared but never used in 'W15'
+== wi2.dpr(24) H2164 Variable 'V' is declared but never used in 'W15'
+== wi2.dpr(25) H2164 Variable 'V' is declared but never used in 'TObj.PM'
+== wi2.dpr(28) H2164 Variable 'V' is declared but never used in 'W18'
+== wi2.dpr(31) H2164 Variable 'V' is declared but never used in 'W21'
+== wi2.dpr(32) H2164 Variable 'V' is declared but never used in 'W22'
+== wi2.dpr(33) H2164 Variable 'V' is declared but never used in 'W23'
+== wi2.dpr(34) H2164 Variable 'W' is declared but never used in 'W24'
+== wi2.dpr(36) H2164 Variable 'V' is declared but never used in 'W26'
+== wi2.dpr(36) H2164 Variable 'W' is declared but never used in 'W26'
+== wi2.dpr(37) H2164 Variable 'V' is declared but never used in 'W27'
+== wi2.dpr(38) H2164 Variable 'V' is declared but never used in 'W28'
+### g_wi3 rtl
+@@ wi3.dpr
+program wi3;
+{$APPTYPE CONSOLE}
+type
+  TRec = record X, Y: Integer; class var CV: Integer; procedure M; property PX: Integer read X; end;
+  TR2 = record Z: Integer; R: TRec; end;
+  TBase = class BF: Integer; end;
+  TObj = class(TBase) F: Integer; G: TRec; O2: TObj; property PG: TRec read G; end;
+  TH = record helper for TRec procedure HM; end;
+  TP = reference to procedure;
+var GX: Integer;
+procedure TRec.M; begin end;
+procedure TH.HM; begin end;
+procedure A01; var V: TObj; begin with V.G do GX := 1; end;
+procedure A02; var V: TObj; begin with V, G do GX := 1; end;
+procedure A03; var V: TRec; begin with V do GX := PX; end;
+procedure A04; var V: TRec; begin with V do HM; end;
+procedure A05; var V: TObj; W: TRec; begin V := nil; with W, V do BF := 1; end;
+procedure A06; var V: TR2; begin with V do with R do GX := 1; end;
+procedure A07; var V: TR2; begin with V do with R do X := 1; end;
+procedure A08; var V: TRec; P: TP; begin with V do P := procedure begin GX := X end; P(); end;
+procedure A09; var V: TRec; begin with V do GX := CV; end;
+procedure A10; var V, W: TRec; begin with V do begin with W do X := 1; Y := 2; end; end;
+procedure A11; var V: TObj; begin with V.PG do GX := 1; end;
+procedure A12; var V: TR2; begin with V do begin GX := 1; with R do GX := 2; end; end;
+procedure A13; var V: TRec; begin with V do GX := SizeOf(V); end;
+procedure A14; var V: TRec; W: TR2; begin with V, W.R do GX := 1; end;
+procedure A15; var V: TRec; begin with (V) do GX := 1; end;
+procedure A16; var V: TObj; begin with V.O2 do GX := 1; end;
+procedure A17; var V: TRec; begin with V do if GX = 0 then else X := 1; end;
+procedure A18; var V: TRec; begin with V do case 1 of 2: X := 1; end; end;
+procedure A19; var V: TRec; begin with V do begin {$C-} Assert(X = 0); {$C+} end; end;
+procedure A20; var V: array[0..1] of TRec; begin with V[0] do with V[1] do GX := 1; end;
+procedure A21; var V: TRec; begin with V do M(); end;
+procedure A22; var V: TRec; begin with V do GX := Low(X); end;
+procedure A23; var V: TRec; W: TObj; begin W := nil; with V, W do G.X := 1; end;
+procedure A24; var V: TRec; W: TObj; begin W := nil; with W, V do G.X := X; end;
+procedure A25; var V: TRec; begin with V do GX := High(Y) - SizeOf(Y); end;
+procedure A26; var V: TR2; begin with V do GX := SizeOf(R.X); end;
+procedure A27; var V: TR2; begin with V do GX := R.X; end;
+procedure A28; var V: TR2; begin with V.R, V do GX := Z; end;
+procedure A29; var V: TR2; W: TR2; begin with V.R, W do GX := X; end;
+procedure A30; var V: TRec; begin with V do begin var X: Integer; X := 1; end; end;
+begin
+end.
+== wi3.dpr(17) H2164 Variable 'W' is declared but never used in 'A05'
+== wi3.dpr(18) H2164 Variable 'V' is declared but never used in 'A06'
+== wi3.dpr(21) H2164 Variable 'V' is declared but never used in 'A09'
+== wi3.dpr(24) H2164 Variable 'V' is declared but never used in 'A12'
+== wi3.dpr(25) H2164 Variable 'V' is declared but never used in 'A13'
+== wi3.dpr(26) H2164 Variable 'V' is declared but never used in 'A14'
+== wi3.dpr(26) H2164 Variable 'W' is declared but never used in 'A14'
+== wi3.dpr(27) H2164 Variable 'V' is declared but never used in 'A15'
+== wi3.dpr(30) H2164 Variable 'V' is declared but never used in 'A18'
+== wi3.dpr(31) H2164 Variable 'V' is declared but never used in 'A19'
+== wi3.dpr(32) H2164 Variable 'V' is declared but never used in 'A20'
+== wi3.dpr(34) H2164 Variable 'V' is declared but never used in 'A22'
+== wi3.dpr(35) H2164 Variable 'V' is declared but never used in 'A23'
+== wi3.dpr(37) H2164 Variable 'V' is declared but never used in 'A25'
+== wi3.dpr(38) H2164 Variable 'V' is declared but never used in 'A26'
+== wi3.dpr(41) H2164 Variable 'W' is declared but never used in 'A29'
+== wi3.dpr(42) H2164 Variable 'X' is declared but never used in 'A30'
+### g_wi3_dcc32 rtl
+@@ wi3.dpr
+program wi3;
+{$APPTYPE CONSOLE}
+type
+  TRec = record X, Y: Integer; class var CV: Integer; procedure M; property PX: Integer read X; end;
+  TR2 = record Z: Integer; R: TRec; end;
+  TBase = class BF: Integer; end;
+  TObj = class(TBase) F: Integer; G: TRec; O2: TObj; property PG: TRec read G; end;
+  TH = record helper for TRec procedure HM; end;
+  TP = reference to procedure;
+var GX: Integer;
+procedure TRec.M; begin end;
+procedure TH.HM; begin end;
+procedure A01; var V: TObj; begin with V.G do GX := 1; end;
+procedure A02; var V: TObj; begin with V, G do GX := 1; end;
+procedure A03; var V: TRec; begin with V do GX := PX; end;
+procedure A04; var V: TRec; begin with V do HM; end;
+procedure A05; var V: TObj; W: TRec; begin V := nil; with W, V do BF := 1; end;
+procedure A06; var V: TR2; begin with V do with R do GX := 1; end;
+procedure A07; var V: TR2; begin with V do with R do X := 1; end;
+procedure A08; var V: TRec; P: TP; begin with V do P := procedure begin GX := X end; P(); end;
+procedure A09; var V: TRec; begin with V do GX := CV; end;
+procedure A10; var V, W: TRec; begin with V do begin with W do X := 1; Y := 2; end; end;
+procedure A11; var V: TObj; begin with V.PG do GX := 1; end;
+procedure A12; var V: TR2; begin with V do begin GX := 1; with R do GX := 2; end; end;
+procedure A13; var V: TRec; begin with V do GX := SizeOf(V); end;
+procedure A14; var V: TRec; W: TR2; begin with V, W.R do GX := 1; end;
+procedure A15; var V: TRec; begin with (V) do GX := 1; end;
+procedure A16; var V: TObj; begin with V.O2 do GX := 1; end;
+procedure A17; var V: TRec; begin with V do if GX = 0 then else X := 1; end;
+procedure A18; var V: TRec; begin with V do case 1 of 2: X := 1; end; end;
+procedure A19; var V: TRec; begin with V do begin {$C-} Assert(X = 0); {$C+} end; end;
+procedure A20; var V: array[0..1] of TRec; begin with V[0] do with V[1] do GX := 1; end;
+procedure A21; var V: TRec; begin with V do M(); end;
+procedure A22; var V: TRec; begin with V do GX := Low(X); end;
+procedure A23; var V: TRec; W: TObj; begin W := nil; with V, W do G.X := 1; end;
+procedure A24; var V: TRec; W: TObj; begin W := nil; with W, V do G.X := X; end;
+procedure A25; var V: TRec; begin with V do GX := High(Y) - SizeOf(Y); end;
+procedure A26; var V: TR2; begin with V do GX := SizeOf(R.X); end;
+procedure A27; var V: TR2; begin with V do GX := R.X; end;
+procedure A28; var V: TR2; begin with V.R, V do GX := Z; end;
+procedure A29; var V: TR2; W: TR2; begin with V.R, W do GX := X; end;
+procedure A30; var V: TRec; begin with V do begin var X: Integer; X := 1; end; end;
+begin
+end.
+== wi3.dpr(17) H2164 Variable 'W' is declared but never used in 'A05'
+== wi3.dpr(18) H2164 Variable 'V' is declared but never used in 'A06'
+== wi3.dpr(21) H2164 Variable 'V' is declared but never used in 'A09'
+== wi3.dpr(24) H2164 Variable 'V' is declared but never used in 'A12'
+== wi3.dpr(25) H2164 Variable 'V' is declared but never used in 'A13'
+== wi3.dpr(26) H2164 Variable 'V' is declared but never used in 'A14'
+== wi3.dpr(26) H2164 Variable 'W' is declared but never used in 'A14'
+== wi3.dpr(27) H2164 Variable 'V' is declared but never used in 'A15'
+== wi3.dpr(30) H2164 Variable 'V' is declared but never used in 'A18'
+== wi3.dpr(31) H2164 Variable 'V' is declared but never used in 'A19'
+== wi3.dpr(32) H2164 Variable 'V' is declared but never used in 'A20'
+== wi3.dpr(34) H2164 Variable 'V' is declared but never used in 'A22'
+== wi3.dpr(35) H2164 Variable 'V' is declared but never used in 'A23'
+== wi3.dpr(37) H2164 Variable 'V' is declared but never used in 'A25'
+== wi3.dpr(38) H2164 Variable 'V' is declared but never used in 'A26'
+== wi3.dpr(41) H2164 Variable 'W' is declared but never used in 'A29'
+== wi3.dpr(42) H2164 Variable 'X' is declared but never used in 'A30'
+### g_op3
+@@ op3.dpr
+program op3;
+{$APPTYPE CONSOLE}
+type
+  TR = record
+  private
+    class operator Implicit(A: Integer): TR;
+    class operator Assign(var D: TR; const [ref] S: TR);
+  end;
+  TA = record
+    F: Integer;
+  private
+    class operator Implicit(A: Integer): TA;
+  end;
+  TB = record
+    F: Integer;
+  private
+    class operator Add(const A, B: TB): TB;
+  end;
+  TC = record
+    F: Integer;
+  private
+    class operator Equal(const A, B: TC): Boolean;
+    class operator NotEqual(const A, B: TC): Boolean;
+  end;
+  TD = record
+    F: Integer;
+  private
+    class operator Implicit(A: Integer): TD;
+  end;
+  TE = record
+    F: Integer;
+  private
+    class operator Explicit(A: Integer): TE;
+  end;
+  TF = record
+    F: Integer;
+  private
+    class operator Negative(const A: TF): TF;
+    class operator Positive(const A: TF): TF;
+  end;
+  TG = record
+    F: Integer;
+  private
+    class operator Add(const A, B: TG): TG;
+  end;
+  TH = record
+    F: Integer;
+  private
+    class operator Inc(const A: TH): TH;
+    class operator Dec(const A: TH): TH;
+  end;
+  TI = record
+    F: Integer;
+  strict private
+    class operator Subtract(const A, B: TI): TI;
+    class operator Multiply(const A, B: TI): TI;
+  end;
+  TJ = record
+    F: Integer;
+  private
+    class operator Initialize(out D: TJ);
+    class operator Finalize(var D: TJ);
+    class operator LessThan(const A, B: TJ): Boolean;
+  end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Assign(var D: TR; const [ref] S: TR); begin end;
+class operator TA.Implicit(A: Integer): TA; begin Result.F := A; end;
+class operator TB.Add(const A, B: TB): TB; begin Result.F := A.F + B.F; end;
+class operator TC.Equal(const A, B: TC): Boolean; begin Result := A.F = B.F; end;
+class operator TC.NotEqual(const A, B: TC): Boolean; begin Result := A.F <> B.F; end;
+class operator TD.Implicit(A: Integer): TD; begin Result.F := A; end;
+class operator TE.Explicit(A: Integer): TE; begin Result.F := A; end;
+class operator TF.Negative(const A: TF): TF; begin Result.F := -A.F; end;
+class operator TF.Positive(const A: TF): TF; begin Result.F := A.F; end;
+class operator TG.Add(const A, B: TG): TG; begin Result.F := A.F + B.F; end;
+class operator TH.Inc(const A: TH): TH; begin Result.F := A.F + 1; end;
+class operator TH.Dec(const A: TH): TH; begin Result.F := A.F - 1; end;
+class operator TI.Subtract(const A, B: TI): TI; begin Result.F := A.F - B.F; end;
+class operator TI.Multiply(const A, B: TI): TI; begin Result.F := A.F * B.F; end;
+class operator TJ.Initialize(out D: TJ); begin D.F := 0; end;
+class operator TJ.Finalize(var D: TJ); begin end;
+class operator TJ.LessThan(const A, B: TJ): Boolean; begin Result := A.F < B.F; end;
+procedure Use;
+var A: TA; B: TB; C1, C2: TC; D: TD; E: TE; F: TF; H: TH; I: TI; J: TJ;
+begin
+  A := 5;
+  B.F := 1;
+  C1.F := 1; C2.F := 2;
+  if C1 = C2 then Writeln(1);
+  D := 7;
+  E := TE(5);
+  F.F := 1; F := -F;
+  H.F := 1; Inc(H);
+  I.F := 2;
+  Writeln(A.F, B.F, D.F, E.F, F.F, H.F, I.F, J.F);
+end;
+begin
+  Use;
+end.
+== op3.dpr(6) H2219 Private symbol 'Implicit' declared but never used
+== op3.dpr(7) H2219 Private symbol 'Assign' declared but never used
+== op3.dpr(17) H2219 Private symbol 'Add' declared but never used
+== op3.dpr(23) H2219 Private symbol 'NotEqual' declared but never used
+== op3.dpr(39) H2219 Private symbol 'Positive' declared but never used
+== op3.dpr(44) H2219 Private symbol 'Add' declared but never used
+== op3.dpr(50) H2219 Private symbol 'Dec' declared but never used
+== op3.dpr(55) H2219 Private symbol 'Subtract' declared but never used
+== op3.dpr(56) H2219 Private symbol 'Multiply' declared but never used
+== op3.dpr(63) H2219 Private symbol 'LessThan' declared but never used
+### g_op3_dcc32
+@@ op3.dpr
+program op3;
+{$APPTYPE CONSOLE}
+type
+  TR = record
+  private
+    class operator Implicit(A: Integer): TR;
+    class operator Assign(var D: TR; const [ref] S: TR);
+  end;
+  TA = record
+    F: Integer;
+  private
+    class operator Implicit(A: Integer): TA;
+  end;
+  TB = record
+    F: Integer;
+  private
+    class operator Add(const A, B: TB): TB;
+  end;
+  TC = record
+    F: Integer;
+  private
+    class operator Equal(const A, B: TC): Boolean;
+    class operator NotEqual(const A, B: TC): Boolean;
+  end;
+  TD = record
+    F: Integer;
+  private
+    class operator Implicit(A: Integer): TD;
+  end;
+  TE = record
+    F: Integer;
+  private
+    class operator Explicit(A: Integer): TE;
+  end;
+  TF = record
+    F: Integer;
+  private
+    class operator Negative(const A: TF): TF;
+    class operator Positive(const A: TF): TF;
+  end;
+  TG = record
+    F: Integer;
+  private
+    class operator Add(const A, B: TG): TG;
+  end;
+  TH = record
+    F: Integer;
+  private
+    class operator Inc(const A: TH): TH;
+    class operator Dec(const A: TH): TH;
+  end;
+  TI = record
+    F: Integer;
+  strict private
+    class operator Subtract(const A, B: TI): TI;
+    class operator Multiply(const A, B: TI): TI;
+  end;
+  TJ = record
+    F: Integer;
+  private
+    class operator Initialize(out D: TJ);
+    class operator Finalize(var D: TJ);
+    class operator LessThan(const A, B: TJ): Boolean;
+  end;
+class operator TR.Implicit(A: Integer): TR; begin end;
+class operator TR.Assign(var D: TR; const [ref] S: TR); begin end;
+class operator TA.Implicit(A: Integer): TA; begin Result.F := A; end;
+class operator TB.Add(const A, B: TB): TB; begin Result.F := A.F + B.F; end;
+class operator TC.Equal(const A, B: TC): Boolean; begin Result := A.F = B.F; end;
+class operator TC.NotEqual(const A, B: TC): Boolean; begin Result := A.F <> B.F; end;
+class operator TD.Implicit(A: Integer): TD; begin Result.F := A; end;
+class operator TE.Explicit(A: Integer): TE; begin Result.F := A; end;
+class operator TF.Negative(const A: TF): TF; begin Result.F := -A.F; end;
+class operator TF.Positive(const A: TF): TF; begin Result.F := A.F; end;
+class operator TG.Add(const A, B: TG): TG; begin Result.F := A.F + B.F; end;
+class operator TH.Inc(const A: TH): TH; begin Result.F := A.F + 1; end;
+class operator TH.Dec(const A: TH): TH; begin Result.F := A.F - 1; end;
+class operator TI.Subtract(const A, B: TI): TI; begin Result.F := A.F - B.F; end;
+class operator TI.Multiply(const A, B: TI): TI; begin Result.F := A.F * B.F; end;
+class operator TJ.Initialize(out D: TJ); begin D.F := 0; end;
+class operator TJ.Finalize(var D: TJ); begin end;
+class operator TJ.LessThan(const A, B: TJ): Boolean; begin Result := A.F < B.F; end;
+procedure Use;
+var A: TA; B: TB; C1, C2: TC; D: TD; E: TE; F: TF; H: TH; I: TI; J: TJ;
+begin
+  A := 5;
+  B.F := 1;
+  C1.F := 1; C2.F := 2;
+  if C1 = C2 then Writeln(1);
+  D := 7;
+  E := TE(5);
+  F.F := 1; F := -F;
+  H.F := 1; Inc(H);
+  I.F := 2;
+  Writeln(A.F, B.F, D.F, E.F, F.F, H.F, I.F, J.F);
+end;
+begin
+  Use;
+end.
+== op3.dpr(6) H2219 Private symbol 'Implicit' declared but never used
+== op3.dpr(7) H2219 Private symbol 'Assign' declared but never used
+== op3.dpr(17) H2219 Private symbol 'Add' declared but never used
+== op3.dpr(23) H2219 Private symbol 'NotEqual' declared but never used
+== op3.dpr(39) H2219 Private symbol 'Positive' declared but never used
+== op3.dpr(44) H2219 Private symbol 'Add' declared but never used
+== op3.dpr(50) H2219 Private symbol 'Dec' declared but never used
+== op3.dpr(55) H2219 Private symbol 'Subtract' declared but never used
+== op3.dpr(56) H2219 Private symbol 'Multiply' declared but never used
+== op3.dpr(63) H2219 Private symbol 'LessThan' declared but never used
+### g_fz1
+@@ fz1.dpr
+program fz1;
+{$APPTYPE CONSOLE}
+type
+  TG<T> = record F: T; G: array[0..1] of T; end;
+  TRec = record A: Integer; S: string; P: Pointer; end;
+  TArr = array[0..1] of Integer;
+  PRec = ^TRec;
+procedure T1;
+var GI: TG<Integer>; GS: TG<string>; P: Pointer; Q: Pointer;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string;
+  AB: array[0..3, 0..1] of Integer; AR: array[0..1] of TRec; AD: array[0..1] of TArr;
+  S: string; R: TRec; PR: PRec; AP: array[0..1] of Pointer; GP: TG<Pointer>;
+begin
+  P := nil; PR := nil;
+  Finalize(GI.F);
+  Finalize(GS.F);
+  Finalize(P^);
+  Finalize(AA[0]);
+  Finalize(AAS[0]);
+  Finalize(AA[0][1]);
+  Finalize(AA[0, 1]);
+  Finalize(AB[0, 1]);
+  Finalize(AB[0]);
+  Finalize(AR[0]);
+  Finalize(AD[0]);
+  Finalize(AD[0][1]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(R.S);
+  Finalize(R.P);
+  Finalize(PR^.A);
+  Finalize(PR^);
+  Finalize(AP[0]);
+  Finalize(GP.F);
+  Finalize(GI.G);
+  Finalize(GI.G[0]);
+  Initialize(Q^);
+  Initialize(GI.F);
+  Initialize(AA[1]);
+end;
+procedure T2;
+var GI: TG<Integer>; AA: array[0..3] of array[0..1] of Integer; S: string; R: TRec; AB: array[0..3, 0..1] of Integer;
+  I: Integer; GS: TG<string>; AD: array[0..1] of TArr;
+begin
+  I := 0;
+  Finalize(GI.F);
+  Finalize(AA[0]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(AB[I, 1]);
+  Finalize(GS.F);
+  Finalize(AD[1]);
+end;
+begin
+  T1; T2;
+end.
+== fz1.dpr(9) H2164 Variable 'GI' is declared but never used in 'T1'
+== fz1.dpr(9) H2164 Variable 'Q' is declared but never used in 'T1'
+== fz1.dpr(10) H2164 Variable 'AA' is declared but never used in 'T1'
+== fz1.dpr(11) H2164 Variable 'AB' is declared but never used in 'T1'
+== fz1.dpr(11) H2164 Variable 'AD' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'S' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'AP' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'GP' is declared but never used in 'T1'
+== fz1.dpr(42) H2164 Variable 'GI' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'AA' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'S' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'R' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'AB' is declared but never used in 'T2'
+== fz1.dpr(43) H2164 Variable 'AD' is declared but never used in 'T2'
+### g_fz1_dcc32
+@@ fz1.dpr
+program fz1;
+{$APPTYPE CONSOLE}
+type
+  TG<T> = record F: T; G: array[0..1] of T; end;
+  TRec = record A: Integer; S: string; P: Pointer; end;
+  TArr = array[0..1] of Integer;
+  PRec = ^TRec;
+procedure T1;
+var GI: TG<Integer>; GS: TG<string>; P: Pointer; Q: Pointer;
+  AA: array[0..3] of array[0..1] of Integer; AAS: array[0..3] of array[0..1] of string;
+  AB: array[0..3, 0..1] of Integer; AR: array[0..1] of TRec; AD: array[0..1] of TArr;
+  S: string; R: TRec; PR: PRec; AP: array[0..1] of Pointer; GP: TG<Pointer>;
+begin
+  P := nil; PR := nil;
+  Finalize(GI.F);
+  Finalize(GS.F);
+  Finalize(P^);
+  Finalize(AA[0]);
+  Finalize(AAS[0]);
+  Finalize(AA[0][1]);
+  Finalize(AA[0, 1]);
+  Finalize(AB[0, 1]);
+  Finalize(AB[0]);
+  Finalize(AR[0]);
+  Finalize(AD[0]);
+  Finalize(AD[0][1]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(R.S);
+  Finalize(R.P);
+  Finalize(PR^.A);
+  Finalize(PR^);
+  Finalize(AP[0]);
+  Finalize(GP.F);
+  Finalize(GI.G);
+  Finalize(GI.G[0]);
+  Initialize(Q^);
+  Initialize(GI.F);
+  Initialize(AA[1]);
+end;
+procedure T2;
+var GI: TG<Integer>; AA: array[0..3] of array[0..1] of Integer; S: string; R: TRec; AB: array[0..3, 0..1] of Integer;
+  I: Integer; GS: TG<string>; AD: array[0..1] of TArr;
+begin
+  I := 0;
+  Finalize(GI.F);
+  Finalize(AA[0]);
+  Finalize(S[1]);
+  Finalize(R.A);
+  Finalize(AB[I, 1]);
+  Finalize(GS.F);
+  Finalize(AD[1]);
+end;
+begin
+  T1; T2;
+end.
+== fz1.dpr(9) H2164 Variable 'GI' is declared but never used in 'T1'
+== fz1.dpr(9) H2164 Variable 'Q' is declared but never used in 'T1'
+== fz1.dpr(10) H2164 Variable 'AA' is declared but never used in 'T1'
+== fz1.dpr(11) H2164 Variable 'AB' is declared but never used in 'T1'
+== fz1.dpr(11) H2164 Variable 'AD' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'S' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'AP' is declared but never used in 'T1'
+== fz1.dpr(12) H2164 Variable 'GP' is declared but never used in 'T1'
+== fz1.dpr(42) H2164 Variable 'GI' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'AA' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'S' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'R' is declared but never used in 'T2'
+== fz1.dpr(42) H2164 Variable 'AB' is declared but never used in 'T2'
+== fz1.dpr(43) H2164 Variable 'AD' is declared but never used in 'T2'

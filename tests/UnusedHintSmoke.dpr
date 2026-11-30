@@ -387,8 +387,9 @@ end;
 
 procedure TestOption;
 var
-  LRows, LSrc: string;
+  LRows, LSrc, LDir: string;
   LIdx: Integer;
+  LProj: TPasSemaProject;
 begin
   LRows := RowsOf(OPT_SRC, 'opt.dpr', [], [], pfWin64, True);
   Ok('option off: nothing [' + LRows + ']', LRows = '');
@@ -413,6 +414,20 @@ begin
   LRows := RowsOf(OPT_SRC, 'opt.dpr', ['-W-'], [roHints]);
   Ok('-W-: hints are not warnings', (Count(LRows, 'H2164') = 3) and
     (Count(LRows, 'H2219') = 2));
+  // AnalyzeFile says them as AnalyzeProject does: it ran every check of the
+  // unit but the hintuse stage.
+  LDir := FreshDir('optfile');
+  TFile.WriteAllText(TPath.Combine(LDir, 'opt.dpr'), OPT_SRC, TEncoding.ANSI);
+  LProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    LProj.ReportOptions := [roHints];
+    LProj.AnalyzeFile(TPath.Combine(LDir, 'opt.dpr'));
+    LRows := string.Join('|', ProjectRows(LProj, ''));
+  finally
+    LProj.Free;
+  end;
+  Ok('AnalyzeFile: the same five rows [' + LRows + ']',
+    (Count(LRows, 'H2164') = 3) and (Count(LRows, 'H2219') = 2));
   // No limit: dcc32 says 29 of 40 unused locals after two parameters (the
   // first 31 variables it numbers) - every one is said, for both platforms.
   LSrc := MANY_SRC_HEAD;

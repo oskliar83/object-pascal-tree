@@ -28178,3 +28178,483 @@ end.
 == g_a01.dpr(9) W1035 Return value of function 'P4' might be undefined
 == g_a01.dpr(11) W1036 Variable 'W' might not have been initialized
 == g_a01.dpr(13) W1036 Variable 'V' might not have been initialized
+### g_s01 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(38) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(40) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(42) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(44) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(46) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(48) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(50) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(52) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(65) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(67) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(69) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(71) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(75) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(85) W1036 Variable 'A2' might not have been initialized
+== s01.dpr(86) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(88) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(99) W1036 Variable 'A16' might not have been initialized
+== s01.dpr(107) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(109) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(115) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(119) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(130) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(132) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(134) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(136) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(139) W1036 Variable 'A10' might not have been initialized
+== s01.dpr(142) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(144) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(157) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(161) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(169) W1036 Variable 'A2' might not have been initialized
+### g_s01_dcc32 rtl
+@@ s01.dpr
+program s01;
+{$APPTYPE CONSOLE}
+uses s01u;
+type
+  TE = (ea, eb, ec);
+  {$Z4} TE4 = (fa, fb); {$Z1}
+  TRec = record A, B: Integer; end;
+  TPk = packed record B: Byte; I: Integer; end;
+  TAl = record B: Byte; I: Int64; end;
+  TArr = array[0..9] of Word;
+  TSet = set of Byte;
+  TSetE = set of TE;
+  TCls = class F: Integer; end;
+  TP = ^TRec;
+  TStr = string[10];
+  TVar = record case Boolean of True: (I: Integer); False: (D: Double); end;
+  TNest = record R: TRec; P: TPk; end;
+  TG<T> = record F: T; G: T; end;
+  TGI = TG<Integer>;
+  TEv = procedure(Sender: TObject) of object;
+  TSub = 3..5;
+  TDyn = array of Integer;
+  TA2 = array[TE] of Word;
+  TRecP = record B: Byte; P: Pointer; end;
+  TObj = object X, Y: Integer; end;
+  TPr = procedure;
+  TAlias = TRec;
+const
+  KQ = SizeOf(TRec) div 4;
+  KR = SizeOf(TPk) + 1;
+var
+  GR: TRec;
+procedure P1;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TE) = 1 then Writeln(A1);
+  if SizeOf(TE) <> 1 then Writeln(A2);
+  if SizeOf(TE4) = 4 then Writeln(A3);
+  if SizeOf(TE4) <> 4 then Writeln(A4);
+  if SizeOf(TRec) = 8 then Writeln(A5);
+  if SizeOf(TRec) <> 8 then Writeln(A6);
+  if SizeOf(TPk) = 5 then Writeln(A7);
+  if SizeOf(TPk) <> 5 then Writeln(A8);
+  if SizeOf(TAl) = 16 then Writeln(A9);
+  if SizeOf(TAl) <> 16 then Writeln(A10);
+  if SizeOf(TArr) = 20 then Writeln(A11);
+  if SizeOf(TArr) <> 20 then Writeln(A12);
+  if SizeOf(TSet) = 32 then Writeln(A13);
+  if SizeOf(TSet) <> 32 then Writeln(A14);
+  if SizeOf(TSetE) = 1 then Writeln(A15);
+  if SizeOf(TSetE) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P2;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TCls) = 4 then Writeln(A1);
+  if SizeOf(TCls) <> 8 then Writeln(A2);
+  if SizeOf(TP) = 4 then Writeln(A3);
+  if SizeOf(TP) <> 8 then Writeln(A4);
+  if SizeOf(TStr) = 11 then Writeln(A5);
+  if SizeOf(TStr) <> 11 then Writeln(A6);
+  if SizeOf(TVar) = 8 then Writeln(A7);
+  if SizeOf(TVar) <> 8 then Writeln(A8);
+  if SizeOf(TNest) = 16 then Writeln(A9);
+  if SizeOf(TNest) <> 16 then Writeln(A10);
+  if SizeOf(TGI) = 8 then Writeln(A11);
+  if SizeOf(TGI) <> 8 then Writeln(A12);
+  if SizeOf(TEv) = 8 then Writeln(A13);
+  if SizeOf(TEv) <> 16 then Writeln(A14);
+  if SizeOf(TSub) = 1 then Writeln(A15);
+  if SizeOf(TSub) <> 1 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P3;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(TURec) = 12 then Writeln(A1);
+  if SizeOf(TURec) <> 16 then Writeln(A2);
+  if SizeOf(s01u.TUE) = 2 then Writeln(A3);
+  if SizeOf(s01u.TUE) <> 2 then Writeln(A4);
+  if SizeOf(TGUID) = 16 then Writeln(A5);
+  if SizeOf(TGUID) <> 16 then Writeln(A6);
+  if SizeOf(Variant) = 16 then Writeln(A7);
+  if SizeOf(Variant) <> 24 then Writeln(A8);
+  if SizeOf(string) = 4 then Writeln(A9);
+  if SizeOf(string) <> 8 then Writeln(A10);
+  if SizeOf(TObject) = 4 then Writeln(A11);
+  if SizeOf(TObject) <> 8 then Writeln(A12);
+  if SizeOf(IInterface) = 4 then Writeln(A13);
+  if SizeOf(IInterface) <> 8 then Writeln(A14);
+  if SizeOf(Extended) = 10 then Writeln(A15);
+  if SizeOf(Extended) <> 10 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P4;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(Currency) = 8 then Writeln(A1);
+  if SizeOf(Currency) <> 8 then Writeln(A2);
+  if SizeOf(TDateTime) = 8 then Writeln(A3);
+  if SizeOf(TDateTime) <> 8 then Writeln(A4);
+  if SizeOf(TMethod) = 8 then Writeln(A5);
+  if SizeOf(TMethod) <> 16 then Writeln(A6);
+  if SizeOf(TDyn) = 4 then Writeln(A7);
+  if SizeOf(TDyn) <> 8 then Writeln(A8);
+  if SizeOf(TA2) = 6 then Writeln(A9);
+  if SizeOf(TA2) <> 6 then Writeln(A10);
+  if SizeOf(TRecP) = 9 then Writeln(A11);
+  if SizeOf(TRecP) <> 16 then Writeln(A12);
+  if SizeOf(TObj) = 8 then Writeln(A13);
+  if SizeOf(TObj) <> 8 then Writeln(A14);
+  if SizeOf(TPr) = 4 then Writeln(A15);
+  if SizeOf(TPr) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P5;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(ShortString) = 256 then Writeln(A1);
+  if SizeOf(ShortString) <> 256 then Writeln(A2);
+  if SizeOf(TAlias) = 8 then Writeln(A3);
+  if SizeOf(TAlias) <> 8 then Writeln(A4);
+  if SizeOf(R) = 8 then Writeln(A5);
+  if SizeOf(R) <> 8 then Writeln(A6);
+  if SizeOf(E) = 1 then Writeln(A7);
+  if SizeOf(E) <> 1 then Writeln(A8);
+  if SizeOf(UR) = 12 then Writeln(A9);
+  if SizeOf(UR) <> 16 then Writeln(A10);
+  if SizeOf(C) = 4 then Writeln(A11);
+  if SizeOf(C) <> 8 then Writeln(A12);
+  if SizeOf(Arr) = 20 then Writeln(A13);
+  if SizeOf(Arr) <> 20 then Writeln(A14);
+  if SizeOf(GR) = 8 then Writeln(A15);
+  if SizeOf(GR) <> 8 then Writeln(A16);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure P6;
+var A1, A2, A3, A4, A5, A6, A7, A8, A9, A10: Integer;
+  R: TRec; E: TE; UR: TURec; C: TCls; Arr: TArr; S: string; D: TDyn;
+begin
+  R.A := 0; E := ea; UR.X := 0; C := nil; Arr[0] := 0; S := ''; D := nil;
+  if SizeOf(S) = 4 then Writeln(A1);
+  if SizeOf(S) <> 8 then Writeln(A2);
+  if SizeOf(D) = 4 then Writeln(A3);
+  if SizeOf(D) <> 8 then Writeln(A4);
+  if SizeOf(R.A) = 4 then Writeln(A5);
+  if SizeOf(R.A) <> 4 then Writeln(A6);
+  if SizeOf(UR.P) = 4 then Writeln(A7);
+  if SizeOf(UR.P) <> 8 then Writeln(A8);
+  if SizeOf((R)) = 8 then Writeln(A9);
+  if SizeOf((R)) <> 8 then Writeln(A10);
+  Writeln(R.A, Ord(E), UR.X, C = nil, Arr[0], S, Length(D));
+end;
+procedure Q;
+var A1, A2, A3, A4, A5, A6, I, J, K: Integer;
+begin
+  if KQ = 3 then Writeln(A1);
+  if KQ = 2 then Writeln(A2);
+  if KR <> 6 then Writeln(A3);
+  if UK = 12 then Writeln(A4);
+  if UK = 16 then Writeln(A5);
+  for I := KQ + 1 to KQ do Writeln(I);
+  for J := SizeOf(TE) + 1 to SizeOf(TE) do Writeln(J);
+  for K := SizeOf(TRec) to SizeOf(TPk) do Writeln(K);
+  while SizeOf(TNest) < SizeOf(TRec) do Writeln(A6);
+  case SizeOf(TPk) of 5: Writeln(1); 8: Writeln(A6); end;
+end;
+begin
+  P1; P2; P3; P4; P5; P6; Q; Writeln(GR.A);
+end.
+@@ s01u.pas
+unit s01u;
+interface
+type
+  TUE = (ua = 0, ub = 300);
+  TURec = record X: Integer; P: Pointer; Q: Word; end;
+const
+  UK = SizeOf(TURec);
+implementation
+end.
+== s01.dpr(38) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(40) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(42) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(44) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(46) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(48) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(50) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(52) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(61) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(62) W1036 Variable 'A2' might not have been initialized
+== s01.dpr(63) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(64) W1036 Variable 'A4' might not have been initialized
+== s01.dpr(65) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(67) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(69) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(71) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(73) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(74) W1036 Variable 'A14' might not have been initialized
+== s01.dpr(75) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(84) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(85) W1036 Variable 'A2' might not have been initialized
+== s01.dpr(86) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(88) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(90) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(91) W1036 Variable 'A8' might not have been initialized
+== s01.dpr(92) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(93) W1036 Variable 'A10' might not have been initialized
+== s01.dpr(94) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(95) W1036 Variable 'A12' might not have been initialized
+== s01.dpr(96) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(97) W1036 Variable 'A14' might not have been initialized
+== s01.dpr(98) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(107) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(109) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(111) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(112) W1036 Variable 'A6' might not have been initialized
+== s01.dpr(113) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(114) W1036 Variable 'A8' might not have been initialized
+== s01.dpr(115) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(118) W1036 Variable 'A12' might not have been initialized
+== s01.dpr(119) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(121) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(122) W1036 Variable 'A16' might not have been initialized
+== s01.dpr(130) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(132) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(134) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(136) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(138) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(139) W1036 Variable 'A10' might not have been initialized
+== s01.dpr(140) W1036 Variable 'A11' might not have been initialized
+== s01.dpr(141) W1036 Variable 'A12' might not have been initialized
+== s01.dpr(142) W1036 Variable 'A13' might not have been initialized
+== s01.dpr(144) W1036 Variable 'A15' might not have been initialized
+== s01.dpr(153) W1036 Variable 'A1' might not have been initialized
+== s01.dpr(154) W1036 Variable 'A2' might not have been initialized
+== s01.dpr(155) W1036 Variable 'A3' might not have been initialized
+== s01.dpr(156) W1036 Variable 'A4' might not have been initialized
+== s01.dpr(157) W1036 Variable 'A5' might not have been initialized
+== s01.dpr(159) W1036 Variable 'A7' might not have been initialized
+== s01.dpr(160) W1036 Variable 'A8' might not have been initialized
+== s01.dpr(161) W1036 Variable 'A9' might not have been initialized
+== s01.dpr(169) W1036 Variable 'A2' might not have been initialized
+== s01.dpr(171) W1036 Variable 'A4' might not have been initialized

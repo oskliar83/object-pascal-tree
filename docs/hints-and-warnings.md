@@ -44,6 +44,12 @@ set before analyzing.
   `{$MESSAGE 'x'}` and `{$MESSAGE HINT 'x'}` are `H1054`.
 - With either on, `{$MESSAGE ERROR 'x'}` is `E1054` and `{$MESSAGE FATAL
   'x'}` `F1054`.
+- Every driver honours it: `AnalyzeProject`, `AnalyzeDirectory`,
+  `AnalyzeStaged`, a module run, and `AnalyzeFile` for the one unit it
+  analyzes (until v0.234.0 `AnalyzeFile` ran no hintuse stage: it said the
+  warnings of the typing passes and none of H2164 / H2219 / the flow rows /
+  W1000). No host calls `AnalyzeFile`; the project tool does for a bare
+  file without `-proj`.
 
 ## What is honoured
 
@@ -411,10 +417,25 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
   body. H2164 counts generated code: a name inside `SizeOf` / `Low` /
   `NameOf` / `IsManagedType` / `GetTypeKind`, `High` / `Length` of a
   variable whose answer is a constant, the branch a constant condition does
-  not take (`FoldBool` / `FoldInt`: literals, true constants, `not` /
-  `and` / `or`, comparisons, `SizeOf` of a fundamental type), a `for`
-  over an empty constant range and a `with` target whose body reads no
-  member are no uses. An assignment IS one: `V := 1` alone is H2077's
+  not take (`FoldBool` / `FoldInt` / `FoldOrd`: literals, true constants,
+  `not` / `and` / `or`, comparisons, `SizeOf` of a type or of a variable
+  of a named type), a `for` over an empty constant range, an
+  `Initialize` / `Finalize` that needs none (the head variable of its
+  designator: `Finalize(R.A)`, `Finalize(AA[0])`) and a `with` target no
+  name of the body goes through are no uses. Which target a bare name goes
+  through is derived, not recorded (`WithReads`): the last target whose
+  type has a member of that name (`FindMemberX`), a nested `with` first;
+  a record's field and an element at constant indexes compute nothing
+  (`with V.R do`, `with V[0] do`).
+- **A size and a constant from a worker.** The stage runs a unit per
+  worker, and `TypeSizeOf` / `ConstOrdinalOf` are single-consumer (they
+  set fields of the project and rehydrate a demoted model where they
+  stand). The stage asks `HintTypeSize` / `HintConstOrdinal` instead:
+  the same `$IF` oracle walk with the mode kept per thread, a demoted
+  model going the stage's way (`HintText`: noted, the unit's check
+  abandoned, rehydrated by the driver and run again).
+- **A private class operator** is applied by no name: it is said where no
+  site of the unit could take it (`OperatorApplied`). An assignment IS one: `V := 1` alone is H2077's
   variable (batch 8), never H2164's.
 - **Uses no name shows** keep a private member: a method an interface of
   the class - or of a descendant in the unit - names; a member of a
@@ -619,8 +640,10 @@ dcc32 37.0 probe; `tests/StmtWarnSmoke` holds the probes with dcc's own rows
   built on one say nothing, as in dcc.
 - **No verdict rather than a guess.** A callee no pass settled; a bound or a
   condition the folds do not read; a `while` loop in a branch whose
-  condition may be a constant; a counter that is another unit's variable, a
-  `threadvar` or `absolute` (dcc: the error `E1019`, not reported here).
+  condition may be a constant. A counter that is another unit's variable, a
+  `threadvar` or `absolute` is dcc's error `E1019`, said with the option
+  off too (the unit's `CheckCounterPlace`, the project's
+  `CheckForCounter`), and gets no W1019.
 - **Libraries.** Nothing is reported inside a light unit or a `.dcu`; a
   library routine's parameter modes and a library record's fields are read
   from the interface a light unit keeps.
