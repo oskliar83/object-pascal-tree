@@ -34191,16 +34191,52 @@ var
     end;
   end;
 
+  { Is N the value a STATEMENT reads (6.6.1) - the condition of an `if`, a
+    `while`, a `repeat` or an if-expression, the selector of a `case`, a
+    bound of a `for`, an index? None of them can take a routine as a value,
+    so the name is called: `if Dlg.Execute then` with the class overriding
+    `Execute(ParentWnd: HWND)` and inheriting the parameterless `Execute`
+    calls the inherited one, where the nearest member was bound (a hover
+    showed the overload the line does not call). dcc64 37.0, 2026-11-30. }
+  function IsStatementValue(N: Integer): Boolean;
+  var
+    LParent, LNext: Integer;
+  begin
+    Result := False;
+    LParent := LM.Tree.Nodes[N].Parent;
+    if LParent = NIL_NODE then
+      Exit;
+    LNext := LM.Tree.Nodes[N].NextSibling;
+    case LM.Tree.Nodes[LParent].Kind of
+      nkIfStmt, nkWhileStmt, nkCaseStmt, nkInlineIf:
+        Result := LM.Tree.Nodes[LParent].FirstChild = N;
+      // body, cond
+      nkRepeatStmt:
+        Result := (LNext = NIL_NODE) and
+                  (LM.Tree.Nodes[LParent].FirstChild <> N);
+      // [inline var] counter, from, to, body: the two before the body.
+      nkForStmt:
+        Result := (LM.Tree.Nodes[LParent].FirstChild <> N) and
+          (LNext <> NIL_NODE) and
+          ((LM.Tree.Nodes[LNext].NextSibling = NIL_NODE) or
+           (LM.Tree.Nodes[LM.Tree.Nodes[LNext].NextSibling].NextSibling =
+              NIL_NODE));
+      // base, indices
+      nkIndex:
+        Result := LM.Tree.Nodes[LParent].FirstChild <> N;
+    end;
+  end;
+
   { The positions where a bare routine name is a VALUE and so means its
     parameterless overload (6.6.1): a qualifier, an inline initializer, a
-    `with` target, a call-only position. One test for the three re-points
-    below (audit D2-16: it was written three times, and one copy once lacked
-    it). }
+    `with` target, a call-only position, a value a statement reads. One test
+    for the three re-points below (audit D2-16: it was written three times,
+    and one copy once lacked it). }
   function IsValuePosition(N: Integer): Boolean;
   var
     LParent: Integer;
   begin
-    // Each of the four tests starts from the parent's kind and no two share
+    // Each of the five tests starts from the parent's kind and no two share
     // one, so the kind picks the test: asked for every name the walk meets.
     Result := False;
     LParent := LM.Tree.Nodes[N].Parent;
@@ -34215,6 +34251,9 @@ var
         Result := IsWithTarget(N);
       nkExprStmt, nkBinaryOp, nkUnaryOp, nkAssign:
         Result := IsCallOnlyPosition(N);
+      nkIfStmt, nkWhileStmt, nkCaseStmt, nkInlineIf, nkRepeatStmt, nkForStmt,
+      nkIndex:
+        Result := IsStatementValue(N);
     end;
   end;
 

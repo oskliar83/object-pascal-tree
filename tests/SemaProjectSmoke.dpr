@@ -14117,6 +14117,79 @@ begin
   end;
 end;
 
+{ The value a statement reads is a value position too (6.6.1; dcc64 37.0,
+  2026-11-30 - each line of the probe ran the parameterless overload): the
+  condition of an `if`, a `while`, a `repeat` and an if-expression, the
+  selector of a `case`, both bounds of a `for`, an index. TDer overrides the
+  one-parameter overload and inherits the parameterless one from another
+  unit's class, a dialog's `Execute(ParentWnd)` beside `Execute` being the
+  shape; before, each bare `D.Ex` / `D.Num` bound TDer's own override. With
+  arguments the override stays (`D.Ex(1)`). }
+procedure TestStatementValueOverloads;
+var
+  LDir: string;
+begin
+  LDir := FreshDir('pastree_sema_stmtovl');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10 +
+    'type TObject = class constructor Create; end;'#10 +
+    'implementation'#10'constructor TObject.Create; begin end;'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'SvA.pas'),
+    'unit SvA;'#10'interface'#10'type'#10 +
+    '  TBase = class'#10 +
+    '    function Ex: Boolean; overload; virtual;'#10 +
+    '    function Ex(P: Integer): Boolean; overload; virtual;'#10 +
+    '    function Num: Integer; overload; virtual;'#10 +
+    '    function Num(P: Integer): Integer; overload; virtual;'#10'  end;'#10 +
+    'implementation'#10 +
+    'function TBase.Ex: Boolean; begin Result := False; end;'#10 +
+    'function TBase.Ex(P: Integer): Boolean; begin Result := False; end;'#10 +
+    'function TBase.Num: Integer; begin Result := 1; end;'#10 +
+    'function TBase.Num(P: Integer): Integer; begin Result := 1; end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'SvB.pas'),
+    'unit SvB;'#10'interface'#10'uses SvA;'#10'type'#10 +
+    '  TDer = class(TBase)'#10 +
+    '    function Ex(P: Integer): Boolean; override;'#10 +
+    '    function Num(P: Integer): Integer; override;'#10'  end;'#10 +
+    'implementation'#10 +
+    'function TDer.Ex(P: Integer): Boolean; begin Result := False; end;'#10 +
+    'function TDer.Num(P: Integer): Integer; begin Result := 1; end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'SvP.dpr'),
+    'program SvP;'#10'uses SvA, SvB;'#10 +
+    'var D: TDer; I: Integer; A: array[0..3] of Integer;'#10 +
+    'begin'#10 +
+    '  D := TDer.Create;'#10 +
+    '  if D.Ex then ;'#10 +
+    '  while D.Ex do ;'#10 +
+    '  repeat until D.Ex;'#10 +
+    '  I := if D.Ex then 1 else 2;'#10 +
+    '  if D.Ex(1) then ;'#10 +
+    '  case D.Num of 1: ; end;'#10 +
+    '  for I := D.Num to D.Num do ;'#10 +
+    '  I := A[D.Num];'#10 +
+    '  I := A[D.Num(1)];'#10 +
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'SvP.dpr'));
+    var LP := ModelByName('svp');
+    Ok('stmtovl: a bare D.Ex as the condition of if / while / repeat / an' +
+      ' if-expression is the inherited Ex, D.Ex(1) the override [' +
+      BoundRoutines(LP, 'Ex') + ']', BoundRoutines(LP, 'Ex') =
+      'p0:boolean p0:boolean p0:boolean p0:boolean p1:boolean');
+    Ok('stmtovl: a bare D.Num as a case selector, both for bounds and an' +
+      ' index is the inherited Num, D.Num(1) the override [' +
+      BoundRoutines(LP, 'Num') + ']', BoundRoutines(LP, 'Num') =
+      'p0:integer p0:integer p0:integer p0:integer p1:integer');
+  finally
+    GProj.Free;
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 // dcc's ranking of number and string conversions (ConvRank, spec 6.3.1;
 // local/type-conv-2026-11/n1): each pair declares the overload dcc does NOT
 // pick first, and only the picked one's result has `.W` - a wrong binding is
@@ -27778,6 +27851,7 @@ begin
   TestOverloadSets;
   TestValueOverloads;
   TestCallPositionOverloads;
+  TestStatementValueOverloads;
   TestConvRanking;
   TestImplicitRanking;
   TestRefConvRanking;

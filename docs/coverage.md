@@ -707,8 +707,12 @@ about (each one dcc's own once the body is cut down to the variable).
   argument (6.6.1): one with no parameters, else one whose parameters all
   have defaults; a method's set on the qualifying or enclosing type and its
   ancestors, a unit-level routine's set across the units its search meets.
-  The same rule is NOT applied in other value positions (an argument, an
-  assignment's right side), where the first-declared overload still wins.
+  The same holds for the value a statement reads - the condition of an
+  `if`, a `while`, a `repeat` and an if-expression, a `case` selector, a
+  `for` bound, an index.
+  The same rule is NOT applied in other value positions (an argument, a
+  parenthesized name, a set element), where the first-declared overload
+  still wins.
 - the argument-count check measures a bare call against every used unit's
   routines of the name whether or not the set found first says `overload`
   (dcc stops at a set without it, and admits a later routine only when it

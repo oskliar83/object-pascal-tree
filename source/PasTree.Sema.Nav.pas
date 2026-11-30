@@ -1190,6 +1190,17 @@ type
       rule FindReferences follows). Gate the command on MethodAt, not on
       "the cursor is on an identifier". }
     function FindOverrides(ATMid, ASym: Integer): TArray<TPasOverrideHit>;
+    { How many overloads the name of routine (ATMid, ASym) has where it is
+      declared, itself included: 1 for a name that is not overloaded, 0 for
+      a symbol that is no routine or whose text cannot be read. A method's
+      set is its type's and its ancestors' (6.3.3: found up the chain while
+      the declarations say `overload`), an override counted once with what
+      it overrides - by the parameter types as written, so an override that
+      spells a type another way counts twice. A unit-level routine's is its
+      own unit's. What a DESCENDANT of the declaring type adds is not in it:
+      the count is the declaration's, not a call site's. For a host's hint
+      ("+ 2 overloads"). }
+    function OverloadCount(ATMid, ASym: Integer): Integer;
     { The methods tied to method (ATMid, ASym) by name - its VMT slot, the
       interface methods it implements and their implementations, a hiding
       namesake reaching it by a bare `inherited;` (TPasRenameFamilyWhy) -
@@ -5289,6 +5300,103 @@ begin
     LSeen.Free;
   end;
   FProj.HydrateModels(LTodo);
+end;
+
+function TPasNavigator.OverloadCount(ATMid, ASym: Integer): Integer;
+var
+  LKeys: TDictionary<string, Boolean>;
+  LM: TPasSemaModel;
+  LScope, LMid, LStruct, LDepth, LHead: Integer;
+  LNameLower: string;
+  LClosed: Boolean;
+
+  // One declaration into the set; True when it neither overloads nor
+  // overrides - it hides whatever an ancestor declares under the name.
+  function Add(AMid, ARoutineSym: Integer): Boolean;
+  var
+    LAM: TPasSemaModel;
+    LDecl, LRoutine: Integer;
+    LDirs: TPasOvDirs;
+  begin
+    Result := False;
+    LAM := FProj.Model(AMid);
+    LDecl := LAM.Symbols[ARoutineSym].DeclNode;
+    if LDecl = NIL_NODE then
+      Exit;
+    LRoutine := RTEnclosingRoutine(LAM, LDecl);
+    if LRoutine = NIL_NODE then
+      Exit;
+    LKeys.AddOrSetValue(IntToStr(RTGenericArityAfter(LAM, LDecl)) + '#' +
+      RTParamSignature(LAM, LRoutine), True);
+    LDirs := OvDirsOf(AMid, LRoutine);
+    Result := LDirs * [odOverload, odOverride] = [];
+  end;
+
+  procedure AddChain(AMid, AScope: Integer);
+  var
+    LCM: TPasSemaModel;
+    LSym, LGuard: Integer;
+  begin
+    LCM := FProj.Model(AMid);
+    if (AScope < 0) or (AScope >= LCM.Scopes.Count) then
+      Exit;
+    LSym := LCM.FindLocal(AScope, LNameLower);
+    LGuard := 0;
+    while (LSym <> NIL_SYM) and (LGuard < 1024) do
+    begin
+      if LCM.Symbols[LSym].Kind = skRoutine then
+        Add(AMid, LSym);
+      LSym := LCM.Symbols[LSym].NextOverload;
+      Inc(LGuard);
+    end;
+  end;
+
+begin
+  Result := 0;
+  if (ATMid < 0) or (ATMid >= FProj.ModelCount) or
+     not FProj.EnsureHydrated(ATMid) then
+    Exit;
+  LM := FProj.Model(ATMid);
+  if (ASym < 0) or (ASym >= LM.SymCount) or
+     (LM.Symbols[ASym].Kind <> skRoutine) then
+    Exit;
+  LNameLower := LM.Symbols[ASym].NameLower;
+  LScope := LM.Symbols[ASym].Scope;
+  if (LScope < 0) or (LScope >= LM.Scopes.Count) then
+    Exit;
+  LKeys := TDictionary<string, Boolean>.Create;
+  try
+    if LM.Scopes[LScope].Kind = sckStruct then
+    begin
+      LMid := ATMid;
+      LStruct := LM.Scopes[LScope].StructSym;
+      for LDepth := 1 to OV_MAX_CLIMB do
+      begin
+        if (LStruct = NIL_SYM) or not FProj.EnsureHydrated(LMid) then
+          Break;
+        LClosed := False;
+        for LHead in OvMethodsNamed(LMid, LStruct, LNameLower) do
+          if Add(LMid, LHead) then
+            LClosed := True;
+        if LClosed or not OvAncestorClass(LMid, LStruct) then
+          Break;
+      end;
+    end
+    else
+    begin
+      AddChain(ATMid, LScope);
+      // An implementation-only overload stands beside the interface's set.
+      if (LM.Scopes[LScope].Kind = sckImplementation) and
+         (LM.InterfaceScope <> NIL_SCOPE) then
+        AddChain(ATMid, LM.InterfaceScope);
+    end;
+    Result := LKeys.Count;
+    // The symbol itself is one of them, whatever its node let be read.
+    if Result = 0 then
+      Result := 1;
+  finally
+    LKeys.Free;
+  end;
 end;
 
 function TPasNavigator.FindOverrides(ATMid,

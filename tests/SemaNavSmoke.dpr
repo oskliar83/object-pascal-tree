@@ -5574,7 +5574,15 @@ const
     '  TR = class(TQ) procedure Foo; overload; override; end;'#10 +
     '  TO1 = object procedure M; virtual; end;'#10 +
     '  TO2 = object(TO1) procedure M; virtual; end;'#10 +
-    'implementation'#10'end.'#10;
+    'function UG(A: Integer): Integer; overload;'#10 +
+    'function UG: Integer; overload;'#10 +
+    'implementation'#10 +
+    'function UG(A: Integer): Integer; begin Result := A; end;'#10 +
+    'function UG: Integer; begin Result := 0; end;'#10 +
+    'function UL(const S: string): Integer; overload; begin Result := 1; end;'#10 +
+    'function UL: Integer; overload; begin Result := 0; end;'#10 +
+    'function UL(A, B: Integer): Integer; overload; begin Result := 2; end;'#10 +
+    'end.'#10;
 var
   LDir: string;
   LProj: TPasSemaProject;
@@ -5614,6 +5622,24 @@ var
       if (M.Symbols[Result].Kind = skType) and
          (M.Symbols[Result].NameLower = AType) then
         Exit;
+    Result := NIL_SYM;
+  end;
+
+  // The first unit-level routine named AName.
+  function UnitRoutine(AM: Integer; const AName: string): Integer;
+  var
+    M: TPasSemaModel;
+    Sc: Integer;
+  begin
+    M := LProj.Model(AM);
+    for Result := 0 to M.SymCount - 1 do
+    begin
+      Sc := M.Symbols[Result].Scope;
+      if (M.Symbols[Result].Kind = skRoutine) and
+         (M.Symbols[Result].NameLower = AName) and (Sc >= 0) and
+         (M.Scopes[Sc].Kind in [sckUnit, sckImplementation]) then
+        Exit;
+    end;
     Result := NIL_SYM;
   end;
 
@@ -5718,6 +5744,30 @@ begin
         Rows(LMid, Meth(LMid, 'to2', 'm')) + ']',
         (Rows(LMid, Meth(LMid, 'to2', 'm')) = 'TO1:R TO2:O') and
         (Rows(LMid, Meth(LMid, 'to1', 'm')) = 'TO1:R TO2:O'));
+      // OverloadCount: the set of the declaring type and its ancestors, an
+      // override counted with what it overrides; a declaration that neither
+      // overloads nor overrides closes it; a unit-level set is the unit's.
+      Ok('ovidx: overload counts - TR.Foo 2, TP.Foo 1, TF.Draw 2, TB.Draw' +
+        ' (a new slot) 1, TObject.Destroy 1 [' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tr', 'foo'))) + ' ' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tp', 'foo'))) + ' ' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tf', 'draw'))) + ' ' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tb', 'draw'))) + ' ' +
+        IntToStr(LNav.OverloadCount(LSys, Meth(LSys, 'tobject', 'destroy'))) +
+        ']',
+        (LNav.OverloadCount(LMid, Meth(LMid, 'tr', 'foo')) = 2) and
+        (LNav.OverloadCount(LMid, Meth(LMid, 'tp', 'foo')) = 1) and
+        (LNav.OverloadCount(LMid, Meth(LMid, 'tf', 'draw')) = 2) and
+        (LNav.OverloadCount(LMid, Meth(LMid, 'tb', 'draw')) = 1) and
+        (LNav.OverloadCount(LSys, Meth(LSys, 'tobject', 'destroy')) = 1));
+      Ok('ovidx: overload counts at unit level - UG 2 (declared and' +
+        ' implemented), UL 3 [' +
+        IntToStr(LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ug'))) + ' ' +
+        IntToStr(LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul'))) + ']',
+        (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ug')) = 2) and
+        (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul')) = 3));
+      Ok('ovidx: no count for a type', LNav.OverloadCount(LMid,
+        TypeSym(LMid, 'ta')) = 0);
     finally
       LNav.Free;
     end;
