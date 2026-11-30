@@ -6863,6 +6863,20 @@ begin
   Result.IntValue := AValue;
 end;
 
+// The value of an operator that computed in a 64-bit type: a value of that
+// type, as a typecast's is - it does not adapt to the next operand (4.2.1,
+// step 6: `UInt64(8) * 1024 * 1024 * 1024` multiplies in UInt64 three
+// times, `(UInt64(8) * 1) - 9` is E2099; dcc64 37.0, 2026-11-30). A UInt64
+// past High(Int64) is held as its bits, as a cast's value is.
+function Wide64Facts(AValue: Int64; AUns: Boolean): TSemaOpFacts;
+begin
+  Result := Default(TSemaOpFacts);
+  Result.Cat := tcInteger;
+  Result.Rank := 4;
+  Result.Unsigned := AUns;
+  Result.IntValue := AValue;
+end;
+
 { FoldedIntValue's walk: the value of ANode and the facts it mixes by as an
   operator's operand - by its value (ByValueFacts), or a typecast's or a
   typed true constant's Rank / Unsigned, which do not adapt (4.2.1).
@@ -6900,6 +6914,18 @@ var
       Result := tkUnknown;
   end;
 
+  // Is the unary operator N, with no parentheses of its own, the first
+  // factor of a `*` / `div` / `mod` / `and` / `shl` / `shr` term?
+  function LeadsTerm(N: Integer): Boolean;
+  var
+    LUp: Integer;
+  begin
+    LUp := ATree.Nodes[N].Parent;
+    Result := (LUp <> NIL_NODE) and (ATree.Nodes[LUp].Kind = nkBinaryOp) and
+      (ATree.Nodes[LUp].FirstChild = N) and
+      (OpTok(LUp) in [tkStar, tkDiv, tkMod, tkAnd, tkShl, tkShr]);
+  end;
+
   // `-X`, `+X`, `not X`: `not` in X's type, Integer below 32 bits (`not
   // Byte(5)` is -6, `not Cardinal(5)` 4294967290, `not 200` -201); a result
   // outside `-`'s type is dcc's E2099 (`-KMin`), so no value.
@@ -6917,7 +6943,14 @@ var
     LV := LA.IntValue;
     case LOp of
       tkPlus:
-        ;
+        // `+X` of a 64-bit value keeps its type (`(+Int64(8)) * 1073741824`
+        // compiles), where `-X` is read by its value again (`(-Int64(8)) *
+        // 1073741824` is E2099; dcc64 37.0, 2026-11-30).
+        if (LA.Rank = 4) and not LA.IntConst then
+        begin
+          AF := LA;
+          Exit(True);
+        end;
       tkMinus:
         begin
           if (LV = Low(Int64)) or
@@ -6926,6 +6959,16 @@ var
              not OpFits(-LV, LR, LUns) then
             Exit(Overflow);
           LV := -LV;
+          // The sign written before a term is the term's: `-Int64(8) *
+          // 1073741824` is `-(Int64(8) * 1073741824)` and compiles. The
+          // tree hangs the sign on the first factor, so there a signed
+          // 64-bit operand keeps its type.
+          if (LA.Rank = 4) and not LA.IntConst and not LA.Unsigned and
+             LeadsTerm(N) then
+          begin
+            AF := Wide64Facts(LV, False);
+            Exit(True);
+          end;
         end;
       tkNot:
         begin
@@ -6945,7 +6988,10 @@ var
           else if LUns then
             Exit   // past High(Int64)
           else
-            LV := not LV;
+          begin
+            AF := Wide64Facts(not LV, False);
+            Exit(True);
+          end;
         end;
     else
       Exit;
@@ -7028,7 +7074,7 @@ var
             end;
             if LU > UInt64(High(Int64)) then
               Exit;   // past High(Int64): a UInt64 value, not held here
-            AF := ByValueFacts(Int64(LU));
+            AF := Wide64Facts(Int64(LU), True);
             Exit(True);
           end;
           case LOp of
@@ -7076,13 +7122,32 @@ var
           end;
           if not LMix and not OpFits(LV, LShR, LUns) then
             Exit(Overflow);
+          // Computed in Int64 - a UInt64 beside a signed operand too (the
+          // W1073 mix): a value of Int64.
+          if LShR = 4 then
+          begin
+            AF := Wide64Facts(LV, False);
+            Exit(True);
+          end;
         end;
-      tkAnd:
-        LV := A and B;
-      tkOr:
-        LV := A or B;
-      tkXor:
-        LV := A xor B;
+      tkAnd, tkOr, tkXor:
+        begin
+          case LOp of
+            tkAnd: LV := A and B;
+            tkOr: LV := A or B;
+          else
+            LV := A xor B;
+          end;
+          // Over a 64-bit operand the result is of the pair's 64-bit type
+          // (`(UInt64(8) or 1) - 10` is E2099, `(Int64(8) and 15) *
+          // 1073741824` compiles).
+          if IntAnswerShape(OperatorAnswer(LOp, False, LL, LR, False,
+             False), LShR, LUns) and (LShR = 4) then
+          begin
+            AF := Wide64Facts(LV, LUns);
+            Exit(True);
+          end;
+        end;
       tkShl, tkShr:
         begin
           OpShape(LL, Default(TSemaOpFacts), LRank, LUns);
@@ -7114,7 +7179,8 @@ var
               LU := LU shr (B and 63);
             if LUns and (LU > UInt64(High(Int64))) then
               Exit;
-            LV := Int64(LU);
+            AF := Wide64Facts(Int64(LU), LUns);
+            Exit(True);
           end;
         end;
     else
@@ -7322,7 +7388,9 @@ var
     if not Result then
       Exit;
     AF := ByValueFacts(LV);
-    if LF.Typed and (LF.Rank > 0) then
+    // One of a 64-bit type keeps it too, whatever initialized it (`K64 *
+    // 1024 * 1024` of `K64 = Int64(8) * 1024`; 4.2.1).
+    if (LF.Typed and (LF.Rank > 0)) or (LF.Rank = 4) then
     begin
       AF.IntConst := False;
       AF.Rank := LF.Rank;

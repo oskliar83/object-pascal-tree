@@ -21384,6 +21384,46 @@ begin
     Expect('uint64 fold', 'E1012', '15 16 17 18');
     Ok('uint64 fold: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
       Length(LM.Diags) = 15);
+    // 4.2.1, step 6: an operator that computed in a 64-bit type is a value
+    // of that type for the next operator - it does not adapt by its value
+    // (`UInt64(8) * 1024 * 1024 * 1024` multiplies in UInt64 three times);
+    // unary `-` alone reads its operand's value again (dcc64 37.0,
+    // 2026-11-30).
+    LM := Run('KW',
+      'program KW;'#10 +                                                      // 1
+      'const'#10 +                                                            // 2
+      '  A01 = UInt64(8) * 1024 * 1024 * 1024;'#10 +                          // 3
+      '  A02 = Int64(8) * 1024 * 1024 * 1024;'#10 +                           // 4
+      '  A03 = 1024 * UInt64(8) * 1024 * 1024;'#10 +                          // 5
+      '  A04 = (Int64(8) div 1) * 1073741824;'#10 +                           // 6
+      '  A05 = (UInt64(8) mod 5) * 1073741824 * 4;'#10 +                      // 7
+      '  A06 = (UInt64(8) shl 1) * 1073741824;'#10 +                          // 8
+      '  A07 = (Int64(8) or 1) * 1073741824;'#10 +                            // 9
+      '  A08 = (8 and Int64(15)) * 1073741824;'#10 +                          // 10
+      '  A09 = (not Int64(8)) * 1073741824;'#10 +                             // 11
+      '  A10 = (+Int64(8)) * 1073741824;'#10 +                                // 12
+      '  A11 = (Int64(8) * 1024) - 4294967295;'#10 +                          // 13
+      '  A12 = (UInt64(8) * 1024) + 4294967295;'#10 +                         // 14
+      '  K64 = Int64(8) * 1024; KU64 = UInt64(8) * 1024;'#10 +                // 15
+      '  A13 = K64 * 1024 * 1024; A14 = KU64 * 1024 * 1024;'#10 +             // 16
+      '  A15 = (UInt64(5) * (-1)) * 4294967296;'#10 +                         // 17
+      '  A16 = -Int64(8) * 1073741824;'#10 +                                  // 18
+      '  E01 = (-Int64(8)) * 1073741824;'#10 +                                // 19
+      '  E02 = 8 * 1024 * 1024 * 1024;'#10 +                                  // 20
+      '  E03 = (8 shl Int64(1)) * 1073741824;'#10 +                           // 21
+      '  E04 = (Int64(8) * 1) + High(Int64);'#10 +                            // 22
+      '  E05 = (UInt64(8) * 1) + High(Int64);'#10 +                           // 23
+      '  E06 = (UInt64(8) * 1) - 9;'#10 +                                     // 24
+      '  E07 = (UInt64(8) or 1) - 10;'#10 +                                   // 25
+      '  E08 = (UInt64(8) shl 1) - 17;'#10 +                                  // 26
+      '  E09 = (Int64(8) or 1) + High(Int64);'#10 +                           // 27
+      '  E10 = (-(Int64(8) * 1)) * 1073741824;'#10 +                          // 28
+      '  E11 = (- -Int64(8)) * 1073741824;'#10 +                              // 29
+      'begin'#10 +                                                            // 30
+      'end.'#10);                                                             // 31
+    Expect('64-bit fold', 'E2099', '19 20 21 22 23 24 25 26 27 28 29');
+    Ok('64-bit fold: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
+      Length(LM.Diags) = 11);
   finally
     FreeAndNil(GProj);
     if TDirectory.Exists(LDir) then
