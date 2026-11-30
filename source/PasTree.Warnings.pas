@@ -504,8 +504,9 @@ function PasIntLoss(const ASrc, ADst: TPasIntOpnd): TPasIntLoss;
 { The constant AValue for the target ADst (2.6.1). A64: the constant's own
   type is 64-bit (its value needs it, or a cast / an intrinsic says so);
   ABig: a UInt64 above High(Int64), AValue its bits.
-  - a 64-bit constant: E1012 for a target under 4 bytes and for a UInt64
-    (a negative value), W1012 for the rest;
+  - a 64-bit constant: E1012 for a target under 4 bytes, for a subrange of
+    a 4-byte signed host inside Integer's bounds and for a UInt64 (a
+    negative value), W1012 for the rest;
   - a 32-bit one: W1012 only for a Cardinal value in a signed target that
     holds it read as an Integer (`I := $FFFFFFFF`, `Sh := $FFFFFFFF`),
     E1012 otherwise. }
@@ -1379,7 +1380,12 @@ begin
     Exit;
   if A64 or ABig or (AValue < CIntLo32) or (AValue > CCardHi) then
   begin
-    if (ADst.Size < 4) or ADst.Full64 then
+    // A subrange in a 4-byte signed host that reaches neither bound of
+    // Integer is an error too (`0..65536`, `-1..65535`; a `0..2147483647`
+    // is the warning).
+    if (ADst.Size < 4) or ADst.Full64 or
+       ((ADst.Size = 4) and not ADst.Uns and (ADst.Lo > CIntLo32) and
+        (ADst.Hi < CIntHi32)) then
       Result := pibError
     else
       Result := pibWarn;

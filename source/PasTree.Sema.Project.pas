@@ -40719,7 +40719,15 @@ var
           AV := -1;
           ABig := True;
           Result := True;
-        end;
+        end
+        // `UInt64($FFFFFFFFFFFFFFFF)`: the literal, cast to its own type.
+        else if (LHead <> NIL_NODE) and (LArg <> NIL_NODE) and
+                (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) and
+                (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) and
+                (LM.Tree.Nodes[PeelParens(LM.Tree, LArg)].Kind = nkIntLit) and
+                IsTypeDesignator(LHead) and
+                IntTypeOpnd(GetX(ANode)).Full64 then
+          Result := IntBigLit(LArg, AV, ABig) and ABig;
         Exit;
       end;
       LNeg := False;
@@ -40927,8 +40935,43 @@ var
       LF := OpFactsX(AId, ANode, LX);
       if LF.Cat <> tcInteger then
         Exit;
+      // A constant under a unary `+` is an Integer of that one value: it
+      // takes no narrower host (`(+200) < Sh` is the W1021 alone, `B <
+      // +-1` no W1023) and is negative only by its value (`C + (+200)`
+      // says nothing, `C + (+-1)` W1024; dcc64 / dcc32 37.0, 2026-11-30).
+      // Over a Cardinal or 64-bit one no verdict.
+      if LF.IntConst and (LM.Tree.Nodes[LCore].Kind = nkUnaryOp) and
+         (LM.Tree.Nodes[LCore].Aux >= 0) and
+         (LM.Tree.Nodes[LCore].Aux <= High(LM.Tree.Source.Visible)) and
+         (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCore].Aux) = tkPlus) then
+      begin
+        if LM.Tree.Nodes[LCore].FirstChild = NIL_NODE then
+          Exit;
+        LOpL := IntOpndOf(LM.Tree.Nodes[LCore].FirstChild);
+        if LOpL.Ok and not LOpL.Full64 and ((LOpL.Size < 4) or
+             ((LOpL.Size = 4) and not LOpL.Uns)) and FoldValue(ANode, LV) then
+        begin
+          Result := PasIntOpndType(4, False);
+          Result.Lo := LV;
+          Result.Hi := LV;
+        end;
+        Exit;
+      end;
       if LF.IntConst and not (LF.IntFolded and (LF.Rank = 4)) then
+      begin
+        // `Lo` / `Hi` / `Swap` of a negative constant is no value of the
+        // result's own type for dcc (`Lo(-5) < Sm` is W1023): no verdict.
+        if (LM.Tree.Nodes[LCore].Kind = nkCall) and
+           (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+           (LM.Tree.Nodes[LM.Tree.Nodes[LCore].FirstChild].Kind = nkIdent) and
+           (LM.Tree.NodeTextEquals(LM.Tree.Nodes[LCore].FirstChild, 'Lo') or
+            LM.Tree.NodeTextEquals(LM.Tree.Nodes[LCore].FirstChild, 'Hi') or
+            LM.Tree.NodeTextEquals(LM.Tree.Nodes[LCore].FirstChild, 'Swap')) and
+           (CallFirstArg(LM.Tree, LCore) <> NIL_NODE) and
+           (not FoldValue(CallFirstArg(LM.Tree, LCore), LV) or (LV < 0)) then
+          Exit;
         Exit(PasIntOpndConst(LF.IntValue));
+      end;
       // A constant read by its value that the facts did not fold (a
       // `SizeOf` of a record, `High` of a static array, a constant naming
       // one): by the value the
@@ -41000,6 +41043,13 @@ var
       // A call of an intrinsic by the facts' own shape - a folded one's is
       // its row's there (`High(Byte)` a Byte, `Ord('A')` a Word), not
       // the type the node was given; any other value by its type.
+      // `Ord` of a character written as `#nn` is not the Word `Ord('A')`
+      // is (`Ord(#200) < Sm` says nothing): no verdict.
+      if LIntr and (FModels[LMid].Symbols[LSym].NameLower = 'ord') and
+         (CallFirstArg(LM.Tree, LCore) <> NIL_NODE) and
+         (LM.Tree.NodeText(PeelParens(LM.Tree, CallFirstArg(LM.Tree, LCore)))
+            .StartsWith('#')) then
+        Exit(Default(TPasIntOpnd));
       if LIntr and (LF.Rank in [1..3]) and not LF.SubBase then
         Result := PasIntOpndType(CIntRankSize[LF.Rank], LF.Unsigned)
       else
@@ -41099,6 +41149,76 @@ var
       Result := IntLiteralOnly(ANode, 0) and FoldValue(ANode, LV) and (LV = 0);
     end;
 
+    // `SizeOf(..)`: a constant read by its value that is, as an operand
+    // beside another constant, an Integer that cannot be negative.
+    function IntSizeOfAt(ANode: Integer): Boolean;
+    var
+      LHead, LMid, LSym: Integer;
+    begin
+      Result := False;
+      ANode := PeelParens(LM.Tree, ANode);
+      if (ANode = NIL_NODE) or (LM.Tree.Nodes[ANode].Kind <> nkCall) then
+        Exit;
+      LHead := LM.Tree.Nodes[ANode].FirstChild;
+      Result := (LHead <> NIL_NODE) and
+        (LM.Tree.Nodes[LHead].Kind = nkIdent) and
+        TargetSym(LHead, LMid, LSym) and
+        (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
+        (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
+        (FModels[LMid].Symbols[LSym].NameLower = 'sizeof');
+    end;
+
+    { The constant ANode - a unary operator written with no parentheses at
+      the very left of an operator - as the operand dcc reads there (4.2.1;
+      dcc64 / dcc32 37.0, 2026-11-30, local/gi/m scmp / sop / sccmp / scop):
+      under a `-` it is typed, not read by its value. Over a Cardinal or a
+      64-bit operand it is an Int64 (`-2147483648`, `-Cardinal(5)`), of the
+      literal 9223372036854775808 a UInt64; else a signed value of the type
+      its own value has - and one narrower than Integer is still computed
+      in Integer, which is the caller's to read. False: no verdict (`not`,
+      `+`, a value of Cardinal's upper half). }
+    function IntLeadSign(ANode: Integer; var AOpnd: TPasIntOpnd;
+      out APositive: Boolean): Boolean;
+    var
+      LKid: Integer;
+      LIn, LOut: TPasIntOpnd;
+      LV: Int64;
+    begin
+      Result := False;
+      APositive := False;
+      if (LM.Tree.Nodes[ANode].Kind <> nkUnaryOp) or
+         (LM.Tree.Nodes[ANode].Aux < 0) or
+         (LM.Tree.Nodes[ANode].Aux > High(LM.Tree.Source.Visible)) or
+         (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ANode].Aux) <> tkMinus) then
+        Exit;
+      LKid := LM.Tree.Nodes[ANode].FirstChild;
+      if LKid = NIL_NODE then
+        Exit;
+      LIn := IntOpndOf(LKid);
+      if not LIn.Ok then
+        Exit;
+      if LIn.Full64 then
+      begin
+        AOpnd := PasIntOpndType(8, True);
+        Exit(True);
+      end;
+      if (LIn.Size = 8) or ((LIn.Size = 4) and LIn.Uns) then
+      begin
+        AOpnd := PasIntOpndType(8, False);
+        Exit(True);
+      end;
+      if not FoldValue(ANode, LV) then
+        Exit;
+      LOut := PasIntOpndRange(LV, LV);
+      if not LOut.Ok or (LOut.Size > 4) or ((LOut.Size = 4) and LOut.Uns) then
+        Exit;
+      // `- -200`: a value of an unsigned narrow type is signed here all the
+      // same; beside another constant it is not judged (APositive).
+      APositive := LOut.Uns;
+      AOpnd := PasIntOpndType(LOut.Size, False);
+      Result := True;
+    end;
+
     // The operator N's own rows: a comparison's W1021 / W1022 / W1023, an
     // operator's W1024 / W1073. AMix: what its operands did (for the value
     // going on, IntConvAt); AEmit False only reads it.
@@ -41108,13 +41228,15 @@ var
       LKind: TPasIntOpKind;
       LRel: TPasIntRel;
       LL, LR, LTok: Integer;
-      LA, LB, LA2, LB2: TPasIntOpnd;
+      LA, LB, LA2, LB2, LAVar, LBVar: TPasIntOpnd;
       LLConst, LRConst, LAlways, LDecided, LWiden: Boolean;
+      LLead, LLeadNarrow, LLeadNoMix, LLeadPos, LDecided2, LAlways2: Boolean;
       LV: Int64;
     begin
       AMix := pimNone;
       LRel := pirEQ;
       LAlways := False;
+      LAlways2 := False;
       if (LM.Tree.Nodes[N].Kind <> nkBinaryOp) or (LM.Tree.Nodes[N].Aux < 0) or
          (LM.Tree.Nodes[N].Aux > High(LM.Tree.Source.Visible)) then
         Exit;
@@ -41154,28 +41276,87 @@ var
         Exit;
       LLConst := LA.IsConst or IntConstAt(LL);
       LRConst := LB.IsConst or IntConstAt(LR);
-      // Two constants fold: not judged here. Nor is a constant written
-      // with a sign or a `not` on the LEFT (`-1 < X`, `-1 + X`), which
-      // dcc reads by a rule of its own (probe-b4 GAPS).
-      if (LLConst and LRConst) or
-         (LLConst and
-          (LM.Tree.Nodes[PeelParens(LM.Tree, LL)].Kind = nkUnaryOp)) then
-        Exit;
+      // A constant under a sign written at the very LEFT of the operator,
+      // with no parentheses (`-1 < X`, `-1 + X`), is no constant read by
+      // its value (4.2.1): IntLeadSign makes it the typed operand dcc
+      // reads, or gives no verdict (a `not`, a `+`).
+      LLead := False;
+      LLeadNarrow := False;
+      LLeadNoMix := False;
+      if LLConst and (LM.Tree.Nodes[LL].Kind = nkUnaryOp) then
+      begin
+        if IntLeadSign(LL, LA, LLeadPos) then
+        begin
+          if LLeadPos and LRConst then
+            Exit;
+          LLead := True;
+          LLeadNarrow := LA.Size < 4;
+        end
+        else
+        begin
+          // `not K` / `+K` of a constant read by its value mixes with
+          // nothing there (`not 0 + C`, `not 5 < B` say no W1024 / W1023);
+          // what its value decides is said (`not 0 < B`: W1022).
+          if (LKind <> piokCompare) or LRConst or
+             (LM.Tree.Nodes[LL].Aux < 0) or
+             (LM.Tree.Nodes[LL].Aux > High(LM.Tree.Source.Visible)) or
+             not (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LL].Aux) in
+               [tkNot, tkPlus]) or
+             (LM.Tree.Nodes[LL].FirstChild = NIL_NODE) or
+             not IntOpndOf(LM.Tree.Nodes[LL].FirstChild).IsConst then
+            Exit;
+          LLeadNoMix := True;
+        end;
+      end;
+      // Two constants (4.5): each is a value of its own type for the other
+      // - of the type its value has for one read by its value - and
+      // `SizeOf` is an Integer that is not negative.
+      LAVar := LA;
+      LBVar := LB;
+      if LLConst and LRConst then
+      begin
+        // The constant under a sign that is not negative is no negative
+        // value for the other constant (`-(K5 - 300) < SmallInt(-300)`:
+        // W1021).
+        if LLead and FoldValue(LL, LV) and (LV >= 0) then
+          LAVar.Lo := LV;
+        if not LLead and IntSizeOfAt(LL) then
+        begin
+          LAVar := PasIntOpndType(4, False);
+          LAVar.Lo := 0;
+        end;
+        if IntSizeOfAt(LR) then
+        begin
+          LBVar := PasIntOpndType(4, False);
+          LBVar.Lo := 0;
+        end;
+      end;
       LA2 := PasIntBeside(LA, LB);
       LB2 := PasIntBeside(LB, LA);
       LTok := StrTokAfter(N);
       if LKind = piokCompare then
       begin
-        // A 64-bit operand: compared as it is, nothing said.
-        if not AEmit or (LA2.Size > 4) or (LB2.Size > 4) then
+        // A 64-bit operand: compared as it is, nothing said. (A sign at the
+        // left over a Cardinal or 64-bit operand is one; under `=` / `<>`
+        // dcc does report there - no verdict.)
+        if not AEmit or (LA2.Size > 4) or (LB2.Size > 4) or
+           (LA.Size > 4) or (LB.Size > 4) then
           Exit;
-        LDecided := (LRConst and FoldValue(LR, LV) and
-            PasIntCompareDecided(LRel, LA, LV, False, LAlways)) or
-          (not LRConst and LLConst and FoldValue(LL, LV) and
-            PasIntCompareDecided(LRel, LB, LV, True, LAlways));
-        LWiden := PasIntMix(piokCompare, LA2, LB2) = pimWiden;
+        LDecided := LRConst and FoldValue(LR, LV) and
+          PasIntCompareDecided(LRel, LAVar, LV, False, LAlways);
+        LDecided2 := LLConst and FoldValue(LL, LV) and
+          PasIntCompareDecided(LRel, LBVar, LV, True, LAlways2);
+        // The narrow constant under a sign at the left is computed in
+        // Integer: both operands are widened unless the other is an
+        // Integer already.
+        if LLeadNoMix then
+          LWiden := False
+        else if LLeadNarrow then
+          LWiden := not ((LBVar.Size = 4) and not LBVar.Uns)
+        else
+          LWiden := PasIntMix(piokCompare, LA2, LB2) = pimWiden;
         // The typing's reliability is asked only where a row would be said.
-        if not (LDecided or LWiden) or InUntypedWith(N) or
+        if not (LDecided or LDecided2 or LWiden) or InUntypedWith(N) or
            Unreliable(N, LL, GetX(LL)) or Unreliable(N, LR, GetX(LR)) then
           Exit;
         if LDecided then
@@ -41183,11 +41364,24 @@ var
             StrEmit(N, LTok, 'W1022', SW1022_ComparisonTrue)
           else
             StrEmit(N, LTok, 'W1021', SW1021_ComparisonFalse);
+        if LDecided2 then
+          if LAlways2 then
+            StrEmit(N, LTok, 'W1022', SW1022_ComparisonTrue)
+          else
+            StrEmit(N, LTok, 'W1021', SW1021_ComparisonFalse);
         if LWiden then
           StrEmit(N, LTok, 'W1023', SW1023_ComparingSigned);
         Exit;
       end;
-      AMix := PasIntMix(LKind, LA2, LB2);
+      if LLeadNarrow and (LKind = piokOrXor) then
+      begin
+        // `or` / `xor` follow the comparison's rule.
+        AMix := pimNone;
+        if (LB.Size <= 4) and not ((LBVar.Size = 4) and not LBVar.Uns) then
+          AMix := pimWiden;
+      end
+      else
+        AMix := PasIntMix(LKind, LA2, LB2);
       // `or` / `xor` of a UInt64 with a signed operand say nothing, but the
       // value is read as the arithmetic one is (IntConvAt).
       if not AEmit and (AMix = pimNone) and (LKind = piokOrXor) and
@@ -41577,35 +41771,71 @@ var
       IntOpRows(N, True, LMix);
     end;
 
-    // `and` / `or` / `xor` with an operand of a subrange type: dcc
-    // computes it in a type no rule here gives (4.2.1) - its value's loss
-    // is not judged.
-    function IntBitSubrange(ACore: Integer): Boolean;
-    var
-      LKid: Integer;
-      LX: TSemaXType;
-      LF: TSemaOpFacts;
+    // `and` / `or` / `xor`: the typer's answer is not always what dcc
+    // computes the value in - a subrange operand, a constant past the
+    // other operand's type (`B and 300`) - so its value is IntBitCover's.
+    function IntBitOp(ACore: Integer): Boolean;
     begin
-      Result := False;
-      if (LM.Tree.Nodes[ACore].Kind <> nkBinaryOp) or
-         (LM.Tree.Nodes[ACore].Aux < 0) or
-         (LM.Tree.Nodes[ACore].Aux > High(LM.Tree.Source.Visible)) or
-         not (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) in [tkAnd,
-           tkOr, tkXor]) then
+      Result := (ACore <> NIL_NODE) and
+        (LM.Tree.Nodes[ACore].Kind = nkBinaryOp) and
+        (LM.Tree.Nodes[ACore].Aux >= 0) and
+        (LM.Tree.Nodes[ACore].Aux <= High(LM.Tree.Source.Visible)) and
+        (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) in [tkAnd,
+          tkOr, tkXor]);
+    end;
+
+    { What `and` / `or` / `xor` computes in (4.2.1, step 3; dcc64 / dcc32
+      37.0, 2026-11-30, local/gi/m bx / bk): with a 64-bit operand UInt64
+      when one is unsigned 64-bit, else Int64; `or` / `xor` of a 4-byte
+      unsigned operand with one that can be negative Int64 (the W1024
+      mix); else the first of ShortInt, Byte, SmallInt, Word, Integer,
+      Cardinal that holds both operands' ranges - a subrange's own bounds,
+      a constant's value - and Cardinal where none does (`C and Sh`). Not
+      Ok: an operand not read here. }
+    function IntBitCover(ACore: Integer): TPasIntOpnd;
+    var
+      LL, LR: Integer;
+      LA, LB, LHull: TPasIntOpnd;
+      LLo, LHi: Int64;
+    begin
+      Result := Default(TPasIntOpnd);
+      LL := LM.Tree.Nodes[ACore].FirstChild;
+      if LL = NIL_NODE then
         Exit;
-      LKid := LM.Tree.Nodes[ACore].FirstChild;
-      while LKid <> NIL_NODE do
-      begin
-        LX := GetX(LKid);
-        if XValid(LX) then
-        begin
-          LF := OpFactsX(AId, LKid, LX);
-          if (LF.Cat = tcInteger) and not LF.IntConst and
-             ((LF.Rank = 0) or LF.SubBase) then
-            Exit(True);
-        end;
-        LKid := LM.Tree.Nodes[LKid].NextSibling;
-      end;
+      LR := LM.Tree.Nodes[LL].NextSibling;
+      if LR = NIL_NODE then
+        Exit;
+      LA := IntOpndOf(LL);
+      LB := IntOpndOf(LR);
+      if not LA.Ok or not LB.Ok then
+        Exit;
+      if LA.Full64 or LB.Full64 then
+        Exit(PasIntOpndType(8, True));
+      if (LA.Size = 8) or (LB.Size = 8) then
+        Exit(PasIntOpndType(8, False));
+      if (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[ACore].Aux) <> tkAnd) and
+         (((LA.Size = 4) and LA.Uns) or ((LB.Size = 4) and LB.Uns)) and
+         (PasIntMix(piokOrXor, PasIntBeside(LA, LB),
+            PasIntBeside(LB, LA)) = pimWiden) then
+        Exit(PasIntOpndType(8, False));
+      LLo := LA.Lo;
+      if LB.Lo < LLo then
+        LLo := LB.Lo;
+      LHi := LA.Hi;
+      if LB.Hi > LHi then
+        LHi := LB.Hi;
+      LHull := PasIntOpndRange(LLo, LHi);
+      if not LHull.Ok then
+        Exit;
+      if LHull.Size = 8 then
+        Result := PasIntOpndType(4, True)
+      else
+        Result := PasIntOpndType(LHull.Size, LHull.Uns);
+      // Operands that cannot be negative leave a value that cannot be -
+      // in a SmallInt or an Integer; a ShortInt cover keeps -128 .. 127 (`B
+      // := Su and Su2` of two `0..9` is W1071).
+      if not Result.Uns and (Result.Size >= 2) and (LLo >= 0) then
+        Result.Lo := 0;
     end;
 
     // The value ASrc going to a target of type ADstX at the statement AStmt
@@ -41616,7 +41846,7 @@ var
     procedure IntConvAt(const ADstX: TSemaXType; ASrc, AStmt: Integer);
     var
       LSrc, LDst: TPasIntOpnd;
-      LCore, LTok: Integer;
+      LCore, LTok, LArg: Integer;
       LSrcName, LDstName: string;
       LMix: TPasIntMix;
       LLoss: TPasIntLoss;
@@ -41670,6 +41900,13 @@ var
       LSrc := IntOpndOf(ASrc);
       if not LSrc.Ok or LSrc.IsConst or IntConstAt(ASrc) then
         Exit;
+      LCore := PeelParens(LM.Tree, ASrc);
+      if IntBitOp(LCore) then
+      begin
+        LSrc := IntBitCover(LCore);
+        if not LSrc.Ok then
+          Exit;
+      end;
       LLoss := PasIntLoss(LSrc, LDst);
       if LLoss = pilNone then
         Exit;
@@ -41681,7 +41918,7 @@ var
         // A signed operand read as unsigned beside a UInt64 (W1073): the
         // value's loss is not said again.
         IntOpRows(LCore, False, LMix);
-        if (LMix = pimUnsigned64) or IntBitSubrange(LCore) then
+        if LMix = pimUnsigned64 then
           Exit;
         // An operator's value is named by what it computes in; `not`
         // keeps its operand's type and name.
@@ -41709,6 +41946,30 @@ var
            (LSrcName = 'round') or (LSrcName = 'sqr') or (LSrcName = 'hi') or
            (LSrcName = 'lo') then
           LSrcName := PasIntOpName(LSrc.Size, LSrc.Uns)
+        else if LSrcName = 'swap' then
+        begin
+          // `Swap(X)` is a value of X's own type, named so - of a 2- or
+          // 4-byte X (of a Byte it is a 'signed 16-bit integer', of an
+          // Int64 nothing is said: no verdict).
+          LArg := CallFirstArg(LM.Tree, LCore);
+          if LArg = NIL_NODE then
+            Exit;
+          LSX := GetX(LArg);
+          if not XValid(LSX) and
+             (LM.Tree.Nodes[PeelParens(LM.Tree, LArg)].Kind in [nkIdent,
+               nkMember]) and
+             TargetSym(PeelParens(LM.Tree, LArg), LMid, LSym) and
+             (FModels[LMid].Symbols[LSym].Kind in [skVar, skField,
+               skParam]) then
+            LSX := DeclTypeX(LMid, LSym);
+          if not XValid(LSX) then
+            Exit;
+          LSrc := IntTypeOpnd(LSX);
+          if not LSrc.Ok or not (LSrc.Size in [2, 4]) or
+             (PasIntLoss(LSrc, LDst) <> LLoss) then
+            Exit;
+          LSrcName := IntTypeName(LSX, LSrc);
+        end
         else
           Exit;
       end
@@ -41810,10 +42071,10 @@ var
     var
       LV, LCut: Int64;
       LLo, LHi: Double;
-      LWide, LWarn, LBig, LTyped: Boolean;
+      LWide, LWarn, LBig, LTyped, LCast: Boolean;
       LOp: TPasIntOpnd;
       LVerdict: TPasIntBounds;
-      LTok: Integer;
+      LTok, LCore: Integer;
     begin
       Result := False;
       LWarn := False;
@@ -41824,12 +42085,32 @@ var
         Exit;
       LBig := False;
       LTyped := False;
+      LCast := False;
       if not FoldValue(ASrc, LV) then
       begin
-        // A literal no Int64 folds: W1012's alone.
-        if not LIntWarn or not IntBigLit(ASrc, LV, LBig) then
+        // A literal no Int64 folds: an integer target's E1012 / W1012.
+        if not IntBigLit(ASrc, LV, LBig) then
           Exit;
         LTyped := True;
+        LCast := True;
+      end
+      else if LV < 0 then
+      begin
+        // A cast to UInt64 folds to the value's bits: a negative one is
+        // a UInt64 past High(Int64) (`I64 := UInt64($FFFFFFFFFFFFFFFF)`
+        // is W1012, `U64 := UInt64(-1)` fits).
+        LCore := PeelParens(LM.Tree, ASrc);
+        if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkCall) and
+           (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+           (LM.Tree.Nodes[LM.Tree.Nodes[LCore].FirstChild].Kind in
+             [nkIdent, nkMember]) and
+           IsTypeDesignator(LM.Tree.Nodes[LCore].FirstChild) and
+           IntTypeOpnd(GetX(ASrc)).Full64 then
+        begin
+          LBig := True;
+          LTyped := True;
+          LCast := True;
+        end;
       end;
       if not ConstRange(ADstX, LLo, LHi, LWide) then
         Exit;
@@ -41841,10 +42122,15 @@ var
       if not LTyped and not ConstAt(ASrc) then
       begin
         // A constant typed by a cast or an intrinsic (`Int64(-1)`,
-        // `High(Cardinal)`): W1012's alone - its E1012 is not judged.
-        if not LIntWarn or not IntConstAt(ASrc) then
+        // `High(Cardinal)`, `Word(300)`): judged as one read by its value
+        // is, by the value the cast leaves (`B := Word(300)` is E1012).
+        // A negative value of a UInt64 constant is one past High(Int64)
+        // whose bits the fold holds - or the Int64 a mix left: no verdict.
+        if not IntConstAt(ASrc) or
+           ((LV < 0) and IntTypeOpnd(GetX(ASrc)).Full64) then
           Exit;
         LTyped := True;
+        LCast := True;
       end;
       LOp := Default(TPasIntOpnd);
       if XCatOf(CanonTypeX(ADstX)) = tcInteger then
@@ -41866,7 +42152,7 @@ var
         end
         else
           LVerdict := PasIntBounds(LV, LBig or IntConst64(ASrc), LBig, LOp);
-        Result := (LVerdict = pibError) and not LTyped;
+        Result := (LVerdict = pibError) and (not LTyped or LCast);
         LWarn := (LVerdict = pibWarn) and LIntWarn;
       end
       else if LWide then
@@ -44691,6 +44977,69 @@ var
         EmitAt(LM, LType, 'E2021', SE2021_ClassTypeRequired);
     end;
 
+    { W1071 / W1072 for the element of a for-in over an array or a set
+      going to a loop variable that does not hold its range (2.6.3; dcc64
+      / dcc32 37.0, 2026-11-30): `for B in AI` of an `array of Integer` is
+      W1072 from 'Integer', `for Sh in SetB` of a `set of Byte` W1071, an
+      enumeration's element for a subrange of it W1071. Named by the
+      element's type; at the token after the collection. An enumerator's
+      Current and a `[...]` written in place are not judged. }
+    procedure IntForInLoss(N, AColl: Integer; const AVarX, ACollX,
+      AElemX: TSemaXType);
+    var
+      LSrc, LDst: TPasIntOpnd;
+      LLoss: TPasIntLoss;
+      LFD, LFS: TSemaOrdFacts;
+      LSrcName, LDstName: string;
+      LCore: Integer;
+    begin
+      LCore := PeelParens(LM.Tree, AColl);
+      if not XValid(AVarX) or not XValid(AElemX) or (LCore = NIL_NODE) or
+         not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkIndex,
+           nkDeref]) or
+         (XCatOf(CanonTypeX(ACollX)) in [tcClass, tcRecord, tcInterface])
+      then
+        Exit;
+      case XCatOf(CanonTypeX(AVarX)) of
+        tcInteger:
+          begin
+            if XCatOf(CanonTypeX(AElemX)) <> tcInteger then
+              Exit;
+            LSrc := IntTypeOpnd(AElemX);
+            LDst := IntTypeOpnd(AVarX);
+            LLoss := PasIntLoss(LSrc, LDst);
+            if LLoss = pilNone then
+              Exit;
+            LSrcName := IntTypeName(AElemX, LSrc);
+            LDstName := IntTypeName(AVarX, LDst);
+          end;
+        tcEnum:
+          begin
+            if XCatOf(CanonTypeX(AElemX)) <> tcEnum then
+              Exit;
+            LFD := OrdFactsX(AId, NIL_NODE, AVarX);
+            LFS := OrdFactsX(AId, NIL_NODE, AElemX);
+            if not LFD.HasRange or not LFS.HasRange or
+               ((LFS.Lo >= LFD.Lo) and (LFS.Hi <= LFD.Hi)) then
+              Exit;
+            LLoss := pilSign;
+            LSrcName := XTypeText(CanonTypeX(AElemX));
+            LDstName := XTypeText(CanonTypeX(AVarX));
+          end;
+      else
+        Exit;
+      end;
+      if (LSrcName = '') or (LDstName = '') or InUntypedWith(N) or
+         Unreliable(N, AColl, ACollX) then
+        Exit;
+      if LLoss = pilSign then
+        StrEmit(AColl, StrTokAfter(AColl), 'W1071', Format(
+          SW1071_IntegerCastLoss, [LSrcName, LDstName]))
+      else
+        StrEmit(AColl, StrTokAfter(AColl), 'W1072', Format(
+          SW1072_ConversionLoss, [LSrcName, LDstName]));
+    end;
+
     procedure CheckForIn(N: Integer);
     var
       LVar, LColl, LCore, LHead, LMid, LSym: Integer;
@@ -44823,6 +45172,8 @@ var
         Exit;
       if LStrWarn then
         StrConvTypes(LVarX, LElemX, LVar, StrTokAfter(LColl));
+      if LIntLoss then
+        IntForInLoss(N, LColl, LVarX, LCollX, LElemX);
       CheckConv(N, LVar, LColl, LVar, LVarX, LElemX);
     end;
 

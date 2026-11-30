@@ -359,18 +359,41 @@ a statement per pair of operand types or per (target, constant) pair).
   target that holds it as an Integer (`Sh := $FFFFFFFF`) are no longer
   E1012 (dcc: W1012), and a `case` label over a 64-bit selector is never
   one. This is the one change with the option off; the frozen client and
-  the library corpus hold no such line.
+  the library corpus hold no such line. Since v0.232.0 a constant typed by
+  a cast or an intrinsic is judged there too, with the option off as well
+  (`B := Word(300)`, `C := Integer(-1)`, `B := 18446744073709551615` are
+  E1012; they said nothing) - 868 statements of the constant matrix, every
+  E1012 dcc's.
 - **No verdict rather than a guess.** An operand this walk did not type; a
   value an overload choice typed; an Integer operator one of whose operands
   is a call that is no cast, or untyped (its sign is then unknown); a
   constant read by its value that does not fold here (`SizeOf` of a
   record of another unit, a constant naming one, `High` of a static array
-  - it would adapt by a value not known); two constants compared or
-  combined (dcc folds them by
-  rules of its own); a constant written with a sign at the very left of the
-  expression; `and` / `or` / `xor` over a subrange operand as the source
-  of W1071 / W1072. These are the false-positive classes the library
-  oracle found, each closed by withholding.
+  - it would adapt by a value not known); a constant under `not` or `+` at
+  the very left of an operator where it is typed. These are the
+  false-positive classes the library oracle found, each closed by
+  withholding.
+- **The value of `and` / `or` / `xor`** going to a target is `IntBitCover`'s,
+  not the typer's type of the node: the first of ShortInt, Byte, SmallInt,
+  Word, Integer, Cardinal that holds both operands' ranges - a subrange's
+  own bounds, a constant's value - Int64 for the W1024 mix of `or` / `xor`,
+  the pair's 64-bit type beside a 64-bit operand. A SmallInt or Integer
+  cover of operands that cannot be negative starts at 0, a ShortInt cover
+  does not. `Swap(X)` is a value of X's type; the element of a for-in over
+  an array or a set is a value going to the loop variable
+  (`IntForInLoss`).
+- **Two constants, and a sign at the left.** `IntOpRows` judges a pair of
+  constants by the rule of 4.5: each is the constant for the other read
+  as a value of its own type (`PasIntCompareDecided` twice - `128 < 0` is
+  two W1021), W1023 / W1024 / W1073 by `PasIntMix` over the two, `SizeOf`
+  an Integer that is not negative. A constant under a `-` written at the
+  very left with no parentheses is `IntLeadSign`'s: a typed operand - an
+  Int64 over a Cardinal or 64-bit operand, else a signed value of its
+  value's type, and one narrower than Integer is still computed in
+  Integer, so both operands widen unless the other's host is Integer
+  (`-1 < Sh` is W1023). A constant under a unary `+` is an Integer of its
+  one value. The rule came from 5,776 constant pairs under each operator
+  and 1,760 sign-at-the-left pairs, dcc64 and dcc32 (local/gi/m).
 - **Position.** Every row stands at the token after the expression - an
   operator's after its right operand, a constant's or a value's after
   itself - with the expression's node as `TSemaDiag.Node`, as for the
