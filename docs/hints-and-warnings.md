@@ -828,9 +828,10 @@ rows of a module run are the rows of a rebuild all the same:
   last read by the typer for every unit (`OrdFactsX`), hints and warnings or
   not.
 - **Got back when a check needs more** (`TPasSemaProject.HintText`): the
-  check of the unit is abandoned, the units whose text it wanted are
-  rehydrated on the driver thread, and the unit is checked again
-  (`RunHintUseOver`). The rehydrated units stay so until the host demotes
+  check goes on with "not known" for that text and the unit's rows of the
+  round are dropped; the units whose text it wanted - all of them, noted in
+  the one round - are rehydrated on the driver thread, and the unit is
+  checked again (`RunHintUseOver`). The rehydrated units stay so until the host demotes
   again: the first edit after a build pays for the units the edited one
   reads (31 of 166 for a form unit of the demo, about 160 ms), the next
   ones pay nothing.

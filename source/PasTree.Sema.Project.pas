@@ -403,9 +403,6 @@ type
 
   // Raised only by TPasSemaProject.InjectModuleFault (tests).
   EPasInjectedFault = class(Exception);
-  // TPasSemaProject.HintText: a check of the hintuse stage met a text-demoted
-  // model. Caught by RunHintUseOver alone.
-  EPasHintNeedsText = class(Exception);
 
   { One step up a struct's ancestry (TPasSemaProject.HeritageHopX):
     hhNext - ANext is the ancestor (written or the implicit root);
@@ -17913,6 +17910,26 @@ var
     LDef, LKid, LName, LSym, LA, LF, LS, LMid, LMem, LCtx: Integer;
     LDirs: TPasMethodDirs;
     LAbs: Boolean;
+
+    // Is `abstract` among the directives of the method ARoutine of LCm?
+    // MethodDirs reads every directive against nine words, for every method
+    // of the class and of each ancestor up to TObject; it names an abstract
+    // directive (LA) only where one is written.
+    function AbstractWritten(ARoutine: Integer): Boolean;
+    var
+      LDir: Integer;
+    begin
+      LDir := LCm.Tree.Nodes[ARoutine].FirstChild;
+      while LDir <> NIL_NODE do
+      begin
+        if (LCm.Tree.Nodes[LDir].Kind = nkDirective) and
+           LCm.Tree.NodeTextEquals(LDir, 'abstract') then
+          Exit(True);
+        LDir := LCm.Tree.Nodes[LDir].NextSibling;
+      end;
+      Result := False;
+    end;
+
   begin
     LKey := Format('%d:%d:%d', [ACls.UnitId, ACls.Sym, ACls.Inst]);
     if LAbstractRows.TryGetValue(LKey, Result) then
@@ -17934,6 +17951,7 @@ var
       while LKid <> NIL_NODE do
       begin
         if (LCm.Tree.Nodes[LKid].Kind = nkRoutine) and
+           AbstractWritten(LKid) and
            MethodDirs(LCm, LKid, LDirs, LA, LF, LS) and (LA <> NIL_NODE) and
            (LDirs * [mdVirtual, mdDynamic, mdOverride] <> []) then
         begin
@@ -18002,14 +18020,18 @@ var
     LCls: TSemaXType;
     LRows: TArray<string>;
   begin
-    if FModels[AMid].RoutineHead(ASym) <> rhConstructor then
-      Exit;
+    // The place first, two node reads: this is asked of every name of the
+    // unit bound to a routine, and the routine's head is a walk to its
+    // declaration and a token of another model.
     LMember := LM.Tree.Nodes[ANode].Parent;
     if (LMember = NIL_NODE) or (LM.Tree.Nodes[LMember].Kind <> nkMember) then
       Exit;
     LBase := LM.Tree.Nodes[LMember].FirstChild;
-    if (LBase = NIL_NODE) or (LBase = ANode) or
-       not NamesType(LBase, LType) then
+    if (LBase = NIL_NODE) or (LBase = ANode) then
+      Exit;
+    if FModels[AMid].RoutineHead(ASym) <> rhConstructor then
+      Exit;
+    if not NamesType(LBase, LType) then
       Exit;
     LCls := ResolveTypeExpr(AId, LType);
     // An alias: the class it names.
@@ -18542,6 +18564,7 @@ var
   LFoldFacts: TSemaConstFactsFunc;   // FoldOrd: the typer's fold, made once
   LFoldNames: TSemaOrdNameValue;
   LFoldHave: Boolean;
+  LFoldMissNode, LFoldMissDepth: Integer;   // FoldOrd: the last node not read
 
   procedure AddHit(ANode, ATok, AStateTok, AStateTok2: Integer;
     const ACode, AMsg: string);
@@ -19013,14 +19036,13 @@ var
           Result := FoldInt(AMid, LKid, ADepth + 1, AValue);
         end;
       nkUnaryOp:
+        // The operator by its token, no text made of it (here and below):
+        // a fold is asked for every condition and bound of the unit.
+        if LT.Tree.Source.VisibleTextEquals(LT.Tree.Nodes[ANode].Aux, '-') and
+           FoldInt(AMid, LT.Tree.Nodes[ANode].FirstChild, ADepth + 1, LL) then
         begin
-          LWord := LT.Tree.Source.VisibleText(LT.Tree.Nodes[ANode].Aux);
-          if (LWord = '-') and FoldInt(AMid, LT.Tree.Nodes[ANode].FirstChild,
-               ADepth + 1, LL) then
-          begin
-            AValue := -LL;
-            Result := True;
-          end;
+          AValue := -LL;
+          Result := True;
         end;
       nkBinaryOp:
         begin
@@ -19030,16 +19052,18 @@ var
              not FoldInt(AMid, LT.Tree.Nodes[LKid].NextSibling, ADepth + 1,
                LR) then
             Exit;
-          LWord := LT.Tree.Source.VisibleText(LT.Tree.Nodes[ANode].Aux);
           // Small operands only: nothing here may overflow.
           if (Abs(LL) > MaxInt) or (Abs(LR) > MaxInt) then
             Exit;
           Result := True;
-          if LWord = '+' then
+          if LT.Tree.Source.VisibleTextEquals(LT.Tree.Nodes[ANode].Aux,
+               '+') then
             AValue := LL + LR
-          else if LWord = '-' then
+          else if LT.Tree.Source.VisibleTextEquals(LT.Tree.Nodes[ANode].Aux,
+                    '-') then
             AValue := LL - LR
-          else if LWord = '*' then
+          else if LT.Tree.Source.VisibleTextEquals(LT.Tree.Nodes[ANode].Aux,
+                    '*') then
             AValue := LL * LR
           else
             Result := False;
@@ -19097,8 +19121,8 @@ var
     LSym, LDecl, LKid, LRight: Integer;
     LExt: TPasExtRef;
     LL, LR: Int64;
-    LBL, LBR, LHaveL, LHaveR: Boolean;
-    LWord: string;
+    LBL, LBR, LHaveL, LHaveR, LIsAnd, LIsOr: Boolean;
+    LTok: Integer;
   begin
     Result := False;
     AValue := False;
@@ -19169,12 +19193,13 @@ var
           if LKid = NIL_NODE then
             Exit;
           LRight := LT.Tree.Nodes[LKid].NextSibling;
-          LWord := LowerCase(LT.Tree.Source.VisibleText(
-            LT.Tree.Nodes[ANode].Aux));
-          if (LWord = 'and') or (LWord = 'or') then
+          LTok := LT.Tree.Nodes[ANode].Aux;
+          LIsOr := LT.Tree.Source.VisibleTextEquals(LTok, 'or');
+          LIsAnd := not LIsOr and LT.Tree.Source.VisibleTextEquals(LTok, 'and');
+          if LIsAnd or LIsOr then
           begin
             LHaveL := FoldBool(AMid, LKid, ADepth + 1, LBL);
-            if LHaveL and (LBL = (LWord = 'or')) then
+            if LHaveL and (LBL = LIsOr) then
             begin
               AValue := LBL;
               Exit(True);
@@ -19182,7 +19207,7 @@ var
             LHaveR := FoldBool(AMid, LRight, ADepth + 1, LBR);
             if LHaveL and LHaveR then
             begin
-              if LWord = 'and' then
+              if LIsAnd then
                 AValue := LBL and LBR
               else
                 AValue := LBL or LBR;
@@ -19194,17 +19219,17 @@ var
              not FoldInt(AMid, LRight, ADepth + 1, LR) then
             Exit;
           Result := True;
-          if LWord = '=' then
+          if LT.Tree.Source.VisibleTextEquals(LTok, '=') then
             AValue := LL = LR
-          else if LWord = '<>' then
+          else if LT.Tree.Source.VisibleTextEquals(LTok, '<>') then
             AValue := LL <> LR
-          else if LWord = '<' then
+          else if LT.Tree.Source.VisibleTextEquals(LTok, '<') then
             AValue := LL < LR
-          else if LWord = '>' then
+          else if LT.Tree.Source.VisibleTextEquals(LTok, '>') then
             AValue := LL > LR
-          else if LWord = '<=' then
+          else if LT.Tree.Source.VisibleTextEquals(LTok, '<=') then
             AValue := LL <= LR
-          else if LWord = '>=' then
+          else if LT.Tree.Source.VisibleTextEquals(LTok, '>=') then
             AValue := LL >= LR
           else
             Result := False;
@@ -19306,7 +19331,19 @@ var
   var
     LN: Integer;
     LNeg: Boolean;
-    LFmt: TFormatSettings;
+
+    // Out of line: a TFormatSettings is a record of some eighty strings, set
+    // up and cleared at every call of the routine that declares one - and
+    // FoldReal is asked for every comparison no ordinal fold reads.
+    function Parse(ALit: Integer): Boolean;
+    var
+      LFmt: TFormatSettings;
+    begin
+      LFmt := TFormatSettings.Invariant;
+      Result := TryStrToFloat(LM.Tree.NodeText(ALit).Replace('_', ''), AValue,
+        LFmt);
+    end;
+
   begin
     Result := False;
     AValue := 0;
@@ -19321,9 +19358,7 @@ var
     if (LN = NIL_NODE) or
        not (LM.Tree.Nodes[LN].Kind in [nkRealLit, nkIntLit]) then
       Exit;
-    LFmt := TFormatSettings.Invariant;
-    Result := TryStrToFloat(LM.Tree.NodeText(LN).Replace('_', ''), AValue,
-      LFmt);
+    Result := Parse(LN);
     if LNeg then
       AValue := -AValue;
   end;
@@ -19334,10 +19369,10 @@ var
     character, High / Low of an enumeration, a subrange or Boolean (of a
     type or of a variable of one), a cast to an enumeration, a Boolean or a
     character type, Ord / Succ / Pred over them, + and - over two such. }
-  function FoldOrd(ANode, ADepth: Integer; out AValue: Int64): Boolean;
+  function FoldOrdRaw(ANode, ADepth: Integer; out AValue: Int64): Boolean;
   var
     LN, LMid, LSym, LCallee, LArg, LCode: Integer;
-    LOver: Boolean;
+    LOver, LPlus: Boolean;
     LWord, LText: string;
     LF: TSemaOrdFacts;
     LX: TSemaXType;
@@ -19393,8 +19428,10 @@ var
         end;
       nkBinaryOp:
         begin
-          LWord := LM.Tree.Source.VisibleText(LM.Tree.Nodes[LN].Aux);
-          if (LWord <> '+') and (LWord <> '-') then
+          LPlus := LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LN].Aux,
+            '+');
+          if not LPlus and not LM.Tree.Source.VisibleTextEquals(
+               LM.Tree.Nodes[LN].Aux, '-') then
             Exit;
           LArg := LM.Tree.Nodes[LN].FirstChild;
           if (LArg = NIL_NODE) or
@@ -19402,7 +19439,7 @@ var
              not FoldInt(AId, LM.Tree.Nodes[LArg].NextSibling, ADepth + 1,
                LR) or (Abs(LL) > MaxInt) or (Abs(LR) > MaxInt) then
             Exit;
-          if LWord = '+' then
+          if LPlus then
             AValue := LL + LR
           else
             AValue := LL - LR;
@@ -19499,6 +19536,26 @@ var
     end;
   end;
 
+  // FoldOrdRaw, the last node it did not read answered at once: a
+  // comparison whose left operand is no constant asks for that operand
+  // twice (FoldBoolRaw's FoldInt, then FoldBool's own reading), and each
+  // asking is the typer's fold of it.
+  function FoldOrd(ANode, ADepth: Integer; out AValue: Int64): Boolean;
+  begin
+    if (ANode = LFoldMissNode) and (ADepth = LFoldMissDepth) and
+       (ANode <> NIL_NODE) then
+    begin
+      AValue := 0;
+      Exit(False);
+    end;
+    Result := FoldOrdRaw(ANode, ADepth, AValue);
+    if not Result then
+    begin
+      LFoldMissNode := ANode;
+      LFoldMissDepth := ADepth;
+    end;
+  end;
+
   function FoldInt(AMid, ANode, ADepth: Integer; out AValue: Int64): Boolean;
   begin
     Result := FoldIntRaw(AMid, ANode, ADepth, AValue) or
@@ -19511,7 +19568,7 @@ var
     `nil`; `Assigned(nil)`; a cast of a constant to a Boolean type. }
   function FoldBool(AMid, ANode, ADepth: Integer; out AValue: Boolean): Boolean;
   var
-    LN, LL, LR, LMid, LSym, LCmp: Integer;
+    LN, LL, LR, LMid, LSym, LCmp, LTok, LRel: Integer;
     LVL, LVR: Int64;
     LWord, LSL, LSR: string;
   begin
@@ -19569,13 +19626,30 @@ var
           LR := LM.Tree.Nodes[LL].NextSibling;
           if (LR = NIL_NODE) or (LM.Tree.Nodes[LR].NextSibling <> NIL_NODE) then
             Exit;
-          LWord := LowerCase(LM.Tree.Source.VisibleText(
-            LM.Tree.Nodes[LN].Aux));
+          // The operator by its token, no text made of it: 1 `=`, 2 `<>`,
+          // 3 `<`, 4 `>`, 5 `<=`, 6 `>=`, 7 `in`, 0 any other.
+          LTok := LM.Tree.Nodes[LN].Aux;
+          if LM.Tree.Source.VisibleTextEquals(LTok, '=') then
+            LRel := 1
+          else if LM.Tree.Source.VisibleTextEquals(LTok, '<>') then
+            LRel := 2
+          else if LM.Tree.Source.VisibleTextEquals(LTok, '<') then
+            LRel := 3
+          else if LM.Tree.Source.VisibleTextEquals(LTok, '>') then
+            LRel := 4
+          else if LM.Tree.Source.VisibleTextEquals(LTok, '<=') then
+            LRel := 5
+          else if LM.Tree.Source.VisibleTextEquals(LTok, '>=') then
+            LRel := 6
+          else if LM.Tree.Source.VisibleTextEquals(LTok, 'in') then
+            LRel := 7
+          else
+            LRel := 0;
           LL := PeelParens(LM.Tree, LL);
           LR := PeelParens(LM.Tree, LR);
           if (LL = NIL_NODE) or (LR = NIL_NODE) then
             Exit;
-          if LWord = 'in' then
+          if LRel = 7 then
           begin
             // A constant in a `[...]` of constants and constant ranges.
             if (LM.Tree.Nodes[LR].Kind <> nkSetCtor) or
@@ -19609,8 +19683,7 @@ var
             end;
             Exit(True);
           end;
-          if (LWord <> '=') and (LWord <> '<>') and (LWord <> '<') and
-             (LWord <> '>') and (LWord <> '<=') and (LWord <> '>=') then
+          if LRel = 0 then
             Exit;
           if (LM.Tree.Nodes[LL].Kind = nkNilLit) and
              (LM.Tree.Nodes[LR].Kind = nkNilLit) then
@@ -19628,18 +19701,15 @@ var
             LCmp := Ord(LRL > LRR) - Ord(LRL < LRR);
           end;
           Result := True;
-          if LWord = '=' then
-            AValue := LCmp = 0
-          else if LWord = '<>' then
-            AValue := LCmp <> 0
-          else if LWord = '<' then
-            AValue := LCmp < 0
-          else if LWord = '>' then
-            AValue := LCmp > 0
-          else if LWord = '<=' then
-            AValue := LCmp <= 0
+          case LRel of
+            1: AValue := LCmp = 0;
+            2: AValue := LCmp <> 0;
+            3: AValue := LCmp < 0;
+            4: AValue := LCmp > 0;
+            5: AValue := LCmp <= 0;
           else
             AValue := LCmp >= 0;
+          end;
         end;
     end;
   end;
@@ -26698,6 +26768,8 @@ begin
   LOverrides := nil;
   LRowsState := 0;
   LFoldHave := False;
+  LFoldMissNode := NIL_NODE;
+  LFoldMissDepth := 0;
   try
     // The flow analysis of every body first: its rows are its own.
     if PrepareRows then
@@ -37946,16 +38018,16 @@ var
       var AHigh, AWide: Boolean): Boolean;
     var
       LVMid, LVNode, LL: Integer;
-      LT: TPasTree;
+      LT: ^TPasTree;   // no copy: the tree is a record of arrays
     begin
       Result := False;
       ConstValueNodeX(AMid, ANode, LVMid, LVNode);
       if LVNode = NIL_NODE then
         Exit;
-      LT := FModels[LVMid].Tree;
+      LT := @FModels[LVMid].Tree;
       case LT.Nodes[LVNode].Kind of
         nkStrLit, nkCaretChar:
-          Result := StrLitText(LT, LVNode, AText, AHigh, AWide);
+          Result := StrLitText(LT^, LVNode, AText, AHigh, AWide);
         nkBinaryOp:
           if (ADepth < 16) and (LT.Nodes[LVNode].Aux >= 0) and
              (LT.Nodes[LVNode].Aux <= High(LT.Source.Visible)) and
@@ -39089,7 +39161,7 @@ var
     LRangeLast: TSemaConstRange;
     // FoldAt's and ConstAt's answers by node, parentheses peeled.
     LFoldMemo: TPasIntMap<TSemaFoldMemo>;
-    LConstMemo: TPasIntMap<Boolean>;
+    LConstMemo: TPasIntMap<TSemaConstKind>;
     // IsDynArrayTypeX's answers by type for CheckArrayPlus (nil until the
     // first): a builtin operand (Integer, string) has no declaration, and
     // the test then looks for one by name through every used unit - at
@@ -39165,6 +39237,18 @@ var
       Result := FoldAt(ANode, AV, LOver);
     end;
 
+    // ConstExprKind of the name ACore (an nkIdent or nkMember), memoized by
+    // node: ConstAt and IntConstAt both ask it, of every operand of every
+    // operator and of every value assigned.
+    function ConstKindOfName(ACore: Integer): TSemaConstKind;
+    begin
+      if not LConstMemo.TryGetValue(ACore, Result) then
+      begin
+        Result := ConstExprKind(LM.Tree, ACore, 0, LConstFacts);
+        LConstMemo.Add(ACore, Result);
+      end;
+    end;
+
     // IsConstExprX(AId, ANode) over the module's one facts closure; a
     // literal is ConstExprKind's sckValue at once.
     function ConstAt(ANode: Integer): Boolean;
@@ -39178,11 +39262,7 @@ var
         nkIntLit, nkRealLit, nkStrLit, nkCaretChar:
           Result := True;
         nkIdent, nkMember:
-          if not LConstMemo.TryGetValue(LCore, Result) then
-          begin
-            Result := ConstExprKind(LM.Tree, LCore, 0, LConstFacts) = sckValue;
-            LConstMemo.Add(LCore, Result);
-          end;
+          Result := ConstKindOfName(LCore) = sckValue;
       else
         Result := ConstExprKind(LM.Tree, LCore, 0, LConstFacts) = sckValue;
       end;
@@ -39217,9 +39297,16 @@ var
       if ConstAt(ANode) then
         Exit(True);
       LCore := PeelParens(LM.Tree, ANode);
-      Result := (LCore <> NIL_NODE) and
-        (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkCall]) and
-        (ConstExprKind(LM.Tree, LCore, 0, LConstFacts) <> sckNone);
+      if LCore = NIL_NODE then
+        Exit(False);
+      case LM.Tree.Nodes[LCore].Kind of
+        nkIdent, nkMember:
+          Result := ConstKindOfName(LCore) <> sckNone;
+        nkCall:
+          Result := ConstExprKind(LM.Tree, LCore, 0, LConstFacts) <> sckNone;
+      else
+        Result := False;
+      end;
     end;
 
     function IntTypeOpnd(const AX: TSemaXType): TPasIntOpnd; forward;
@@ -45721,7 +45808,7 @@ var
     LParsSym := NIL_SYM;
     LRangeLastKey := XNil;
     LFoldMemo := Default(TPasIntMap<TSemaFoldMemo>);
-    LConstMemo := Default(TPasIntMap<Boolean>);
+    LConstMemo := Default(TPasIntMap<TSemaConstKind>);
     LStrWarn := roWarnings in FReportOptions;
     LIntWarn := LStrWarn;
     LIntLoss := False;
@@ -47664,11 +47751,24 @@ end;
   inline routine's body). A model with no text at all - a .dcu's - has none,
   as before. A text-demoted one (DemoteText: every library unit of a memory-
   lean host, on each module run after it) is NOT read - its token layer is
-  gone and the read is an access violation - and is NOT answered "not known"
+  gone and the read is an access violation - and its "not known" is NOT kept
   either, which would make a module run's rows differ from a rebuild's: it is
-  noted, the check of this unit is abandoned (EPasHintNeedsText), and
+  noted, the unit's rows of this round are dropped (GHintTextMissed), and
   RunHintUseOver rehydrates what was noted on the driver thread and checks
-  the unit again. False for a demoted model that could not be rehydrated. }
+  the unit again. The check goes ON after the False, as it does for a model
+  that could not be rehydrated - so one round notes every model the unit asks
+  for, not the first alone: abandoned at the first (an exception, until
+  0.236.1), a unit that reads N library units took N rounds, each a whole
+  check of it - 1.4 to 2.3 s for nine units of a 2,850-unit closure, where
+  the pass over all of them takes 0.5 s. False for a demoted model that could
+  not be rehydrated. }
+threadvar
+  // HintText: the unit this thread checks asked for the text of a demoted
+  // model since RunHintUseOver's worker cleared the flag.
+  GHintTextMissed: Boolean;
+  // The last model so noted for that unit (HintText); nil for each unit.
+  GHintTextLast: Pointer;
+
 function TPasSemaProject.HintText(AModel: TPasSemaModel): Boolean;
 var
   LMid: Integer;
@@ -47677,6 +47777,13 @@ begin
     Exit(False);
   if not AModel.Demoted then
     Exit(AModel.Tree.Source.Visible <> nil);
+  // The model this thread's unit noted last: a check asks for the same
+  // ancestor's text method after method, and the list is behind a lock.
+  if Pointer(AModel) = GHintTextLast then
+  begin
+    GHintTextMissed := True;
+    Exit(False);
+  end;
   LMid := FModels.IndexOf(AModel);
   if LMid < 0 then
     Exit(False);
@@ -47689,7 +47796,9 @@ begin
   finally
     TMonitor.Exit(FHintTextWanted);
   end;
-  raise EPasHintNeedsText.Create('');
+  GHintTextMissed := True;
+  GHintTextLast := Pointer(AModel);
+  Result := False;
 end;
 
 procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>);
@@ -47711,34 +47820,50 @@ begin
     CollectHintVirtuals;
   LIds := AIds;
   // A round per set of demoted models some check wanted the text of: none in
-  // a build (nothing is demoted yet), one or two in a module run. Every
-  // round rehydrates at least one model or gives one up, so it ends.
+  // a build (nothing is demoted yet), one or two in a module run - a round
+  // notes every model its units ask for (HintText), and a second one only
+  // what a text read at last names in a third unit. Every round rehydrates
+  // at least one model or gives one up, so it ends.
   repeat
     LAgain := nil;
     SetLength(LAgain, Length(LIds));
-    ForEachIndex(High(LIds), 'hintuse',
-      procedure(ASlot: Integer)
-      var
-        LCount: Integer;
-      begin
-        LCount := FModels[LIds[ASlot]].DiagCount;
-        try
+    // The message tables (MsgTableOf), as the cross-type stage keeps them:
+    // every bare `inherited` of a `message` method is asked here twice more
+    // (CheckHintUses, CheckUnusedHints), and without the tables each folds
+    // the ids of every ancestor's handlers again. For one round: the next
+    // one rehydrates models, and a demoted model's ids are not read.
+    SetLength(FMsgTables, FModels.Count);
+    try
+      ForEachIndex(High(LIds), 'hintuse',
+        procedure(ASlot: Integer)
+        var
+          LCount: Integer;
+        begin
+          LCount := FModels[LIds[ASlot]].DiagCount;
+          GHintTextMissed := False;
+          GHintTextLast := nil;
           CheckHintUses(LIds[ASlot]);
           CheckDeclWarnings(LIds[ASlot]);
           CheckUnusedHints(LIds[ASlot]);
-        except
-          on EPasHintNeedsText do
+          GHintTextLast := nil;
+          if GHintTextMissed then
           begin
-            // The rows said so far are said again by the next round.
+            // Rows said over a text not read: the next round says the
+            // unit's again.
+            GHintTextMissed := False;
             FModels[LIds[ASlot]].TruncateDiags(LCount);
             LAgain[ASlot] := True;
           end;
-        end;
-      end,
-      function(ASlot: Integer): Integer
-      begin
-        Result := LIds[ASlot];
-      end);
+        end,
+        function(ASlot: Integer): Integer
+        begin
+          Result := LIds[ASlot];
+        end);
+    finally
+      for var LSlots in FMsgTables do
+        LSlots.Free;
+      FMsgTables := nil;
+    end;
     LWanted := FHintTextWanted.ToArray;
     FHintTextWanted.Clear;
     if Length(LWanted) = 0 then
@@ -55630,6 +55755,7 @@ var
   LSW: TStopwatch;
   LStages: string;
   LMidOf: TFunc<Integer, Integer>;
+  LHintLap: Boolean;
 
   // The per-stage split of a module run, appended to StageTimings as
   // `mp=<stage>:<ms>,...;` - the fixed cost of the module path lives here,
@@ -55697,11 +55823,20 @@ begin
   RunCallChecksOver(AIds);
   Lap('calls');
   RunCrossTypeOver(AIds);
+  // The hints and warnings of the set, when a host asked for them, apart
+  // from the stage they followed unseen: a lap of their own.
+  LHintLap := FReportOptions * [roWarnings, roHints] <> [];
+  if LHintLap then
+    Lap('xtype');
   RunHintUseOver(AIds);
   for LId in AIds do
     FModels[LId].TrimDiags;
   ReleaseCrossWork;
-  ReleaseUsesMemo;  Lap('xtype');
+  ReleaseUsesMemo;
+  if LHintLap then
+    Lap('hintuse')
+  else
+    Lap('xtype');
   FStageTimings := FStageTimings + 'mp=' + LStages + ';';
 end;
 

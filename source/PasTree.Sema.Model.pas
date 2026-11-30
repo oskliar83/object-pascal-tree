@@ -4279,6 +4279,39 @@ var
     end;
   end;
 
+  // Does the declaration of AFirst, or of an overload after it, say
+  // `inline`?
+  function AnyInlineDecl(AFirst: Integer): Boolean;
+  var
+    LSym, LGuard, LDecl, LChild: Integer;
+  begin
+    Result := False;
+    LSym := AFirst;
+    LGuard := 0;
+    while (LSym <> NIL_SYM) and (LGuard < 64) do
+    begin
+      if Symbols[LSym].Kind = skRoutine then
+      begin
+        LDecl := Symbols[LSym].DeclNode;
+        while (LDecl <> NIL_NODE) and (Tree.Nodes[LDecl].Kind <> nkRoutine) do
+          LDecl := Tree.Nodes[LDecl].Parent;
+        if LDecl <> NIL_NODE then
+        begin
+          LChild := Tree.Nodes[LDecl].FirstChild;
+          while LChild <> NIL_NODE do
+          begin
+            if (Tree.Nodes[LChild].Kind = nkDirective) and
+               Tree.NodeTextEquals(LChild, 'inline') then
+              Exit(True);
+            LChild := Tree.Nodes[LChild].NextSibling;
+          end;
+        end;
+      end;
+      LSym := Symbols[LSym].NextOverload;
+      Inc(LGuard);
+    end;
+  end;
+
   procedure NoteInlineImpl(ARoutine: Integer);
   var
     LChild, LName, LBound, LDecl, LScope, LCand, LGuard, LOnly, LTotal: Integer;
@@ -4359,6 +4392,12 @@ var
       LCand := FindLocal(Symbols[LBound].Scope, Tree.NodeNameLower(LName));
     if LCand <> NIL_SYM then
     begin
+      // Neither heading says `inline`: nothing is entered below, whichever
+      // of these declarations the heading completes - and the parameter
+      // texts that tell them apart are strings built token by token, for
+      // every method the unit implements.
+      if not LInline and not AnyInlineDecl(LCand) then
+        Exit;
       // Of overloads the one with as many parameters (two with as many:
       // none).
       LBound := NIL_SYM;
