@@ -874,9 +874,12 @@ open, and a hints / warnings directive dcc refuses. The rules are spec 6.4.1
   hints or warnings: with the option off a refused directive still changes
   nothing and says nothing, as before.
 - **Libraries.** Nothing is reported inside a light unit or a `.dcu`. In
-  light mode the inline hints are said for callees of the project's own
-  units alone - a library callee's body is not read; W1075 against a
-  library ancestor is said in full and in light mode alike.
+  light mode the inline hints are said for callees whose bodies were read -
+  the project's own units' - and not where the answer needs the body of a
+  light unit: a library callee, and an own callee whose body calls a
+  library inline routine. They come when that unit is promoted (below,
+  "Light mode"). W1075 against a library ancestor is said in full and in
+  light mode alike.
 - **Incremental.** With hints on, an inline routine's body is part of what
   its callers hold: `DiffInterface` counts a change of its text, or of its
   unit's `uses` lists, as a change of the routine (a method's of its type).
@@ -928,8 +931,10 @@ project build does not compile - a library present as source beside its
 ## Light mode: what a host gets
 
 - **The project's own units report everything**, as in a full analysis.
-  One family is narrower: the inline hints are said for callees of own
-  units alone (a library callee's body is not read).
+  One family is narrower: the inline hints (`H2443` / `H2445`) are a
+  statement about the callee's body, and a light unit has none - nothing
+  is said of a call whose answer needs one (a library callee; an own
+  callee whose body goes through a library inline routine).
 - **Nothing is reported inside a light unit** - a unit under
   `TPasSemaProject.LightPaths`, read for its interface. Its bodies are not
   analyzed, so no flow row, no unused variable, no conversion warning of a
@@ -943,8 +948,24 @@ project build does not compile - a library present as source beside its
   `module=refused:promote-needs-rebuild(...)`), the host rebuilds with the
   unit kept in `PromotedFiles`, which loads it full; a unit the light run
   never loaded (`unknown-file`: only the implementation section of a light
-  unit uses it) comes in with `EnsureFull` or that rebuild. This is the
-  light mode's existing contract, nothing added for the messages.
+  unit uses it) comes in with `EnsureFull` or that rebuild.
+- **A promotion brings the inline hints of the units that waited for it**
+  (0.241.0). A check that asks for an inline body of a light unit says
+  nothing and notes the unit on its own model
+  (`TPasSemaModel.InlineWaits`); when that unit is promoted - `PromoteUnit`,
+  `EnsureFull`'s batch - the units that noted it have the rows of their
+  last hint check (`CheckUnusedHints`: the unused, flow and inline rows)
+  taken back and said again in the same run, on the pool. Nothing else of
+  them is redone: a promotion changes no interface, so their bindings and
+  types stand. A unit promoted earlier waits like any other (a library
+  unit's own `H2445` for a unit that was light beside it). With every
+  library unit promoted the rows of the whole project are the full
+  analysis's (`tests/WarnLightSmoke`). The run says how many units it
+  re-said in `StageTimings` (`mp=...,hintredo:<n>,`); their diagnostics
+  changed beside the promoted unit's, so a host that shows hints re-reads
+  the diagnostics of the files it displays after a promotion, as after an
+  edit that redid consumers. A waiting unit whose text was demoted is
+  rehydrated for it; one that cannot be keeps its rows.
 
 ## A module run over text-demoted units
 

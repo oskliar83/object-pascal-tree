@@ -597,6 +597,8 @@ var
   LCount: Integer;
   LName: string;
   LNames: TArray<string>;
+  LDemand: TPasDemand;
+  LEnsure: TPasEnsureResult;
 
   function Rows: TArray<string>;
   begin
@@ -696,18 +698,24 @@ begin
       Subset(Rows, LF, LDiff));
     Ok('promote: ...an own callee''s row (OwnInl2) is there at every stage',
       Has(Rows, 'OwnB.pas', 'H2443', '''OwnInl2'''));
-    // KNOWN DIFFERENCE, kept out of the suite (local/ notes, 0.238.0): with
-    // every library unit promoted the inline rows that read a promoted
-    // body - LibB(26) H2445, OwnA H2443 'Inl', OwnB H2443 'OwnInl' - are
-    // still the light run's (absent): a promotion redoes no consumer and
-    // does not redo the promoted unit's own inline row once the body it
-    // reads (LibC's) is promoted later. A module run over the consumer, and
-    // over the unit, gives them (checked below):
-    //   Ok('promote: ...the inline rows too', Same(LF, Rows, LDiff));
+    // The inline rows that read a promoted body - LibB(26) H2445, OwnA H2443
+    // 'Inl', OwnB H2443 'OwnInl' - come with the promotions (0.241.0): the
+    // units that asked for the body of a light unit say their hint rows
+    // again when it is promoted, LibB too once LibC (light beside it at its
+    // own promotion) is.
+    Ok('promote: ...the inline rows too - the whole row set is the full run''s',
+      Same(LF, Rows, LDiff));
+    if LDiff <> '' then
+      Writeln('   ', LDiff);
+    Ok('promote: ...LibB''s own H2445, an own unit''s H2443 of a library callee, ' +
+      'and of an own callee through one',
+      Has(Rows, 'LibB.pas', 'H2445', '''LcAdd''') and
+      Has(Rows, 'OwnA.pas', 'H2443', '''Inl''') and
+      Has(Rows, 'OwnB.pas', 'H2443', '''OwnInl'''));
     ModuleRunDiff(LP, TPath.Combine(LTree.App, 'OwnA.pas'));
     ModuleRunDiff(LP, LibFile(LTree, 'LibB.pas'));
-    Ok('promote: a module run over the consumer and over LibB brings the inline rows: ' +
-      'the whole row set is the full run''s' + LDiff, Same(LF, Rows, LDiff));
+    Ok('promote: a module run over the consumer and over LibB keeps them' + LDiff,
+      Same(LF, Rows, LDiff));
     LNames := nil;
     for LName in LP.PromotedFiles do
       LNames := LNames + [ExtractFileName(LName)];
@@ -716,6 +724,48 @@ begin
     Ok('promote: the project is not light any more for them',
       not LP.IsLightFile(LibFile(LTree, 'LibA.pas')) and
       not LP.IsLightFile(LibFile(LTree, 'LibD.pas')));
+  finally
+    LP.Free;
+    LFull.Free;
+  end;
+
+  // The same through the batch path (EnsureFull), and over a project whose
+  // text was demoted before the promotions (the waiting units come back).
+  LFull := Analyze(LTree, [roHints, roWarnings], False);
+  LP := Analyze(LTree, [roHints, roWarnings], True);
+  try
+    LF := ProjectRows(LFull, '');
+    LDemand := Default(TPasDemand);
+    LDemand.Full := [LibFile(LTree, 'LibA.pas'), LibFile(LTree, 'LibB.pas'),
+      LibFile(LTree, 'LibC.pas'), LibFile(LTree, 'LibD.pas')];
+    LEnsure := LP.EnsureFull(LDemand);
+    Ok('promote, batch: EnsureFull makes the four full [' + LEnsure.Note + '|' +
+      string.Join('|', LEnsure.Refused) + ']',
+      (LEnsure.Outcome = eoDone) and (LP.LightCount = 0));
+    Ok('promote, batch: ...the whole row set is the full run''s, the inline rows too',
+      Same(LF, Rows, LDiff));
+    if LDiff <> '' then
+      Writeln('   ', LDiff);
+  finally
+    LP.Free;
+    LFull.Free;
+  end;
+  LFull := Analyze(LTree, [roHints, roWarnings], False);
+  LP := Analyze(LTree, [roHints, roWarnings], True);
+  try
+    LF := ProjectRows(LFull, '');
+    LP.DemoteText([]);
+    Ok('promote, demoted: the four promote over a text-demoted project',
+      LP.PromoteUnit(LibFile(LTree, 'LibA.pas')) and
+      LP.PromoteUnit(LibFile(LTree, 'LibB.pas')) and
+      LP.PromoteUnit(LibFile(LTree, 'LibD.pas')) and
+      LP.PromoteUnit(LibFile(LTree, 'LibC.pas')));
+    Ok('promote, demoted: ...the units that waited said their rows again [' +
+      LP.StageTimings + ']', Pos('hintredo:', LP.StageTimings) > 0);
+    Ok('promote, demoted: ...the whole row set is the full run''s, the inline rows too',
+      Same(LF, Rows, LDiff));
+    if LDiff <> '' then
+      Writeln('   ', LDiff);
   finally
     LP.Free;
     LFull.Free;

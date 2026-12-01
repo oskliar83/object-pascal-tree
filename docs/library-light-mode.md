@@ -144,7 +144,8 @@ the editor's "the user opened System.pas", go to implementation into a library
 body, the text of a library routine. It is the module path
 (`docs/incremental-analysis.md`) in its second mode: the whole file parsed, its
 bodies bound, the units only its implementation `uses` names loaded beside it
-(light, when they lie under a light tree), the unit's consumers left alone.
+(light, when they lie under a light tree), the unit's consumers left alone -
+but for the hint rows of those that waited for its inline bodies (below).
 
 - **True**: the unit is fully analyzed now - or already was: an own unit, a
   unit promoted before (`promote=already-full;`, nothing done).
@@ -182,6 +183,12 @@ What makes it a one-unit step:
   host's rebuild loads it full - never a guessed stream.
 - A demoted light model is rehydrated first, as the module path does for any
   demoted module.
+- **With hints on, the units that waited for the unit's inline bodies say
+  their hint rows again** (0.241.0; `docs/hints-and-warnings.md`, "Light
+  mode"): H2443 / H2445 read the callee's body, so a caller of an inline
+  routine of a light unit was told nothing. That is one hint check per
+  such unit - no binding, no type, no model of theirs is redone - and
+  nothing with hints off.
 
 Measured on the 3,782-unit closure in light mode (release build): each of
 seven units - two of the VCL's largest, `System.SysUtils`, `System.pas`,

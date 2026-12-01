@@ -1331,7 +1331,15 @@ type
     procedure CollectHintVirtuals;
     procedure SnapshotTypeArgs(AMid: Integer);
     function HintText(AModel: TPasSemaModel): Boolean;
-    procedure RunHintUseOver(const AIds: TArray<Integer>);
+    { ARedo: models checked before, whose CheckUnusedHints rows alone are
+      taken back and said again (see InlineWaiters). }
+    procedure RunHintUseOver(const AIds: TArray<Integer>;
+      const ARedo: TArray<Integer> = nil);
+    { The models outside AIds whose last check asked for an inline body of a
+      unit that was light then and is one of AIds, full, now - a promotion's
+      consumers, for H2443 / H2445 (TPasSemaModel.InlineWaits). Rehydrated;
+      one that stays text-demoted is left out, its rows as they were. }
+    function InlineWaiters(const AIds: TArray<Integer>): TArray<Integer>;
     procedure CheckVisibility(AId, ANameNode, ABaseNode, AMemMid,
       AMemSym: Integer);
     function MemberHiddenAt(AId, AHere, AMemMid, AMemSym: Integer;
@@ -27113,6 +27121,23 @@ var
         Result := not (LW.InlineOff or LW.NoInline);
       end;
 
+      // The body of an inline routine of the unit AMid is asked for: one
+      // read for its interface has none, and what is said of the call here
+      // holds until that unit is promoted - noted on this unit's model, so
+      // the promotion says this unit's rows again (InlineWaiters).
+      procedure WaitsFor(AMid: Integer);
+      var
+        LIdx: Integer;
+      begin
+        if (AMid < 0) or (AMid >= FModels.Count) or (FModels[AMid] = nil) or
+           not FModels[AMid].Light then
+          Exit;
+        for LIdx := 0 to High(LM.InlineWaits) do
+          if LM.InlineWaits[LIdx] = AMid then
+            Exit;
+        LM.InlineWaits := LM.InlineWaits + [AMid];
+      end;
+
       // Was the body of the inline routine kept for expansion - read with
       // inline expansion on at the token after its `end`? 1 kept, 0 not (a
       // call of it is a plain call), -1 its body is not known here.
@@ -27123,6 +27148,7 @@ var
       begin
         Result := -1;
         LT := FModels[AMid];
+        WaitsFor(AMid);
         if (LT = nil) or (LT.Tree.Nodes = nil) or
            not LT.InlineImpl.TryGetValue(ASym, LImpl) or
            not HintText(LT) then
@@ -27713,6 +27739,7 @@ var
         if (ADepth > 4) or (AMid < 0) or (AMid >= FModels.Count) then
           Exit;
         LT := FModels[AMid];
+        WaitsFor(AMid);
         if (LT = nil) or LT.Light or (LT.Tree.Nodes = nil) or
            ((Length(LT.Tree.Source.FileNames) > 0) and
             TPasSourceManager.IsDcuPath(LT.Tree.Source.FileNames[0])) or
@@ -28503,6 +28530,7 @@ begin
      ((Length(LM.Tree.Source.FileNames) > 0) and
       TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0])) then
     Exit;
+  LM.InlineWaits := nil;   // noted again below (WaitsFor)
   LMain := LM.Tree.Nodes[0].Kind in [nkProgram, nkLibrary];
   SetLength(LCand, LM.SymCount);
   SetLength(LUsed, LM.SymCount);
@@ -52179,13 +52207,73 @@ begin
   Result := False;
 end;
 
-procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>);
+{ A promotion's other half (0.241.0). What H2443 / H2445 say of a call hangs
+  on the BODY of the callee, and a unit read for its interface has none: the
+  check says nothing and notes the unit (TPasSemaModel.InlineWaits). Once
+  that unit is full - one of AIds, after a promotion's swap - the units that
+  noted it are checked again, by RunHintUseOver's ARedo: their own bindings
+  and types stand (a promotion changes no interface), so nothing but the
+  last hint check is redone for them. Without it the rows stayed the light
+  run's until the consumer was edited. A unit of AIds is checked anyway; a
+  light one in AIds (a redone light consumer of an edit) has no body still. }
+function TPasSemaProject.InlineWaiters(
+  const AIds: TArray<Integer>): TArray<Integer>;
+var
+  LIn: TArray<Boolean>;
+  LMid, LIdx, LWait, LN: Integer;
+  LM: TPasSemaModel;
+begin
+  Result := nil;
+  if not (roHints in FReportOptions) then
+    Exit;
+  LIn := nil;
+  for LMid := 0 to FModels.Count - 1 do
+  begin
+    LM := FModels[LMid];
+    if (LM = nil) or (LM.InlineWaits = nil) or LM.Light then
+      Continue;
+    if LIn = nil then
+    begin
+      SetLength(LIn, FModels.Count);
+      for LIdx := 0 to High(AIds) do
+        if (AIds[LIdx] >= 0) and (AIds[LIdx] < FModels.Count) then
+          LIn[AIds[LIdx]] := True;
+    end;
+    if LIn[LMid] then
+      Continue;
+    for LIdx := 0 to High(LM.InlineWaits) do
+    begin
+      LWait := LM.InlineWaits[LIdx];
+      if (LWait >= 0) and (LWait < FModels.Count) and LIn[LWait] and
+         (FModels[LWait] <> nil) and not FModels[LWait].Light then
+      begin
+        Result := Result + [LMid];
+        Break;
+      end;
+    end;
+  end;
+  if Result = nil then
+    Exit;
+  HydrateModels(Result);
+  LN := 0;
+  for LIdx := 0 to High(Result) do
+    if not FModels[Result[LIdx]].Demoted then
+    begin
+      Result[LN] := Result[LIdx];
+      Inc(LN);
+    end;
+  SetLength(Result, LN);
+end;
+
+procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>;
+  const ARedo: TArray<Integer>);
 var
   LIds, LNext, LWanted: TArray<Integer>;
-  LAgain: TArray<Boolean>;
+  LAgain, LOnly, LNextOnly: TArray<Boolean>;
   LSlot: Integer;
 begin
-  if (FReportOptions * [roWarnings, roHints] = []) or (Length(AIds) = 0) then
+  if (FReportOptions * [roWarnings, roHints] = []) or
+     (Length(AIds) + Length(ARedo) = 0) then
     Exit;
   if FHintTextWanted = nil then
   begin
@@ -52196,7 +52284,11 @@ begin
   FHintTextFailed.Clear;
   if roWarnings in FReportOptions then
     CollectHintVirtuals;
-  LIds := AIds;
+  LIds := AIds + ARedo;
+  // LOnly: a model of ARedo - the rows of its last check alone.
+  SetLength(LOnly, Length(LIds));
+  for LSlot := Length(AIds) to High(LIds) do
+    LOnly[LSlot] := True;
   // A round per set of demoted models some check wanted the text of: none in
   // a build (nothing is demoted yet), one or two in a module run - a round
   // notes every model its units ask for (HintText), and a second one only
@@ -52217,11 +52309,19 @@ begin
         var
           LCount: Integer;
         begin
+          if LOnly[ASlot] then
+            FModels[LIds[ASlot]].TruncateDiags(
+              FModels[LIds[ASlot]].UnusedDiagStart);
           LCount := FModels[LIds[ASlot]].DiagCount;
           GHintTextMissed := False;
           GHintTextLast := nil;
-          CheckHintUses(LIds[ASlot]);
-          CheckDeclWarnings(LIds[ASlot]);
+          if not LOnly[ASlot] then
+          begin
+            CheckHintUses(LIds[ASlot]);
+            CheckDeclWarnings(LIds[ASlot]);
+            FModels[LIds[ASlot]].UnusedDiagStart :=
+              FModels[LIds[ASlot]].DiagCount;
+          end;
           CheckUnusedHints(LIds[ASlot]);
           GHintTextLast := nil;
           if GHintTextMissed then
@@ -52251,10 +52351,15 @@ begin
       if FModels[LWanted[LSlot]].Demoted then
         FHintTextFailed.AddOrSetValue(LWanted[LSlot], True);
     LNext := nil;
+    LNextOnly := nil;
     for LSlot := 0 to High(LIds) do
       if LAgain[LSlot] then
+      begin
         LNext := LNext + [LIds[LSlot]];
+        LNextOnly := LNextOnly + [LOnly[LSlot]];
+      end;
     LIds := LNext;
+    LOnly := LNextOnly;
   until Length(LIds) = 0;
 end;
 
@@ -60601,6 +60706,7 @@ var
   LStages: string;
   LMidOf: TFunc<Integer, Integer>;
   LHintLap: Boolean;
+  LRedo: TArray<Integer>;
 
   // The per-stage split of a module run, appended to StageTimings as
   // `mp=<stage>:<ms>,...;` - the fixed cost of the module path lives here,
@@ -60673,8 +60779,15 @@ begin
   LHintLap := FReportOptions * [roWarnings, roHints] <> [];
   if LHintLap then
     Lap('xtype');
-  RunHintUseOver(AIds);
+  // With them the units that waited for an inline body of a unit made full
+  // here - a promotion - say their rows again (InlineWaiters).
+  LRedo := nil;
+  if LHintLap then
+    LRedo := InlineWaiters(AIds);
+  RunHintUseOver(AIds, LRedo);
   for LId in AIds do
+    FModels[LId].TrimDiags;
+  for LId in LRedo do
     FModels[LId].TrimDiags;
   ReleaseCrossWork;
   ReleaseUsesMemo;
@@ -60682,6 +60795,8 @@ begin
     Lap('hintuse')
   else
     Lap('xtype');
+  if LRedo <> nil then
+    LStages := LStages + Format('hintredo:%d,', [Length(LRedo)]);
   FStageTimings := FStageTimings + 'mp=' + LStages + ';';
 end;
 
@@ -60967,10 +61082,11 @@ begin
   // unit's uses lists, which decide what was expanded inside it - is the
   // routine's change, and a method's its type's below. Not for a unit read
   // for its interface until now (a promotion): no caller was told anything
-  // of a body that was not read, so the body appearing changes nothing -
-  // counted, every inline routine of the unit was a change, its consumers
-  // were redone, and System's promotion refused (implicit-unit) where it
-  // passes with hints off.
+  // of a body that was not read, and the callers that asked for one noted
+  // it - their hint rows alone are said again (InlineWaiters), nothing of
+  // them is redone. Counted here, every inline routine of the unit was a
+  // change, its consumers were redone, and System's promotion refused
+  // (implicit-unit) where it passes with hints off.
   if (roHints in FReportOptions) and not AOld.Light then
   begin
     var LUsesSame := Length(AOld.UsesList) = Length(ANew.UsesList);

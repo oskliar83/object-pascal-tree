@@ -609,6 +609,14 @@ type
     // H2443 / H2445 read of a callee (spec 6.4.1). Filled with the hint
     // flags, for a host that asked for hints, from the unit's own text.
     InlineImpl: TPasIntMap<Integer>;
+    // The LIGHT units whose inline bodies this unit's last check asked for
+    // and did not get (H2443 / H2445 say nothing of such a call): model ids,
+    // each once. When one of them is promoted the module path says this
+    // unit's rows again (TPasSemaProject.InlineWaiters). UnusedDiagStart:
+    // where the rows of that check (CheckUnusedHints, the last of the
+    // hintuse stage, itself the last stage) begin in Diags.
+    InlineWaits: TArray<Integer>;
+    UnusedDiagStart: Integer;
     HasHints: Boolean;
     // Phase 2: cross-unit state.
     InterfaceScope: Integer;        // scope importers may read; NIL_SCOPE
@@ -5084,10 +5092,19 @@ begin
 end;
 
 procedure TPasSemaModel.TrimDiags;
+var
+  LTail: Integer;
 begin
+  // The rows from UnusedDiagStart on are hints and warnings, none of which
+  // is dropped below: the mark follows the rows dropped before it.
+  LTail := FDiagCount - UnusedDiagStart;
   DropHiddenE2066;
   DropHiddenE2029;
   DropHiddenE2289;
+  if (LTail >= 0) and (LTail <= FDiagCount) then
+    UnusedDiagStart := FDiagCount - LTail
+  else
+    UnusedDiagStart := FDiagCount;
   if Length(Diags) <> FDiagCount then
     SetLength(Diags, FDiagCount);
 end;

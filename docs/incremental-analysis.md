@@ -472,7 +472,7 @@ incremental side.
 Light mode (`docs/library-light-mode.md`) analyzes library units
 interface-only; `PromoteUnit` turns one of them into a fully analyzed unit,
 and it is this path in a second mode (`RunModulePath(mpPromote)`;
-`AnalyzeModuleOnly` is `mpEdit`, which refuses a light unit). Three rules
+`AnalyzeModuleOnly` is `mpEdit`, which refuses a light unit). Four rules
 differ from an edit:
 
 - **The interface comparison masks `sfHasBody`** when the old model is light
@@ -500,6 +500,25 @@ differ from an edit:
   (`LoadNewcomers` -> `ComputeLoad` -> `ParseAnalyze`) and registered
   `msIntfReady` like any light load; the commit puts the file into
   `PromotedFiles`.
+- **The units that waited for the unit's inline bodies say their hint rows
+  again** (0.241.0, hints on). The interface diff does not count an inline
+  body that appears with a promotion as a change (it would redo every
+  caller, and refuse `System`), yet `H2443` / `H2445` are a statement about
+  that body: a check that asked for one and met a light unit said nothing
+  and noted the unit on its own model (`TPasSemaModel.InlineWaits`).
+  `RunModulePasses` collects the models outside its set that noted a unit
+  of the set which is full now (`InlineWaiters`) and hands them to the
+  hintuse stage as a second list: for those only the rows of the last
+  check (`CheckUnusedHints`, from `UnusedDiagStart`) are taken back and
+  said again - no Phase 1, no binding, no typing, the model object stays.
+  This is the consumer redo cut down to what a promotion can change: the
+  interface is the same, so only what reads a BODY of the promoted unit
+  can differ, and the inline hints are the one such reader. It covers
+  `PromoteUnit`, `EnsureFull`'s batch and a unit promoted earlier that
+  waited for one promoted later; an edit meets no waiter (a unit of its
+  set that is still light has no body). `mp=` reports the count as
+  `hintredo:<n>,`. The waiters' diagnostics change beside the promoted
+  unit's, so a host re-reads the diagnostics of the files it shows.
 
 Measured on the frozen client closure in light mode, release build:
 each unit promoted alone in its own run: `Vcl.Controls` 80 ms, `Vcl.Forms` 80,
@@ -507,6 +526,15 @@ each unit promoted alone in its own run: `Vcl.Controls` 80 ms, `Vcl.Forms` 80,
 (82 of them the re-decision), `System.Classes` 181; each `module=1`, no `intfchanged`, every binding of the
 promoted unit identical to the full analysis's (`-fpunit`), every own unit's
 unchanged (`-fpafter`).
+
+The hint redo, same closure (3,054 units in light mode, 0.241.0, hints and
+warnings on, each promotion timed against the build before it): the
+project's own setting is `--inline:off`, under which no check asks for a
+body and no unit waits - the promotions cost what they did. Forced to
+`--inline:on`: `System.SysUtils` re-says 91 units inside the same 20 ms
+hintuse lap (126-130 ms the promotion, 130-162 before), `System.Math` 15
+units for 12 ms (26-28 -> 38-40 ms), `Vcl.Controls` 3 units, `Vcl.Forms`
+none. The light analysis itself is unchanged (1.5-1.6 s either build).
 
 ## 3. What it costs (measured, every step verified identical to a full build)
 
