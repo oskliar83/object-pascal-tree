@@ -299,7 +299,7 @@ are spec 7.3.2 (the classes, the matrix, the names, constants, the code
 page), 4.7 (the operands of `+` and of a comparison), 4.10 (casts), 2.4.1
 (W1050), 2.2.3 (W1061 / W1063), 7.1.3 (W1014) and 7.2.1 (W1068) - each a
 dcc64 / dcc32 37.0 probe; `tests/StrConvSmoke` holds the probes with dcc's
-own rows (`tests/fixtures/strconv/probes.txt`: 74 programs, 6,767 rows,
+own rows (`tests/fixtures/strconv/probes.txt`: 82 programs, 7,985 rows,
 most of them matrices of a statement per (target, source) pair).
 
 - **One rule set, no model behind it.** `PasTree.Warnings` decides:
@@ -327,6 +327,23 @@ most of them matrices of a statement per (target, source) pair).
   a constant or a constant naming one (System's `sLineBreak`) is a
   compile-time value with no row. What the target's code page lacks is
   asked of Windows (`WideCharToMultiByte` with no best fit).
+- **1-byte constants keep their bytes** (spec 7.3.2). A `#$80`..`#$FF`
+  literal, a cast of a constant to a 1-byte type (`AnsiChar(#$81)`,
+  `AnsiString(#$81'x')`: `TStrVal.RawLen` bytes of its text, the
+  argument's own or its characters in the compiler code page - no string
+  field of their own, the record is built for every value read) and a `+`
+  of two such are 1-byte
+  constants; a 1-byte constant joined with any other is a wide string read
+  through the code page (`'xy' + #$81`, in `StrOp` and in `StrConstM` for a
+  true constant declared so). `StrNoCPText` asks whether the bytes are text
+  of a multi-byte code page (`PasAnsiBytesValid`: UTF-8 by Windows, a
+  double-byte page lead byte by lead byte); one that is not stays 1-byte
+  and is widened where it goes - W1057 to a string, W1063 to a WideChar
+  (an assignment, an argument, a case label, an operand of a comparison),
+  W1064 to a Char array - except that a constant read through its name
+  says nothing for a WideChar (`TStrVal.Named`), as in dcc.
+  `AnsiChar(C)` of a character the code page lacks as one byte is W1061 at
+  the cast (`StrCheckCast`).
 - **Position.** Every row stands at the token AFTER the converted
   expression - dcc's line, and where it reads the state - with the
   expression's node as `TSemaDiag.Node`: a host takes the range from the
@@ -381,7 +398,7 @@ a statement per pair of operand types or per (target, constant) pair).
 | `W1073` | `+ - * div mod` of a UInt64 with an operand that can be negative or is a signed 64-bit one | 4.2.1 |
 | `W1021` / `W1022` | a comparison a constant decides for every value of the other operand's host | 4.5 |
 | `W1012` | a constant outside its target that dcc lets through (the rest is E1012) | 2.6.1 |
-| `W1018` | a case label outside a subrange selector | 5.3.2 |
+| `W1018` | a case label that, cut to the bytes of the selector's host, lies outside a subrange selector - beside its E1012 or W1012; each bound of a label range | 5.3.2 |
 | `W1013` | a literal 0 where a pointer is expected | 10.1.2 |
 | `W1071` / `W1072` | a value for an integer target that does not hold its range (off by default) | 2.6.1 |
 
