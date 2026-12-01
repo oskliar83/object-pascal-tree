@@ -434,9 +434,15 @@ function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;
 
 { Do ABytes - one byte a character - read as text of the code page (W1063 /
   W1064)? Always in a single-byte code page; in a multi-byte one (UTF-8,
-  932) a lone lead byte does not, and dcc then keeps the constant a 1-byte
-  one. }
+  932, 950) a lead byte with no trail byte of the page after it does not
+  (`#$81` alone under 932, `#$81#$81` under 950), and dcc then keeps the
+  constant a 1-byte one. }
 function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;
+
+{ AText in the code page, one byte a character: what a cast of a constant to
+  a 1-byte type holds (`AnsiChar(#$0100)` under UTF-8 is the bytes C4 80).
+  A code page this machine lacks gives the text as written. }
+function PasEncodeAnsi(ACodePage: Cardinal; const AText: string): string;
 
 { Integers: the sign and range warnings (spec 2.2.1, 2.6.1, 4.2.1, 4.5) -
   W1012 / E1012, W1021 / W1022, W1023, W1024, W1073, W1071 / W1072. The rules
@@ -1383,16 +1389,24 @@ begin
   if (ABytes = '') or not GetCPInfo(ACodePage, LInfo) or
      (LInfo.MaxCharSize <= 1) then
     Exit(True);
-  // A double-byte code page: a lead byte needs its trail byte, every other
-  // byte is a character (`#$FF` under 932 is one, `#$E9` alone is not).
+  // A double-byte code page: a lead byte needs a trail byte of the page
+  // after it (`#$E9` alone under 932 is no text; `#$81#$81` is a
+  // character under 932 and none under 950), every other byte is a
+  // character (`#$FF`, `#$80`, `#$A0`).
   if LInfo.LeadByte[0] <> 0 then
   begin
+    SetLength(LRaw, 2);
     LIdx := 1;
     while LIdx <= Length(ABytes) do
     begin
       if IsDBCSLeadByteEx(ACodePage, Byte(Ord(ABytes[LIdx]))) then
       begin
         if LIdx = Length(ABytes) then
+          Exit(False);
+        LRaw[0] := Byte(Ord(ABytes[LIdx]));
+        LRaw[1] := Byte(Ord(ABytes[LIdx + 1]));
+        if MultiByteToWideChar(ACodePage, MB_ERR_INVALID_CHARS,
+             PAnsiChar(@LRaw[0]), 2, nil, 0) <= 0 then
           Exit(False);
         Inc(LIdx);
       end;
@@ -1405,6 +1419,28 @@ begin
     LRaw[LIdx - 1] := Byte(Ord(ABytes[LIdx]));
   Result := MultiByteToWideChar(ACodePage, MB_ERR_INVALID_CHARS,
     PAnsiChar(@LRaw[0]), Length(LRaw), nil, 0) > 0;
+end;
+
+function PasEncodeAnsi(ACodePage: Cardinal; const AText: string): string;
+var
+  LRaw: TBytes;
+  LIdx, LLen: Integer;
+begin
+  Result := AText;
+  if AText = '' then
+    Exit;
+  LLen := WideCharToMultiByte(ACodePage, 0, PWideChar(AText), Length(AText),
+    nil, 0, nil, nil);
+  if LLen <= 0 then
+    Exit;
+  SetLength(LRaw, LLen);
+  LLen := WideCharToMultiByte(ACodePage, 0, PWideChar(AText), Length(AText),
+    PAnsiChar(@LRaw[0]), LLen, nil, nil);
+  if LLen <= 0 then
+    Exit;
+  SetLength(Result, LLen);
+  for LIdx := 1 to LLen do
+    Result[LIdx] := Char(LRaw[LIdx - 1]);
 end;
 
 function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;

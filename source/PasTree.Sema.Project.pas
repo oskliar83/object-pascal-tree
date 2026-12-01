@@ -39892,6 +39892,15 @@ var
         // ShortString constant, where the literal `#255#250` is a string.
         ShortTyped: Boolean;
         Wide: Boolean;       // a character above #$FF, or quoted above #$7F
+        // Read through its name: no W1063 where it goes to a WideChar.
+        Named: Boolean;
+        // A NoText constant typed 1-byte by a cast whose argument was read
+        // (`AnsiChar(#$81)`, `AnsiString(#$81'x')`): Text holds its bytes,
+        // the first RawLen of it (a string of one byte is padded: a
+        // constant of one unit is a character), and Name the type as dcc
+        // prints it. 0: none read. No string of its own - the record is
+        // built for every value.
+        RawLen: Integer;
       end;
     var
       LStrWarn: Boolean;
@@ -39901,6 +39910,9 @@ var
       // by default, and the values of every assignment and call are theirs
       // to read); IntTypeOpnd's answers by type.
       LIntWarn, LIntLoss, LPtrCast: Boolean;
+      // ConstOutside's last E1012 for a `case` label: the label cut to the
+      // selector's host lies INSIDE the subrange - no W1018 (5.3.2).
+      LCaseCutIn: Boolean;
       LIntTypeMemo: TDictionary<TSemaXType, TPasIntOpnd>;
       // A `+` node's value (index into LStrVals), kept for the operator
       // above it: a chain is read once, bottom up.
@@ -40343,8 +40355,52 @@ var
     function StrConstM(AMid, ANode, ADepth: Integer; var AText: string;
       var AHigh, AWide: Boolean): Boolean;
     var
-      LVMid, LVNode, LL: Integer;
+      LVMid, LVNode: Integer;
       LT: ^TPasTree;   // no copy: the tree is a record of arrays
+
+      // The `+` LVNode. Its strings are this routine's own: the caller's
+      // frame, entered for every literal, holds no managed local.
+      function Plus: Boolean;
+      var
+        LL, LIdx: Integer;
+        LLT, LRT: string;
+        LLH, LLW, LRH, LRW: Boolean;
+      begin
+        LL := LT.Nodes[LVNode].FirstChild;
+        LLH := False;
+        LLW := False;
+        LRH := False;
+        LRW := False;
+        Result := (LL <> NIL_NODE) and
+          (LT.Nodes[LL].NextSibling <> NIL_NODE) and
+          StrConstM(LVMid, LL, ADepth + 1, LLT, LLH, LLW) and
+          StrConstM(LVMid, LT.Nodes[LL].NextSibling, ADepth + 1, LRT,
+            LRH, LRW);
+        if not Result then
+          Exit;
+        // A 1-byte operand beside one that is not (7.3.2): the sum is
+        // wide, the 1-byte operand read through the compiler code page.
+        if (LLH and not LLW) <> (LRH and not LRW) then
+        begin
+          if LLH and not LLW then
+            LLT := PasDecodeAnsi(LStrDefCP, LLT)
+          else
+            LRT := PasDecodeAnsi(LStrDefCP, LRT);
+          LLT := LLT + LRT;
+          for LIdx := 1 to Length(LLT) do
+            if Ord(LLT[LIdx]) > $7F then
+              AWide := True;
+          AText := AText + LLT;
+          AWide := AWide or LLW or LRW;
+        end
+        else
+        begin
+          AText := AText + LLT + LRT;
+          AHigh := AHigh or LLH or LRH;
+          AWide := AWide or LLW or LRW;
+        end;
+      end;
+
     begin
       Result := False;
       ConstValueNodeX(AMid, ANode, LVMid, LVNode);
@@ -40358,14 +40414,7 @@ var
           if (ADepth < 16) and (LT.Nodes[LVNode].Aux >= 0) and
              (LT.Nodes[LVNode].Aux <= High(LT.Source.Visible)) and
              (LT.Source.VisibleKind(LT.Nodes[LVNode].Aux) = tkPlus) then
-          begin
-            LL := LT.Nodes[LVNode].FirstChild;
-            Result := (LL <> NIL_NODE) and
-              (LT.Nodes[LL].NextSibling <> NIL_NODE) and
-              StrConstM(LVMid, LL, ADepth + 1, AText, AHigh, AWide) and
-              StrConstM(LVMid, LT.Nodes[LL].NextSibling, ADepth + 1, AText,
-                AHigh, AWide);
-          end;
+            Result := Plus;
       end;
     end;
 
@@ -40413,6 +40462,30 @@ var
 
     function StrValueOf(ANode, ADepth: Integer): TStrVal; forward;
 
+    // The bytes of a 1-byte constant, where they were read: a literal's
+    // text, a cast's Raw.
+    function StrBytesOf(const AVal: TStrVal; out ABytes: string): Boolean;
+    begin
+      ABytes := '';
+      Result := AVal.IsConst and AVal.AnsiTyped and
+        ((AVal.RawLen > 0) or not AVal.NoText);
+      if not Result then
+        Exit;
+      if AVal.RawLen > 0 then
+        ABytes := Copy(AVal.Text, 1, AVal.RawLen)
+      else
+        ABytes := AVal.Text;
+    end;
+
+    // Is the constant AVal 1-byte and no text of the compiler code page
+    // (7.3.2: `#$E9`, `AnsiChar(#$81)` under UTF-8 or 932)? It then stays
+    // 1-byte, and is widened where it goes.
+    function StrNoCPText(const AVal: TStrVal; out ABytes: string): Boolean;
+    begin
+      Result := StrBytesOf(AVal, ABytes) and
+        not PasAnsiBytesValid(LStrDefCP, ABytes);
+    end;
+
     // Was the call ACall bound among overloads with an argument the walk
     // did not type (a variable of an array type written in place), or with
     // a character constant typed by a cast (`AnsiChar('/')`, a constant
@@ -40459,6 +40532,7 @@ var
       LOp: TPasStrOp;
       LC, LO: TStrVal;
       LLen: Integer;
+      LLB, LRB: string;
     begin
       ALeft.Count := 0;
       ARight.Count := 0;
@@ -40471,10 +40545,49 @@ var
         AVal.NoText := AL.NoText or AR.NoText;
         AVal.Text := AL.Text + AR.Text;
         AVal.Wide := AL.Wide or AR.Wide;
-        AVal.AnsiTyped := (AL.AnsiTyped or AR.AnsiTyped) and not AVal.Wide;
-        AVal.ShortTyped :=
-          (AL.ShortTyped or (AL.AnsiTyped and (Length(AL.Text) = 1))) and
-          (AR.ShortTyped or (AR.AnsiTyped and (Length(AR.Text) = 1)));
+        // Two 1-byte constants make a 1-byte one; a 1-byte one beside any
+        // other is read through the compiler code page and the sum is wide
+        // (7.3.2: `'xy' + #$81` is a string, `#$81 + #$81` is not).
+        AVal.AnsiTyped := AL.AnsiTyped and AR.AnsiTyped;
+        if AVal.AnsiTyped then
+        begin
+          AVal.ShortTyped :=
+            (AL.ShortTyped or (Length(AL.Text) = 1)) and
+            (AR.ShortTyped or (Length(AR.Text) = 1));
+          if AVal.NoText and StrBytesOf(AL, LLB) and StrBytesOf(AR, LRB) then
+          begin
+            AVal.Text := LLB + LRB;
+            AVal.RawLen := Length(AVal.Text);
+            AVal.Name := 'AnsiString';
+          end;
+        end
+        else if AL.AnsiTyped or AR.AnsiTyped then
+        begin
+          if AL.AnsiTyped then
+          begin
+            LC := AL;
+            LO := AR;
+          end
+          else
+          begin
+            LC := AR;
+            LO := AL;
+          end;
+          if StrBytesOf(LC, LLB) and not LO.NoText then
+          begin
+            LLB := PasDecodeAnsi(LStrDefCP, LLB);
+            if AL.AnsiTyped then
+              AVal.Text := LLB + AR.Text
+            else
+              AVal.Text := AL.Text + LLB;
+            AVal.NoText := False;
+            for LLen := 1 to Length(LLB) do
+              if Ord(LLB[LLen]) > $7F then
+                AVal.Wide := True;
+          end
+          else
+            AVal.NoText := True;
+        end;
         Exit;
       end;
       if AL.IsConst or AR.IsConst then
@@ -40497,6 +40610,13 @@ var
             begin
               AVal.Cls := PasStrCls(pskUni);
               AVal.Name := 'string';
+              // A WideChar compared with an AnsiChar literal or cast that
+              // is no character of the compiler code page: the constant
+              // is widened (W1063) - a named one is not said.
+              if not AConcat and (LO.Cls.Kind = pskChar) and LC.AnsiTyped and
+                 not LC.Named and (Length(LC.Text) = 1) and
+                 StrNoCPText(LC, LLB) and (Length(LLB) = 1) then
+                ALitMsg := Format(SW1063_WideningChar, [Ord(LLB[1])]);
             end;
           pskWide:
             begin
@@ -40536,7 +40656,7 @@ var
                 AVal.Cls := PasStrCls(pskShort, 0, 1 + LLen);
                 AVal.Name := 'ShortString';
               end
-              else if LC.AnsiTyped and LC.NoText then
+              else if LC.AnsiTyped and (LC.NoText or StrNoCPText(LC, LLB)) then
               begin
                 AVal.Cls := PasStrCls(pskAnsi);
                 AVal.Name := 'AnsiString';
@@ -40584,6 +40704,18 @@ var
                   AVal.Cls := PasStrCls(pskAnsi);
                   AVal.Name := 'AnsiString';
                 end;
+            end
+            // A Char array joined with a constant that stays a 1-byte
+            // string - one cast to it, two AnsiChar constants joined, or
+            // no text of the compiler code page: the sum is an AnsiString,
+            // with no row of its own (`U := A + AnsiString('ab')` is the
+            // assignment's W1057, `S := A + AnsiString('ab')` silent).
+            else if AConcat and (LO.Cls.Kind = pskCharArr) and
+                    LC.AnsiTyped and (LC.ShortTyped or
+                    (LC.NoText and (LC.RawLen > 0)) or StrNoCPText(LC, LLB)) then
+            begin
+              AVal.Cls := PasStrCls(pskAnsi);
+              AVal.Name := 'AnsiString';
             end
             else if not LC.NoText then
             begin
@@ -40673,6 +40805,7 @@ var
       LX, LRecX: TSemaXType;
       LAN: string;
       LTrue: Boolean;
+      LVMid, LVNode: Integer;
 
       // A constant whose text is not read - a cast of a constant, a true
       // constant naming one (System's sLineBreak): its own conversions are
@@ -40699,6 +40832,41 @@ var
         else
           Result.Text := 'aa';
         end;
+      end;
+
+      // The constant cast to a 1-byte type of the compiler code page that
+      // Opaque just read, its argument LArg: the bytes it holds - the
+      // argument's own, or its characters in the code page (an AnsiChar is
+      // the last byte: `AnsiChar(#$0100)` under UTF-8 is #$80). The
+      // managed locals are this routine's, not the caller's.
+      procedure CastBytes;
+      var
+        LInner: TStrVal;
+        LBytes: string;
+        LCP: Cardinal;
+      begin
+        LCP := StrClsX(LX, LAN).CodePage;
+        if (LCP <> 0) and (LCP <> LStrDefCP) then
+          Exit;
+        LInner := StrValueOf(LArg, ADepth + 1);
+        if not LInner.IsConst or (LInner.NoText and (LInner.RawLen = 0)) then
+          Exit;
+        if LInner.RawLen > 0 then
+          LBytes := Copy(LInner.Text, 1, LInner.RawLen)
+        else if LInner.AnsiTyped then
+          LBytes := LInner.Text
+        else
+          LBytes := PasEncodeAnsi(LStrDefCP, LInner.Text);
+        if LBytes = '' then
+          Exit;
+        if Length(Result.Text) = 1 then
+          LBytes := LBytes[Length(LBytes)];
+        Result.RawLen := Length(LBytes);
+        if (Length(Result.Text) > 1) and (Length(LBytes) = 1) then
+          Result.Text := LBytes + #0
+        else
+          Result.Text := LBytes;
+        Result.Name := LAN;
       end;
 
     begin
@@ -40741,12 +40909,28 @@ var
             begin
               Result.IsConst := True;
               Result.AnsiTyped := Result.AnsiTyped and not Result.Wide;
+              Result.Named := LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember];
               Exit;
             end;
             Result := Default(TStrVal);
             if LTrue then
             begin
+              // A true constant of this unit that is a cast (`K =
+              // AnsiChar(#$81)`): the cast's value.
+              ConstValueNodeX(AId, LCore, LVMid, LVNode);
+              if (LVMid = AId) and (LVNode <> NIL_NODE) and
+                 (LVNode <> LCore) and
+                 (LM.Tree.Nodes[LVNode].Kind = nkCall) then
+              begin
+                Result := StrValueOf(LVNode, ADepth + 1);
+                if Result.IsConst then
+                begin
+                  Result.Named := True;
+                  Exit;
+                end;
+              end;
               Opaque;
+              Result.Named := True;
               Exit;
             end;
           end;
@@ -40771,6 +40955,8 @@ var
                IsConstArgX(AId, LCore) then
             begin
               Opaque;
+              if Result.AnsiTyped then
+                CastBytes;
               Exit;
             end;
             if (LHead <> NIL_NODE) and
@@ -40890,7 +41076,8 @@ var
           // A RawByteString takes a wide constant, and an AnsiString one of
           // two characters or more, through a string - whatever it holds.
           if (ADst.CodePage = CPasRawCodePage) and (AVal.Wide or
-             (AVal.AnsiTyped and (Length(AVal.Text) > 1))) then
+             (AVal.AnsiTyped and not AVal.ShortTyped and
+              (Length(AVal.Text) > 1))) then
           begin
             if Length(AVal.Text) = 1 then
               LFrom := 'Char'
@@ -40949,7 +41136,7 @@ var
       LVal: TStrVal;
       LSteps: TPasStrSteps;
       LCap, LTok: Integer;
-      LSrcName: string;
+      LSrcName, LBytes: string;
       LUserX: TSemaXType;
     begin
       if not LStrWarn or (ASrc = NIL_NODE) or not XValid(ADstX) then
@@ -40989,10 +41176,11 @@ var
         // A 1-byte constant that is no text of a multi-byte compiler code
         // page (`#$E9` under UTF-8 or 932) stays 1-byte: widened where it
         // goes, with W1063 / W1064 for a Char / an array of Char.
-        if LVal.AnsiTyped and not LVal.NoText and
-           not PasAnsiBytesValid(LStrDefCP, LVal.Text) then
+        if LVal.AnsiTyped and StrNoCPText(LVal, LBytes) then
         begin
-          if Length(LVal.Text) = 1 then
+          if (LVal.RawLen > 0) and (LVal.Name <> '') then
+            LSrcName := LVal.Name
+          else if Length(LVal.Text) = 1 then
             LSrcName := 'AnsiChar'
           else
             LSrcName := 'AnsiString';
@@ -41003,10 +41191,12 @@ var
             pskWide:
               StrEmit(ASrc, LTok, 'W1057', Format(
                 SW1057_ImplicitStringCast, [LSrcName, 'WideString']));
+            // A named constant for a WideChar is not said (`W := K`).
             pskChar:
-              if Length(LVal.Text) = 1 then
+              if (Length(LVal.Text) = 1) and (Length(LBytes) = 1) and
+                 not LVal.Named then
                 StrEmit(ASrc, LTok, 'W1063', Format(
-                  SW1063_WideningChar, [Ord(LVal.Text[1])]));
+                  SW1063_WideningChar, [Ord(LBytes[1])]));
             pskCharArr:
               StrEmit(ASrc, LTok, 'W1064', SW1064_WideningString);
             pskAnsi:
@@ -41613,7 +41803,13 @@ var
         if (LDst.Kind in [pskAnsi, pskShort]) and
            (LDst.CodePage <> CPasUtf8CodePage) and
            not StrHolds(LVal, LDst, False) then
-          StrEmit(N, LTok, 'W1062', SW1062_NarrowingString);
+          StrEmit(N, LTok, 'W1062', SW1062_NarrowingString)
+        // A character constant cast to AnsiChar is narrowed by the cast
+        // (2.2.3): W1061 where the code page lacks it as one byte.
+        else if (LDst.Kind = pskAnsiChar) and not LVal.NoText and
+                (Length(LVal.Text) = 1) and not StrHolds(LVal, LDst, True) then
+          StrEmit(N, LTok, 'W1061', Format(SW1061_NarrowingChar,
+            [Ord(LVal.Text[1])]));
         Exit;
       end;
       if LVal.Cls.Kind = pskNone then
@@ -43553,6 +43749,7 @@ var
     begin
       Result := False;
       LWarn := False;
+      LCaseCutIn := False;
       // The fold before the constant test: it stops at 64 nested operators,
       // where the constant test walks a whole chain (10,000 terms in
       // TestOperatorChains).
@@ -43629,6 +43826,16 @@ var
           LVerdict := PasIntBounds(LV, LBig or IntConst64(ASrc), LBig, LOp);
         Result := (LVerdict = pibError) and (not LTyped or LCast);
         LWarn := (LVerdict = pibWarn) and LIntWarn;
+        // A label is compared in the selector's host: cut to its 1, 2 or 4
+        // bytes and read with its sign (`case B of 266:` for a `0..200` is
+        // 10) - W1018 only where that lies outside the subrange (5.3.2).
+        if ACase and Result and (LOp.Size in [1, 2, 4]) then
+        begin
+          LCut := LV and ((Int64(1) shl (8 * LOp.Size)) - 1);
+          if not LOp.Uns and (LCut >= Int64(1) shl (8 * LOp.Size - 1)) then
+            LCut := LCut - (Int64(1) shl (8 * LOp.Size));
+          LCaseCutIn := (LCut >= LOp.Lo) and (LCut <= LOp.Hi);
+        end;
       end
       else if LWide then
         Result := (LLo >= 0) and (LV < 0)
@@ -48186,7 +48393,7 @@ var
         LVLo, LVHi: Int64;
         LSeen: TArray<Int64>;   // pairs, LSeenLen used; grown by doubling
         LSeenLen: Integer;
-        LWide, LDup: Boolean;
+        LWide, LDup, LLoCutIn: Boolean;
         LLabN: Integer;
         LCovered, LHost: Int64;
         LFacts: TSemaOrdFacts;
@@ -48269,14 +48476,30 @@ var
             begin
               EmitAt(LM, LLo, 'E1012', SE1012_ConstViolatesBounds);
               // Outside a SUBRANGE selector: W1018 beside the error (5.3.2).
-              if LIntWarn and OrdFactsX(AId, NIL_NODE, LSelX).HasRange then
+              LLoCutIn := LCaseCutIn;
+              if LIntWarn and not LCaseCutIn and
+                 OrdFactsX(AId, NIL_NODE, LSelX).HasRange then
                 StrEmit(LLo, StrTokAfter(LLab), 'W1018', SW1018_CaseLabelRange);
+              // The high bound of a range is judged too (`266..267` over a
+              // `1..10`: 267 is 11); its E1012 right after the low bound's
+              // is the same row, which dcc says once.
+              if (LHi <> LLo) and
+                 ConstOutside(N, LSel, LHi, LSelX, False, True) then
+              begin
+                if not LLoCutIn then
+                  EmitAt(LM, LHi, 'E1012', SE1012_ConstViolatesBounds);
+                if LIntWarn and not LCaseCutIn and
+                   OrdFactsX(AId, NIL_NODE, LSelX).HasRange then
+                  StrEmit(LHi, StrTokAfter(LLab), 'W1018',
+                    SW1018_CaseLabelRange);
+              end;
             end
             else if (LHi <> LLo) and
                     ConstOutside(N, LSel, LHi, LSelX, False, True) then
             begin
               EmitAt(LM, LHi, 'E1012', SE1012_ConstViolatesBounds);
-              if LIntWarn and OrdFactsX(AId, NIL_NODE, LSelX).HasRange then
+              if LIntWarn and not LCaseCutIn and
+                 OrdFactsX(AId, NIL_NODE, LSelX).HasRange then
                 StrEmit(LHi, StrTokAfter(LLab), 'W1018', SW1018_CaseLabelRange);
             end
             else if Fold(LLo, LVLo) and Fold(LHi, LVHi) and

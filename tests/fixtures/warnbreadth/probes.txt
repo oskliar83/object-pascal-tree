@@ -26370,6 +26370,2748 @@ end.
 == p.dpr(57) W1012 Constant expression violates subrange bounds
 == p.dpr(58) W1012 Constant expression violates subrange bounds
 
+### s1_w1063cmp_cp932 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+
+### s1_w1063cmp_cp932_dcc32 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+
+### s1_w1063cmp_cp936 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(34) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(40) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(46) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+
+### s1_w1063cmp_cp936_dcc32 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(34) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(40) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(46) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+
+### s1_w1063cmp_cp65001 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(18) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(19) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(34) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(40) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(46) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(62) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(63) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(64) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+
+### s1_w1063cmp_cp65001_dcc32 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(18) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(19) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(22) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(28) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(34) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(40) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(46) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(52) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(58) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(62) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(63) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(64) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+
+### s1_w1063cmp_cp1252 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+
+### s1_w1063cmp_cp1252_dcc32 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  if W = #$80 then ;
+  if #$80 = W then ;
+  if (W = #$80) or (W = #$80) then ;
+  if W = #$81 then ;
+  if #$81 = W then ;
+  if (W = #$81) or (W = #$81) then ;
+  if W = #$82 then ;
+  if #$82 = W then ;
+  if (W = #$82) or (W = #$82) then ;
+  if W = #$8D then ;
+  if #$8D = W then ;
+  if (W = #$8D) or (W = #$8D) then ;
+  if W = #$9F then ;
+  if #$9F = W then ;
+  if (W = #$9F) or (W = #$9F) then ;
+  if W = #$A0 then ;
+  if #$A0 = W then ;
+  if (W = #$A0) or (W = #$A0) then ;
+  if W = #$A1 then ;
+  if #$A1 = W then ;
+  if (W = #$A1) or (W = #$A1) then ;
+  if W = #$B5 then ;
+  if #$B5 = W then ;
+  if (W = #$B5) or (W = #$B5) then ;
+  if W = #$C0 then ;
+  if #$C0 = W then ;
+  if (W = #$C0) or (W = #$C0) then ;
+  if W = #$DF then ;
+  if #$DF = W then ;
+  if (W = #$DF) or (W = #$DF) then ;
+  if W = #$E0 then ;
+  if #$E0 = W then ;
+  if (W = #$E0) or (W = #$E0) then ;
+  if W = #$E9 then ;
+  if #$E9 = W then ;
+  if (W = #$E9) or (W = #$E9) then ;
+  if W = #$F0 then ;
+  if #$F0 = W then ;
+  if (W = #$F0) or (W = #$F0) then ;
+  if W = #$FC then ;
+  if #$FC = W then ;
+  if (W = #$FC) or (W = #$FC) then ;
+  if W = #$FE then ;
+  if #$FE = W then ;
+  if (W = #$FE) or (W = #$FE) then ;
+  if W = #$FF then ;
+  if #$FF = W then ;
+  if (W = #$FF) or (W = #$FF) then ;
+  if W = #$7F then ;
+  if #$7F = W then ;
+  if (W = #$7F) or (W = #$7F) then ;
+  if W = #$41 then ;
+  if #$41 = W then ;
+  if (W = #$41) or (W = #$41) then ;
+  if W = #$00 then ;
+  if #$00 = W then ;
+  if (W = #$00) or (W = #$00) then ;
+  if W = #$20 then ;
+  if #$20 = W then ;
+  if (W = #$20) or (W = #$20) then ;
+end.
+
+### s1_w1064rep_cp932 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp932_dcc32 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp932 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp932_dcc32 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp936 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp936_dcc32 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp936 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp936_dcc32 rtl cp=936 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp950 rtl cp=950 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1064 Widening given AnsiString constant lost information
+== p.dpr(23) W1064 Widening given AnsiString constant lost information
+== p.dpr(26) W1064 Widening given AnsiString constant lost information
+
+### s1_w1064rep_cp950_dcc32 rtl cp=950 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(20) W1064 Widening given AnsiString constant lost information
+== p.dpr(23) W1064 Widening given AnsiString constant lost information
+== p.dpr(26) W1064 Widening given AnsiString constant lost information
+
+### s1_w1064plus_cp950 rtl cp=950 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp950_dcc32 rtl cp=950 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp65001 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1064 Widening given AnsiString constant lost information
+== p.dpr(18) W1064 Widening given AnsiString constant lost information
+== p.dpr(19) W1064 Widening given AnsiString constant lost information
+== p.dpr(20) W1064 Widening given AnsiString constant lost information
+== p.dpr(21) W1064 Widening given AnsiString constant lost information
+== p.dpr(22) W1064 Widening given AnsiString constant lost information
+== p.dpr(23) W1064 Widening given AnsiString constant lost information
+== p.dpr(24) W1064 Widening given AnsiString constant lost information
+== p.dpr(25) W1064 Widening given AnsiString constant lost information
+== p.dpr(26) W1064 Widening given AnsiString constant lost information
+== p.dpr(27) W1064 Widening given AnsiString constant lost information
+== p.dpr(28) W1064 Widening given AnsiString constant lost information
+== p.dpr(29) W1064 Widening given AnsiString constant lost information
+== p.dpr(30) W1064 Widening given AnsiString constant lost information
+== p.dpr(31) W1064 Widening given AnsiString constant lost information
+== p.dpr(32) W1064 Widening given AnsiString constant lost information
+== p.dpr(33) W1064 Widening given AnsiString constant lost information
+== p.dpr(34) W1064 Widening given AnsiString constant lost information
+== p.dpr(35) W1064 Widening given AnsiString constant lost information
+== p.dpr(36) W1064 Widening given AnsiString constant lost information
+== p.dpr(37) W1064 Widening given AnsiString constant lost information
+
+### s1_w1064rep_cp65001_dcc32 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1064 Widening given AnsiString constant lost information
+== p.dpr(18) W1064 Widening given AnsiString constant lost information
+== p.dpr(19) W1064 Widening given AnsiString constant lost information
+== p.dpr(20) W1064 Widening given AnsiString constant lost information
+== p.dpr(21) W1064 Widening given AnsiString constant lost information
+== p.dpr(22) W1064 Widening given AnsiString constant lost information
+== p.dpr(23) W1064 Widening given AnsiString constant lost information
+== p.dpr(24) W1064 Widening given AnsiString constant lost information
+== p.dpr(25) W1064 Widening given AnsiString constant lost information
+== p.dpr(26) W1064 Widening given AnsiString constant lost information
+== p.dpr(27) W1064 Widening given AnsiString constant lost information
+== p.dpr(28) W1064 Widening given AnsiString constant lost information
+== p.dpr(29) W1064 Widening given AnsiString constant lost information
+== p.dpr(30) W1064 Widening given AnsiString constant lost information
+== p.dpr(31) W1064 Widening given AnsiString constant lost information
+== p.dpr(32) W1064 Widening given AnsiString constant lost information
+== p.dpr(33) W1064 Widening given AnsiString constant lost information
+== p.dpr(34) W1064 Widening given AnsiString constant lost information
+== p.dpr(35) W1064 Widening given AnsiString constant lost information
+== p.dpr(36) W1064 Widening given AnsiString constant lost information
+== p.dpr(37) W1064 Widening given AnsiString constant lost information
+
+### s1_w1064plus_cp65001 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064plus_cp65001_dcc32 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+
+### s1_w1064rep_cp1252 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+
+### s1_w1064rep_cp1252_dcc32 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := #$80#$80#$80#$80;
+  A := AnsiString(#$80'x');
+  PS(AnsiString(#$80'x'));
+  A := #$81#$81#$81#$81;
+  A := AnsiString(#$81'x');
+  PS(AnsiString(#$81'x'));
+  A := #$9F#$9F#$9F#$9F;
+  A := AnsiString(#$9F'x');
+  PS(AnsiString(#$9F'x'));
+  A := #$A0#$A0#$A0#$A0;
+  A := AnsiString(#$A0'x');
+  PS(AnsiString(#$A0'x'));
+  A := #$E0#$E0#$E0#$E0;
+  A := AnsiString(#$E0'x');
+  PS(AnsiString(#$E0'x'));
+  A := #$E9#$E9#$E9#$E9;
+  A := AnsiString(#$E9'x');
+  PS(AnsiString(#$E9'x'));
+  A := #$FF#$FF#$FF#$FF;
+  A := AnsiString(#$FF'x');
+  PS(AnsiString(#$FF'x'));
+  A := #$41#$41#$41#$41;
+  A := AnsiString(#$41'x');
+  PS(AnsiString(#$41'x'));
+end.
+
+### s1_w1064plus_cp1252 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+
+### s1_w1064plus_cp1252_dcc32 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  A := 'xy' + #$80;
+  A := 'xy' + #$81;
+  A := 'xy' + #$9F;
+  A := 'xy' + #$A0;
+  A := 'xy' + #$E0;
+  A := 'xy' + #$E9;
+  A := 'xy' + #$FF;
+  A := 'xy' + #$41;
+end.
+
+### s1_w1063cast_cp932 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(77) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(78) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(79) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(80) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(81) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(83) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(84) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(85) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(86) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(87) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(89) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(90) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(91) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(92) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(93) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(95) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(96) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(97) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(98) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(99) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+
+### s1_w1063cast_cp932_dcc32 rtl cp=932 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(77) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(78) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(79) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(80) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(81) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(83) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(84) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(85) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(86) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(87) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(89) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(90) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(91) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(92) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(93) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(95) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(96) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(97) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(98) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(99) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+
+### s1_w1063cast_cp65001 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(18) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(19) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(62) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(63) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(65) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(66) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(67) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(68) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(69) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(71) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(72) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(73) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(74) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(75) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(77) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(78) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(79) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(80) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(81) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(83) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(84) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(85) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(86) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(87) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(89) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(90) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(91) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(92) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(93) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(95) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(96) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(97) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(98) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(99) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(101) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(102) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(103) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(104) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(105) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(107) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(108) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(109) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(110) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(111) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+
+### s1_w1063cast_cp65001_dcc32 rtl cp=65001 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+== p.dpr(15) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(17) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(18) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(19) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(20) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(21) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
+== p.dpr(23) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(24) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(25) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(26) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(27) W1063 Widening given AnsiChar constant (#$81) to WideChar lost information
+== p.dpr(29) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(30) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(31) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(32) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(33) W1063 Widening given AnsiChar constant (#$82) to WideChar lost information
+== p.dpr(35) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(36) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(37) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(38) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(39) W1063 Widening given AnsiChar constant (#$8D) to WideChar lost information
+== p.dpr(41) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(42) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(43) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(44) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(45) W1063 Widening given AnsiChar constant (#$9F) to WideChar lost information
+== p.dpr(47) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(48) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(49) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(50) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(51) W1063 Widening given AnsiChar constant (#$A0) to WideChar lost information
+== p.dpr(53) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(54) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(55) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(56) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(57) W1063 Widening given AnsiChar constant (#$A1) to WideChar lost information
+== p.dpr(59) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(60) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(61) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(62) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(63) W1063 Widening given AnsiChar constant (#$B5) to WideChar lost information
+== p.dpr(65) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(66) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(67) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(68) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(69) W1063 Widening given AnsiChar constant (#$C0) to WideChar lost information
+== p.dpr(71) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(72) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(73) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(74) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(75) W1063 Widening given AnsiChar constant (#$DF) to WideChar lost information
+== p.dpr(77) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(78) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(79) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(80) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(81) W1063 Widening given AnsiChar constant (#$E0) to WideChar lost information
+== p.dpr(83) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(84) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(85) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(86) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(87) W1063 Widening given AnsiChar constant (#$E9) to WideChar lost information
+== p.dpr(89) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(90) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(91) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(92) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(93) W1063 Widening given AnsiChar constant (#$F0) to WideChar lost information
+== p.dpr(95) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(96) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(97) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(98) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(99) W1063 Widening given AnsiChar constant (#$FC) to WideChar lost information
+== p.dpr(101) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(102) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(103) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(104) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(105) W1063 Widening given AnsiChar constant (#$FE) to WideChar lost information
+== p.dpr(107) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(108) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(109) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(110) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+== p.dpr(111) W1063 Widening given AnsiChar constant (#$FF) to WideChar lost information
+
+### s1_w1063cast_cp1252 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+
+### s1_w1063cast_cp1252_dcc32 rtl cp=1252 codes=W1063,W1064
+@@ p.dpr
+program p;
+const
+  CA: AnsiChar = #$81;
+  CB: AnsiChar = #$E9;
+  CS: AnsiString = #$81'x';
+  K1 = AnsiChar(#$81);
+type
+  TA = array[0..3] of Char;
+  TA1 = array[0..0] of Char;
+  TAA = array[0..3] of AnsiChar;
+var W: WideChar; A: TA; A1: TA1; AA: TAA; S: AnsiString; U: string; AC: AnsiChar; WA: array[0..2] of WideChar; i: Integer; C: Char;
+procedure PW(C: WideChar); begin end;
+procedure PC(const C: Char); begin end;
+procedure PS(const S: TA); begin end;
+function FW: WideChar; begin Result := #$81; end;
+begin
+  W := AnsiChar(#$80);
+  C := AnsiChar(#$80);
+  PW(AnsiChar(#$80));
+  WA[0] := AnsiChar(#$80);
+  if W = AnsiChar(#$80) then ;
+  U := AnsiChar(#$80);
+  W := AnsiChar(#$81);
+  C := AnsiChar(#$81);
+  PW(AnsiChar(#$81));
+  WA[0] := AnsiChar(#$81);
+  if W = AnsiChar(#$81) then ;
+  U := AnsiChar(#$81);
+  W := AnsiChar(#$82);
+  C := AnsiChar(#$82);
+  PW(AnsiChar(#$82));
+  WA[0] := AnsiChar(#$82);
+  if W = AnsiChar(#$82) then ;
+  U := AnsiChar(#$82);
+  W := AnsiChar(#$8D);
+  C := AnsiChar(#$8D);
+  PW(AnsiChar(#$8D));
+  WA[0] := AnsiChar(#$8D);
+  if W = AnsiChar(#$8D) then ;
+  U := AnsiChar(#$8D);
+  W := AnsiChar(#$9F);
+  C := AnsiChar(#$9F);
+  PW(AnsiChar(#$9F));
+  WA[0] := AnsiChar(#$9F);
+  if W = AnsiChar(#$9F) then ;
+  U := AnsiChar(#$9F);
+  W := AnsiChar(#$A0);
+  C := AnsiChar(#$A0);
+  PW(AnsiChar(#$A0));
+  WA[0] := AnsiChar(#$A0);
+  if W = AnsiChar(#$A0) then ;
+  U := AnsiChar(#$A0);
+  W := AnsiChar(#$A1);
+  C := AnsiChar(#$A1);
+  PW(AnsiChar(#$A1));
+  WA[0] := AnsiChar(#$A1);
+  if W = AnsiChar(#$A1) then ;
+  U := AnsiChar(#$A1);
+  W := AnsiChar(#$B5);
+  C := AnsiChar(#$B5);
+  PW(AnsiChar(#$B5));
+  WA[0] := AnsiChar(#$B5);
+  if W = AnsiChar(#$B5) then ;
+  U := AnsiChar(#$B5);
+  W := AnsiChar(#$C0);
+  C := AnsiChar(#$C0);
+  PW(AnsiChar(#$C0));
+  WA[0] := AnsiChar(#$C0);
+  if W = AnsiChar(#$C0) then ;
+  U := AnsiChar(#$C0);
+  W := AnsiChar(#$DF);
+  C := AnsiChar(#$DF);
+  PW(AnsiChar(#$DF));
+  WA[0] := AnsiChar(#$DF);
+  if W = AnsiChar(#$DF) then ;
+  U := AnsiChar(#$DF);
+  W := AnsiChar(#$E0);
+  C := AnsiChar(#$E0);
+  PW(AnsiChar(#$E0));
+  WA[0] := AnsiChar(#$E0);
+  if W = AnsiChar(#$E0) then ;
+  U := AnsiChar(#$E0);
+  W := AnsiChar(#$E9);
+  C := AnsiChar(#$E9);
+  PW(AnsiChar(#$E9));
+  WA[0] := AnsiChar(#$E9);
+  if W = AnsiChar(#$E9) then ;
+  U := AnsiChar(#$E9);
+  W := AnsiChar(#$F0);
+  C := AnsiChar(#$F0);
+  PW(AnsiChar(#$F0));
+  WA[0] := AnsiChar(#$F0);
+  if W = AnsiChar(#$F0) then ;
+  U := AnsiChar(#$F0);
+  W := AnsiChar(#$FC);
+  C := AnsiChar(#$FC);
+  PW(AnsiChar(#$FC));
+  WA[0] := AnsiChar(#$FC);
+  if W = AnsiChar(#$FC) then ;
+  U := AnsiChar(#$FC);
+  W := AnsiChar(#$FE);
+  C := AnsiChar(#$FE);
+  PW(AnsiChar(#$FE));
+  WA[0] := AnsiChar(#$FE);
+  if W = AnsiChar(#$FE) then ;
+  U := AnsiChar(#$FE);
+  W := AnsiChar(#$FF);
+  C := AnsiChar(#$FF);
+  PW(AnsiChar(#$FF));
+  WA[0] := AnsiChar(#$FF);
+  if W = AnsiChar(#$FF) then ;
+  U := AnsiChar(#$FF);
+  W := AnsiChar(#$7F);
+  C := AnsiChar(#$7F);
+  PW(AnsiChar(#$7F));
+  WA[0] := AnsiChar(#$7F);
+  if W = AnsiChar(#$7F) then ;
+  U := AnsiChar(#$7F);
+  W := AnsiChar(#$41);
+  C := AnsiChar(#$41);
+  PW(AnsiChar(#$41));
+  WA[0] := AnsiChar(#$41);
+  if W = AnsiChar(#$41) then ;
+  U := AnsiChar(#$41);
+  W := AnsiChar(#$00);
+  C := AnsiChar(#$00);
+  PW(AnsiChar(#$00));
+  WA[0] := AnsiChar(#$00);
+  if W = AnsiChar(#$00) then ;
+  U := AnsiChar(#$00);
+  W := AnsiChar(#$20);
+  C := AnsiChar(#$20);
+  PW(AnsiChar(#$20));
+  WA[0] := AnsiChar(#$20);
+  if W = AnsiChar(#$20) then ;
+  U := AnsiChar(#$20);
+end.
+
 ### m1_pop_alone codes=W1078,W1079
 @@ p.dpr
 program p;
@@ -31603,6 +34345,1316 @@ end.
 == p.dpr(48) W1018 Case label outside of range of case expression
 == p.dpr(49) W1012 Constant expression violates subrange bounds !
 == p.dpr(49) W1018 Case label outside of range of case expression
+
+### s2_w1018_method_second codes=W1018,W1012
+@@ p.dpr
+program p;
+type
+  TSub = 0..100000;
+  TC = class
+    FV: TSub;
+    procedure M;
+  end;
+var v: TSub;
+procedure TC.M;
+begin
+  case FV of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+begin
+end.
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_method_second_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type
+  TSub = 0..100000;
+  TC = class
+    FV: TSub;
+    procedure M;
+  end;
+var v: TSub;
+procedure TC.M;
+begin
+  case FV of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+begin
+end.
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_places codes=W1018,W1012
+@@ p.dpr
+program p;
+type
+  TSub = 0..100000;
+  TC = class
+    FV: TSub;
+    procedure M1;
+    procedure M2;
+    procedure M3;
+    procedure M4;
+    procedure M5;
+  end;
+var v: TSub;
+procedure TC.M1;
+begin
+  case v of 4294967296: ; end;
+end;
+procedure TC.M2;
+begin
+  case FV of 4294967296: ; end;
+end;
+procedure TC.M3;
+begin
+  case FV of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+procedure TC.M4;
+begin
+  case v of 4294967296: ; end;
+  case FV of 5000000000: ; end;
+end;
+procedure TC.M5;
+begin
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+  case v of 4294967297: ; end;
+  case v of 8589934592: ; end;
+  case v of 4295067296: ; end;
+  case v of 4295067297: ; end;
+end;
+procedure P1;
+begin
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+procedure P2;
+var L: TSub;
+begin
+  L := 1;
+  case L of 4294967296: ; end;
+  case L of 5000000000: ; end;
+  case L of 4294967296: ; end;
+end;
+begin
+  case v of 4294967296: ; end;
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end.
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(29) W1012 Constant expression violates subrange bounds !
+== p.dpr(29) W1018 Case label outside of range of case expression
+== p.dpr(33) W1012 Constant expression violates subrange bounds !
+== p.dpr(33) W1018 Case label outside of range of case expression
+== p.dpr(34) W1012 Constant expression violates subrange bounds !
+== p.dpr(35) W1012 Constant expression violates subrange bounds !
+== p.dpr(36) W1012 Constant expression violates subrange bounds !
+== p.dpr(37) W1012 Constant expression violates subrange bounds !
+== p.dpr(38) W1012 Constant expression violates subrange bounds !
+== p.dpr(38) W1018 Case label outside of range of case expression
+== p.dpr(42) W1012 Constant expression violates subrange bounds !
+== p.dpr(42) W1018 Case label outside of range of case expression
+== p.dpr(43) W1012 Constant expression violates subrange bounds !
+== p.dpr(49) W1012 Constant expression violates subrange bounds !
+== p.dpr(50) W1012 Constant expression violates subrange bounds !
+== p.dpr(50) W1018 Case label outside of range of case expression
+== p.dpr(51) W1012 Constant expression violates subrange bounds !
+== p.dpr(54) W1012 Constant expression violates subrange bounds !
+== p.dpr(55) W1012 Constant expression violates subrange bounds !
+== p.dpr(55) W1018 Case label outside of range of case expression
+== p.dpr(56) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_places_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type
+  TSub = 0..100000;
+  TC = class
+    FV: TSub;
+    procedure M1;
+    procedure M2;
+    procedure M3;
+    procedure M4;
+    procedure M5;
+  end;
+var v: TSub;
+procedure TC.M1;
+begin
+  case v of 4294967296: ; end;
+end;
+procedure TC.M2;
+begin
+  case FV of 4294967296: ; end;
+end;
+procedure TC.M3;
+begin
+  case FV of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+procedure TC.M4;
+begin
+  case v of 4294967296: ; end;
+  case FV of 5000000000: ; end;
+end;
+procedure TC.M5;
+begin
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+  case v of 4294967297: ; end;
+  case v of 8589934592: ; end;
+  case v of 4295067296: ; end;
+  case v of 4295067297: ; end;
+end;
+procedure P1;
+begin
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end;
+procedure P2;
+var L: TSub;
+begin
+  L := 1;
+  case L of 4294967296: ; end;
+  case L of 5000000000: ; end;
+  case L of 4294967296: ; end;
+end;
+begin
+  case v of 4294967296: ; end;
+  case v of 5000000000: ; end;
+  case v of 4294967296: ; end;
+end.
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(29) W1012 Constant expression violates subrange bounds !
+== p.dpr(29) W1018 Case label outside of range of case expression
+== p.dpr(33) W1012 Constant expression violates subrange bounds !
+== p.dpr(33) W1018 Case label outside of range of case expression
+== p.dpr(34) W1012 Constant expression violates subrange bounds !
+== p.dpr(35) W1012 Constant expression violates subrange bounds !
+== p.dpr(36) W1012 Constant expression violates subrange bounds !
+== p.dpr(37) W1012 Constant expression violates subrange bounds !
+== p.dpr(38) W1012 Constant expression violates subrange bounds !
+== p.dpr(38) W1018 Case label outside of range of case expression
+== p.dpr(42) W1012 Constant expression violates subrange bounds !
+== p.dpr(42) W1018 Case label outside of range of case expression
+== p.dpr(43) W1012 Constant expression violates subrange bounds !
+== p.dpr(49) W1012 Constant expression violates subrange bounds !
+== p.dpr(50) W1012 Constant expression violates subrange bounds !
+== p.dpr(50) W1018 Case label outside of range of case expression
+== p.dpr(51) W1012 Constant expression violates subrange bounds !
+== p.dpr(54) W1012 Constant expression violates subrange bounds !
+== p.dpr(55) W1012 Constant expression violates subrange bounds !
+== p.dpr(55) W1018 Case label outside of range of case expression
+== p.dpr(56) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_ranges codes=W1018,W1012
+@@ p.dpr
+program p;
+type TS = 1..10;
+var S: TS;
+begin
+  case S of 266..267: ; end;
+  case S of 5..20: ; end;
+  case S of 20..30: ; end;
+  case S of 261..266: ; end;
+  case S of 258..300: ; end;
+  case S of 0..5: ; end;
+  case S of 256..261: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(6) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1018 Case label outside of range of case expression
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_ranges_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type TS = 1..10;
+var S: TS;
+begin
+  case S of 266..267: ; end;
+  case S of 5..20: ; end;
+  case S of 20..30: ; end;
+  case S of 261..266: ; end;
+  case S of 258..300: ; end;
+  case S of 0..5: ; end;
+  case S of 256..261: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(6) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1018 Case label outside of range of case expression
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_host_s1 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 1..10;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1018 Case label outside of range of case expression
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+== p.dpr(27) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_s1_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 1..10;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1018 Case label outside of range of case expression
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+== p.dpr(27) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_b1 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..200;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_host_b1_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..200;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_host_si codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..1000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_si_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..1000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_wo codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..40000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_wo_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..40000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_i1 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..100000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1018 Case label outside of range of case expression
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_i1_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..100000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1018 Case label outside of range of case expression
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1018 Case label outside of range of case expression
+== p.dpr(20) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1018 Case label outside of range of case expression
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1018 Case label outside of range of case expression
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(23) W1018 Case label outside of range of case expression
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_ni codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -10..10;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1018 Case label outside of range of case expression
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_ni_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -10..10;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds !
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1012 Constant expression violates subrange bounds !
+== p.dpr(7) W1018 Case label outside of range of case expression
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1018 Case label outside of range of case expression
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1018 Case label outside of range of case expression
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1018 Case label outside of range of case expression
+== p.dpr(17) W1012 Constant expression violates subrange bounds !
+== p.dpr(17) W1018 Case label outside of range of case expression
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(24) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1012 Constant expression violates subrange bounds !
+== p.dpr(27) W1018 Case label outside of range of case expression
+== p.dpr(28) W1012 Constant expression violates subrange bounds !
+== p.dpr(28) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_nb codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -1000..1000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_host_nb_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -1000..1000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+
+### s2_w1018_cut_host_nw codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -40000..40000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(8) W1018 Case label outside of range of case expression
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1018 Case label outside of range of case expression
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_host_nw_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = -40000..40000;
+var V: T;
+begin
+  case V of 20: ; end;
+  case V of 266: ; end;
+  case V of 300: ; end;
+  case V of 65546: ; end;
+  case V of 100001: ; end;
+  case V of 4294967306: ; end;
+  case V of 4294967316: ; end;
+  case V of 4294968296: ; end;
+  case V of 4295067297: ; end;
+  case V of 5000000000: ; end;
+  case V of -4294967286: ; end;
+  case V of -4294967276: ; end;
+  case V of -20: ; end;
+  case V of 9223372036854775807: ; end;
+  case V of 2147483658: ; end;
+  case V of 4294967295: ; end;
+  case V of -2147483649: ; end;
+  case V of 4294967286: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of -246: ; end;
+  case V of 65526: ; end;
+  case V of -65546: ; end;
+  case V of 5..20: ; end;
+  case V of 266..267: ; end;
+end.
+== p.dpr(8) W1012 Constant expression violates subrange bounds !
+== p.dpr(8) W1018 Case label outside of range of case expression
+== p.dpr(9) W1012 Constant expression violates subrange bounds !
+== p.dpr(9) W1018 Case label outside of range of case expression
+== p.dpr(10) W1012 Constant expression violates subrange bounds !
+== p.dpr(11) W1012 Constant expression violates subrange bounds !
+== p.dpr(12) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1012 Constant expression violates subrange bounds !
+== p.dpr(13) W1018 Case label outside of range of case expression
+== p.dpr(14) W1012 Constant expression violates subrange bounds !
+== p.dpr(14) W1018 Case label outside of range of case expression
+== p.dpr(15) W1012 Constant expression violates subrange bounds !
+== p.dpr(16) W1012 Constant expression violates subrange bounds !
+== p.dpr(18) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1012 Constant expression violates subrange bounds !
+== p.dpr(19) W1018 Case label outside of range of case expression
+== p.dpr(20) W1012 Constant expression violates subrange bounds
+== p.dpr(21) W1012 Constant expression violates subrange bounds !
+== p.dpr(21) W1018 Case label outside of range of case expression
+== p.dpr(22) W1012 Constant expression violates subrange bounds
+== p.dpr(23) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1012 Constant expression violates subrange bounds !
+== p.dpr(25) W1018 Case label outside of range of case expression
+== p.dpr(26) W1012 Constant expression violates subrange bounds !
+== p.dpr(26) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_cardinal codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..3000000000; TS = 1..10;
+var V: T; S: TS;
+begin
+  case V of 9223372036854775807: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of 4294967296: ; end;
+  case V of 8589934591: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds
+== p.dpr(6) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds
+== p.dpr(8) W1012 Constant expression violates subrange bounds
+== p.dpr(8) W1018 Case label outside of range of case expression
+
+### s2_w1018_cut_cardinal_dcc32 codes=W1018,W1012
+@@ p.dpr
+program p;
+type T = 0..3000000000; TS = 1..10;
+var V: T; S: TS;
+begin
+  case V of 9223372036854775807: ; end;
+  case V of 18446744073709551615: ; end;
+  case V of 4294967296: ; end;
+  case V of 8589934591: ; end;
+end.
+== p.dpr(5) W1012 Constant expression violates subrange bounds
+== p.dpr(5) W1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds
+== p.dpr(6) W1018 Case label outside of range of case expression
+== p.dpr(7) W1012 Constant expression violates subrange bounds
+== p.dpr(8) W1012 Constant expression violates subrange bounds
+== p.dpr(8) W1018 Case label outside of range of case expression
 
 ### m5_units_many codes=W1078,W1079
 @@ p.dpr
@@ -55661,6 +59713,76 @@ end.
 == p.dpr(11) W1062 Narrowing given wide string constant lost information
 == p.dpr(13) W1062 Narrowing given wide string constant lost information
 == p.dpr(14) W1062 Narrowing given wide string constant lost information
+
+### p6_w1061_cast rtl cp=1252 codes=W1061
+@@ p.dpr
+program p;
+type TCy = type AnsiString(1251);
+var AC: AnsiChar; Wc: WideChar; Cy: TCy; A: AnsiString;
+procedure V0 ; begin AC := AnsiChar ( #$0100 ) ; end ;
+{$WARN CVT_WCHAR_TO_ACHAR OFF} procedure {$WARN CVT_WCHAR_TO_ACHAR ON} V1 ; begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure {$WARN CVT_WCHAR_TO_ACHAR OFF} V2 {$WARN CVT_WCHAR_TO_ACHAR ON} ; begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure V3 {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON} begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure V4 ; {$WARN CVT_WCHAR_TO_ACHAR OFF} begin {$WARN CVT_WCHAR_TO_ACHAR ON} AC := AnsiChar ( #$0100 ) ; end ;
+procedure V5 ; begin {$WARN CVT_WCHAR_TO_ACHAR OFF} AC {$WARN CVT_WCHAR_TO_ACHAR ON} := AnsiChar ( #$0100 ) ; end ;
+procedure V6 ; begin AC {$WARN CVT_WCHAR_TO_ACHAR OFF} := {$WARN CVT_WCHAR_TO_ACHAR ON} AnsiChar ( #$0100 ) ; end ;
+procedure V7 ; begin AC := {$WARN CVT_WCHAR_TO_ACHAR OFF} AnsiChar {$WARN CVT_WCHAR_TO_ACHAR ON} ( #$0100 ) ; end ;
+procedure V8 ; begin AC := AnsiChar {$WARN CVT_WCHAR_TO_ACHAR OFF} ( {$WARN CVT_WCHAR_TO_ACHAR ON} #$0100 ) ; end ;
+procedure V9 ; begin AC := AnsiChar ( {$WARN CVT_WCHAR_TO_ACHAR OFF} #$0100 {$WARN CVT_WCHAR_TO_ACHAR ON} ) ; end ;
+procedure V10 ; begin AC := AnsiChar ( #$0100 {$WARN CVT_WCHAR_TO_ACHAR OFF} ) {$WARN CVT_WCHAR_TO_ACHAR ON} ; end ;
+procedure V11 ; begin AC := AnsiChar ( #$0100 ) {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON} end ;
+procedure V12 ; begin AC := AnsiChar ( #$0100 ) ; {$WARN CVT_WCHAR_TO_ACHAR OFF} end {$WARN CVT_WCHAR_TO_ACHAR ON} ;
+procedure V13 ; begin AC := AnsiChar ( #$0100 ) ; end {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON}
+begin
+end.
+== p.dpr(4) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(5) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(6) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(7) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(8) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(9) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(10) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(11) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(12) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(13) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(14) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(16) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(17) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+
+### p6_w1061_cast_dcc32 rtl cp=1252 codes=W1061
+@@ p.dpr
+program p;
+type TCy = type AnsiString(1251);
+var AC: AnsiChar; Wc: WideChar; Cy: TCy; A: AnsiString;
+procedure V0 ; begin AC := AnsiChar ( #$0100 ) ; end ;
+{$WARN CVT_WCHAR_TO_ACHAR OFF} procedure {$WARN CVT_WCHAR_TO_ACHAR ON} V1 ; begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure {$WARN CVT_WCHAR_TO_ACHAR OFF} V2 {$WARN CVT_WCHAR_TO_ACHAR ON} ; begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure V3 {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON} begin AC := AnsiChar ( #$0100 ) ; end ;
+procedure V4 ; {$WARN CVT_WCHAR_TO_ACHAR OFF} begin {$WARN CVT_WCHAR_TO_ACHAR ON} AC := AnsiChar ( #$0100 ) ; end ;
+procedure V5 ; begin {$WARN CVT_WCHAR_TO_ACHAR OFF} AC {$WARN CVT_WCHAR_TO_ACHAR ON} := AnsiChar ( #$0100 ) ; end ;
+procedure V6 ; begin AC {$WARN CVT_WCHAR_TO_ACHAR OFF} := {$WARN CVT_WCHAR_TO_ACHAR ON} AnsiChar ( #$0100 ) ; end ;
+procedure V7 ; begin AC := {$WARN CVT_WCHAR_TO_ACHAR OFF} AnsiChar {$WARN CVT_WCHAR_TO_ACHAR ON} ( #$0100 ) ; end ;
+procedure V8 ; begin AC := AnsiChar {$WARN CVT_WCHAR_TO_ACHAR OFF} ( {$WARN CVT_WCHAR_TO_ACHAR ON} #$0100 ) ; end ;
+procedure V9 ; begin AC := AnsiChar ( {$WARN CVT_WCHAR_TO_ACHAR OFF} #$0100 {$WARN CVT_WCHAR_TO_ACHAR ON} ) ; end ;
+procedure V10 ; begin AC := AnsiChar ( #$0100 {$WARN CVT_WCHAR_TO_ACHAR OFF} ) {$WARN CVT_WCHAR_TO_ACHAR ON} ; end ;
+procedure V11 ; begin AC := AnsiChar ( #$0100 ) {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON} end ;
+procedure V12 ; begin AC := AnsiChar ( #$0100 ) ; {$WARN CVT_WCHAR_TO_ACHAR OFF} end {$WARN CVT_WCHAR_TO_ACHAR ON} ;
+procedure V13 ; begin AC := AnsiChar ( #$0100 ) ; end {$WARN CVT_WCHAR_TO_ACHAR OFF} ; {$WARN CVT_WCHAR_TO_ACHAR ON}
+begin
+end.
+== p.dpr(4) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(5) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(6) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(7) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(8) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(9) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(10) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(11) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(12) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(13) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(14) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(16) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
+== p.dpr(17) W1061 Narrowing given WideChar constant (#$0100) to AnsiChar lost information
 
 ### p8_w1037 codes=W1037 -W+FOR_LOOP_VAR_UNDEF
 @@ p.dpr

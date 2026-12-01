@@ -900,6 +900,19 @@ dcc reports and PasTree does not, unless it says otherwise:
   `'ShortString'`). A true constant that is one `#$80`..`#$FF` escape
   keeps the type Char outside an inline variable's inference (dcc: an
   AnsiChar; overload ranking reads the type).
+- *1-byte constants under a multi-byte compiler code page* (7.3.2) are
+  judged for a literal, a cast (`AnsiChar(#$81)`, `AnsiString(#$81'x')`), a
+  `+` of them and a true constant of the unit naming one. Not dcc's: a
+  cast constant declared in ANOTHER unit keeps no bytes (no W1057 / W1063 /
+  W1064 of them); `ShortString(#$81'x')` under a double-byte page, where
+  dcc says `W1057 from 'ShortString'` although the pair is a character;
+  `'' + #$81`, which dcc reads as a string of one character (PasTree: a
+  character - `'Char'` in a RawByteString's W1058, and a W1061 beside an
+  AnsiChar that dcc does not say); a lead byte that meets the next
+  operand's first byte across a `+` (`#$81 + 'xy'` under 950). A literal of
+  two escapes that a double-byte page reads as ONE character (`#$81#$81`
+  under 932) is still typed a string here: a false E2010 where a
+  character is expected, and no W1061 of that character.
 - W1068's row for a `var` argument and for `Inc` stands at the token after
   the argument; dcc's line is the same, the state position was probed for
   the assignment alone.
