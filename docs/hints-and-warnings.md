@@ -140,6 +140,33 @@ to the messages a stage has implemented; `-dccmsg` compares the text too.
 `-hints` / `-warnings` also run the harness's incremental comparison with the
 option on.
 
+### The settings matrix
+
+`tests/WarnSettingsSmoke` (`tests/fixtures/warnsettings/probes.txt`) takes
+every emitted id - 66 of them, W1025 through the custom-attribute probe -
+with one minimal source each (two instances of the construct, so a
+directive can stand before both, between them, or as a push / pop pair) and
+runs it through every way to set the id: dcc's default, `-W-NAME`,
+`-W+NAME`, `-W^NAME`, `-W-` / `-W^` / `-H-` / `-H+`, `{$WARN NAME ON|OFF|
+ERROR|DEFAULT}` before and between the instances, `{$WARNINGS OFF|ERROR}`,
+`{$HINTS OFF|ON}` (a hint answers to the last two and `-H` alone - the cross
+cases: `{$HINTS OFF}` does not silence a warning, `{$WARNINGS OFF}` and `-W-`
+do not silence a hint), the directive over a project switch in both
+directions, and `{$PUSHOPT}` .. `{$POPOPT}` restoring the state. Every
+expected row is dcc64's and dcc32's own, a row raised to an error is dcc's `E`
+row with its text, and a state is analyzed for Win64 and for Win32. A second
+leg writes a `.dproj` carrying the state as `DCC_<NAME>` / `DCC_Warnings` /
+`DCC_Hints` for eleven ids and needs the rows the command line gave (a
+value equal to the MSBuild task's default passes no switch, so it is
+compared with the state without one).
+
+A state where PasTree and dcc differ is left out of the fixture and listed in
+it as a `; known difference` comment: after the first warning raised to an
+error, dcc ends the unit's later messages of the uses clause, of a type
+section's second row (W1008), of the routine-end family (W1035 - W1037) and
+of W1018 / W1029, and PasTree goes on to raise the next one too. The ids keep
+their error states in single-instance cases (`W1035.1`).
+
 ## Hint directives: W1000 - W1007
 
 A use of a symbol declared `deprecated`, `library`, `platform` or
