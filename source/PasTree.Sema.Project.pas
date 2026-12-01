@@ -1671,6 +1671,10 @@ type
       used) of one model - spec 3.3.1, 11.2.1; see the implementation.
       Runs with the hint-directive pass; nothing with hints off. }
     procedure CheckUnusedHints(AId: Integer);
+    { DccErrorCut: what dcc leaves unsaid of one model once the unit holds
+      an error - a warning the settings raise is one (spec 1.3.6, "After an
+      error"). After the three checks above; see the implementation. }
+    procedure CutAfterError(AId: Integer);
     { SizeOf of a type and the ordinal of a constant for the hintuse stage,
       which runs a unit per worker: TypeSizeOf / ConstOrdinalOf without the
       project's fields - see the implementation. }
@@ -2158,8 +2162,14 @@ type
       first error. False, the default: such a body is judged like any other,
       and at most PAS_ROWS_PAST_ERROR of its rows are reported - an editor
       nearly always holds an error somewhere, and one false error of ours
-      would silence every true row below it. True: none is reported, as dcc
-      reports none - for a comparison with a compiler's log. }
+      would silence every true row below it; a warning the settings raise to
+      an error is reported wherever it stands. True: none is reported, as dcc
+      reports none - for a comparison with a compiler's log - and the rest
+      of what dcc leaves unsaid after an error goes with it (spec 1.3.6,
+      "After an error"; CutAfterError): a raised row is such an error, the
+      bodies after the one that holds it are silent, a message beside the
+      last one of its kind is dropped, nothing follows a `uses` entry the
+      compiler would stop at. }
     property DccErrorCut: Boolean read FDccErrorCut write FDccErrorCut;
     { dcc's -CC (a .dproj's DCC_ConsoleTarget): CONSOLE is defined in the
       main program's own text and in every unit, unless the program's last
@@ -14713,7 +14723,10 @@ var
                   if LResNames.IndexOf(LKey) < 0 then
                     LDoneKey := IntToStr(LJ.UnitId) + '.' + IntToStr(LJ.Sym) +
                       '.' + LKey;
-                  if (LDoneKey <> '') and (LDone.IndexOf(LDoneKey) < 0) then
+                  // LKey = '': the interface's unit is demoted, its text
+                  // not read (a module run) - no E2291 judged.
+                  if (LKey <> '') and (LDoneKey <> '') and
+                     (LDone.IndexOf(LDoneKey) < 0) then
                   begin
                     LDone.Add(LDoneKey);
                     LMissing := True;
@@ -19038,12 +19051,17 @@ type
   TCtxKind = (ckNone, ckRoutine, ckAnon, ckInit, ckFinal, ckMain);
   TUnusedHit = record
     Tok, StateTok, StateTok2, Node, Seq: Integer;
+    EndTok: Integer;          // DccErrorCut: the `end` of the row's own body
     Code, Msg: string;
   end;
 var
   LM: TPasSemaModel;
   LHits: TArray<TUnusedHit>;
   LHitN: Integer;
+  // DccErrorCut. LOwnEnd: the `end` of the body StateTokOf was asked of
+  // last, what AddHit notes. LCutEnd: the `end` of the first body one of
+  // whose rows the settings raise to an error (MaxInt: none) - CutRaised.
+  LOwnEnd, LCutEnd: Integer;
   LCand: TArray<Byte>;        // per symbol: 0 none, 1 local, 2 member
   LUsed: TArray<Boolean>;
   LCandN: Integer;
@@ -19052,7 +19070,7 @@ var
   LIfaceAll: TDictionary<Integer, Boolean>;
   LIfaceBuilt: Boolean;
   LOverrides: TDictionary<string, Boolean>;
-  LDotTok, LFinalEndTok, LFirstErrLine, LFirstErrFile: Integer;
+  LDotTok, LFinalEndTok, LFirstErrLine, LFirstErrCol, LFirstErrFile: Integer;
   LPastKey, LPastCnt: TArray<Integer>;   // FlushHits: rows said per body past the error
   LHasInit: Boolean;
   LRowsState: Integer;        // PrepareRows: 0 not asked, 1 ready, 2 no rows
@@ -19072,6 +19090,7 @@ var
     LHits[LHitN].Tok := ATok;
     LHits[LHitN].StateTok := Min(AStateTok, High(LM.Tree.Source.Visible));
     LHits[LHitN].StateTok2 := Min(AStateTok2, High(LM.Tree.Source.Visible));
+    LHits[LHitN].EndTok := LOwnEnd;
     LHits[LHitN].Seq := LHitN;
     LHits[LHitN].Code := ACode;
     LHits[LHitN].Msg := AMsg;
@@ -19385,6 +19404,11 @@ var
     LKind, LUpKind: TCtxKind;
     LCtx, LUpCtx: Integer;
   begin
+    if FDccErrorCut then
+      if AKind in [ckRoutine, ckAnon] then
+        LOwnEnd := BodyEnd(ACtx)
+      else
+        LOwnEnd := LFinalEndTok;
     LKind := AKind;
     LCtx := ACtx;
     while LKind in [ckRoutine, ckAnon] do
@@ -19419,7 +19443,8 @@ var
       Exit;
     if not TokenLineCol(LM, AEndTok, LFile, LLine, LCol) then
       Exit;
-    Result := (LFile = LFirstErrFile) and (LLine >= LFirstErrLine);
+    Result := (LFile = LFirstErrFile) and ((LLine > LFirstErrLine) or
+      ((LLine = LFirstErrLine) and (LCol >= LFirstErrCol)));
   end;
 
   // After the unit's first error dcc says no more of the routine-end
@@ -21838,11 +21863,26 @@ var
   var
     LCur, LUp, LBody: Integer;
     LWord: string;
-    LDirect, LQuiet, LHead: Boolean;
+    LDirect, LQuiet, LHead, LDeref: Boolean;
+
+    // A unit's or program's own variable named in a routine, a method, an
+    // anonymous method or the finalization part: there the deleted
+    // Initialize / Finalize still names it, and dcc says no H2164; in the
+    // initialization part and the main block it does not (spec 3.3.3).
+    function OwnVarInRoutine: Boolean;
+    var
+      LCtx: Integer;
+    begin
+      Result := (CtxOf(LM.Tree.Nodes[LM.Symbols[ASym].DeclNode].Parent,
+        LCtx) = ckNone) and (CtxOf(ANode, LCtx) in [ckRoutine, ckAnon,
+        ckFinal]);
+    end;
+
   begin
     Result := True;
     LCur := ANode;
     LDirect := True;
+    LDeref := False;
     // The name is the head of the designator so far (`V.F`, `V[0]`).
     LHead := True;
     // The designator so far computes nothing (the variable, a field of
@@ -21869,14 +21909,16 @@ var
             if LDirect and (LCur = ANode) and
                ((LWord = 'initialize') or (LWord = 'finalize')) and
                LocalNeedsNoFinal(ASym) then
-              Exit(False);
-            // And of a field or an element of it that needs none.
+              Exit(OwnVarInRoutine);
+            // And of a field or an element of it that needs none - what a
+            // pointer in the designator points at is no name of the
+            // variable anywhere.
             if LHead and (LCur <> ANode) and
                ((LWord = 'initialize') or (LWord = 'finalize')) and
                (LM.Tree.Nodes[LM.Tree.Nodes[LUp].FirstChild].NextSibling =
                 LCur) and (LM.Tree.Nodes[LCur].NextSibling = NIL_NODE) and
                (FinalArgKind(LCur) in [1, 2]) then
-              Exit(False);
+              Exit(not LDeref and OwnVarInRoutine);
             LHead := False;
             if LDirect and (LWord = 'low') then
               Exit(False);            if LDirect and (LCur = ANode) and
@@ -21904,6 +21946,7 @@ var
           begin
             LDirect := False;
             LQuiet := False;
+            LDeref := True;
           end;
         nkWithStmt:
           begin
@@ -22011,14 +22054,18 @@ var
       LNode := LM.Tree.Nodes[LNode].NextSibling;
     end;
     LFirstErrLine := 0;
+    LFirstErrCol := 0;
     LFirstErrFile := 0;
     for LIdx := 0 to High(LM.Diags) do
       if (LM.Diags[LIdx].Severity = svError) and (LM.Diags[LIdx].Line > 0) and
-         ((LFirstErrLine = 0) or (LM.Diags[LIdx].Line < LFirstErrLine)) and
+         ((LFirstErrLine = 0) or (LM.Diags[LIdx].Line < LFirstErrLine) or
+          ((LM.Diags[LIdx].Line = LFirstErrLine) and
+           (LM.Diags[LIdx].Col < LFirstErrCol))) and
          (LM.Diags[LIdx].Code <> '') and
          CharInSet(LM.Diags[LIdx].Code[1], ['E', 'F']) then
       begin
         LFirstErrLine := LM.Diags[LIdx].Line;
+        LFirstErrCol := LM.Diags[LIdx].Col;
         LFirstErrFile := LM.Diags[LIdx].FileId;
       end;
     LRowsState := 1;
@@ -22059,6 +22106,81 @@ var
       Inc(LPastCnt[LAt]);
   end;
 
+  // DccErrorCut, the routine-end rows once the settings raise one of them
+  // to an error (spec 1.3.6, "After an error"; dcc64 / dcc32 37.0,
+  // 2026-12-01, local/errcut). dcc judges the bodies in the order of their
+  // ends and judges none once an error is counted, but the body whose own
+  // row is that error is judged to its end: its rows stay, those of every
+  // body ending after it go. Within that body the rows come as dcc says
+  // them - W1037 from the last variable to the first, W1036, W1035, H2164 -
+  // and from its first error on a row beside the last one said, of its
+  // kind and on its line, is not said: a row about a variable has no
+  // column (two E1036 of one line are one row, two H2164 too), W1035 its
+  // own. The hits are in token order; a row left out loses its code.
+  procedure CutRaised;
+  const
+    CODES: array[0..3] of string = ('W1037', 'W1036', 'W1035', 'H2164');
+  var
+    LIdx, LAt, LPhase, LFile, LLine, LCol, LLastLine, LLastCol: Integer;
+    LSev, LLastSev: TPasSeverity;
+    LSeen, LHave: Boolean;
+
+    function EndRow(const AHit: TUnusedHit): Boolean;
+    begin
+      Result := (AHit.Code = 'H2164') or (AHit.Code = 'H2077') or
+        (AHit.Code = 'W1035') or (AHit.Code = 'W1036') or
+        (AHit.Code = 'W1037') or (AHit.Code = 'H2443') or
+        (AHit.Code = 'H2445') or
+        ((AHit.Code = 'H2135') and (AHit.StateTok <> AHit.Tok));
+    end;
+
+  begin
+    // Had the flow rows held an error, this flush is the later one.
+    LSeen := LCutEnd <> MaxInt;
+    if not LSeen then
+      for LIdx := 0 to LHitN - 1 do
+        if (LHits[LIdx].Code <> '') and (LHits[LIdx].Code[1] = 'W') and
+           (LHits[LIdx].EndTok >= 0) and (LHits[LIdx].EndTok < LCutEnd) and
+           EndRow(LHits[LIdx]) and LM.ReportsAt(LHits[LIdx].StateTok,
+             LHits[LIdx].Code, LSev) and (LSev = svError) then
+          LCutEnd := LHits[LIdx].EndTok;
+    if LCutEnd = MaxInt then
+      Exit;
+    for LIdx := 0 to LHitN - 1 do
+      if (LHits[LIdx].EndTok > LCutEnd) and EndRow(LHits[LIdx]) then
+        LHits[LIdx].Code := '';
+    LHave := False;
+    LLastSev := svHint;
+    LLastLine := 0;
+    LLastCol := 0;
+    for LPhase := 0 to High(CODES) do
+      for LAt := 0 to LHitN - 1 do
+      begin
+        if LPhase = 0 then
+          LIdx := LHitN - 1 - LAt
+        else
+          LIdx := LAt;
+        if (LHits[LIdx].EndTok <> LCutEnd) or
+           (LHits[LIdx].Code <> CODES[LPhase]) or
+           not LM.ReportsAt(LHits[LIdx].StateTok, LHits[LIdx].Code, LSev) or
+           not TokenLineCol(LM, LHits[LIdx].Tok, LFile, LLine, LCol) then
+          Continue;
+        if LPhase <> 2 then
+          LCol := 0;
+        if LSeen and LHave and (LSev = LLastSev) and (LLine = LLastLine) and
+           (Abs(LCol - LLastCol) <= 10) then
+        begin
+          LHits[LIdx].Code := '';
+          Continue;
+        end;
+        LSeen := LSeen or (LSev = svError);
+        LHave := True;
+        LLastSev := LSev;
+        LLastLine := LLine;
+        LLastCol := LCol;
+      end;
+  end;
+
   // The rows collected so far, in the order of their tokens, each under the
   // state of its token (and of its second one).
   procedure FlushHits;
@@ -22076,6 +22198,8 @@ var
         if Result = 0 then
           Result := ALeft.Seq - ARight.Seq;
       end));
+    if FDccErrorCut then
+      CutRaised;
     for LIdx := 0 to LHitN - 1 do
     begin
       if LHits[LIdx].Code = '' then
@@ -22220,7 +22344,7 @@ var
     LNoRetFirst: Boolean;       // W1035 was found by the first reading
     LNoRetTok: Integer;         // W1035's place: the first Exit or read
     LReported, LReported37, LHeldU: TFlowSet;
-    LEndTok, LFStateTok: Integer;
+    LEndTok, LFStateTok, LFOwnEnd: Integer;
     LHitOf: TArray<Integer>;
     LForAt: TArray<Integer>;    // per variable: the for loop that left it undefined
     LAsm: TArray<Integer>;      // the asm statements of the body
@@ -25093,6 +25217,7 @@ var
 
     procedure FlowHit(const ACode, AMsg: string; ANode, ATok: Integer);
     begin
+      LOwnEnd := LFOwnEnd;
       AddHit(ANode, ATok, LFStateTok, -1, ACode, AMsg);
     end;
 
@@ -26031,6 +26156,7 @@ var
       LFKind := AKind;
       LFCtx := ACtx;
       LFStateTok := StateTokOf(AKind, ACtx, LBodyEnd);
+      LFOwnEnd := LOwnEnd;
       if (LFStateTok < 0) or PastError(LBodyEnd) then
         Exit;
       LFStateTok := Min(LFStateTok, High(LM.Tree.Source.Visible));
@@ -28563,6 +28689,8 @@ begin
   LIfaceBuilt := False;
   LOverrides := nil;
   LRowsState := 0;
+  LOwnEnd := -1;
+  LCutEnd := MaxInt;
   LFoldHave := False;
   LFoldMissNode := NIL_NODE;
   LFoldMissDepth := 0;
@@ -28723,6 +28851,210 @@ begin
     LOverrides.Free;
   end;
   FlushHits;
+end;
+
+{ DccErrorCut: what dcc leaves unsaid once a unit holds an error (spec
+  1.3.6, "After an error"; dcc64 / dcc32 37.0, 2026-12-01, local/errcut). A
+  warning the settings raise is an error like any other. Over the unit's
+  finished rows, in the order of their places:
+  - a `uses` entry after the first error that names a unit read from source
+    stops the compiler (F2063): no row at or after it;
+  - the rows a pass of its own says at the end of a type section (the
+    second W1008) or of the unit (W1029) are not said once an error stands
+    before them - of several raised W1029 the first is that error;
+  - a row of the kind of the row said last (error, warning, hint), on its
+    line and at most ten columns from it, is not said.
+  The routine-end rows are CheckUnusedHints's (PastError, CutRaised): here
+  they only count as errors. The errors counted are the raised warnings
+  alone, and an error of another number is never dropped. The columns are the reported ones where dcc keeps its
+  own, and whether the compiler has built the unit a `uses` entry names
+  already is not known: both are as close as the rows allow. }
+procedure TPasSemaProject.CutAfterError(AId: Integer);
+var
+  LM: TPasSemaModel;
+  LOrder: TArray<Integer>;
+  LDrop: TArray<Boolean>;
+  LIdx, LAt, LOut, LLast, LNum: Integer;
+  LStopFile, LStopLine, LStopCol: Integer;
+  LSeen, LHave, LStopped, LAnyDrop, LRow, LErr: Boolean;
+
+  // A hint's or a warning's row, raised or not: its number (0: no such row).
+  function RowNumber(AIdx: Integer): Integer;
+  var
+    LCode: string;
+  begin
+    LCode := LM.Diags[AIdx].Code;
+    Result := 0;
+    if (Length(LCode) <> 5) or not CharInSet(LCode[1], ['W', 'H', 'E']) then
+      Exit;
+    Result := StrToIntDef(Copy(LCode, 2, 4), 0);
+    if (LCode[1] = 'E') and ((Result < 1000) or (Result > 1999)) then
+      Result := 0;
+  end;
+
+  // The errors counted here are the raised warnings alone: an error of
+  // another number may be one of ours that dcc does not print (a probe
+  // analyzed without the RTL), and it must not silence the rows after it.
+  function IsError(AIdx: Integer): Boolean;
+  begin
+    Result := (LM.Diags[AIdx].Severity = svError) and
+      (LM.Diags[AIdx].Code <> '') and (LM.Diags[AIdx].Code[1] = 'E') and
+      (RowNumber(AIdx) <> 0);
+  end;
+
+  function Before(ALine, ACol, ALine2, ACol2: Integer): Boolean;
+  begin
+    Result := (ALine < ALine2) or ((ALine = ALine2) and (ACol < ACol2));
+  end;
+
+  // The W1008 said at the end of the type section, past the class it names.
+  function SectionEnd(AIdx: Integer): Boolean;
+  var
+    LNode, LFile, LLine, LCol: Integer;
+  begin
+    LNode := LM.Diags[AIdx].DeclNode;
+    Result := (LNode >= 0) and (LNode <= High(LM.Tree.Nodes)) and
+      TokenLineCol(LM, LM.Tree.Nodes[LNode].LastToken, LFile, LLine,
+        LCol) and (LFile = LM.Diags[AIdx].FileId) and
+      Before(LLine, LCol, LM.Diags[AIdx].Line, LM.Diags[AIdx].Col);
+  end;
+
+  // The first `uses` entry past the error AIdx that names a unit read from
+  // source: where the compiler stops.
+  procedure FindStop(AIdx: Integer);
+  var
+    LUse, LFile, LLine, LCol: Integer;
+    LU: TPasSemaModel;
+  begin
+    for LUse := 0 to High(LM.UsesList) do
+    begin
+      if (LM.UsesList[LUse].UnitId < 0) or
+         (LM.UsesList[LUse].UnitId >= FModels.Count) then
+        Continue;
+      LU := FModels[LM.UsesList[LUse].UnitId];
+      if (LU = nil) or LU.Light or
+         (Length(LU.Tree.Source.FileNames) = 0) or
+         TPasSourceManager.IsDcuPath(LU.Tree.Source.FileNames[0]) then
+        Continue;
+      if not TokenLineCol(LM,
+           LM.Tree.NodeLeftmostVis(LM.UsesList[LUse].NameNode), LFile,
+           LLine, LCol) or (LFile <> LM.Diags[AIdx].FileId) or
+         not Before(LM.Diags[AIdx].Line, LM.Diags[AIdx].Col, LLine, LCol) then
+        Continue;
+      if (LStopLine = 0) or Before(LLine, LCol, LStopLine, LStopCol) then
+      begin
+        LStopFile := LFile;
+        LStopLine := LLine;
+        LStopCol := LCol;
+      end;
+    end;
+  end;
+
+begin
+  LM := FModels[AId];
+  if (LM = nil) or LM.Light or LM.Demoted or (LM.Tree.Nodes = nil) or
+     (LM.Tree.Source.Visible = nil) then
+    Exit;
+  LSeen := False;
+  for LIdx := 0 to LM.DiagCount - 1 do
+    if IsError(LIdx) then
+    begin
+      LSeen := True;
+      Break;
+    end;
+  if not LSeen then
+    Exit;
+  SetLength(LOrder, LM.DiagCount);
+  for LIdx := 0 to High(LOrder) do
+    LOrder[LIdx] := LIdx;
+  TArray.Sort<Integer>(LOrder, TComparer<Integer>.Construct(
+    function(const ALeft, ARight: Integer): Integer
+    begin
+      Result := LM.Diags[ALeft].FileId - LM.Diags[ARight].FileId;
+      if Result = 0 then
+        Result := LM.Diags[ALeft].Line - LM.Diags[ARight].Line;
+      if Result = 0 then
+        Result := LM.Diags[ALeft].Col - LM.Diags[ARight].Col;
+      if Result = 0 then
+        Result := ALeft - ARight;
+    end));
+  SetLength(LDrop, LM.DiagCount);
+  LSeen := False;
+  LHave := False;
+  LStopped := False;
+  LAnyDrop := False;
+  LLast := 0;
+  LStopFile := 0;
+  LStopLine := 0;
+  LStopCol := 0;
+  for LAt := 0 to High(LOrder) do
+  begin
+    LIdx := LOrder[LAt];
+    LNum := RowNumber(LIdx);
+    LRow := LNum <> 0;
+    LErr := IsError(LIdx);
+    if not LStopped and (LStopLine > 0) and
+       (LM.Diags[LIdx].FileId = LStopFile) and
+       not Before(LM.Diags[LIdx].Line, LM.Diags[LIdx].Col, LStopLine,
+         LStopCol) then
+      LStopped := True;
+    if LStopped then
+    begin
+      if LRow then
+      begin
+        LDrop[LIdx] := True;
+        LAnyDrop := True;
+      end;
+      Continue;
+    end;
+    // A routine-end row: judged where its body ends, not here.
+    if (LNum = 1035) or (LNum = 1036) or (LNum = 1037) or (LNum = 2077) or
+       (LNum = 2164) then
+    begin
+      LSeen := LSeen or LErr;
+      Continue;
+    end;
+    if LRow and LSeen and
+       ((LNum = 1029) or ((LNum = 1008) and SectionEnd(LIdx)) or
+        (LHave and (LM.Diags[LIdx].Severity = LM.Diags[LLast].Severity) and
+         (LM.Diags[LIdx].FileId = LM.Diags[LLast].FileId) and
+         (LM.Diags[LIdx].Line = LM.Diags[LLast].Line) and
+         (Abs(LM.Diags[LIdx].Col - LM.Diags[LLast].Col) <= 10))) then
+    begin
+      LDrop[LIdx] := True;
+      LAnyDrop := True;
+      Continue;
+    end;
+    LHave := True;
+    LLast := LIdx;
+    if LErr and not LSeen then
+    begin
+      LSeen := True;
+      FindStop(LIdx);
+    end;
+  end;
+  if not LAnyDrop then
+    Exit;
+  LOut := 0;
+  // The typer's own range of the rows (TyperDiagFrom..TyperDiagTo) moves
+  // with them; LStopFile and LStopLine are free to hold where it was.
+  LStopFile := LM.TyperDiagFrom;
+  LStopLine := LM.TyperDiagTo;
+  for LIdx := 0 to LM.DiagCount - 1 do
+    if LDrop[LIdx] then
+    begin
+      if LIdx < LStopFile then
+        Dec(LM.TyperDiagFrom);
+      if LIdx < LStopLine then
+        Dec(LM.TyperDiagTo);
+    end
+    else
+    begin
+      if LOut <> LIdx then
+        LM.Diags[LOut] := LM.Diags[LIdx];
+      Inc(LOut);
+    end;
+  LM.TruncateDiags(LOut);
 end;
 
 { 14.1.1 (dcc64 37.0, 2026-11-13): AAttr stands in an interface's first
@@ -52488,7 +52820,9 @@ begin
             GHintTextMissed := False;
             FModels[LIds[ASlot]].TruncateDiags(LCount);
             LAgain[ASlot] := True;
-          end;
+          end
+          else if FDccErrorCut then
+            CutAfterError(LIds[ASlot]);
         end,
         function(ASlot: Integer): Integer
         begin
