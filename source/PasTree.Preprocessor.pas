@@ -104,6 +104,9 @@ type
     // warnings state it was read in is TPasPreprocessed.WarnAfter(WarnSeq)
     // (W1078 answers to it, spec 1.3.6).
     WarnSeq: Integer;
+    // How many Messages rows stood before it: a row after a {$MESSAGE FATAL}
+    // is one dcc never reached.
+    MsgSeq: Integer;
     // For ppIfNeedsSemantics: exactly what this evaluation could not answer.
     // The distinction a later pass needs is UNVERIFIED versus CONFIRMED: a
     // `Declared(X)` guess becomes provably correct the moment a full symbol
@@ -386,7 +389,10 @@ type
   // One LIVE `{$MESSAGE}` directive dcc accepts (spec 1.3.6): its kind word
   // (none is a hint), its text with the quotes resolved, and WarnSeq - the
   // count of WarnRefs rows before it, the state it is reported under
-  // (TPasPreprocessed.WarnAfter). Retained across DemoteText.
+  // (TPasPreprocessed.WarnAfter). VisIndex is the visible token that follows
+  // it, as TPasWarnRef's: what a FATAL one cuts from. Unterminated: the
+  // literal ran into the end of its line (E2052, the text up to there).
+  // Retained across DemoteText.
   TPasMessageKind = (mkHint, mkWarn, mkError, mkFatal);
   TPasMessageRef = record
     FileId: Integer;
@@ -395,6 +401,8 @@ type
     Kind: TPasMessageKind;
     Text: string;
     WarnSeq: Integer;
+    VisIndex: Integer;
+    Unterminated: Boolean;
   end;
 
   // A hints / warnings directive dcc refuses (E1030: Text is the word it
@@ -404,7 +412,8 @@ type
   TPasRejectRef = record
     FileId: Integer;
     Start: Integer;
-    Number: Integer;      // 1030 or 1079
+    Number: Integer;      // 1030, 1079 or 2052 (a {$MESSAGE} literal its line ends)
+    MsgSeq: Integer;      // as TPasPPDiagnostic's
     Text: string;
     PushFile: Integer;
     PushStart: Integer;
@@ -569,6 +578,14 @@ type
       out ASeverity: TPasSeverity): Boolean;
     function MessageAfter(ASeq: Integer; AKind: Char; ANumber: Integer;
       out ASeverity: TPasSeverity): Boolean;
+    { Where dcc reads again after a final `end.` (spec 1.1.1): AFrom is the
+      offset just past that `.` in file AFileId. From there the text is
+      skipped as a conditional branch not taken is - conditionals matched,
+      no other directive read - up to the $ENDIF / $IFEND that closes the
+      OUTERMOST conditional open at the `end.`; the result is the offset
+      past it, or the file's length when none is open or it is never
+      closed. Reads the file's text: before DemoteText. }
+    function SkipAfterFinalEnd(AFileId, AFrom: Integer): Integer;
   end;
 
 const
@@ -705,6 +722,10 @@ type
     FRejects: TList<TPasRejectRef>;
     // The open {$PUSHOPT}s, beside FSwitchStack: file id, offset.
     FPushSites: TList<TPair<Integer, Integer>>;
+    // How many of them were open when the file being read began, less the
+    // ones it has popped since: a {$POPOPT} at that depth has no {$PUSHOPT}
+    // of its own file to match (W1078, 1.3.4).
+    FPushBase: Integer;
     FTouched: TPasOptions;   // what the directive being handled wrote
     FStartState: TPasOptState;
     FProgramFile: string;
@@ -1259,6 +1280,73 @@ begin
     Result := MessageAfter(WarnSeqAt(AVisIndex), AKind, ANumber, ASeverity);
 end;
 
+function TPasPreprocessed.SkipAfterFinalEnd(AFileId, AFrom: Integer): Integer;
+var
+  LSrc, LText: PChar;
+  LIdx, LLen, LNameLen, LOpen, LNest: Integer;
+  LKind: TPPDirKind;
+begin
+  Result := Length(Files[AFileId].Source);
+  LSrc := PChar(Pointer(Files[AFileId].Source));
+  if LSrc = nil then
+    Exit;
+  LOpen := 0;   // the conditionals open at AFrom
+  LNest := 0;   // the ones opened after it
+  for LIdx := 0 to High(Files[AFileId].Tokens) do
+  begin
+    if Files[AFileId].Tokens[LIdx].Kind <> tkDirective then
+      Continue;
+    if (Files[AFileId].Tokens[LIdx].Start >= AFrom) and (LOpen = 0) then
+      Exit;
+    // The directive's word, as TPasPreprocessor.HandleDirective isolates it.
+    LText := LSrc + Files[AFileId].Tokens[LIdx].Start;
+    LLen := Files[AFileId].Tokens[LIdx].Len;
+    if (LLen >= 2) and (LText^ = '{') then
+    begin
+      Inc(LText, 2);
+      Dec(LLen, 2);
+    end
+    else if (LLen >= 3) and (LText^ = '(') then
+    begin
+      Inc(LText, 3);
+      Dec(LLen, 3);
+    end;
+    while (LLen > 0) and (LText^ <= ' ') do
+    begin
+      Inc(LText);
+      Dec(LLen);
+    end;
+    LNameLen := 0;
+    while (LNameLen < LLen) and
+          CharInSet(LText[LNameLen], ['A'..'Z', 'a'..'z']) do
+      Inc(LNameLen);
+    LKind := ClassifyDirective(LText, LNameLen);
+    if Files[AFileId].Tokens[LIdx].Start < AFrom then
+      case LKind of
+        pdIfdef, pdIfndef, pdIf, pdIfopt:
+          Inc(LOpen);
+        pdEndif:
+          if LOpen > 0 then
+            Dec(LOpen);
+      end
+    else
+      case LKind of
+        pdIfdef, pdIfndef, pdIf, pdIfopt:
+          Inc(LNest);
+        pdEndif:
+          if LNest > 0 then
+            Dec(LNest)
+          else
+          begin
+            Dec(LOpen);
+            if LOpen = 0 then
+              Exit(Files[AFileId].Tokens[LIdx].Start +
+                Files[AFileId].Tokens[LIdx].Len);
+          end;
+      end;
+  end;
+end;
+
 function PasSemaSwitchMask(const ASwitches: TPasSwitchState): Integer;
 var
   LOpt: TPasOption;
@@ -1750,6 +1838,7 @@ begin
   LDiag.Len := ALen;
   LDiag.Detail := ADetail;
   LDiag.WarnSeq := FWarnRefs.Count;
+  LDiag.MsgSeq := FMessages.Count;
   LDiag.Unanswered := AUnanswered;
   FDiags.Add(LDiag);
 end;
@@ -1850,6 +1939,7 @@ begin
   FMessages.Clear;
   FRejects.Clear;
   FPushSites.Clear;
+  FPushBase := 0;
   FAppTypeEvents.Clear;
   // The host's $A / $Z start (the project's -$A4, -$Z4): an event at the
   // first token when it is not dcc's default, so AlignAt / MinEnumSizeAt
@@ -2474,6 +2564,15 @@ begin
   end
   else if LKind = pdPopopt then
   begin
+    // A snapshot the file did not push itself - its includer's - is W1078
+    // and is restored all the same; the row answers to the state before the
+    // restore (dcc 37.0: warnbreadth m5_i3 .. m5_i17, m5_s1 .. m5_s3).
+    if FSwitchStack.Count <= FPushBase then
+    begin
+      Diag(ppPopWithoutPush, AFileId, AToken.Start, AToken.Len);
+      if FSwitchStack.Count > 0 then
+        FPushBase := FSwitchStack.Count - 1;
+    end;
     if FSwitchStack.Count > 0 then
     begin
       // The snapshot back whole; the positional options through their
@@ -2491,9 +2590,7 @@ begin
       AddOptionRef(AFileId, AToken, orPop);
       if LWarnMoved then
         AddWarnRef(AFileId, AToken);
-    end
-    else
-      Diag(ppPopWithoutPush, AFileId, AToken.Start, AToken.Len);
+    end;
   end
   else if LKind = pdSwitch then
     DoSwitchGroup
@@ -2544,6 +2641,7 @@ begin
   LRef.PushFile := -1;
   LRef.PushStart := 0;
   LRef.WarnSeq := FWarnRefs.Count;
+  LRef.MsgSeq := FMessages.Count;
   FRejects.Add(LRef);
 end;
 
@@ -2564,6 +2662,7 @@ begin
   else
     LRef.Open := nil;
   LRef.WarnSeq := FWarnRefs.Count;
+  LRef.MsgSeq := FMessages.Count;
   FRejects.Add(LRef);
 end;
 
@@ -2641,15 +2740,45 @@ var
   LN, LId: Integer;
   LMsg: TPasMessageRef;
   LText: string;
+  LBroken: Boolean;
 begin
   LPos := 0;
   LBefore := FOpt.Warn;
+  // The argument is what the directive's FIRST line holds of it: a state
+  // word, an identifier or a text on a later line is not read - E1030, and
+  // for a text begun on the line E2052 with the text up to the line's end
+  // (dcc 37.0: warnbreadth m5_ml2 .. m5_ml12, m5_l1 .. m5_l6). INLINE is not
+  // probed for it.
+  LBroken := False;
+  if not SliceEqualsWord(AWord, AWordLen, 'INLINE') then
+  begin
+    LP := AWord + AWordLen;
+    while LP < AArg do
+    begin
+      if (LP^ = #10) or (LP^ = #13) then
+      begin
+        AArgLen := 0;
+        Break;
+      end;
+      Inc(LP);
+    end;
+    for LN := 0 to AArgLen - 1 do
+      if (AArg[LN] = #10) or (AArg[LN] = #13) then
+      begin
+        AArgLen := LN;
+        LBroken := True;
+        Break;
+      end;
+  end;
   if SliceEqualsWord(AWord, AWordLen, 'HINTS') then
   begin
     case StateWord of
       swOn: FOpt.Warn.Hints := True;
       swOff: FOpt.Warn.Hints := False;
     else
+      // Refused, and the hints are off all the same - `{$WARNINGS}` refused
+      // leaves the warnings as they were (dcc 37.0: warnbreadth m5_h1 .. m5_h10).
+      FOpt.Warn.Hints := False;
       AddReject(AFileId, AToken.Start, 1030, 'HINTS');
     end;
     Changed(LBefore);
@@ -2754,6 +2883,10 @@ begin
   LMsg.Len := AToken.Len;
   LMsg.Text := LText;
   LMsg.WarnSeq := FWarnRefs.Count;
+  LMsg.VisIndex := FVisibleCount;
+  LMsg.Unterminated := LBroken and (LPos >= AArgLen);
+  if LMsg.Unterminated then
+    AddReject(AFileId, AToken.Start, 2052, '');
   FMessages.Add(LMsg);
 end;
 
@@ -2839,16 +2972,21 @@ begin
   LBase := FCondBase;
   FCondBase := FCond.Count;
   FIncludePathStack.Add(LKey);
-  LPushDepth := FPushSites.Count;
+  LPushDepth := FPushBase;
+  FPushBase := FPushSites.Count;
   try
     ProcessFile(LNewId);
   finally
     FIncludePathStack.Delete(FIncludePathStack.Count - 1);
   end;
   // A {$PUSHOPT} the include opened and left open: W1079 at its end, though
-  // the includer may still close it.
-  if not FStopped and (FPushSites.Count > LPushDepth) then
+  // the includer may still close it - which is no W1078 there: what an
+  // include leaves open is its includer's. What the include popped of its
+  // includer's is gone for the includer too.
+  if not FStopped and (FPushSites.Count > FPushBase) then
     NoteOpenPush(LNewId);
+  if FPushBase > LPushDepth then
+    FPushBase := LPushDepth;
   // A conditional the include opened and left open: dcc's E2280, at the
   // include (F22). It stays open here and the includer may close it. Not
   // after a stop inside the include (StopAtImplementation).

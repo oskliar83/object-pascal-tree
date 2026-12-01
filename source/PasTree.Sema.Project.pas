@@ -11472,7 +11472,12 @@ begin
     EmitAt(AModel, ANode, 'W1074', AMsg);
     Exit;
   end;
+  // Read at the attribute's own first token - past a target word and its
+  // `:` (`[assembly {OFF} : {ON} Zork]` warns, dcc 37.0).
   LTok := AModel.Tree.Nodes[ANode].FirstToken;
+  if (nfAttrTarget in AModel.Tree.Nodes[ANode].Flags) and
+     (LTok + 2 <= AModel.Tree.Nodes[ANode].LastToken) then
+    Inc(LTok, 2);
   if not EmitWarnAt(AModel, ANode, LTok, 'W1074', AMsg) then
     EmitWarnAt(AModel, ANode, LTok, 'W1025',
       'W1025 Unsupported language feature: ''custom attribute''');
@@ -13796,9 +13801,10 @@ var
   LKind: TPasNodeKind;
   LResult: Boolean;
 begin
+  // Without TCustomAttribute (an analysis that holds no System) what is no
+  // name and what names no type is W1074 still - only the class checks
+  // below need it.
   LCustomAttrX := ResolveCustomAttributeX(AId);
-  if not XValid(LCustomAttrX) then
-    Exit;
   LM := FModels[AId];
   for LNode := 0 to High(LM.Tree.Nodes) do
   begin
@@ -13876,6 +13882,8 @@ begin
         end;
       end;
     end;
+    if not XValid(LCustomAttrX) then
+      Continue;
     LAttrX := ResolveTypeExpr(AId, LRef);
     if not XValid(LAttrX) then
       Continue;
