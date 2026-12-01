@@ -460,8 +460,11 @@ begin
     ']', Marks(LPre) = 'WWWWW-W');
   LPre := PP('M1 {$HINTS OFF} M2 {$HINTS ON} M3 {$HINTS ERROR} M4 {$HINTS +} M5 ' +
     '{$HINTS} M6 {$HINTS DEFAULT} M7 {$WARNINGS OFF} M8 {$hints off} M9');
-  Ok('$HINTS: ON / OFF alone, independent of $WARNINGS [' +
-    Marks(LPre, 'H2164') + ']', Marks(LPre, 'H2164') = 'H-HHHHHH-');
+  // A $HINTS dcc refuses switches the hints OFF (dcc64 and dcc32 37.0,
+  // 2026-12-01: warnbreadth m5_h1 .. m5_h9) - a refused $WARNINGS changes
+  // nothing, above.
+  Ok('$HINTS: ON / OFF, a refused one is OFF, independent of $WARNINGS [' +
+    Marks(LPre, 'H2164') + ']', Marks(LPre, 'H2164') = 'H-H------');
   // The position rule: a directive before the token counts, one after it
   // does not; with no token between them the order of the directives does.
   LPre := PP('{$WARN SYMBOL_DEPRECATED OFF}{$WARN SYMBOL_DEPRECATED ON} M1 ' +

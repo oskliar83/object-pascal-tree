@@ -588,6 +588,11 @@ type
     // Empty: none, and the three warnings older than the option (W1011,
     // W1074, W1078) are emitted unconditionally as they always were.
     ReportOptions: TPasReportOptions;
+    // A live $MESSAGE FATAL stops dcc (spec 1.3.6): no hint and no warning
+    // read at a token after it is reported. 0: none; else the visible index
+    // of the token that follows the directive, plus one. Set by
+    // AddParseDiags.
+    FatalCut: Integer;
     // Hint directives (spec 2.5.2), filled by StampHintFlags for a model that
     // reports warnings and empty otherwise. UnitHints: the unit heading's
     // (`unit U deprecated;`), as SemaHintFlags members. HintTexts: symbol ->
@@ -4094,6 +4099,8 @@ begin
   else
     Exit(True);
   end;
+  if (FatalCut > 0) and (AVisIndex >= FatalCut - 1) then
+    Exit(False);
   Result := Tree.Source.MessageAt(AVisIndex, LKind, LNumber, ASeverity);
 end;
 
@@ -4597,12 +4604,115 @@ end;
 procedure TPasSemaModel.AddParseDiags(const ADiags: TArray<TPasParseDiag>);
 var
   LIdx, LTok, LLine, LCol, LFile, LAfterEnd, LSeq, LPushFile, LPushStart,
-    LDotAt: Integer;
+    LFatal, LOpenCount: Integer;
   LSev: TPasSeverity;
   LCode, LMsg: string;
   LVis: TPasVisibleToken;
   LDiag: TPasPPDiagnostic;
+  // What dcc does not read after the final `end.` (spec 1.1.1): in the
+  // file LTailFile, from LTailFrom to LTailTo, and again past the first
+  // token after that (LTailText) - with every file included from there.
+  LTailState, LTailDot, LTailFile, LTailFrom, LTailTo, LTailText: Integer;
+  LUnreadFile: TArray<Boolean>;
+  LOpen: TArray<TPair<Integer, Integer>>;
+  LMainRow, LTailPop: Boolean;
+
+  // Is the offset AStart of the file LTailFile, at or behind LTailFrom, in
+  // the text not read? Where the skipped text ends is asked for here, by
+  // the first directive that stands behind the `end.` - a scan of the
+  // file's tokens no other unit pays.
+  function InTail(AStart: Integer): Boolean;
+  var
+    LAt: Integer;
+    LTextTok: TPasToken;
+  begin
+    if LTailTo < 0 then
+    begin
+      LTailTo := Tree.Source.SkipAfterFinalEnd(LTailFile, LTailFrom);
+      LTailText := MaxInt;
+      for LAt := LTailDot + 1 to High(Tree.Source.Visible) - 1 do
+        if Tree.Source.Visible[LAt].FileId = LTailFile then
+        begin
+          LTextTok := Tree.Source.Files[LTailFile].Tokens[
+            Tree.Source.Visible[LAt].TokenIndex];
+          if LTextTok.Start >= LTailTo then
+          begin
+            LTailText := LTextTok.Start;
+            Break;
+          end;
+        end;
+    end;
+    Result := (AStart < LTailTo) or (AStart > LTailText);
+  end;
+
+  procedure PrepareTail;
+  var
+    LAt, LBy, LInc: Integer;
+    LDotVis: TPasVisibleToken;
+    LDotTok: TPasToken;
+  begin
+    LTailState := 2;
+    if (Length(Tree.Nodes) = 0) or (Length(Tree.Source.Visible) = 0) then
+      Exit;
+    LTailDot := Tree.Nodes[0].LastToken - 1;   // the `.`
+    if (LTailDot < 1) or (LTailDot > High(Tree.Source.Visible)) or
+       not Tree.Source.VisibleTextEquals(LTailDot, '.') or
+       not Tree.Source.VisibleTextEquals(LTailDot - 1, 'end') then
+      Exit;
+    LDotVis := Tree.Source.Visible[LTailDot];
+    LTailFile := LDotVis.FileId;
+    LDotTok := Tree.Source.Files[LTailFile].Tokens[LDotVis.TokenIndex];
+    LTailFrom := LDotTok.Start + LDotTok.Len;
+    LTailTo := -1;
+    LTailState := 1;
+    // The files included from the text not read, and from those.
+    for LAt := 0 to High(Tree.Source.IncludeRefs) do
+    begin
+      LBy := Tree.Source.IncludeRefs[LAt].FileId;
+      LInc := Tree.Source.IncludeRefs[LAt].IncludedFileId;
+      if (LInc <= 0) or (LInc > High(Tree.Source.Files)) or (LBy < 0) or
+         (LBy > High(Tree.Source.Files)) then
+        Continue;
+      if ((LBy = LTailFile) and
+          (Tree.Source.IncludeRefs[LAt].Start >= LTailFrom) and
+          InTail(Tree.Source.IncludeRefs[LAt].Start)) or
+         ((LBy <= High(LUnreadFile)) and LUnreadFile[LBy]) then
+      begin
+        if LUnreadFile = nil then
+          SetLength(LUnreadFile, Length(Tree.Source.Files));
+        LUnreadFile[LInc] := True;
+      end;
+    end;
+  end;
+
+  // Is the directive at AStart of file AFile one dcc does not read?
+  function Unread(AFile, AStart: Integer): Boolean;
+  begin
+    if LTailState = 0 then
+      PrepareTail;
+    if LTailState <> 1 then
+      Exit(False);
+    if AFile = LTailFile then
+      Result := (AStart >= LTailFrom) and InTail(AStart)
+    else
+      Result := (AFile >= 0) and (AFile <= High(LUnreadFile)) and
+        LUnreadFile[AFile];
+  end;
+
 begin
+  LTailState := 0;
+  // The first {$MESSAGE FATAL} dcc reads: the compile stops there.
+  FatalCut := 0;
+  LFatal := MaxInt;
+  for LIdx := 0 to High(Tree.Source.Messages) do
+    if (Tree.Source.Messages[LIdx].Kind = mkFatal) and
+       not Unread(Tree.Source.Messages[LIdx].FileId,
+         Tree.Source.Messages[LIdx].Start) then
+    begin
+      LFatal := LIdx;
+      FatalCut := Tree.Source.Messages[LIdx].VisIndex + 1;
+      Break;
+    end;
   if ReportOptions * [roWarnings, roHints] <> [] then
     StampHintFlags;
   ParseDiags := ParseDiags + ADiags;   // for a parse-donor hit - see ParseDiags
@@ -4651,7 +4761,7 @@ begin
       AddDiag(MakeDiag(LCode, LMsg, NIL_NODE, LFile, LLine, LCol));
     end;
   LTok := TextAfterFinalEnd(LFile);
-  if LTok >= 0 then
+  if (LTok >= 0) and (LFatal = MaxInt) then
   begin
     Tree.Source.Files[LFile].OffsetToLineCol(LTok, LLine, LCol);
     if not (roWarnings in ReportOptions) then
@@ -4747,6 +4857,20 @@ begin
     else
       Continue;
     end;
+    // Not from the text after the final `end.`, where dcc matches the
+    // conditionals and reads nothing else (1.1.1); nor a W1078 after a
+    // {$MESSAGE FATAL}.
+    if not (LDiag.Code in [ppUnbalancedElse, ppUnbalancedEndif,
+         ppUnterminatedConditional, ppWrongConditionalEnd]) and
+       Unread(LDiag.FileId, LDiag.Start) then
+      Continue;
+    // An include named anywhere behind the `end.` is not looked for.
+    if (LDiag.Code in [ppIncludeNotFound, ppIncludeCycle]) and
+       (LTailState = 1) and (LDiag.FileId = LTailFile) and
+       (LDiag.Start >= LTailFrom) then
+      Continue;
+    if (LDiag.Code = ppPopWithoutPush) and (LDiag.MsgSeq > LFatal) then
+      Continue;
     Tree.Source.Files[LDiag.FileId].OffsetToLineCol(LDiag.Start, LLine, LCol);
     if (LDiag.Code = ppPopWithoutPush) and (roWarnings in ReportOptions) then
     begin
@@ -4761,11 +4885,17 @@ begin
   // $MESSAGE (1.3.6), only for a host that asked for hints or warnings: no
   // kind word or HINT is H1054, WARN W1054 - each under the state it was
   // read in, MESSAGE_DIRECTIVE included - ERROR E1054 and FATAL F1054.
+  // None after the final `end.`, none after a FATAL one; of a text its
+  // line's end cut short (E2052 below) dcc shows no error row beside the
+  // E2052 - the FATAL one it does.
   if ReportOptions <> [] then
     for LIdx := 0 to High(Tree.Source.Messages) do
     begin
+      if LIdx > LFatal then
+        Break;
       LFile := Tree.Source.Messages[LIdx].FileId;
-      if (LFile < 0) or (LFile > High(Tree.Source.Files)) then
+      if (LFile < 0) or (LFile > High(Tree.Source.Files)) or
+         Unread(LFile, Tree.Source.Messages[LIdx].Start) then
         Continue;
       case Tree.Source.Messages[LIdx].Kind of
         mkHint: LCode := 'H1054';
@@ -4775,6 +4905,9 @@ begin
         LCode := 'F1054';
       end;
       if not ReportsAfter(Tree.Source.Messages[LIdx].WarnSeq, LCode, LSev) then
+        Continue;
+      if Tree.Source.Messages[LIdx].Unterminated and (LSev = svError) and
+         (Tree.Source.Messages[LIdx].Kind <> mkFatal) then
         Continue;
       Tree.Source.Files[LFile].OffsetToLineCol(
         Tree.Source.Messages[LIdx].Start, LLine, LCol);
@@ -4786,61 +4919,103 @@ begin
   // settings -, W1079 where a file ends with a {$PUSHOPT} open - on the line
   // after its last, under the state at its end, naming the line of the
   // innermost one.
+  LMainRow := False;
   if ReportOptions <> [] then
     for LIdx := 0 to High(Tree.Source.Rejects) do
     begin
       LFile := Tree.Source.Rejects[LIdx].FileId;
-      if (LFile < 0) or (LFile > High(Tree.Source.Files)) then
+      if (LFile < 0) or (LFile > High(Tree.Source.Files)) or
+         (Tree.Source.Rejects[LIdx].MsgSeq > LFatal) then
         Continue;
-      if Tree.Source.Rejects[LIdx].Number = 1030 then
+      if Tree.Source.Rejects[LIdx].Number <> 1079 then
       begin
+        if Unread(LFile, Tree.Source.Rejects[LIdx].Start) then
+          Continue;
         Tree.Source.Files[LFile].OffsetToLineCol(
           Tree.Source.Rejects[LIdx].Start, LLine, LCol);
-        AddDiag(MakeDiag('E1030', Format('E1030 Invalid compiler directive: ' +
-          '''%s''', [Tree.Source.Rejects[LIdx].Text]), NIL_NODE, LFile, LLine,
-          LCol));
+        if Tree.Source.Rejects[LIdx].Number = 2052 then
+          AddDiag(MakeDiag('E2052', 'E2052 Unterminated string', NIL_NODE,
+            LFile, LLine, LCol))
+        else
+          AddDiag(MakeDiag('E1030', Format('E1030 Invalid compiler ' +
+            'directive: ''%s''', [Tree.Source.Rejects[LIdx].Text]), NIL_NODE,
+            LFile, LLine, LCol));
         Continue;
       end;
-      if not (roWarnings in ReportOptions) or
+      // The main file's row is the replay's, below.
+      if LFile = 0 then
+      begin
+        LMainRow := True;
+        Continue;
+      end;
+      if not (roWarnings in ReportOptions) or Unread(LFile, 0) or
          (Tree.Source.Rejects[LIdx].PushFile < 0) or
          (Tree.Source.Rejects[LIdx].PushFile > High(Tree.Source.Files)) or
          not ReportsAfter(Tree.Source.Rejects[LIdx].WarnSeq, 'W1079', LSev) then
         Continue;
       LPushFile := Tree.Source.Rejects[LIdx].PushFile;
       LPushStart := Tree.Source.Rejects[LIdx].PushStart;
-      if LFile = 0 then
-      begin
-        // The main file: of the open ones the innermost written before the
-        // final `end.` - what follows it dcc does not read.
-        LTok := High(Tree.Source.Visible);
-        while (LTok > 0) and (Tree.Source.VisibleKind(LTok) <> tkDot) do
-          Dec(LTok);
-        LDotAt := MaxInt;
-        if (LTok > 0) and (Tree.Source.Visible[LTok].FileId = 0) then
-          LDotAt := Tree.Source.Files[0].Tokens[
-            Tree.Source.Visible[LTok].TokenIndex].Start;
-        LPushFile := -1;
-        for LSeq := High(Tree.Source.Rejects[LIdx].Open) downto 0 do
-          if (Tree.Source.Rejects[LIdx].Open[LSeq].Key <> 0) or
-             (Tree.Source.Rejects[LIdx].Open[LSeq].Value < LDotAt) then
-          begin
-            LPushFile := Tree.Source.Rejects[LIdx].Open[LSeq].Key;
-            LPushStart := Tree.Source.Rejects[LIdx].Open[LSeq].Value;
-            Break;
-          end;
-        if (LPushFile < 0) or (LPushFile > High(Tree.Source.Files)) then
-          Continue;
-      end;
       Tree.Source.Files[LPushFile].OffsetToLineCol(LPushStart, LAfterEnd, LCol);
       Tree.Source.Files[LFile].OffsetToLineCol(
         Length(Tree.Source.Files[LFile].Source), LLine, LCol);
-      // dcc counts the main file's end one line further than an include's.
-      if LFile = 0 then
-        Inc(LLine);
       AddDiag(MakeWarnDiag('W1079', Format('W1079 Previous {$PUSHOPT} on ' +
         'line %d not restored', [LAfterEnd]), LSev, NIL_NODE, LFile, LLine,
         1));
     end;
+  // The unit's own W1079: the innermost {$PUSHOPT} open at its end, of the
+  // directives dcc read - a {$PUSHOPT} or a {$POPOPT} after the final
+  // `end.` is not one (`{$PUSHOPT} begin end. {$POPOPT}` warns), and the
+  // state is the one before the first directive not read. Replayed from
+  // OptionRefs when the preprocessor saw one open, or when a {$POPOPT} it
+  // took stands in the text not read.
+  if not (roWarnings in ReportOptions) or (LFatal < MaxInt) then
+    Exit;
+  LTailPop := False;
+  if not LMainRow then
+    for LIdx := High(Tree.Source.OptionRefs) downto 0 do
+      if (Tree.Source.OptionRefs[LIdx].Kind = orPop) and
+         Unread(Tree.Source.OptionRefs[LIdx].FileId,
+           Tree.Source.OptionRefs[LIdx].Start) then
+      begin
+        LTailPop := True;
+        Break;
+      end;
+  if not LMainRow and not LTailPop then
+    Exit;
+  LOpenCount := 0;
+  for LIdx := 0 to High(Tree.Source.OptionRefs) do
+    if (Tree.Source.OptionRefs[LIdx].Kind <> orSet) and
+       not Unread(Tree.Source.OptionRefs[LIdx].FileId,
+         Tree.Source.OptionRefs[LIdx].Start) then
+      if Tree.Source.OptionRefs[LIdx].Kind = orPush then
+      begin
+        if LOpenCount = Length(LOpen) then
+          SetLength(LOpen, LOpenCount + 8);
+        LOpen[LOpenCount] := TPair<Integer, Integer>.Create(
+          Tree.Source.OptionRefs[LIdx].FileId,
+          Tree.Source.OptionRefs[LIdx].Start);
+        Inc(LOpenCount);
+      end
+      else if LOpenCount > 0 then
+        Dec(LOpenCount);
+  if LOpenCount = 0 then
+    Exit;
+  LPushFile := LOpen[LOpenCount - 1].Key;
+  LPushStart := LOpen[LOpenCount - 1].Value;
+  if (LPushFile < 0) or (LPushFile > High(Tree.Source.Files)) then
+    Exit;
+  LSeq := Length(Tree.Source.WarnRefs);
+  while (LSeq > 0) and Unread(Tree.Source.WarnRefs[LSeq - 1].FileId,
+          Tree.Source.WarnRefs[LSeq - 1].Start) do
+    Dec(LSeq);
+  if not ReportsAfter(LSeq, 'W1079', LSev) then
+    Exit;
+  Tree.Source.Files[LPushFile].OffsetToLineCol(LPushStart, LAfterEnd, LCol);
+  Tree.Source.Files[0].OffsetToLineCol(Length(Tree.Source.Files[0].Source),
+    LLine, LCol);
+  // dcc counts the main file's end one line further than an include's.
+  AddDiag(MakeWarnDiag('W1079', Format('W1079 Previous {$PUSHOPT} on ' +
+    'line %d not restored', [LAfterEnd]), LSev, NIL_NODE, 0, LLine + 1, 1));
 end;
 
 // The directive word of a preprocessor row's token - `$ENDIF` for
@@ -4925,7 +5100,7 @@ function TPasSemaModel.TextAfterFinalEnd(out AFile: Integer): Integer;
   end;
 
 var
-  LLast, LOff, LIdx, LRef: Integer;
+  LLast, LOff: Integer;
   LVis: TPasVisibleToken;
   LTok: TPasToken;
 begin
@@ -4942,20 +5117,18 @@ begin
   AFile := LVis.FileId;
   LTok := Tree.Source.Files[AFile].Tokens[LVis.TokenIndex];
   LOff := LTok.Start + LTok.Len;
-  while True do
+  Result := TextFrom(Tree.Source.Files[AFile].Source, LOff);
+  if (Result >= 0) or (AFile = 0) then
+    Exit;
+  // Behind the include that held the `end.` its includer is read as
+  // source again - a directive there is a directive, a comment a comment -
+  // and the text is the first token it gives (dcc 37.0: warnbreadth m5_a23,
+  // m5_a24).
+  if LLast + 1 < High(Tree.Source.Visible) then
   begin
-    Result := TextFrom(Tree.Source.Files[AFile].Source, LOff);
-    if (Result >= 0) or (AFile = 0) then
-      Exit;
-    LRef := -1;
-    for LIdx := 0 to High(Tree.Source.IncludeRefs) do
-      if Tree.Source.IncludeRefs[LIdx].IncludedFileId = AFile then
-        LRef := LIdx;
-    if LRef < 0 then
-      Exit;
-    AFile := Tree.Source.IncludeRefs[LRef].FileId;
-    LOff := Tree.Source.IncludeRefs[LRef].Start +
-      Tree.Source.IncludeRefs[LRef].Len;
+    LVis := Tree.Source.Visible[LLast + 1];
+    AFile := LVis.FileId;
+    Result := Tree.Source.Files[AFile].Tokens[LVis.TokenIndex].Start;
   end;
 end;
 

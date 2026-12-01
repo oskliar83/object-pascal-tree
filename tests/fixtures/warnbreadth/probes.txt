@@ -73938,3 +73938,2536 @@ end.
 == p.dpr(27) W1000 Symbol '&op_Addition' is deprecated
 == p.dpr(28) W1000 Symbol '&op_Addition' is deprecated
 
+
+; Findings 8 - 11 of local/WARN-BREADTH-FINDINGS.md, kept out of the fixture until 0.244.0: the text behind the
+; final end., {$MESSAGE}, {$POPOPT} in an include file, attributes that are no name.
+### m1_pop_include_pair codes=W1078,W1079
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m1_pop_include_pair_dcc32 codes=W1078,W1079
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m2_message_after codes=W1011,H1054
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE 'after'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m2_message_after_dcc32 codes=W1011,H1054
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE 'after'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m3_after_end codes=H1054,W1054,E1054
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE 'after'}
+{$MESSAGE WARN 'after w'}
+
+### m3_after_end_dcc32 codes=H1054,W1054,E1054
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE 'after'}
+{$MESSAGE WARN 'after w'}
+
+### m3_fatal_kind codes=H1054,W1054
+@@ p.dpr
+program p;
+{$MESSAGE 'before'}
+{$MESSAGE FATAL 'stop'}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(2) H1054 before
+
+### m3_fatal_kind_dcc32 codes=H1054,W1054
+@@ p.dpr
+program p;
+{$MESSAGE 'before'}
+{$MESSAGE FATAL 'stop'}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(2) H1054 before
+
+### m3_multiline_text codes=H1054,W1054,E1030
+@@ p.dpr
+program p;
+{$MESSAGE 'one
+two'}
+{$MESSAGE 'ok'}
+begin
+end.
+== p.dpr(2) H1054 one
+== p.dpr(4) H1054 ok
+
+### m3_multiline_text_dcc32 codes=H1054,W1054,E1030
+@@ p.dpr
+program p;
+{$MESSAGE 'one
+two'}
+{$MESSAGE 'ok'}
+begin
+end.
+== p.dpr(2) H1054 one
+== p.dpr(4) H1054 ok
+
+### m4_on_target_assembly codes=W1074,W1025
+@@ p.dpr
+program p;
+[assembly: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### m4_on_target_assembly_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+[assembly: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### m4_on_target_unit codes=W1074,W1025
+@@ p.dpr
+program p;
+[unit: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### m4_on_target_unit_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+[unit: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### m4_on_expression codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [1 + 2]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m4_on_expression_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [1 + 2]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m4_on_string codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  ['abc']
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m4_on_string_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  ['abc']
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m4_on_name_const codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [MaxInt]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute: 'MaxInt'
+
+### m4_on_name_const_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [MaxInt]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute: 'MaxInt'
+
+### m4_on_name_skipped codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [Zork + 1]
+  [Zork.X]
+  [Zork(Undeclared)]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+
+### m4_on_name_skipped_dcc32 codes=W1074,W1025
+@@ p.dpr
+program p;
+type
+  [Zork + 1]
+  [Zork.X]
+  [Zork(Undeclared)]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+
+### m4_off_target_assembly codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+[assembly: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_target_assembly_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+[assembly: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_target_unit codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+[unit: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_target_unit_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+[unit: Zork]
+type TA = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_expression codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [1 + 2]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_expression_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [1 + 2]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_string codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  ['abc']
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_string_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  ['abc']
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_name_const codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [MaxInt]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_name_const_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [MaxInt]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_name_skipped codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [Zork + 1]
+  [Zork.X]
+  [Zork(Undeclared)]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(5) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(6) W1025 Unsupported language feature: 'custom attribute'
+
+### m4_off_name_skipped_dcc32 codes=W1025,W1074
+@@ p.dpr
+program p;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type
+  [Zork + 1]
+  [Zork.X]
+  [Zork(Undeclared)]
+  TA = class end;
+begin
+end.
+== p.dpr(4) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(5) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(6) W1025 Unsupported language feature: 'custom attribute'
+
+### p10_w1079_t6 codes=W1079
+@@ p.dpr
+program p ; {$PUSHOPT} begin end {$WARN MISSING_POPOPT OFF} . {$WARN MISSING_POPOPT ON}
+
+### p10_w1079_t6_dcc32 codes=W1079
+@@ p.dpr
+program p ; {$PUSHOPT} begin end {$WARN MISSING_POPOPT OFF} . {$WARN MISSING_POPOPT ON}
+
+### p10_w1079_unit_t7 codes=W1079
+@@ u.pas
+unit u ; interface {$PUSHOPT} implementation end {$WARN MISSING_POPOPT OFF} . {$WARN MISSING_POPOPT ON}
+
+### p10_w1079_unit_t7_dcc32 codes=W1079
+@@ u.pas
+unit u ; interface {$PUSHOPT} implementation end {$WARN MISSING_POPOPT OFF} . {$WARN MISSING_POPOPT ON}
+
+; The rules those four fixes rest on, probe by probe (spec 1.1.1, 1.3.4, 1.3.6, 19.3.7).
+### m5_a04_popopt
+@@ p.dpr
+program p;
+begin
+end.
+{$POPOPT}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a04_popopt_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$POPOPT}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a05_msg_error
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE ERROR 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a05_msg_error_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE ERROR 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a06_warn_bad
+@@ p.dpr
+program p;
+begin
+end.
+{$WARN NOSUCH OFF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a06_warn_bad_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$WARN NOSUCH OFF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a09_pop_after
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$POPOPT}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_a09_pop_after_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$POPOPT}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_a10_off_after
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$WARN MISSING_POPOPT OFF}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_a10_off_after_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$WARN MISSING_POPOPT OFF}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_a11_inc_end
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'x'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(3) H1054 y
+
+### m5_a11_inc_end_dcc32
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'x'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(3) H1054 y
+
+### m5_a12_define_msg
+@@ p.dpr
+program p;
+begin
+end.
+{$DEFINE X}
+{$IFDEF X}
+{$MESSAGE 'm'}
+{$ENDIF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a12_define_msg_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$DEFINE X}
+{$IFDEF X}
+{$MESSAGE 'm'}
+{$ENDIF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a13_fatal_after
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE FATAL 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a13_fatal_after_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$MESSAGE FATAL 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a15_same_line
+@@ p.dpr
+program p;
+begin
+end. {$MESSAGE 'same line'}
+== p.dpr(3) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a15_same_line_dcc32
+@@ p.dpr
+program p;
+begin
+end. {$MESSAGE 'same line'}
+== p.dpr(3) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a16_before_dot
+@@ p.dpr
+program p;
+begin
+end {$MESSAGE 'before dot'} .
+== p.dpr(3) H1054 before dot
+
+### m5_a16_before_dot_dcc32
+@@ p.dpr
+program p;
+begin
+end {$MESSAGE 'before dot'} .
+== p.dpr(3) H1054 before dot
+
+### m5_a17_garbage_off
+@@ p.dpr
+program p;
+begin
+end.
+{$WARN GARBAGE OFF}
+text
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a17_garbage_off_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$WARN GARBAGE OFF}
+text
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a18_ifdef_closed
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$ELSE}
+{$MESSAGE 'in else'}
+{$ENDIF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a18_ifdef_closed_dcc32
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$ELSE}
+{$MESSAGE 'in else'}
+{$ENDIF}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_a20_unit_after
+@@ p.dpr
+program p;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+{$PUSHOPT}
+end.
+{$POPOPT}
+{$MESSAGE 'after in unit'}
+== u.pas(6) W1011 Text after final 'END.' - ignored by compiler
+== u.pas(9) W1079 Previous {$PUSHOPT} on line 4 not restored
+
+### m5_a20_unit_after_dcc32
+@@ p.dpr
+program p;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+{$PUSHOPT}
+end.
+{$POPOPT}
+{$MESSAGE 'after in unit'}
+== u.pas(6) W1011 Text after final 'END.' - ignored by compiler
+== u.pas(9) W1079 Previous {$PUSHOPT} on line 4 not restored
+
+### m5_a23_inc_end_then_text
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+foo
+{$MESSAGE 'z'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'x'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(3) H1054 y
+== p.dpr(5) H1054 z
+
+### m5_a23_inc_end_then_text_dcc32
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+foo
+{$MESSAGE 'z'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'x'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(3) H1054 y
+== p.dpr(5) H1054 z
+
+### m5_a24_inc_end_then_push
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+{$POPOPT}
+{$PUSHOPT}
+@@ wend.inc
+begin
+end.
+== p.dpr(3) H1054 y
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 5 not restored
+
+### m5_a24_inc_end_then_push_dcc32
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'y'}
+{$POPOPT}
+{$PUSHOPT}
+@@ wend.inc
+begin
+end.
+== p.dpr(3) H1054 y
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 5 not restored
+
+### m5_s4_w1079_fatal_tail
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$MESSAGE FATAL 'x'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_s4_w1079_fatal_tail_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+end.
+{$MESSAGE FATAL 'x'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_s5_end_inside_cond
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$ELSE}
+end.
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(6) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+== p.dpr(11) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_s5_end_inside_cond_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$ELSE}
+end.
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(6) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+== p.dpr(11) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_s6_cond_else_tail
+@@ p.dpr
+program p;
+begin
+{$IFDEF NOPE}
+end.
+{$ELSE}
+end.
+{$MESSAGE 'tail in else'}
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(7) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+
+### m5_s6_cond_else_tail_dcc32
+@@ p.dpr
+program p;
+begin
+{$IFDEF NOPE}
+end.
+{$ELSE}
+end.
+{$MESSAGE 'tail in else'}
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(7) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+
+### m5_s8_else_branch_msg
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$MESSAGE 'in if'}
+{$ELSE}
+{$MESSAGE 'in else'}
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+
+### m5_s8_else_branch_msg_dcc32
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$MESSAGE 'in if'}
+{$ELSE}
+{$MESSAGE 'in else'}
+{$ENDIF}
+{$MESSAGE 'tail'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 tail
+
+### m5_s10_nested_in_tail
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$IFDEF MSWINDOWS}
+{$MESSAGE 'nested'}
+{$ENDIF}
+{$MESSAGE 'still tail'}
+{$ENDIF}
+{$MESSAGE 'read again'}
+{$PUSHOPT}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(10) H1054 read again
+== p.dpr(13) W1079 Previous {$PUSHOPT} on line 11 not restored
+
+### m5_s10_nested_in_tail_dcc32
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$IFDEF MSWINDOWS}
+{$MESSAGE 'nested'}
+{$ENDIF}
+{$MESSAGE 'still tail'}
+{$ENDIF}
+{$MESSAGE 'read again'}
+{$PUSHOPT}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(10) H1054 read again
+== p.dpr(13) W1079 Previous {$PUSHOPT} on line 11 not restored
+
+### m5_s11_elseif_ends
+@@ p.dpr
+program p;
+begin
+{$IF True}
+end.
+{$ELSEIF True}
+{$MESSAGE 'in elseif'}
+{$IFEND}
+{$MESSAGE 'tail'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(8) H1054 tail
+
+### m5_s11_elseif_ends_dcc32
+@@ p.dpr
+program p;
+begin
+{$IF True}
+end.
+{$ELSEIF True}
+{$MESSAGE 'in elseif'}
+{$IFEND}
+{$MESSAGE 'tail'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(8) H1054 tail
+
+### m5_s12_two_open
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+{$IFDEF MSWINDOWS}
+end.
+{$ENDIF}
+{$MESSAGE 'after inner endif'}
+{$ENDIF}
+{$MESSAGE 'after outer endif'}
+== p.dpr(6) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 after outer endif
+
+### m5_s12_two_open_dcc32
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+{$IFDEF MSWINDOWS}
+end.
+{$ENDIF}
+{$MESSAGE 'after inner endif'}
+{$ENDIF}
+{$MESSAGE 'after outer endif'}
+== p.dpr(6) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(9) H1054 after outer endif
+
+### m5_s13_text_after_endif
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$ENDIF}
+foo
+{$MESSAGE 'after text'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_s13_text_after_endif_dcc32
+@@ p.dpr
+program p;
+begin
+{$IFDEF MSWINDOWS}
+end.
+{$ENDIF}
+foo
+{$MESSAGE 'after text'}
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+
+### m5_f01_fatal_pushopt
+@@ p.dpr
+program p;
+{$PUSHOPT}
+procedure A; var X: Integer; begin end;
+{$MESSAGE FATAL 'stop'}
+procedure B; var Y: Integer; begin end;
+begin
+end.
+== p.dpr(3) H2164 Variable 'X' is declared but never used in 'A'
+
+### m5_f01_fatal_pushopt_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+procedure A; var X: Integer; begin end;
+{$MESSAGE FATAL 'stop'}
+procedure B; var Y: Integer; begin end;
+begin
+end.
+== p.dpr(3) H2164 Variable 'X' is declared but never used in 'A'
+
+### m5_f02_fatal_in_inc
+@@ p.dpr
+program p;
+{$MESSAGE 'p before'}
+{$I f.inc}
+{$MESSAGE 'p after'}
+begin
+end.
+@@ f.inc
+{$MESSAGE 'inc before'}
+{$MESSAGE FATAL 'stop'}
+{$MESSAGE 'inc after'}
+== p.dpr(2) H1054 p before
+== f.inc(1) H1054 inc before
+
+### m5_f02_fatal_in_inc_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'p before'}
+{$I f.inc}
+{$MESSAGE 'p after'}
+begin
+end.
+@@ f.inc
+{$MESSAGE 'inc before'}
+{$MESSAGE FATAL 'stop'}
+{$MESSAGE 'inc after'}
+== p.dpr(2) H1054 p before
+== f.inc(1) H1054 inc before
+
+### m5_f03_error_goes_on
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e'}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(2) E1054 e
+== p.dpr(3) H1054 after
+
+### m5_f03_error_goes_on_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e'}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(2) E1054 e
+== p.dpr(3) H1054 after
+
+### m5_f04_fatal_off
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE FATAL 'x'}
+{$WARN MESSAGE_DIRECTIVE ON}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_f04_fatal_off_dcc32
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE FATAL 'x'}
+{$WARN MESSAGE_DIRECTIVE ON}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_f05_fatal_hints_off
+@@ p.dpr
+program p;
+{$HINTS OFF}{$WARNINGS OFF}
+{$MESSAGE FATAL 'x'}
+{$HINTS ON}{$WARNINGS ON}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_f05_fatal_hints_off_dcc32
+@@ p.dpr
+program p;
+{$HINTS OFF}{$WARNINGS OFF}
+{$MESSAGE FATAL 'x'}
+{$HINTS ON}{$WARNINGS ON}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_f07_fatal_deprecated
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+procedure A; begin Old; end;
+{$MESSAGE FATAL 'stop'}
+procedure B; begin Old; end;
+begin
+end.
+== p.dpr(3) W1000 Symbol 'Old' is deprecated
+
+### m5_f07_fatal_deprecated_dcc32
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+procedure A; begin Old; end;
+{$MESSAGE FATAL 'stop'}
+procedure B; begin Old; end;
+begin
+end.
+== p.dpr(3) W1000 Symbol 'Old' is deprecated
+
+### m5_f08_fatal_dead
+@@ p.dpr
+program p;
+{$IFDEF NOPE}
+{$MESSAGE FATAL 'dead'}
+{$ENDIF}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(5) H1054 after
+
+### m5_f08_fatal_dead_dcc32
+@@ p.dpr
+program p;
+{$IFDEF NOPE}
+{$MESSAGE FATAL 'dead'}
+{$ENDIF}
+{$MESSAGE 'after'}
+begin
+end.
+== p.dpr(5) H1054 after
+
+### m5_f09_error_off
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE ERROR 'x'}
+{$MESSAGE WARN 'w'}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(3) E1054 x
+
+### m5_f09_error_off_dcc32
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE ERROR 'x'}
+{$MESSAGE WARN 'w'}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(3) E1054 x
+
+### m5_f10_fatal_private
+@@ p.dpr
+program p;
+type
+  TA = class
+  private
+    F1: Integer;
+  end;
+{$MESSAGE FATAL 'stop'}
+begin
+end.
+
+### m5_f10_fatal_private_dcc32
+@@ p.dpr
+program p;
+type
+  TA = class
+  private
+    F1: Integer;
+  end;
+{$MESSAGE FATAL 'stop'}
+begin
+end.
+
+### m5_l4_fatal_broken
+@@ p.dpr
+program p;
+{$MESSAGE FATAL 'f1
+f2'}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_l4_fatal_broken_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE FATAL 'f1
+f2'}
+{$MESSAGE 'after'}
+begin
+end.
+
+### m5_ml2_warn
+@@ p.dpr
+program p;
+{$MESSAGE WARN 'a
+b' }
+begin
+end.
+== p.dpr(2) W1054 a
+
+### m5_ml2_warn_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE WARN 'a
+b' }
+begin
+end.
+== p.dpr(2) W1054 a
+
+### m5_ml3_three
+@@ p.dpr
+program p;
+{$MESSAGE 'a
+b
+c'}
+begin
+end.
+== p.dpr(2) H1054 a
+
+### m5_ml3_three_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'a
+b
+c'}
+begin
+end.
+== p.dpr(2) H1054 a
+
+### m5_ml4_unclosed
+@@ p.dpr
+program p;
+{$MESSAGE 'abc}
+begin
+end.
+== p.dpr(2) H1054 abc
+
+### m5_ml4_unclosed_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'abc}
+begin
+end.
+== p.dpr(2) H1054 abc
+
+### m5_ml5_break_then_literal
+@@ p.dpr
+program p;
+{$MESSAGE 'abc
+'def'}
+begin
+end.
+== p.dpr(2) H1054 abc
+
+### m5_ml5_break_then_literal_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'abc
+'def'}
+begin
+end.
+== p.dpr(2) H1054 abc
+
+### m5_ml6_doubled
+@@ p.dpr
+program p;
+{$MESSAGE 'abc''
+def'}
+begin
+end.
+== p.dpr(2) H1054 abc'
+
+### m5_ml6_doubled_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'abc''
+def'}
+begin
+end.
+== p.dpr(2) H1054 abc'
+
+### m5_ml7_literal_next_line
+@@ p.dpr
+program p;
+{$MESSAGE
+'x'}
+{$MESSAGE HINT
+
+'y'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: ''
+== p.dpr(4) E1030 Invalid compiler directive: 'MESSAGE'
+
+### m5_ml7_literal_next_line_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE
+'x'}
+{$MESSAGE HINT
+
+'y'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: ''
+== p.dpr(4) E1030 Invalid compiler directive: 'MESSAGE'
+
+### m5_ml8_error_kind
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e1
+e2'}
+{$MESSAGE 'ok'}
+begin
+end.
+== p.dpr(4) H1054 ok
+
+### m5_ml8_error_kind_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e1
+e2'}
+{$MESSAGE 'ok'}
+begin
+end.
+== p.dpr(4) H1054 ok
+
+### m5_ml10_off
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE 'one
+two'}
+begin
+end.
+
+### m5_ml10_off_dcc32
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$MESSAGE 'one
+two'}
+begin
+end.
+
+### m5_ml11_hints_off
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$MESSAGE 'one
+two'}
+begin
+end.
+
+### m5_ml11_hints_off_dcc32
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$MESSAGE 'one
+two'}
+begin
+end.
+
+### m5_ml12_star
+@@ p.dpr
+program p;
+(*$MESSAGE 'one
+two'*)
+begin
+end.
+== p.dpr(2) H1054 one
+
+### m5_ml12_star_dcc32
+@@ p.dpr
+program p;
+(*$MESSAGE 'one
+two'*)
+begin
+end.
+== p.dpr(2) H1054 one
+
+### m5_l1_warn_break
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+{$WARN
+SYMBOL_DEPRECATED OFF}
+begin
+  Old;
+end.
+== p.dpr(3) E1030 Invalid compiler directive: ''
+== p.dpr(6) W1000 Symbol 'Old' is deprecated
+
+### m5_l1_warn_break_dcc32
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+{$WARN
+SYMBOL_DEPRECATED OFF}
+begin
+  Old;
+end.
+== p.dpr(3) E1030 Invalid compiler directive: ''
+== p.dpr(6) W1000 Symbol 'Old' is deprecated
+
+### m5_l2_warn_break_state
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+{$WARN SYMBOL_DEPRECATED
+OFF}
+begin
+  Old;
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'WARN'
+== p.dpr(6) W1000 Symbol 'Old' is deprecated
+
+### m5_l2_warn_break_state_dcc32
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+{$WARN SYMBOL_DEPRECATED
+OFF}
+begin
+  Old;
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'WARN'
+== p.dpr(6) W1000 Symbol 'Old' is deprecated
+
+### m5_l3_hints_break
+@@ p.dpr
+program p;
+{$HINTS
+OFF}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_l3_hints_break_dcc32
+@@ p.dpr
+program p;
+{$HINTS
+OFF}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_l5_error_broken_next
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e1
+e2'} {$MESSAGE 'same line as the end'}
+begin
+end.
+== p.dpr(3) H1054 same line as the end
+
+### m5_l5_error_broken_next_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE ERROR 'e1
+e2'} {$MESSAGE 'same line as the end'}
+begin
+end.
+== p.dpr(3) H1054 same line as the end
+
+### m5_l6_warn_as_error_broken
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE ERROR}
+{$MESSAGE WARN 'w1
+w2'}
+begin
+end.
+
+### m5_l6_warn_as_error_broken_dcc32
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE ERROR}
+{$MESSAGE WARN 'w1
+w2'}
+begin
+end.
+
+### m5_l7_cr_only
+@@ p.dpr
+program p;
+{$MESSAGE 'tab	and more' junk}
+{$MESSAGE HINT'x'}
+{$MESSAGE  'two blanks'}
+begin
+end.
+== p.dpr(2) H1054 tab	and more
+== p.dpr(3) H1054 x
+== p.dpr(4) H1054 two blanks
+
+### m5_l7_cr_only_dcc32
+@@ p.dpr
+program p;
+{$MESSAGE 'tab	and more' junk}
+{$MESSAGE HINT'x'}
+{$MESSAGE  'two blanks'}
+begin
+end.
+== p.dpr(2) H1054 tab	and more
+== p.dpr(3) H1054 x
+== p.dpr(4) H1054 two blanks
+
+### m5_h1_hints_break_var
+@@ p.dpr
+program p;
+{$HINTS
+OFF}
+procedure A; var X: Integer; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h1_hints_break_var_dcc32
+@@ p.dpr
+program p;
+{$HINTS
+OFF}
+procedure A; var X: Integer; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h2_hints_error_word
+@@ p.dpr
+program p;
+{$HINTS ERROR}
+{$MESSAGE 'h'}
+procedure A; var X: Integer; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h2_hints_error_word_dcc32
+@@ p.dpr
+program p;
+{$HINTS ERROR}
+{$MESSAGE 'h'}
+procedure A; var X: Integer; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h3_hints_break_on
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$HINTS
+ON}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h3_hints_break_on_dcc32
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$HINTS
+ON}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h4_msg_after_e1030
+@@ p.dpr
+program p;
+{$WARN NOSUCH OFF}
+{$MESSAGE 'h'}
+{$MESSAGE WARN 'w'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'NOSUCH'
+== p.dpr(3) H1054 h
+== p.dpr(4) W1054 w
+
+### m5_h4_msg_after_e1030_dcc32
+@@ p.dpr
+program p;
+{$WARN NOSUCH OFF}
+{$MESSAGE 'h'}
+{$MESSAGE WARN 'w'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'NOSUCH'
+== p.dpr(3) H1054 h
+== p.dpr(4) W1054 w
+
+### m5_h5_msg_after_hints_empty
+@@ p.dpr
+program p;
+{$HINTS}
+{$MESSAGE 'h'}
+{$MESSAGE WARN 'w'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+== p.dpr(4) W1054 w
+
+### m5_h5_msg_after_hints_empty_dcc32
+@@ p.dpr
+program p;
+{$HINTS}
+{$MESSAGE 'h'}
+{$MESSAGE WARN 'w'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+== p.dpr(4) W1054 w
+
+### m5_h6_warnings_break
+@@ p.dpr
+program p;
+{$WARNINGS
+OFF}
+{$MESSAGE WARN 'w'}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(4) W1054 w
+== p.dpr(5) H1054 h
+
+### m5_h6_warnings_break_dcc32
+@@ p.dpr
+program p;
+{$WARNINGS
+OFF}
+{$MESSAGE WARN 'w'}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(4) W1054 w
+== p.dpr(5) H1054 h
+
+### m5_i3_empty_inc
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+// nothing
+
+### m5_i3_empty_inc_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+// nothing
+
+### m5_i4_one_pop_state
+@@ p.dpr
+program p;
+{$R-}
+{$PUSHOPT}
+{$R+}
+{$I inc.inc}
+{$IFOPT R+}{$MESSAGE 'R on'}{$ELSE}{$MESSAGE 'R off'}{$ENDIF}
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'R on 2'}{$ELSE}{$MESSAGE 'R off 2'}{$ENDIF}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'inc R on'}{$ELSE}{$MESSAGE 'inc R off'}{$ENDIF}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) H1054 inc R off
+== p.dpr(6) H1054 R off
+== p.dpr(7) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(8) H1054 R off 2
+
+### m5_i4_one_pop_state_dcc32
+@@ p.dpr
+program p;
+{$R-}
+{$PUSHOPT}
+{$R+}
+{$I inc.inc}
+{$IFOPT R+}{$MESSAGE 'R on'}{$ELSE}{$MESSAGE 'R off'}{$ENDIF}
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'R on 2'}{$ELSE}{$MESSAGE 'R off 2'}{$ENDIF}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'inc R on'}{$ELSE}{$MESSAGE 'inc R off'}{$ENDIF}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) H1054 inc R off
+== p.dpr(6) H1054 R off
+== p.dpr(7) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(8) H1054 R off 2
+
+### m5_i5_inc_pushes
+@@ p.dpr
+program p;
+{$R-}
+{$I inc.inc}
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'R on'}{$ELSE}{$MESSAGE 'R off'}{$ENDIF}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$R+}
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p.dpr(5) H1054 R off
+
+### m5_i5_inc_pushes_dcc32
+@@ p.dpr
+program p;
+{$R-}
+{$I inc.inc}
+{$POPOPT}
+{$IFOPT R+}{$MESSAGE 'R on'}{$ELSE}{$MESSAGE 'R off'}{$ENDIF}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$R+}
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 1 not restored
+== p.dpr(5) H1054 R off
+
+### m5_i6_two_push_one_pop
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(6) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i6_two_push_one_pop_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(6) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i7_balanced_inc
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$POPOPT}
+
+### m5_i7_balanced_inc_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$POPOPT}
+
+### m5_i8_inc_push_pop_pop
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$POPOPT}
+{$POPOPT}
+== inc.inc(3) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i8_inc_push_pop_pop_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$POPOPT}
+{$POPOPT}
+== inc.inc(3) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i9_no_pop_in_p
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i9_no_pop_in_p_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i10_inc_pushes_two
+@@ p.dpr
+program p;
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$PUSHOPT}
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(5) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i10_inc_pushes_two_dcc32
+@@ p.dpr
+program p;
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$PUSHOPT}
+{$PUSHOPT}
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(5) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i11_nested_inc
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I a.inc}
+{$POPOPT}
+begin
+end.
+@@ a.inc
+{$PUSHOPT}
+{$I b.inc}
+{$POPOPT}
+@@ b.inc
+{$POPOPT}
+== b.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\b.inc
+== a.inc(3) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\a.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i11_nested_inc_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I a.inc}
+{$POPOPT}
+begin
+end.
+@@ a.inc
+{$PUSHOPT}
+{$I b.inc}
+{$POPOPT}
+@@ b.inc
+{$POPOPT}
+== b.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\b.inc
+== a.inc(3) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\a.inc
+== p.dpr(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i12_warn_state
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE ON}
+{$PUSHOPT}
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$I inc.inc}
+{$MESSAGE 'after inc'}
+{$POPOPT}
+{$MESSAGE 'after pop'}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$MESSAGE 'in inc'}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) H1054 in inc
+== p.dpr(6) H1054 after inc
+== p.dpr(7) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(8) H1054 after pop
+
+### m5_i12_warn_state_dcc32
+@@ p.dpr
+program p;
+{$WARN MESSAGE_DIRECTIVE ON}
+{$PUSHOPT}
+{$WARN MESSAGE_DIRECTIVE OFF}
+{$I inc.inc}
+{$MESSAGE 'after inc'}
+{$POPOPT}
+{$MESSAGE 'after pop'}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$MESSAGE 'in inc'}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(2) H1054 in inc
+== p.dpr(6) H1054 after inc
+== p.dpr(7) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+== p.dpr(8) H1054 after pop
+
+### m5_i13_unit
+@@ p.dpr
+program p;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$PUSHOPT}
+{$I inc.inc}
+implementation
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i13_unit_dcc32
+@@ p.dpr
+program p;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$PUSHOPT}
+{$I inc.inc}
+implementation
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i14_pop_push
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(5) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i14_pop_push_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(5) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i15_pop_push_pop_pop
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+{$POPOPT}
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i15_pop_push_pop_pop_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+{$POPOPT}
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(4) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_i16_pop_push_end
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_i16_pop_push_end_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(3) W1079 Previous {$PUSHOPT} on line 2 not restored
+== p.dpr(7) W1079 Previous {$PUSHOPT} on line 2 not restored
+
+### m5_i17_pop_push_push
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(4) W1079 Previous {$PUSHOPT} on line 3 not restored
+== p.dpr(6) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_i17_pop_push_push_dcc32
+@@ p.dpr
+program p;
+{$PUSHOPT}
+{$I inc.inc}
+{$POPOPT}
+{$POPOPT}
+{$POPOPT}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+{$PUSHOPT}
+{$PUSHOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+== inc.inc(4) W1079 Previous {$PUSHOPT} on line 3 not restored
+== p.dpr(6) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\p.dpr
+
+### m5_s1_state_restored_off
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING OFF}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_s1_state_restored_off_dcc32
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING OFF}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_s2_state_restored_on
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING OFF}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+
+### m5_s2_state_restored_on_dcc32
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING OFF}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+
+### m5_s3_state_error
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING ERROR}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_s3_state_error_dcc32
+@@ p.dpr
+program p;
+{$WARN POPOPT_WITH_NO_MATCHING ERROR}
+{$PUSHOPT}
+{$WARN POPOPT_WITH_NO_MATCHING ON}
+{$I inc.inc}
+begin
+end.
+@@ inc.inc
+{$POPOPT}
+== inc.inc(1) W1078 {$POPOPT} with no matching {$PUSHOPT} in %DIR%\inc.inc
+
+### m5_t02_literals
+@@ p.dpr
+program p;
+type
+  [1: Zork]
+  TA = class end;
+  ['s': Zork]
+  TB = class end;
+  [1.5: Zork]
+  TC = class end;
+  [$FF: Zork]
+  TD = class end;
+  [&unit: Zork]
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_t02_literals_dcc32
+@@ p.dpr
+program p;
+type
+  [1: Zork]
+  TA = class end;
+  ['s': Zork]
+  TB = class end;
+  [1.5: Zork]
+  TC = class end;
+  [$FF: Zork]
+  TD = class end;
+  [&unit: Zork]
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_t03_unit_level
+@@ p.dpr
+program p;
+[unit: Zork]
+[assembly: Zork(1, 2)]
+[module: Zork, Other]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(4) W1074 Unknown custom attribute
+
+### m5_t03_unit_level_dcc32
+@@ p.dpr
+program p;
+[unit: Zork]
+[assembly: Zork(1, 2)]
+[module: Zork, Other]
+type TA = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(4) W1074 Unknown custom attribute
+
+### m5_t04_unit_rest
+@@ p.dpr
+program p;
+type
+  [unit: Zork(Undeclared), unit: 1 + 2]
+  TA = class end;
+  [unit Zork]
+  TB = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+
+### m5_t04_unit_rest_dcc32
+@@ p.dpr
+program p;
+type
+  [unit: Zork(Undeclared), unit: 1 + 2]
+  TA = class end;
+  [unit Zork]
+  TB = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+
+### m5_t05_unit_alone
+@@ p.dpr
+program p;
+type
+  [unit]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m5_t05_unit_alone_dcc32
+@@ p.dpr
+program p;
+type
+  [unit]
+  TA = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### m5_t06_pos_expr
+@@ p.dpr
+program p;
+type
+  {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1 + 2]
+  TA = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 2]
+  TB = class end;
+  [1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 2]
+  TC = class end;
+  [1 + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 2 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TD = class end;
+  [1 + 2 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TE = class end;
+  [1 + 2] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} TF {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+== p.dpr(13) W1074 Unknown custom attribute
+
+### m5_t06_pos_expr_dcc32
+@@ p.dpr
+program p;
+type
+  {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1 + 2]
+  TA = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 2]
+  TB = class end;
+  [1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 2]
+  TC = class end;
+  [1 + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 2 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TD = class end;
+  [1 + 2 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TE = class end;
+  [1 + 2] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} TF {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+== p.dpr(13) W1074 Unknown custom attribute
+
+### m5_t07_pos_target
+@@ p.dpr
+program p;
+type
+  {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} assembly: Zork]
+  TA = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} assembly {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} : Zork]
+  TB = class end;
+  [assembly {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} : {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} Zork]
+  TC = class end;
+  [assembly: {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TD = class end;
+  [assembly: Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_t07_pos_target_dcc32
+@@ p.dpr
+program p;
+type
+  {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} assembly: Zork]
+  TA = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} assembly {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} : Zork]
+  TB = class end;
+  [assembly {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} : {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} Zork]
+  TC = class end;
+  [assembly: {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TD = class end;
+  [assembly: Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_t08_pos_skipped
+@@ p.dpr
+program p;
+type
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 1]
+  TA = class end;
+  [Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1]
+  TB = class end;
+  [Zork + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TC = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} MaxInt {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 1]
+  TD = class end;
+  [MaxInt {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1]
+  TE = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 'abc' {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TF = class end;
+  ['abc' {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TG = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(11) W1074 Unknown custom attribute: 'MaxInt'
+== p.dpr(13) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(15) W1074 Unknown custom attribute
+
+### m5_t08_pos_skipped_dcc32
+@@ p.dpr
+program p;
+type
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 1]
+  TA = class end;
+  [Zork {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1]
+  TB = class end;
+  [Zork + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 1 {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TC = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} MaxInt {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} + 1]
+  TD = class end;
+  [MaxInt {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} + {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} 1]
+  TE = class end;
+  [ {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} 'abc' {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON} ]
+  TF = class end;
+  ['abc' {$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF} ] {$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+  TG = class end;
+begin
+end.
+== p.dpr(3) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(11) W1074 Unknown custom attribute: 'MaxInt'
+== p.dpr(13) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(15) W1074 Unknown custom attribute
+
+### m5_g1_expr_colon
+@@ p.dpr
+program p;
+type
+  [1 + 2: Zork]
+  TA = class end;
+  [Zork: 1 + 2]
+  TB = class end;
+  [Zork: Other: Third]
+  TC = class end;
+  [(1): Zork(Undeclared)]
+  TD = class end;
+  [unit: 'abc']
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_g1_expr_colon_dcc32
+@@ p.dpr
+program p;
+type
+  [1 + 2: Zork]
+  TA = class end;
+  [Zork: 1 + 2]
+  TB = class end;
+  [Zork: Other: Third]
+  TC = class end;
+  [(1): Zork(Undeclared)]
+  TD = class end;
+  [unit: 'abc']
+  TE = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(9) W1074 Unknown custom attribute
+== p.dpr(11) W1074 Unknown custom attribute
+
+### m5_h7_hints_plus
+@@ p.dpr
+program p;
+{$HINTS +}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h7_hints_plus_dcc32
+@@ p.dpr
+program p;
+{$HINTS +}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h8_hints_default
+@@ p.dpr
+program p;
+{$HINTS DEFAULT}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h8_hints_default_dcc32
+@@ p.dpr
+program p;
+{$HINTS DEFAULT}
+{$MESSAGE 'h'}
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'HINTS'
+
+### m5_h9_hints_on_junk
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$HINTS ON junk}
+{$MESSAGE 'h'}
+{$HINTS MAYBE}
+{$MESSAGE 'h2'}
+{$HINTS ON}
+{$MESSAGE 'h3'}
+begin
+end.
+== p.dpr(4) H1054 h
+== p.dpr(5) E1030 Invalid compiler directive: 'HINTS'
+== p.dpr(8) H1054 h3
+
+### m5_h9_hints_on_junk_dcc32
+@@ p.dpr
+program p;
+{$HINTS OFF}
+{$HINTS ON junk}
+{$MESSAGE 'h'}
+{$HINTS MAYBE}
+{$MESSAGE 'h2'}
+{$HINTS ON}
+{$MESSAGE 'h3'}
+begin
+end.
+== p.dpr(4) H1054 h
+== p.dpr(5) E1030 Invalid compiler directive: 'HINTS'
+== p.dpr(8) H1054 h3
+
+### m5_h10_warnings_refused_state
+@@ p.dpr
+program p;
+{$WARNINGS OFF}
+{$WARNINGS DEFAULT}
+{$MESSAGE WARN 'w off still'}
+{$WARNINGS ON}
+{$WARNINGS +}
+{$MESSAGE WARN 'w on still'}
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(6) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(7) W1054 w on still
+
+### m5_h10_warnings_refused_state_dcc32
+@@ p.dpr
+program p;
+{$WARNINGS OFF}
+{$WARNINGS DEFAULT}
+{$MESSAGE WARN 'w off still'}
+{$WARNINGS ON}
+{$WARNINGS +}
+{$MESSAGE WARN 'w on still'}
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(6) E1030 Invalid compiler directive: 'WARNINGS'
+== p.dpr(7) W1054 w on still

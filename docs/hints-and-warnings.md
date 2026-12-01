@@ -44,7 +44,8 @@ set before analyzing.
 - **`roHints`**: hints are reported, `TSemaDiag.Severity = svHint`.
   `{$MESSAGE 'x'}` and `{$MESSAGE HINT 'x'}` are `H1054`.
 - With either on, `{$MESSAGE ERROR 'x'}` is `E1054` and `{$MESSAGE FATAL
-  'x'}` `F1054`.
+  'x'}` `F1054` - the last ends the unit's hints and warnings there (see
+  "Behind the final `end.`" below).
 - Every driver honours it: `AnalyzeProject`, `AnalyzeDirectory`,
   `AnalyzeStaged`, a module run, and `AnalyzeFile` for the one unit it
   analyzes (until v0.234.0 `AnalyzeFile` ran no hintuse stage: it said the
@@ -1102,6 +1103,62 @@ stand.
 Still different there: the string messages (W1057 and its family) of a
 `+` before `>` or `name <` are read at the operator, where dcc reads one
 token further as above (`if A + U > U2 then`, `if A + U < U2 then`).
+
+## Behind the final `end.`, `{$MESSAGE}`, `{$POPOPT}` in an include, attributes that are no name
+
+Four of the breadth suite's differences, fixed in 0.244.0; their probes
+(`m1_` .. `m4_`, `p10_`) and the probes of the rules behind them (`m5_`) are
+in its fixture.
+
+- **The text behind the final `end.`** (spec 1.1.1) is not read for
+  directives: no `{$MESSAGE}` row, no `E1030`, no `W1078`, no `F1026` from
+  there, and a `{$PUSHOPT}`, `{$POPOPT}` or `{$WARN}` there does not move
+  `W1079` - `{$PUSHOPT} begin end.` and then `{$POPOPT}` warns, `end {$WARN
+  MISSING_POPOPT OFF} . {$WARN MISSING_POPOPT ON}` does not. The text ends
+  where dcc's does: at the `{$ENDIF}` closing the outermost conditional open
+  at the `end.`, or at the end of the file holding it
+  (`TPasPreprocessed.SkipAfterFinalEnd`); directives behind that are read up
+  to the first token. WHICH `end.` is final is the parser's to say, so the
+  rows are filtered where the model takes them in
+  (`TPasSemaModel.AddParseDiags`) and the preprocessor reads the file as it
+  did: after an `end.` that is an error (a routine's, a record's) the
+  directives are read, as dcc reads them. The unit's `W1079` is replayed
+  from `OptionRefs` over the directives read.
+- **`{$MESSAGE FATAL}`** ends the unit's hints and warnings where it
+  stands: no later `{$MESSAGE}`, `W1078` or `W1079`, and no hint or warning
+  whose state is read at a token behind it (`TPasSemaModel.FatalCut`, asked
+  by `ReportsAt`) - a later `W1000`, the `H2219` rows said at the unit's
+  end. The analysis itself goes on: the tree, the bindings and the errors
+  are what they were. `ERROR` and `FATAL` answer to no setting.
+- **A directive's argument ends with its first line**: a state word, an
+  identifier or a text on a later line is `E1030`, a `{$MESSAGE}` text its
+  line does not close is `E2052` and the row holds the text up to there
+  (with the `ERROR` kind the `E2052` alone, as dcc shows one error a line).
+  A refused `{$HINTS}` switches the hints off, as in dcc.
+- **`{$POPOPT}` in an include file** (spec 1.3.4): one that finds only its
+  includer's `{$PUSHOPT}` is `W1078` naming the include and restores that
+  snapshot all the same; the row answers to the state before the restore. A
+  `{$PUSHOPT}` an include leaves open is its includer's to pop.
+- **Attributes that are no name** (spec 19.3.6, 19.3.7): `W1074` (`W1025`
+  with the id off) for an expression, a string and a target word needs no
+  `TCustomAttribute` - it is said in an analysis that holds no `System`
+  too. `unit` is a target word (`[unit: Zork]`), an expression may stand
+  before the `:` (`[1: Zork]`), what follows a dropped attribute up to its
+  `,` or `]` is not parsed, and behind a target word the state is read at
+  the token after the `:`.
+
+What stays different there:
+
+- a `{$MESSAGE FATAL}` ends its own unit's rows; the units dcc would have
+  compiled after it are still judged;
+- behind the `end.` an include file supplies, the rest of a file the
+  includer opens there is read past its first token of text (dcc stops
+  reading it at that token);
+- `E2280` for a conditional left open behind the final `end.` stands at the
+  file's end, dcc's at the directive that opened it;
+- an expression in a dropped attribute is still folded: `[MaxInt + 1]` and
+  `[1 div 0]` are `E2099` / `E2098` beside the `W1074`, where dcc reads
+  nothing of them.
 
 ## W1047, W1066, W1008
 

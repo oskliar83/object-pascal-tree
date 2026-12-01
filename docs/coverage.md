@@ -1271,8 +1271,12 @@ these differences:
   a routine's `begin` or a section word at unit level, and the other
   positions (generic parameters, enumeration values, variant parts, local
   variables). dcc reports the first E2289 of a compile alone; every one is
-  reported here. An expression before the colon (`[1: Tag]`, W1074 for dcc)
-  is a parse error.
+  reported here.
+- what follows a dropped attribute - an expression, a target other than
+  `Result` - is skipped up to its `,` or `]`, parentheses matched, so
+  `[1: Tag]`, `[1 + 2: Zork]` and `[Zork: Other: Third]` parse (W1074); the
+  expression itself is still read as one, and folded (`[MaxInt + 1]` is
+  E2099 beside the W1074, where dcc reads nothing of it).
 - an attribute's arguments are checked against its constructors (E2010,
   E2034, E2035, E2250, E2026) only where every part is read reliably: a
   record, Variant, procedural or untyped parameter in the set, an open

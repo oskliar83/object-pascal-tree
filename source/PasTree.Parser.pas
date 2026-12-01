@@ -2593,8 +2593,8 @@ end;
 
 function TPasParser.ParseAttrGroups: Integer;
 var
-  LAttr, LMagic: Integer;
-  LTarget: Boolean;
+  LAttr, LMagic, LDepth: Integer;
+  LTarget, LDropped: Boolean;
 begin
   // 19.3.2: one node collecting all adjacent [ ... ] groups.
   if CurKind <> tkLBracket then
@@ -2609,15 +2609,31 @@ begin
       // A target before the attribute, `[Result: Tag] function F` - one
       // attribute's, not the group's (`[Tag, Result: Other]`, dcc64 37.0,
       // local/probe-b56 R1, R2). dcc takes any word there and drops an
-      // attribute with a target other than Result (W1074, PasAttrIsName).
-      LTarget := (CurKind = tkIdentifier) and (PeekKind(1) = tkColon);
+      // attribute with a target other than Result (W1074, PasAttrIsName);
+      // of the reserved words `unit` alone is one (`[unit: Zork]`).
+      LTarget := (CurKind in [tkIdentifier, tkUnit]) and
+        (PeekKind(1) = tkColon);
+      LDropped := False;
       if LTarget then
       begin
+        LDropped := not IsWord('result') and
+          not FSrc.VisibleTextEquals(FPos, '&result');
         FB.AddFlag(LAttr, nfAttrTarget);
         Next;
         Next;
       end;
-      if not LTarget and (CurKind = tkIdentifier) and (IsWord('result') or
+      if not LTarget and (CurKind = tkUnit) then
+      begin
+        // `unit` with no `:` after it, as `Result` below: E2029 at the next
+        // token and the attribute is dropped (dcc 37.0: warnbreadth m5_t04, m5_t05).
+        ReportBareResultAttr;
+        Next;
+        if not (CurKind in [tkRBracket, tkComma, tkEndOfFile]) then
+          FB.Adopt(LAttr, ParseRangeElem);
+        FB.SetAux(LAttr, amaNone);
+        LDropped := True;
+      end
+      else if not LTarget and (CurKind = tkIdentifier) and (IsWord('result') or
               FSrc.VisibleTextEquals(FPos, '&result')) then
       begin
         // `Result` with no `:` after it - `[Result]`, `[Result(1)]`, `[Result,
@@ -2646,6 +2662,30 @@ begin
         // F32: one expression, a range too (`[1..2]` compiles).
         FB.Adopt(LAttr, ParseRangeElem);
         FB.SetAux(LAttr, amaNone);
+        LDropped := True;
+      end;
+      // What follows a dropped attribute is not read, up to its `,` or
+      // `]` (19.3.7): `[1 + 2: Zork]`, `[Zork: Other: Third]`, `[(1):
+      // Zork(Undeclared)]` compile with the one W1074.
+      if LDropped then
+      begin
+        LDepth := 0;
+        while not (CurKind in [tkEndOfFile, tkSemicolon, tkBegin, tkEnd]) do
+        begin
+          case CurKind of
+            tkLParen:
+              Inc(LDepth);
+            tkRParen:
+              if LDepth = 0 then
+                Break
+              else
+                Dec(LDepth);
+            tkComma, tkRBracket:
+              if LDepth = 0 then
+                Break;
+          end;
+          Next;
+        end;
       end;
       FB.SetLast(LAttr, FPos - 1);
       FB.Adopt(Result, LAttr);
