@@ -1020,6 +1020,29 @@ dcc stops reporting the routine-end messages after a unit's first error.
 PasTree does so only under `DccErrorCut` (by the first error PasTree itself
 reports); a program whose used unit failed (`F2063`) is still judged.
 
+## The breadth suite
+
+`tests/WarnBreadthSmoke` (fixture `tests/fixtures/warnbreadth/probes.txt`,
+rows dcc 37.0 printed, both compilers) holds what the family suites do not
+hold evenly:
+
+- **The thin ids over their shapes**: the kind of symbol, where it is
+  declared, how it is used and the message's variant, for W1000 - W1008,
+  W1011, W1018, W1025, W1044, W1050, W1054 / H1054, W1063, W1064, W1068,
+  W1074, W1078, W1079, H2269, H2365. A statement grid keeps the statements
+  dcc compiles and drops those it refuses; a probe with a `codes=` word in
+  its header is compared on those codes alone, a `%DIR%` in a row stands for
+  the probe's directory (W1078 names its file).
+- **Where the state is read** (spec 1.3.6's table): for each row of the
+  table, a probe per token of the construct with the `{$WARN X OFF}` /
+  `{$WARN X ON}` (or `{$HINTS OFF}` / `{$HINTS ON}`) pair around that token
+  alone, so the fixture shows which positions silence the row in dcc64 and
+  dcc32 and PasTree must silence the same ones.
+
+Shapes and positions where PasTree and dcc differ are kept out of the
+fixture (the generator routes them to a file of their own) until they are
+fixed; a difference that is fixed moves its probes into the fixture.
+
 ## W1047, W1066, W1008
 
 Three messages the first pass over dcc's table left out, each for want of
