@@ -18,7 +18,10 @@ program WarnSettingsSmoke;
   Nothing is written by hand: local/warnsettings/gen.js (kept in the
   author's worktree, not tracked) runs both compilers and writes the file.
   A row raised to an error is dcc's `E` row, text included; a row that names
-  a path says `%DIR%` for the probe's directory.
+  a path says `%DIR%` for the probe's directory. The cases named `CUT.*`
+  and `USE.*` are whole sources with a list of switches of their own: what
+  dcc leaves unsaid after an error (spec 1.3.6) and the unit variables a
+  deleted Initialize / Finalize names (spec 3.3.3).
 
   Every state is analyzed for Win64 AND Win32 and must give dcc's rows -
   file, line, code and text, a row printed twice counting once. A second leg

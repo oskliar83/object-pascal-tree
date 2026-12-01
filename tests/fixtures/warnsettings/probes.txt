@@ -372,12 +372,14 @@ end.
 ## cmd_on | -W+UNIT_LIBRARY |  | 
 == p.dpr(3) W1004 Unit 'UH1' is specific to a library
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
-; known difference D1, left out: cmd_err
+## cmd_err | -W^UNIT_LIBRARY |  | 
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## pre_off |  | {$WARN UNIT_LIBRARY OFF} | 
 ## pre_on |  | {$WARN UNIT_LIBRARY ON} | 
 == p.dpr(3) W1004 Unit 'UH1' is specific to a library
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN UNIT_LIBRARY ERROR} | 
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## pre_def |  | {$WARN UNIT_LIBRARY DEFAULT} | 
 == p.dpr(3) W1004 Unit 'UH1' is specific to a library
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
@@ -391,7 +393,8 @@ end.
 == p.dpr(5) E1004 Unit 'UH2' is specific to a library
 ## mid_def_after_cmd_off | -W-UNIT_LIBRARY |  | {$WARN UNIT_LIBRARY DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN UNIT_LIBRARY ON} | 
 ## pre_on_then_wsoff |  | {$WARN UNIT_LIBRARY ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -405,7 +408,8 @@ end.
 == p.dpr(3) W1004 Unit 'UH1' is specific to a library
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## g_off_pre_on | -W- | {$WARN UNIT_LIBRARY ON} | 
 ## g_err_pre_off | -W^ | {$WARN UNIT_LIBRARY OFF} | 
 ## cmd_off_pre_on | -W-UNIT_LIBRARY | {$WARN UNIT_LIBRARY ON} | 
@@ -413,7 +417,8 @@ end.
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
 ## cmd_err_pre_off | -W^UNIT_LIBRARY | {$WARN UNIT_LIBRARY OFF} | 
 ## cmd_on_pre_off | -W+UNIT_LIBRARY | {$WARN UNIT_LIBRARY OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^UNIT_LIBRARY | {$WARN UNIT_LIBRARY DEFAULT} | 
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## cmd_off_pre_def | -W-UNIT_LIBRARY | {$WARN UNIT_LIBRARY DEFAULT} | 
 ## cmd_off_mid_on | -W-UNIT_LIBRARY |  | {$WARN UNIT_LIBRARY ON}
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
@@ -424,7 +429,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN UNIT_LIBRARY ON} | {$POPOPT}
 == p.dpr(3) W1004 Unit 'UH1' is specific to a library
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN UNIT_LIBRARY ERROR} | {$POPOPT}
+== p.dpr(3) E1004 Unit 'UH1' is specific to a library
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(5) W1004 Unit 'UH2' is specific to a library
 ## push_cmd_off_on | -W-UNIT_LIBRARY | {$PUSHOPT}{$WARN UNIT_LIBRARY ON} | {$POPOPT}
@@ -484,12 +490,14 @@ end.
 ## cmd_on | -W+UNIT_PLATFORM |  | 
 == p.dpr(3) W1005 Unit 'UH1' is specific to a platform
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
-; known difference D1, left out: cmd_err
+## cmd_err | -W^UNIT_PLATFORM |  | 
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## pre_off |  | {$WARN UNIT_PLATFORM OFF} | 
 ## pre_on |  | {$WARN UNIT_PLATFORM ON} | 
 == p.dpr(3) W1005 Unit 'UH1' is specific to a platform
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN UNIT_PLATFORM ERROR} | 
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## pre_def |  | {$WARN UNIT_PLATFORM DEFAULT} | 
 == p.dpr(3) W1005 Unit 'UH1' is specific to a platform
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
@@ -503,7 +511,8 @@ end.
 == p.dpr(5) E1005 Unit 'UH2' is specific to a platform
 ## mid_def_after_cmd_off | -W-UNIT_PLATFORM |  | {$WARN UNIT_PLATFORM DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN UNIT_PLATFORM ON} | 
 ## pre_on_then_wsoff |  | {$WARN UNIT_PLATFORM ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -517,7 +526,8 @@ end.
 == p.dpr(3) W1005 Unit 'UH1' is specific to a platform
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## g_off_pre_on | -W- | {$WARN UNIT_PLATFORM ON} | 
 ## g_err_pre_off | -W^ | {$WARN UNIT_PLATFORM OFF} | 
 ## cmd_off_pre_on | -W-UNIT_PLATFORM | {$WARN UNIT_PLATFORM ON} | 
@@ -525,7 +535,8 @@ end.
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
 ## cmd_err_pre_off | -W^UNIT_PLATFORM | {$WARN UNIT_PLATFORM OFF} | 
 ## cmd_on_pre_off | -W+UNIT_PLATFORM | {$WARN UNIT_PLATFORM OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^UNIT_PLATFORM | {$WARN UNIT_PLATFORM DEFAULT} | 
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## cmd_off_pre_def | -W-UNIT_PLATFORM | {$WARN UNIT_PLATFORM DEFAULT} | 
 ## cmd_off_mid_on | -W-UNIT_PLATFORM |  | {$WARN UNIT_PLATFORM ON}
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
@@ -536,7 +547,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN UNIT_PLATFORM ON} | {$POPOPT}
 == p.dpr(3) W1005 Unit 'UH1' is specific to a platform
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN UNIT_PLATFORM ERROR} | {$POPOPT}
+== p.dpr(3) E1005 Unit 'UH1' is specific to a platform
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(5) W1005 Unit 'UH2' is specific to a platform
 ## push_cmd_off_on | -W-UNIT_PLATFORM | {$PUSHOPT}{$WARN UNIT_PLATFORM ON} | {$POPOPT}
@@ -596,12 +608,14 @@ end.
 ## cmd_on | -W+UNIT_DEPRECATED |  | 
 == p.dpr(3) W1006 Unit 'UH1' is deprecated
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
-; known difference D1, left out: cmd_err
+## cmd_err | -W^UNIT_DEPRECATED |  | 
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## pre_off |  | {$WARN UNIT_DEPRECATED OFF} | 
 ## pre_on |  | {$WARN UNIT_DEPRECATED ON} | 
 == p.dpr(3) W1006 Unit 'UH1' is deprecated
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN UNIT_DEPRECATED ERROR} | 
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## pre_def |  | {$WARN UNIT_DEPRECATED DEFAULT} | 
 == p.dpr(3) W1006 Unit 'UH1' is deprecated
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
@@ -615,7 +629,8 @@ end.
 == p.dpr(5) E1006 Unit 'UH2' is deprecated
 ## mid_def_after_cmd_off | -W-UNIT_DEPRECATED |  | {$WARN UNIT_DEPRECATED DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN UNIT_DEPRECATED ON} | 
 ## pre_on_then_wsoff |  | {$WARN UNIT_DEPRECATED ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -629,7 +644,8 @@ end.
 == p.dpr(3) W1006 Unit 'UH1' is deprecated
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## g_off_pre_on | -W- | {$WARN UNIT_DEPRECATED ON} | 
 ## g_err_pre_off | -W^ | {$WARN UNIT_DEPRECATED OFF} | 
 ## cmd_off_pre_on | -W-UNIT_DEPRECATED | {$WARN UNIT_DEPRECATED ON} | 
@@ -637,7 +653,8 @@ end.
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
 ## cmd_err_pre_off | -W^UNIT_DEPRECATED | {$WARN UNIT_DEPRECATED OFF} | 
 ## cmd_on_pre_off | -W+UNIT_DEPRECATED | {$WARN UNIT_DEPRECATED OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^UNIT_DEPRECATED | {$WARN UNIT_DEPRECATED DEFAULT} | 
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## cmd_off_pre_def | -W-UNIT_DEPRECATED | {$WARN UNIT_DEPRECATED DEFAULT} | 
 ## cmd_off_mid_on | -W-UNIT_DEPRECATED |  | {$WARN UNIT_DEPRECATED ON}
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
@@ -648,7 +665,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN UNIT_DEPRECATED ON} | {$POPOPT}
 == p.dpr(3) W1006 Unit 'UH1' is deprecated
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN UNIT_DEPRECATED ERROR} | {$POPOPT}
+== p.dpr(3) E1006 Unit 'UH1' is deprecated
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(5) W1006 Unit 'UH2' is deprecated
 ## push_cmd_off_on | -W-UNIT_DEPRECATED | {$PUSHOPT}{$WARN UNIT_DEPRECATED ON} | {$POPOPT}
@@ -708,12 +726,14 @@ end.
 ## cmd_on | -W+UNIT_EXPERIMENTAL |  | 
 == p.dpr(3) W1007 Unit 'UH1' is experimental
 == p.dpr(5) W1007 Unit 'UH2' is experimental
-; known difference D1, left out: cmd_err
+## cmd_err | -W^UNIT_EXPERIMENTAL |  | 
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## pre_off |  | {$WARN UNIT_EXPERIMENTAL OFF} | 
 ## pre_on |  | {$WARN UNIT_EXPERIMENTAL ON} | 
 == p.dpr(3) W1007 Unit 'UH1' is experimental
 == p.dpr(5) W1007 Unit 'UH2' is experimental
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN UNIT_EXPERIMENTAL ERROR} | 
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## pre_def |  | {$WARN UNIT_EXPERIMENTAL DEFAULT} | 
 == p.dpr(3) W1007 Unit 'UH1' is experimental
 == p.dpr(5) W1007 Unit 'UH2' is experimental
@@ -727,7 +747,8 @@ end.
 == p.dpr(5) E1007 Unit 'UH2' is experimental
 ## mid_def_after_cmd_off | -W-UNIT_EXPERIMENTAL |  | {$WARN UNIT_EXPERIMENTAL DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN UNIT_EXPERIMENTAL ON} | 
 ## pre_on_then_wsoff |  | {$WARN UNIT_EXPERIMENTAL ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -741,7 +762,8 @@ end.
 == p.dpr(3) W1007 Unit 'UH1' is experimental
 == p.dpr(5) W1007 Unit 'UH2' is experimental
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## g_off_pre_on | -W- | {$WARN UNIT_EXPERIMENTAL ON} | 
 ## g_err_pre_off | -W^ | {$WARN UNIT_EXPERIMENTAL OFF} | 
 ## cmd_off_pre_on | -W-UNIT_EXPERIMENTAL | {$WARN UNIT_EXPERIMENTAL ON} | 
@@ -749,7 +771,8 @@ end.
 == p.dpr(5) W1007 Unit 'UH2' is experimental
 ## cmd_err_pre_off | -W^UNIT_EXPERIMENTAL | {$WARN UNIT_EXPERIMENTAL OFF} | 
 ## cmd_on_pre_off | -W+UNIT_EXPERIMENTAL | {$WARN UNIT_EXPERIMENTAL OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^UNIT_EXPERIMENTAL | {$WARN UNIT_EXPERIMENTAL DEFAULT} | 
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## cmd_off_pre_def | -W-UNIT_EXPERIMENTAL | {$WARN UNIT_EXPERIMENTAL DEFAULT} | 
 ## cmd_off_mid_on | -W-UNIT_EXPERIMENTAL |  | {$WARN UNIT_EXPERIMENTAL ON}
 == p.dpr(5) W1007 Unit 'UH2' is experimental
@@ -760,7 +783,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN UNIT_EXPERIMENTAL ON} | {$POPOPT}
 == p.dpr(3) W1007 Unit 'UH1' is experimental
 == p.dpr(5) W1007 Unit 'UH2' is experimental
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN UNIT_EXPERIMENTAL ERROR} | {$POPOPT}
+== p.dpr(3) E1007 Unit 'UH1' is experimental
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(5) W1007 Unit 'UH2' is experimental
 ## push_cmd_off_on | -W-UNIT_EXPERIMENTAL | {$PUSHOPT}{$WARN UNIT_EXPERIMENTAL ON} | {$POPOPT}
@@ -817,14 +841,18 @@ end.
 == p.dpr(5) W1008 Integer and HRESULT interchanged
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
-; known difference D1, left out: cmd_err
+## cmd_err | -W^HRESULT_COMPAT |  | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## pre_off |  | {$WARN HRESULT_COMPAT OFF} | 
 ## pre_on |  | {$WARN HRESULT_COMPAT ON} | 
 == p.dpr(4) W1008 Integer and HRESULT interchanged
 == p.dpr(5) W1008 Integer and HRESULT interchanged
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN HRESULT_COMPAT ERROR} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## pre_def |  | {$WARN HRESULT_COMPAT DEFAULT} | 
 == p.dpr(4) W1008 Integer and HRESULT interchanged
 == p.dpr(5) W1008 Integer and HRESULT interchanged
@@ -838,10 +866,15 @@ end.
 == p.dpr(5) W1008 Integer and HRESULT interchanged
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
-; known difference D1, left out: mid_err
+## mid_err |  |  | {$WARN HRESULT_COMPAT ERROR}
+== p.dpr(4) W1008 Integer and HRESULT interchanged
+== p.dpr(5) W1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## mid_def_after_cmd_off | -W-HRESULT_COMPAT |  | {$WARN HRESULT_COMPAT DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN HRESULT_COMPAT ON} | 
 ## pre_on_then_wsoff |  | {$WARN HRESULT_COMPAT ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -861,7 +894,9 @@ end.
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## g_off_pre_on | -W- | {$WARN HRESULT_COMPAT ON} | 
 ## g_err_pre_off | -W^ | {$WARN HRESULT_COMPAT OFF} | 
 ## cmd_off_pre_on | -W-HRESULT_COMPAT | {$WARN HRESULT_COMPAT ON} | 
@@ -871,12 +906,15 @@ end.
 == p.dpr(8) W1008 Integer and HRESULT interchanged
 ## cmd_err_pre_off | -W^HRESULT_COMPAT | {$WARN HRESULT_COMPAT OFF} | 
 ## cmd_on_pre_off | -W+HRESULT_COMPAT | {$WARN HRESULT_COMPAT OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^HRESULT_COMPAT | {$WARN HRESULT_COMPAT DEFAULT} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) E1008 Integer and HRESULT interchanged
 ## cmd_off_pre_def | -W-HRESULT_COMPAT | {$WARN HRESULT_COMPAT DEFAULT} | 
 ## cmd_off_mid_on | -W-HRESULT_COMPAT |  | {$WARN HRESULT_COMPAT ON}
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
-; known difference D1, left out: cmd_err_mid_off
+## cmd_err_mid_off | -W^HRESULT_COMPAT |  | {$WARN HRESULT_COMPAT OFF}
+== p.dpr(4) E1008 Integer and HRESULT interchanged
 ## push_off |  | {$PUSHOPT}{$WARN HRESULT_COMPAT OFF} | {$POPOPT}
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
@@ -885,7 +923,9 @@ end.
 == p.dpr(5) W1008 Integer and HRESULT interchanged
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN HRESULT_COMPAT ERROR} | {$POPOPT}
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(7) W1008 Integer and HRESULT interchanged
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(7) W1008 Integer and HRESULT interchanged
 == p.dpr(8) W1008 Integer and HRESULT interchanged
@@ -907,13 +947,19 @@ end.
 == p.dpr(4) W1008 Integer and HRESULT interchanged
 == p.dpr(5) W1008 Integer and HRESULT interchanged
 ## cmd_off | -W-HRESULT_COMPAT |  | 
-; known difference D1, left out: cmd_err
+## cmd_err | -W^HRESULT_COMPAT |  | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
 ## pre_off |  | {$WARN HRESULT_COMPAT OFF} | 
-; known difference D1, left out: pre_err
-; known difference D1, left out: pre_wserr
-; known difference D1, left out: g_err
-; known difference D1, left out: cmd_err_pre_def
-; known difference D1, left out: push_err
+## pre_err |  | {$WARN HRESULT_COMPAT ERROR} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+## g_err | -W^ |  | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+## cmd_err_pre_def | -W^HRESULT_COMPAT | {$WARN HRESULT_COMPAT DEFAULT} | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+## push_err |  | {$PUSHOPT}{$WARN HRESULT_COMPAT ERROR} | {$POPOPT}
+== p.dpr(4) E1008 Integer and HRESULT interchanged
 ### W1009
 @@ p.dpr
 program p;
@@ -1566,7 +1612,9 @@ end.
 == p.dpr(4) W1012 Constant expression violates subrange bounds
 == p.dpr(6) W1012 Constant expression violates subrange bounds
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1012 Constant expression violates subrange bounds
+== p.dpr(6) E1012 Constant expression violates subrange bounds
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN CASE_LABEL_RANGE ON} | 
 ## pre_on_then_wsoff |  | {$WARN CASE_LABEL_RANGE ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -1586,7 +1634,9 @@ end.
 == p.dpr(6) W1012 Constant expression violates subrange bounds
 == p.dpr(6) W1018 Case label outside of range of case expression
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(4) E1012 Constant expression violates subrange bounds
+== p.dpr(6) E1012 Constant expression violates subrange bounds
 ## g_off_pre_on | -W- | {$WARN CASE_LABEL_RANGE ON} | 
 ## g_err_pre_off | -W^ | {$WARN CASE_LABEL_RANGE OFF} | 
 == p.dpr(4) E1012 Constant expression violates subrange bounds
@@ -1627,7 +1677,10 @@ end.
 == p.dpr(4) W1018 Case label outside of range of case expression
 == p.dpr(6) W1012 Constant expression violates subrange bounds
 == p.dpr(6) W1018 Case label outside of range of case expression
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN CASE_LABEL_RANGE ERROR} | {$POPOPT}
+== p.dpr(4) W1012 Constant expression violates subrange bounds
+== p.dpr(4) E1018 Case label outside of range of case expression
+== p.dpr(6) W1012 Constant expression violates subrange bounds
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(6) W1012 Constant expression violates subrange bounds
 == p.dpr(6) W1018 Case label outside of range of case expression
@@ -1658,8 +1711,10 @@ end.
 ## pre_err |  | {$WARN CASE_LABEL_RANGE ERROR} | 
 == p.dpr(4) W1012 Constant expression violates subrange bounds
 == p.dpr(4) E1018 Case label outside of range of case expression
-; known difference D1, left out: pre_wserr
-; known difference D1, left out: g_err
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1012 Constant expression violates subrange bounds
+## g_err | -W^ |  | 
+== p.dpr(4) E1012 Constant expression violates subrange bounds
 ## cmd_err_pre_def | -W^CASE_LABEL_RANGE | {$WARN CASE_LABEL_RANGE DEFAULT} | 
 == p.dpr(4) W1012 Constant expression violates subrange bounds
 == p.dpr(4) E1018 Case label outside of range of case expression
@@ -2297,13 +2352,17 @@ end.
 == UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
 == UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
 =32
-; known difference D1, left out: cmd_err
+## cmd_err | -W^DUPLICATE_CTOR_DTOR |  | 
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## pre_off |  | {$WARN DUPLICATE_CTOR_DTOR OFF} | 
 ## pre_on |  | {$WARN DUPLICATE_CTOR_DTOR ON} | 
 == UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
 == UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
 =32
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN DUPLICATE_CTOR_DTOR ERROR} | 
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## pre_def |  | {$WARN DUPLICATE_CTOR_DTOR DEFAULT} | 
 == UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
 == UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
@@ -2313,10 +2372,14 @@ end.
 == UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
 == UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
 =32
-; known difference D1, left out: mid_err
+## mid_err |  |  | {$WARN DUPLICATE_CTOR_DTOR ERROR}
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## mid_def_after_cmd_off | -W-DUPLICATE_CTOR_DTOR |  | {$WARN DUPLICATE_CTOR_DTOR DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN DUPLICATE_CTOR_DTOR ON} | 
 ## pre_on_then_wsoff |  | {$WARN DUPLICATE_CTOR_DTOR ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -2333,7 +2396,9 @@ end.
 == UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
 =32
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## g_off_pre_on | -W- | {$WARN DUPLICATE_CTOR_DTOR ON} | 
 ## g_err_pre_off | -W^ | {$WARN DUPLICATE_CTOR_DTOR OFF} | 
 ## cmd_off_pre_on | -W-DUPLICATE_CTOR_DTOR | {$WARN DUPLICATE_CTOR_DTOR ON} | 
@@ -2342,7 +2407,9 @@ end.
 =32
 ## cmd_err_pre_off | -W^DUPLICATE_CTOR_DTOR | {$WARN DUPLICATE_CTOR_DTOR OFF} | 
 ## cmd_on_pre_off | -W+DUPLICATE_CTOR_DTOR | {$WARN DUPLICATE_CTOR_DTOR OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^DUPLICATE_CTOR_DTOR | {$WARN DUPLICATE_CTOR_DTOR DEFAULT} | 
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+=32
 ## cmd_off_pre_def | -W-DUPLICATE_CTOR_DTOR | {$WARN DUPLICATE_CTOR_DTOR DEFAULT} | 
 ## cmd_off_mid_on | -W-DUPLICATE_CTOR_DTOR |  | {$WARN DUPLICATE_CTOR_DTOR ON}
 == UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
@@ -2507,12 +2574,14 @@ end.
 ## cmd_on | -W+NO_RETVAL |  | 
 == p.dpr(3) W1035 Return value of function 'F1' might be undefined
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
-; known difference D1, left out: cmd_err
+## cmd_err | -W^NO_RETVAL |  | 
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## pre_off |  | {$WARN NO_RETVAL OFF} | 
 ## pre_on |  | {$WARN NO_RETVAL ON} | 
 == p.dpr(3) W1035 Return value of function 'F1' might be undefined
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN NO_RETVAL ERROR} | 
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## pre_def |  | {$WARN NO_RETVAL DEFAULT} | 
 == p.dpr(3) W1035 Return value of function 'F1' might be undefined
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
@@ -2526,7 +2595,8 @@ end.
 == p.dpr(5) E1035 Return value of function 'F2' might be undefined
 ## mid_def_after_cmd_off | -W-NO_RETVAL |  | {$WARN NO_RETVAL DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN NO_RETVAL ON} | 
 ## pre_on_then_wsoff |  | {$WARN NO_RETVAL ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -2540,7 +2610,8 @@ end.
 == p.dpr(3) W1035 Return value of function 'F1' might be undefined
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## g_off_pre_on | -W- | {$WARN NO_RETVAL ON} | 
 ## g_err_pre_off | -W^ | {$WARN NO_RETVAL OFF} | 
 ## cmd_off_pre_on | -W-NO_RETVAL | {$WARN NO_RETVAL ON} | 
@@ -2548,7 +2619,8 @@ end.
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
 ## cmd_err_pre_off | -W^NO_RETVAL | {$WARN NO_RETVAL OFF} | 
 ## cmd_on_pre_off | -W+NO_RETVAL | {$WARN NO_RETVAL OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^NO_RETVAL | {$WARN NO_RETVAL DEFAULT} | 
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## cmd_off_pre_def | -W-NO_RETVAL | {$WARN NO_RETVAL DEFAULT} | 
 ## cmd_off_mid_on | -W-NO_RETVAL |  | {$WARN NO_RETVAL ON}
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
@@ -2559,7 +2631,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN NO_RETVAL ON} | {$POPOPT}
 == p.dpr(3) W1035 Return value of function 'F1' might be undefined
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN NO_RETVAL ERROR} | {$POPOPT}
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(5) W1035 Return value of function 'F2' might be undefined
 ## push_cmd_off_on | -W-NO_RETVAL | {$PUSHOPT}{$WARN NO_RETVAL ON} | {$POPOPT}
@@ -2606,12 +2679,14 @@ end.
 ## cmd_on | -W+USE_BEFORE_DEF |  | 
 == p.dpr(4) W1036 Variable 'I' might not have been initialized
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
-; known difference D1, left out: cmd_err
+## cmd_err | -W^USE_BEFORE_DEF |  | 
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## pre_off |  | {$WARN USE_BEFORE_DEF OFF} | 
 ## pre_on |  | {$WARN USE_BEFORE_DEF ON} | 
 == p.dpr(4) W1036 Variable 'I' might not have been initialized
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN USE_BEFORE_DEF ERROR} | 
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## pre_def |  | {$WARN USE_BEFORE_DEF DEFAULT} | 
 == p.dpr(4) W1036 Variable 'I' might not have been initialized
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
@@ -2625,7 +2700,8 @@ end.
 == p.dpr(6) E1036 Variable 'I' might not have been initialized
 ## mid_def_after_cmd_off | -W-USE_BEFORE_DEF |  | {$WARN USE_BEFORE_DEF DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN USE_BEFORE_DEF ON} | 
 ## pre_on_then_wsoff |  | {$WARN USE_BEFORE_DEF ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -2639,7 +2715,8 @@ end.
 == p.dpr(4) W1036 Variable 'I' might not have been initialized
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## g_off_pre_on | -W- | {$WARN USE_BEFORE_DEF ON} | 
 ## g_err_pre_off | -W^ | {$WARN USE_BEFORE_DEF OFF} | 
 ## cmd_off_pre_on | -W-USE_BEFORE_DEF | {$WARN USE_BEFORE_DEF ON} | 
@@ -2647,7 +2724,8 @@ end.
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
 ## cmd_err_pre_off | -W^USE_BEFORE_DEF | {$WARN USE_BEFORE_DEF OFF} | 
 ## cmd_on_pre_off | -W+USE_BEFORE_DEF | {$WARN USE_BEFORE_DEF OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^USE_BEFORE_DEF | {$WARN USE_BEFORE_DEF DEFAULT} | 
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## cmd_off_pre_def | -W-USE_BEFORE_DEF | {$WARN USE_BEFORE_DEF DEFAULT} | 
 ## cmd_off_mid_on | -W-USE_BEFORE_DEF |  | {$WARN USE_BEFORE_DEF ON}
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
@@ -2658,7 +2736,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN USE_BEFORE_DEF ON} | {$POPOPT}
 == p.dpr(4) W1036 Variable 'I' might not have been initialized
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN USE_BEFORE_DEF ERROR} | {$POPOPT}
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(6) W1036 Variable 'I' might not have been initialized
 ## push_cmd_off_on | -W-USE_BEFORE_DEF | {$PUSHOPT}{$WARN USE_BEFORE_DEF ON} | {$POPOPT}
@@ -2706,12 +2785,14 @@ end.
 ## cmd_on | -W+FOR_LOOP_VAR_UNDEF |  | 
 == p.dpr(4) W1037 FOR-Loop variable 'I' may be undefined after loop
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
-; known difference D1, left out: cmd_err
+## cmd_err | -W^FOR_LOOP_VAR_UNDEF |  | 
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## pre_off |  | {$WARN FOR_LOOP_VAR_UNDEF OFF} | 
 ## pre_on |  | {$WARN FOR_LOOP_VAR_UNDEF ON} | 
 == p.dpr(4) W1037 FOR-Loop variable 'I' may be undefined after loop
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
-; known difference D1, left out: pre_err
+## pre_err |  | {$WARN FOR_LOOP_VAR_UNDEF ERROR} | 
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## pre_def |  | {$WARN FOR_LOOP_VAR_UNDEF DEFAULT} | 
 == p.dpr(4) W1037 FOR-Loop variable 'I' may be undefined after loop
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
@@ -2725,7 +2806,8 @@ end.
 == p.dpr(6) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## mid_def_after_cmd_off | -W-FOR_LOOP_VAR_UNDEF |  | {$WARN FOR_LOOP_VAR_UNDEF DEFAULT}
 ## pre_wsoff |  | {$WARNINGS OFF} | 
-; known difference D1, left out: pre_wserr
+## pre_wserr |  | {$WARNINGS ERROR} | 
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## pre_wsoff_then_on |  | {$WARNINGS OFF} {$WARN FOR_LOOP_VAR_UNDEF ON} | 
 ## pre_on_then_wsoff |  | {$WARN FOR_LOOP_VAR_UNDEF ON} {$WARNINGS OFF} | 
 ## mid_wsoff |  |  | {$WARNINGS OFF}
@@ -2739,7 +2821,8 @@ end.
 == p.dpr(4) W1037 FOR-Loop variable 'I' may be undefined after loop
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
 ## g_off | -W- |  | 
-; known difference D1, left out: g_err
+## g_err | -W^ |  | 
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## g_off_pre_on | -W- | {$WARN FOR_LOOP_VAR_UNDEF ON} | 
 ## g_err_pre_off | -W^ | {$WARN FOR_LOOP_VAR_UNDEF OFF} | 
 ## cmd_off_pre_on | -W-FOR_LOOP_VAR_UNDEF | {$WARN FOR_LOOP_VAR_UNDEF ON} | 
@@ -2747,7 +2830,8 @@ end.
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
 ## cmd_err_pre_off | -W^FOR_LOOP_VAR_UNDEF | {$WARN FOR_LOOP_VAR_UNDEF OFF} | 
 ## cmd_on_pre_off | -W+FOR_LOOP_VAR_UNDEF | {$WARN FOR_LOOP_VAR_UNDEF OFF} | 
-; known difference D1, left out: cmd_err_pre_def
+## cmd_err_pre_def | -W^FOR_LOOP_VAR_UNDEF | {$WARN FOR_LOOP_VAR_UNDEF DEFAULT} | 
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## cmd_off_pre_def | -W-FOR_LOOP_VAR_UNDEF | {$WARN FOR_LOOP_VAR_UNDEF DEFAULT} | 
 ## cmd_off_mid_on | -W-FOR_LOOP_VAR_UNDEF |  | {$WARN FOR_LOOP_VAR_UNDEF ON}
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
@@ -2758,7 +2842,8 @@ end.
 ## push_on |  | {$PUSHOPT}{$WARN FOR_LOOP_VAR_UNDEF ON} | {$POPOPT}
 == p.dpr(4) W1037 FOR-Loop variable 'I' may be undefined after loop
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
-; known difference D1, left out: push_err
+## push_err |  | {$PUSHOPT}{$WARN FOR_LOOP_VAR_UNDEF ERROR} | {$POPOPT}
+== p.dpr(4) E1037 FOR-Loop variable 'I' may be undefined after loop
 ## push_wsoff |  | {$PUSHOPT}{$WARNINGS OFF} | {$POPOPT}
 == p.dpr(6) W1037 FOR-Loop variable 'I' may be undefined after loop
 ## push_cmd_off_on | -W-FOR_LOOP_VAR_UNDEF | {$PUSHOPT}{$WARN FOR_LOOP_VAR_UNDEF ON} | {$POPOPT}
@@ -5363,3 +5448,536 @@ end.
 ## x_unrel |  | {$WARN XML_NO_PARM OFF} | 
 == p.dpr(3) H2509 Identifier 'T' conflicts with type parameters of container type
 == p.dpr(6) H2509 Identifier 'T' conflicts with type parameters of container type
+### CUT.bodies
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+procedure T0; var V: Integer; begin end;
+function F1: Integer; var V: Integer; I, J: Integer; begin J := 1; J := 2; Use(J); Use(I); end;
+procedure T2; var V: Integer; begin end;
+function F3: Integer; var I: Integer; begin Use(I); end;
+var G: Integer;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(4) H2077 Value assigned to 'J' never used
+== p.dpr(4) W1036 Variable 'I' might not have been initialized
+== p.dpr(4) W1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'F1'
+== p.dpr(5) H2164 Variable 'V' is declared but never used in 'T2'
+== p.dpr(6) W1036 Variable 'I' might not have been initialized
+== p.dpr(6) W1035 Return value of function 'F3' might be undefined
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'p'
+## ret_err | -W^NO_RETVAL |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(4) H2077 Value assigned to 'J' never used
+== p.dpr(4) W1036 Variable 'I' might not have been initialized
+== p.dpr(4) E1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'F1'
+## def_err | -W^USE_BEFORE_DEF |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(4) H2077 Value assigned to 'J' never used
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
+== p.dpr(4) W1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'F1'
+## all_err | -W^ |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(4) H2077 Value assigned to 'J' never used
+== p.dpr(4) E1036 Variable 'I' might not have been initialized
+== p.dpr(4) E1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'F1'
+### CUT.line
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+function F: Integer; var I, K, L, A, B: Integer; begin for I := 0 to 1 do ; Use(I); Use(K); Use(L); end;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) W1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(3) W1036 Variable 'K' might not have been initialized
+== p.dpr(3) W1036 Variable 'L' might not have been initialized
+== p.dpr(3) W1035 Return value of function 'F' might be undefined
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'F'
+== p.dpr(3) H2164 Variable 'B' is declared but never used in 'F'
+## all_err | -W^ |  | 
+== p.dpr(3) E1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(3) E1035 Return value of function 'F' might be undefined
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'F'
+## for_err | -W^FOR_LOOP_VAR_UNDEF |  | 
+== p.dpr(3) E1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(3) W1036 Variable 'K' might not have been initialized
+== p.dpr(3) W1035 Return value of function 'F' might be undefined
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'F'
+## def_err | -W^USE_BEFORE_DEF |  | 
+== p.dpr(3) W1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(3) E1036 Variable 'K' might not have been initialized
+== p.dpr(3) W1035 Return value of function 'F' might be undefined
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'F'
+## ret_err | -W^NO_RETVAL |  | 
+== p.dpr(3) W1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(3) W1036 Variable 'K' might not have been initialized
+== p.dpr(3) W1036 Variable 'L' might not have been initialized
+== p.dpr(3) E1035 Return value of function 'F' might be undefined
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'F'
+### CUT.lines
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+function F1: Integer;
+var A: Integer;
+  I: Integer;
+  B: Integer;
+  J: Integer;
+begin
+  Use(I);
+  Use(J);
+end;
+begin
+end.
+## d |  |  | 
+== p.dpr(9) W1036 Variable 'I' might not have been initialized
+== p.dpr(10) W1036 Variable 'J' might not have been initialized
+== p.dpr(11) W1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'A' is declared but never used in 'F1'
+== p.dpr(6) H2164 Variable 'B' is declared but never used in 'F1'
+## all_err | -W^ |  | 
+== p.dpr(9) E1036 Variable 'I' might not have been initialized
+== p.dpr(10) E1036 Variable 'J' might not have been initialized
+== p.dpr(11) E1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'A' is declared but never used in 'F1'
+== p.dpr(6) H2164 Variable 'B' is declared but never used in 'F1'
+## def_err | -W^USE_BEFORE_DEF |  | 
+== p.dpr(9) E1036 Variable 'I' might not have been initialized
+== p.dpr(10) E1036 Variable 'J' might not have been initialized
+== p.dpr(11) W1035 Return value of function 'F1' might be undefined
+== p.dpr(4) H2164 Variable 'A' is declared but never used in 'F1'
+== p.dpr(6) H2164 Variable 'B' is declared but never used in 'F1'
+### CUT.for
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+procedure T1; var I, J: Integer; begin for I := 0 to 3 do ; for J := 0 to 3 do ; Use(I); Use(J); end;
+procedure T2;
+var I, J: Integer;
+  A: Integer;
+begin
+  for I := 0 to 3 do ;
+  Use(I);
+  for J := 0 to 3 do ;
+  Use(J);
+end;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) W1037 FOR-Loop variable 'J' may be undefined after loop
+== p.dpr(3) W1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(11) W1037 FOR-Loop variable 'J' may be undefined after loop
+== p.dpr(9) W1037 FOR-Loop variable 'I' may be undefined after loop
+== p.dpr(6) H2164 Variable 'A' is declared but never used in 'T2'
+## for_err | -W^FOR_LOOP_VAR_UNDEF |  | 
+== p.dpr(3) E1037 FOR-Loop variable 'J' may be undefined after loop
+### CUT.end
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+function F1: Integer; var I: Integer; begin Use(I); end;
+function F2: Integer; var I: Integer;
+begin
+Use(I)end;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) W1036 Variable 'I' might not have been initialized
+== p.dpr(3) W1035 Return value of function 'F1' might be undefined
+== p.dpr(6) W1036 Variable 'I' might not have been initialized
+== p.dpr(6) W1035 Return value of function 'F2' might be undefined
+## all_err | -W^ |  | 
+== p.dpr(3) E1036 Variable 'I' might not have been initialized
+== p.dpr(3) E1035 Return value of function 'F1' might be undefined
+## def_err_pre | -W^USE_BEFORE_DEF |  | 
+== p.dpr(3) E1036 Variable 'I' might not have been initialized
+== p.dpr(3) W1035 Return value of function 'F1' might be undefined
+### CUT.nested
+@@ p.dpr
+program p;
+procedure T1;
+var A: Integer;
+  function N1: Integer; var B, C: Integer; begin end;
+  function N2: Integer; var D: Integer; begin end;
+var E: Integer;
+begin
+end;
+function F2: Integer; begin end;
+begin
+end.
+## d |  |  | 
+== p.dpr(4) W1035 Return value of function 'N1' might be undefined
+== p.dpr(4) H2164 Variable 'B' is declared but never used in 'N1'
+== p.dpr(4) H2164 Variable 'C' is declared but never used in 'N1'
+== p.dpr(5) W1035 Return value of function 'N2' might be undefined
+== p.dpr(5) H2164 Variable 'D' is declared but never used in 'N2'
+== p.dpr(3) H2164 Variable 'A' is declared but never used in 'T1'
+== p.dpr(6) H2164 Variable 'E' is declared but never used in 'T1'
+== p.dpr(9) W1035 Return value of function 'F2' might be undefined
+## ret_err | -W^NO_RETVAL |  | 
+== p.dpr(4) E1035 Return value of function 'N1' might be undefined
+== p.dpr(4) H2164 Variable 'B' is declared but never used in 'N1'
+### CUT.own
+@@ p.dpr
+program p;
+procedure Use(X: Integer); begin end;
+procedure T0; var V: Integer; begin end;
+var G: Integer;
+procedure Main; var I: Integer; begin Use(I); end;
+begin
+  Main;
+end.
+## d |  |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(5) W1036 Variable 'I' might not have been initialized
+== p.dpr(4) H2164 Variable 'G' is declared but never used in 'p'
+## def_err | -W^USE_BEFORE_DEF |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(5) E1036 Variable 'I' might not have been initialized
+### CUT.parse
+@@ p.dpr
+program p;
+procedure Old; deprecated; begin end;
+procedure T0; var V: Integer; begin end; procedure T1; var V: Integer; begin Old; end;
+procedure T2; var V: Integer; begin Old; end;
+function F3: Integer; begin end;
+var GI: Integer; GC: Cardinal;
+procedure T4; begin if GI < GC then ; end;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(3) W1000 Symbol 'Old' is deprecated
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T1'
+== p.dpr(4) W1000 Symbol 'Old' is deprecated
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'T2'
+== p.dpr(5) W1035 Return value of function 'F3' might be undefined
+== p.dpr(7) W1023 Comparing signed and unsigned types - widened both operands
+## dep_err | -W^SYMBOL_DEPRECATED |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(3) E1000 Symbol 'Old' is deprecated
+== p.dpr(4) E1000 Symbol 'Old' is deprecated
+== p.dpr(7) W1023 Comparing signed and unsigned types - widened both operands
+## cmp_err | -W^COMPARING_SIGNED_UNSIGNED |  | 
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T0'
+== p.dpr(3) W1000 Symbol 'Old' is deprecated
+== p.dpr(3) H2164 Variable 'V' is declared but never used in 'T1'
+== p.dpr(4) W1000 Symbol 'Old' is deprecated
+== p.dpr(4) H2164 Variable 'V' is declared but never used in 'T2'
+== p.dpr(5) W1035 Return value of function 'F3' might be undefined
+== p.dpr(7) E1023 Comparing signed and unsigned types - widened both operands
+### CUT.beside
+@@ p.dpr
+program p;
+procedure Old1; deprecated; begin end;
+procedure Old2; deprecated; begin end;
+procedure Old3; deprecated; begin end;
+var B: Boolean; I: Integer; C: Cardinal;
+begin
+  Old1; Old2;
+  Old3;
+  Old1;  Old3;
+  Old2;   Old3;
+  Old1;B:=I<C;
+end.
+## d |  |  | 
+== p.dpr(7) W1000 Symbol 'Old1' is deprecated
+== p.dpr(7) W1000 Symbol 'Old2' is deprecated
+== p.dpr(8) W1000 Symbol 'Old3' is deprecated
+== p.dpr(9) W1000 Symbol 'Old1' is deprecated
+== p.dpr(9) W1000 Symbol 'Old3' is deprecated
+== p.dpr(10) W1000 Symbol 'Old2' is deprecated
+== p.dpr(10) W1000 Symbol 'Old3' is deprecated
+== p.dpr(11) W1000 Symbol 'Old1' is deprecated
+== p.dpr(11) W1023 Comparing signed and unsigned types - widened both operands
+== p.dpr(11) H2077 Value assigned to 'B' never used
+## dep_err | -W^SYMBOL_DEPRECATED |  | 
+== p.dpr(7) E1000 Symbol 'Old1' is deprecated
+== p.dpr(8) E1000 Symbol 'Old3' is deprecated
+== p.dpr(9) E1000 Symbol 'Old1' is deprecated
+== p.dpr(10) E1000 Symbol 'Old2' is deprecated
+== p.dpr(11) E1000 Symbol 'Old1' is deprecated
+== p.dpr(11) W1023 Comparing signed and unsigned types - widened both operands
+## all_err | -W^ |  | 
+== p.dpr(7) E1000 Symbol 'Old1' is deprecated
+== p.dpr(8) E1000 Symbol 'Old3' is deprecated
+== p.dpr(9) E1000 Symbol 'Old1' is deprecated
+== p.dpr(10) E1000 Symbol 'Old2' is deprecated
+== p.dpr(11) E1000 Symbol 'Old1' is deprecated
+== p.dpr(11) E1023 Comparing signed and unsigned types - widened both operands
+### CUT.label
+@@ p.dpr
+program p;
+type TS = 0..2147483647;
+procedure T1(S: TS); begin case S of 9223372036854775807: ; end; end;
+begin
+end.
+## d |  |  | 
+== p.dpr(3) W1012 Constant expression violates subrange bounds
+== p.dpr(3) W1018 Case label outside of range of case expression
+## all_err | -W^ |  | 
+== p.dpr(3) E1012 Constant expression violates subrange bounds
+## bounds_err | -W^BOUNDS_ERROR |  | 
+== p.dpr(3) E1012 Constant expression violates subrange bounds
+== p.dpr(3) W1018 Case label outside of range of case expression
+## label_err | -W^CASE_LABEL_RANGE |  | 
+== p.dpr(3) W1012 Constant expression violates subrange bounds
+== p.dpr(3) E1018 Case label outside of range of case expression
+### CUT.hresult rtl
+@@ p.dpr
+program p;
+type I1 = interface function A: HRESULT; end;
+type
+  T1 = class(TInterfacedObject, I1) function A: Integer; end;
+
+  T2 = class(TInterfacedObject, I1) function A: Integer; end;
+
+
+
+function T1.A: Integer; begin Result := 0; end;
+function T2.A: Integer; begin Result := 0; end;
+begin
+end.
+## d |  |  | 
+== p.dpr(4) W1008 Integer and HRESULT interchanged
+== p.dpr(6) W1008 Integer and HRESULT interchanged
+== p.dpr(10) W1008 Integer and HRESULT interchanged
+== p.dpr(10) W1008 Integer and HRESULT interchanged
+## hr_err | -W^HRESULT_COMPAT |  | 
+== p.dpr(4) E1008 Integer and HRESULT interchanged
+== p.dpr(6) E1008 Integer and HRESULT interchanged
+## ret_err | -W^NO_RETVAL |  | 
+== p.dpr(4) W1008 Integer and HRESULT interchanged
+== p.dpr(6) W1008 Integer and HRESULT interchanged
+== p.dpr(10) W1008 Integer and HRESULT interchanged
+== p.dpr(10) W1008 Integer and HRESULT interchanged
+### CUT.ctor
+@@ p.dpr
+program p;
+uses UC;
+begin
+end.
+@@ UC.pas
+unit UC;
+interface
+type
+  TA1 = class private FX: Integer; public constructor Create; constructor CreateB; end;
+  TA2 = class constructor Create; constructor CreateB; end;
+implementation
+var GV: Integer;
+function F: Integer; var V: Integer; begin end;
+constructor TA1.Create; begin end;
+constructor TA1.CreateB; begin end;
+constructor TA2.Create; begin end;
+constructor TA2.CreateB; begin end;
+end.
+## d |  |  | 
+== UC.pas(8) W1035 Return value of function 'F' might be undefined
+== UC.pas(8) H2164 Variable 'V' is declared but never used in 'F'
+== UC.pas(7) H2164 Variable 'GV' is declared but never used in 'UC'
+== UC.pas(15) W1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+== UC.pas(15) W1029 Duplicate constructor 'TA2.CreateB' with identical parameters will be inaccessible from C++
+== UC.pas(4) H2219 Private symbol 'FX' declared but never used
+=32
+=32 UC.pas(8) W1035 Return value of function 'F' might be undefined
+=32 UC.pas(8) H2164 Variable 'V' is declared but never used in 'F'
+=32 UC.pas(7) H2164 Variable 'GV' is declared but never used in 'UC'
+=32 UC.pas(4) H2219 Private symbol 'FX' declared but never used
+## ctor_err | -W^DUPLICATE_CTOR_DTOR |  | 
+== UC.pas(8) W1035 Return value of function 'F' might be undefined
+== UC.pas(8) H2164 Variable 'V' is declared but never used in 'F'
+== UC.pas(7) H2164 Variable 'GV' is declared but never used in 'UC'
+== UC.pas(15) E1029 Duplicate constructor 'TA1.CreateB' with identical parameters will be inaccessible from C++
+== UC.pas(4) H2219 Private symbol 'FX' declared but never used
+=32
+=32 UC.pas(8) W1035 Return value of function 'F' might be undefined
+=32 UC.pas(8) H2164 Variable 'V' is declared but never used in 'F'
+=32 UC.pas(7) H2164 Variable 'GV' is declared but never used in 'UC'
+=32 UC.pas(4) H2219 Private symbol 'FX' declared but never used
+## ret_err | -W^NO_RETVAL |  | 
+== UC.pas(8) E1035 Return value of function 'F' might be undefined
+== UC.pas(8) H2164 Variable 'V' is declared but never used in 'F'
+== UC.pas(4) H2219 Private symbol 'FX' declared but never used
+### CUT.uses
+@@ p.dpr
+program p;
+uses UH1, UP;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+begin
+end.
+@@ UH1.pas
+unit UH1 deprecated;
+interface
+implementation
+end.
+@@ UP.pas
+unit UP;
+interface
+implementation
+end.
+## d |  |  | 
+== p.dpr(2) W1006 Unit 'UH1' is deprecated
+== p.dpr(4) W1000 Symbol 'Old' is deprecated
+== p.dpr(4) W1035 Return value of function 'F' might be undefined
+## unit_err | -W^UNIT_DEPRECATED |  | 
+== p.dpr(2) E1006 Unit 'UH1' is deprecated
+### CUT.useslast
+@@ p.dpr
+program p;
+uses UP, UH1;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+begin
+end.
+@@ UH1.pas
+unit UH1 deprecated;
+interface
+implementation
+end.
+@@ UP.pas
+unit UP;
+interface
+implementation
+end.
+## d |  |  | 
+== p.dpr(2) W1006 Unit 'UH1' is deprecated
+== p.dpr(4) W1000 Symbol 'Old' is deprecated
+== p.dpr(4) W1035 Return value of function 'F' might be undefined
+## unit_err | -W^UNIT_DEPRECATED |  | 
+== p.dpr(2) E1006 Unit 'UH1' is deprecated
+== p.dpr(4) W1000 Symbol 'Old' is deprecated
+### USE.program
+@@ p.dpr
+program p;
+type TR = record A, B: Integer; end; TA = array[0..3] of Integer; PI = ^Integer; TQ = record P: PI; end;
+var
+  GP: PChar;
+  GI: Integer;
+  GR: TR;
+  GA: TA;
+  GQ: PI;
+  GC: TQ;
+  GS: Integer;
+  GX: Integer;
+  GM: Integer;
+  GN: Integer;
+procedure T;
+  procedure N; begin Initialize(GN); end;
+begin
+  Finalize(GP);
+  Initialize(GI);
+  Finalize(GR.A);
+  Finalize(GA[0]);
+  Initialize(GQ^);
+  Finalize(GC.P^);
+  if SizeOf(GS) = 0 then ;
+  Finalize(GM, 2);
+end;
+begin
+end.
+## d |  |  | 
+== p.dpr(15) H2243 Expression needs no Initialize/Finalize
+== p.dpr(17) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== p.dpr(18) H2243 Expression needs no Initialize/Finalize
+== p.dpr(19) H2243 Expression needs no Initialize/Finalize
+== p.dpr(20) H2243 Expression needs no Initialize/Finalize
+== p.dpr(21) H2243 Expression needs no Initialize/Finalize
+== p.dpr(22) H2243 Expression needs no Initialize/Finalize
+== p.dpr(24) H2243 Expression needs no Initialize/Finalize
+== p.dpr(8) H2164 Variable 'GQ' is declared but never used in 'p'
+== p.dpr(9) H2164 Variable 'GC' is declared but never used in 'p'
+== p.dpr(10) H2164 Variable 'GS' is declared but never used in 'p'
+== p.dpr(11) H2164 Variable 'GX' is declared but never used in 'p'
+### USE.main
+@@ p.dpr
+program p;
+var
+  GP: PChar;
+  GI: Integer;
+  GW: Integer;
+  GS: string;
+begin
+  Finalize(GP);
+  Initialize(GI);
+  GW := 1;
+  Initialize(GW);
+  Finalize(GS);
+end.
+## d |  |  | 
+== p.dpr(8) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== p.dpr(9) H2243 Expression needs no Initialize/Finalize
+== p.dpr(11) H2243 Expression needs no Initialize/Finalize
+== p.dpr(3) H2164 Variable 'GP' is declared but never used in 'p'
+== p.dpr(4) H2164 Variable 'GI' is declared but never used in 'p'
+### USE.local
+@@ p.dpr
+program p;
+type TR = record A, B: Integer; end;
+procedure T;
+var
+  LP: PChar;
+  LI: Integer;
+  LR: TR;
+begin
+  Finalize(LP);
+  Initialize(LI);
+  Finalize(LR.A);
+end;
+begin
+end.
+## d |  |  | 
+== p.dpr(9) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== p.dpr(10) H2243 Expression needs no Initialize/Finalize
+== p.dpr(11) H2243 Expression needs no Initialize/Finalize
+== p.dpr(5) H2164 Variable 'LP' is declared but never used in 'T'
+== p.dpr(6) H2164 Variable 'LI' is declared but never used in 'T'
+== p.dpr(7) H2164 Variable 'LR' is declared but never used in 'T'
+### USE.unit
+@@ p.dpr
+program p;
+uses UA;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+type TC = class procedure M; end;
+implementation
+var
+  GP: PChar;
+  GI: Integer;
+  GM: Integer;
+  GJ: Integer;
+  GK: PChar;
+  GZ: Integer;
+  GX: Integer;
+procedure T;
+begin
+  Finalize(GP);
+  Initialize(GI);
+end;
+procedure TC.M; begin Initialize(GM); end;
+initialization
+  Initialize(GJ);
+  Finalize(GK);
+finalization
+  Initialize(GZ);
+end.
+## d |  |  | 
+== UA.pas(15) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== UA.pas(16) H2243 Expression needs no Initialize/Finalize
+== UA.pas(18) H2243 Expression needs no Initialize/Finalize
+== UA.pas(20) H2243 Expression needs no Initialize/Finalize
+== UA.pas(21) H2244 Pointer expression needs no Initialize/Finalize - need ^ operator?
+== UA.pas(23) H2243 Expression needs no Initialize/Finalize
+== UA.pas(9) H2164 Variable 'GJ' is declared but never used in 'UA'
+== UA.pas(10) H2164 Variable 'GK' is declared but never used in 'UA'
+== UA.pas(12) H2164 Variable 'GX' is declared but never used in 'UA'

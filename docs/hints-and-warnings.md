@@ -160,12 +160,46 @@ leg writes a `.dproj` carrying the state as `DCC_<NAME>` / `DCC_Warnings` /
 value equal to the MSBuild task's default passes no switch, so it is
 compared with the state without one).
 
-A state where PasTree and dcc differ is left out of the fixture and listed in
-it as a `; known difference` comment: after the first warning raised to an
-error, dcc ends the unit's later messages of the uses clause, of a type
-section's second row (W1008), of the routine-end family (W1035 - W1037) and
-of W1018 / W1029, and PasTree goes on to raise the next one too. The ids keep
-their error states in single-instance cases (`W1035.1`).
+No state is left out. The fixture also holds, as cases of their own
+(`CUT.*`, each a whole source with its list of switches), what dcc leaves
+unsaid after an error - see "After an error" below - and the unit variables
+a deleted `Initialize` / `Finalize` names (`USE.*`, spec 3.3.3). Eleven ids
+keep a single-instance case beside the two-instance one (`W1035.1`).
+
+### After an error
+
+A warning the settings raise to an error (`-W^NAME`, `{$WARN NAME ERROR}`,
+`{$WARNINGS ERROR}`, `DCC_<NAME>` = `error`) is an error for the compiler
+like any other, and after its first error dcc says less (spec 1.3.6, "After
+an error the compiler says less"):
+
+- no routine-end message (W1035 - W1037, H2077, H2164, the `while` half of
+  H2135, H2443 / H2445) of a body that ends after it; the body one of whose
+  own rows is that error is still reported in full;
+- no message a pass says at the end of a type section (the second W1008) or
+  of the unit (W1029);
+- no message beside the one said last: the same kind (error, warning,
+  hint), the same line, at most ten columns away - the rows about a
+  variable (W1036, W1037, H2164) have no column, so two of one line are one;
+- nothing past a `uses` entry that names a unit still to be compiled: the
+  compiler stops there with `F2063`.
+
+**By default PasTree keeps none of this** (the ten rows a body past an
+error, "Departures from dcc", apart): every row is reported, and a
+raised one is an error wherever it stands (two functions with no result
+under `DCC_NO_RETVAL` = `error` are two `E1035` rows, where dcc prints the
+first and stops) - an editor shows what is wrong in the text, and what the
+compiler would print after fixing the first row is the second.
+`TPasSemaProject.DccErrorCut` (the CLI's `-errorcut`, the harness's
+`-dcc:`) gives dcc's rows instead, for a comparison with a compiler's log:
+`CheckUnusedHints` (`PastError`, `CutRaised`) for the routine-end rows,
+`CutAfterError` for the rest - which counts the raised warnings alone, not
+PasTree's other errors: one of those may be an error dcc does not print,
+and it must not silence the rows after it. Two things are as close as the
+rows allow and no closer: the columns are the reported ones where dcc keeps a
+position of its own per message, and whether the compiler has built a
+unit already when a `uses` entry names it again is not tracked (every unit
+read from source counts as still to be compiled).
 
 ## Hint directives: W1000 - W1007
 
@@ -495,7 +529,9 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
   `not` / `and` / `or`, comparisons, `SizeOf` of a type or of a variable
   of a named type), a `for` over an empty constant range, an
   `Initialize` / `Finalize` that needs none (the head variable of its
-  designator: `Finalize(R.A)`, `Finalize(AA[0])`) and a `with` target no
+  designator: `Finalize(R.A)`, `Finalize(AA[0])` - but a unit's or
+  program's own variable such a call names in a routine is used, as dcc
+  has it: spec 3.3.3) and a `with` target no
   name of the body goes through are no uses. Which target a bare name goes
   through is derived, not recorded (`WithReads`): the last target whose
   type has a member of that name (`FindMemberX`), a nested `with` first;
@@ -536,7 +572,8 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
 - **After an error** in the unit dcc's H2164 stops: routines ending before
   its line are reported, later ones and the unit's own variables are not.
   PasTree keeps judging them, ten rows a body at most ("Departures from
-  dcc"); `DccErrorCut` gives dcc's cut-off. H2219 is not affected.
+  dcc"); `DccErrorCut` gives dcc's cut-off, a raised warning being such
+  an error ("After an error"). H2219 is not affected.
 - **dcc32's limit is not kept** - a deliberate departure from parity. The
   32-bit compiler says H2164 of the first 31 variables its code generator
   numbers in a routine alone (and again from the 128th on); an unused
@@ -919,7 +956,8 @@ Parity is the rule; three things go past it, on purpose.
   rows of the nested routines count with their outermost one). A host that
   compares with a compiler's log sets `TPasSemaProject.DccErrorCut` (the
   CLI's `-errorcut`; the harness sets it for `-dcc:`): no row of such a
-  body, as in dcc.
+  body, as in dcc - and the rest of what dcc leaves unsaid after an error
+  ("After an error" under the settings matrix).
 
 Not a departure but worth knowing: rows are also reported in units a
 project build does not compile - a library present as source beside its
@@ -1016,9 +1054,11 @@ compiled one by one with their warning directives blanked:
   with the identifier switched on). That is not one rule but half a dozen,
   each with its own naming; it stays unimplemented.
 
-dcc stops reporting the routine-end messages after a unit's first error.
-PasTree does so only under `DccErrorCut` (by the first error PasTree itself
-reports); a program whose used unit failed (`F2063`) is still judged.
+dcc says less after a unit's first error ("After an error"). PasTree does
+so only under `DccErrorCut`, by the errors PasTree itself reports and the
+warnings the settings raise, a unit at a time: a program whose used unit
+failed (`F2063`) is still judged, and so are the bodies of a unit compiled
+after another unit's error.
 
 ## The breadth suite
 
