@@ -120,8 +120,10 @@ EmitWarnAtToken(LM, LNode, ANameTok, ANameTok + 1, 'W1000',
 
 **Which token** is the message's own rule, and dcc's is not the line the
 message names (spec 1.3.6's table): the token after the name for the
-deprecated / platform warnings, the token after the right operand for the
-signed / unsigned ones, the token after a routine's final `end` for
+deprecated / platform warnings (a member named after a `.` on a value: the
+name itself), the token after the right operand for the signed / unsigned
+ones (past a `>`, and past the type-argument list dcc tries after
+`name <`), the token after a routine's final `end` for
 everything the flow analysis reports (`H2077`, `W1035`, `W1036`) - `H2164`
 at the OUTERMOST routine's - and for `H2219` the member's name and the
 unit's final `.`, both.
@@ -267,7 +269,9 @@ rows (`tests/fixtures/declwarn/probes.txt`).
 - **Positions.** Every row goes through `EmitWarnAtToken` with the token
   spec 1.3.6's table names: W1010, H2365 and H2269 read the state at the
   first token after the method's binding directives, W1009 at the `:`
-  before the property's type, W1055 after the word `published`, W1020 at
+  before the property's type, W1055 at the word `published` (directly
+  after `class`: the token after it), W1029 at the unit's final `.` (a
+  directive after it is not read), W1020 at
   the token after the call (where the row stands too), H2509 at the type
   parameter. W1029 alone has no token: dcc reports it once the unit is
   complete, on the line after the file's last, with the state of the final
@@ -1064,6 +1068,41 @@ Shapes and positions where PasTree and dcc differ are kept out of the
 fixture (the generator routes them to a file of their own) until they are
 fixed; a difference that is fixed moves its probes into the fixture.
 
+The read positions the suite found off, each now one rule of spec 1.3.6
+with its probes in the fixture (`p1_*_dispatch`, `p3_w1055_after_public`,
+`p3_w1029_t54`, `p5_w1024_cmp`, `i1_*` / `i2_*`, and the `q3_` - `q8_`
+probes that hold each rule over its shapes):
+
+- **A member named after a `.` on a value** (`C.M`, `R.F`, `P^.F`,
+  `CR.CM`, a call's result) answers to the state at its own name; a member
+  named through a type or a unit, and a bare name, at the token after
+  (`UseAt.MemberOfValue`).
+- **A class's method bound to an interface's** (W1000 - W1003 and W1008):
+  a nested class's second row and the state of both are the OUTERMOST type
+  section's end; a generic class, and a class inside a generic type, has
+  the row at its own line alone. A signature over the class's own type
+  parameter (`A(X: T): Integer` against `A(X: T): HRESULT`) is judged.
+- **W1055** is read at the word `published`; directly after `class`, at
+  the token after it.
+- **W1029** is read at the unit's final `.`; a directive after it is not.
+- **`>`, and `<` after a name** (`PasStateTokAfterOperand`): W1024 /
+  W1073 of a sum and W1000 - W1003 of a class operator answer one token
+  past a following `>`; after `name <` - the name's own message too - to
+  the state where the type-argument list dcc tries there stops (the token
+  after the `<`, the next one when that is a name). A name with type
+  arguments answers at their closing `>`.
+
+Two of the suite's differences were the probes' own: W1020, and the W1000 -
+W1003 of an abstract method written `virtual; deprecated; abstract;`, need
+the constructor `TObject.Create`, which a probe analyzed without the
+library's sources does not have. Their probes (`p3_w1020*`,
+`p1_*_abstract*`) carry the `rtl` word now and agree with dcc as they
+stand.
+
+Still different there: the string messages (W1057 and its family) of a
+`+` before `>` or `name <` are read at the operator, where dcc reads one
+token further as above (`if A + U > U2 then`, `if A + U < U2 then`).
+
 ## W1047, W1066, W1008
 
 Three messages the first pass over dcc's table left out, each for want of
@@ -1093,7 +1132,9 @@ its rule; the probes that settled them are `tests/fixtures/tailwarn`
   for the hint directives: an interface method with an `Integer` or
   `HRESULT` place is compared with the class's methods of its name, in
   declaration order, place by place; the first that fits decides. Two
-  rows, at the class and at the token ending the type section, as dcc.
+  rows, at the class and at the token ending the outermost type section,
+  as dcc; one, at the class, for a generic class or one inside a generic
+  type.
   The interchange beside an error (`E2291`: another place differs, the
   `safecall` / `stdcall` pair) is not reported.
 - An `asm` statement inside a `begin` block is reported for Win64 too,
