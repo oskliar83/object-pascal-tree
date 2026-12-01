@@ -17901,7 +17901,7 @@ var
   // One class, interface or object body.
   procedure CheckBody(ADef, ADecl, ASym: Integer);
   var
-    LKid, LName, LSym, LA, LF, LS, LPub: Integer;
+    LKid, LName, LSym, LA, LF, LS, LPub, LTok: Integer;
     LDirs: TPasMethodDirs;
     LNext: TSemaXType;
     LIsClass, LIntf, LNoRtti: Boolean;
@@ -17946,9 +17946,17 @@ var
         hhNext: LNoRtti := ClassTypeInfoX(LNext, 1, True) = 0;
       end;
       if LNoRtti then
-        AddHit(LPub, LM.Tree.Nodes[LPub].FirstToken,
-          LM.Tree.Nodes[LPub].FirstToken + 1, 0, 'W1055',
-          Format(SW1055_TypeInfoAdded, [DeclTypeNameOf(AId, ASym, True)]));
+      begin
+        // Read at the word itself; directly after `class` the compiler is
+        // one token ahead, and the state is the next token's (1.3.6).
+        LTok := LM.Tree.Nodes[LPub].FirstToken;
+        if (LTok > 0) and (LM.Tree.Source.VisibleKind(LTok - 1) = tkClass) then
+          AddHit(LPub, LTok, LTok + 1, 0, 'W1055',
+            Format(SW1055_TypeInfoAdded, [DeclTypeNameOf(AId, ASym, True)]))
+        else
+          AddHit(LPub, LTok, LTok, 0, 'W1055',
+            Format(SW1055_TypeInfoAdded, [DeclTypeNameOf(AId, ASym, True)]));
+      end;
     end;
   end;
 
@@ -18551,11 +18559,16 @@ begin
     Exit;
   LIsUnit := LM.Tree.Nodes[0].Kind = nkUnit;
   LHitN := 0;
-  // W1029's place: the line after the one the file ends on, the state of
-  // the unit's last token. dcc64's message; dcc32 and the compilers of the
-  // other platforms say it of a package's units and under C++ output alone
-  // (a `-J` switch but `-JL`: the .dproj's DCC_CBuilderOutput).
+  // W1029's place: the line after the one the file ends on, the state at
+  // the unit's final `.` - a directive after it is not read (1.3.6). dcc64's
+  // message; dcc32 and the compilers of the other platforms say it of a
+  // package's units and under C++ output alone (a `-J` switch but `-JL`:
+  // the .dproj's DCC_CBuilderOutput).
   LEndTok := High(LM.Tree.Source.Visible);
+  while (LEndTok > 0) and (LM.Tree.Source.VisibleKind(LEndTok) <> tkDot) do
+    Dec(LEndTok);
+  if LEndTok <= 0 then
+    LEndTok := High(LM.Tree.Source.Visible);
   LEofLine := 0;
   if LIsUnit and LWarn and (LEndTok >= 0) and ((FPlatform = pfWin64) or
      FHintPackage or LM.Tree.Source.WarnStart.CppOutput) then
@@ -33789,6 +33802,34 @@ end;
   ExtOf), no diagnostic is emitted, and nothing is persisted: the caller reads
   the answer off the probe. The accessors are the whole difference, so a case
   added to the walk serves both modes by construction. }
+{ Where a message raised when a binary operator is complete answers to the
+  settings, ATok being the token after the operator's right operand (spec
+  1.3.6). dcc has read past that token in two cases: a `>` - one token on -
+  and a `<` after a name, where it tries a type-argument list - the token
+  after the `<`, and the one after that when the first is a name. The
+  message still stands at ATok. }
+function PasStateTokAfterOperand(AModel: TPasSemaModel; ATok: Integer): Integer;
+var
+  LHigh: Integer;
+begin
+  Result := ATok;
+  LHigh := High(AModel.Tree.Source.Visible);
+  if (ATok <= 0) or (ATok >= LHigh) then
+    Exit;
+  case AModel.Tree.Source.VisibleKind(ATok) of
+    tkGreater:
+      Result := ATok + 1;
+    tkLess:
+      if AModel.Tree.Source.VisibleKind(ATok - 1) = tkIdentifier then
+      begin
+        Result := ATok + 1;
+        if (Result < LHigh) and
+           (AModel.Tree.Source.VisibleKind(Result) = tkIdentifier) then
+          Inc(Result);
+      end;
+  end;
+end;
+
 procedure TPasSemaProject.CrossType(AId: Integer; AProbe: TPasXProbe;
   ARoot: Integer);
 const
@@ -42460,9 +42501,11 @@ var
       if AEmit then
         case AMix of
           pimWiden:
-            StrEmit(N, LTok, 'W1024', SW1024_CombiningSigned);
+            EmitWarnAtToken(LM, N, LTok, PasStateTokAfterOperand(LM, LTok),
+              'W1024', SW1024_CombiningSigned);
           pimUnsigned64:
-            StrEmit(N, LTok, 'W1073', SW1073_CombiningSigned64);
+            EmitWarnAtToken(LM, N, LTok, PasStateTokAfterOperand(LM, LTok),
+              'W1073', SW1073_CombiningSigned64);
         end;
     end;
 
@@ -49503,9 +49546,11 @@ end;
   `overload`), a bare `inherited`, a property read or written through a
   virtual accessor (at the `end`, like the dispatched call it is), a class's
   method bound to a method of an interface the class lists (at the class's
-  name and at the token ending the type section). The message stands at the
-  name; the state read is the token after it (1.3.6), for a unit the name's
-  own. }
+  name and at the token ending the outermost type section; a generic class
+  at its name alone). The message stands at the name; the state read is the
+  token after it (1.3.6) - past the type arguments, or the list dcc tries
+  after `name <` -, for a unit and for a member named after a `.` on a
+  value the name's own. }
 procedure TPasSemaProject.CheckHintUses(AId: Integer);
 type
   THintHit = record
@@ -49652,6 +49697,77 @@ var
       Exit;
     LSym := LM.RefMap[LBase];
     Result := (LSym <> NIL_SYM) and (LM.Symbols[LSym].Kind = skUnitRef);
+  end;
+
+  // ANode is the name after a `.` whose left side is a VALUE - an instance,
+  // a record, a pointer, a class reference, a call's result - and not a
+  // type's or a unit's name: dcc finds such a member, and raises its
+  // message, before it reads the next token (1.3.6).
+  function MemberOfValue(ANode: Integer): Boolean;
+  var
+    LUp, LBase, LSym: Integer;
+    LExt: TPasExtRef;
+  begin
+    Result := False;
+    LUp := LM.Tree.Nodes[ANode].Parent;
+    if (LUp = NIL_NODE) or (LM.Tree.Nodes[LUp].Kind <> nkMember) then
+      Exit;
+    LBase := LM.Tree.Nodes[LUp].FirstChild;
+    if (LBase = NIL_NODE) or (LBase = ANode) then
+      Exit;
+    while (LBase <> NIL_NODE) and
+          (LM.Tree.Nodes[LBase].Kind in [nkMember, nkTypeArgs]) do
+      if LM.Tree.Nodes[LBase].Kind = nkMember then
+        LBase := LM.Tree.LastChild(LBase)
+      else
+        LBase := LM.Tree.Nodes[LBase].FirstChild;
+    if LBase = NIL_NODE then
+      Exit;
+    if LM.Tree.Nodes[LBase].Kind <> nkIdent then
+      Exit(True);
+    if LBase > High(LM.RefMap) then
+      Exit;
+    LSym := LM.RefMap[LBase];
+    if LSym <> NIL_SYM then
+      Exit(not (LM.Symbols[LSym].Kind in [skType, skUnitRef]));
+    if LM.ExtRefMap.TryGetValue(LBase, LExt) and
+       (Cardinal(LExt.UnitId) < Cardinal(FModels.Count)) and
+       (FModels[LExt.UnitId] <> nil) and (LExt.Sym >= 0) and
+       (LExt.Sym < FModels[LExt.UnitId].SymCount) then
+      Exit(not (FModels[LExt.UnitId].Symbols[LExt.Sym].Kind in
+        [skType, skUnitRef]));
+    Result := LM.Tree.Source.VisibleTextEquals(
+      LM.Tree.Nodes[LBase].FirstToken, 'self');
+  end;
+
+  // The token whose state the name ANode at ATok answers to: the one after
+  // it; before a `<`, the closing `>` of its type arguments, or - a
+  // comparison - where the type-argument list dcc tries there stops (1.3.6).
+  function StateAfterName(ANode, ATok: Integer): Integer;
+  var
+    LCur, LUp: Integer;
+  begin
+    Result := ATok + 1;
+    if (Result > High(LM.Tree.Source.Visible)) or
+       (LM.Tree.Source.VisibleKind(Result) <> tkLess) then
+      Exit;
+    LCur := ANode;
+    LUp := LM.Tree.Nodes[LCur].Parent;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkMember) and
+       (LM.Tree.Nodes[LUp].FirstChild <> LCur) then
+    begin
+      LCur := LUp;
+      LUp := LM.Tree.Nodes[LCur].Parent;
+    end;
+    if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkTypeArgs) and
+       (LM.Tree.Nodes[LUp].FirstChild = LCur) then
+    begin
+      if LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LUp].LastToken) =
+         tkGreater then
+        Result := LM.Tree.Nodes[LUp].LastToken;
+    end
+    else
+      Result := PasStateTokAfterOperand(LM, Result);
   end;
 
   // A type reference written where a type is expected - a declaration's
@@ -50004,7 +50120,10 @@ var
     LKinds := LKinds - ContextHints(ANode);
     if LKinds = [] then
       Exit;
-    Report(ANode, LTok, LTok + 1, AMid, ASym, LKinds);
+    if MemberOfValue(ANode) then
+      Report(ANode, LTok, LTok, AMid, ASym, LKinds)
+    else
+      Report(ANode, LTok, StateAfterName(ANode, LTok), AMid, ASym, LKinds);
     if DispatchedCall(ANode, AMid, ASym) then
     begin
       LEnd := BodyEndTok(ANode);
@@ -50279,14 +50398,17 @@ var
     // The type of one place of a signature, canonical: a parameter's (an
     // open array's element, AOpen) or, AParam False, the routine's result.
     // AUntyped: a parameter with no type. XNil where it cannot be compared
-    // (an `array of const`, an open type parameter, a type not read).
+    // (an `array of const`, a type not read). AOpenT: a type still open - a
+    // generic class's own type parameter, or a type built over one - which
+    // compares only with itself.
     function SigType(AMid, ASym, AInst: Integer; AParam: Boolean;
-      out AOpen, AUntyped: Boolean): TSemaXType;
+      out AOpen, AUntyped, AOpenT: Boolean): TSemaXType;
     var
       LOfConst: Boolean;
     begin
       AOpen := False;
       AUntyped := False;
+      AOpenT := False;
       if AParam then
       begin
         if FModels[AMid].Symbols[ASym].TypeNode = NIL_NODE then
@@ -50302,8 +50424,7 @@ var
         Result := SubstX(SymDeclTypeX(AMid, ASym), AInst, 0);
       if XValid(Result) then
         Result := CanonTypeX(Result);
-      if XValid(Result) and OpenX(Result) then
-        Result := XNil;
+      AOpenT := XValid(Result) and OpenX(Result);
     end;
 
     // Has the interface method AMid.AMeth a place of type Integer or
@@ -50312,7 +50433,7 @@ var
     var
       LKey: Int64;
       LPar: Integer;
-      LOpen, LUntyped: Boolean;
+      LOpen, LUntyped, LOpenT: Boolean;
     begin
       LKey := (Int64(AMid) shl 32) or Cardinal(AMeth);
       if LHRMemo = nil then
@@ -50320,11 +50441,12 @@ var
       else if LHRMemo.TryGetValue(LKey, Result) then
         Exit;
       Result := (FModels[AMid].RoutineHead(AMeth) = rhFunction) and
-        (HRKind(SigType(AMid, AMeth, AInst, False, LOpen, LUntyped)) <> 0);
+        (HRKind(SigType(AMid, AMeth, AInst, False, LOpen, LUntyped,
+          LOpenT)) <> 0);
       if not Result then
         for LPar in XParamSyms(AMid, AMeth) do
-          if HRKind(SigType(AMid, LPar, AInst, True, LOpen,
-               LUntyped)) <> 0 then
+          if HRKind(SigType(AMid, LPar, AInst, True, LOpen, LUntyped,
+               LOpenT)) <> 0 then
           begin
             Result := True;
             Break;
@@ -50346,10 +50468,10 @@ var
       function Place(AISym, ACSym: Integer; AParam: Boolean): Integer;
       var
         LXi, LXc: TSemaXType;
-        LOpenI, LOpenC, LUntI, LUntC: Boolean;
+        LOpenI, LOpenC, LUntI, LUntC, LGenI, LGenC: Boolean;
       begin
-        LXi := SigType(AIMid, AISym, AIInst, AParam, LOpenI, LUntI);
-        LXc := SigType(ACMid, ACSym, NIL_INST, AParam, LOpenC, LUntC);
+        LXi := SigType(AIMid, AISym, AIInst, AParam, LOpenI, LUntI, LGenI);
+        LXc := SigType(ACMid, ACSym, NIL_INST, AParam, LOpenC, LUntC, LGenC);
         if LUntI or LUntC then
         begin
           if LUntI and LUntC then
@@ -50362,6 +50484,9 @@ var
           Exit(0);
         if XSameType(LXi, LXc) then
           Exit(1);
+        // An open type against another: not judged.
+        if LGenI or LGenC then
+          Exit(-1);
         if HRKind(LXi) + HRKind(LXc) = 3 then
           Exit(2);
         Result := 0;
@@ -50560,8 +50685,17 @@ var
         Continue;
       LNameTok := LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].FirstToken;
       LEndTok := -1;
-      LSec := LM.Tree.Nodes[LDecl].Parent;
-      if (LSec <> NIL_NODE) and (LM.Tree.Nodes[LSec].Kind = nkTypeSec) then
+      // The OUTERMOST type section: a class nested in a type is bound when
+      // the unit-level section around it is complete.
+      LSec := NIL_NODE;
+      LIdx := LM.Tree.Nodes[LDecl].Parent;
+      while LIdx <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LIdx].Kind = nkTypeSec then
+          LSec := LIdx;
+        LIdx := LM.Tree.Nodes[LIdx].Parent;
+      end;
+      if LSec <> NIL_NODE then
       begin
         LEndTok := LM.Tree.Nodes[LSec].LastToken + 1;
         if (LEndTok <= High(LM.Tree.Source.Visible)) and
@@ -50572,12 +50706,23 @@ var
       end;
       // dcc binds the methods when the type section is complete: both rows
       // answer to the state there (a class under `{$WARN ... OFF}` that the
-      // section's end is past is reported). A nested class: after its own
-      // declaration's `;`.
+      // section's end is past is reported).
       if LEndTok >= 0 then
         LStateTok := LEndTok
       else
         LStateTok := LM.Tree.Nodes[LDecl].LastToken + 2;
+      // A generic class, and a class inside a generic type, is reported at
+      // its own line alone: the row at the section's end is an instance's,
+      // and there is none.
+      LIdx := LSym;
+      while (LEndTok >= 0) and (LIdx <> NIL_SYM) do
+      begin
+        if IsGenericTypeSym(AId, LIdx) then
+          LEndTok := -1;
+        if LM.Symbols[LIdx].Scope = NIL_SCOPE then
+          Break;
+        LIdx := LM.Scopes[LM.Symbols[LIdx].Scope].StructSym;
+      end;
       LHasClause := False;
       LIdx := LM.Tree.Nodes[LDef].FirstChild;
       while LIdx <> NIL_NODE do
@@ -51047,7 +51192,11 @@ var
     LKinds := LKinds - ContextHints(ANode);
     if LKinds = [] then
       Exit;
-    Report(ANode, ATok, ATok, AMid, ASym, LKinds, AName);
+    if LM.Tree.Nodes[ANode].Kind = nkBinaryOp then
+      Report(ANode, ATok, PasStateTokAfterOperand(LM, ATok), AMid, ASym,
+        LKinds, AName)
+    else
+      Report(ANode, ATok, ATok, AMid, ASym, LKinds, AName);
     if ADispatch and DispatchedCall(ANode, AMid, ASym) then
     begin
       LEnd := BodyEndTok(ANode);
