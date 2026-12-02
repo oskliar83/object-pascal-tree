@@ -11,28 +11,25 @@ dcc: ok
 {$IFOPT Q+}const M2=1;{$ENDIF}
 
 ### form-group-blank-after-comma
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$R+, Q+}
 const A=1;
 
 ### form-group-trailing-comma
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$R-,}
 const A=1;
 
 ### form-group-last-item-letter-only
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$Q+,R}
 const A=1;
@@ -79,136 +76,121 @@ dcc: ok
 {$IFOPT Q+}const M1=1;{$ENDIF}
 
 ### form-long-without-word
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$RANGECHECKS}
 const A=1;
 
 ### form-long-plus-sign
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$RANGECHECKS +}
 const A=1;
 
 ### form-long-glued-plus
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$RANGECHECKS+}
 const A=1;
 
 ### form-long-wrong-word
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$MINENUMSIZE ON}
 const A=1;
 
 ### form-apptype-bogus
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$APPTYPE BOGUS}
 const A=1;
 
 ### form-unknown-live
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$FOOBAR}
 const A=1;
 
 ### form-digit-blank
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$A 8}
 const A=1;
 
 ### form-digit-blank-z
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$Z 4}
 const A=1;
 
 ### form-digit-bad-a3
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$A3}
 const A=1;
 
 ### form-digit-bad-a32
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$A32}
 const A=1;
 
 ### form-digit-bad-z3
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$Z3}
 const A=1;
 
 ### form-digit-bad-z8
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$Z8}
 const A=1;
 
 ### form-digit-bad-d3
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$D3}
 const A=1;
 
 ### form-digit-bad-b1
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$B1}
 const A=1;
 
 ### form-letter-bad-yx
-known: semerr
-bug: 24-directive-forms-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$YX}
 const A=1;
@@ -380,3 +362,304 @@ dcc: ok
 ---
 {$IFDEF NOPE}{$I nosuch.inc}{$ENDIF}
 const M1=1;
+
+### form-m-two-numbers-ok
+visible: ?
+dcc: ok
+---
+{$M 16384,1048576}
+{$M $4000,$100000}
+const A=1;
+
+### form-m-one-number
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M 1}
+const A=1;
+
+### form-m-sign-after-blank
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M +}
+const A=1;
+
+### form-letter-alone
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$C}
+const A=1;
+
+### form-letter-alone-ok
+visible: ?
+dcc: ok
+---
+{$B}{$E}{$Z}
+const A=1;
+
+### form-letter-blank-word-ok
+visible: ?
+dcc: ok
+---
+{$C ON}{$B +}
+const A=1;
+
+### form-a-blank-sign
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$A +}
+const A=1;
+
+### form-d-description-ok
+visible: ?
+dcc: ok
+---
+{$D 'text'}
+const A=1;
+
+### form-d-blank-word
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$D BOGUS}
+const A=1;
+
+### form-letter-digit
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$C1}
+const A=1;
+
+### form-name-with-digits
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$RANGECHECKSX ON}
+const A=1;
+
+### form-state-word-any-case-ok
+visible: ?
+dcc: ok
+---
+{$rangechecks oN}{$RANGECHECKS ON OFF}
+const A=1;
+
+### form-number-leading-digits-ok
+visible: ?
+dcc: ok
+---
+{$ALIGN 4X}{$MINENUMSIZE 1X}
+const A=1;
+
+### form-inline-auto-ok
+visible: ?
+dcc: ok
+---
+{$INLINE AUTO}
+const A=1;
+
+### form-inline-bogus
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$INLINE BOGUS}
+const A=1;
+
+### form-optword-bare-ok
+visible: ?
+dcc: ok
+---
+{$RUNONLY}{$VARPROPSETTER +}
+const A=1;
+
+### form-optword-bogus
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$VARPROPSETTER BOGUS}
+const A=1;
+
+### form-free-argument-ok
+visible: ?
+dcc: ok
+---
+{$REGION}{$ENDREGION x}{$OLDOBJWARN BOGUS}{$EXTENSION 4}
+const A=1;
+
+### form-no-name-digit
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$1}
+const A=1;
+
+### form-group-double-comma
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$R+,,Q+}
+const A=1;
+
+### form-group-long-last-wrong-word
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$R+,OVERFLOWCHECKS BOGUS}
+const A=1;
+
+### form-skipped-not-read
+visible: ?
+dcc: ok
+---
+{$IFDEF NOPE}{$FOOBAR}{$DEFINE}{$IFOPT R}{$ENDIF}{$C}{$ENDIF}
+const A=1;
+
+### ifopt-digit-forms-compile
+visible: ?
+dcc: ok
+---
+{$IFOPT A8}{$ENDIF}{$IFOPT A3}{$ENDIF}{$IFOPT D1}{$ENDIF}{$IFOPT Z4}{$ENDIF}
+{$IFOPT YD}{$ENDIF}{$IFOPT A16X}{$ENDIF}{$IFOPT Z4,R+}{$ENDIF}
+const A=1;
+
+### ifopt-digit-not-in-table-z3
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$IFOPT Z3}{$ENDIF}
+const A=1;
+
+### ifopt-digit-not-in-table-c1
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$IFOPT C1}{$ENDIF}
+const A=1;
+
+### ifopt-digit-not-in-table-d4
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$IFOPT D4}{$ENDIF}
+const A=1;
+
+### form-debuginfo-number-ok
+visible: ?
+dcc: ok
+---
+{$DEBUGINFO 0}{$DEBUGINFO 1}{$DEBUGINFO 2}
+const A=1;
+
+### form-debuginfo-three
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$DEBUGINFO 3}
+const A=1;
+
+### form-debuginfo-number-glued
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$DEBUGINFO 1X}
+const A=1;
+
+### form-onoff-number
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$RANGECHECKS 1}
+const A=1;
+
+### form-onoff-quoted
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$OPTIMIZATION 'ON'}
+const A=1;
+
+### form-align-hex-ok
+visible: ?
+dcc: ok
+---
+{$ALIGN $10}
+const A=1;
+
+### form-state-word-next-line
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$RANGECHECKS
+ON}
+const A=1;
+
+### form-optword-next-line-ok
+visible: ?
+dcc: ok
+---
+{$DENYPACKAGEUNIT
+BOGUS}
+const A=1;
+
+### form-m-max-below-min
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M 65520,0,655360}
+const A=1;
+
+### form-m-one-number-ok
+visible: ?
+dcc: ok
+---
+{$M 16384}{$M 16384 1048576}{$M 16384,1048576,1}
+const A=1;
+
+### form-m-below-1024
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M 1023}
+const A=1;
+
+### form-m-hex-below-1024
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M $10,$20}
+const A=1;
+
+### form-m-comma-no-max
+visible: ?
+dcc: E1030
+diag: ppDirectiveError
+---
+{$M 16384,}
+const A=1;

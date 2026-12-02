@@ -70,7 +70,12 @@ type
     ppRttiInvalid,
     ppRttiUndeclared,
     ppRttiSetExpected,
-    ppRttiBeforeHeader
+    ppRttiBeforeHeader,
+    // A row dcc reports for a directive, Detail its whole text with the code
+    // first ('E1030 Invalid compiler directive: ''$M'''): the forms of 1.3.1
+    // (CheckDirectiveForm), E2173 and E2279 of 1.3.2, $IFOPT's E1030, and an
+    // $IF expression's E2029 / E2012 (CondErrorRow).
+    ppDirectiveError
   );
 
   TPasSymbolQuery = (sqConstValue, sqSizeOfType, sqLengthOf, sqDeclared,
@@ -255,6 +260,13 @@ type
     // declaration: dcc's error token that reads False in every shape and
     // never aborts (1.3.2). Same trust condition as NoSymbol.
     UnknownPrefix: Boolean;
+    // Set (with a False result) for a Boolean variable or typed Boolean
+    // constant: what it reads as the whole expression (BoolBare) and once
+    // parenthesized (BoolParen); any operator on it aborts True (1.3.8,
+    // TPasCondValue.BoolSym).
+    BoolSym: Boolean;
+    BoolBare: Boolean;
+    BoolParen: Boolean;
   end;
 
   { Answers symbol questions from a `$IF` expression - the widened sibling of
@@ -313,6 +325,10 @@ type
     // {$ZEROBASEDSTRINGS ON} (7.2.1): `Low(string)` in an `{$IF}` is 0
     // under it, 1 otherwise.
     ZeroBasedStrings: Boolean;
+    // {$TEXTBLOCK} (B.6.3): the line break a multiline literal's value
+    // holds - PAS_TEXTBLOCK_NATIVE (the start state), _CR, _LF, _CRLF.
+    // Positional, journaled in TPasPreprocessed.TextBlockEvents.
+    TextBlock: Integer;
     MinEnumSize: Integer;
     Align: Integer;
     // The hints / warnings state (spec 1.3.6): `{$HINTS}`, `{$WARNINGS}`,
@@ -455,6 +471,9 @@ type
     // is a WideChar where the state is ON at its own token, an AnsiChar
     // otherwise (7.3.2) - read through HighCharUnicodeAt.
     HighCharEvents: TArray<TPasStateEvent>;
+    // {$TEXTBLOCK} state changes (a PAS_TEXTBLOCK_* value), ascending by
+    // VisIndex; empty for nearly every unit - read through TextBlockAt.
+    TextBlockEvents: TArray<TPasStateEvent>;
     // Names a `$IF Declared(X)` guard asked about that no one could answer,
     // in source order, deduplicated. Empty unless the unit uses that guard AND
     // the run had no OnDeclared to ask - which is the signal a caller with a
@@ -536,6 +555,9 @@ type
     // The HIGHCHARUNICODE state in effect at AVisIndex (False = OFF, the
     // default): a character escape reads it at its own token.
     function HighCharUnicodeAt(AVisIndex: Integer): Boolean;
+    // The TEXTBLOCK state in effect at AVisIndex (PAS_TEXTBLOCK_NATIVE, the
+    // default): a multiline literal reads it at its own token (B.6.3).
+    function TextBlockAt(AVisIndex: Integer): Integer;
     // The minimum-enum-size in effect at AVisIndex (1 = the default).
     function MinEnumSizeAt(AVisIndex: Integer): Integer;
     // The record field-alignment CAP in effect at AVisIndex (8 = the default).
@@ -592,6 +614,13 @@ const
   { The compiler the analyzer emulates when the host names none - see
     PasTree.Platforms, which republishes it under the same name. }
   DEFAULT_COMPILER_VERSION = 37.0;
+
+  // The {$TEXTBLOCK} settings (B.6.3): the line break a multiline
+  // literal's value holds. NATIVE is the target's, CR LF on Windows.
+  PAS_TEXTBLOCK_NATIVE = 0;
+  PAS_TEXTBLOCK_CR = 1;
+  PAS_TEXTBLOCK_LF = 2;
+  PAS_TEXTBLOCK_CRLF = 3;
 
   // The long name of each tracked option, the one its long-form directive
   // spells - '' for E, F, K and N, letters with no switch of their own.
@@ -669,7 +698,7 @@ type
       lsReferenceInfo, lsTypeInfo, lsDefinitionInfo, lsStackChecks, lsYD,
       lsAppType, lsImportedData, lsVarStringChecks, lsScopedEnums, lsRtti,
       lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath,
-      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode);
+      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode, lsTextBlock);
   private type
     // One open conditional: whether the code around it is live
     // (ParentActive), whether a branch has been taken (AnyTaken), whether the
@@ -701,6 +730,7 @@ type
     // {$HIGHCHARUNICODE}: its state and the journal of its changes.
     FHighChar: Boolean;
     FHighCharEvents: TList<TPasStateEvent>;
+    FTextBlockEvents: TList<TPasStateEvent>;
     FMinEnumEvents: TList<TPasStateEvent>;
     FAlignEvents: TList<TPasStateEvent>;
     // PAS_SEMA_SWITCHES - journaled by AddOptionRef, which sees every option
@@ -797,6 +827,10 @@ type
       AKind: TPasOptionRefKind);
     procedure AddWarnRef(AFileId: Integer; const AToken: TPasToken);
     procedure AddReject(AFileId, AStart, ANumber: Integer; const AText: string);
+    procedure CheckDirectiveForm(AFileId: Integer; const AToken: TPasToken;
+      AText: PChar; ALen: Integer);
+    procedure DirError(AFileId: Integer; const AToken: TPasToken;
+      const ARow: string);
     procedure NoteOpenPush(AFileId: Integer);
     // The $WARN, $WARNINGS, $HINTS and $MESSAGE directives (spec 1.3.6):
     // AWord / AWordLen the directive word, AArg / AArgLen what follows it.
@@ -806,6 +840,7 @@ type
     procedure Journal(AEvents: TList<TPasStateEvent>; AValue: Integer);
     procedure SetScopedEnums(AValue: Boolean);
     procedure SetPointerMath(AValue: Boolean);
+    procedure SetTextBlock(AValue: Integer);
     procedure SetMinEnumSize(AValue: Integer);
     procedure SetAlign(AValue: Integer);
     procedure ApplyRtti(const AArg: string);
@@ -822,7 +857,7 @@ type
     // refs are recorded from a parse alone (Alex, 2026-10-09: no hint on
     // MACOS in `{$ELSEIF Defined(MACOS)}` after a taken `$IF`).
     procedure RecordUnevaluatedIf(const AExpr: string; AFileId,
-      AExprStart: Integer; AActive: Boolean);
+      AExprStart: Integer; AActive: Boolean; const AToken: TPasToken);
   public
     { APointerBytes / AExtendedBytes / ALongBytes / AExtendedAlign
       parameterize SizeOf() in $IF expressions for the target platform
@@ -953,7 +988,8 @@ const
     'Invalid RTTI directive',
     'Undeclared identifier in an RTTI directive',
     'RTTI visibility set expected',
-    'RTTI directive before the module header'
+    'RTTI directive before the module header',
+    'Directive error'
   );
 
 implementation
@@ -971,6 +1007,7 @@ uses
 
 const
   MAX_INCLUDE_DEPTH = 32;
+  MAX_COND_NESTING = 32;
 
 type
   { Case-insensitive comparer for the defines dictionary: hashes and compares
@@ -1057,7 +1094,7 @@ const
     'STACKCHECKS', 'YD', 'APPTYPE', 'IMPORTEDDATA', 'VARSTRINGCHECKS',
     'SCOPEDENUMS', 'RTTI', 'MINENUMSIZE', 'ALIGN', 'VARPROPSETTER',
     'LEGACYIFEND', 'POINTERMATH', 'METHODINFO',
-    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE');
+    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE', 'TEXTBLOCK');
 
 // The long switch the word AText/ALen names (any case), lsNone for any other
 // - a length test first, so a passthrough word builds no string and compares
@@ -1163,6 +1200,14 @@ end;
 function TPasPreprocessed.PointerMathAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(PointerMathEvents, AVisIndex, 0) <> 0;   // OFF
+end;
+
+function TPasPreprocessed.TextBlockAt(AVisIndex: Integer): Integer;
+begin
+  if TextBlockEvents = nil then
+    Result := PAS_TEXTBLOCK_NATIVE
+  else
+    Result := StateAt(TextBlockEvents, AVisIndex, PAS_TEXTBLOCK_NATIVE);
 end;
 
 function TPasPreprocessed.HighCharUnicodeAt(AVisIndex: Integer): Boolean;
@@ -1507,6 +1552,7 @@ begin
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
   FHighCharEvents := TList<TPasStateEvent>.Create;
+  FTextBlockEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
   FAlignEvents := TList<TPasStateEvent>.Create;
   FSwitchEvents := TList<TPasStateEvent>.Create;
@@ -1797,6 +1843,7 @@ begin
   FScopedEnumsEvents.Free;
   FPointerMathEvents.Free;
   FHighCharEvents.Free;
+  FTextBlockEvents.Free;
   FMinEnumEvents.Free;
   FAlignEvents.Free;
   FSwitchEvents.Free;
@@ -1926,6 +1973,7 @@ begin
   FScopedEnumsEvents.Clear;
   FPointerMathEvents.Clear;
   FHighCharEvents.Clear;
+  FTextBlockEvents.Clear;
   FHighChar := False;
   FMinEnumEvents.Clear;
   FAlignEvents.Clear;
@@ -2005,6 +2053,8 @@ begin
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
   if FHighCharEvents.Count > 0 then
     Result.HighCharEvents := FHighCharEvents.ToArray;
+  if FTextBlockEvents.Count > 0 then
+    Result.TextBlockEvents := FTextBlockEvents.ToArray;
   Result.UnresolvedDeclared := FUnresolvedDeclared.ToArray;
   Result.DeclaredAsks := FDeclaredAsks.ToArray;
   Result.UnresolvedSymbols := FUnresolvedSymbols.ToArray;
@@ -2084,7 +2134,7 @@ begin
       begin
         if LLexer.AtEnd then
           Break;
-        LLexer.Step(LWantAsm);
+        LLexer.Step(LWantAsm, not LActive);
       end;
       LTok := LLexer.Token(LIdx);
     end
@@ -2093,8 +2143,12 @@ begin
       if LIdx > LLast then
         Break;
       LTok := LTokens[LIdx];
-      if (LTok.Kind <> tkEndOfFile) and ((tfAsm in LTok.Flags) <> LWantAsm)
-      then
+      // A dead caret and quote the guessing lexer read as one caret character: in a
+      // branch not taken the quote opens a string (1.3.2), which may hide the
+      // directive after it - lexed again from here, like a wrong asm guess.
+      if ((LTok.Kind <> tkEndOfFile) and ((tfAsm in LTok.Flags) <> LWantAsm)) or
+         (not LActive and (LTok.Kind = tkCaretChar) and
+          (FFiles.List[AFileId].Source[LTok.Start + 2] = '''')) then
       begin
         LLexer.Resume(FFiles.List[AFileId], LIdx);
         LPull := True;
@@ -2215,6 +2269,18 @@ var
   // File offset of Arg's / SymbolArg's first character, set by each call -
   // the DefineRefs need the name in file coordinates.
   LArgStart, LSymLen: Integer;
+  // The character right after the dollar, before the trim: a blank or none
+  // is a directive with no name (1.3.1, '$ ' / '$}').
+  LRawFirst: Char;
+
+  // E2173 for a conditional's missing symbol (1.3.2): AWord is the directive
+  // as dcc quotes it.
+  procedure NoSymbol(const AWord: string);
+  begin
+    if LSymLen = 0 then
+      DirError(AFileId, AToken, Format('E2173 Missing or invalid conditional ' +
+        'symbol in ''%s'' directive', [AWord]));
+  end;
 
   // The argument after the name run, left-trimmed (the right edge was trimmed
   // with the body), as a slice; LArgStart is its file offset.
@@ -2385,6 +2451,10 @@ begin
     Dec(LLen, 2);
     if (LLen >= 1) and (LText[LLen - 1] = '}') then
       Dec(LLen);
+    if LLen > 0 then
+      LRawFirst := LText^
+    else
+      LRawFirst := '}';
   end
   else if (LLen >= 3) and (LText^ = '(') then
   begin
@@ -2392,7 +2462,13 @@ begin
     Dec(LLen, 3);
     if (LLen >= 2) and (LText[LLen - 2] = '*') and (LText[LLen - 1] = ')') then
       Dec(LLen, 2);
-  end;
+    if LLen > 0 then
+      LRawFirst := LText^
+    else
+      LRawFirst := '*';
+  end
+  else
+    LRawFirst := 'A';
   while (LLen > 0) and (LText^ <= ' ') do     // Trim, both edges
   begin
     Inc(LText);
@@ -2428,6 +2504,7 @@ begin
   if LKind = pdIfdef then
   begin
     LArg := SymbolArg;
+    NoSymbol('$IFDEF');
     AddSymbolRef(LArg, drIfdef, LParent);
     LTaken := LParent and FDefines.IsDefined(LArg);
     PushCond(AFileId, AToken, LParent, LTaken, False);
@@ -2435,6 +2512,7 @@ begin
   else if LKind = pdIfndef then
   begin
     LArg := SymbolArg;
+    NoSymbol('$IFNDEF');
     AddSymbolRef(LArg, drIfndef, LParent);
     LTaken := LParent and not FDefines.IsDefined(LArg);
     PushCond(AFileId, AToken, LParent, LTaken, False);
@@ -2447,7 +2525,7 @@ begin
     else
     begin
       LTaken := False;
-      RecordUnevaluatedIf(LArg, AFileId, LArgStart, LParent);
+      RecordUnevaluatedIf(LArg, AFileId, LArgStart, LParent, AToken);
     end;
     PushCond(AFileId, AToken, LParent, LTaken, True);
   end
@@ -2461,7 +2539,20 @@ begin
       LSwitch := UpCase(LArg[1]);
       LWant := LArg[2] = '+';
       LTaken := LParent and (SwitchState(LSwitch) = LWant);
-    end;
+    end
+    // The letter table's digit forms compile too - A and a digit, D 0 / 1 /
+    // 2, Z 1 / 2 / 4, YD, the rest unread - but which branch they take
+    // follows no rule the probes found (1.3.2): not taken here, as before.
+    else if (Length(LArg) >= 2) and
+            (((UpCase(LArg[1]) = 'A') and CharInSet(LArg[2], ['0'..'9'])) or
+             ((UpCase(LArg[1]) = 'D') and CharInSet(LArg[2], ['0'..'2'])) or
+             ((UpCase(LArg[1]) = 'Z') and CharInSet(LArg[2], ['1', '2', '4'])) or
+             ((UpCase(LArg[1]) = 'Y') and CharInSet(LArg[2], ['D', 'd']))) then
+      // compiles
+    // A long name, a blank before the sign, another digit, no sign: E1030 in
+    // live text (1.3.2; not read in a skipped region).
+    else if LParent then
+      DirError(AFileId, AToken, 'E1030 Invalid compiler directive: ''$IFOPT''');
     PushCond(AFileId, AToken, LParent, LTaken, False);
   end
   else if LKind = pdElseif then
@@ -2471,7 +2562,20 @@ begin
     if LTop < 0 then
       Diag(ppUnbalancedElse, AFileId, AToken.Start, AToken.Len)
     else if FCond.List[LTop].SeenElse then
-      Diag(ppUnbalancedElse, AFileId, AToken.Start, AToken.Len)
+    begin
+      // After the chain's $ELSE: E2029 naming the closer the chain wants -
+      // $ENDIF for an $IF chain, $IFEND for the others, $IFEND for both
+      // under {$LEGACYIFEND ON} - in a dead branch too, and its branch is
+      // never taken (1.3.2, dcc64 37.0). Not the E1030 of a stray $ELSEIF:
+      // the conditional is open.
+      if FCond.List[LTop].WantsIfEnd and not FOpt.LegacyIfEnd then
+        Diag(ppWrongConditionalEnd, AFileId, AToken.Start, AToken.Len,
+          '$ENDIF')
+      else
+        Diag(ppWrongConditionalEnd, AFileId, AToken.Start, AToken.Len,
+          '$IFEND');
+      FCond.List[LTop].ThisActive := False;
+    end
     else
     begin
       LArg := Arg;
@@ -2481,7 +2585,7 @@ begin
       else
       begin
         LTaken := False;
-        RecordUnevaluatedIf(LArg, AFileId, LArgStart, LParent);
+        RecordUnevaluatedIf(LArg, AFileId, LArgStart, LParent, AToken);
       end;
       // The list again, not a pointer kept across the evaluation: a
       // `Declared` query may recurse into another file's processing.
@@ -2540,6 +2644,12 @@ begin
   else if LKind in [pdDefine, pdUndef] then
   begin
     LArg := SymbolArg;
+    // E2173 in live text alone: a skipped one is not read (dcc64 37.0).
+    if LParent then
+      if LKind = pdDefine then
+        NoSymbol('$DEFINE')
+      else
+        NoSymbol('$UNDEF');
     if LKind = pdDefine then
       AddSymbolRef(LArg, drDefine, LParent)
     else
@@ -2554,8 +2664,24 @@ begin
   // ---- everything below acts only in active regions ----
   else if not LParent then
     // ignore
+  // A directive with no name: E1030 quoting the dollar and the character
+  // after it (1.3.1); what follows is read as before.
+  else if (LRawFirst <= ' ') or (LLen = 0) or
+          not CharInSet(LText^, ['A'..'Z', 'a'..'z']) then
+  begin
+    if LRawFirst <= ' ' then
+      DirError(AFileId, AToken, 'E1030 Invalid compiler directive: ''$ ''')
+    else
+      DirError(AFileId, AToken, 'E1030 Invalid compiler directive: ''$' +
+        LRawFirst + '''');
+    if LKind = pdSwitch then
+      DoSwitchGroup;
+  end
   else if LKind = pdInclude then
-    DoInclude
+  begin
+    CheckDirectiveForm(AFileId, AToken, LText, LLen);
+    DoInclude;
+  end
   else if LKind = pdPushopt then
   begin
     FSwitchStack.Push(FOpt);
@@ -2582,6 +2708,7 @@ begin
         FPushSites.Delete(FPushSites.Count - 1);
       SetScopedEnums(LOpt.ScopedEnums);
       SetPointerMath(LOpt.PointerMath);
+      SetTextBlock(LOpt.TextBlock);
       SetMinEnumSize(LOpt.MinEnumSize);
       SetAlign(LOpt.Align);
       // The hints / warnings state comes back with the rest (1.3.6).
@@ -2592,10 +2719,14 @@ begin
         AddWarnRef(AFileId, AToken);
     end;
   end
-  else if LKind = pdSwitch then
-    DoSwitchGroup
   else
-    DoLong;
+  begin
+    CheckDirectiveForm(AFileId, AToken, LText, LLen);
+    if LKind = pdSwitch then
+      DoSwitchGroup
+    else
+      DoLong;
+  end;
 end;
 
 
@@ -2626,6 +2757,359 @@ begin
   begin
     FFlowSwitches := LMask;
     Journal(FFlowEvents, LMask);
+  end;
+end;
+
+procedure TPasPreprocessor.DirError(AFileId: Integer; const AToken: TPasToken;
+  const ARow: string);
+begin
+  Diag(ppDirectiveError, AFileId, AToken.Start, AToken.Len, ARow);
+end;
+
+type
+  // What a long-form directive takes (spec 1.3.1, "What each long form
+  // takes"); dfAny is every directive whose argument is not checked here -
+  // a number, a quoted text, an identifier, a clause list read elsewhere
+  // ({$RTTI}: CheckRtti; the hints / warnings family: HandleWarnDirective).
+  TDirArgForm = (dfAny, dfOnOff, dfOnOffAuto, dfAlign, dfMinEnum, dfAppType,
+    dfTextBlock, dfOptWord, dfDebugInfo);
+  TDirFormRow = record
+    Name: string;
+    Form: TDirArgForm;
+  end;
+
+const
+  // Every directive name dcc 37.0 knows past the conditionals and the
+  // switch letters, with what it takes; a name not here is E1030.
+  cDirForms: array[0..109] of TDirFormRow = (
+    (Name: 'ASSERTIONS'; Form: dfOnOff), (Name: 'AUTOBOX'; Form: dfOnOff),
+    (Name: 'BOOLEVAL'; Form: dfOnOff), (Name: 'EXTENDEDSYNTAX'; Form: dfOnOff),
+    (Name: 'FINITEFLOAT'; Form: dfOnOff), (Name: 'HINTS'; Form: dfAny),
+    (Name: 'IMPORTEDDATA'; Form: dfOnOff), (Name: 'IOCHECKS'; Form: dfOnOff),
+    (Name: 'IMPLICITBUILD'; Form: dfOnOff), (Name: 'LOCALSYMBOLS'; Form: dfOnOff),
+    (Name: 'LONGSTRINGS'; Form: dfOnOff), (Name: 'OPENSTRINGS'; Form: dfOnOff),
+    (Name: 'OPTIMIZATION'; Form: dfOnOff), (Name: 'OVERFLOWCHECKS'; Form: dfOnOff),
+    (Name: 'RANGECHECKS'; Form: dfOnOff), (Name: 'REALCOMPATIBILITY'; Form: dfOnOff),
+    (Name: 'REFERENCEINFO'; Form: dfOnOff), (Name: 'DEFINITIONINFO'; Form: dfOnOff),
+    (Name: 'SAFEDIVIDE'; Form: dfOnOff), (Name: 'STACKCHECKS'; Form: dfOnOff),
+    (Name: 'STACKFRAMES'; Form: dfOnOff), (Name: 'TYPEDADDRESS'; Form: dfOnOff),
+    (Name: 'TYPEINFO'; Form: dfOnOff), (Name: 'UNSAFECODE'; Form: dfOnOff),
+    (Name: 'METHODINFO'; Form: dfOnOff), (Name: 'VARSTRINGCHECKS'; Form: dfOnOff),
+    (Name: 'WRITEABLECONST'; Form: dfOnOff), (Name: 'OBJEXPORTALL'; Form: dfOnOff),
+    (Name: 'NATIVE_CPP_INTERFACES'; Form: dfOnOff),
+    (Name: 'DYNAMICBASE'; Form: dfOnOff), (Name: 'SCOPEDENUMS'; Form: dfOnOff),
+    (Name: 'POINTERMATH'; Form: dfOnOff),
+    (Name: 'COMPATIBLELITERALS'; Form: dfOnOff),
+    (Name: 'HIGHCHARUNICODE'; Form: dfOnOff), (Name: 'STRINGCHECKS'; Form: dfOnOff),
+    (Name: 'OLDTYPELAYOUT'; Form: dfOnOff), (Name: 'WEAKLINKRTTI'; Form: dfOnOff),
+    (Name: 'STRONGLINKTYPES'; Form: dfOnOff),
+    (Name: 'EXCESSPRECISION'; Form: dfOnOff),
+    (Name: 'EXTENDEDCOMPATIBILITY'; Form: dfOnOff),
+    (Name: 'ZEROBASEDSTRINGS'; Form: dfOnOff), (Name: 'LEGACYIFEND'; Form: dfOnOff),
+    (Name: 'ALLOWISOLATION'; Form: dfOnOff), (Name: 'ALLOWBIND'; Form: dfOnOff),
+    (Name: 'HIGHENTROPYVA'; Form: dfOnOff),
+    (Name: 'LARGEADDRESSAWARE'; Form: dfOnOff), (Name: 'NXCOMPAT'; Form: dfOnOff),
+    (Name: 'TSAWARE'; Form: dfOnOff), (Name: 'DEBUGINFO'; Form: dfDebugInfo),
+    (Name: 'INLINE'; Form: dfOnOffAuto), (Name: 'ALIGN'; Form: dfAlign),
+    (Name: 'MINENUMSIZE'; Form: dfMinEnum), (Name: 'APPTYPE'; Form: dfAppType),
+    (Name: 'TEXTBLOCK'; Form: dfTextBlock),
+    (Name: 'DENYPACKAGEUNIT'; Form: dfOptWord), (Name: 'DESIGNONLY'; Form: dfOptWord),
+    (Name: 'RUNONLY'; Form: dfOptWord), (Name: 'VARPROPSETTER'; Form: dfOptWord),
+    (Name: 'DUPLICATEENABLE'; Form: dfOptWord),
+    (Name: 'CODEALIGN'; Form: dfAny), (Name: 'IMAGEBASE'; Form: dfAny),
+    (Name: 'MAXSTACKSIZE'; Form: dfAny), (Name: 'MINSTACKSIZE'; Form: dfAny),
+    (Name: 'RESOURCERESERVE'; Form: dfAny), (Name: 'OBJPRIORITY'; Form: dfAny),
+    (Name: 'MAXPAGESIZE'; Form: dfAny), (Name: 'EXTENSION'; Form: dfAny),
+    (Name: 'INCLUDE'; Form: dfAny), (Name: 'LINK'; Form: dfAny),
+    (Name: 'RESOURCE'; Form: dfAny), (Name: 'DESCRIPTION'; Form: dfAny),
+    (Name: 'HPPEMIT'; Form: dfAny), (Name: 'NOINCLUDE'; Form: dfAny),
+    (Name: 'SONAME'; Form: dfAny), (Name: 'SOVERSION'; Form: dfAny),
+    (Name: 'SOPREFIX'; Form: dfAny), (Name: 'SOSUFFIX'; Form: dfAny),
+    (Name: 'LIBVERSION'; Form: dfAny), (Name: 'LIBPREFIX'; Form: dfAny),
+    (Name: 'LIBSUFFIX'; Form: dfAny), (Name: 'WEAKPACKAGEUNIT'; Form: dfAny),
+    (Name: 'WARNINGS'; Form: dfAny), (Name: 'EXTERNALSYM'; Form: dfAny),
+    (Name: 'NODEFINE'; Form: dfAny), (Name: 'OBJTYPENAME'; Form: dfAny),
+    (Name: 'YD'; Form: dfAny), (Name: 'OLDOBJWARN'; Form: dfAny),
+    (Name: 'WARN'; Form: dfAny), (Name: 'MESSAGE'; Form: dfAny),
+    (Name: 'SETPEFLAGS'; Form: dfAny), (Name: 'SETPEOPTFLAGS'; Form: dfAny),
+    (Name: 'SETPEOSVERSION'; Form: dfAny),
+    (Name: 'SETPESUBSYSVERSION'; Form: dfAny),
+    (Name: 'SETPEUSERVERSION'; Form: dfAny), (Name: 'REGION'; Form: dfAny),
+    (Name: 'ENDREGION'; Form: dfAny), (Name: 'LINE'; Form: dfAny),
+    (Name: 'RTTI'; Form: dfAny), (Name: 'PUSHOPT'; Form: dfAny),
+    (Name: 'POPOPT'; Form: dfAny), (Name: 'IFDEF'; Form: dfAny),
+    (Name: 'IFNDEF'; Form: dfAny), (Name: 'IFOPT'; Form: dfAny),
+    (Name: 'ELSE'; Form: dfAny), (Name: 'ENDIF'; Form: dfAny),
+    (Name: 'IF'; Form: dfAny), (Name: 'IFEND'; Form: dfAny),
+    (Name: 'ELSEIF'; Form: dfAny), (Name: 'DEFINE'; Form: dfAny),
+    (Name: 'UNDEF'; Form: dfAny));
+
+// The forms of a switch or long-form directive dcc refuses with E1030, in
+// live text (spec 1.3.1, dcc64 37.0, 2026-11-29 and 2026-12-02). AText /
+// ALen is the trimmed body, which starts with a letter. One row a
+// directive; a refused directive is still read as before (error tolerance:
+// the readers above change nothing for a form they do not know).
+procedure TPasPreprocessor.CheckDirectiveForm(AFileId: Integer;
+  const AToken: TPasToken; AText: PChar; ALen: Integer);
+var
+  LPos, LN: Integer;
+  LLetter, LNext: Char;
+  LName, LWord, LNum, LToken: string;
+  LHex: Integer;
+
+  function At(AIdx: Integer): Char;
+  begin
+    if AIdx < ALen then
+      Result := AText[AIdx]
+    else
+      Result := #0;
+  end;
+
+  procedure Bad(const AQuoted: string);
+  begin
+    DirError(AFileId, AToken, 'E1030 Invalid compiler directive: ''' +
+      AQuoted + '''');
+  end;
+
+  function IsLetter(C: Char): Boolean;
+  begin
+    Result := CharInSet(C, ['A'..'Z', 'a'..'z']);
+  end;
+
+  // The word and the number the argument after the name starts with.
+  procedure ReadArg(AFrom: Integer);
+  var
+    LAt, LEnd: Integer;
+  begin
+    // Blanks and tabs: what stands on the next line is not read (1.3.1).
+    LAt := AFrom;
+    while (LAt < ALen) and ((AText[LAt] = ' ') or (AText[LAt] = #9)) do
+      Inc(LAt);
+    LEnd := LAt;
+    while (LEnd < ALen) and CharInSet(AText[LEnd], ['A'..'Z', 'a'..'z',
+          '0'..'9']) do
+      Inc(LEnd);
+    SetString(LToken, AText + LAt, LEnd - LAt);
+    LToken := UpperCase(LToken);
+    LHex := -1;
+    if At(LAt) = '$' then
+    begin
+      LEnd := LAt + 1;
+      LHex := 0;
+      while (LEnd < ALen) and CharInSet(AText[LEnd], ['0'..'9', 'A'..'F',
+            'a'..'f']) and (LHex < $10000) do
+      begin
+        LHex := LHex * 16 + StrToInt('$' + AText[LEnd]);
+        Inc(LEnd);
+      end;
+      if LEnd = LAt + 1 then
+        LHex := -1;
+    end;
+    LEnd := LAt;
+    while (LEnd < ALen) and IsLetter(AText[LEnd]) do
+      Inc(LEnd);
+    SetString(LWord, AText + LAt, LEnd - LAt);
+    LWord := UpperCase(LWord);
+    LEnd := LAt;
+    while (LEnd < ALen) and CharInSet(AText[LEnd], ['0'..'9']) do
+      Inc(LEnd);
+    SetString(LNum, AText + LAt, LEnd - LAt);
+    LPos := LAt;
+  end;
+
+  // `{$M min[,max]}` (1.3.1): a number, decimal or $hex, of at least 1024;
+  // after a comma a second one no smaller; the rest is not read.
+  function MPair(AFrom: Integer): Boolean;
+  var
+    LAt, LPart: Integer;
+    LValue, LMin: Int64;
+    LHexNum: Boolean;
+  begin
+    LAt := AFrom;
+    LMin := 0;
+    for LPart := 0 to 1 do
+    begin
+      while (LAt < ALen) and (AText[LAt] <= ' ') do
+        Inc(LAt);
+      LHexNum := At(LAt) = '$';
+      if LHexNum then
+        Inc(LAt);
+      if not (CharInSet(At(LAt), ['0'..'9']) or
+              (LHexNum and CharInSet(At(LAt), ['A'..'F', 'a'..'f']))) then
+        Exit(False);
+      LValue := 0;
+      while CharInSet(At(LAt), ['0'..'9']) or
+            (LHexNum and CharInSet(At(LAt), ['A'..'F', 'a'..'f'])) do
+      begin
+        if LValue < $100000000 then
+          if LHexNum then
+            LValue := LValue * 16 + StrToInt('$' + At(LAt))
+          else
+            LValue := LValue * 10 + Ord(At(LAt)) - Ord('0');
+        Inc(LAt);
+      end;
+      if LPart = 0 then
+      begin
+        if LValue < 1024 then
+          Exit(False);
+        LMin := LValue;
+        while (LAt < ALen) and (AText[LAt] <= ' ') do
+          Inc(LAt);
+        if At(LAt) <> ',' then
+          Exit(True);
+        Inc(LAt);
+      end
+      else if LValue < LMin then
+        Exit(False);
+    end;
+    Result := True;
+  end;
+
+  procedure CheckLong(AFrom: Integer);
+  var
+    LForm: TDirArgForm;
+    LFound: Boolean;
+    LIdx: Integer;
+  begin
+    LN := AFrom;
+    while (LN < ALen) and PasIsIdentChar(AText[LN]) do
+      Inc(LN);
+    SetString(LName, AText + AFrom, LN - AFrom);
+    LFound := False;
+    LForm := dfAny;
+    for LIdx := Low(cDirForms) to High(cDirForms) do
+      if (Length(cDirForms[LIdx].Name) = LN - AFrom) and
+         SliceEqualsWord(AText + AFrom, LN - AFrom, cDirForms[LIdx].Name) then
+      begin
+        LFound := True;
+        LForm := cDirForms[LIdx].Form;
+        Break;
+      end;
+    if not LFound then
+    begin
+      Bad(LName);
+      Exit;
+    end;
+    if LForm = dfAny then
+      Exit;
+    ReadArg(LN);
+    case LForm of
+      dfOnOff:
+        LFound := (LWord = 'ON') or (LWord = 'OFF');
+      dfOnOffAuto:
+        LFound := (LWord = 'ON') or (LWord = 'OFF') or (LWord = 'AUTO');
+      dfAlign:
+        LFound := (LWord = 'ON') or (LWord = 'OFF') or (LNum = '1') or
+          (LNum = '2') or (LNum = '4') or (LNum = '8') or (LNum = '16') or
+          (LHex = 1) or (LHex = 2) or (LHex = 4) or (LHex = 8) or (LHex = 16);
+      dfDebugInfo:
+        LFound := (LWord = 'ON') or (LWord = 'OFF') or (LToken = '0') or
+          (LToken = '1') or (LToken = '2');
+      dfMinEnum:
+        LFound := (LNum = '1') or (LNum = '2') or (LNum = '4');
+      dfAppType:
+        LFound := (LWord = 'CONSOLE') or (LWord = 'GUI');
+      dfTextBlock:
+        LFound := (LWord = 'NATIVE') or (LWord = 'CR') or (LWord = 'LF') or
+          (LWord = 'CRLF');
+      dfOptWord:
+        LFound := not CharInSet(At(LPos), ['A'..'Z', 'a'..'z', '0'..'9']) or
+          (LWord = 'ON') or (LWord = 'OFF');
+    end;
+    if not LFound then
+      Bad(LName);
+  end;
+
+begin
+  LPos := 0;
+  if (ALen = 0) or not IsLetter(AText^) then
+    Exit;
+  // A name: two or more name characters (`{$YD}` too).
+  if IsLetter(At(1)) or (At(1) = '_') then
+  begin
+    CheckLong(0);
+    Exit;
+  end;
+  // A switch group.
+  while True do
+  begin
+    LLetter := UpCase(At(LPos));
+    LNext := At(LPos + 1);
+    // {$I name}, {$L name}, {$R name}: a file, read elsewhere.
+    if (LPos = 0) and CharInSet(LLetter, ['I', 'L', 'R']) and
+       not CharInSet(LNext, ['+', '-']) then
+      Exit;
+    if CharInSet(LNext, ['+', '-']) then
+      Inc(LPos, 2)
+    else if CharInSet(LNext, ['0'..'9']) then
+    begin
+      if (LLetter = 'A') and (LNext = '1') and (At(LPos + 2) = '6') then
+        Inc(LPos, 3)
+      else if ((LLetter = 'A') and CharInSet(LNext, ['1', '2', '4', '8'])) or
+              ((LLetter = 'Z') and CharInSet(LNext, ['1', '2', '4'])) or
+              ((LLetter = 'D') and CharInSet(LNext, ['0', '1', '2'])) then
+        Inc(LPos, 2)
+      else
+      begin
+        Bad('$' + At(LPos) + LNext);
+        Exit;
+      end;
+    end
+    else if LNext = #0 then
+    begin
+      // A letter alone: the group's last item quotes it; at the head B, E
+      // and Z compile, I, L and R name a file, and A, D, Y quote the brace.
+      if LPos > 0 then
+        Bad('$' + At(LPos))
+      else if CharInSet(LLetter, ['A', 'D', 'Y']) then
+        Bad('$' + At(LPos) + '}')
+      else if not CharInSet(LLetter, ['B', 'E', 'Z', 'I', 'L', 'R']) then
+        Bad('$' + At(LPos));
+      Exit;
+    end
+    else if (LNext <= ' ') and (LPos = 0) then
+    begin
+      // The parameter directive of the letter (1.3.1).
+      ReadArg(1);
+      case LLetter of
+        'A', 'Y', 'Z':
+          if CharInSet(At(LPos), ['0'..'9']) and (LPos = 2) then
+            Bad('$' + At(0) + ' ' + At(2))
+          else
+            Bad('$' + At(0) + ' ');
+        'D':
+          if At(LPos) <> '''' then
+            if CharInSet(At(LPos), ['+', '-']) then
+              Bad('$Z ')
+            else
+              Bad('$A ');
+        'M':
+          if not MPair(1) then
+            Bad('$M');
+      end;
+      Exit;
+    end
+    else
+      // After a comma the group's last item of another kind; anything else
+      // ends the directive unread.
+      Exit;
+    if At(LPos) <> ',' then
+      Exit;
+    Inc(LPos);
+    if not IsLetter(At(LPos)) then
+    begin
+      if At(LPos) = #0 then
+        Bad('$}')
+      else
+        Bad('$' + At(LPos));
+      Exit;
+    end;
+    // A name after the comma is the group's long-form last item.
+    if IsLetter(At(LPos + 1)) or (At(LPos + 1) = '_') then
+    begin
+      CheckLong(LPos);
+      Exit;
+    end;
   end;
 end;
 
@@ -3014,6 +3498,9 @@ begin
   LFrame.OpenFile := AFileId;
   LFrame.OpenStart := AToken.Start;
   LFrame.OpenLen := AToken.Len;
+  // The 33rd conditional nested in 32 open ones, live or skipped (1.3.2).
+  if FCond.Count = MAX_COND_NESTING then
+    DirError(AFileId, AToken, 'E2279 Too many nested conditional directives');
   FCond.Add(LFrame);
 end;
 
@@ -3047,6 +3534,19 @@ end;
 // The state word is the argument's leading run of letters: what follows it
 // is ignored (1.3.1 - `{$RANGECHECKS ON,Q+}` and `{$RANGECHECKS OFF,
 // OVERFLOWCHECKS OFF}` change R alone, dcc64 37.0, 2026-11-29).
+// The leading run of letters of a directive argument - the word a switch
+// reads; what follows it is not read (1.3.1).
+function PasLeadingWord(const AArg: string): string;
+var
+  LLen: Integer;
+begin
+  LLen := 0;
+  while (LLen < Length(AArg)) and
+        CharInSet(AArg[LLen + 1], ['A'..'Z', 'a'..'z']) do
+    Inc(LLen);
+  Result := Copy(AArg, 1, LLen);
+end;
+
 function TryOnOff(const AArg: string; out AOn: Boolean): Boolean;
 var
   LLen: Integer;
@@ -3202,6 +3702,20 @@ begin
       Exit;
     FOpt.VarPropSetter := LOn;
     Include(FTouched, optVarPropSetter);
+  end
+  else if AKind = lsTextBlock then
+  begin
+    // B.6.3: NATIVE, CR, LF or CRLF; text after the word is not read. Any
+    // other word, or none, changes nothing (E1030, CheckDirectiveForm).
+    var LWord := PasLeadingWord(AArg);
+    if SameText(LWord, 'NATIVE') then
+      SetTextBlock(PAS_TEXTBLOCK_NATIVE)
+    else if SameText(LWord, 'CR') then
+      SetTextBlock(PAS_TEXTBLOCK_CR)
+    else if SameText(LWord, 'LF') then
+      SetTextBlock(PAS_TEXTBLOCK_LF)
+    else if SameText(LWord, 'CRLF') then
+      SetTextBlock(PAS_TEXTBLOCK_CRLF);
   end
   else if AKind = lsLegacyIfEnd then
   begin
@@ -3387,7 +3901,22 @@ begin
     end;
     if not LClause then
     begin
-      Report(ppRttiInvalid, 'RTTI');
+      // The directive's end inside an open set bracket is dcc's expression
+      // reader's E2029 at the closing brace (19.2.1, probe d_unbalanced);
+      // other unbalanced parentheses E1030.
+      if Length(StringReplace(Copy(AArg, LIdx, MaxInt), '[', '',
+           [rfReplaceAll])) < Length(StringReplace(Copy(AArg, LIdx, MaxInt),
+           ']', '', [rfReplaceAll])) then
+        DirError(AFileId, AToken,
+          'E2029 '']'' expected but identifier ''}'' found')
+      else
+        Report(ppRttiInvalid, 'RTTI');
+      Exit;
+    end;
+    // `FIELDS()`: no expression (probe d_empty_parens).
+    if Trim(Copy(AArg, LIdx + 1, LPos - LIdx - 1)) = '' then
+    begin
+      DirError(AFileId, AToken, 'E2029 Expression expected but '')'' found');
       Exit;
     end;
     CheckExpr(LIdx + 1, LPos - 1);
@@ -3554,6 +4083,14 @@ begin
   AEvents.Add(LEvent);
 end;
 
+procedure TPasPreprocessor.SetTextBlock(AValue: Integer);
+begin
+  if FOpt.TextBlock = AValue then
+    Exit;
+  FOpt.TextBlock := AValue;
+  Journal(FTextBlockEvents, AValue);
+end;
+
 procedure TPasPreprocessor.SetPointerMath(AValue: Boolean);
 begin
   if FOpt.PointerMath = AValue then
@@ -3628,11 +4165,16 @@ begin
 end;
 
 procedure TPasPreprocessor.RecordUnevaluatedIf(const AExpr: string; AFileId,
-  AExprStart: Integer; AActive: Boolean);
+  AExprStart: Integer; AActive: Boolean; const AToken: TPasToken);
 var
   LDefined, LNames: TArray<TPasCondSpan>;
+  LRow: string;
 begin
-  CollectCondSpans(AExpr, LDefined, LNames);
+  // dcc reads an expression it takes no branch on, in a skipped region and
+  // after a taken branch, and reports its E2029 / E2012 (1.3.2).
+  CheckCondText(AExpr, LDefined, LNames, LRow);
+  if LRow <> '' then
+    DirError(AFileId, AToken, LRow);
   RecordIfRefs(Self, AExpr, AFileId, AExprStart, AActive, LDefined, LNames);
 end;
 
@@ -3711,6 +4253,8 @@ begin
         FUnresolvedSymbols.Add(LSym);
     end;
   end;
+  if LCtx.ErrorRow <> '' then
+    DirError(AFileId, AToken, LCtx.ErrorRow);
   if LBad then
   begin
     Diag(ppBadIfExpression, AFileId, AToken.Start, AToken.Len, AExpr);

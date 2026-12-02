@@ -94,19 +94,17 @@ dcc: ok
 const M1 = 1;
 
 ### cm-dollar-then-space-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$ R+}
 const A = 1;
 
 ### cm-empty-directive-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$}
 const A = 1;
@@ -119,10 +117,9 @@ dcc: ok
 {$IFOPT R+}{$IFOPT Q+}const M1 = 1;{$ENDIF}{$ENDIF}
 
 ### cm-unknown-directive-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$NOSUCHDIRECTIVE}
 const A = 1;
@@ -634,8 +631,6 @@ const S = 'a'
 #10;
 
 ### str-caret-after-quoted
-known: ppvis semvis
-bug: 17-if-caret-char-literals
 visible: 1
 dcc: ok
 ---
@@ -694,8 +689,6 @@ dcc: ok
 {$IF (^[ = #27) and (^@ = #0) and (^? = #127) and (^^ = #30) and (^M = #13) and (^m = #13)}const M1 = 1;{$ENDIF}
 
 ### caret-blank-is-chr-96
-known: ppvis ppdiag semvis
-bug: 17-if-caret-char-literals
 visible: 1
 dcc: ok
 ---
@@ -713,8 +706,6 @@ const S = 'a' ^M;
 ; ---- multiline strings (B.6.3) ----
 
 ### ml-basic
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -790,8 +781,6 @@ const S =
 const M1 = 1;
 
 ### ml-extra-indent-kept
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -835,8 +824,6 @@ const S = 'x' '''
   ''';
 
 ### ml-plus-concat-ok
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -859,8 +846,6 @@ const S = #65'''
   ''';
 
 ### ml-odd-quote-run
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -872,26 +857,22 @@ const S =
 {$IF Length(S) = 7}const M1 = 1;{$ENDIF}
 
 ### ml-textblock-bogus
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$TEXTBLOCK BOGUS}
 const A = 1;
 
 ### ml-textblock-none
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$TEXTBLOCK}
 const A = 1;
 
 ### ml-textblock-lf-length
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1 2
 dcc: ok
@@ -917,8 +898,6 @@ const S2 =
 {$IF Length(S1) = 3}const M2 = 1;{$ENDIF}
 
 ### ml-textblock-cr-length
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -932,8 +911,6 @@ const S1 =
 {$IF Length(S1) = 3}const M1 = 1;{$ENDIF}
 
 ### ml-textblock-ignores-trailing-text
-known: semvis
-bug: 16-if-length-of-multiline-const
 sema: 1
 visible: 1
 dcc: ok
@@ -947,6 +924,28 @@ const S1 =
 {$IF Length(S1) = 3}const M1 = 1;{$ENDIF}
 
 ; ---- operators and punctuation (B.7) ----
+
+### ml-textblock-popopt-restores
+sema: 1
+visible: 1
+dcc: ok
+---
+{$PUSHOPT}{$TEXTBLOCK LF}{$POPOPT}
+const S =
+  '''
+  a
+  b
+  ''';
+{$IF Length(S) = 4}const M1 = 1;{$ENDIF}
+
+### caret-char-in-if-expression
+visible: 2 3 4 5
+dcc: ok
+---
+{$IF ^M = #13}const M2 = 1;{$ENDIF}
+{$IF Length(^M) = 1}const M3 = 1;{$ENDIF}
+{$IF ^[ = #27}const M4 = 1;{$ENDIF}
+{$IF 'a'^M'b' = 'a'#13'b'}const M5 = 1;{$ENDIF}
 
 ### op-illegal-question
 follow: E2029

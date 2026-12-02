@@ -264,7 +264,7 @@ dcc: ok
 ### name-glued-ifdef
 visible: 1
 dcc: E1030
-diag: ppUnbalancedEndif
+diag: ppDirectiveError ppUnbalancedEndif
 ---
 {$IFDEFNOPE}const M1=1;{$ENDIF}
 
@@ -352,47 +352,63 @@ diag: ppUnbalancedEndif
 const M2=1;
 
 ### err-elseif-after-else
-known: ppvis ppdiag semerr semvis
 visible: 1
 dcc: E2029
 diag: ppWrongConditionalEnd
 ---
 {$IF False}const M9=1;{$ELSE}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
 
+### err-elseif-after-else-ifdef-chain
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IFDEF NOPE}{$ELSE}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+
+### err-elseif-after-else-in-skipped-text
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IFDEF NOPE}
+{$IF False}{$ELSE}{$ELSEIF True}{$ENDIF}
+{$ENDIF}
+const M1=1;
+
 ### err-ifdef-no-symbol
-known: semerr
 visible: ?
 dcc: E2173
+diag: ppDirectiveError
 ---
 {$IFDEF}const M1=1;{$ENDIF}
 
 ### err-ifndef-no-symbol
-known: semerr
 visible: ?
 dcc: E2173
+diag: ppDirectiveError
 ---
 {$IFNDEF}const M1=1;{$ENDIF}
 
 ### err-define-no-symbol
-known: semerr
 visible: 1
 dcc: E2173
+diag: ppDirectiveError
 ---
 {$DEFINE}
 const M1=1;
 
 ### err-undef-no-symbol
-known: semerr
 visible: 1
 dcc: E2173
+diag: ppDirectiveError
 ---
 {$UNDEF}
 const M1=1;
 
 ### err-ifopt-long-name
-known: semerr
 visible:
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$IFOPT RANGECHECKS+}const M1=1;{$ENDIF}
 
@@ -405,28 +421,28 @@ dcc: ok
 {$IFOPT R+,Q-}const M9=1;{$ENDIF}
 
 ### err-ifopt-blank-before-sign
-known: semerr
 visible:
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$IFOPT R +}const M1=1;{$ENDIF}
 
 ### err-ifopt-digit
-known: semerr
 visible:
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$IFOPT 1+}const M1=1;{$ENDIF}
 
 ### err-ifopt-missing-sign
-known: semerr
 visible:
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$IFOPT R}const M1=1;{$ENDIF}
 
 ### err-if-not-boolean-int
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -434,7 +450,7 @@ diag: ppBadIfExpression
 {$IF 1}const M1=1;{$ENDIF}
 
 ### err-if-not-boolean-sum
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -442,7 +458,7 @@ diag: ppBadIfExpression
 {$IF 1 + 1}const M1=1;{$ENDIF}
 
 ### err-if-not-boolean-real
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -450,7 +466,7 @@ diag: ppBadIfExpression
 {$IF 1.5}const M1=1;{$ENDIF}
 
 ### err-if-not-boolean-string
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -474,10 +490,9 @@ diag: ppBadIfExpression
 {$IF Defined(A.B)}const M1=1;{$ENDIF}
 
 ### err-defined-digit
-known: semerr
 visible: ?
 dcc: E2029
-diag: ppBadIfExpression
+diag: ppDirectiveError ppBadIfExpression
 ---
 {$IF Defined(1X)}const M1=1;{$ENDIF}
 
@@ -796,7 +811,6 @@ const S = '''
 const M2=1;
 
 ### skip-caret-quote-opens-string
-known: ppdiag semerr
 visible: 2
 dcc: ok
 ---
@@ -848,15 +862,15 @@ dcc: ok
 const M1=1;
 
 ### skip-ifdef-no-symbol-is-error
-known: semerr
 visible: 1
 dcc: E2173
+diag: ppDirectiveError
 ---
 {$IFDEF NOPE}{$IFDEF}{$ENDIF}{$ENDIF}
 const M1=1;
 
 ### skip-if-expression-still-evaluated-e2012
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -865,7 +879,7 @@ diag: ppBadIfExpression
 const M1=1;
 
 ### skip-elseif-after-taken-evaluated
-known: ppdiag semerr
+known: ppdiag
 visible: ?
 dcc: E2012
 diag: ppBadIfExpression
@@ -900,9 +914,9 @@ dcc: ok
 const M1=1;
 
 ### nest-33-too-many
-known: semerr
 visible: 1
 dcc: E2279 F2084
+diag: ppDirectiveError
 ---
 {$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}
 {$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}

@@ -100,6 +100,14 @@ type
     // dcc abandoned the whole expression with True. Propagates to the top
     // through every operator, `not` and parens included.
     AbortTrue: Boolean;
+    // A Boolean variable or typed Boolean constant (1.3.8): no constant, but
+    // not the error token either. Any operator applied to it - `not`, a
+    // comparison, arithmetic, the left side of `and` / `or` - aborts True;
+    // where it is the value itself (the whole expression, or the right side
+    // of `True and` / `False or`) it reads Bool, and ParenBool once
+    // parenthesized.
+    BoolSym: Boolean;
+    ParenBool: Boolean;
   end;
 
   // One `Defined(X)` argument's span, relative to the expression text
@@ -137,6 +145,11 @@ type
     // segment. Filled by EvalCondText (and CollectCondSpans) alongside
     // DefinedSpans.
     NameSpans: TArray<TPasCondSpan>;
+    // The row dcc reports for the expression, '' for none (CondErrorRow).
+    ErrorRow: string;
+    // A symbol answer reached the value: its kind is the oracle's reading,
+    // which no E2012 is built on.
+    Answered: Boolean;
   end;
 
 { Evaluates the expression rooted at ANode. Never raises; anything it cannot
@@ -157,6 +170,13 @@ function EvalCondText(const AExpr: string; var ACtx: TPasCondContext;
   evaluated and whose names a hover still reads. }
 procedure CollectCondSpans(const AExpr: string;
   out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>);
+
+{ CollectCondSpans, and the row dcc reports for an expression it does not
+  take a branch on - in a skipped region or after a taken branch dcc still
+  reads it (1.3.2): AErrorRow as TPasCondContext.ErrorRow, from the text
+  alone (no defines, no symbol answers - only a clean value can be E2012). }
+procedure CheckCondText(const AExpr: string;
+  out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>; out AErrorRow: string);
 
 { The branch verdict. }
 function CondAsBool(const AValue: TPasCondValue): Boolean;
@@ -268,7 +288,19 @@ end;
 // no dcc abort riding on it either.
 function CondIsClean(const AValue: TPasCondValue): Boolean;
 begin
-  Result := not AValue.Guessed and not AValue.Undef and not AValue.AbortTrue;
+  Result := not AValue.Guessed and not AValue.Undef and not AValue.AbortTrue and
+    not AValue.BoolSym;
+end;
+
+// The leaf of a Boolean variable or typed Boolean constant
+// (TPasCondValue.BoolSym).
+function MkBoolSym(ABare, AParen: Boolean): TPasCondValue;
+begin
+  Result := Default(TPasCondValue);
+  Result.Kind := cvBool;
+  Result.Bool := ABare;
+  Result.ParenBool := AParen;
+  Result.BoolSym := True;
 end;
 
 // The leaf for a name a full symbol table says exists nowhere. It reads as
@@ -311,8 +343,9 @@ end;
 function CondNumericPosition(const AValue: TPasCondValue;
   out AResult: TPasCondValue): Boolean;
 begin
-  Result := AValue.AbortTrue or AValue.Undef;
-  if AValue.AbortTrue or (AValue.Undef and not AValue.NoAbort) then
+  Result := AValue.AbortTrue or AValue.Undef or AValue.BoolSym;
+  if AValue.AbortTrue or AValue.BoolSym or
+     (AValue.Undef and not AValue.NoAbort) then
     AResult := MkAbortTrue
   else if AValue.Undef then
     AResult := MkNoAbortErr;
@@ -644,28 +677,136 @@ begin
   Result := True;
 end;
 
+// A multiline literal's value (B.6.3): the lines between the opening run and
+// the closing line, each less the closing line's indentation (as far as the
+// line goes), joined by ALineBreak - the line break before the closing line
+// not included; a quote inside is itself. False for a token of another shape.
+function CondMultilineValue(const AText, ALineBreak: string;
+  out AStr: string): Boolean;
+var
+  LRun, LPos, LLineStart, LIdx: Integer;
+  LLines: TArray<string>;
+  LIndent, LLine: string;
+begin
+  AStr := '';
+  Result := False;
+  LRun := 0;
+  while (LRun < Length(AText)) and (AText[LRun + 1] = '''') do
+    Inc(LRun);
+  if (LRun < 3) or not Odd(LRun) then
+    Exit;
+  LPos := LRun + 1;
+  // The opening line ends right after the run.
+  if (LPos <= Length(AText)) and (AText[LPos] = #13) then
+    Inc(LPos);
+  if (LPos <= Length(AText)) and (AText[LPos] = #10) then
+    Inc(LPos);
+  if LPos = LRun + 1 then
+    Exit;
+  LLines := nil;
+  LLineStart := LPos;
+  while LPos <= Length(AText) do
+  begin
+    if CharInSet(AText[LPos], [#13, #10]) then
+    begin
+      LLines := LLines + [Copy(AText, LLineStart, LPos - LLineStart)];
+      if (AText[LPos] = #13) and (LPos < Length(AText)) and
+         (AText[LPos + 1] = #10) then
+        Inc(LPos);
+      LLineStart := LPos + 1;
+    end;
+    Inc(LPos);
+  end;
+  // The closing line: its indentation, then the run.
+  LLine := Copy(AText, LLineStart, MaxInt);
+  if (Length(LLine) < LRun) or
+     (Copy(LLine, Length(LLine) - LRun + 1, LRun) <> StringOfChar('''', LRun))
+  then
+    Exit;
+  LIndent := Copy(LLine, 1, Length(LLine) - LRun);
+  for LIdx := 1 to Length(LIndent) do
+    if not CharInSet(LIndent[LIdx], [' ', #9]) then
+      Exit;
+  for LIdx := 0 to High(LLines) do
+  begin
+    LLine := LLines[LIdx];
+    LPos := 0;
+    while (LPos < Length(LIndent)) and (LPos < Length(LLine)) and
+          (LLine[LPos + 1] = LIndent[LPos + 1]) do
+      Inc(LPos);
+    if LIdx > 0 then
+      AStr := AStr + ALineBreak;
+    AStr := AStr + Copy(LLine, LPos + 1, MaxInt);
+  end;
+  Result := True;
+end;
+
+// The character a caret element names (B.6.2): Ord(UpCase(C)) xor 64.
+function CondCaretChar(AChar: Char): Char;
+begin
+  Result := Char(Ord(UpCase(AChar)) xor 64);
+end;
+
 // An nkStrLit's value: its adjacent elements - one token each, `'a'#66'c'`
-// is three - concatenated (B.6.1).
+// is three, a caret element `^M` two (the caret and its letter) or one
+// (`^[`) - concatenated (B.6.1, B.6.2). A multiline literal is a literal of
+// its own (B.6.3), its line breaks the {$TEXTBLOCK} setting's at its token -
+// NATIVE is CR LF, the Windows targets'.
 function CondStrOfNode(const ATree: TPasTree; ANode: Integer;
   out AStr: string): Boolean;
 var
   LTok: Integer;
   LP: PChar;
   LLen: Integer;
-  LText, LPart: string;
+  LText, LPart, LBreak: string;
 begin
   AStr := '';
   Result := False;
   if (ATree.Nodes[ANode].FirstToken < 0) or
      (ATree.Nodes[ANode].LastToken > High(ATree.Source.Visible)) then
     Exit;
-  for LTok := ATree.Nodes[ANode].FirstToken to ATree.Nodes[ANode].LastToken do
+  LTok := ATree.Nodes[ANode].FirstToken;
+  while LTok <= ATree.Nodes[ANode].LastToken do
   begin
     ATree.Source.VisibleSlice(LTok, LP, LLen);
-    SetString(LText, LP, LLen);
-    if not CondStrOfText(LText, LPart) then
-      Exit;
-    AStr := AStr + LPart;
+    case ATree.Source.VisibleKind(LTok) of
+      tkCaret:
+        begin
+          // `^M`: the letter is the next token's first character.
+          if LTok = ATree.Nodes[ANode].LastToken then
+            Exit;
+          Inc(LTok);
+          ATree.Source.VisibleSlice(LTok, LP, LLen);
+          if LLen < 1 then
+            Exit;
+          AStr := AStr + CondCaretChar(LP^);
+        end;
+      tkCaretChar:
+        begin
+          if LLen <> 2 then
+            Exit;
+          AStr := AStr + CondCaretChar(LP[1]);
+        end;
+      tkMultilineString:
+        begin
+          SetString(LText, LP, LLen);
+          case ATree.Source.TextBlockAt(LTok) of
+            PAS_TEXTBLOCK_CR: LBreak := #13;
+            PAS_TEXTBLOCK_LF: LBreak := #10;
+          else
+            LBreak := #13#10;
+          end;
+          if not CondMultilineValue(LText, LBreak, LPart) then
+            Exit;
+          AStr := AStr + LPart;
+        end;
+    else
+      SetString(LText, LP, LLen);
+      if not CondStrOfText(LText, LPart) then
+        Exit;
+      AStr := AStr + LPart;
+    end;
+    Inc(LTok);
   end;
   Result := True;
 end;
@@ -1239,7 +1380,13 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     if Assigned(ACtx.OnSymbol) then
     begin
       if ACtx.OnSymbol(AQuery, AName, ACtx.DirPos, LAns) then
+      begin
+        ACtx.Answered := True;
         Exit(CondOfSymbolValue(LAns));
+      end;
+      // A Boolean variable or typed constant: determined, see BoolSym.
+      if LAns.BoolSym and (AQuery = sqConstValue) then
+        Exit(MkBoolSym(LAns.BoolBare, LAns.BoolParen));
       // The name exists NOWHERE: not an open question but a determined dcc
       // verdict, so it is neither guessed nor recorded - it is copied. Only
       // the const-value query can say this; a SizeOf/Length question about a
@@ -1397,7 +1544,7 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       LArgName := ATree.DottedText(LArg);
       if LArgName <> '' then
         Result := AskSymbol(sqLengthOf, LArgName, MkNum(0))
-      else if ATree.Nodes[LArg].Kind = nkStrLit then
+      else if ATree.Nodes[LArg].Kind in [nkStrLit, nkCaretChar] then
       begin
         // `Length('xy')` and `Length('a'#66'c')` fold (dcc64 37.0,
         // local/probe-b58 P2, local/probe-b59 P2).
@@ -1469,7 +1616,7 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     // exists nowhere aborts the whole $IF to True when it is compared against
     // a NUMBER (or against another such name); against a string, a char or a
     // Boolean literal it stays the error token that reads as False.
-    if L.AbortTrue or R.AbortTrue then
+    if L.AbortTrue or R.AbortTrue or L.BoolSym or R.BoolSym then
       Exit(MkAbortTrue);
     if L.Undef or R.Undef then
     begin
@@ -1697,8 +1844,15 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     begin
       if CondIsClean(L) and not CondAsBool(L) then
         Exit(MkBool(False));
-      if L.AbortTrue then
+      if L.AbortTrue or L.BoolSym then
         Exit(MkAbortTrue);
+      // `True and V` is V itself (dcc64 37.0: True for a bare Boolean
+      // variable, False for a parenthesized one).
+      if R.BoolSym then
+        if CondIsClean(L) then
+          Exit(R)
+        else
+          Exit(MkAbortTrue);
       if CondIsClean(R) and not CondAsBool(R) then
         Exit(MkBool(False));
       if R.AbortTrue then
@@ -1711,8 +1865,14 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     begin
       if CondIsClean(L) and CondAsBool(L) then
         Exit(MkBool(True));
-      if L.AbortTrue then
+      if L.AbortTrue or L.BoolSym then
         Exit(MkAbortTrue);
+      // `False or V` is V itself, as `True and V`.
+      if R.BoolSym then
+        if CondIsClean(L) then
+          Exit(R)
+        else
+          Exit(MkAbortTrue);
       if CondIsClean(R) and CondAsBool(R) then
         Exit(MkBool(True));
       if R.AbortTrue then
@@ -1723,7 +1883,7 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     end;
     if LOp = tkXor then
     begin
-      if L.AbortTrue or R.AbortTrue then
+      if L.AbortTrue or R.AbortTrue or L.BoolSym or R.BoolSym then
         Exit(MkAbortTrue);
       Result := MkBool(CondAsBool(L) xor CondAsBool(R));
       Result.Guessed := L.Guessed or R.Guessed;
@@ -1805,7 +1965,7 @@ begin
     nkIntLit, nkRealLit:
       if CondNumOfText(ATree.NodeText(ANode), LVal) then
         Result := LVal;
-    nkStrLit:
+    nkStrLit, nkCaretChar:
       if CondStrOfNode(ATree, ANode, LText) then
         Result := MkStr(LText);
     nkIdent:
@@ -1845,6 +2005,10 @@ begin
         LChild := ATree.Nodes[ANode].FirstChild;
         if LChild <> NIL_NODE then
           Result := EvalCondNode(ATree, LChild, ACtx);
+        // `(V)` of a Boolean variable reads False where bare `V` reads True
+        // (dcc64 37.0; see BoolSym).
+        if Result.BoolSym then
+          Result.Bool := Result.ParenBool;
       end;
     nkUnaryOp:
       begin
@@ -1859,7 +2023,7 @@ begin
         // that reads False - `not not UNDECL` is False too (audit E2-18) -
         // while under unary minus or plus it is arithmetic, so it aborts; the
         // dotted error token stays False under every operator.
-        if LVal.AbortTrue then
+        if LVal.AbortTrue or LVal.BoolSym then
           Exit(MkAbortTrue);
         if LVal.Undef then
         begin
@@ -1997,6 +2161,27 @@ begin
   end;
 end;
 
+// The row dcc reports for an $IF expression (1.3.2, 1.3.7, 1.3.8): a text
+// that does not parse is E2029 in the parser's words - but at its end, a
+// trailing operator, which dcc reports as E2015 at the token after the
+// directive (not reproduced); a clean value that is no Boolean is E2012. A
+// guessed, aborted or symbol-dependent value reports nothing.
+function CondErrorRow(const ATree: TPasTree;
+  const ADiags: TArray<TPasParseDiag>; const AValue: TPasCondValue): string;
+begin
+  Result := '';
+  if Length(ADiags) > 0 then
+  begin
+    if ADiags[0].VisIndex >= High(ATree.Source.Visible) then
+      Exit;
+    if ADiags[0].Code <> '' then
+      Exit(ADiags[0].Code + ' ' + ADiags[0].Msg);
+    Exit('E2029 ' + ADiags[0].Msg);
+  end;
+  if CondIsClean(AValue) and (AValue.Kind <> cvBool) then
+    Result := 'E2012 Type of expression must be BOOLEAN';
+end;
+
 function EvalCondText(const AExpr: string; var ACtx: TPasCondContext;
   out ABadExpr: Boolean): TPasCondValue;
 var
@@ -2011,6 +2196,9 @@ begin
   ACtx.NameSpans := nil;
   CollectNameSpans(LTree, LRoot, ACtx.NameSpans);
   Result := EvalCondNode(LTree, LRoot, ACtx);
+  ACtx.ErrorRow := CondErrorRow(LTree, LDiags, Result);
+  if ACtx.Answered and (Copy(ACtx.ErrorRow, 1, 5) = 'E2012') then
+    ACtx.ErrorRow := '';
   if ABadExpr then
     Result := MkBool(False);
 end;
@@ -2027,6 +2215,31 @@ begin
   CollectDefinedSpans(LTree, LRoot, ADefinedSpans);
   ANameSpans := nil;
   CollectNameSpans(LTree, LRoot, ANameSpans);
+end;
+
+procedure CheckCondText(const AExpr: string;
+  out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>; out AErrorRow: string);
+var
+  LTree: TPasTree;
+  LRoot: Integer;
+  LDiags: TArray<TPasParseDiag>;
+  LCtx: TPasCondContext;
+  LValue: TPasCondValue;
+begin
+  LTree := TPasParser.ParseExpressionText(AExpr, LRoot, LDiags);
+  ADefinedSpans := nil;
+  CollectDefinedSpans(LTree, LRoot, ADefinedSpans);
+  ANameSpans := nil;
+  CollectNameSpans(LTree, LRoot, ANameSpans);
+  LValue := Default(TPasCondValue);
+  if Length(LDiags) = 0 then
+  begin
+    LCtx := Default(TPasCondContext);
+    LValue := EvalCondNode(LTree, LRoot, LCtx);
+  end
+  else
+    LValue.Guessed := True;
+  AErrorRow := CondErrorRow(LTree, LDiags, LValue);
 end;
 
 end.

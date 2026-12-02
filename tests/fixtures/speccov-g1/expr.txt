@@ -195,6 +195,44 @@ dcc: E2012
 var V: Integer;
 {$IF V}const M1=1;{$ENDIF}
 
+### expr-boolean-var-shapes
+sema: 1
+visible: 1 2 4 5 6 7 10 11 13
+dcc: ok
+---
+var V: Boolean;
+var B2: ByteBool;
+{$IF V}const M1=1;{$ENDIF}
+{$IF not V}const M2=1;{$ENDIF}
+{$IF (V)}const M3=1;{$ENDIF}
+{$IF V = True}const M4=1;{$ENDIF}
+{$IF V and True}const M5=1;{$ENDIF}
+{$IF True and V}const M6=1;{$ENDIF}
+{$IF False or V}const M7=1;{$ENDIF}
+{$IF False and V}const M8=1;{$ENDIF}
+{$IF ((V))}const M9=1;{$ENDIF}
+{$IF not (V)}const M10=1;{$ENDIF}
+{$IF (V) and True}const M11=1;{$ENDIF}
+{$IF True and (V)}const M12=1;{$ENDIF}
+{$IF B2}const M13=1;{$ENDIF}
+
+### expr-boolean-typed-const-by-position
+sema: 1
+visible: 2 3 5 7 8 9
+dcc: ok
+---
+const TB: Boolean = True;
+const TC: Boolean = False;
+{$IF TB}const M1=1;{$ENDIF}
+{$IF not TB}const M2=1;{$ENDIF}
+{$IF TC}const M3=1;{$ENDIF}
+{$IF (TB)}const M4=1;{$ENDIF}
+{$IF (TC)}const M5=1;{$ENDIF}
+{$IF False or TB}const M6=1;{$ENDIF}
+{$IF TB or False}const M7=1;{$ENDIF}
+{$IF TB = False}const M8=1;{$ENDIF}
+{$IF not (TB)}const M9=1;{$ENDIF}
+
 ### expr-var-relational-true
 sema: 1
 visible: 1
@@ -293,7 +331,6 @@ dcc: ok
 {$IF not (X = True)}const M7=1;{$ENDIF}
 
 ### expr-unresolved-dotted-false
-known: semvis
 sema: 1
 visible:
 dcc: ok

@@ -5907,7 +5907,7 @@ begin
   // The same wrapping ProcessText does, minus everything a bare expression
   // cannot contain (directives, includes, conditional state): one file,
   // every non-trivia token visible, the lexer's own EOF as the sentinel.
-  LStream := TPasLexer.Tokenize(AText);
+  LStream := TPasLexer.TokenizeExpression(AText);
   LPre := Default(TPasPreprocessed);
   LPre.FileNames := ['$expr'];
   LPre.Files := [LStream];

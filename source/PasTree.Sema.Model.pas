@@ -4850,6 +4850,13 @@ begin
           LMsg := 'E2609 RTTI directive must be used after PROGRAM, UNIT or ' +
             'LIBRARY header';
         end;
+      // The directive forms, E2173 / E2279, the $IF expression's rows: the
+      // preprocessor wrote dcc's whole row (TPasPreprocessor.DirError).
+      ppDirectiveError:
+        begin
+          LCode := Copy(LDiag.Detail, 1, 5);
+          LMsg := LDiag.Detail;
+        end;
     else
       Continue;
     end;

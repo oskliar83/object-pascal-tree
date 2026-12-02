@@ -229,8 +229,6 @@ begin end.
 {$L nosuch.obj}
 
 ### prog-directive-between-end-and-dot-read
-known: semerr
-bug: 19-directive-between-end-and-dot
 kind: program
 dcc: E1030
 ---

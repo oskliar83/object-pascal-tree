@@ -1006,3 +1006,104 @@ begin
 end.
 
 == p.dpr(16) H2164 Variable 'PV' is declared but never used in 'pg'
+### d_unbalanced codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS([vcPublic}
+begin
+end.
+
+== p.dpr(3) E2029 ']' expected but identifier '}' found
+### d_empty_parens codes=E1030,E2003,E2572,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS()}
+begin
+end.
+
+== p.dpr(3) E2029 Expression expected but ')' found
+### m_typeinfo_invalid codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$TYPEINFO}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'TYPEINFO'
+### m_typeinfo_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$TYPEINFO MAYBE}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'TYPEINFO'
+### m_m_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M *}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: '$M'
+### m_m_noarg codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: '$M'
+### w_weaklink_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+{$WeakLinkRTTI MAYBE}
+begin
+end.
+
+== p.dpr(17) E1030 Invalid compiler directive: 'WeakLinkRTTI'
+### w_strong_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+{$StrongLinkTypes}
+begin
+end.
+
+
+== p.dpr(17) E1030 Invalid compiler directive: 'StrongLinkTypes'

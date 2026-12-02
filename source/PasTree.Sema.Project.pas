@@ -1764,6 +1764,8 @@ type
     function OracleOrdinalNameDef(AMid, ANode: Integer;
       out ADefMid, ADefNode: Integer; out ABuiltin: string): Boolean;
     function OracleDeclaredType(AMid, ASym: Integer): Integer;
+    function OracleIsBooleanType(AMid, ANode, ADepth: Integer): Boolean;
+    function OracleFirstTypedConst(AMid, ASym: Integer): Boolean;
     function OracleHighLowOfType(AMid, ANode, ADepth: Integer;
       AHigh: Boolean; out AV: TPasSymbolValue): Boolean;
     function OracleConstExpr(AMid, ANode, ADepth: Integer;
@@ -7850,6 +7852,23 @@ begin
              FModels[LMid].Symbols[LSym].DeclNode))) then
       begin
         AValue.NoSymbol := True;
+        // A Boolean one is no error token: bare it reads True for a
+        // variable (False parenthesized), by position for a typed constant;
+        // any operator on it aborts True (1.3.8, dcc64 37.0).
+        if OracleIsBooleanType(LMid, OracleDeclaredType(LMid, LSym), 0) then
+        begin
+          AValue.BoolSym := True;
+          if FModels[LMid].Symbols[LSym].Kind = skVar then
+            AValue.BoolBare := True
+          else
+          begin
+            // The position rule is the directive's own module's: a typed
+            // constant of another unit reads True, parenthesized too (1.3.8).
+            AValue.BoolBare := (LMid <> AId) or
+              not OracleFirstTypedConst(LMid, LSym);
+            AValue.BoolParen := AValue.BoolBare;
+          end;
+        end;
         Exit;
       end;
       Result := OracleAnswer(AQuery, LMid, LSym, 0, AValue);
@@ -7990,6 +8009,62 @@ begin
   Result := True;
 end;
 
+// Does the type expression ANode of module AMid name a Boolean type -
+// Boolean, ByteBool, WordBool, LongBool, written qualified or not, or an
+// alias of one (`TB = Boolean`)? The `{$IF}` verdict of a Boolean variable
+// is not that of an Integer one (1.3.8).
+function TPasSemaProject.OracleIsBooleanType(AMid, ANode,
+  ADepth: Integer): Boolean;
+var
+  LName: string;
+  LRMid, LRSym, LDef: Integer;
+begin
+  Result := False;
+  if (ANode = NIL_NODE) or (ADepth > 8) or
+     not (FModels[AMid].Tree.Nodes[ANode].Kind in [nkIdent, nkMember]) then
+    Exit;
+  LName := PasFoldName(FModels[AMid].Tree.DottedText(ANode));
+  if LName.StartsWith('system.') then
+    LName := Copy(LName, Length('system.') + 1, MaxInt);
+  if (LName = 'boolean') or (LName = 'bytebool') or (LName = 'wordbool') or
+     (LName = 'longbool') then
+    Exit(True);
+  if FModels[AMid].Tree.Nodes[ANode].Kind = nkIdent then
+  begin
+    if not OracleResolveFrom(AMid, ANode,
+         FModels[AMid].Tree.NodeNameLower(ANode), LRMid, LRSym) then
+      Exit;
+  end
+  else if not OracleQualified(AMid, FModels[AMid].Tree.DottedText(ANode),
+       LRMid, LRSym) then
+    Exit;
+  if FModels[LRMid].Symbols[LRSym].Kind <> skType then
+    Exit;
+  LDef := TypeDefNodeOf(LRMid, LRSym);
+  Result := OracleIsBooleanType(LRMid, LDef, ADepth + 1);
+end;
+
+// Is the typed constant ASym the first typed constant of its module, in
+// source order? A bare typed Boolean constant in an `{$IF}` reads False
+// there and True after another one, whatever its value (dcc64 37.0, 1.3.8).
+function TPasSemaProject.OracleFirstTypedConst(AMid, ASym: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LNode, LName: Integer;
+begin
+  LM := FModels[AMid];
+  for LNode := 0 to High(LM.Tree.Nodes) do
+    if LM.Tree.Nodes[LNode].Kind = nkConstDecl then
+    begin
+      LName := LM.Tree.Nodes[LNode].FirstChild;
+      while (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkAttrGroup) do
+        LName := LM.Tree.Nodes[LName].NextSibling;
+      if ConstDeclIsTyped(LM.Tree, LName) then
+        Exit(LName = LM.Symbols[ASym].DeclNode);
+    end;
+  Result := False;
+end;
+
 // The type node a variable or a TYPED constant is declared with -
 // a variable's follows its names, a typed constant's is the first of two
 // children after its name (the value the second) - or NIL_NODE (an untyped
@@ -8105,9 +8180,11 @@ begin
         // obvious one; "this name exists NOWHERE" is the other, because that
         // is what lets CondEval apply dcc's abort rules instead of leaving the
         // first pass's False guess standing - a different verdict, not a
-        // byte-identical one.
+        // byte-identical one. A dotted name whose prefix names nothing the
+        // same: False in every shape, where the guess was False only bare
+        // (`A.B < 5` guessed True, 1.3.8).
         if LSymQuery(LUnsym.Query, LUnsym.Name, Default(TPasCondPos), LNum) or
-           LNum.NoSymbol then
+           LNum.NoSymbol or LNum.UnknownPrefix then
           Exit(True);
     end;
   except
