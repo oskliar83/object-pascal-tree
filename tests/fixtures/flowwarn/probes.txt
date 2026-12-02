@@ -38888,3 +38888,113 @@ end.
 == j06.dpr(41) W1036 Variable 'W' might not have been initialized
 == j06.dpr(47) H2077 Value assigned to 'V' never used
 == j06.dpr(7) W1036 Variable 'W' might not have been initialized
+### fx2_flow_deleted rtl
+@@ fx2_flow_deleted.dpr
+program fx2_flow_deleted;
+type TR = record F: Integer; P: PInteger; end; TA = array[0..1] of PInteger;
+var GX: Integer;
+procedure A1;
+var P: PInteger;
+begin
+  Initialize(P);
+  GX := P^;
+end;
+procedure A2;
+var P: PInteger;
+begin
+  Initialize(P^);
+  GX := P^;
+end;
+procedure A3;
+var R: TR;
+begin
+  Initialize(R.F);
+  GX := R.F;
+end;
+procedure A4;
+var R: TR;
+begin
+  Initialize(R.P^);
+  GX := R.P^;
+end;
+procedure A5;
+var P: PInteger;
+begin
+  Finalize(PInteger(P)^);
+  GX := P^;
+end;
+procedure A6;
+var A: TA;
+begin
+  Finalize(A[0]^);
+  GX := A[1]^;
+end;
+procedure A7;
+var P: PInteger;
+begin
+  Initialize(P^);
+end;
+var MP: PInteger; MQ: PInteger; MR: TR; MS: PInteger;
+begin
+  Initialize(MP^);
+  Finalize(PInteger(MQ)^);
+  Initialize(MR.P^);
+  Initialize(MS);
+end.
+== fx2_flow_deleted.dpr(14) W1036 Variable 'P' might not have been initialized
+== fx2_flow_deleted.dpr(32) W1036 Variable 'P' might not have been initialized
+### fx2_flow_deleted_dcc32 rtl
+@@ fx2_flow_deleted.dpr
+program fx2_flow_deleted;
+type TR = record F: Integer; P: PInteger; end; TA = array[0..1] of PInteger;
+var GX: Integer;
+procedure A1;
+var P: PInteger;
+begin
+  Initialize(P);
+  GX := P^;
+end;
+procedure A2;
+var P: PInteger;
+begin
+  Initialize(P^);
+  GX := P^;
+end;
+procedure A3;
+var R: TR;
+begin
+  Initialize(R.F);
+  GX := R.F;
+end;
+procedure A4;
+var R: TR;
+begin
+  Initialize(R.P^);
+  GX := R.P^;
+end;
+procedure A5;
+var P: PInteger;
+begin
+  Finalize(PInteger(P)^);
+  GX := P^;
+end;
+procedure A6;
+var A: TA;
+begin
+  Finalize(A[0]^);
+  GX := A[1]^;
+end;
+procedure A7;
+var P: PInteger;
+begin
+  Initialize(P^);
+end;
+var MP: PInteger; MQ: PInteger; MR: TR; MS: PInteger;
+begin
+  Initialize(MP^);
+  Finalize(PInteger(MQ)^);
+  Initialize(MR.P^);
+  Initialize(MS);
+end.
+== fx2_flow_deleted.dpr(14) W1036 Variable 'P' might not have been initialized
+== fx2_flow_deleted.dpr(32) W1036 Variable 'P' might not have been initialized

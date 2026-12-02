@@ -21484,6 +21484,73 @@ var
     Result := FinalKindX(LX, 0);
   end;
 
+  { Is the name ANode the root of the first argument of an Initialize or
+    Finalize that does nothing (H2243, H2244: FinalArgKind 1 or 2) - the
+    argument being the name itself, a field or an element of it, a pointer
+    reached by `^`, a cast of any of these? Such a call is deleted by the
+    compiler and names no variable (spec 3.3.3, 5.8). AThrough: the path
+    crosses a `^` or a cast - what the name holds is a pointer there, and
+    the name is no use. }
+  function FinalDeleted(ANode: Integer; out AThrough, ADeref: Boolean):
+    Boolean;
+  var
+    LCur, LUp, LMid, LSym: Integer;
+  begin
+    Result := False;
+    AThrough := False;
+    ADeref := False;
+    LCur := ANode;
+    LUp := ParentOf(LCur);
+    while LUp <> NIL_NODE do
+    begin
+      case KindOf(LUp) of
+        nkParen:
+          LCur := LUp;
+        nkMember, nkIndex:
+          begin
+            if LM.Tree.Nodes[LUp].FirstChild <> LCur then
+              Exit;
+            LCur := LUp;
+          end;
+        nkDeref:
+          begin
+            AThrough := True;
+            ADeref := True;
+            LCur := LUp;
+          end;
+        nkCall:
+          begin
+            if LM.Tree.Nodes[LUp].FirstChild = LCur then
+              Exit;
+            if LM.Tree.Nodes[LM.Tree.Nodes[LUp].FirstChild].NextSibling =
+               LCur then
+            begin
+              if (IntrinsicOf(LUp) = 'initialize') or
+                 (IntrinsicOf(LUp) = 'finalize') then
+                Exit(FinalArgKind(LCur) in [1, 2]);
+              // A cast `T(X)`: one argument, the callee a type.
+              if (LM.Tree.Nodes[LCur].NextSibling = NIL_NODE) and
+                 (KindOf(LM.Tree.Nodes[LUp].FirstChild) = nkIdent) and
+                 FoldSym(LM.Tree.Nodes[LUp].FirstChild, LMid, LSym) and
+                 (FModels[LMid].Symbols[LSym].Kind in [skType,
+                   skBuiltinType]) then
+              begin
+                AThrough := True;
+                LCur := LUp;
+              end
+              else
+                Exit;
+            end
+            else
+              Exit;
+          end;
+      else
+        Exit;
+      end;
+      LUp := ParentOf(LCur);
+    end;
+  end;
+
   { 11.2.2: may the private class operator ASym be applied somewhere in
     the unit (a private member is seen from no other)? dcc judges each
     operator by the sites that take it. Said certain here, by the sites
@@ -21869,7 +21936,7 @@ var
   var
     LCur, LUp, LBody: Integer;
     LWord: string;
-    LDirect, LQuiet, LHead, LDeref: Boolean;
+    LDirect, LQuiet, LDeref, LThrough: Boolean;
 
     // A unit's or program's own variable named in a routine, a method, an
     // anonymous method or the finalization part: there the deleted
@@ -21886,11 +21953,15 @@ var
 
   begin
     Result := True;
+    // Initialize / Finalize of the variable, a field or element of it, a
+    // pointer in it reached by `^` or a cast, that needs none: the call is
+    // deleted. The variable is no use; a program's or unit's own one in a
+    // routine still is, unless a `^` lies on the path (spec 3.3.3).
+    if FinalDeleted(ANode, LThrough, LDeref) then
+      Exit(not LDeref and OwnVarInRoutine);
     LCur := ANode;
     LDirect := True;
     LDeref := False;
-    // The name is the head of the designator so far (`V.F`, `V[0]`).
-    LHead := True;
     // The designator so far computes nothing (the variable, a field of
     // it, an element at constant indexes).
     LQuiet := True;
@@ -21916,16 +21987,6 @@ var
                ((LWord = 'initialize') or (LWord = 'finalize')) and
                LocalNeedsNoFinal(ASym) then
               Exit(OwnVarInRoutine);
-            // And of a field or an element of it that needs none - what a
-            // pointer in the designator points at is no name of the
-            // variable anywhere.
-            if LHead and (LCur <> ANode) and
-               ((LWord = 'initialize') or (LWord = 'finalize')) and
-               (LM.Tree.Nodes[LM.Tree.Nodes[LUp].FirstChild].NextSibling =
-                LCur) and (LM.Tree.Nodes[LCur].NextSibling = NIL_NODE) and
-               (FinalArgKind(LCur) in [1, 2]) then
-              Exit(not LDeref and OwnVarInRoutine);
-            LHead := False;
             if LDirect and (LWord = 'low') then
               Exit(False);            if LDirect and (LCur = ANode) and
                ((LWord = 'high') or (LWord = 'length')) and
@@ -21945,7 +22006,6 @@ var
             if LQuiet and not QuietStep(LUp, LCur) then
               LQuiet := False;
             if LM.Tree.Nodes[LUp].FirstChild <> LCur then
-              LHead := False;
             LDirect := False;
           end;
         nkDeref:
@@ -21969,7 +22029,6 @@ var
           begin
             LDirect := False;
             LQuiet := False;
-            LHead := False;
           end;
       else
         Exit;
@@ -22010,6 +22069,11 @@ var
         if not LNames.TryGetValue(LName, LWhat) then
           Continue;
         LUp := LM.Tree.Nodes[LNode].Parent;
+        // The heading's own name (`program P;`) is a declaration, no use of
+        // a variable of that name (spec 3.3.3).
+        if (KindOf(LUp) in [nkUnit, nkProgram, nkLibrary, nkPackage]) and
+           (LM.Tree.Nodes[LUp].FirstChild = LNode) then
+          Continue;
         LMember := (KindOf(LUp) = nkMember) and
           (LM.Tree.Nodes[LUp].FirstChild <> LNode);
         if LMember then
@@ -23054,7 +23118,13 @@ var
     var
       LUp, LCur: Integer;
       LWord: string;
+      LThrough, LDeref: Boolean;
     begin
+      // The name of a pointer in the argument of an Initialize or Finalize
+      // that is deleted (`Initialize(P^)`, `Finalize(PInteger(P)^)`): the
+      // call reads nothing, writes nothing (spec 5.8).
+      if FinalDeleted(ANode, LThrough, LDeref) and LThrough then
+        Exit(frSkip);
       // Anywhere inside an intrinsic the compiler answers by the type:
       // SizeOf(P^), TypeInfo(V), no code names the variable.
       LCur := ANode;
@@ -51148,6 +51218,9 @@ var
     LHasClause, LHResult: Boolean;
     LIntX: TSemaXType;
     LHRMemo: TDictionary<Int64, Boolean>;
+    // HRRel's count of the places (a parameter, the result) interchanged:
+    // dcc says W1008 once for each.
+    LHRPlaces: Integer;
 
     // The class's own `function I.M = Impl;` for the method named AName:
     // Impl's name, '' when it writes none.
@@ -51309,6 +51382,7 @@ var
       if Length(LIp) <> Length(LCp) then
         Exit;
       LInter := False;
+      LHRPlaces := 0;
       for LPos := 0 to High(LIp) do
       begin
         LModeI := ParamModeOf(FModels[AIMid], LIp[LPos]);
@@ -51320,14 +51394,22 @@ var
         case Place(LIp[LPos], LCp[LPos], True) of
           -1: Exit(-1);
           0: Exit(0);
-          2: LInter := True;
+          2:
+            begin
+              LInter := True;
+              Inc(LHRPlaces);
+            end;
         end;
       end;
       if FModels[AIMid].RoutineHead(AIMeth) = rhFunction then
         case Place(AIMeth, ACand, False) of
           -1: Exit(-1);
           0: Exit(0);
-          2: LInter := True;
+          2:
+            begin
+              LInter := True;
+              Inc(LHRPlaces);
+            end;
         end;
       if LInter then
         Result := 2
@@ -51344,6 +51426,7 @@ var
       LName, LImpl: string;
       LKinds: TSemaSymbolFlags;
       LHinted: Boolean;
+      LPlace: Integer;
     begin
       LCur := AIntf;
       LDepth := 0;
@@ -51390,13 +51473,16 @@ var
                 Inc(LGuard);
               end;
               if LVerdict = 2 then
-              begin
-                AddHit(LM.Symbols[LSym].DeclNode, LNameTok, LStateTok, 4,
-                  'W1008', SW1008_HResultCompat);
-                if LEndTok >= 0 then
-                  AddHit(LM.Symbols[LSym].DeclNode, LEndTok, LEndTok, 4,
+                // One row for each place interchanged, at the class and at
+                // the section's end (spec 14.2.1).
+                for LPlace := 1 to LHRPlaces do
+                begin
+                  AddHit(LM.Symbols[LSym].DeclNode, LNameTok, LStateTok, 4,
                     'W1008', SW1008_HResultCompat);
-              end;
+                  if LEndTok >= 0 then
+                    AddHit(LM.Symbols[LSym].DeclNode, LEndTok, LEndTok, 4,
+                      'W1008', SW1008_HResultCompat);
+                end;
             end;
             if not LHinted then
               Continue;
@@ -52872,8 +52958,10 @@ begin
     end));
   for LIdx := 0 to LHitN - 1 do
   begin
-    // The same row twice (two dispatched calls reported at one `end`).
-    if (LIdx > 0) and (LHits[LIdx].Tok = LHits[LIdx - 1].Tok) and
+    // The same row twice (two dispatched calls reported at one `end`) - but
+    // for W1008, which dcc repeats for each place and each class.
+    if (LIdx > 0) and (LHits[LIdx].Code <> 'W1008') and
+       (LHits[LIdx].Tok = LHits[LIdx - 1].Tok) and
        (LHits[LIdx].Line = LHits[LIdx - 1].Line) and
        (LHits[LIdx].Msg = LHits[LIdx - 1].Msg) then
       Continue;

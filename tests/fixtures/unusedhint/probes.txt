@@ -11561,3 +11561,543 @@ end.
 == fz1.dpr(42) H2164 Variable 'R' is declared but never used in 'T2'
 == fz1.dpr(42) H2164 Variable 'AB' is declared but never used in 'T2'
 == fz1.dpr(43) H2164 Variable 'AD' is declared but never used in 'T2'
+### fx2_final_shapes rtl
+@@ fx2_final_shapes.dpr
+program fx2_final_shapes;
+type TR = record F: Integer; P: PInteger; end; TA = array[0..1] of Integer; TAP = array[0..1] of PInteger;
+var Gplain: PInteger;
+var GplainF: PInteger;
+var Gderef: PInteger;
+var GderefF: PInteger;
+var Gcast: PInteger;
+var GcastF: PInteger;
+var Gfield: TR;
+var GfieldF: TR;
+var Gfieldp: TR;
+var GfieldpF: TR;
+var Gelem: TA;
+var GelemF: TA;
+var Gelemp: TAP;
+var GelempF: TAP;
+var Gstr: string;
+var GstrF: string;
+var Gtwo: string;
+procedure R_plain;
+var Lplain: PInteger;
+begin
+  Initialize(Lplain);
+end;
+procedure R_plainF;
+var LplainF: PInteger;
+begin
+  Finalize(LplainF);
+end;
+procedure R_deref;
+var Lderef: PInteger;
+begin
+  Initialize(Lderef^);
+end;
+procedure R_derefF;
+var LderefF: PInteger;
+begin
+  Finalize(LderefF^);
+end;
+procedure R_cast;
+var Lcast: PInteger;
+begin
+  Initialize(PInteger(Lcast)^);
+end;
+procedure R_castF;
+var LcastF: PInteger;
+begin
+  Finalize(PInteger(LcastF)^);
+end;
+procedure R_field;
+var Lfield: TR;
+begin
+  Initialize(Lfield.F);
+end;
+procedure R_fieldF;
+var LfieldF: TR;
+begin
+  Finalize(LfieldF.F);
+end;
+procedure R_fieldp;
+var Lfieldp: TR;
+begin
+  Initialize(Lfieldp.P^);
+end;
+procedure R_fieldpF;
+var LfieldpF: TR;
+begin
+  Finalize(LfieldpF.P^);
+end;
+procedure R_elem;
+var Lelem: TA;
+begin
+  Initialize(Lelem[0]);
+end;
+procedure R_elemF;
+var LelemF: TA;
+begin
+  Finalize(LelemF[0]);
+end;
+procedure R_elemp;
+var Lelemp: TAP;
+begin
+  Initialize(Lelemp[0]^);
+end;
+procedure R_elempF;
+var LelempF: TAP;
+begin
+  Finalize(LelempF[0]^);
+end;
+procedure R_str;
+var Lstr: string;
+begin
+  Initialize(Lstr);
+end;
+procedure R_strF;
+var LstrF: string;
+begin
+  Finalize(LstrF);
+end;
+procedure R_two;
+var Ltwo: string;
+begin
+  Finalize(Ltwo, 2);
+end;
+procedure U_plain;
+begin
+  Initialize(Gplain);
+end;
+procedure U_plainF;
+begin
+  Finalize(GplainF);
+end;
+procedure U_deref;
+begin
+  Initialize(Gderef^);
+end;
+procedure U_derefF;
+begin
+  Finalize(GderefF^);
+end;
+procedure U_cast;
+begin
+  Initialize(PInteger(Gcast)^);
+end;
+procedure U_castF;
+begin
+  Finalize(PInteger(GcastF)^);
+end;
+procedure U_field;
+begin
+  Initialize(Gfield.F);
+end;
+procedure U_fieldF;
+begin
+  Finalize(GfieldF.F);
+end;
+procedure U_fieldp;
+begin
+  Initialize(Gfieldp.P^);
+end;
+procedure U_fieldpF;
+begin
+  Finalize(GfieldpF.P^);
+end;
+procedure U_elem;
+begin
+  Initialize(Gelem[0]);
+end;
+procedure U_elemF;
+begin
+  Finalize(GelemF[0]);
+end;
+procedure U_elemp;
+begin
+  Initialize(Gelemp[0]^);
+end;
+procedure U_elempF;
+begin
+  Finalize(GelempF[0]^);
+end;
+procedure U_str;
+begin
+  Initialize(Gstr);
+end;
+procedure U_strF;
+begin
+  Finalize(GstrF);
+end;
+procedure U_two;
+begin
+  Finalize(Gtwo, 2);
+end;
+begin
+end.
+== fx2_final_shapes.dpr(21) H2164 Variable 'Lplain' is declared but never used in 'R_plain'
+== fx2_final_shapes.dpr(26) H2164 Variable 'LplainF' is declared but never used in 'R_plainF'
+== fx2_final_shapes.dpr(31) H2164 Variable 'Lderef' is declared but never used in 'R_deref'
+== fx2_final_shapes.dpr(36) H2164 Variable 'LderefF' is declared but never used in 'R_derefF'
+== fx2_final_shapes.dpr(41) H2164 Variable 'Lcast' is declared but never used in 'R_cast'
+== fx2_final_shapes.dpr(46) H2164 Variable 'LcastF' is declared but never used in 'R_castF'
+== fx2_final_shapes.dpr(51) H2164 Variable 'Lfield' is declared but never used in 'R_field'
+== fx2_final_shapes.dpr(56) H2164 Variable 'LfieldF' is declared but never used in 'R_fieldF'
+== fx2_final_shapes.dpr(61) H2164 Variable 'Lfieldp' is declared but never used in 'R_fieldp'
+== fx2_final_shapes.dpr(66) H2164 Variable 'LfieldpF' is declared but never used in 'R_fieldpF'
+== fx2_final_shapes.dpr(71) H2164 Variable 'Lelem' is declared but never used in 'R_elem'
+== fx2_final_shapes.dpr(76) H2164 Variable 'LelemF' is declared but never used in 'R_elemF'
+== fx2_final_shapes.dpr(81) H2164 Variable 'Lelemp' is declared but never used in 'R_elemp'
+== fx2_final_shapes.dpr(86) H2164 Variable 'LelempF' is declared but never used in 'R_elempF'
+== fx2_final_shapes.dpr(5) H2164 Variable 'Gderef' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(6) H2164 Variable 'GderefF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(7) H2164 Variable 'Gcast' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(8) H2164 Variable 'GcastF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(11) H2164 Variable 'Gfieldp' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(12) H2164 Variable 'GfieldpF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(15) H2164 Variable 'Gelemp' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(16) H2164 Variable 'GelempF' is declared but never used in 'fx2_final_shapes'
+### fx2_final_shapes_dcc32 rtl
+@@ fx2_final_shapes.dpr
+program fx2_final_shapes;
+type TR = record F: Integer; P: PInteger; end; TA = array[0..1] of Integer; TAP = array[0..1] of PInteger;
+var Gplain: PInteger;
+var GplainF: PInteger;
+var Gderef: PInteger;
+var GderefF: PInteger;
+var Gcast: PInteger;
+var GcastF: PInteger;
+var Gfield: TR;
+var GfieldF: TR;
+var Gfieldp: TR;
+var GfieldpF: TR;
+var Gelem: TA;
+var GelemF: TA;
+var Gelemp: TAP;
+var GelempF: TAP;
+var Gstr: string;
+var GstrF: string;
+var Gtwo: string;
+procedure R_plain;
+var Lplain: PInteger;
+begin
+  Initialize(Lplain);
+end;
+procedure R_plainF;
+var LplainF: PInteger;
+begin
+  Finalize(LplainF);
+end;
+procedure R_deref;
+var Lderef: PInteger;
+begin
+  Initialize(Lderef^);
+end;
+procedure R_derefF;
+var LderefF: PInteger;
+begin
+  Finalize(LderefF^);
+end;
+procedure R_cast;
+var Lcast: PInteger;
+begin
+  Initialize(PInteger(Lcast)^);
+end;
+procedure R_castF;
+var LcastF: PInteger;
+begin
+  Finalize(PInteger(LcastF)^);
+end;
+procedure R_field;
+var Lfield: TR;
+begin
+  Initialize(Lfield.F);
+end;
+procedure R_fieldF;
+var LfieldF: TR;
+begin
+  Finalize(LfieldF.F);
+end;
+procedure R_fieldp;
+var Lfieldp: TR;
+begin
+  Initialize(Lfieldp.P^);
+end;
+procedure R_fieldpF;
+var LfieldpF: TR;
+begin
+  Finalize(LfieldpF.P^);
+end;
+procedure R_elem;
+var Lelem: TA;
+begin
+  Initialize(Lelem[0]);
+end;
+procedure R_elemF;
+var LelemF: TA;
+begin
+  Finalize(LelemF[0]);
+end;
+procedure R_elemp;
+var Lelemp: TAP;
+begin
+  Initialize(Lelemp[0]^);
+end;
+procedure R_elempF;
+var LelempF: TAP;
+begin
+  Finalize(LelempF[0]^);
+end;
+procedure R_str;
+var Lstr: string;
+begin
+  Initialize(Lstr);
+end;
+procedure R_strF;
+var LstrF: string;
+begin
+  Finalize(LstrF);
+end;
+procedure R_two;
+var Ltwo: string;
+begin
+  Finalize(Ltwo, 2);
+end;
+procedure U_plain;
+begin
+  Initialize(Gplain);
+end;
+procedure U_plainF;
+begin
+  Finalize(GplainF);
+end;
+procedure U_deref;
+begin
+  Initialize(Gderef^);
+end;
+procedure U_derefF;
+begin
+  Finalize(GderefF^);
+end;
+procedure U_cast;
+begin
+  Initialize(PInteger(Gcast)^);
+end;
+procedure U_castF;
+begin
+  Finalize(PInteger(GcastF)^);
+end;
+procedure U_field;
+begin
+  Initialize(Gfield.F);
+end;
+procedure U_fieldF;
+begin
+  Finalize(GfieldF.F);
+end;
+procedure U_fieldp;
+begin
+  Initialize(Gfieldp.P^);
+end;
+procedure U_fieldpF;
+begin
+  Finalize(GfieldpF.P^);
+end;
+procedure U_elem;
+begin
+  Initialize(Gelem[0]);
+end;
+procedure U_elemF;
+begin
+  Finalize(GelemF[0]);
+end;
+procedure U_elemp;
+begin
+  Initialize(Gelemp[0]^);
+end;
+procedure U_elempF;
+begin
+  Finalize(GelempF[0]^);
+end;
+procedure U_str;
+begin
+  Initialize(Gstr);
+end;
+procedure U_strF;
+begin
+  Finalize(GstrF);
+end;
+procedure U_two;
+begin
+  Finalize(Gtwo, 2);
+end;
+begin
+end.
+== fx2_final_shapes.dpr(21) H2164 Variable 'Lplain' is declared but never used in 'R_plain'
+== fx2_final_shapes.dpr(26) H2164 Variable 'LplainF' is declared but never used in 'R_plainF'
+== fx2_final_shapes.dpr(31) H2164 Variable 'Lderef' is declared but never used in 'R_deref'
+== fx2_final_shapes.dpr(36) H2164 Variable 'LderefF' is declared but never used in 'R_derefF'
+== fx2_final_shapes.dpr(41) H2164 Variable 'Lcast' is declared but never used in 'R_cast'
+== fx2_final_shapes.dpr(46) H2164 Variable 'LcastF' is declared but never used in 'R_castF'
+== fx2_final_shapes.dpr(51) H2164 Variable 'Lfield' is declared but never used in 'R_field'
+== fx2_final_shapes.dpr(56) H2164 Variable 'LfieldF' is declared but never used in 'R_fieldF'
+== fx2_final_shapes.dpr(61) H2164 Variable 'Lfieldp' is declared but never used in 'R_fieldp'
+== fx2_final_shapes.dpr(66) H2164 Variable 'LfieldpF' is declared but never used in 'R_fieldpF'
+== fx2_final_shapes.dpr(71) H2164 Variable 'Lelem' is declared but never used in 'R_elem'
+== fx2_final_shapes.dpr(76) H2164 Variable 'LelemF' is declared but never used in 'R_elemF'
+== fx2_final_shapes.dpr(81) H2164 Variable 'Lelemp' is declared but never used in 'R_elemp'
+== fx2_final_shapes.dpr(86) H2164 Variable 'LelempF' is declared but never used in 'R_elempF'
+== fx2_final_shapes.dpr(5) H2164 Variable 'Gderef' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(6) H2164 Variable 'GderefF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(7) H2164 Variable 'Gcast' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(8) H2164 Variable 'GcastF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(11) H2164 Variable 'Gfieldp' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(12) H2164 Variable 'GfieldpF' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(15) H2164 Variable 'Gelemp' is declared but never used in 'fx2_final_shapes'
+== fx2_final_shapes.dpr(16) H2164 Variable 'GelempF' is declared but never used in 'fx2_final_shapes'
+### fx2_final_main_unit rtl
+@@ fx2_final_main_unit.dpr
+program fx2_final_main_unit;
+uses u5;
+type TR = record F: Integer; P: PInteger; end;
+var
+  GA: PInteger; GB: PInteger; GC: PInteger; GD: TR; GE: PInteger; GF: PInteger; GG: Integer;
+procedure T;
+begin
+  Initialize(PInteger(GA));
+  Finalize(PInteger(GB)^);
+  Initialize(GD.P^);
+  Finalize(GE^, 1);
+  Initialize(GF^); GG := GF^;
+end;
+var LA: PInteger; LB: PInteger;
+begin
+  Initialize(LA^);
+  Finalize(PInteger(LB)^);
+  Initialize(GC);
+end.
+@@ u5.pas
+unit u5;
+interface
+procedure Q;
+implementation
+var
+  UA: PInteger; UB: PInteger; UC: PInteger; UD: PInteger;
+procedure Q;
+var u5: PChar;
+begin
+  Initialize(UA^);
+  Finalize(PInteger(UB)^);
+end;
+initialization
+  Initialize(UC^);
+finalization
+  Initialize(UD^);
+end.
+== u5.pas(8) H2164 Variable 'u5' is declared but never used in 'Q'
+== u5.pas(6) H2164 Variable 'UA' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UB' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UC' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UD' is declared but never used in 'u5'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GB' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GC' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GD' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GE' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(14) H2164 Variable 'LA' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(14) H2164 Variable 'LB' is declared but never used in 'fx2_final_main_unit'
+### fx2_final_main_unit_dcc32 rtl
+@@ fx2_final_main_unit.dpr
+program fx2_final_main_unit;
+uses u5;
+type TR = record F: Integer; P: PInteger; end;
+var
+  GA: PInteger; GB: PInteger; GC: PInteger; GD: TR; GE: PInteger; GF: PInteger; GG: Integer;
+procedure T;
+begin
+  Initialize(PInteger(GA));
+  Finalize(PInteger(GB)^);
+  Initialize(GD.P^);
+  Finalize(GE^, 1);
+  Initialize(GF^); GG := GF^;
+end;
+var LA: PInteger; LB: PInteger;
+begin
+  Initialize(LA^);
+  Finalize(PInteger(LB)^);
+  Initialize(GC);
+end.
+@@ u5.pas
+unit u5;
+interface
+procedure Q;
+implementation
+var
+  UA: PInteger; UB: PInteger; UC: PInteger; UD: PInteger;
+procedure Q;
+var u5: PChar;
+begin
+  Initialize(UA^);
+  Finalize(PInteger(UB)^);
+end;
+initialization
+  Initialize(UC^);
+finalization
+  Initialize(UD^);
+end.
+== u5.pas(8) H2164 Variable 'u5' is declared but never used in 'Q'
+== u5.pas(6) H2164 Variable 'UA' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UB' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UC' is declared but never used in 'u5'
+== u5.pas(6) H2164 Variable 'UD' is declared but never used in 'u5'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GB' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GC' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GD' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(5) H2164 Variable 'GE' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(14) H2164 Variable 'LA' is declared but never used in 'fx2_final_main_unit'
+== fx2_final_main_unit.dpr(14) H2164 Variable 'LB' is declared but never used in 'fx2_final_main_unit'
+### fx2_program_name_local
+@@ fx2_program_name_local.dpr
+program fx2_program_name_local;
+procedure A;
+var N1: PChar;
+begin
+end;
+procedure B;
+var n1: Integer;
+begin
+  n1 := 1;
+end;
+procedure C;
+var N1: Integer;
+begin
+  Writeln(N1);
+end;
+var G1: Integer;
+begin
+end.
+== fx2_program_name_local.dpr(3) H2164 Variable 'N1' is declared but never used in 'A'
+== fx2_program_name_local.dpr(16) H2164 Variable 'G1' is declared but never used in 'fx2_program_name_local'
+### fx2_program_name_local_dcc32
+@@ fx2_program_name_local.dpr
+program fx2_program_name_local;
+procedure A;
+var N1: PChar;
+begin
+end;
+procedure B;
+var n1: Integer;
+begin
+  n1 := 1;
+end;
+procedure C;
+var N1: Integer;
+begin
+  Writeln(N1);
+end;
+var G1: Integer;
+begin
+end.
+== fx2_program_name_local.dpr(3) H2164 Variable 'N1' is declared but never used in 'A'
+== fx2_program_name_local.dpr(16) H2164 Variable 'G1' is declared but never used in 'fx2_program_name_local'
