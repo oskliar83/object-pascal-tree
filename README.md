@@ -123,10 +123,12 @@ System.NeverSleepOnMMThreadContention := True;   // before analyzing
   shipped without it and lost 4.5x.
 - **A 16 MB stack.** Pool workers get the stack size from the executable's
   header, so only the host's program file can raise it. The analysis walks
-  the tree recursively; the parser bounds the tree's depth
-  (`PAS_MAX_NESTING`, F2084 past it - docs/coverage.md, "Nesting depth") so
-  that the walk stays under half of a 1 MB stack, and the reserve is the
-  margin for a host's own walkers and a recursion nobody has met yet. An
+  the tree recursively; the parser bounds the tree's depth by that same
+  reserve (`PasMaxNesting`: 960 levels a megabyte, F2084 past it -
+  docs/coverage.md, "Nesting depth") so that the walk stays under half of
+  the stack, and the other half is the margin for a host's own walkers and
+  a recursion nobody has met yet. A 16 MB host accepts text 16 times deeper
+  than a 1 MB one. An
   overflow is caught where a unit's load or
   a pass absorbs failures; a host that catches an analysis exception itself
   and lets its thread go on calls `PasRecoverStackOverflow`

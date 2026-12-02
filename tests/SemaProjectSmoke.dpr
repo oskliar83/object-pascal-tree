@@ -6341,15 +6341,18 @@ end;
 // Depth that is not the source's nesting, through the project's passes
 // (audit A1-01, A1-07): 10,000-term operator chains - a constant typed from
 // its operands (UntypedInitTypeX), an inline var inferred from them (the
-// cross-type walk's OpX), a condition, a with body - and a 1,000-arm
+// cross-type walk's OpX), a condition, a with body - and a 150-arm
 // `else if` chain whose every arm names an undeclared identifier. Before,
 // Phase 1 overflowed the stack on the chains, the unit was dropped as
 // unloadable and nothing in it was reported; the parser's recursion guard
-// stopped the arms near 510. dcc64 37.0 compiles both shapes.
+// stopped the arms near 510. dcc64 37.0 compiles both shapes. Since the
+// depth limit (spec 1.4.1, PasMaxNesting: 960 on this suite's 1 MB stack)
+// the variable chains are cut and the literal one built balanced; the
+// arms stay under the limit (PAS_STMT_WEIGHT levels each).
 procedure TestOperatorChains;
 const
   TERMS = 10000;
-  ARMS = 1000;
+  ARMS = 150;
 var
   LDir, LRaised: string;
   LSrc: TStringBuilder;
@@ -6415,6 +6418,117 @@ begin
         DiagCount(LModel, 'PPINT') = 0);
       Ok(Format('operator chains: every else-if arm is reported (%d E2003)',
         [DiagCount(LModel, 'E2003')]), DiagCount(LModel, 'E2003') = ARMS - 1);
+    end;
+  finally
+    GProj.Free;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
+{ The analysis AT the depth limit (spec 1.4.1, docs/coverage.md "Nesting
+  depth"), on this suite's own 1 MB stack and one thread, every pass with
+  hints and warnings on: text as deep as the parser lets through must not
+  overflow it - an overflow ends the process, and with it the suite. Each
+  shape just under PasMaxNesting, the heaviest the measurements found: a
+  member and dereference chain, a variable chain under nested `if`
+  statements, nested `try` and `case` statements, an `else if` chain (a
+  statement and a wrapped block weigh PAS_STMT_WEIGHT levels - the flow
+  pass's frame), parentheses round a chain, nested calls, and a literal
+  chain far past the limit (built balanced). None of it is cut. }
+procedure TestDepthAtLimit;
+var
+  LDir, LRaised: string;
+  LSrc: TStringBuilder;
+  LModel: TPasSemaModel;
+  LLim, LIdx: Integer;
+begin
+  LLim := PasMaxNesting - 40;
+  LDir := TPath.Combine(TPath.GetTempPath, 'pastree_depth_at_limit');
+  if TDirectory.Exists(LDir) then
+    TDirectory.Delete(LDir, True);
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10'type TObject = class end;'#10 +
+    'implementation'#10'end.'#10);
+  LSrc := TStringBuilder.Create;
+  try
+    LSrc.Append('unit Deep;'#10'interface'#10 +
+      'type PR = ^TR; TR = record B: PR; V: Integer; end;'#10 +
+      'const S = ''a''');
+    for LIdx := 1 to 20000 do
+      LSrc.Append(' + ''b''');
+    LSrc.Append(';'#10'function F(I: Integer): Integer;'#10 +
+      'procedure P(R: PR; B: Boolean);'#10'implementation'#10 +
+      'function F(I: Integer): Integer;'#10'begin'#10'  Result := I;'#10 +
+      'end;'#10'procedure P(R: PR; B: Boolean);'#10'var I: Integer;'#10 +
+      'begin'#10'  I := R');
+    for LIdx := 1 to LLim div 2 do
+      LSrc.Append('^.B');
+    LSrc.Append('^.V;'#10'  ');
+    for LIdx := 1 to LLim div (2 * PAS_STMT_WEIGHT) do
+      LSrc.Append('if B then ');
+    LSrc.Append('I := I');
+    for LIdx := 1 to LLim div 2 - 2 * PAS_STMT_WEIGHT do
+      LSrc.Append(' + I');
+    LSrc.Append(';'#10'  ');
+    for LIdx := 1 to LLim div (3 * PAS_STMT_WEIGHT) - 1 do
+      LSrc.Append('try ');
+    LSrc.Append('I := 1;');
+    for LIdx := 1 to LLim div (3 * PAS_STMT_WEIGHT) - 1 do
+      LSrc.Append(' finally end');
+    LSrc.Append(';'#10'  ');
+    for LIdx := 1 to LLim div (2 * PAS_STMT_WEIGHT) - 1 do
+      LSrc.Append('case I of 0: I := 0; else ');
+    LSrc.Append('I := 1;');
+    for LIdx := 1 to LLim div (2 * PAS_STMT_WEIGHT) - 1 do
+      LSrc.Append(' end');
+    LSrc.Append(';'#10'  if I = 0 then I := 0'#10);
+    for LIdx := 1 to LLim div PAS_STMT_WEIGHT - 4 do
+      LSrc.Append('  else if I = ').Append(LIdx).Append(' then I := ')
+        .Append(LIdx).Append(#10);
+    LSrc.Append('  ;'#10'  I := ');
+    for LIdx := 1 to 250 do
+      LSrc.Append('(');
+    LSrc.Append('I');
+    for LIdx := 1 to LLim - 300 do
+      LSrc.Append(' + I');
+    for LIdx := 1 to 250 do
+      LSrc.Append(')');
+    LSrc.Append(';'#10'  I := ');
+    for LIdx := 1 to 400 do
+      LSrc.Append('F(');
+    LSrc.Append('R');
+    for LIdx := 1 to (LLim - 450) div 2 do
+      LSrc.Append('^.B');
+    LSrc.Append('^.V');
+    for LIdx := 1 to 400 do
+      LSrc.Append(')');
+    LSrc.Append(';'#10'end;'#10'end.'#10);
+    TFile.WriteAllText(TPath.Combine(LDir, 'Deep.pas'), LSrc.ToString);
+  finally
+    LSrc.Free;
+  end;
+  GProj := TPasSemaProject.Create(pfWin32, [LDir], []);
+  try
+    GProj.SingleThreaded := True;
+    GProj.ReportOptions := [roWarnings, roHints];
+    LRaised := '';
+    try
+      GProj.AnalyzeDirectory(LDir);
+    except
+      on E: Exception do
+        LRaised := E.ClassName + ': ' + E.Message;
+    end;
+    Ok('depth at the limit: the analysis completes (' + LRaised + ')',
+      LRaised = '');
+    LModel := ModelByName('deep');
+    Ok('depth at the limit: the unit has a model', LModel <> nil);
+    if LModel <> nil then
+    begin
+      Ok(Format('depth at the limit: nothing cut (%d F2084)',
+        [DiagCount(LModel, 'F2084')]), DiagCount(LModel, 'F2084') = 0);
+      Ok(Format('depth at the limit: no pass failed (%d PPINT)',
+        [DiagCount(LModel, 'PPINT')]), DiagCount(LModel, 'PPINT') = 0);
     end;
   finally
     GProj.Free;
@@ -27977,6 +28091,7 @@ begin
   TestComparisonOperatorType;
   TestInstanceSize;
   TestOperatorChains;
+  TestDepthAtLimit;
   TestDonorSafety;
   TestDefinesKeysUntouched;
   TestBadPathText;

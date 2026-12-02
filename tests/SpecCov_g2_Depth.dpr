@@ -14,9 +14,9 @@ program SpecCov_g2_Depth;
   `except` catches and which ends the process. So this is a driver: run with
   no argument it starts itself once per case (with a time limit), and a case
   passes only when its own process exits 0. The promise being tested is the
-  parser's depth limit (PAS_MAX_NESTING, EnterGuard): a tree too deep for
-  the analysis' stack is a diagnostic (F2084), never a crash, a hang or an
-  exception - and the child checks it got exactly that diagnostic.
+  parser's depth limit (PasMaxNesting, EnterGuard): a tree too deep for the
+  analysis' stack is ONE diagnostic (F2084), never a crash, a hang, an
+  exception or a row per token - and the child checks it got exactly that.
 }
 
 {$APPTYPE CONSOLE}
@@ -133,26 +133,26 @@ const
 
 // The cases too SLOW at BIG to run in a suite (spec 1.4.1 and
 // docs/coverage.md, "Nesting depth": flat but huge input is not bounded):
-// over 90 s for 14 and 15 (nested blocks: stopped at the recursion limit,
-// then hundreds of thousands of rows) and 28 (the 200,000-member
-// enumeration), 13-22 s for 27 (case labels) and 41 (the variable list).
-// The SMALL run keeps them. The deep chains that overflowed the stack (3, 4,
-// 9, 11, 12, 45) run at BIG.
+// over 2 minutes for 28 (the 200,000-member enumeration), 13-28 s for 27
+// (case labels) and 41 (the variable list). The SMALL run keeps them. The
+// deep chains that overflowed the stack (3, 4, 9, 11, 12, 45) and the nested
+// blocks that once gave a row per token (14, 15) run at BIG.
 function BigIsSlow(ACase: Integer): Boolean;
 begin
-  Result := ACase in [14, 15, 27, 28, 41];
+  Result := ACase in [27, 28, 41];
 end;
 
 { What the parse of a case must report at size AN (docs/coverage.md,
-  "Nesting depth"): ACut rows "F2084 Expression too complex"; ANest: at
-  least one "F2084 Nesting too deep" row (the recursion limit), else none;
+  "Nesting depth"): ACut rows "F2084 Expression too complex"; ANest: one
+  "F2084 Nesting too deep" row (a recursion or depth limit), else none;
   AOnly: no other row at all. }
 procedure Expected(ACase, AN: Integer; out ACut: Integer; out ANest,
   AOnly: Boolean);
 begin
-  // A chain built by a loop - operators, selectors - past PAS_MAX_NESTING:
-  // one cut. The mixed chain (4) is 500 operators at SMALL.
-  ACut := Ord((ACase in [3, 9, 11, 12, 23, 24, 25, 31]) or
+  // A chain built by a loop - operators, selectors - past PasMaxNesting:
+  // one cut. The mixed chain (4) is 500 operators at SMALL. A chain of
+  // literals (3, 31) is built balanced and never cut.
+  ACut := Ord((ACase in [9, 11, 12, 23, 24, 25]) or
     ((ACase = 4) and (AN > SMALL)));
   // Nesting by recursion past PAS_MAX_RECURSION: parentheses, unary chains,
   // if-expressions, set constructors, calls, casts, blocks, if statements,
@@ -160,9 +160,12 @@ begin
   // (20) are AN div 10 deep.
   ANest := (ACase in [0, 1, 2, 5, 6, 7, 8, 10, 13, 14, 15, 16, 17, 18, 21,
     22]) or ((ACase = 20) and (AN > SMALL));
-  // The six that overflowed the stack: the cut row alone - or, for the
-  // chained subranges (45), which the compiler takes at any length, none.
-  AOnly := ACase in [3, 4, 9, 11, 12, 45];
+  // The depth rows alone - the rest of the deep construct is skipped, not
+  // read a token at a time - but where the text has errors of its own: an
+  // anonymous method called with no parentheses round it (17, E2066 at
+  // each), a pointer to a pointer type (19), parenthesised enumerations as
+  // index types (20), a subrange bound of nested sums (26).
+  AOnly := not (ACase in [17, 19, 20, 26]);
 end;
 
 // One case, in this process: parse, then analyze. Exit code 0 when neither
@@ -197,8 +200,8 @@ begin
       Writeln('parsed, ', Length(LDiags), ' diagnostic(s), cut ', LCut,
         ', nesting ', LNest);
       Expected(ACase, N, LWantCut, LWantNest, LOnly);
-      if (LCut <> LWantCut) or (LWantNest <> (LNest > 0)) or
-         (LOnly and (Length(LDiags) <> LWantCut)) then
+      if (LCut <> LWantCut) or (Ord(LWantNest) <> LNest) or
+         (LOnly and (Length(LDiags) <> LCut + LNest)) then
       begin
         Writeln(Format('expected: cut %d, nesting %s, %s', [LWantCut,
           BoolToStr(LWantNest, True), IfThen(LOnly, 'nothing else',

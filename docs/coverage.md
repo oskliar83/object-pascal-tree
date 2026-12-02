@@ -161,38 +161,69 @@ of less work, not a gap in following the language; its consequences are in
 
 ### 1.4.1 Nesting depth
 The compiler dies of its own stack on deep text (F2084, from about 25,500
-links of an operator or member chain and 1,500 - 3,200 levels of nesting,
-spec 1.4.1). PasTree draws its line lower, at the parser, and says so with
-the same number:
-- **The limit.** The parser never builds a tree deeper than
-  `PAS_MAX_NESTING` = 960 (`PasTree.Parser`): the recursion depth of the
-  parse plus the height of the expression being built. Every expression
-  routine keeps the height of what it built (a leaf 1, a node one more than
-  its tallest child; an anonymous method counts what its body reaches), so
-  the loops that build depth without recursing are bounded too - a
-  left-associative operator chain, a selector chain (`^`, `[ ]`, `.`, a
-  call), a dotted name. The recursion alone stops at `PAS_MAX_RECURSION` =
-  512 as before (`EnterGuard`: nested parentheses, calls, unary operators,
-  statements, types).
-- **Past it.** `F2084 Expression too complex: nested over 960 levels` (or
-  `F2084 Nesting too deep: over 512 levels`) at the token where the limit
-  was passed; the expression built so far goes under one nkError that runs
-  over the rest of the expression, to the end of its statement or clause;
-  the `)` / `]` the enclosing levels miss at that token are not reported;
-  parsing goes on. So text between PasTree's limit and the compiler's - a
-  chain of 1,000 to 25,000 terms, 513 to about 2,500 nested parentheses or
-  blocks - is an F2084 here that dcc does not give. Real code is far below:
-  the deepest tree in the client, the RTL and the VCL (3,146 files) is 122
-  levels, its longest expression run 118.
-- **How the number was measured.** Stack committed by a single-threaded
-  parse and analysis (TEB StackBase - StackLimit) at two sizes of each
-  shape of `tests/SpecCov_g2_Depth` (kit kept out of the tree): about
-  530 bytes a level on Win64 and 460 on Win32 for parentheses, calls,
-  blocks, `if`, `^`, `[ ]` and member chains (193 for an operator chain), 2
-  KB for an anonymous method level. At the limit the worst shape commits
-  508 KB on Win64 and 440 KB on Win32 - under half of the 1 MB stack the
-  suites run with; the hosts reserve 16 MB (`{$MAXSTACKSIZE $01000000}`,
-  README).
+links of an operator or member chain, 1,300 - 3,200 levels of nesting and
+14,000 - 18,000 arms of an `else if` chain, spec 1.4.1). PasTree draws its
+line lower, at the parser, and says so with the same number:
+- **The limit.** The parser never builds a tree deeper than `PasMaxNesting`
+  (`PasTree.Parser`): `PAS_MAX_NESTING` = 960 levels for every whole
+  megabyte of the stack reserve the running image declares - 960 in a
+  1 MB process (the test suites), 15,360 in the 16 MB hosts. The depth of a
+  point is its statements and declarations above it plus the height of the
+  expression being built there. Every expression routine keeps the height
+  of what it built (a leaf 1, a node one more than its tallest child, a
+  type argument and an anonymous method's body included), so the loops that
+  build depth without recursing are bounded too - a left-associative
+  operator chain, a selector chain (`^`, `[ ]`, `.`, a call, `<...>`), a
+  dotted name, an `else if` chain. A statement weighs `PAS_STMT_WEIGHT` = 5
+  levels, and so does the block a `try`, `case` or `repeat` wraps its
+  statements in (the flow pass's frame, below). The recursion alone stops at
+  `PAS_MAX_RECURSION` = 512 as before (`EnterGuard`).
+- **Why from the stack reserve.** The tree is bounded so that no walker of
+  the analysis overflows the stack, and an overflow ends the process. What
+  that takes is the stack, so the limit is taken from it: the reserve in
+  the image's own header, which every thread gets that does not ask for a
+  size of its own - the RTL's `TThread`, the thread pool's workers; nothing
+  in PasTree asks. One constant sized for 1 MB would refuse, in a 16 MB
+  host, valid text it has the stack for (a generated 2,000-term chain of
+  variables, a 300-arm `else if`). The price is that the same text gives
+  F2084 in a 1 MB process and not in a 16 MB one; real code is far below
+  both (the corpus below), so only generated text sees the difference. 960
+  is the floor.
+- **Past it.** `F2084 Expression too complex: nested over N levels` for an
+  expression, `F2084 Nesting too deep: over N levels` for a statement, a
+  declaration or the recursion, at the token where the limit was passed -
+  one row for the deep construct: the rest of it goes under one nkError
+  (to the `)` or `]` it did not open, to the end of its statement or
+  clause, past the blocks it opens), the statements beside it as deep as it
+  fail quietly, the errors the enclosing constructs would report where the
+  skip stopped are not recorded, and parsing goes on. An `else if` chain
+  keeps the arms below the limit and loses the rest. F2084 stops no other
+  row: the dcc-order cut (DccErrorCut) treats it as any error, and only a
+  MESSAGE FATAL directive cuts like a fatal. So text between PasTree's
+  limit and the compiler's is an F2084 here that dcc does not give. Real
+  code is far below: across 3,146 files of a large real project, the RTL
+  and the VCL the deepest tree is 122 levels, the longest expression run
+  118, and nothing is cut at 960.
+- **Literal chains are built balanced.** A chain of 128 or more literal
+  operands joined by `+` - `'..' + '..' + ...`, the shape a long embedded
+  text takes since one literal holds 255 characters at most, or
+  `1 + 1 + ...` - is built as a balanced tree of the same leaves in the
+  same order (`ParseLiteralChain`): the compiler folds it at any length
+  (53,198 string terms before it runs out of memory), concatenation and the
+  addition of literals are associative, and the tree is about log2 of the
+  chain deep. It is never cut. A chain with a variable in it is not
+  touched; the compiler keeps that tree, and so does PasTree.
+- **How the numbers were measured.** Stack committed by a single-threaded
+  parse and analysis with hints and warnings on (TEB StackBase -
+  StackLimit) at two sizes of each shape (kit kept out of the tree). An
+  expression level costs about 540 bytes on Win64 and 475 on Win32 -
+  parentheses, calls, `^`, `[ ]` and member chains, an operator chain less.
+  A statement level costs the flow pass's frame (`Live`, `CheckUnusedHints`):
+  about 2.5 KB on Win64 and 1.5 KB on Win32 for an `if` or an `else if`
+  arm, about 5.2 KB (3.1) for a nested `try` or `case` - hence the weight
+  of 5. At the limit every shape, and a unit holding all of them, commits
+  at most 492 KB on Win64 and 424 KB on Win32 of the 1 MB the suites run
+  with (`SemaProjectSmoke`, "depth at the limit", runs them there).
 - **Chained declarations.** A range read through bounds that name other
   types (`t2 = Low(t1)..High(t1); t1 = Low(t0)..High(t0)`) is folded one
   declaration inside the other, about 1.5 KB of stack a hop on Win64.
@@ -200,9 +231,9 @@ the same number:
   (`SEMA_MAX_ORD_CHAIN`, `OrdinalDefRange` in `PasTree.Sema.Types`) and
   leaves the range unknown past it - no diagnostic, and no verdict that
   needs the range.
-- **Slow, not deep.** Flat but huge input still finishes, slowly: 100,000
-  nested `begin` blocks (stopped at 512 but then 298,000 rows), a
-  200,000-member enumeration, 100,000 case labels. Not bounded.
+- **Slow, not deep.** Flat but huge input still finishes, slowly: a
+  200,000-member enumeration (over 2 minutes), 100,000 case labels, a
+  100,000-variable list. Not bounded.
 
 ## 02-fundamental-types.md
 

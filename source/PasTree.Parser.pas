@@ -46,19 +46,37 @@ type
   TPasParseMode = (pmFull, pmInterface, pmInterfaceAndImplUses);
 
 const
-  { How deep a tree the parser builds (docs/coverage.md, "Nesting depth"):
-    the recursion depth of the parse plus the height of the expression being
-    built, never more than this. The analysis walks the tree recursively, and
-    a stack overflow ends the process - no `except` catches it - so text
-    deeper than this is a diagnostic (F2084, as the compiler's own failure
-    on deep text, spec 1.4.1) and the rest of the expression is cut.
-    Measured, not guessed: the heaviest walker costs about 540 bytes of
-    stack a level on Win64 and 475 on Win32, so this keeps the analysis
-    under half of a 1 MB stack; real code reaches 122 (the client, the RTL
-    and the VCL, 3,146 files). The recursion alone stops at
-    PAS_MAX_RECURSION (EnterGuard). }
+  { How deep a tree the parser builds (docs/coverage.md, "Nesting depth"),
+    per megabyte of the stack a thread of this process starts with: the
+    open statements and declarations above a point plus the height of the
+    expression being built there, never more than PasMaxNesting. The
+    analysis walks the tree recursively, and a stack overflow ends the
+    process - no `except` catches it - so text deeper than that is a
+    diagnostic (F2084, as the compiler's own failure on deep text, spec
+    1.4.1) and the rest of the expression or statement is cut. Measured, not
+    guessed: the heaviest walker costs about 540 bytes of stack a level on
+    Win64 and 475 on Win32, so this keeps the analysis under half of the
+    stack; real code reaches 122 levels (a large real project, the RTL and
+    the VCL, 3,146 files). The recursion alone stops at PAS_MAX_RECURSION
+    (EnterGuard). }
   PAS_MAX_NESTING = 960;
   PAS_MAX_RECURSION = 512;
+  // What a statement level weighs against the depth limit, an expression
+  // level weighing 1 (spec 1.4.1, docs/coverage.md "Nesting depth"): the
+  // flow pass walks statements with a frame of about 2.5 KB on Win64 (1.5
+  // on Win32), an expression level costs about 540 bytes (475) - measured
+  // with every pass on, hints and warnings too, nested if, else-if, case,
+  // try and begin statements against member, call and operator chains. So a
+  // statement, and each block a try, case or repeat wraps its statements
+  // in, counts this many levels, and every shape stays near 540 bytes a
+  // level.
+  PAS_STMT_WEIGHT = 5;
+
+{ The depth limit in force: PAS_MAX_NESTING for every whole megabyte of the
+  stack reserve the process's image declares (the MAXSTACKSIZE directive, the
+  linker's default for every thread that does not ask for its own), at least
+  PAS_MAX_NESTING. A 1 MB host gets 960, a 16 MB one 15,360. Read once. }
+function PasMaxNesting: Integer;
 
 type
 
@@ -133,13 +151,23 @@ type
     FFuel: Int64;              // decremented in CurKind; trips at 0
     FFuelTripped: Boolean;
     FDepth: Integer;           // recursion depth across Parse* entries
+    // Tree levels open above the current point that cost no recursion
+    // level: an `else if` arm still open, the block a `try`, `case` or
+    // `repeat` wraps its statements in. Level = FDepth + FSpine is the
+    // depth of the point in the tree; ParseStatement restores FSpine.
+    FSpine: Integer;
+    // A "Nesting too deep" row was given and the parse has not come back
+    // above the limit since: the statements beside the one cut, as deep as
+    // it, fail as quietly (EnterGuard).
+    FDeepQuiet: Boolean;
     // Expression height (see CutDeep). FH: the height of the expression the
     // last expression routine returned - a leaf 1, a node one more than its
     // tallest child; the routines keep it as they build, an integer and no
-    // allocation. FPeak: the largest FDepth + FH met so far (an anonymous
+    // allocation. FPeak: the largest Level + FH met so far (an anonymous
     // method's height is what its body reached). FCutStop: the token the
     // last cut stopped at, -1 none - the errors the enclosing constructs
-    // report there are the cut's own consequence and are not recorded.
+    // report there are the cut's own consequence and are not recorded;
+    // stepping past it (Next) ends that.
     FH: Integer;
     FPeak: Integer;
     FCutStop: Integer;
@@ -163,11 +191,24 @@ type
     function CurKind: TPasTokenKind;
     function EnterGuard: Boolean;
     procedure LeaveGuard;
-    { The node ANode just built has height FH: past PAS_MAX_NESTING (with
-      the recursion depth it sits at) the rest of the expression is cut - see
-      the implementation. ANode, or the nkError over it that ends the cut. }
+    { The node ANode just built has height FH: past FMaxNesting (with the
+      Level it sits at) the rest of the expression is cut - see the
+      implementation. ANode, or the nkError over it that ends the cut. }
     function CheckDeep(ANode: Integer): Integer; inline;
     function CutDeep(ANode: Integer): Integer;
+    function Level: Integer; inline;
+    { Skips the rest of a construct cut for depth and returns the nkError
+      over it, from AFirst; AStmt: the cut starts at a statement. }
+    function SkipCut(AFirst: Integer; AStmt: Boolean): Integer;
+    { A statement too deep (Level past FMaxNesting): one F2084 and the
+      statement skipped whole. }
+    function CutStatement: Integer;
+    { An entry point's EnterGuard said no: its level is left and the rest of
+      the construct skipped (SkipCut, expression stops) - at least a token. }
+    function GuardSkip: Integer;
+    { A chain of literal operands joined by '+', ALeft its first: built
+      balanced when it is long - see the implementation. }
+    function ParseLiteralChain(ALeft: Integer): Integer;
     function PeekKind(AOffset: Integer): TPasTokenKind;
     function CurText: string;
     procedure Next;
@@ -258,7 +299,8 @@ type
     function ParseTypeRef: Integer;
     { The nkTypeArgs over AHead, from the `<` at the cursor through its
       close - an expression's generic list (after ScanGenericArgs said so)
-      and a type reference's. }
+      and a type reference's. FH on exit: the tallest argument's height (the
+      caller adds the node's own level over it and the head). }
     function ParseTypeArgs(AHead: Integer; AInType: Boolean): Integer;
     function ParseTypeArg: Integer;
     function ScanGenericArgs(AFrom: Integer; ADotted: Boolean): Integer;
@@ -269,7 +311,9 @@ type
       comma, `(` one expression `)` and then the argument's `,` or `)`. }
     function AtAmbiguousArg(AHead, AFrom, AParen: Integer): Boolean;
     { The flat nkAmbiguous over AHead, from the `<` at the cursor through the
-      tail's `)` - after AtAmbiguousArg said so. }
+      tail's `)` - after AtAmbiguousArg said so. FH on exit: the tallest
+      child's height but the head's (the caller adds the node's own level
+      over it and the head). }
     function ParseAmbiguous(AHead: Integer): Integer;
     function AtMemberName: Boolean;
     function MaybeNamedArg(AArg: Integer): Integer;
@@ -465,8 +509,51 @@ type
 implementation
 
 uses
+  {$IFDEF MSWINDOWS}Winapi.Windows,{$ENDIF}
   System.SysUtils,
   PasTree.Lexer;
+
+const
+  // How far past a depth cut the constructs that close over it may go
+  // without a second row (CutDeep), and how far back above the limits the
+  // parse must come before a "Nesting too deep" row is given again
+  // (EnterGuard).
+  DEEP_SLACK = 16;
+
+var
+  GMaxNesting: Integer = 0;
+
+function PasMaxNesting: Integer;
+var
+  LReserve: UInt64;
+  {$IFDEF MSWINDOWS}
+  LDos: PImageDosHeader;
+  LNt: PImageNtHeaders;
+  {$ENDIF}
+begin
+  Result := GMaxNesting;
+  if Result > 0 then
+    Exit;
+  LReserve := 0;
+  {$IFDEF MSWINDOWS}
+  // The image's own header: every thread created without a size of its own
+  // - the RTL's TThread, the thread pool's workers - gets this reserve.
+  LDos := PImageDosHeader(GetModuleHandle(nil));
+  if (LDos <> nil) and (LDos.e_magic = IMAGE_DOS_SIGNATURE) then
+  begin
+    LNt := PImageNtHeaders(PByte(LDos) + LDos._lfanew);
+    if LNt.Signature = IMAGE_NT_SIGNATURE then
+      LReserve := LNt.OptionalHeader.SizeOfStackReserve;
+  end;
+  {$ENDIF}
+  LReserve := LReserve shr 20;   // whole megabytes
+  if LReserve < 1 then
+    LReserve := 1
+  else if LReserve > 1024 then
+    LReserve := 1024;
+  Result := PAS_MAX_NESTING * Integer(LReserve);
+  GMaxNesting := Result;   // the same value from any thread: no lock
+end;
 
 const
   // The token sets the recovery reads, kept once: three hand-kept copies of
@@ -542,17 +629,34 @@ begin
 end;
 
 function TPasParser.EnterGuard: Boolean;
+var
+  LLevel: Integer;
 begin
   // Recursion-depth watchdog: guards the mutually recursive entry points
-  // against stack overflow on pathological nesting. Callers that get False
-  // must emit an error node WITHOUT recursing further.
+  // against stack overflow on pathological nesting, and the tree's depth
+  // (Level) against the analysis' stack - see CutDeep. Callers that get
+  // False must emit an error node WITHOUT recursing further. One row for a
+  // deep region: the arm, the else block and the statements after the one
+  // that failed fail at the same depth, quietly, until the parse is back
+  // DEEP_SLACK levels above both limits.
   Inc(FDepth);
-  if FDepth > FPeak then
-    FPeak := FDepth;
-  Result := FDepth <= PAS_MAX_RECURSION;
-  if not Result then
-    ErrorCode('F2084', Format('Nesting too deep: over %d levels',
-      [PAS_MAX_RECURSION]), NIL_NODE);
+  LLevel := FDepth + FSpine;
+  if LLevel > FPeak then
+    FPeak := LLevel;
+  if FDeepQuiet and (LLevel < FMaxNesting - DEEP_SLACK) and
+     (FDepth < PAS_MAX_RECURSION - DEEP_SLACK) then
+    FDeepQuiet := False;
+  Result := (FDepth <= PAS_MAX_RECURSION) and (LLevel <= FMaxNesting);
+  if not Result and not FDeepQuiet then
+  begin
+    FDeepQuiet := True;
+    if FDepth > PAS_MAX_RECURSION then
+      ErrorCode('F2084', Format('Nesting too deep: over %d levels',
+        [PAS_MAX_RECURSION]), NIL_NODE)
+    else
+      ErrorCode('F2084', Format('Nesting too deep: over %d levels',
+        [FMaxNesting]), NIL_NODE);
+  end;
 end;
 
 procedure TPasParser.LeaveGuard;
@@ -560,12 +664,17 @@ begin
   Dec(FDepth);
 end;
 
+function TPasParser.Level: Integer;
+begin
+  Result := FDepth + FSpine;
+end;
+
 function TPasParser.CheckDeep(ANode: Integer): Integer;
 begin
   Result := ANode;
-  if FH + FDepth > FPeak then
+  if FH + Level > FPeak then
   begin
-    FPeak := FH + FDepth;
+    FPeak := FH + Level;
     if FPeak > FMaxNesting then
       Result := CutDeep(ANode);
   end;
@@ -573,30 +682,28 @@ end;
 
 { Deep input (spec 1.4.1). The analysis walks the tree recursively, so the
   tree's height is the stack it costs; a left-associative operator chain or
-  a selector chain (`1 + 1 + ...`, `P^^^...`, `A[0][0]...`, `R.B.B...`) is
+  a selector chain (`I + I + ...`, `P^^^...`, `A[0][0]...`, `R.B.B...`) is
   built by a loop, not a recursion, and EnterGuard never sees it. So every
   expression routine keeps the height of what it built (FH) and each loop
-  step and selector asks CheckDeep; past PAS_MAX_NESTING:
+  step and selector asks CheckDeep; past FMaxNesting (PasMaxNesting):
   - one F2084 at the token the limit was passed at;
   - the expression so far goes under an nkError, which runs over the rest of
-    the expression: the tokens up to the end of its statement or clause - a
-    `;`, `then`, `do`, `of`, `to`, `downto`, `else`, `end`, `until`,
-    `finally`, `except`, a section word or the file's end, outside any
-    `begin` / `case` / `try` / `asm` / `record` the skipped text opens
-    (an anonymous method's body);
-  - the cut stops there; what the enclosing constructs report AT that token
-    (a `)` or `]` never reached) is the cut's consequence and not recorded
-    (FCutStop), and parsing goes on.
+    the expression (SkipCut);
+  - what the enclosing constructs report AT the token the skip stopped at
+    is the cut's consequence and not recorded (FCutStop), and parsing goes
+    on. The constructs that close over the cut (the call, index or
+    parenthesis it was in, past the `)` the skip stopped at) cost no second
+    row: they add a level or so each, and FPeak is the cut's height plus
+    DEEP_SLACK - only a chain that goes on growing past that asks again.
   The node keeps its height: the analysis walks it, at most this deep. }
 function TPasParser.CutDeep(ANode: Integer): Integer;
 var
-  LBlocks, LFirst, LLeft: Integer;
+  LFirst, LLeft: Integer;
 begin
-  FPeak := FMaxNesting;   // the next growth past the limit asks again
   if FPos = FCutStop then
-    Exit(ANode);   // the rest is cut already; an enclosing loop's step
+    Exit(ANode);   // still at the last cut's stop: an enclosing loop's step
   ErrorCode('F2084', Format('Expression too complex: nested over %d levels',
-    [PAS_MAX_NESTING]), NIL_NODE);
+    [FMaxNesting]), NIL_NODE);
   // The leftmost token of the subtree: a node's own FirstToken is not its
   // left edge (an operator's, a member's dot), the first child's may be.
   LFirst := FB.FirstTokenOf(ANode);
@@ -607,31 +714,147 @@ begin
       LFirst := FB.FirstTokenOf(LLeft);
     LLeft := FB.FirstChild(LLeft);
   end;
-  Result := FB.AddNode(nkError, NIL_NODE, LFirst);
+  Result := SkipCut(LFirst, False);
   FB.Adopt(Result, ANode);
+  Inc(FH);
+  FPeak := FH + Level + DEEP_SLACK;
+end;
+
+{ The rest of a construct cut for depth: the tokens up to its end, under an
+  nkError from AFirst. The end is, outside any `begin` / `case` / `try` /
+  `asm` / `record` / `repeat` or class-like body the skipped text opens and
+  outside any parenthesis or bracket it opens:
+  - a `)` or `]` it did not open - the enclosing call, index, parenthesis,
+    attribute or ancestor list, which goes on;
+  - a `;`, `end`, `until`, `finally`, `except`, a section word or the
+    file's end;
+  - an `else` of no `if` the skip passed;
+  - for an expression (not AStmt) also `then`, `do`, `of`, `to`, `downto` -
+    the clause word after it; a statement contains those. }
+function TPasParser.SkipCut(AFirst: Integer; AStmt: Boolean): Integer;
+
+  // `class` / `object` / `interface` / `dispinterface` opening a body that
+  // `end` closes: after `=` (or `packed`), not a forward declaration
+  // (`class;`, `class(TBase);`), not `class of`.
+  function BodyAhead: Boolean;
+  var
+    LOff, LParens: Integer;
+  begin
+    Result := False;
+    if not (VisKind(FPos - 1) in [tkEqual, tkPacked]) then
+      Exit;
+    LOff := 1;
+    if PeekKind(LOff) = tkLParen then
+    begin
+      LParens := 0;
+      repeat
+        case PeekKind(LOff) of
+          tkLParen:
+            Inc(LParens);
+          tkRParen:
+            Dec(LParens);
+          tkEndOfFile, tkSemicolon:
+            Exit;
+        end;
+        Inc(LOff);
+      until LParens = 0;
+    end;
+    Result := not (PeekKind(LOff) in [tkSemicolon, tkOf, tkEndOfFile]);
+  end;
+
+var
+  LBlocks, LParens, LIfs: Integer;
+  LOut: Boolean;
+begin
+  Result := FB.AddNode(nkError, NIL_NODE, AFirst);
   LBlocks := 0;
+  LParens := 0;
+  LIfs := 0;
   while True do
   begin
+    LOut := (LBlocks = 0) and (LParens = 0);
     case CurKind of
       tkEndOfFile, tkImplementation, tkInitialization, tkFinalization:
         Break;
-      tkBegin, tkCase, tkTry, tkAsm, tkRecord:
+      tkBegin, tkCase, tkTry, tkAsm, tkRecord, tkRepeat:
         Inc(LBlocks);
-      tkEnd:
+      tkClass, tkObject, tkInterface, tkDispinterface:
+        if BodyAhead then
+          Inc(LBlocks);
+      tkEnd, tkUntil:
         if LBlocks = 0 then
           Break
         else
           Dec(LBlocks);
-      tkSemicolon, tkThen, tkDo, tkOf, tkTo, tkDownto, tkElse, tkUntil,
-      tkFinally, tkExcept:
-        if LBlocks = 0 then
+      tkLParen, tkLBracket:
+        Inc(LParens);
+      tkRParen, tkRBracket:
+        if LParens > 0 then
+          Dec(LParens)
+        else if LBlocks = 0 then
+          Break;
+      tkSemicolon, tkFinally, tkExcept:
+        if LOut then
+          Break;
+      tkIf:
+        if LOut then
+          Inc(LIfs);
+      tkThen:
+        if LOut and not AStmt and (LIfs = 0) then
+          Break;
+      tkElse:
+        if LOut then
+          if LIfs > 0 then
+            Dec(LIfs)
+          else
+            Break;
+      tkDo, tkOf, tkTo, tkDownto:
+        if LOut and not AStmt then
           Break;
     end;
     Next;
   end;
   FB.SetLast(Result, FPos - 1);
   FCutStop := FPos;
-  Inc(FH);
+end;
+
+{ Past a guard the parse used to take a token, give an nkError and return:
+  each level above then tried the next token and failed again - a row each,
+  hundreds of thousands for a deep nest. The rest of the construct goes
+  instead, one row (EnterGuard's). }
+function TPasParser.GuardSkip: Integer;
+var
+  LStart: Integer;
+begin
+  LeaveGuard;
+  LStart := FPos;
+  Result := SkipCut(LStart, False);
+  if FPos = LStart then
+  begin
+    Next;   // a construct takes at least one token
+    FB.SetLast(Result, FPos - 1);
+  end;
+end;
+
+function TPasParser.CutStatement: Integer;
+var
+  LFirst: Integer;
+begin
+  LFirst := FPos;
+  if not FDeepQuiet then
+  begin
+    FDeepQuiet := True;
+    ErrorCode('F2084', Format('Nesting too deep: over %d levels',
+      [FMaxNesting]), NIL_NODE);
+  end;
+  Result := SkipCut(LFirst, True);
+  // A stray `)` or `]` where a statement was due: the skip stops there
+  // without a step, and a statement must take at least one token.
+  if (FPos = LFirst) and (CurKind in [tkRParen, tkRBracket]) then
+  begin
+    Next;
+    FB.SetLast(Result, FPos - 1);
+  end;
 end;
 
 function TPasParser.PeekKind(AOffset: Integer): TPasTokenKind;
@@ -654,6 +877,8 @@ begin
   // Clears CloseGeneric's split first - the FPos step below then moves past
   // the whole fused '>=' token, exactly the step an ordinary '>' would take.
   FSplitEq := False;
+  if FPos = FCutStop then
+    FCutStop := -1;   // past a cut's stop: its consequences are over
   if FPos < FLast then
     Inc(FPos);
 end;
@@ -1008,11 +1233,114 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
+{ A long chain of literal operands joined by `+` - `'..' + '..' + ...`, the
+  shape a long embedded text takes, since one literal holds 255 characters at
+  most, or `1 + 1 + ...` - is built BALANCED: the compiler folds it as it
+  reads it and takes it at any length (spec 1.4.1, 53,198 terms before it
+  ran out of memory), so a left spine as long as the chain would refuse
+  valid text at the depth limit. Concatenation and the addition of literals
+  are associative, so the value is the same; every operand stays a leaf, in
+  order, under nkBinaryOp nodes of the chain's own `+` tokens, and the
+  tree is about log2 of the chain deep. Only a chain of LIT_CHAIN_MIN pairs
+  or more - real code reaches 118 operands - so the shape every other
+  expression has is untouched; and only the run of `+ literal` pairs right
+  after ALeft, each literal of ALeft's kind (string elements, or integers)
+  and not followed by anything that binds tighter than `+` (a selector, a
+  multiplying operator). What follows the run goes on as usual, over it. }
+function TPasParser.ParseLiteralChain(ALeft: Integer): Integer;
+const
+  LIT_CHAIN_MIN = 128;
+  STR_ELEMENTS = [tkStringLiteral, tkMultilineString, tkControlChar];
+var
+  LLeaves, LLast, LOps: TArray<Integer>;
+  LStr: Boolean;
+  LOff, LAt, LPairs, LIdx: Integer;
+
+  function Build(ALo, AHi: Integer; out AH: Integer): Integer;
+  var
+    LMid, LHl, LHr: Integer;
+  begin
+    if ALo = AHi then
+    begin
+      AH := 1;
+      Exit(LLeaves[ALo]);
+    end;
+    // Leaves ALo..LMid-1 on the left, LMid..AHi on the right, joined by
+    // the `+` written before leaf LMid.
+    LMid := (ALo + AHi + 1) shr 1;
+    Result := FB.AddNode(nkBinaryOp, NIL_NODE, LOps[LMid]);
+    FB.SetAux(Result, LOps[LMid]);
+    FB.Adopt(Result, Build(ALo, LMid - 1, LHl));
+    FB.Adopt(Result, Build(LMid, AHi, LHr));
+    FB.SetLast(Result, LLast[AHi]);
+    if LHl > LHr then
+      AH := LHl + 1
+    else
+      AH := LHr + 1;
+  end;
+
+begin
+  Result := ALeft;
+  LStr := FB.Kind(ALeft) = nkStrLit;
+  LOff := 0;
+  LPairs := 0;
+  while PeekKind(LOff) = tkPlus do
+  begin
+    LAt := LOff + 1;
+    if LStr then
+    begin
+      if not (PeekKind(LAt) in STR_ELEMENTS) then
+        Break;
+      while PeekKind(LAt) in STR_ELEMENTS do
+        Inc(LAt);
+    end
+    else
+    begin
+      if PeekKind(LAt) <> tkIntLiteral then
+        Break;
+      Inc(LAt);
+    end;
+    if PeekKind(LAt) in PAS_MUL_OPS + [tkDot, tkLBracket, tkLParen, tkCaret,
+      tkCaretChar, tkLess] then
+      Break;
+    Inc(LPairs);
+    LOff := LAt;
+  end;
+  if LPairs < LIT_CHAIN_MIN then
+    Exit;
+  SetLength(LLeaves, LPairs + 1);
+  SetLength(LLast, LPairs + 1);
+  SetLength(LOps, LPairs + 1);
+  LLeaves[0] := ALeft;
+  LLast[0] := FPos - 1;
+  for LIdx := 1 to LPairs do
+  begin
+    LOps[LIdx] := FPos;
+    Next;   // '+'
+    if LStr then
+    begin
+      LLeaves[LIdx] := FB.AddNode(nkStrLit, NIL_NODE, FPos);
+      Next;
+      SkipStringElements;
+    end
+    else
+    begin
+      LLeaves[LIdx] := FB.AddNode(nkIntLit, NIL_NODE, FPos);
+      Next;
+    end;
+    FB.SetLast(LLeaves[LIdx], FPos - 1);
+    LLast[LIdx] := FPos - 1;
+  end;
+  Result := CheckDeep(Build(0, LPairs, FH));
+end;
+
 function TPasParser.ParseSimpleExprFrom(ALeft: Integer): Integer;
 var
   LOp, LH: Integer;
 begin
   Result := ALeft;
+  if (CurKind = tkPlus) and (FB.Kind(ALeft) in [nkStrLit, nkIntLit]) then
+    Result := ParseLiteralChain(ALeft);
   while CurKind in PAS_ADD_OPS do
   begin
     LOp := FPos;
@@ -1076,10 +1404,8 @@ begin
   LStart := FPos;
   if not EnterGuard then
   begin
-    Result := FB.AddNode(nkError, NIL_NODE, LStart);
+    Result := GuardSkip;
     FH := 1;
-    Next;
-    LeaveGuard;
     Exit;
   end;
   try
@@ -1266,7 +1592,7 @@ begin
         // Its height is the depth its body reaches below it: FPeak from
         // here, the statements' recursion and the expressions in them.
         LPeak := FPeak;
-        FPeak := FDepth;
+        FPeak := Level;
         Next;
         if CurKind = tkLParen then
           FB.Adopt(LNode, ParseParamList(tkRParen));
@@ -1286,7 +1612,7 @@ begin
         // (System.Bindings.EvalSys.pas) - and even nested routines.
         FB.Adopt(LNode, ParseRoutineBody(NIL_NODE));   // no name: see there
         FB.SetLast(LNode, FPos - 1);
-        FH := FPeak - FDepth + 1;
+        FH := FPeak - Level + 1;
         if LPeak > FPeak then
           FPeak := LPeak;
         Exit(LNode);
@@ -1633,7 +1959,9 @@ begin
           begin
             LH := FH;
             Result := ParseTypeArgs(Result, FInlineTypeDepth = 0);
-            FH := LH + 1;
+            if LH > FH then
+              FH := LH;
+            Inc(FH);
             Result := CheckDeep(Result);
           end;
       else
@@ -1682,30 +2010,35 @@ begin
 end;
 
 function TPasParser.ParseTypeArgs(AHead: Integer; AInType: Boolean): Integer;
+var
+  LH: Integer;
 begin
   Result := FB.AddNode(nkTypeArgs, NIL_NODE, FPos);
   FB.Adopt(Result, AHead);
   Next; // '<'
+  LH := 1;
   // A guard level per `<`: a type argument recurses here, and in a type
   // position nothing else bounds the nesting (B1-02).
   if not EnterGuard then
-  begin
-    FB.Adopt(Result, FB.AddNode(nkError, NIL_NODE, FPos));
-    Next;
-  end
+    FB.Adopt(Result, SkipCut(FPos, False))   // the rest of the declaration
   else
     while not AtGenericClose and (CurKind <> tkEndOfFile) do
     begin
+      // A type written in place keeps no height of its own: one level.
+      FH := 1;
       if AInType then
         FB.Adopt(Result, ParseTypeArg)
       else
         FB.Adopt(Result, ParseTypeRef);
+      if FH > LH then
+        LH := FH;
       if CurKind = tkComma then
         Next
       else
         Break;
     end;
   LeaveGuard;
+  FH := LH;
   CloseGeneric('">"');
   FB.SetLast(Result, FPos - 1);
 end;
@@ -1799,14 +2132,17 @@ end;
 
 function TPasParser.ParseAmbiguous(AHead: Integer): Integer;
 var
-  LParen: Integer;
+  LParen, LH: Integer;
 begin
   Result := FB.AddNode(nkAmbiguous, NIL_NODE, FPos);
   FB.Adopt(Result, AHead);
   Next; // '<'
+  LH := 1;
   while CurKind <> tkGreater do
   begin
     FB.Adopt(Result, ParseTypeRef);
+    if FH > LH then
+      LH := FH;
     if CurKind <> tkComma then
       Break;
     Next;
@@ -1815,6 +2151,9 @@ begin
   LParen := FB.AddNode(nkParen, NIL_NODE, FPos);
   Next; // '('
   FB.Adopt(LParen, ParseExpression);
+  if FH + 1 > LH then
+    LH := FH + 1;   // the nkParen over it
+  FH := LH;
   Expect(tkRParen, '")"');
   FB.SetLast(LParen, FPos - 1);
   FB.Adopt(Result, LParen);
@@ -2068,9 +2407,19 @@ begin
   // The tree is the one the recursion built - each `if` after an `else` is
   // the last child of the one before it, created at the same point and
   // closed at the same position - only no guard level is charged for it.
+  // It is a tree level all the same, and the analysis walks it as one
+  // (spec 1.4.1): each open arm is a level of FSpine (ParseStatement drops
+  // them), and an arm that would pass FMaxNesting - the arm and its
+  // condition - is cut with the rest of the chain (CutStatement), the
+  // else branch of the last arm kept.
   LOpen := nil;
   LCount := 0;
   repeat
+    if Level + PAS_STMT_WEIGHT + 1 > FMaxNesting then
+    begin
+      LNode := CutStatement;
+      Break;
+    end;
     LNode := FB.AddNode(nkIfStmt, NIL_NODE, FPos);
     Next;
     FB.Adopt(LNode, ParseExpression);
@@ -2089,6 +2438,7 @@ begin
       SetLength(LOpen, LCount * 2 + 8);
     LOpen[LCount] := LNode;
     Inc(LCount);
+    Inc(FSpine, PAS_STMT_WEIGHT);
   until False;
   FB.SetLast(LNode, FPos - 1);
   while LCount > 0 do
@@ -2105,8 +2455,11 @@ function TPasParser.ParseCaseStmt: Integer;
 var
   LNode, LSel, LLabels, LElse, LArmStart: Integer;
 begin
-  // 5.3.2: ordinal selector; labels are const-exprs/ranges.
+  // 5.3.2: ordinal selector; labels are const-exprs/ranges. An arm
+  // (nkCaseSel) or the else block is a tree level below the statement that
+  // is no recursion (FSpine; ParseStatement drops it).
   LNode := FB.AddNode(nkCaseStmt, NIL_NODE, FPos);
+  Inc(FSpine, PAS_STMT_WEIGHT);
   Next;
   FB.Adopt(LNode, ParseExpression);
   Expect(tkOf, '"of"');
@@ -2232,8 +2585,12 @@ function TPasParser.ParseTryStmt: Integer;
 var
   LNode, LBody, LPart, LOn, LElse: Integer;
 begin
-  // 18.1 / 18.2: one of except/finally, never both.
+  // 18.1 / 18.2: one of except/finally, never both. Below the statement
+  // two tree levels open that are no recursion: the part (nkFinallyPart,
+  // nkExceptPart) and its block or handler (FSpine; ParseStatement drops
+  // them).
   LNode := FB.AddNode(nkTryStmt, NIL_NODE, FPos);
+  Inc(FSpine, 2 * PAS_STMT_WEIGHT);
   Next;
   LBody := FB.AddNode(nkBlock, NIL_NODE, FPos);
   ParseBlockUntil(LBody, [tkFinally, tkExcept, tkEnd]);
@@ -2404,13 +2761,28 @@ end;
 
 function TPasParser.ParseStatement: Integer;
 var
-  LNode, LExpr, LStart: Integer;
+  LNode, LExpr, LStart, LSpine: Integer;
 begin
+  // A statement weighs PAS_STMT_WEIGHT levels (the flow pass's frame); past
+  // the recursion or the depth limit it is skipped whole (SkipCut): one
+  // row, where taking a token at a time and trying again reported every
+  // token of a deep nest. The levels a try, case, repeat or else-if chain
+  // opens below it end with it (LSpine).
+  LSpine := FSpine;
+  Inc(FSpine, PAS_STMT_WEIGHT - 1);
   if not EnterGuard then
   begin
-    Result := FB.AddNode(nkError, NIL_NODE, FPos);
-    Next;
-    LeaveGuard;
+    FSpine := LSpine;
+    LeaveGuard;   // the skip recurses into nothing
+    LStart := FPos;
+    Result := SkipCut(LStart, True);
+    // A stray `)` or `]` where a statement was due: the skip stops there
+    // without a step, and a statement takes at least one token.
+    if (FPos = LStart) and (CurKind in [tkRParen, tkRBracket]) then
+    begin
+      Next;
+      FB.SetLast(Result, FPos - 1);
+    end;
     Exit;
   end;
   try
@@ -2442,8 +2814,10 @@ begin
       end;
     tkRepeat:
       begin
-        // 5.5.4: repeat brackets a statement list directly.
+        // 5.5.4: repeat brackets a statement list directly - in an
+        // nkBlock, a tree level of its own (FSpine).
         LNode := FB.AddNode(nkRepeatStmt, NIL_NODE, FPos);
+        Inc(FSpine, PAS_STMT_WEIGHT);
         Next;
         LExpr := FB.AddNode(nkBlock, NIL_NODE, FPos);
         ParseBlockUntil(LExpr, [tkUntil]);
@@ -2582,6 +2956,7 @@ begin
     Result := LNode;
   end;
   finally
+    FSpine := LSpine;
     LeaveGuard;
   end;
 end;
@@ -2995,12 +3370,7 @@ var
   LEqEnds, LProcTail, LDouble, LRefOk: Boolean;
 begin
   if not EnterGuard then
-  begin
-    Result := FB.AddNode(nkError, NIL_NODE, FPos);
-    Next;
-    LeaveGuard;
-    Exit;
-  end;
+    Exit(GuardSkip);
   // The flags are this type's alone: a nested type sees them only where it
   // closes this one (set of, an array's element; FProcTail also under
   // `packed` - `var A: packed array[0..1] of procedure; stdcall;` compiles).
@@ -5081,12 +5451,7 @@ begin
   // ParseDeclSections -> ParseRoutine recurses once per nesting level, and
   // nothing else on that cycle charges the depth (audit B1-02).
   if not EnterGuard then
-  begin
-    Result := FB.AddNode(nkError, NIL_NODE, FPos);
-    Next;
-    LeaveGuard;
-    Exit;
-  end;
+    Exit(GuardSkip);
   Result := FB.AddNode(nkRoutineBody, NIL_NODE, FPos);
   ParseDeclSections(Result, True, [tkBegin, tkAsm, tkEnd]);
   if CurKind = tkAsm then
@@ -5256,12 +5621,7 @@ var
 
 begin
   if not EnterGuard then
-  begin
-    Result := FB.AddNode(nkError, NIL_NODE, FPos);
-    Next;
-    LeaveGuard;
-    Exit;
-  end;
+    Exit(GuardSkip);
   try
   // 3.2.2: typed constants may use ( ... ) aggregates; only a typed const
   // can be an aggregate, so '(' after an untyped '=' is a paren expr -
@@ -6113,7 +6473,7 @@ begin
   Result.FB.Init(Length(ASource.Visible) * 3 div 4 + 64, AScratch);
   Result.FArgItemStart := -1;
   Result.FCutStop := -1;
-  Result.FMaxNesting := PAS_MAX_NESTING;
+  Result.FMaxNesting := PasMaxNesting;
 end;
 
 function TPasParser.Finish(out ADiags: TArray<TPasParseDiag>): TPasTree;
