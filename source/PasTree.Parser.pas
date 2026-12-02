@@ -293,6 +293,7 @@ type
     procedure ReportCallType(AParen: Integer; ASlot: TPasTypeSlot);
     procedure CheckCodePage(AParen: Integer);
     procedure ReportProcResult;
+    procedure CheckHeadDirectives(AStop: Integer);
     function FinishSubrange(ALo: Integer; AEqEnds: Boolean): Integer;
     function ParseEnumType: Integer;
     function ParseArrayType(AEqualEnds, AProcTail: Boolean): Integer;
@@ -2263,6 +2264,11 @@ begin
       FProcTail := False;
     end;
   end;
+  // 3.1.3: an inline constant's value follows `=` - `const V := 1;` is
+  // `E2029 '=' expected but ':=' found` at the `:=`, the value read on
+  // (dcc64 37.0).
+  if AConst and (CurKind = tkAssign) then
+    ErrorFound('"="');
   if (CurKind = tkAssign) or (AConst and (CurKind = tkEqual)) then
   begin
     // The last child is the initializer (Aux 1): with one name and one child
@@ -2817,8 +2823,12 @@ end;
 procedure TPasParser.ParseHintsOpt(ANode: Integer);
 var
   LHint: Integer;
-  LMessage: Boolean;
+  LMessage, LDeprecated: Boolean;
 begin
+  // 2.5.2: the other hints may repeat, `deprecated` stands once - a second
+  // one is `E1030 Invalid compiler directive: 'DEPRECATED'` at it (dcc64
+  // 37.0, 2026-12-02).
+  LDeprecated := False;
   // 2.5.2 hint directives after a declaration. Each hint is its own
   // nkDirective child (mirroring ParseRoutineDirectives), so the demo
   // highlighter's AST-precise BuildWeakKeywordSpans can color it - a hint
@@ -2828,6 +2838,10 @@ begin
   begin
     LHint := FB.AddNode(nkDirective, NIL_NODE, FPos);
     LMessage := IsWord('deprecated');
+    if LMessage and LDeprecated then
+      ErrorCode('E1030', 'Invalid compiler directive: ''' +
+        UpperCase(CurText) + '''', NIL_NODE);
+    LDeprecated := LDeprecated or LMessage;
     Next;
     // `deprecated 'use Y'`: the one hint with a message.
     if LMessage and (CurKind = tkStringLiteral) then
@@ -4879,12 +4893,51 @@ begin
     ((CurKind <> tkLBracket) and AtSectionBoundary);
 end;
 
+{ 6.5.1: before a heading's `;` only a CallDirective stands - a calling
+  convention, far, near, varargs, overload, export, assembler. A hint,
+  `inline`, `noreturn` or `unsafe` there is `E1030 Invalid compiler
+  directive: 'INLINE'`, `library` `E2029 ';' expected but 'LIBRARY'
+  found`, any other directive `E2070 Unknown directive: 'forward'`, at the
+  word (dcc64 37.0, 2026-12-02). Reported once; the run is read on as
+  before. The interface body's own check (ParseRoutineDirectives) stays. }
+procedure TPasParser.CheckHeadDirectives(AStop: Integer);
+var
+  LIdx: Integer;
+  LText: string;
+begin
+  for LIdx := FPos to AStop - 1 do
+  begin
+    if IsWordAt(LIdx, 'cdecl') or IsWordAt(LIdx, 'stdcall') or
+       IsWordAt(LIdx, 'register') or IsWordAt(LIdx, 'pascal') or
+       IsWordAt(LIdx, 'safecall') or IsWordAt(LIdx, 'winapi') or
+       IsWordAt(LIdx, 'far') or IsWordAt(LIdx, 'near') or
+       IsWordAt(LIdx, 'varargs') or IsWordAt(LIdx, 'overload') or
+       IsWordAt(LIdx, 'export') or IsWordAt(LIdx, 'assembler') then
+      Continue;
+    LText := FSrc.VisibleText(LIdx);
+    if VisKind(LIdx) = tkLibrary then
+      ErrorAt(LIdx, '";" expected, found "' + LText + '"')
+    else if IsHintWord(LIdx) or (VisKind(LIdx) = tkInline) or
+       IsWordAt(LIdx, 'noreturn') or IsWordAt(LIdx, 'unsafe') then
+    begin
+      ErrorAt(LIdx, 'Invalid compiler directive: ''' + UpperCase(LText) + '''');
+      FDiags[FDiagCount - 1].Code := 'E1030';
+    end
+    else
+    begin
+      ErrorAt(LIdx, 'Unknown directive: ''' + LText + '''');
+      FDiags[FDiagCount - 1].Code := 'E2070';
+    end;
+    Exit;
+  end;
+end;
+
 function TPasParser.ParseRoutineDirectives(ARoutine: Integer;
   APlain: Boolean): Boolean;
 var
   LDir, LValue: Integer;
   LIsExternal, LIsForward, LIsAbstract: Boolean;
-  LHaveName, LHaveIndex, LHaveDep, LHaveDelayed: Boolean;
+  LHaveName, LHaveIndex, LHaveDep, LHaveDelayed, LDeprecated: Boolean;
   LStage, LRank, LRejected: Integer;
 
   // 14.1.1: what an interface method takes - a calling convention,
@@ -4911,6 +4964,7 @@ begin
   LIsExternal := False;
   LIsForward := False;
   LIsAbstract := False;
+  LDeprecated := False;
   LStage := 0;
   LRejected := -1;
   while IsDirectiveWord and not DirectiveNameStartsDecl do
@@ -5034,6 +5088,11 @@ begin
     end
     else if IsWord('deprecated') then
     begin
+      // 2.5.2: `deprecated` once (dcc64 37.0, 2026-12-02).
+      if LDeprecated then
+        ErrorCode('E1030', 'Invalid compiler directive: ''' +
+          UpperCase(CurText) + '''', NIL_NODE);
+      LDeprecated := True;
       Next;
       // F12: the message is an nkStrLit child, as a declaration hint's is.
       if CurKind = tkStringLiteral then
@@ -5235,7 +5294,10 @@ begin
     Inc(LProbe);
   if (LProbe > FPos) and (LProbe <= FLast) and
      (VisKind(LProbe) = tkSemicolon) then
+  begin
+    CheckHeadDirectives(LProbe);
     ParseDirectiveRun(Result, True);
+  end;
   LSemi := FPos;
   Expect(tkSemicolon, '";"');
   LDirStart := FPos;
@@ -5611,6 +5673,16 @@ begin
         FTypeDeclRhs := False;
       end;
     end;
+    // 2.5.2: a type declaration whose right side ends in a type it names - a
+    // pointer's target, an array's element, `class of T`, `type T` - takes
+    // no hint: `P = ^Integer deprecated;` is `E2029 ';' expected but
+    // identifier 'deprecated' found` at the hint (`var P: ^Integer
+    // deprecated;`, `S = set of Byte deprecated;` compile; dcc64 37.0,
+    // 2026-12-02). The hints are read on.
+    if IsHintWord(FPos) and ((FB.AuxOf(LDecl) = 1) or
+       ((FB.LastChild(LDecl) <> NIL_NODE) and (FB.Kind(FB.LastChild(LDecl))
+       in [nkPointerType, nkArrayType, nkClassOf]))) then
+      ErrorFound('";"');
     ParseHintsOpt(LDecl);
     FB.SetLast(LDecl, FPos - 1);
     FB.Adopt(Result, LDecl);

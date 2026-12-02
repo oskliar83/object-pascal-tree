@@ -16253,3 +16253,352 @@ var A: array[0..1, , 0..1] of Integer;
 begin
 end.
 == p.dpr(2) E2029 Type expected but ',' found
+
+; Batch 4 family 6: directives and hints (spec 2.5.2, 6.5.1)
+
+### f6_inline
+@@ p.dpr
+program prog;
+procedure P inline; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'INLINE'
+
+### f6_stdcall_before
+@@ p.dpr
+program prog;
+procedure P stdcall; begin end;
+begin
+end.
+
+### f6_dep2
+@@ p.dpr
+program prog;
+procedure P; deprecated; deprecated; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6_dep2b
+@@ p.dpr
+program prog;
+procedure P; deprecated deprecated; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6_inline2
+@@ p.dpr
+program prog;
+procedure P; inline; inline; begin end;
+begin
+end.
+
+### f6_type_dep2
+@@ p.dpr
+program prog;
+type T = Integer deprecated deprecated;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6_ptr_hint
+@@ p.dpr
+program prog;
+type P = ^Integer deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6_var_ptr_hint
+@@ p.dpr
+program prog;
+var P: ^Integer deprecated;
+begin
+end.
+
+### f6_ic_assign
+@@ p.dpr
+program prog;
+begin
+  const V := 1;
+end.
+== p.dpr(3) E2029 '=' expected but ':=' found
+
+### f6_ic_typed_assign
+@@ p.dpr
+program prog;
+begin
+  const V: Integer := 1;
+end.
+== p.dpr(3) E2029 '=' expected but ':=' found
+
+### f6_def_const
+@@ p.dpr
+program prog;
+procedure P(const A = nil); begin end;
+begin
+end.
+== p.dpr(2) E2268 Parameters of this type cannot have default values
+
+### f6_def_var
+@@ p.dpr
+program prog;
+procedure P(var A = 0); begin end;
+begin
+end.
+== p.dpr(2) E2268 Parameters of this type cannot have default values
+
+### f6_attr_semi
+@@ p.dpr
+program prog;
+type TA = class(TCustomAttribute) end;
+  [TA] ;
+  TB = class end;
+begin
+end.
+== p.dpr(3) E2029 Declaration expected but ';' found
+== p.dpr(4) E2029 '.' expected but ';' found
+
+### f6_attr_gen
+@@ p.dpr
+program prog;
+type TA<T> = class(TCustomAttribute) end;
+  [TA<Integer>]
+  TB = class end;
+begin
+end.
+== p.dpr(3) W1074 Unknown custom attribute
+
+### f6m_inline
+@@ p.dpr
+program prog;
+procedure P inline; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'INLINE'
+
+### f6m_forward
+@@ p.dpr
+program prog;
+procedure P forward; begin end;
+begin
+end.
+== p.dpr(2) E2070 Unknown directive: 'forward'
+
+### f6m_deprecated
+@@ p.dpr
+program prog;
+procedure P deprecated; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6m_platform
+@@ p.dpr
+program prog;
+procedure P platform; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'PLATFORM'
+
+### f6m_library
+@@ p.dpr
+program prog;
+procedure P library; begin end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but 'LIBRARY' found
+
+### f6m_experimental
+@@ p.dpr
+program prog;
+procedure P experimental; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'EXPERIMENTAL'
+
+### f6m_noreturn
+@@ p.dpr
+program prog;
+procedure P noreturn; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'NORETURN'
+
+### f6m_unsafe
+@@ p.dpr
+program prog;
+procedure P unsafe; begin end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'UNSAFE'
+
+### f6m_static
+@@ p.dpr
+program prog;
+procedure P static; begin end;
+begin
+end.
+== p.dpr(2) E2070 Unknown directive: 'static'
+
+### f6m_final
+@@ p.dpr
+program prog;
+procedure P final; begin end;
+begin
+end.
+== p.dpr(2) E2070 Unknown directive: 'final'
+
+### f6m_overload
+@@ p.dpr
+program prog;
+procedure P overload; begin end;
+begin
+end.
+
+### f6m_export
+@@ p.dpr
+program prog;
+procedure P export; begin end;
+begin
+end.
+
+### f6h_13
+@@ p.dpr
+program prog;
+type T = Integer deprecated 'x' deprecated;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6h_14
+@@ p.dpr
+program prog;
+var V: Integer deprecated deprecated;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6h_15
+@@ p.dpr
+program prog;
+const C = 1 deprecated deprecated;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6h_16
+@@ p.dpr
+program prog;
+type T = Integer deprecated platform deprecated;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### f6h_3
+@@ p.dpr
+program prog;
+type T = Integer library library;
+begin
+end.
+
+### f6h_31
+@@ p.dpr
+program prog;
+type P = ^Integer platform;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'platform' found
+
+### f6h_33
+@@ p.dpr
+program prog;
+type A = array of Integer deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_41
+@@ p.dpr
+program prog;
+type A = array[0..1] of Integer deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_42
+@@ p.dpr
+program prog;
+type C = class of TObject deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_44
+@@ p.dpr
+program prog;
+type A = array of array of Byte deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_46
+@@ p.dpr
+program prog;
+type T = type Integer deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_47
+@@ p.dpr
+program prog;
+type P = PInteger deprecated;
+begin
+end.
+
+### f6h_48
+@@ p.dpr
+program prog;
+type A = array of string deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_49
+@@ p.dpr
+program prog;
+type P = ^string deprecated;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### f6h_5
+@@ p.dpr
+program prog;
+const C = 1 experimental experimental;
+begin
+end.
+
+### f6h_51
+@@ p.dpr
+program prog;
+var A: array of Integer deprecated;
+begin
+end.
+
+### f6h_53
+@@ p.dpr
+program prog;
+type R = record F: ^Integer deprecated; end;
+begin
+end.
+
+### f6h_54
+@@ p.dpr
+program prog;
+type A = array of Integer library;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but 'LIBRARY' found
