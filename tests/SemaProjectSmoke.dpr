@@ -22889,7 +22889,7 @@ begin
       `E2003` under either, so only the `class` keyword answers a type here;
     - a DYNAMIC array type has a pseudo-constructor (`TBytes.Create($20, $20)`,
       also with no arguments at all). A STATIC array and a VARIABLE qualifier
-      are both `E2671`, which is why the negative cases are asserted too - and
+      are both `E2018`, which is why the negative cases are asserted too - and
       `TBytes` (a real declaration in CFSys now - PasTree.Sema.Builtins no
       longer seeds it) is exercised beside a locally-declared array, to prove
       the pseudo-constructor walk does not care which kind of DeclNode a
@@ -22972,7 +22972,7 @@ begin
     '  LA := TMyArr.Create(1, 2);'#10 +  // a declared dynamic array
     '  LB := TBytes.Create(1);'#10 +     // the SEEDED one
     '  LA := TMyArr.Create();'#10 +      // no arguments
-    '  LS := TStat.Create(1, 2);'#10 +   // dcc: E2671 - we report the member
+    '  LS := TStat.Create(1, 2);'#10 +   // dcc: E2018 - we report the member
     '  LA := LA.Create(1);'#10 +         // a VARIABLE qualifier, likewise
     'end;'#10 +
     'end.'#10);
@@ -23206,7 +23206,7 @@ begin
   { Builtin ALIAS identity, and the distinct type that must not be caught by it.
     dcc32 37.0-probed: a `record helper for Cardinal` applies to values declared
     `Cardinal`, `LongWord` and `UInt32` (System.pas: `UInt32 = Cardinal`) alike,
-    and is `E2671` on an `Integer` - identity, not compatibility. But
+    and is `E2018` on an `Integer` - identity, not compatibility. But
     `TEditMask = type string` (System.MaskUtils) declares a DISTINCT type, so
     ITS helper is not a string helper: registering it as one hid TStringHelper
     in FMX.MaskEdit and cost 17 false reports in the measurement that caught it.

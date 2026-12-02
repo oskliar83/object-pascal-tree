@@ -12101,3 +12101,36 @@ begin
 end.
 == fx2_program_name_local.dpr(3) H2164 Variable 'N1' is declared but never used in 'A'
 == fx2_program_name_local.dpr(16) H2164 Variable 'G1' is declared but never used in 'fx2_program_name_local'
+### fx3_low_of_designator
+@@ fx3_low_of_designator.dpr
+program fx3_low_of_designator;
+type
+  TA = array[0..3] of array[2..5] of Integer;
+  TR = record F: array[1..9] of Byte; end;
+procedure Q1;
+var A: TA;
+begin
+  Writeln(Low(A[0]));
+end;
+procedure Q2;
+var R: TR;
+begin
+  Writeln(Low(R.F));
+end;
+procedure Q3;
+var B: array[4..7] of Integer;
+begin
+  Writeln(Low(B));
+end;
+procedure Q4(J: Integer);
+var A: TA;
+begin
+  Writeln(Low(A[J]));
+end;
+begin
+  Q1; Q2; Q3; Q4(1);
+end.
+== fx3_low_of_designator.dpr(6) H2164 Variable 'A' is declared but never used in 'Q1'
+== fx3_low_of_designator.dpr(11) H2164 Variable 'R' is declared but never used in 'Q2'
+== fx3_low_of_designator.dpr(16) H2164 Variable 'B' is declared but never used in 'Q3'
+== fx3_low_of_designator.dpr(21) H2164 Variable 'A' is declared but never used in 'Q4'

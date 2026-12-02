@@ -1,4 +1,4 @@
-; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+; spec coverage g7: probes and the rows dcc 37.0 printed for them
 
 ### n_e1038_program_ok codes=E1038,F2063,E2003 rtl
 @@ p.dpr

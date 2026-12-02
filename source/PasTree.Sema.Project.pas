@@ -977,6 +977,7 @@ type
     procedure ConfigurePP(APP: TPasPreprocessor);
     procedure SetSwitchStart(const AValue: TPasOptState);
     procedure SetConsoleTarget(AValue: Boolean);
+    procedure SetCodePage(AValue: Cardinal);
     procedure SetUnitsConsole(AValue: Boolean);
     function UnitsConsoleOf(AModel: TPasSemaModel): Boolean;
     procedure DecideConsole(AMainId: Integer);
@@ -1688,6 +1689,11 @@ type
       program's closure, the units the first error keeps from compiling, and
       CutAfterError of the rest - see the implementation. }
     procedure CutUnits(const AUnits: TArray<Integer>);
+    { The one root DccErrorCut follows the compile from - a program, a
+      library or a package read from source (dcc compiles a package's
+      `contains` entries in turn as a program's `uses` ones; spec 1.3.6);
+      -1 with none or several. CutUnits and CutAfterFatal both. }
+    function CutRoot: Integer;
     { Does row AIdx of AModel count as an error for the compiler's own count
       of them (ALib: the compiler's own errors too, else raised warnings
       alone)? The number of a W / H / E row of dcc's numbering, else 0. }
@@ -2183,8 +2189,9 @@ type
       character constant is narrowed to, so what W1057 / W1058 between two
       1-byte strings and W1061 / W1062 depend on (spec 7.3.2). 0, the
       default: the system's ANSI code page, as dcc assumes with no switch.
-      Read only under roWarnings. Set BEFORE analyzing. }
-    property CodePage: Cardinal read FCodePage write FCodePage;
+      Read only under roWarnings. Set BEFORE analyzing; a change takes
+      effect for every unit only with the next full AnalyzeProject. }
+    property CodePage: Cardinal read FCodePage write SetCodePage;
     { The routine-end messages (H2164, H2077, W1035 - W1037, the `while`
       half of H2135, H2443 / H2445) of a body that ends at or past the unit's
       first error. False, the default: such a body is judged like any other,
@@ -8738,6 +8745,19 @@ procedure TPasSemaProject.SetConsoleTarget(AValue: Boolean);
 begin
   FConsoleTarget := AValue;
   SetUnitsConsole(AValue);
+end;
+
+// A new code page drops the cached double-byte verdict (FDbcsPage), so the
+// next analysis reads the new page. Rows already given stay of the old one:
+// a module-only run (AnalyzeModuleOnly) gives that module's rows in the new
+// page while the other units keep theirs until a full AnalyzeProject.
+procedure TPasSemaProject.SetCodePage(AValue: Cardinal);
+begin
+  if AValue <> FCodePage then
+  begin
+    FCodePage := AValue;
+    FDbcsPage := 0;
+  end;
 end;
 
 // The CONSOLE the units compiled with program AModel get (dcc64 37.0,
@@ -22018,8 +22038,12 @@ var
                ((LWord = 'initialize') or (LWord = 'finalize')) and
                LocalNeedsNoFinal(ASym) then
               Exit(OwnVarInRoutine);
+            // Low of the variable or of a field / element of it at any index
+            // (`Low(V)`, `Low(V[0])`, `Low(V[I])`, `Low(V.F)`): the bound is
+            // the type's, the variable is no use (H2164, spec 3.3.3).
             if LDirect and (LWord = 'low') then
-              Exit(False);            if LDirect and (LCur = ANode) and
+              Exit(False);
+            if LDirect and (LCur = ANode) and
                ((LWord = 'high') or (LWord = 'length')) and
                ConstBounds(ASym, LWord = 'high') then
               Exit(False);
@@ -22036,8 +22060,10 @@ var
           begin
             if LQuiet and not QuietStep(LUp, LCur) then
               LQuiet := False;
+            // The designator's head stays direct (`V.F`, `V[I]`); the name
+            // as an index (`W[V]`) or a member's right side does not.
             if LM.Tree.Nodes[LUp].FirstChild <> LCur then
-            LDirect := False;
+              LDirect := False;
           end;
         nkDeref:
           begin
@@ -29220,6 +29246,28 @@ begin
   AModel.TruncateDiags(LOut);
 end;
 
+function TPasSemaProject.CutRoot: Integer;
+var
+  LId, LRoots: Integer;
+  LM: TPasSemaModel;
+begin
+  Result := -1;
+  LRoots := 0;
+  for LId := 0 to FModels.Count - 1 do
+  begin
+    LM := FModels[LId];
+    if (LM <> nil) and not LM.Light and (Length(LM.Tree.Nodes) > 0) and
+       (LM.Tree.Nodes[0].Kind in [nkProgram, nkLibrary, nkPackage]) then
+    begin
+      Result := LId;
+      Inc(LRoots);
+    end;
+  end;
+  if (LRoots <> 1) or (Length(FModels[Result].Tree.Source.FileNames) = 0) or
+     TPasSourceManager.IsDcuPath(FModels[Result].Tree.Source.FileNames[0]) then
+    Result := -1;
+end;
+
 { DccErrorCut across units (spec 1.3.6, "The next unit to compile ends the
   compile", "A unit that failed ends the compile too"; dcc64 / dcc32 37.0,
   2026-12-01). dcc compiles depth-first in the order of the `uses` entries -
@@ -29234,8 +29282,8 @@ end;
     does the same at its importer's entry - every unit on the way up stops
     at the entry that led down;
   - what the compile never reaches says nothing.
-  Needs the one program the closure hangs from; with none or several, every
-  unit goes by CutAfterError's own reading (the first `uses` entry of a unit
+  Needs the one root the closure hangs from (CutRoot); with none or several,
+  every unit goes by CutAfterError's own reading (the first `uses` entry of a unit
   read from source past the error ends it). }
 procedure TPasSemaProject.CutUnits(const AUnits: TArray<Integer>);
 type
@@ -29244,7 +29292,7 @@ type
   end;
 var
   LLib, LErrors, LAborted: Boolean;
-  LRoot, LRoots, LId: Integer;
+  LRoot, LId: Integer;
   LEntries: TArray<TArray<TCutEntry>>;
   LEntryDone: TArray<Boolean>;
   LErrFile, LErrLine, LErrCol, LStopFile, LStopLine, LStopCol: TArray<Integer>;
@@ -29382,20 +29430,8 @@ begin
   if Length(AUnits) = 0 then
     Exit;
   LLib := EnsureSystemUnit >= 0;
-  // The one program the closure hangs from.
-  LRoot := -1;
-  LRoots := 0;
-  for LId := 0 to FModels.Count - 1 do
-  begin
-    LM := FModels[LId];
-    if (LM <> nil) and not LM.Light and (Length(LM.Tree.Nodes) > 0) and
-       (LM.Tree.Nodes[0].Kind in [nkProgram, nkLibrary]) then
-    begin
-      LRoot := LId;
-      Inc(LRoots);
-    end;
-  end;
-  if (LRoots = 1) and FromSource(LRoot) then
+  LRoot := CutRoot;
+  if LRoot >= 0 then
   begin
     SetLength(LEntries, FModels.Count);
     SetLength(LEntryDone, FModels.Count);
@@ -29413,9 +29449,7 @@ begin
     LAborted := False;
     Reach(LRoot);
     Compile(LRoot);
-  end
-  else
-    LRoot := -1;
+  end;
   for LId in AUnits do
   begin
     LM := FModels[LId];
@@ -29451,13 +29485,13 @@ end;
   - the one holding the fatal: cut where it stands (TPasSemaModel.FatalCut).
   The rows dropped are the hints, warnings, directive messages and the
   errors of 1xxx numbers, as in CutAfterError; an error of another number is
-  the analysis' and stays. Read from one root (a program or a library) alone:
-  with several in the project there is no one compilation to follow. }
+  the analysis' and stays. Read from one root alone (CutRoot): with several
+  in the project there is no one compilation to follow. }
 procedure TPasSemaProject.CutAfterFatal;
 var
-  LEntered, LSilent: TArray<Boolean>;
+  LEntered: TArray<Boolean>;
   LCutFile, LCutLine, LCutCol: TArray<Integer>;
-  LRoot, LRoots, LId: Integer;
+  LRoot, LId: Integer;
 
   // A model the walk can read: its `uses` entries and its fatal are kept
   // when a module run has demoted its text.
@@ -29537,42 +29571,24 @@ var
       ((LNum >= 1000) and (LNum <= 1999));
   end;
 
+  // Drop the rows dcc does not say: all of them (ACutAll), else those at
+  // or past the unit's cut.
   procedure Drop(AId: Integer; ACutAll: Boolean);
   var
     LM: TPasSemaModel;
-    LIdx, LOut, LFrom, LTo: Integer;
-    LGone, LAny: Boolean;
+    LIdx: Integer;
+    LDrop: TArray<Boolean>;
   begin
     LM := FModels[AId];
-    LOut := 0;
-    LAny := False;
-    LFrom := LM.TyperDiagFrom;
-    LTo := LM.TyperDiagTo;
+    SetLength(LDrop, LM.DiagCount);
     for LIdx := 0 to LM.DiagCount - 1 do
-    begin
-      LGone := SaysRow(LM.Diags[LIdx]) and
+      LDrop[LIdx] := SaysRow(LM.Diags[LIdx]) and
         (ACutAll or
          ((LM.Diags[LIdx].FileId = LCutFile[AId]) and
           ((LM.Diags[LIdx].Line > LCutLine[AId]) or
            ((LM.Diags[LIdx].Line = LCutLine[AId]) and
             (LM.Diags[LIdx].Col >= LCutCol[AId])))));
-      if LGone then
-      begin
-        LAny := True;
-        if LIdx < LFrom then
-          Dec(LM.TyperDiagFrom);
-        if LIdx < LTo then
-          Dec(LM.TyperDiagTo);
-      end
-      else
-      begin
-        if LOut <> LIdx then
-          LM.Diags[LOut] := LM.Diags[LIdx];
-        Inc(LOut);
-      end;
-    end;
-    if LAny then
-      LM.TruncateDiags(LOut);
+    CutDropRows(LM, LDrop);
   end;
 
 var
@@ -29580,24 +29596,14 @@ var
   LAnyFatal: Boolean;
 begin
   LAnyFatal := False;
-  LRoot := -1;
-  LRoots := 0;
   for LId := 0 to FModels.Count - 1 do
-    if Known(LId) then
-    begin
-      if FModels[LId].FatalCut > 0 then
-        LAnyFatal := True;
-      if FModels[LId].Tree.Nodes[0].Kind in [nkProgram, nkLibrary, nkPackage] then
-      begin
-        Inc(LRoots);
-        LRoot := LId;
-      end;
-    end;
-  if not LAnyFatal or (LRoots <> 1) then
+    if Known(LId) and (FModels[LId].FatalCut > 0) then
+      LAnyFatal := True;
+  LRoot := CutRoot;
+  if not LAnyFatal or not Known(LRoot) then
     Exit;
   SetLength(LEntered, FModels.Count);
   SetLength(LReach, FModels.Count);
-  SetLength(LSilent, FModels.Count);
   SetLength(LCutFile, FModels.Count);
   SetLength(LCutLine, FModels.Count);
   SetLength(LCutCol, FModels.Count);
@@ -38240,11 +38246,11 @@ var
           // A DYNAMIC ARRAY's pseudo-constructor: `TBytes.Create($EF, $BB)`
           // builds the array, and there is no member symbol anywhere to bind
           // - the compiler makes it up. dcc-probed in both directions: legal
-          // with arguments and with none, `E2671 Record, object, class type,
-          // or type helper required` for a STATIC array and for a VARIABLE
-          // qualifier, which is why the type test and the type-QUALIFIER test
-          // are both here. 11 of the RTL package's remaining reports were this
-          // one form (`TBytes`, `TCharArray`, `TArray<TGUID>`).
+          // with arguments and with none, `E2018 Record, object or class type
+          // required` for a STATIC array and for a VARIABLE qualifier (dcc64
+          // and dcc32), which is why the type test and the type-QUALIFIER
+          // test are both here. 11 of the RTL package's remaining reports
+          // were this one form (`TBytes`, `TCharArray`, `TArray<TGUID>`).
           //
           // Typed like any other constructor - as the type itself - so the
           // expression is not merely un-reported but right: `Length(TBytes
@@ -53849,9 +53855,8 @@ begin
       if LCutDone[LSlot] then
         LCutUnits := LCutUnits + [LSlot];
     CutUnits(LCutUnits);
-  end;
-  if FDccErrorCut then
     CutAfterFatal;
+  end;
 end;
 
 { 1.2.3 (dcc64 37.0): the deferred half of ReportMissingUnitMember, once the

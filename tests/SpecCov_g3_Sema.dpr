@@ -11,6 +11,8 @@ program SpecCov_g3_Sema;
   reader and not compared. A probe line `### name [rtl] [switch...]` carries
   dcc's own switches (`-H+` for hints). The rows of PasTree must be dcc's:
   none missing, none extra. Set SPECCOV_ONLY=<probe name> to run one probe.
+  known.txt holds the probes of filed defects, their known rows marked `=~`
+  / `!!` (SpecCovKit).
 }
 
 {$APPTYPE CONSOLE}
@@ -34,112 +36,14 @@ uses
   PasTree.Sema.Diagnostics in '..\source\PasTree.Sema.Diagnostics.pas',
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
-
-type
-  TProbe = record
-    Name: string;
-    First: Boolean;
-    Rtl: Boolean;
-    Switches: TArray<string>;
-    Files: TArray<TPair<string, string>>;
-    Rows: TArray<string>;
-  end;
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 var
   GCounter: TPasSuiteCounter;
-  GProbes: TArray<TProbe>;
+  GProbes: TArray<TSpecProbe>;
   GDir: string;
   GOnly: string;
-
-function StudioRoot: string;
-begin
-  Result := ExcludeTrailingPathDelimiter(GetEnvironmentVariable('BDS'));
-  if Result = '' then
-    Result := 'C:\Program Files (x86)\Embarcadero\Studio\37.0';
-end;
-
-function RtlDirs: TArray<string>;
-begin
-  Result := [StudioRoot + '\source\rtl\sys', StudioRoot + '\source\rtl\common',
-    StudioRoot + '\source\rtl\win'];
-end;
-
-procedure LoadProbes(const AFile: string);
-var
-  LLine, LText, LFileName, LWord: string;
-  LCur: Integer;
-
-  procedure CloseFile;
-  begin
-    if (LCur >= 0) and (LFileName <> '') then
-      GProbes[LCur].Files := GProbes[LCur].Files +
-        [TPair<string, string>.Create(LFileName, LText)];
-    LFileName := '';
-    LText := '';
-  end;
-
-begin
-  LCur := -1;
-  LFileName := '';
-  LText := '';
-  for LLine in TFile.ReadAllText(AFile).Replace(#13#10, #10).Split([#10]) do
-  begin
-    if LLine.StartsWith('### ') then
-    begin
-      CloseFile;
-      SetLength(GProbes, Length(GProbes) + 1);
-      LCur := High(GProbes);
-      GProbes[LCur].Name := '';
-      for LWord in Copy(LLine, 5, MaxInt).Trim.Split([' '],
-        TStringSplitOptions.ExcludeEmpty) do
-        if GProbes[LCur].Name = '' then
-          GProbes[LCur].Name := LWord
-        else if LWord = 'rtl' then
-          GProbes[LCur].Rtl := True
-        else if LWord = 'first' then
-          GProbes[LCur].First := True
-        else
-          GProbes[LCur].Switches := GProbes[LCur].Switches + [LWord];
-    end
-    else if LLine.StartsWith('@@ ') then
-    begin
-      CloseFile;
-      LFileName := Copy(LLine, 4, MaxInt).Trim;
-    end
-    else if LLine.StartsWith('== ') then
-    begin
-      CloseFile;
-      if LCur >= 0 then
-        GProbes[LCur].Rows := GProbes[LCur].Rows + [Copy(LLine, 4, MaxInt)];
-    end
-    else if LFileName <> '' then
-      LText := LText + LLine + #13#10;
-  end;
-  CloseFile;
-end;
-
-procedure WriteProbe(const AProbe: TProbe; const ADir: string);
-var
-  LPair: TPair<string, string>;
-  LPath: string;
-begin
-  for LPair in AProbe.Files do
-  begin
-    LPath := TPath.Combine(ADir, LPair.Key.Replace('/', '\'));
-    TDirectory.CreateDirectory(ExtractFilePath(LPath));
-    TFile.WriteAllText(LPath, LPair.Value, TEncoding.ANSI);
-  end;
-end;
-
-// `file(line) code`, the message of a fixture row dropped
-function RowKey(const ARow: string): string;
-var
-  LParts: TArray<string>;
-begin
-  LParts := ARow.Split([' '], 3);
-  Result := LParts[0] + ' ' + LParts[1];
-end;
 
 function ProjectRows(AProj: TPasSemaProject): TArray<string>;
 var
@@ -177,42 +81,27 @@ begin
   end;
 end;
 
-function Unique(const ARows: TArray<string>): TArray<string>;
-var
-  LRow: string;
+function IsErrorRow(const ARow: string): Boolean;
 begin
-  Result := nil;
-  for LRow in ARows do
-    if (Length(Result) = 0) or (Result[High(Result)] <> LRow) then
-      Result := Result + [LRow];
-end;
-
-function CodeLetter(const ARow: string): Char;
-begin
-  Result := ARow[Pos(' ', ARow) + 1];
+  Result := CharInSet(ARow[Pos(' ', ARow) + 1], ['E', 'F']);
 end;
 
 // dcc says no hint and no warning of a body once it has met an error; a probe
 // that has an error row is judged on its errors, and on the W / H rows dcc did
 // print (those PasTree adds beside an error are not compared).
-function Same(const AExp, AAct: TArray<string>; out ADiff: string): Boolean;
+function Judged(const AExp, AAct: TArray<string>): TArray<string>;
 var
   LRow: string;
   LErrors: Boolean;
 begin
-  ADiff := '';
   LErrors := False;
   for LRow in AExp do
-    if CodeLetter(LRow) in ['E', 'F'] then
+    if IsErrorRow(LRow) then
       LErrors := True;
-  for LRow in AExp do
-    if not TArray.Contains<string>(AAct, LRow) then
-      ADiff := ADiff + #13#10'      only dcc: ' + LRow;
+  Result := nil;
   for LRow in AAct do
-    if not TArray.Contains<string>(AExp, LRow) and
-       not (LErrors and not (CodeLetter(LRow) in ['E', 'F'])) then
-      ADiff := ADiff + #13#10'      only pastree: ' + LRow;
-  Result := ADiff = '';
+    if not LErrors or IsErrorRow(LRow) or TArray.Contains<string>(AExp, LRow) then
+      Result := Result + [LRow];
 end;
 
 // the syntax-error probes: dcc's first row only (what follows a syntax error
@@ -225,7 +114,7 @@ begin
   LBest := '';
   LBestLine := MaxInt;
   for LRow in ARows do
-    if CodeLetter(LRow) in ['E', 'F'] then
+    if IsErrorRow(LRow) then
     begin
       LLine := StrToIntDef(Copy(LRow, Pos('(', LRow) + 1,
         Pos(')', LRow) - Pos('(', LRow) - 1), 0);
@@ -243,44 +132,42 @@ end;
 
 procedure TestProbes;
 var
-  LProbe: TProbe;
-  LDir, LDiff, LRow: string;
+  LProbe: TSpecProbe;
+  LDir, LDiff: string;
   LProj: TPasSemaProject;
   LRtl: Boolean;
-  LExp: TArray<string>;
-  LDirs, LAct: TArray<string>;
+  LExp, LDccAll, LDirs, LAct: TArray<string>;
 begin
-  LRtl := TDirectory.Exists(RtlDirs[0]);
+  LRtl := TDirectory.Exists(SpecRtlDirs[0]);
+  GCounter.Ok('the Studio''s RTL sources are there for the rtl probes', LRtl);
   for LProbe in GProbes do
   begin
     if (GOnly <> '') and (LProbe.Name <> GOnly) then
       Continue;
-    if LProbe.Rtl and not LRtl then
+    if LProbe.HasWord('rtl') and not LRtl then
       Continue;
-    LDir := TPath.Combine(GDir, 'src_' + LProbe.Name);
-    TDirectory.CreateDirectory(LDir);
-    WriteProbe(LProbe, LDir);
-    LExp := nil;
-    for LRow in LProbe.Rows do
-      LExp := LExp + [RowKey(LRow)];
-    TArray.Sort<string>(LExp);
-    LExp := Unique(LExp);
+    LDir := SpecFreshDir(GDir, 'src_' + LProbe.Name);
+    SpecWriteProbe(LProbe, LDir);
+    LExp := SpecKeys(LProbe.Rows);
+    LDccAll := SpecKeys(LProbe.Rows + LProbe.Missed);
     LDirs := [LDir];
-    if LProbe.Rtl then
-      LDirs := LDirs + RtlDirs;
+    if LProbe.HasWord('rtl') then
+      LDirs := LDirs + SpecRtlDirs;
     LProj := TPasSemaProject.Create(pfWin64, LDirs, []);
     try
       LProj.SwitchStart := PasStartOptState(LProbe.Switches);
       LProj.ReportOptions := [roWarnings, roHints];
       LProj.DccErrorCut := True;
       LProj.CodePage := 1252;
-      if LProbe.Rtl then
-        LProj.LightPaths := RtlDirs;
+      if LProbe.HasWord('rtl') then
+        LProj.LightPaths := SpecRtlDirs;
       LProj.AnalyzeProject(TPath.Combine(LDir, LProbe.Files[0].Key));
       LAct := ProjectRows(LProj);
-      if LProbe.First then
+      if LProbe.HasWord('first') then
         LAct := FirstErrorRow(LAct);
-      Same(LExp, LAct, LDiff);
+      LAct := Judged(LDccAll, LAct);
+      LDiff := SpecDiff(LExp, LAct, SpecKeys(LProbe.Missed),
+        SpecKeys(LProbe.Extra));
       GCounter.Ok(Format('%s: dcc''s %d row(s)%s', [LProbe.Name,
         Length(LExp), LDiff]), LDiff = '');
     finally
@@ -294,15 +181,19 @@ var
 begin
   GCounter.Init;
   GOnly := GetEnvironmentVariable('SPECCOV_ONLY');
-  GDir := TPath.Combine(TPath.GetTempPath, 'PasTreeSpecCovG3_' +
-    IntToStr(GetCurrentProcessId));
+  GDir := SpecTempDir('g3sema');
   try
     try
-      TDirectory.CreateDirectory(GDir);
-      for LFile in TDirectory.GetFiles(TPath.Combine(
-        ExtractFilePath(ParamStr(0)), '..\fixtures\speccov-g3'), 'probes*.txt') do
-        LoadProbes(LFile);
-      GCounter.Ok('the fixtures hold the probes', Length(GProbes) >= 20);
+      for LFile in TDirectory.GetFiles(SpecFixture('speccov-g3'),
+        'probes*.txt') do
+        SpecLoadProbes(LFile, GProbes);
+      GCounter.Ok('the fixtures hold the probes', Length(GProbes) >= 530);
+      SpecLoadProbes(SpecFixture('speccov-g3\known.txt'), GProbes);
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g3\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter);
+      end;
       TestProbes;
     except
       on E: Exception do
@@ -312,11 +203,7 @@ begin
       end;
     end;
   finally
-    if TDirectory.Exists(GDir) then
-      try
-        TDirectory.Delete(GDir, True);
-      except
-      end;
+    SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g3_Sema') then
     ExitCode := 1;

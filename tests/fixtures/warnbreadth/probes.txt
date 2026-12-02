@@ -82094,3 +82094,133 @@ end.
 == fx2_w1008_two_classes.dpr(11) W1008 Integer and HRESULT interchanged
 == fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged
 == fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged
+
+### fx3_package_fatal rtl
+@@ P.dpk
+package P;
+requires rtl;
+contains U1 in 'U1.pas', U2 in 'U2.pas';
+end.
+@@ U1.pas
+unit U1;
+interface
+implementation
+procedure A;
+var X: Integer;
+begin
+end;
+{$MESSAGE FATAL 'stop'}
+procedure B;
+var Y: Integer;
+begin
+end;
+end.
+@@ U2.pas
+unit U2;
+interface
+implementation
+procedure C;
+var Z: Integer;
+begin
+end;
+end.
+== U1.pas(5) H2164 Variable 'X' is declared but never used in 'A'
+
+### fx3_package_fatal_dcc32 rtl
+@@ P.dpk
+package P;
+requires rtl;
+contains U1 in 'U1.pas', U2 in 'U2.pas';
+end.
+@@ U1.pas
+unit U1;
+interface
+implementation
+procedure A;
+var X: Integer;
+begin
+end;
+{$MESSAGE FATAL 'stop'}
+procedure B;
+var Y: Integer;
+begin
+end;
+end.
+@@ U2.pas
+unit U2;
+interface
+implementation
+procedure C;
+var Z: Integer;
+begin
+end;
+end.
+== U1.pas(5) H2164 Variable 'X' is declared but never used in 'A'
+
+### fx3_package_error rtl
+@@ P.dpk
+package P;
+requires rtl;
+contains U1 in 'U1.pas', U2 in 'U2.pas';
+end.
+@@ U1.pas
+unit U1;
+interface
+implementation
+procedure A;
+var X: Integer;
+begin
+end;
+procedure B;
+begin
+  Q := 1;
+end;
+procedure D;
+var Y: Integer;
+begin
+end;
+end.
+@@ U2.pas
+unit U2;
+interface
+implementation
+procedure C;
+var Z: Integer;
+begin
+end;
+end.
+== U1.pas(5) H2164 Variable 'X' is declared but never used in 'A'
+
+### fx3_package_error_dcc32 rtl
+@@ P.dpk
+package P;
+requires rtl;
+contains U1 in 'U1.pas', U2 in 'U2.pas';
+end.
+@@ U1.pas
+unit U1;
+interface
+implementation
+procedure A;
+var X: Integer;
+begin
+end;
+procedure B;
+begin
+  Q := 1;
+end;
+procedure D;
+var Y: Integer;
+begin
+end;
+end.
+@@ U2.pas
+unit U2;
+interface
+implementation
+procedure C;
+var Z: Integer;
+begin
+end;
+end.
+== U1.pas(5) H2164 Variable 'X' is declared but never used in 'A'

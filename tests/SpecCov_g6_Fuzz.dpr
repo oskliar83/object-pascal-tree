@@ -10,13 +10,17 @@ program SpecCov_g6_Fuzz;
   mark of the chapters' vocabulary inserted, two neighbours swapped. For each
   the parser must
 
-    - return (a watchdog stops the run and keeps the text when one parse
-      takes more than 20 s - a hang),
+    - return (the watchdog of SpecCovKit ends the run and prints the text
+      when one parse takes more than 20 s - a hang),
     - raise nothing,
     - report a diagnostic when the text is a truncation of a program that
       ends in `end.` (it cannot be complete),
     - build a tree that the tree checker (PasTree.Ast.Check) accepts as valid
-      when no diagnostic was reported, and as a recovery tree otherwise.
+      when no diagnostic was reported, and as a recovery tree otherwise. A
+      finding of a filed defect is counted against its exemption in
+      fixtures\speccov-g6\exempt-fuzz.txt, and each exemption must still be
+      met. A longer hunt (G6FUZZROUNDS, G6FUZZSEED) also loads
+      exempt-fuzz-long.txt: the defects only its extra mutants reach.
 
   The mutations are deterministic (a fixed pseudo-random sequence), so a
   failure names a text that reproduces. Deep nesting - generics, anonymous
@@ -43,7 +47,8 @@ uses
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',
   PasTree.Parser in '..\source\PasTree.Parser.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 const
   // What the mutations insert: the words and marks of 15, 16 and 17.
@@ -56,67 +61,17 @@ const
     '<', '>', '>>', '>=', '(', ')', '[', ']', ';', ',', ':', '=', '.', '..',
     '^', 'asm');
 
-  // Findings filed under local/cov-tests-2026-12/g6/bugs (B02-B07): a text
-  // whose tree the checker rejects for one of these is counted, not failed -
-  // the day one is fixed its line is deleted and the suite holds it.
-  KNOWN: array[0..19] of record Needle, Bug: string end = (
-    (Needle: 'I6.aux: a program''s Aux'; Bug: 'B07'),
-    (Needle: 'I2.order: empty InterfaceSec'; Bug: 'B07'),
-    (Needle: 'I2.order: empty ImplementationSec'; Bug: 'B07'),
-    (Needle: 'child 5 of AsmStmt'; Bug: 'B07'),
-    (Needle: 'of AsmStmt)'; Bug: 'B07'),
-    (Needle: 'owns `<asm>`'; Bug: 'B07'),
-    (Needle: 'I3.orphan'; Bug: 'B07'),
-    (Needle: 'HelperType owns 0 token(s) of `end`'; Bug: 'B03'),
-    (Needle: 'RecordType owns 0 token(s) of `end`'; Bug: 'B02'),
-    (Needle: 'InterfaceType owns `var`'; Bug: 'B04'),
-    (Needle: 'InterfaceType owns `,`'; Bug: 'B08'),
-    (Needle: 'InterfaceType owns `class`'; Bug: 'B09'),
-    (Needle: 'HelperType owns `;`'; Bug: 'B10'),
-    (Needle: 'HelperType owns `,`'; Bug: 'B11'),
-    (Needle: 'ObjectType owns `,`'; Bug: 'B11'),
-    (Needle: 'InterfaceSec owns `;`'; Bug: 'B11'),
-    (Needle: 'ImplementationSec owns `;`'; Bug: 'B11'),
-    (Needle: 'RoutineBody owns `class`'; Bug: 'B11'),
-    (Needle: 'InlineConst owns'; Bug: 'B05'),
-    (Needle: 'RoutineBody owns `;` at its head'; Bug: 'B06'));
-
 var
-  GKnown: array[0..19] of Integer;
+  GExempt: TSpecExemptions;
+  GInput: string;          // the probe now mutated: the exemptions' input
   GCounter: TPasSuiteCounter;
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;
   GDefines: TPasDefines;
-  GCurrent: string;
-  GCurrentTick: Cardinal;
-  GWatchdogOn: Boolean;
   GSeed: Cardinal = 12345;
   GRounds: Integer = 40;   // G6FUZZROUNDS / G6FUZZSEED: a longer hunt
   GParses: Integer;
   GFails: Integer;
-
-type
-  TWatchdog = class(TThread)
-  protected
-    procedure Execute; override;
-  end;
-
-procedure TWatchdog.Execute;
-begin
-  while not Terminated do
-  begin
-    Sleep(500);
-    if GWatchdogOn and (GCurrent <> '') and
-       (GetTickCount - GCurrentTick > 20000) then
-    begin
-      TFile.WriteAllText(TPath.Combine(TPath.GetTempPath,
-        'SpecCov_g6_Fuzz_hang.txt'), GCurrent);
-      Writeln('HANG: one parse over 20 s; the text is in ',
-        TPath.Combine(TPath.GetTempPath, 'SpecCov_g6_Fuzz_hang.txt'));
-      Halt(2);
-    end;
-  end;
-end;
 
 function Rnd(AMax: Integer): Integer;
 begin
@@ -223,11 +178,11 @@ var
   LDiags: TArray<TPasParseDiag>;
   LTree: TPasTree;
   LReport: TPasCheckReport;
-  LK: Integer;
+  LLine: string;
+  LValid: Boolean;
 begin
   Result := '';
-  GCurrent := AText;
-  GCurrentTick := GetTickCount;
+  SpecWatch('a g6 mutant', AText);
   Inc(GParses);
   try
     LPre := GPP.ProcessText('fuzz.pas', AText);
@@ -235,31 +190,29 @@ begin
     if AMustDiag and (Length(LDiags) = 0) then
       Exit('no diagnostic for a text that cannot be complete');
     // A doubled `;` between declarations is the filed B01 (dcc: E2029, the
-    // parser says nothing): the tree of such a text is not judged.
-    if DoubleSemi(AText) then
-      Exit;
-    LReport.Init;
-    CheckTree(LTree, Length(LDiags) = 0, LReport);
-    if LReport.Total > 0 then
+    // parser says nothing). Such a text is counted against its exemption
+    // (a doubled `;` in a statement list, which is valid, is counted with
+    // it) and its tree judged as a recovery tree, not as a clean one.
+    LValid := Length(LDiags) = 0;
+    if LValid and DoubleSemi(AText) then
     begin
-      Result := 'tree check (' + IntToStr(Length(LDiags)) + ' diags): ' +
-        Trim(CheckReportText(LTree, LReport));
-      for LK := 0 to High(KNOWN) do
-        if Pos(KNOWN[LK].Needle, Result) > 0 then
-        begin
-          Inc(GKnown[LK]);
-          Result := '';
-          Break;
-        end;
-      if (Result <> '') and (Pos('I6.flags: VarSec carries nfThreadvar', Result) > 0) then
-        Result := '';   // B04: a threadvar inside an interface body
-      Exit;
+      if not GExempt.Match(GInput, 'B01: a doubled `;` parsed without a diagnostic') then
+        Exit('a doubled `;` parsed without a diagnostic');
+      LValid := False;
     end;
+    LReport.Init;
+    CheckTree(LTree, LValid, LReport);
+    // every finding no exemption covers is a failure
+    for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
+      TStringSplitOptions.ExcludeEmpty) do
+      if not GExempt.Match(GInput, LLine) then
+        Result := Result + ' ' + LLine;
+    if Result <> '' then
+      Result := 'tree check (' + IntToStr(Length(LDiags)) + ' diags):' + Result;
   except
     on E: Exception do
       Result := 'raised ' + E.ClassName + ': ' + E.Message;
   end;
-  GCurrent := '';
 end;
 
 procedure Report(const AWhat, AFail, AText: string);
@@ -280,6 +233,7 @@ var
   LIdx, LLast, LRound: Integer;
   LFail, LText: string;
 begin
+  GInput := AName;
   LLex := Lexemes(AText);
   if Length(LLex) < 4 then
     Exit;
@@ -366,7 +320,8 @@ begin
       LIsCode := SameText(ExtractFileExt(Trim(Copy(LLine, 4, MaxInt))), '.dpr') or
         SameText(ExtractFileExt(Trim(Copy(LLine, 4, MaxInt))), '.pas');
     end
-    else if LLine.StartsWith('==') or LLine.StartsWith('=~') then
+    else if LLine.StartsWith('==') or LLine.StartsWith('=~') or
+      LLine.StartsWith('!!') or LLine.StartsWith('=?') then
       Flush
     else if LIsCode then
       LText := LText + LLine + #13#10;
@@ -389,6 +344,7 @@ var
   LDepth: Integer;
   LText, LFail: string;
 begin
+  GInput := 'deep nesting';
   for LDepth in [50, 200, 800] do
   begin
     // generics inside generics
@@ -435,23 +391,23 @@ begin
       'begin end.';
     LFail := ParseOne(LText, False);
     GCounter.Ok(Format('reference to function: reference to ..., depth %d %s',
-      [LDepth, LFail]), True);
+      [LDepth, LFail]), LFail = '');
     // nested class types with helpers
     LText := 'program P;' + #13#10 + 'type T = class ' +
       Nest('type N = class helper for TObject ', ' end;', '', LDepth) +
       ' end;' + #13#10 + 'begin end.';
     LFail := ParseOne(LText, False);
-    GCounter.Ok(Format('nested helpers, depth %d %s', [LDepth, LFail]), True);
+    GCounter.Ok(Format('nested helpers, depth %d %s', [LDepth, LFail]), LFail = '');
     // class of class of ...
     LText := 'program P;' + #13#10 + 'type T = ' +
       Nest('class of ', '', 'TObject', LDepth) + ';' + #13#10 + 'begin end.';
     LFail := ParseOne(LText, False);
-    GCounter.Ok(Format('class of class of ..., depth %d %s', [LDepth, LFail]), True);
+    GCounter.Ok(Format('class of class of ..., depth %d %s', [LDepth, LFail]), LFail = '');
     // type of type of ...
     LText := 'program P;' + #13#10 + 'type T = ' +
       Nest('type of ', '', 'TObject', LDepth) + ';' + #13#10 + 'begin end.';
     LFail := ParseOne(LText, False);
-    GCounter.Ok(Format('type of type of ..., depth %d %s', [LDepth, LFail]), True);
+    GCounter.Ok(Format('type of type of ..., depth %d %s', [LDepth, LFail]), LFail = '');
     // a constraint list as long as the depth
     LText := 'program P;' + #13#10 + 'type TG<T: ' +
       StringReplace(StringOfChar('!', LDepth), '!', 'class, ', [rfReplaceAll]) +
@@ -465,7 +421,7 @@ begin
       'Tn> = class end;' + #13#10 + 'begin end.';
     LFail := ParseOne(LText, False);
     GCounter.Ok(Format('a long type parameter list, %d %s', [LDepth, LFail]),
-      True);
+      LFail = '');
   end;
 end;
 
@@ -483,6 +439,7 @@ var
   LFail: string;
   LText: string;
 begin
+  GInput := 'odd text';
   for LIdx := 0 to High(TEXTS) do
   begin
     for LText in ['program P;' + #13#10 + TEXTS[LIdx],
@@ -497,8 +454,6 @@ begin
 end;
 
 var
-  LKi: Integer;
-  GDog: TWatchdog;
   GStart: Cardinal;
 begin
   GCounter.Init;
@@ -507,15 +462,23 @@ begin
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN64']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
-  GDog := TWatchdog.Create(False);
-  GWatchdogOn := True;
+  GExempt := TSpecExemptions.Create;
+  SpecWatchStart('SpecCov_g6_Fuzz', 20, 5000);
   GStart := GetTickCount;
   try
     try
-      FuzzFixture(TPath.Combine(ExtractFilePath(ParamStr(0)),
-        '..\fixtures\speccov-g6\sema.txt'));
+      GExempt.Load(SpecFixture('speccov-g6\exempt-fuzz.txt'));
+      // a longer hunt meets the defects a different number of times: the
+      // lines filter, nothing is counted
+      if (GRounds <> 40) or (GSeed <> 12345) then
+      begin
+        GExempt.Strict := False;
+        GExempt.Load(SpecFixture('speccov-g6\exempt-fuzz-long.txt'));
+      end;
+      FuzzFixture(SpecFixture('speccov-g6\sema.txt'));
       DeepNesting;
       Odd;
+      GExempt.Finish(GCounter);
     except
       on E: Exception do
       begin
@@ -523,20 +486,16 @@ begin
         GCounter.Ok('no exception', False);
       end;
     end;
-    for LKi := 0 to High(KNOWN) do
-      if GKnown[LKi] > 0 then
-        Writeln(Format('  known %s (%s): %d texts', [KNOWN[LKi].Bug, KNOWN[LKi].Needle, GKnown[LKi]]));
     Writeln(Format('%d parses, %d failures, %d ms', [GParses, GFails,
       GetTickCount - GStart]));
   finally
-    GWatchdogOn := False;
-    GDog.Terminate;
-    GDog.WaitFor;
-    GDog.Free;
+    SpecWatchStop;
+    GExempt.Free;
     GPP.Free;
     GDefines.Free;
     GSM.Free;
   end;
+  SpecWatchFinish(GCounter);
   if GCounter.Finish('SpecCov_g6_Fuzz') then
     ExitCode := 1;
 end.

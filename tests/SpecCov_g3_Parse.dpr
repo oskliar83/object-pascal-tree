@@ -12,7 +12,11 @@ program SpecCov_g3_Parse;
   2. Mutation resilience: every seed of the fixture is cut at every token,
      loses every token, doubles every token and swaps every neighbour pair;
      the parser must neither raise nor hang, and the tree it hands back must
-     pass the tree checker (I1-I4, I6) whatever the diagnostics.
+     pass the tree checker (I1-I4, I6) whatever the diagnostics. A hang ends
+     the run through the watchdog (SpecCovKit), naming the mutant; a checker
+     finding of a filed defect is counted against its exemption in
+     fixtures\speccov-g3\exempt-parse.txt, and each exemption must still be
+     met.
   3. The lexer round trip on every mutated text.
 
   Set SPECCOV_PROPOSE=1 to print the actual dump of each row (for writing a
@@ -27,7 +31,6 @@ uses
   System.StrUtils,
   System.Classes,
   System.IOUtils,
-  System.Diagnostics,
   System.Math,
   System.Generics.Collections,
   PasTree.Types in '..\source\PasTree.Types.pas',
@@ -39,7 +42,8 @@ uses
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',
   PasTree.Parser in '..\source\PasTree.Parser.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 type
   TRow = record
@@ -114,27 +118,6 @@ begin
     GRows[LCur].Source := GRows[LCur].Source.TrimRight;
 end;
 
-function TreeVerdict(const APre: TPasPreprocessed; const ATree: TPasTree;
-  AStatements, AValid: Boolean): string;
-var
-  LReport: TPasCheckReport;
-  LDiags: TArray<TPasParseDiag>;
-  LLines: TArray<string>;
-  LIdx: Integer;
-begin
-  LReport.Init;
-  CheckTree(ATree, AValid, LReport);
-  if AStatements then
-    CompareTrees(ATree, TPasParser.ParseStatements(APre, LDiags), LReport)
-  else
-    CompareTrees(ATree, TPasParser.ParseFile(APre, LDiags), LReport);
-  Result := '';
-  LLines := CheckReportText(ATree, LReport).Split([sLineBreak],
-    TStringSplitOptions.ExcludeEmpty);
-  for LIdx := 0 to High(LLines) do
-    Result := Result + '    ' + LLines[LIdx] + sLineBreak;
-end;
-
 function RowText(const ARow: TRow): string;
 begin
   case ARow.Kind of
@@ -200,6 +183,7 @@ var
 begin
   for LRow in GRows do
   begin
+    SpecWatch('row ' + LRow.Section + ' ' + LRow.Name, LRow.Source);
     try
       LDump := ActualDump(LRow, LDiags);
     except
@@ -242,7 +226,8 @@ begin
       LPre := GPP.ProcessText('test.pas', RowText(LRow));
       LTree := TPasParser.ParseFile(LPre, LDg);
     end;
-    LVerdict := TreeVerdict(LPre, LTree, LRow.Kind = 'S', Length(LDg) = 0);
+    LVerdict := SpecTreeVerdict(LPre, LTree, LRow.Kind = 'S', Length(LDg) = 0,
+      False);
     GCounter.Ok(LRow.Section + ' ' + LRow.Name + ': tree checker' +
       sLineBreak + LVerdict, LVerdict = '');
   end;
@@ -250,13 +235,12 @@ end;
 
 { ---- mutations ---- }
 
-const
-  cMaxMs = 4000;
-
 var
-  GMutants, GRaised, GSlow, GTreeBad, GLexBad: Integer;
-  GFirstRaise, GFirstSlow, GFirstBad: string;
+  GMutants, GRaised, GTreeBad, GLexBad: Integer;
+  GFirstRaise, GFirstBad: string;
   GKnown: TDictionary<string, string>;
+  GExempt: TSpecExemptions;
+  GInput: string;        // the row now mutated: the exemptions' input
 
 function FirstWords(const AText: string; ACount: Integer): string;
 var
@@ -269,29 +253,18 @@ begin
     Result := Result + IfThen(Result = '', '', ' ') + LParts[LIdx];
 end;
 
-// Invariant violations the tree checker finds on invalid text that are filed
-// as findings (local/cov-tests-2026-12/g3/bugs) and not asserted here: a stray
-// `implementation` word in a statement list ends the root early (I4.root), and
-// a truncated `case` leaves an empty selector before its sibling (I2.order).
-function IsKnownSignature(const ASig: string): Boolean;
-begin
-  Result := ASig.StartsWith('I4.root') or ASig.StartsWith('I2.order') or
-    ASig.StartsWith('I6.aux');
-end;
-
 procedure ParseMutant(const AKind: Char; const AText, AWhy: string);
 var
   LPre: TPasPreprocessed;
   LDiags: TArray<TPasParseDiag>;
   LTree: TPasTree;
-  LWatch: TStopwatch;
   LReport: TPasCheckReport;
   LAt: Integer;
-  LShown, LSig: string;
+  LShown, LSig, LText, LLine: string;
+  LBad: Boolean;
 begin
   Inc(GMutants);
-  if (AWhy = 'if_else_chain swapped tokens 4/5') or (Trim(AText) = 'unit') then
-    Exit;   // filed: I2.order on a file cut after `unit`;   // filed: I2.order on `if A then B if else C then D else E;` (local/cov-tests bugs)
+  SpecWatch('a g3 mutant, ' + AWhy, AText);
   LShown := AWhy + ': ' + StringReplace(AText, #10, '|', [rfReplaceAll]);
   if not RoundtripHolds(AText, LAt) then
   begin
@@ -299,7 +272,6 @@ begin
     if GFirstBad = '' then
       GFirstBad := 'lexer round trip at ' + IntToStr(LAt) + ' ' + LShown;
   end;
-  LWatch := TStopwatch.StartNew;
   try
     LPre := GPP.ProcessText('m.pas', AText);
     if AKind = 'S' then
@@ -315,17 +287,11 @@ begin
       Exit;
     end;
   end;
-  if LWatch.ElapsedMilliseconds > cMaxMs then
-  begin
-    Inc(GSlow);
-    if GFirstSlow = '' then
-      GFirstSlow := IntToStr(LWatch.ElapsedMilliseconds) + ' ms on ' + LShown;
-  end;
   LReport.Init;
   if not CheckTree(LTree, False, LReport) then
   begin
-    LSig := CheckReportText(LTree, LReport);
-    LSig := Trim(Copy(LSig, Pos(': ', LSig) + 2, MaxInt));
+    LText := CheckReportText(LTree, LReport);
+    LSig := Trim(Copy(LText, Pos(': ', LText) + 2, MaxInt));
     LSig := FirstWords(LSig, 3);
     if not GKnown.ContainsKey(LSig) then
     begin
@@ -333,7 +299,12 @@ begin
       if GetEnvironmentVariable('SPECCOV_SHOW') <> '' then
         Writeln('  tree checker [', LSig, '] on ', LShown);
     end;
-    if not IsKnownSignature(LSig) then
+    // every finding of the mutant must fall under an exemption
+    LBad := False;
+    for LLine in LText.Split([sLineBreak], TStringSplitOptions.ExcludeEmpty) do
+      if not LLine.StartsWith('... ') and not GExempt.Match(GInput, LLine) then
+        LBad := True;
+    if LBad then
     begin
       Inc(GTreeBad);
       if GFirstBad = '' then
@@ -442,13 +413,12 @@ begin
   for LRow in GRows do
     if not LRow.NoMutate then
     begin
+      GInput := LRow.Name;
       MutateRow(LRow);
       StrayRow(LRow);
     end;
   GCounter.Ok(Format('mutation: %d mutants, none raised [%s]', [GMutants,
     GFirstRaise]), GRaised = 0);
-  GCounter.Ok(Format('mutation: none slower than %d ms [%s]', [cMaxMs,
-    GFirstSlow]), GSlow = 0);
   GCounter.Ok(Format('mutation: tree checker and lexer round trip hold [%s]',
     [GFirstBad]), (GTreeBad = 0) and (GLexBad = 0));
 end;
@@ -584,16 +554,20 @@ begin
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN64']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
   GKnown := TDictionary<string, string>.Create;
+  GExempt := TSpecExemptions.Create;
+  SpecWatchStart('SpecCov_g3_Parse', 20, 4000);
   try
     try
-      LoadRows(TPath.Combine(ExtractFilePath(ParamStr(0)),
-        '..\fixtures\speccov-g3\parse.txt'));
-      GCounter.Ok('the fixture holds the rows', Length(GRows) >= 50);
+      LoadRows(SpecFixture('speccov-g3\parse.txt'));
+      GCounter.Ok('the fixture holds the rows', Length(GRows) >= 150);
+      GExempt.Load(SpecFixture('speccov-g3\exempt-parse.txt'));
       TestRows;
       if not GPropose then
       begin
         TestMutations;
+        SpecWatch('the depth cases', '', False);
         TestDepth;
+        GExempt.Finish(GCounter);
       end;
     except
       on E: Exception do
@@ -603,10 +577,14 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
+    GExempt.Free;
+    GKnown.Free;
     GPP.Free;
     GDefines.Free;
     GSM.Free;
   end;
+  SpecWatchFinish(GCounter);
   if GCounter.Finish('SpecCov_g3_Parse') then
     ExitCode := 1;
 end.

@@ -1,4 +1,4 @@
-; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+; spec coverage g7: probes and the rows dcc 37.0 printed for them
 
 ### f_exit codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
 @@ p.dpr

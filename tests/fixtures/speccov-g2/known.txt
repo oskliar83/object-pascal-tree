@@ -1,0 +1,4430 @@
+; g2: the probes of filed defects (left out of the regular fixture) with the rows dcc64 37.0 printed for them; read by SpecCov_g2_Sema.
+; `=~` is a row dcc prints that PasTree misses, `!!` a row PasTree gives that dcc
+; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
+; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
+; defect PasTree no longer shows.
+
+### c2_int_uint64_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := 18446744073709551616;
+end.
+=~ M.dpr(4) E2102 Integer constant too large
+!! M.dpr(4) H2077
+
+### c2_int_hex_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := $1FFFFFFFFFFFFFFFF;
+end.
+=~ M.dpr(4) E2102 Integer constant too large
+!! M.dpr(4) H2077
+
+### c2_bool_cond_set rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  if S then ;
+end.
+=~ M.dpr(4) E2012 Type of expression must be BOOLEAN
+
+### c2_bool_cond_array rtl
+@@ M.dpr
+program M;
+var A: array[0..1] of Boolean;
+begin
+  if A then ;
+end.
+=~ M.dpr(4) E2012 Type of expression must be BOOLEAN
+
+### c2_bool_cond_record_implicit_int rtl
+@@ M.dpr
+program M;
+type
+  TR = record
+    class operator Implicit(const A: TR): Integer;
+  end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 1; end;
+var R: TR;
+begin
+  if R then ;
+end.
+=~ M.dpr(9) E2012 Type of expression must be BOOLEAN
+
+### c2_bool_overload_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(B: Boolean); overload; begin end;
+procedure P(B: ByteBool); overload; begin end;
+procedure P(B: WordBool); overload; begin end;
+procedure P(B: LongBool); overload; begin end;
+var Bo: Boolean;
+begin
+  P(Bo);
+  P(True);
+end.
+=~ M.dpr(9) E2251 Ambiguous overloaded call to 'P'
+!! M.dpr(8) W1036
+
+### c2_bool_overload_expr_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(B: Boolean); overload; begin end;
+procedure P(B: ByteBool); overload; begin end;
+procedure P(B: WordBool); overload; begin end;
+procedure P(B: LongBool); overload; begin end;
+var Bo, Bo2: Boolean; I: Integer;
+begin
+  P(Bo and Bo2);
+  P(I > 0);
+end.
+=~ M.dpr(8) E2251 Ambiguous overloaded call to 'P'
+=~ M.dpr(9) E2251 Ambiguous overloaded call to 'P'
+!! M.dpr(8) W1036
+!! M.dpr(9) W1036
+
+### c2_char_paren_literal rtl
+@@ M.dpr
+program M;
+var Ch: Char; B: Boolean;
+begin
+  Ch := ('x');
+  Ch := if B then 'a' else 'b';
+  Ch := if B then 'a' else Ch;
+end.
+== M.dpr(4) H2077 Value assigned to 'Ch' never used
+=~ M.dpr(5) H2077 Value assigned to 'Ch' never used
+== M.dpr(6) H2077 Value assigned to 'Ch' never used
+!! M.dpr(5) W1036
+
+### c2_char_str_lit_empty rtl
+@@ M.dpr
+program M;
+var Ch: Char;
+begin
+  Ch := '';
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+!! M.dpr(4) H2077
+
+### c2_enum_empty rtl
+@@ M.dpr
+program M;
+type TE = ();
+begin
+end.
+=~ M.dpr(2) E2029 Identifier expected but ')' found
+
+### c2_enum_trailing_comma rtl
+@@ M.dpr
+program M;
+type TE = (a, b, );
+begin
+end.
+=~ M.dpr(2) E2029 Identifier expected but ')' found
+
+### c2_enum_explicit_nonconst rtl
+@@ M.dpr
+program M;
+var V: Integer;
+type TE = (a = V);
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c2_enum_explicit_string rtl
+@@ M.dpr
+program M;
+type TE = (a = 'x');
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c2_enum_explicit_real rtl
+@@ M.dpr
+program M;
+type TE = (a = 1.5);
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c2_enum_explicit_char rtl
+@@ M.dpr
+program M;
+type TE = (a = 'a');
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c2_enum_explicit_enum rtl
+@@ M.dpr
+program M;
+type T1 = (x, y); T2 = (a = y);
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'T1'
+
+### c2_enum_explicit_over64 rtl
+@@ M.dpr
+program M;
+type TE = (a = $10000000000000000);
+begin
+end.
+=~ M.dpr(2) E2102 Integer constant too large
+
+### c2_enum_arith rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  E := a + 1;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(5) H2077
+
+### c2_enum_inc_dec rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c);
+var E: TE;
+begin
+  Inc(E);
+  Dec(E, 2);
+  E := Succ(E);
+end.
+=~ M.dpr(5) H2077 Value assigned to 'E' never used
+=~ M.dpr(6) H2077 Value assigned to 'E' never used
+== M.dpr(7) H2077 Value assigned to 'E' never used
+!! M.dpr(5) W1036
+
+### c2_enum_cmp_other_enum rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var E1: T1; E2: T2;
+begin
+  if E1 = E2 then ;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
+!! M.dpr(5) W1036
+
+### c2_enum_subrange_reversed rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c, d); TS = c..b;
+begin
+end.
+=~ M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_enum_anon_param rtl
+@@ M.dpr
+program M;
+procedure P(E: (a, b));
+begin
+end;
+begin
+end.
+=~ M.dpr(2) E2029 Identifier expected but '(' found
+
+### c2_enum_typed_const_array rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c);
+const N: array[TE] of string = ('A', 'B', 'C');
+const M: array[TE] of string = ('A', 'B');
+begin
+end.
+== M.dpr(4) E2004 Identifier redeclared: 'M'
+=~ M.dpr(4) E2072 Number of elements (2) differs from declaration (3)
+
+### c2_enum_typed_const_array_over rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+const N: array[TE] of string = ('A', 'B', 'C');
+begin
+end.
+=~ M.dpr(3) E2072 Number of elements (3) differs from declaration (2)
+
+### c2_sub_reversed rtl
+@@ M.dpr
+program M;
+type TD = 5..1;
+begin
+end.
+=~ M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_sub_real rtl
+@@ M.dpr
+program M;
+type TD = 0.0..1.0;
+begin
+end.
+=~ M.dpr(2) E2029 Type expected but real constant found
+
+### c2_sub_real_high rtl
+@@ M.dpr
+program M;
+type TD = 0..1.5;
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Int64' and 'Double'
+
+### c2_sub_string_bound rtl
+@@ M.dpr
+program M;
+type TD = 'a'..'zz';
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Char' and 'string'
+
+### c2_sub_mixed_bounds rtl
+@@ M.dpr
+program M;
+type TD = 'a'..5;
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Char' and 'Integer'
+
+### c2_sub_enum_mixed rtl
+@@ M.dpr
+program M;
+type TE = (a, b); TS = a..5;
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'TE' and 'Integer'
+
+### c2_sub_paren_first rtl
+@@ M.dpr
+program M;
+const N = 4;
+type TD = (N)..9;
+begin
+end.
+== M.dpr(3) E2004 Identifier redeclared: 'N'
+!! M.dpr(3) E2029
+
+### c2_sub_bounds_uint64 rtl
+@@ M.dpr
+program M;
+type TD = 0..18446744073709551615;
+var D: TD;
+begin
+  D := 1;
+end.
+=~ M.dpr(2) E2011 Low bound exceeds high bound
+=~ M.dpr(2) W1012 Constant expression violates subrange bounds
+=~ M.dpr(5) E1012 Constant expression violates subrange bounds
+!! M.dpr(5) H2077
+
+### c2_sub_bounds_uint64_neg rtl
+@@ M.dpr
+program M;
+type TD = -1..18446744073709551615;
+begin
+end.
+=~ M.dpr(2) W1012 Constant expression violates subrange bounds
+
+### c2_sub_bool rtl
+@@ M.dpr
+program M;
+type TB = False..True; TC = True..False;
+begin
+end.
+=~ M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_sub_inc_overflow rtl
+@@ M.dpr
+program M;
+type TD = 0..9;
+var D: TD;
+begin
+  D := 9;
+  Inc(D);
+end.
+=~ M.dpr(5) H2077 Value assigned to 'D' never used
+=~ M.dpr(6) H2077 Value assigned to 'D' never used
+
+### c2_sub_of_alias rtl
+@@ M.dpr
+program M;
+type TI = Integer; TD = TI(0)..TI(9);
+begin
+end.
+=~ M.dpr(2) E2029 ';' expected but '(' found
+
+### c2_real_literal_forms rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := 1e10; D := 1E-10; D := 1.5e+3; D := .5; D := 5.; D := 1e;
+end.
+== M.dpr(4) E2029 Expression expected but '.' found
+=~ M.dpr(4) E2053 Syntax error in real number
+!! M.dpr(4) E2066
+
+### c2_real_literal_dot5 rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := .5;
+end.
+== M.dpr(4) E2029 Expression expected but '.' found
+!! M.dpr(4) E2066
+
+### c2_real_literal_exp_bare rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := 1e;
+end.
+=~ M.dpr(4) E2053 Syntax error in real number
+!! M.dpr(4) E2066
+
+### c2_real_succ rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := Succ(D);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) H2077
+
+### c2_real_inc rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  Inc(D);
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(4) W1036
+
+### c2_real_const_array_bound rtl
+@@ M.dpr
+program M;
+const A = 2.5;
+var X: array[0..A] of Byte;
+begin
+end.
+=~ M.dpr(3) E2010 Incompatible types: 'Int64' and 'Comp'
+!! M.dpr(3) H2164
+
+### c2_set_basic rtl
+@@ M.dpr
+program M;
+type TS = set of Byte;
+var S: TS;
+begin
+  S := [1, 2, 3, 10..20];
+  S := S + [5] - [2] * [1, 5];
+  if 5 in S then Include(S, 6);
+  Exclude(S, 6);
+end.
+=~ M.dpr(6) E2015 Operator not applicable to this operand type
+
+### c2_set_of_class rtl
+@@ M.dpr
+program M;
+var S: set of TObject;
+begin
+end.
+=~ M.dpr(2) E2001 Ordinal type required
+!! M.dpr(2) H2164
+
+### c2_set_of_subrange_reverse rtl
+@@ M.dpr
+program M;
+var S: set of 9..0;
+begin
+end.
+=~ M.dpr(2) E2011 Low bound exceeds high bound
+!! M.dpr(2) H2164
+
+### c2_set_literal_wrong_type rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  S := ['a'];
+end.
+=~ M.dpr(4) E2008 Incompatible types
+
+### c2_set_literal_wrong_enum rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var S: set of T1;
+begin
+  S := [c];
+end.
+=~ M.dpr(5) E2008 Incompatible types
+
+### c2_set_literal_mixed_enum rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var S: set of T1;
+begin
+  S := [a, c];
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
+
+### c2_set_assign_other_enum rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var S: set of T1; T: set of T2;
+begin
+  S := T;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+
+### c2_set_ops_div rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A, B: TS;
+begin
+  A := A / B;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_mul_int rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A: TS;
+begin
+  A := A * 2;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_plus_elem rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A: TS;
+begin
+  A := A + 3;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+
+### c2_set_ops_xor rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A, B: TS;
+begin
+  A := A xor B;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_and rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A, B: TS;
+begin
+  A := A and B;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_or rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A, B: TS;
+begin
+  A := A or B;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_not rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A: TS;
+begin
+  A := not A;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_neg rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A: TS;
+begin
+  A := -A;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_ops_shl rtl
+@@ M.dpr
+program M;
+type TS = set of 0..9;
+var A: TS;
+begin
+  A := A shl 1;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c2_set_in_wrong_type rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  if 'a' in S then ;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'Byte'
+!! M.dpr(4) W1050
+
+### c2_set_in_enum_wrong rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var S: set of T1;
+begin
+  if c in S then ;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'T2' and 'T1'
+
+### c2_set_in_nonset rtl
+@@ M.dpr
+program M;
+var I, J: Integer;
+begin
+  if I in J then ;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) W1036
+
+### c2_set_in_array rtl
+@@ M.dpr
+program M;
+var A: array[0..3] of Integer; I: Integer;
+begin
+  if I in A then ;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) W1036
+
+### c2_set_in_string rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  if C in S then ;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) W1036
+!! M.dpr(4) W1050
+
+### c2_set_include_exclude rtl
+@@ M.dpr
+program M;
+var S: set of Byte; T: set of 0..9; I: Integer; C: Char;
+begin
+  Include(S, 1); Exclude(S, 1);
+  Include(T, 5);
+  Include(T, 50);
+  Include(S, I);
+  Include(S, C);
+end.
+=~ M.dpr(8) E2010 Incompatible types: 'Byte' and 'Char'
+!! M.dpr(7) W1036
+!! M.dpr(8) W1036
+
+### c2_set_include_nonvar rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  Include([1], 2);
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(2) H2164
+
+### c2_set_include_one_arg rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  Include(S);
+end.
+=~ M.dpr(4) E2035 Not enough actual parameters
+
+### c2_set_param_value rtl
+@@ M.dpr
+program M;
+type TS = set of Byte;
+procedure P(S: TS);
+begin
+  if 1 in S then ;
+end;
+begin
+  P([1, 2]);
+  P([]);
+  P(['a']);
+end.
+=~ M.dpr(10) E2010 Incompatible types: 'TS' and 'Set'
+
+### c2_set_param_open rtl
+@@ M.dpr
+program M;
+procedure P(const S: set of Byte);
+begin
+end;
+begin
+  P([1, 2]);
+end.
+=~ M.dpr(2) E2029 Identifier expected but 'SET' found
+=~ M.dpr(6) E2010 Incompatible types: 'Byte' and 'Set'
+
+### c2_set_for_in_wrong_var rtl
+@@ M.dpr
+program M;
+var S: set of Byte; C: Char;
+begin
+  for C in S do ;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'Byte'
+
+### c2_set_case_set_selector rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  case S of
+    1: ;
+  end;
+end.
+=~ M.dpr(4) E2001 Ordinal type required
+
+### c2_set_succ rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  S := Succ(S);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+
+### c2_set_cast rtl
+@@ M.dpr
+program M;
+var S: set of Byte; B: Byte;
+begin
+  S := set of Byte(B);
+  B := Byte(S);
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
+== M.dpr(4) E2029 Expression expected but 'SET' found
+=~ M.dpr(5) E2089 Invalid typecast
+
+### c2_set_cast_to_byte rtl
+@@ M.dpr
+program M;
+var S: set of 0..7; B: Byte;
+begin
+  B := Byte(S);
+  S := S(B);
+end.
+=~ M.dpr(5) E2066 Missing operator or semicolon
+
+### c2_set_lit_to_proc_var rtl
+@@ M.dpr
+program M;
+var P: procedure;
+begin
+  P := [1];
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Procedure' and 'Set'
+!! M.dpr(4) H2077
+
+### c2_set_plus_string rtl
+@@ M.dpr
+program M;
+var S: set of Byte; Str: string;
+begin
+  Str := S + 'a';
+end.
+=~ M.dpr(4) E2008 Incompatible types
+
+### c2_set_ord_card rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  if Ord(S) = 0 then ;
+  if Low(S) = 0 then ;
+  if High(S) = 255 then ;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2008 Incompatible types
+
+### c2_set_assign_lit_to_int rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := [1];
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Set'
+!! M.dpr(4) H2077
+
+### c2_alias_distinct_non_type rtl
+@@ M.dpr
+program M;
+type TI = type 5;
+begin
+end.
+=~ M.dpr(2) E2029 Identifier expected but number found
+
+### c2_alias_distinct_with_arg rtl
+@@ M.dpr
+program M;
+type TI = type Integer(5);
+begin
+end.
+=~ M.dpr(2) E2029 ';' expected but '(' found
+
+### c2_alias_self rtl
+@@ M.dpr
+program M;
+type TI = TI;
+begin
+end.
+=~ M.dpr(2) E2086 Type 'TI' is not yet completely defined
+
+### c2_alias_hint_dup rtl
+@@ M.dpr
+program M;
+type TD = Integer deprecated deprecated;
+var X: TD;
+begin
+  X := 1;
+end.
+=~ M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+== M.dpr(3) W1000 Symbol 'TD' is deprecated
+!! M.dpr(5) H2077
+
+### c2_alias_hint_distinct rtl
+@@ M.dpr
+program M;
+type TD = type Integer deprecated;
+var S: TD;
+begin
+  S := 1;
+end.
+=~ M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+!! M.dpr(3) W1000
+!! M.dpr(5) H2077
+
+### c2_alias_hint_unknown rtl
+@@ M.dpr
+program M;
+type TD = Integer deprecatedx;
+begin
+end.
+=~ M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
+== M.dpr(2) E2029 '=' expected but ';' found
+
+### c2_alias_hint_var rtl
+@@ M.dpr
+program M;
+var V: Integer deprecated;
+begin
+  V := 1;
+end.
+=~ M.dpr(4) H2077 Value assigned to 'V' never used
+== M.dpr(4) W1000 Symbol 'V' is deprecated
+
+### c2_compat_proc rtl
+@@ M.dpr
+program M;
+var P: procedure; Q: procedure(X: Integer); R: function: Integer;
+begin
+  P := Q; Q := P; R := P;
+end.
+=~ M.dpr(4) E2009 Incompatible types: 'Parameter lists differ'
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+!! M.dpr(4) H2077
+!! M.dpr(4) W1036
+
+### c2_compat_array rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer; B: array[0..2] of Integer; C: array[0..3] of Integer; D: array[1..3] of Integer;
+begin
+  A := B; A := C; A := D;
+end.
+== M.dpr(4) E2008 Incompatible types
+=~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'array[1..3] of Integer'
+
+### c2_compat_record_anon_diff_decl rtl
+@@ M.dpr
+program M;
+var A: record X: Integer; end; B: record X: Integer; end;
+begin
+  A := B;
+end.
+=~ M.dpr(4) E2010 Incompatible types: ':1' and ':2'
+
+### c2_compat_const_param rtl
+@@ M.dpr
+program M;
+procedure P(const X: Integer); begin end;
+var B: Byte; D: Double;
+begin
+  P(B); P(D); P(1.5);
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'Double'
+!! M.dpr(5) W1036
+
+### c2_compat_value_param_conv rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer); begin end;
+var C: Cardinal; I64: Int64; B: Boolean; Ch: Char; S: string;
+begin
+  P(C); P(I64); P(B); P(Ch); P(S);
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'Boolean'
+=~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+!! M.dpr(5) W1036
+
+### c2_compat_assign_func_result rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+var I: Integer;
+begin
+  F := 5;
+  I := F;
+end.
+=~ M.dpr(5) E2064 Left side cannot be assigned to
+!! M.dpr(6) H2077
+
+### c2_compat_assign_proc_name rtl
+@@ M.dpr
+program M;
+procedure P; begin end;
+var I: Integer;
+begin
+  I := P;
+  P := 1;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+=~ M.dpr(6) E2064 Left side cannot be assigned to
+!! M.dpr(5) H2077
+
+### c2_compat_assign_type_name rtl
+@@ M.dpr
+program M;
+type T = Integer;
+var I: Integer;
+begin
+  I := T;
+end.
+=~ M.dpr(5) E2029 '(' expected but ';' found
+!! M.dpr(5) H2077
+
+### c2_compat_assign_to_type_name rtl
+@@ M.dpr
+program M;
+type T = Integer;
+begin
+  T := 1;
+end.
+=~ M.dpr(4) E2029 '(' expected but ':=' found
+
+### c2_compat_assign_to_literal rtl
+@@ M.dpr
+program M;
+begin
+  5 := 6;
+end.
+=~ M.dpr(3) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I + 1 := 6;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(4) W1036
+
+### c2_compat_assign_to_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+begin
+  F() := 6;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_enum_member rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+begin
+  a := b;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_self_default rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin Self := nil; end;
+begin
+end.
+=~ M.dpr(3) H2077 Value assigned to 'Self' never used
+
+### c2_compat_assign_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin Result := 1; end;
+begin
+end.
+=~ M.dpr(2) E2003 Undeclared identifier: 'Result'
+
+### c3_var_missing_type rtl
+@@ M.dpr
+program M;
+var A;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but ';' found
+=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### c3_var_missing_colon rtl
+@@ M.dpr
+program M;
+var A Integer;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
+=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### c3_var_missing_semicolon rtl
+@@ M.dpr
+program M;
+var A: Integer
+    B: Integer;
+begin
+end.
+=~ M.dpr(3) E1030 Invalid compiler directive: 'B'
+!! M.dpr(3) E2029
+
+### c3_var_type_not_type rtl
+@@ M.dpr
+program M;
+const K = 5;
+var A: K;
+begin
+end.
+=~ M.dpr(3) E2029 '..' expected but ';' found
+
+### c3_var_type_is_var rtl
+@@ M.dpr
+program M;
+var X: Integer; A: X;
+begin
+end.
+=~ M.dpr(2) E2007 Constant or type identifier expected
+
+### c3_var_init_multi_names rtl
+@@ M.dpr
+program M;
+var A, B: Integer = 5;
+begin
+end.
+=~ M.dpr(2) E2196 Cannot initialize multiple variables
+
+### c3_var_init_local rtl
+@@ M.dpr
+program M;
+procedure P;
+var X: Integer = 5;
+begin
+  Writeln(X);
+end;
+begin
+  P;
+end.
+=~ M.dpr(3) E2195 Cannot initialize local variables
+!! M.dpr(5) W1036
+
+### c3_var_init_array_short rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2);
+begin
+end.
+=~ M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_var_init_array_long rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2, 3, 4);
+begin
+end.
+=~ M.dpr(2) E2072 Number of elements (4) differs from declaration (3)
+
+### c3_var_init_dynarray rtl
+@@ M.dpr
+program M;
+var A: array of Integer = (1, 2);
+begin
+end.
+=~ M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_var_init_class rtl
+@@ M.dpr
+program M;
+var O: TObject = nil;
+    P: TObject = TObject.Create;
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c3_var_init_addr rtl
+@@ M.dpr
+program M;
+var A: Integer; P: PInteger = @A;
+begin
+end.
+=~ M.dpr(2) H2164 Variable 'A' is declared but never used in 'M'
+
+### c3_inline_no_type_no_init rtl
+@@ M.dpr
+program M;
+begin
+  var I;
+end.
+=~ M.dpr(3) E2029 ':' expected but ';' found
+
+### c3_inline_infer_nil rtl
+@@ M.dpr
+program M;
+begin
+  var P := nil;
+end.
+=~ M.dpr(3) H2077 Value assigned to 'P' never used
+
+### c3_inline_infer_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin end;
+begin
+  var X := P;
+end.
+=~ M.dpr(4) H2077 Value assigned to 'X' never used
+
+### c3_inline_infer_cast rtl
+@@ M.dpr
+program M;
+begin
+  var A := Byte(5);
+  var B := Int64(5);
+  var C := Char(65);
+  A := 300;
+  B := 5000000000;
+  Writeln(A, B, C);
+end.
+=~ M.dpr(3) H2077 Value assigned to 'A' never used
+=~ M.dpr(4) H2077 Value assigned to 'B' never used
+!! M.dpr(6) E1012
+
+### c3_inline_use_before_decl rtl
+@@ M.dpr
+program M;
+begin
+  Writeln(X);
+  var X := 1;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'X'
+=~ M.dpr(4) E2004 Identifier redeclared: 'X'
+
+### c3_inline_for_real rtl
+@@ M.dpr
+program M;
+begin
+  for var D := 1.5 to 3 do ;
+end.
+=~ M.dpr(3) E2032 For loop control variable must have ordinal type
+
+### c3_inline_as_single_stmt_else rtl
+@@ M.dpr
+program M;
+begin
+  if True then Writeln(1) else var X := 1;
+end.
+=~ M.dpr(4) H2164 Variable 'X' is declared but never used in 'M'
+
+### c3_inline_in_expr_stmt rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := (var X := 1);
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+!! M.dpr(4) E2029
+
+### c3_inline_multi_names_init rtl
+@@ M.dpr
+program M;
+begin
+  var A, B := 1;
+end.
+=~ M.dpr(3) E2196 Cannot initialize multiple variables
+!! M.dpr(3) H2077
+
+### c3_inline_multi_names_typed_init rtl
+@@ M.dpr
+program M;
+begin
+  var A, B: Integer := 1;
+end.
+=~ M.dpr(3) E2196 Cannot initialize multiple variables
+!! M.dpr(3) H2077
+
+### c3_inline_in_method rtl
+@@ M.dpr
+program M;
+type C = class function M: Integer; end;
+function C.M: Integer;
+begin
+  var X := 5;
+  Result := X + Self.ClassName.Length;
+end;
+begin
+end.
+=~ M.dpr(6) E2018 Record, object or class type required
+
+### c3_inline_const_as_array_bound rtl
+@@ M.dpr
+program M;
+begin
+  const N = 3;
+  var A: array[0..N] of Integer;
+  A[0] := 1;
+  Writeln(A[0]);
+end.
+=~ M.dpr(4) E2026 Constant expression expected
+!! M.dpr(3) H2077
+
+### c3_inline_goto_over rtl
+@@ M.dpr
+program M;
+label L;
+begin
+  goto L;
+  var X := 1;
+  L: Writeln(X);
+end.
+=~ M.dpr(7) W1036 Variable 'X' might not have been initialized
+
+### c3_inline_var_attr rtl
+@@ M.dpr
+program M;
+begin
+  var [Weak] X := TObject.Create;
+end.
+=~ M.dpr(3) H2077 Value assigned to 'X' never used
+
+### c3_inline_var_keyword_name rtl
+@@ M.dpr
+program M;
+begin
+  var begin := 1;
+end.
+== M.dpr(3) E2029 Identifier expected but 'BEGIN' found
+=~ M.dpr(4) E2018 Record, object or class type required
+=~ M.dpr(6) E2029 'END' expected but end of file found
+!! M.dpr(3) E2066
+!! M.dpr(4) E2029
+!! M.dpr(5) E2029
+
+### c3_inline_var_name_is_var_type rtl
+@@ M.dpr
+program M;
+begin
+  var T := 5;
+  var T2: T;
+end.
+=~ M.dpr(4) E2622 Type identifier expected
+!! M.dpr(3) H2077
+
+### c3_inline_init_overload_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer); overload; begin end;
+procedure P(X: string); overload; begin end;
+begin
+  var Y := P(1);
+end.
+=~ M.dpr(5) E2639 Couldn't infer variable type from procedure result
+
+### c3_inline_infer_pointer rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  var P := @I;
+  var Q := PInteger(@I);
+  Q^ := 1;
+  P^ := 1;
+end.
+=~ M.dpr(7) E2015 Operator not applicable to this operand type
+
+### c3_inline_infer_arith rtl
+@@ M.dpr
+program M;
+var A: Byte; B: Word; C: Integer; D: Cardinal; E: Int64;
+begin
+  var X1 := A + A;
+  var X2 := A + B;
+  var X3 := C + D;
+  var X4 := D + D;
+  var X5 := E + D;
+  X1 := 300;
+  X3 := 5000000000;
+  Writeln(X1, X2, X3, X4, X5);
+end.
+== M.dpr(4) H2077 Value assigned to 'X1' never used
+=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
+== M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'X3' never used
+== M.dpr(6) W1024 Combining signed and unsigned types - widened both operands
+=~ M.dpr(6) W1036 Variable 'C' might not have been initialized
+=~ M.dpr(6) W1036 Variable 'D' might not have been initialized
+== M.dpr(8) W1036 Variable 'E' might not have been initialized
+!! M.dpr(7) W1036
+
+### c3_abs_address_const rtl
+@@ M.dpr
+program M;
+const Addr = $2000;
+var B: Integer absolute Addr;
+begin
+end.
+=~ M.dpr(3) E2088 Variable name expected
+
+### c3_abs_to_const rtl
+@@ M.dpr
+program M;
+const K = 5;
+var B: Integer absolute K;
+begin
+end.
+=~ M.dpr(3) E2088 Variable name expected
+
+### c3_abs_to_self rtl
+@@ M.dpr
+program M;
+var B: Integer absolute B;
+begin
+end.
+=~ M.dpr(2) E2088 Variable name expected
+
+### c3_abs_to_field rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+var V: R; B: Integer absolute V.X;
+begin
+end.
+=~ M.dpr(3) H2164 Variable 'V' is declared but never used in 'M'
+
+### c3_abs_multi_names rtl
+@@ M.dpr
+program M;
+var A: Integer; B, C: Integer absolute A;
+begin
+end.
+=~ M.dpr(2) H2164 Variable 'C' is declared but never used in 'M'
+
+### c3_abs_threadvar rtl
+@@ M.dpr
+program M;
+var A: Integer;
+threadvar T: Integer absolute A;
+begin
+end.
+=~ M.dpr(3) E2190 Thread local variables cannot be ABSOLUTE
+
+### c3_abs_no_type rtl
+@@ M.dpr
+program M;
+var A: Integer; B absolute A;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but identifier 'absolute' found
+=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
+!! M.dpr(2) E2003
+
+### c3_tv_in_record rtl
+@@ M.dpr
+program M;
+type R = record
+  threadvar T: Integer;
+end;
+begin
+end.
+== M.dpr(3) E2029 'END' expected but 'THREADVAR' found
+=~ M.dpr(4) E2029 '.' expected but ';' found
+
+### c3_tv_missing_type rtl
+@@ M.dpr
+program M;
+threadvar T;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but ';' found
+=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### c3_tv_absolute rtl
+@@ M.dpr
+program M;
+threadvar T: Integer;
+var A: Integer absolute T;
+begin
+end.
+=~ M.dpr(3) E2088 Variable name expected
+
+### c3_tv_is_identifier rtl
+@@ M.dpr
+program M;
+var threadvar: Integer;
+begin
+  threadvar := 1; Writeln(threadvar);
+end.
+== M.dpr(2) E2029 Identifier expected but 'THREADVAR' found
+== M.dpr(4) E2029 '..' expected but ';' found
+== M.dpr(4) E2029 Identifier expected but ')' found
+== M.dpr(4) E2029 Statement expected but 'THREADVAR' found
+=~ M.dpr(5) E2029 Type expected but 'END' found
+
+### c3_const_forward_ref rtl
+@@ M.dpr
+program M;
+const A = B + 1; B = 2;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'B'
+=~ M.dpr(2) E2004 Identifier redeclared: 'B'
+
+### c3_const_self_ref rtl
+@@ M.dpr
+program M;
+const A = A + 1;
+begin
+end.
+=~ M.dpr(2) E2003 Undeclared identifier: 'A'
+
+### c3_const_intrinsics_copy rtl
+@@ M.dpr
+program M;
+const
+  A = Copy('abcdef', 2, 3);
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c3_const_intrinsics_arith_fn rtl
+@@ M.dpr
+program M;
+const
+  A = Odd(5);
+  B = Ord(True);
+  C = Ord(False);
+  D = Pred(10);
+  E = Chr(Ord('a') + 1);
+  F = SizeOf(Char) * 2;
+var X: array[0..A.ToInteger] of Byte;
+begin
+end.
+=~ M.dpr(10) E2029 Type expected but 'BEGIN' found
+=~ M.dpr(9) E2018 Record, object or class type required
+=~ M.dpr(9) E2029 ',' or ':' expected but ';' found
+!! M.dpr(9) H2164
+
+### c3_const_char_vs_string rtl
+@@ M.dpr
+program M;
+const A = 'a'; B = 'ab'; C = #65; D = 'a' + 'b';
+var Ch: Char; S: string;
+begin
+  Ch := A; S := A; S := B; Ch := C; Ch := B; Ch := D;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Char' and 'string'
+!! M.dpr(5) H2077
+
+### c3_const_string_index rtl
+@@ M.dpr
+program M;
+const S = 'abc'; C = S[1];
+begin
+end.
+=~ M.dpr(2) E2026 Constant expression expected
+
+### c3_const_string_index_range rtl
+@@ M.dpr
+program M;
+const S = 'abc'; C = S[5];
+begin
+end.
+=~ M.dpr(2) E2026 Constant expression expected
+
+### c3_const_addr rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A = @V;
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c3_const_float_to_int_bound rtl
+@@ M.dpr
+program M;
+const A = 7 / 2;
+var X: array[0..A] of Byte;
+begin
+end.
+=~ M.dpr(3) E2010 Incompatible types: 'Int64' and 'Double'
+!! M.dpr(3) H2164
+
+### c3_const_true_addr rtl
+@@ M.dpr
+program M;
+const A = 5;
+var P: PInteger;
+begin
+  P := @A;
+end.
+=~ M.dpr(5) E2036 Variable required
+!! M.dpr(5) H2077
+
+### c3_const_typed_array rtl
+@@ M.dpr
+program M;
+const A: array[0..2] of Integer = (1, 2, 3); S: array[0..1] of string = ('a', 'b');
+var I: Integer;
+begin
+  I := A[1];
+  A[0] := 5;
+end.
+=~ M.dpr(6) E2064 Left side cannot be assigned to
+!! M.dpr(5) H2077
+
+### c3_const_typed_array_short rtl
+@@ M.dpr
+program M;
+const A: array[0..2] of Integer = (1, 2);
+begin
+end.
+=~ M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_const_typed_array_long rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2, 3);
+begin
+end.
+=~ M.dpr(2) E2072 Number of elements (3) differs from declaration (2)
+
+### c3_const_typed_array_nested_flat rtl
+@@ M.dpr
+program M;
+const A: array[0..1, 0..1] of Integer = (1, 2, 3, 4);
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
+
+### c3_const_typed_array_dyn rtl
+@@ M.dpr
+program M;
+const A: array of Integer = (1, 2);
+begin
+end.
+=~ M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_const_typed_array_open_nonconst rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..1] of Integer = (1, V);
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c3_const_typed_array_wrong_elem rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 'x');
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c3_const_typed_array_empty rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = ();
+begin
+end.
+=~ M.dpr(2) E2029 Expression expected but ')' found
+
+### c3_const_typed_array_trailing_comma rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2, );
+begin
+end.
+=~ M.dpr(2) E2029 Expression expected but ')' found
+
+### c3_const_typed_array_missing_paren rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2;
+begin
+end.
+=~ M.dpr(2) E2029 ')' expected but ';' found
+== M.dpr(3) E2029 ';' expected but 'BEGIN' found
+
+### c3_const_typed_array_string_long rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Char = 'abc';
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Char' and 'string'
+
+### c3_const_typed_record_dup_field rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (X: 1; X: 2; Y: 3);
+begin
+end.
+=~ M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_order rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (Y: 1; X: 2);
+begin
+end.
+=~ M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_positional rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (1, 2);
+begin
+end.
+=~ M.dpr(3) E2029 ')' expected but number found
+
+### c3_const_typed_record_wrong_type rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+const C: R = (X: 'a');
+begin
+end.
+=~ M.dpr(3) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c3_const_typed_record_no_colon rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+const C: R = (X 1);
+begin
+end.
+== M.dpr(3) E2029 ':' expected but number found
+!! M.dpr(3) E2003
+
+### c3_const_typed_record_variant_both rtl
+@@ M.dpr
+program M;
+type R = record case Boolean of True: (A: Integer); False: (B: Byte); end;
+const C: R = (A: 5; B: 1);
+begin
+end.
+=~ M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_set_nonset rtl
+@@ M.dpr
+program M;
+const S: set of Byte = 5;
+begin
+end.
+=~ M.dpr(2) E2010 Incompatible types: 'Set' and 'Integer'
+
+### c3_const_typed_pointer_addr_of_var rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const P: PInteger = @V;
+begin
+end.
+=~ M.dpr(2) H2164 Variable 'V' is declared but never used in 'M'
+
+### c3_const_typed_proc_mismatch rtl
+@@ M.dpr
+program M;
+procedure Pr(X: Integer); begin end;
+const P: procedure = Pr;
+begin
+end.
+=~ M.dpr(3) E2009 Incompatible types: 'Parameter lists differ'
+
+### c3_const_typed_class_create rtl
+@@ M.dpr
+program M;
+const O: TObject = TObject.Create;
+begin
+end.
+=~ M.dpr(2) E2026 Constant expression expected
+
+### c3_const_typed_variant rtl
+@@ M.dpr
+program M;
+const V: Variant = 5;
+begin
+end.
+=~ M.dpr(2) E2071 This type cannot be initialized
+
+### c3_const_arg_missing_semicolon rtl
+@@ M.dpr
+program M;
+const A = 1
+begin
+end.
+=~ M.dpr(3) E2066 Missing operator or semicolon
+!! M.dpr(3) E2029
+
+### c3_const_keyword_name rtl
+@@ M.dpr
+program M;
+const begin = 1;
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but 'BEGIN' found
+=~ M.dpr(4) E2018 Record, object or class type required
+=~ M.dpr(6) E2029 'END' expected but end of file found
+!! M.dpr(2) E2066
+!! M.dpr(4) E2029
+!! M.dpr(5) E2029
+
+### c3_const_as_type rtl
+@@ M.dpr
+program M;
+const A = 5;
+var X: A;
+begin
+end.
+=~ M.dpr(3) E2029 '..' expected but ';' found
+
+### c3_const_type_as_value rtl
+@@ M.dpr
+program M;
+type T = Integer;
+const A = T;
+begin
+end.
+=~ M.dpr(3) E2029 '(' expected but ';' found
+=~ M.dpr(4) E2066 Missing operator or semicolon
+
+### c3_const_unit_value rtl
+@@ M.dpr
+program M;
+const A = System;
+begin
+end.
+=~ M.dpr(2) E2029 '.' expected but ';' found
+!! M.dpr(2) E2003
+
+### c3_const_hint_dup rtl
+@@ M.dpr
+program M;
+const K = 5 deprecated deprecated;
+begin
+end.
+=~ M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### c3_rs_length rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'abc';
+const N = Length(R1);
+begin
+end.
+=~ M.dpr(3) E2026 Constant expression expected
+
+### c3_rs_typed rtl
+@@ M.dpr
+program M;
+resourcestring R1: string = 'abc';
+begin
+end.
+=~ M.dpr(2) E2029 '=' expected but ':' found
+
+### c3_rs_ansi_typed rtl
+@@ M.dpr
+program M;
+resourcestring R1: AnsiString = 'abc';
+begin
+end.
+=~ M.dpr(2) E2029 '(' expected but '=' found
+=~ M.dpr(2) E2029 '=' expected but ':' found
+
+### c3_rs_in_class rtl
+@@ M.dpr
+program M;
+type C = class
+  resourcestring R = 'abc';
+end;
+begin
+end.
+=~ M.dpr(3) E2029 'END' expected but 'RESOURCESTRING' found
+=~ M.dpr(4) E2029 '.' expected but ';' found
+
+### c3_rs_missing_value rtl
+@@ M.dpr
+program M;
+resourcestring R1;
+begin
+end.
+== M.dpr(2) E2029 '=' expected but ';' found
+=~ M.dpr(3) E2029 Expression expected but 'BEGIN' found
+
+### c3_rs_missing_semicolon rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a'
+begin
+end.
+=~ M.dpr(3) E2066 Missing operator or semicolon
+!! M.dpr(3) E2029
+
+### c3_rs_is_identifier rtl
+@@ M.dpr
+program M;
+var resourcestring: Integer;
+begin
+  resourcestring := 1;
+  Writeln(resourcestring);
+end.
+== M.dpr(2) E2029 Identifier expected but ':' found
+== M.dpr(2) E2029 Identifier expected but 'RESOURCESTRING' found
+=~ M.dpr(3) E2029 Expression expected but 'BEGIN' found
+== M.dpr(4) E2029 Identifier expected but ':=' found
+== M.dpr(4) E2029 Statement expected but 'RESOURCESTRING' found
+== M.dpr(5) E2029 '=' expected but '(' found
+== M.dpr(5) E2029 Identifier expected but ')' found
+
+### c3_rs_concat_int rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a' + 5;
+begin
+end.
+=~ M.dpr(2) E2008 Incompatible types
+!! M.dpr(2) E2010
+
+### c3_rs_in_set_case rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a';
+var S: string;
+begin
+  case S of
+    R1: ;
+  end;
+end.
+== M.dpr(5) E2001 Ordinal type required
+=~ M.dpr(6) E2026 Constant expression expected
+
+### c3_rs_widestring_assign rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a';
+var W: WideString; A: AnsiString; P: PChar;
+begin
+  W := R1; A := R1; P := PChar(R1);
+  P := R1;
+end.
+== M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+=~ M.dpr(6) E2010 Incompatible types: 'PWideChar' and 'string'
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c3_scope_param_dup rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer; X: string);
+begin
+end;
+begin
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'X'
+=~ M.dpr(3) E2004 Identifier redeclared: 'X'
+
+### c3_scope_param_dup_case rtl
+@@ M.dpr
+program M;
+procedure P(Abc: Integer; ABC: Integer);
+begin
+end;
+begin
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'Abc'
+=~ M.dpr(3) E2004 Identifier redeclared: 'ABC'
+
+### c3_scope_use_before_decl_type rtl
+@@ M.dpr
+program M;
+var X: T;
+type T = Integer;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'T'
+=~ M.dpr(3) E2004 Identifier redeclared: 'T'
+
+### c3_scope_type_forward_class rtl
+@@ M.dpr
+program M;
+type A = class B: B; end; B = class end;
+begin
+end.
+=~ M.dpr(2) E2003 Undeclared identifier: 'B'
+=~ M.dpr(2) E2004 Identifier redeclared: 'B'
+
+### c3_scope_unit_qualified_name rtl
+@@ M.dpr
+program M;
+var Integer: Integer;
+begin
+end.
+=~ M.dpr(2) E2007 Constant or type identifier expected
+
+### c3_scope_qualified_system_name rtl
+@@ M.dpr
+program M;
+var X: System.Integer;
+begin
+  System.Writeln(X);
+  X := System.Length('abc');
+end.
+=~ M.dpr(4) W1036 Variable 'X' might not have been initialized
+=~ M.dpr(5) H2077 Value assigned to 'X' never used
+
+### c3_scope_qualified_shadowed_call rtl
+@@ M.dpr
+program M;
+var Length: Integer;
+begin
+  Length := Length('abc');
+end.
+=~ M.dpr(4) E2066 Missing operator or semicolon
+!! M.dpr(4) H2077
+
+### c3_scope_proc_vs_var_same_name_call rtl
+@@ M.dpr
+program M;
+var Writeln: Integer;
+begin
+  Writeln('x');
+end.
+=~ M.dpr(4) E2066 Missing operator or semicolon
+!! M.dpr(4) W1036
+
+### c3_scope_self_outside rtl
+@@ M.dpr
+program M;
+begin
+  Self := nil;
+end.
+=~ M.dpr(3) E2003 Undeclared identifier: 'Self'
+
+### c3_scope_result_outside rtl
+@@ M.dpr
+program M;
+begin
+  Result := 1;
+end.
+=~ M.dpr(3) E2003 Undeclared identifier: 'Result'
+
+### c3_scope_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P;
+begin
+  Result := 1;
+end;
+begin
+end.
+=~ M.dpr(4) E2003 Undeclared identifier: 'Result'
+
+### c3_scope_forward_missing_body rtl
+@@ M.dpr
+program M;
+procedure A; forward;
+begin
+  A;
+end.
+=~ M.dpr(2) E2065 Unsatisfied forward or external declaration: 'A'
+
+### c3_scope_intf_cannot_see_impl rtl
+@@ M.dpr
+unit M;
+interface
+var Pub: Integer = Priv;
+implementation
+const Priv = 5;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Priv'
+=~ M.dpr(5) E2004 Identifier redeclared: 'Priv'
+
+### c3_scope_type_used_as_var_decl_in_proc rtl
+@@ M.dpr
+program M;
+type T = Integer;
+procedure P;
+var T: T;
+begin
+end;
+begin
+end.
+=~ M.dpr(4) E2007 Constant or type identifier expected
+
+### c3_scope_class_method_calls_global_same_name rtl
+@@ M.dpr
+program M;
+type C = class procedure Foo(X: Integer); end;
+procedure Foo(X: string); begin end;
+procedure C.Foo(X: Integer); begin Foo('a'); end;
+begin
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c3_scope_for_var_const rtl
+@@ M.dpr
+program M;
+const I = 1;
+begin
+  for I := 1 to 3 do ;
+end.
+=~ M.dpr(4) E1019 For loop control variable must be simple local variable
+
+### c3_unused_var_asm rtl
+@@ M.dpr
+program M;
+procedure P;
+var X: Integer;
+begin
+  asm
+    nop
+  end;
+end;
+begin
+  P;
+end.
+=~ M.dpr(5) E1025 Unsupported language feature: 'ASM'
+=~ M.dpr(5) E2029 ';' expected but 'ASM' found
+=~ M.dpr(7) E2029 '.' expected but ';' found
+=~ M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
+!! M.dpr(3) H2164
+
+### c4_prec_not_binds_tight rtl
+@@ M.dpr
+program M;
+var A, B: Boolean; I: Integer;
+begin
+  A := not B and A;
+  I := -I * 2;
+  I := - 2 ** 2;
+end.
+== M.dpr(6) E2029 Expression expected but '*' found
+!! M.dpr(6) E2066
+
+### c4_prec_and_vs_rel rtl
+@@ M.dpr
+program M;
+var A, B: Integer;
+begin
+  if A > 0 and B > 0 then ;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_prec_or_vs_eq rtl
+@@ M.dpr
+program M;
+var A, B: Integer;
+begin
+  if A = 1 or B = 2 then ;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_prec_shl_with_mul rtl
+@@ M.dpr
+program M;
+var I, A: Integer;
+begin
+  I := A shl 2 + 1;
+  I := 1 + A shl 2;
+  I := A * 2 shl 1;
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_prec_rel_chain rtl
+@@ M.dpr
+program M;
+var A, B, C: Integer;
+begin
+  if A < B < C then ;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_prec_in_vs_and rtl
+@@ M.dpr
+program M;
+var S: set of Byte; B: Byte; X: Boolean;
+begin
+  X := B in S and True;
+  X := (B in S) and True;
+  X := B in S = True;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_prec_not_is rtl
+@@ M.dpr
+program M;
+var O: TObject; X: Boolean;
+begin
+  X := not O is TObject;
+  X := not (O is TObject);
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_prec_at_vs_ops rtl
+@@ M.dpr
+program M;
+var I: Integer; P: PInteger;
+begin
+  P := @I;
+  P := PInteger(@I);
+  I := @I;
+end.
+=~ M.dpr(6) E2010 Incompatible types: 'Integer' and 'Pointer'
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_prec_caret rtl
+@@ M.dpr
+program M;
+var P: PInteger; I: Integer;
+begin
+  I := P^ + 1;
+  I := -P^;
+  I := P^ * P^;
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_prec_caret_chain rtl
+@@ M.dpr
+program M;
+type PP = ^PInteger;
+var P: PP; I: Integer;
+begin
+  I := P^^;
+  I := P^^ + 1;
+end.
+== M.dpr(5) H2077 Value assigned to 'I' never used
+=~ M.dpr(5) W1036 Variable 'P' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_arith_string_plus_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  S := S + I;
+end.
+== M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_arith_char_plus_int rtl
+@@ M.dpr
+program M;
+var C: Char; I: Integer;
+begin
+  C := C + 1;
+end.
+== M.dpr(4) E2008 Incompatible types
+=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_arith_char_plus_char rtl
+@@ M.dpr
+program M;
+var C: Char; S: string;
+begin
+  S := C + C;
+  C := C + C;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Char' and 'string'
+!! M.dpr(4) W1036
+!! M.dpr(5) H2077
+
+### c4_arith_ptr_mul rtl
+@@ M.dpr
+program M;
+var P: PChar;
+begin
+  P := P * 2;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_arith_ptr_pointer_math_on rtl
+@@ M.dpr
+program M;
+{$POINTERMATH ON}
+var P: PInteger;
+begin
+  P := P + 1;
+  P[0] := 1;
+end.
+=~ M.dpr(6) W1036 Variable 'P' might not have been initialized
+!! M.dpr(5) W1036
+
+### c4_arith_enum_plus rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  E := E + 1;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(5) H2077
+
+### c4_arith_enum_compare rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  if E < b then ;
+  if E = 1 then ;
+end.
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(5) W1036
+
+### c4_arith_set_plus rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  S := S + 1;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+
+### c4_arith_nil_plus rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := nil + 1;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_arith_proc_plus rtl
+@@ M.dpr
+program M;
+procedure Pr; begin end;
+var I: Integer;
+begin
+  I := Pr + 1;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(5) H2077
+
+### c4_arith_shift_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE; I: Integer;
+begin
+  I := E shl 1;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_arith_and_ptr rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := P and P;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_arith_and_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  E := E and E;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_arith_not_ptr rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := not P;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_arith_not_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  E := not E;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_arith_neg_ptr rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := -P;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_arith_neg_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE;
+begin
+  E := -E;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_bit_mixed_widths rtl
+@@ M.dpr
+program M;
+var A: Byte; B: Word; C: Cardinal; I: Integer; L: Int64; U: UInt64;
+begin
+  I := A and B; I := A or I; C := C and I; L := C and L; U := U and L; L := I xor C;
+  A := A and 255; A := A and 256; A := A or $FFFF;
+end.
+== M.dpr(4) H2077 Value assigned to 'L' never used
+== M.dpr(4) H2077 Value assigned to 'U' never used
+== M.dpr(4) W1024 Combining signed and unsigned types - widened both operands
+=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
+=~ M.dpr(4) W1036 Variable 'B' might not have been initialized
+=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
+=~ M.dpr(4) W1036 Variable 'L' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'A' never used
+
+### c4_rel_ne_alt rtl
+@@ M.dpr
+program M;
+var A, B: Integer; X: Boolean;
+begin
+  X := A >< B;
+  X := A =< B;
+  X := A => B;
+end.
+== M.dpr(4) E2029 Expression expected but '<' found
+== M.dpr(5) E2029 Expression expected but '<' found
+== M.dpr(6) E2029 Expression expected but '>' found
+!! M.dpr(4) E2066
+!! M.dpr(5) E2066
+!! M.dpr(6) E2066
+
+### c4_rel_spaced_ops rtl
+@@ M.dpr
+program M;
+var A, B: Integer; X: Boolean;
+begin
+  X := A < > B;
+  X := A < = B;
+  X := A > = B;
+end.
+== M.dpr(4) E2029 Expression expected but '>' found
+== M.dpr(5) E2029 Expression expected but '=' found
+== M.dpr(6) E2029 Expression expected but '=' found
+!! M.dpr(4) E2066
+!! M.dpr(5) E2066
+!! M.dpr(6) E2066
+
+### c4_rel_int_char rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Char; X: Boolean;
+begin
+  X := I = C;
+  X := C = 65;
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
+=~ M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_rel_ptr_int rtl
+@@ M.dpr
+program M;
+var P: Pointer; X: Boolean;
+begin
+  X := P = 0;
+  X := P = 1;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_rel_ptr_nil_order rtl
+@@ M.dpr
+program M;
+var P: Pointer; X: Boolean;
+begin
+  X := P > nil;
+  X := nil = nil;
+  X := nil < nil;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+=~ M.dpr(6) E2015 Operator not applicable to this operand type
+
+### c4_rel_obj rtl
+@@ M.dpr
+program M;
+var A, B: TObject; X: Boolean;
+begin
+  X := A = B; X := A <> nil; X := A < B;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_rel_obj_unrelated rtl
+@@ M.dpr
+program M;
+type C = class end; D = class end;
+var A: C; B: D; X: Boolean;
+begin
+  X := A = B;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'C' and 'D'
+!! M.dpr(5) H2077
+
+### c4_rel_interface rtl
+@@ M.dpr
+program M;
+type I = interface end; J = interface end;
+var A: I; B: J; X: Boolean;
+begin
+  X := A = A; X := A = nil; X := A = B;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'I' and 'J'
+!! M.dpr(5) H2077
+
+### c4_rel_class_interface rtl
+@@ M.dpr
+program M;
+type I = interface end; C = class(TInterfacedObject, I) end;
+var A: I; B: C; X: Boolean;
+begin
+  X := A = B;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_rel_dynarray rtl
+@@ M.dpr
+program M;
+var A, B: array of Integer; Z: Boolean;
+begin
+  Z := A = B; Z := A = nil; Z := A < B;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_rel_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin end;
+var Q: procedure; Z: Boolean;
+begin
+  Z := Q = nil;
+  Z := @Q = @P;
+  Z := Q = P;
+  Z := Q <> Q;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(7) E2015 Operator not applicable to this operand type
+=~ M.dpr(8) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+!! M.dpr(7) H2077
+!! M.dpr(8) H2077
+
+### c4_rel_method_ref rtl
+@@ M.dpr
+program M;
+var A, B: TProc; Z: Boolean;
+begin
+  Z := A = B;
+  Z := A = nil;
+  Z := Assigned(A);
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'TProc'
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+=~ M.dpr(6) E2008 Incompatible types
+
+### c4_rel_set rtl
+@@ M.dpr
+program M;
+var A, B: set of Byte; Z: Boolean;
+begin
+  Z := A = B; Z := A <> B; Z := A <= B; Z := A >= B;
+  Z := A < B;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_rel_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b); TF = (c, d);
+var E: TE; F: TF; Z: Boolean;
+begin
+  Z := E = b; Z := E < b; Z := E = F;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
+!! M.dpr(5) H2077
+
+### c4_rel_variant rtl
+@@ M.dpr
+program M;
+var V: Variant; Z: Boolean;
+begin
+  Z := V = 1; Z := V = 'a'; Z := V < 2.5; Z := V = nil; Z := V = V;
+end.
+== M.dpr(4) E2008 Incompatible types
+=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+
+### c4_rel_type_name rtl
+@@ M.dpr
+program M;
+var Z: Boolean;
+begin
+  Z := Integer = Integer;
+  Z := TObject = TObject;
+end.
+=~ M.dpr(4) E2029 '(' expected but '=' found
+=~ M.dpr(5) E2066 Missing operator or semicolon
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_rel_const_decided_hint rtl
+@@ M.dpr
+program M;
+var B: Byte; Z: Boolean;
+begin
+  Z := B > 255; Z := B >= 0; Z := B < 0; Z := B <= 255; Z := B = 300; Z := B <> 300; Z := B < 256;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+=~ M.dpr(4) W1036 Variable 'B' might not have been initialized
+
+### c4_rel_const_decided_signed rtl
+@@ M.dpr
+program M;
+var S: ShortInt; Z: Boolean;
+begin
+  Z := S > 127; Z := S >= -128; Z := S < -128; Z := S <= 127; Z := S = 200; Z := S > 200;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+=~ M.dpr(4) W1036 Variable 'S' might not have been initialized
+
+### c4_rel_const_decided_card rtl
+@@ M.dpr
+program M;
+var C: Cardinal; Z: Boolean;
+begin
+  Z := C >= 0; Z := C < 0; Z := C = -1; Z := C > -1;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### c4_rel_sign_mismatch rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Cardinal; Z: Boolean;
+begin
+  Z := I < C; Z := I = C; Z := C > I;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
+=~ M.dpr(4) W1036 Variable 'I' might not have been initialized
+
+### c4_rel_in_not rtl
+@@ M.dpr
+program M;
+type TS = set of Byte;
+var B: Byte; S: TS; Z: Boolean;
+begin
+  Z := not (B in S);
+  Z := B not in S;
+end.
+== M.dpr(5) H2077 Value assigned to 'Z' never used
+=~ M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'Z' never used
+
+### c4_set_ops_diff_enum rtl
+@@ M.dpr
+program M;
+type A = (a1, a2); B = (b1, b2);
+var S: set of A; T: set of B;
+begin
+  S := S + T;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'A' and 'B'
+
+### c4_set_ops_elem_type_mismatch rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  S := S + ['a'];
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Byte' and 'AnsiChar'
+
+### c4_str_concat_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  S := 'a' + I;
+  S := I + 'a';
+  S := 'a' + IntToStr(I);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2008 Incompatible types
+== M.dpr(6) E2003 Undeclared identifier: 'IntToStr'
+!! M.dpr(4) E2010
+!! M.dpr(5) E2010
+
+### c4_str_concat_bool rtl
+@@ M.dpr
+program M;
+var S: string; B: Boolean;
+begin
+  S := 'a' + B;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) E2010
+
+### c4_str_concat_real rtl
+@@ M.dpr
+program M;
+var S: string; D: Double;
+begin
+  S := 'a' + D;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) E2010
+
+### c4_str_concat_nil rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := 'a' + nil;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+
+### c4_str_concat_ptr rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer;
+begin
+  S := 'a' + P;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_str_concat_obj rtl
+@@ M.dpr
+program M;
+var S: string; O: TObject;
+begin
+  S := 'a' + O;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) W1036
+
+### c4_str_concat_dynarray_char rtl
+@@ M.dpr
+program M;
+var S: string; A: array of Char;
+begin
+  S := S + A;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'string' and 'array of Char'
+=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+!! M.dpr(4) E2008
+
+### c4_str_concat_string_to_char rtl
+@@ M.dpr
+program M;
+var C: Char; S: string;
+begin
+  C := S + S;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+!! M.dpr(4) H2077
+
+### c4_str_index rtl
+@@ M.dpr
+program M;
+var S: string; C: Char; A: AnsiString; Sh: ShortString;
+begin
+  C := S[1]; S[1] := 'a'; C := A[1]; A[1] := 'a'; C := Sh[1]; Sh[0] := #3;
+  S[0] := 'a';
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
+=~ M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+!! M.dpr(4) H2077
+
+### c4_str_index_literal rtl
+@@ M.dpr
+program M;
+var C: Char;
+begin
+  C := 'abc'[1];
+  C := 'abc'[4];
+  C := 'abc'[0];
+end.
+=~ M.dpr(6) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_str_index_const rtl
+@@ M.dpr
+program M;
+const S = 'abc';
+var C: Char;
+begin
+  C := S[1]; C := S[4]; C := S[0];
+end.
+=~ M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+!! M.dpr(5) H2077
+
+### c4_str_index_non_ordinal rtl
+@@ M.dpr
+program M;
+var S: string; D: Double;
+begin
+  S[D] := 'a';
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Double'
+!! M.dpr(4) W1036
+
+### c4_str_index_char rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  S[C] := 'a';
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+!! M.dpr(4) W1036
+
+### c4_str_index_neg_const rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S[-1];
+end.
+=~ M.dpr(4) E1012 Constant expression violates subrange bounds
+!! M.dpr(4) H2077
+
+### c4_str_index_two rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S[1, 2];
+end.
+=~ M.dpr(4) E2016 Array type required
+!! M.dpr(4) H2077
+
+### c4_str_index_on_int rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Char;
+begin
+  C := I[1];
+end.
+=~ M.dpr(4) E2016 Array type required
+!! M.dpr(4) H2077
+
+### c4_str_index_on_pointer rtl
+@@ M.dpr
+program M;
+var P: Pointer; C: Char;
+begin
+  C := P[0];
+end.
+=~ M.dpr(4) E2016 Array type required
+!! M.dpr(4) H2077
+
+### c4_str_index_on_pinteger rtl
+@@ M.dpr
+program M;
+var P: PInteger; I: Integer;
+begin
+  I := P[0];
+end.
+=~ M.dpr(4) E2016 Array type required
+!! M.dpr(4) H2077
+
+### c4_str_len_ops rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  I := Length(S) + Length(S + S);
+  I := S.Length;
+  I := 'abc'.Length;
+  I := ('a' + 'b').Length;
+end.
+=~ M.dpr(5) E2018 Record, object or class type required
+=~ M.dpr(6) E2018 Record, object or class type required
+=~ M.dpr(7) E2018 Record, object or class type required
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+!! M.dpr(7) H2077
+
+### c4_str_helper_call rtl
+@@ M.dpr
+program M;
+var S: string; U: string;
+begin
+  U := S.ToUpper;
+  U := 'abc'.ToUpper;
+  U := S.Trim.ToLower;
+end.
+=~ M.dpr(4) E2018 Record, object or class type required
+=~ M.dpr(5) E2018 Record, object or class type required
+=~ M.dpr(6) E2018 Record, object or class type required
+
+### c4_str_literal_newline rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := 'abc
+def';
+end.
+== M.dpr(4) E2052 Unterminated string
+== M.dpr(5) E2066 Missing operator or semicolon
+=~ M.dpr(6) E2014 Statement expected, but expression of type 'Char' found
+!! M.dpr(5) E2003
+!! M.dpr(5) E2052
+
+### c4_str_literal_hash_forms rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := #65; S := #$41; S := #%1000001; S := #65#66; S := 'a'#13'b'; S := #13#10; S := ^A;
+end.
+=~ M.dpr(4) E2026 Constant expression expected
+
+### c4_str_literal_hash_big rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := #1114111;
+  S := #1114112;
+end.
+=~ M.dpr(5) E2038 Illegal character in input file: '?' (#$110000)
+
+### c4_str_literal_multiline_unterminated rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := '''
+    hello
+    ';
+end.
+=~ M.dpr(9) E2029 'END' expected but end of file found
+!! M.dpr(4) E2052
+!! M.dpr(8) E2029
+
+### c4_ptr_addr_of_proc_typed_on rtl
+@@ M.dpr
+program M;
+{$T+}
+procedure Pr(X: Integer); begin end;
+var P: Pointer; Q: procedure(X: Integer); R: procedure;
+begin
+  P := @Pr; Q := @Pr; R := @Pr;
+end.
+=~ M.dpr(6) E2010 Incompatible types: 'Procedure' and 'Pointer'
+!! M.dpr(6) H2077
+
+### c4_ptr_addr_of_const rtl
+@@ M.dpr
+program M;
+const K = 5;
+var P: Pointer;
+begin
+  P := @K;
+end.
+=~ M.dpr(5) E2036 Variable required
+!! M.dpr(5) H2077
+
+### c4_ptr_addr_of_literal rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @5;
+end.
+=~ M.dpr(4) E2036 Variable required
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_of_expr rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  P := @(I + 1);
+end.
+=~ M.dpr(4) E2036 Variable required
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_of_string_lit rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @'abc';
+end.
+=~ M.dpr(4) E2036 Variable required
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_of_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+var P: Pointer;
+begin
+  P := @F;
+  P := @F();
+end.
+=~ M.dpr(6) E2036 Variable required
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_ptr_addr_of_type rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @Integer;
+end.
+=~ M.dpr(4) E2029 '(' expected but ';' found
+=~ M.dpr(5) E2036 Variable required
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_double rtl
+@@ M.dpr
+program M;
+var I: Integer; P: Pointer;
+begin
+  P := @@I;
+end.
+=~ M.dpr(4) E2036 Variable required
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_function rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := Addr(P);
+  P := Addr(Integer);
+end.
+=~ M.dpr(5) E2029 '(' expected but ')' found
+=~ M.dpr(6) E2036 Variable required
+
+### c4_ptr_addr_method rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin end;
+var P: Pointer; O: C;
+begin
+  P := @C.M;
+  P := @O.M;
+end.
+=~ M.dpr(7) E2036 Variable required
+!! M.dpr(6) H2077
+!! M.dpr(7) H2077
+!! M.dpr(7) W1036
+
+### c4_ptr_addr_label rtl
+@@ M.dpr
+program M;
+label L;
+var P: Pointer;
+begin
+  L: P := @L;
+end.
+=~ M.dpr(5) E2029 ':' expected but ';' found
+=~ M.dpr(6) E2029 Expression expected but 'END' found
+!! M.dpr(5) H2077
+
+### c4_ptr_addr_to_non_ptr rtl
+@@ M.dpr
+program M;
+var I: Integer; J: Integer;
+begin
+  J := @I;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Pointer'
+!! M.dpr(4) H2077
+
+### c4_ptr_addr_to_nativeint rtl
+@@ M.dpr
+program M;
+var I: Integer; N: NativeInt;
+begin
+  N := NativeInt(@I);
+  N := @I;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'Int64' and 'Pointer'
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_ptr_addr_to_string rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string;
+begin
+  S := @I;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+
+### c4_ptr_deref_untyped rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  I := P^;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+!! M.dpr(4) H2077
+
+### c4_ptr_deref_nonptr rtl
+@@ M.dpr
+program M;
+var I: Integer; J: Integer;
+begin
+  J := I^;
+end.
+=~ M.dpr(4) E2017 Pointer type required
+!! M.dpr(4) H2077
+
+### c4_ptr_deref_string rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S^;
+end.
+=~ M.dpr(4) E2017 Pointer type required
+!! M.dpr(4) H2077
+
+### c4_ptr_deref_class rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  O^ := nil;
+  O := O^;
+end.
+=~ M.dpr(4) E2017 Pointer type required
+=~ M.dpr(5) E2017 Pointer type required
+!! M.dpr(4) W1036
+!! M.dpr(5) H2077
+
+### c4_ptr_deref_interface rtl
+@@ M.dpr
+program M;
+type I = interface end;
+var X: I;
+begin
+  X := X^;
+end.
+=~ M.dpr(5) E2017 Pointer type required
+
+### c4_ptr_deref_proc rtl
+@@ M.dpr
+program M;
+procedure Pr; begin end;
+var Q: procedure;
+begin
+  Q^;
+end.
+=~ M.dpr(5) E2017 Pointer type required
+!! M.dpr(5) W1036
+
+### c4_ptr_deref_record_ptr rtl
+@@ M.dpr
+program M;
+type PR = ^R; R = record X: Integer; end;
+var P: PR; I: Integer;
+begin
+  I := P^.X;
+  I := P.X;
+  P^.X := 1;
+  P.X := 1;
+end.
+== M.dpr(5) H2077 Value assigned to 'I' never used
+=~ M.dpr(5) W1036 Variable 'P' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'I' never used
+!! M.dpr(7) W1036
+
+### c4_ptr_deref_nil rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := nil^;
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+!! M.dpr(4) H2077
+
+### c4_ptr_deref_double_caret_missing rtl
+@@ M.dpr
+program M;
+var P: PInteger;
+begin
+  P^^ := 1;
+end.
+=~ M.dpr(4) E2017 Pointer type required
+!! M.dpr(4) W1036
+
+### c4_ptr_deref_caret_alone rtl
+@@ M.dpr
+program M;
+begin
+  ^;
+end.
+=~ M.dpr(4) E2014 Statement expected, but expression of type 'Char' found
+
+### c4_ptr_nil_compare rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; C: Char; B: Boolean;
+begin
+  B := I = nil; B := D = nil; B := C = nil;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+!! M.dpr(4) H2077
+
+### c4_ptr_nil_assigned_nonptr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  if Assigned(I) then ;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_ptr_nil_assigned_proc rtl
+@@ M.dpr
+program M;
+var F: procedure; M: TProc;
+begin
+  if Assigned(F) then ; if Assigned(M) then ;
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'M'
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(2) E2003
+
+### c4_ptr_nil_assigned_noarg rtl
+@@ M.dpr
+program M;
+begin
+  if Assigned then ;
+end.
+=~ M.dpr(3) E2029 '(' expected but 'THEN' found
+=~ M.dpr(6) E2029 Statement expected but end of file found
+
+### c4_ptr_zero_compat rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := 0;
+  P := Pointer(0);
+  if P = 0 then ;
+end.
+== M.dpr(4) W1013 Constant 0 converted to NIL
+=~ M.dpr(6) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_ptr_int64_cast rtl
+@@ M.dpr
+program M;
+var P: Pointer; L: Int64; U: UInt64; C: Cardinal;
+begin
+  L := Int64(P); U := UInt64(P); C := Cardinal(P); P := Pointer(L); P := Pointer(C);
+end.
+== M.dpr(4) H2077 Value assigned to 'C' never used
+== M.dpr(4) H2077 Value assigned to 'L' never used
+== M.dpr(4) H2077 Value assigned to 'P' never used
+== M.dpr(4) H2077 Value assigned to 'U' never used
+=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
+
+### c4_ptr_cast_str_ptr rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer; I: Integer; N: NativeInt;
+begin
+  P := Pointer(S); S := string(P); I := Integer(S); N := NativeInt(S);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) H2077
+
+### c4_ptr_cast_proc rtl
+@@ M.dpr
+program M;
+procedure Pr; begin end;
+var P: Pointer; Q: procedure; N: NativeInt;
+begin
+  P := @Pr; Q := procedure(P); N := NativeInt(@Pr); N := NativeInt(Q);
+end.
+== M.dpr(5) E2067 Missing parameter type
+== M.dpr(6) E2029 Declaration expected but 'END' found
+=~ M.dpr(6) E2226 Compilation terminated; too many errors
+!! M.dpr(5) E2029
+
+### c4_ptr_cast_set rtl
+@@ M.dpr
+program M;
+var P: Pointer; S: set of Byte;
+begin
+  P := Pointer(S);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) H2077
+
+### c4_ptr_cast_record rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+var P: Pointer; V: R;
+begin
+  P := Pointer(V);
+end.
+=~ M.dpr(5) E2089 Invalid typecast
+!! M.dpr(5) H2077
+
+### c4_ptr_cast_pchar_char_array rtl
+@@ M.dpr
+program M;
+var A: array[0..9] of Char; P: PChar; B: array[0..9] of AnsiChar; Q: PAnsiChar;
+begin
+  P := PChar(@A); P := PChar(A); P := A; Q := B; Q := PAnsiChar(B); P := B;
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) E2010
+
+### c4_cast_string_char rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := Char(S); S := string(C); C := Char('a'); S := string('a');
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) H2077
+
+### c4_cast_string_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  I := Integer(S); S := string(I);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_string_bool rtl
+@@ M.dpr
+program M;
+var S: string; B: Boolean;
+begin
+  B := Boolean(S); S := string(B);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_string_array rtl
+@@ M.dpr
+program M;
+var S: string; A: array[0..3] of Char;
+begin
+  S := string(A); A := array[0..3] of Char(S);
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'array[0..3] of Char' and 'Set'
+== M.dpr(4) E2029 Expression expected but 'ARRAY' found
+
+### c4_cast_record_record rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end; Q = record Y: Integer; end; Z = record A, B: Integer; end;
+var V: R; W: Q; X: Z;
+begin
+  W := Q(V); V := R(W); X := Z(V);
+end.
+=~ M.dpr(5) E2089 Invalid typecast
+
+### c4_cast_record_int_size_mismatch rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: R; I: Integer;
+begin
+  I := Integer(V);
+end.
+=~ M.dpr(5) E2089 Invalid typecast
+!! M.dpr(5) H2077
+
+### c4_cast_array_record rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: R; A: array[0..1] of Integer;
+begin
+  V := R(A); A := array[0..1] of Integer(V);
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'array[0..1] of Integer' and 'Set'
+== M.dpr(5) E2029 Expression expected but 'ARRAY' found
+
+### c4_cast_array_array_size rtl
+@@ M.dpr
+program M;
+var A: array[0..1] of Integer; B: array[0..2] of Integer;
+begin
+  B := array[0..2] of Integer(A);
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'Set'
+== M.dpr(4) E2029 Expression expected but 'ARRAY' found
+
+### c4_cast_class_as_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; O: TObject;
+begin
+  O := I as TObject;
+  I := O as Integer;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(4) W1036
+!! M.dpr(5) H2077
+
+### c4_cast_class_to_iface rtl
+@@ M.dpr
+program M;
+type I = interface end; C = class(TInterfacedObject, I) end;
+var X: I; O: C;
+begin
+  X := I(O); O := C(X); X := O as I; O := X as C;
+end.
+=~ M.dpr(5) H2077 Value assigned to 'O' never used
+=~ M.dpr(5) W1036 Variable 'O' might not have been initialized
+
+### c4_cast_class_to_iface_unsupported rtl
+@@ M.dpr
+program M;
+type I = interface end; C = class end;
+var X: I; O: C;
+begin
+  X := I(O);
+  X := O as I;
+end.
+=~ M.dpr(5) E2010 Incompatible types: 'I' and 'C'
+== M.dpr(6) E2015 Operator not applicable to this operand type
+
+### c4_cast_proc_proc rtl
+@@ M.dpr
+program M;
+procedure P1; begin end;
+type TP = procedure(X: Integer);
+var Q: TP; R: procedure;
+begin
+  Q := TP(R); R := procedure(Q);
+  Q := TP(@P1);
+end.
+== M.dpr(6) E2067 Missing parameter type
+== M.dpr(8) E2029 Declaration expected but 'END' found
+=~ M.dpr(8) E2226 Compilation terminated; too many errors
+!! M.dpr(7) E2029
+
+### c4_cast_anon_method rtl
+@@ M.dpr
+program M;
+var P: TProc; Q: Pointer;
+begin
+  Q := Pointer(P);
+  P := TProc(Q);
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'TProc'
+!! M.dpr(5) E2003
+
+### c4_cast_variant rtl
+@@ M.dpr
+program M;
+var V: Variant; I: Integer; S: string; D: Double; B: Boolean; O: TObject;
+begin
+  I := Integer(V); S := string(V); D := Double(V); B := Boolean(V); V := Variant(I); V := Variant(O);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) H2077
+
+### c4_cast_variant_to_class rtl
+@@ M.dpr
+program M;
+var V: Variant; O: TObject;
+begin
+  O := TObject(V);
+end.
+=~ M.dpr(4) E2089 Invalid typecast
+!! M.dpr(4) H2077
+
+### c4_cast_lhs rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; P: Pointer;
+begin
+  Integer(B) := 5;
+  Byte(I) := 5;
+  Pointer(I) := nil;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+=~ M.dpr(5) E2064 Left side cannot be assigned to
+=~ M.dpr(6) E2064 Left side cannot be assigned to
+!! M.dpr(2) H2164
+
+### c4_cast_lhs_const rtl
+@@ M.dpr
+program M;
+var B: Byte;
+begin
+  Byte(5) := 1;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(2) H2164
+
+### c4_cast_lhs_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Integer(I + 1) := 1;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(4) W1036
+
+### c4_cast_lhs_cast_size_mismatch rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Int64(I) := 5;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_cast_var_param_arg rtl
+@@ M.dpr
+program M;
+procedure P(var X: Integer); begin end;
+var B: Byte; I: Integer;
+begin
+  P(Integer(B));
+  P(Integer(I));
+end.
+=~ M.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### c4_cast_var_param_arg_size rtl
+@@ M.dpr
+program M;
+procedure P(var X: Integer); begin end;
+var L: Int64;
+begin
+  P(Integer(L));
+end.
+=~ M.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### c4_cast_typename_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer;
+end.
+=~ M.dpr(4) E2029 '(' expected but ';' found
+!! M.dpr(4) H2077
+
+### c4_cast_no_arg rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer();
+end.
+=~ M.dpr(4) E2029 Expression expected but ')' found
+!! M.dpr(4) H2077
+
+### c4_cast_two_args rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer(1, 2);
+end.
+=~ M.dpr(4) E2029 ')' expected but ',' found
+!! M.dpr(4) H2077
+
+### c4_cast_chain_index rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  I := PInteger(P)^;
+  I := PIntegerArray(P)^[1];
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+
+### c4_cast_shadowed_type rtl
+@@ M.dpr
+program M;
+type Integer = string;
+var S: string;
+begin
+  S := Integer(5);
+  S := Integer('a');
+end.
+=~ M.dpr(5) E2089 Invalid typecast
+
+### c4_cast_function_call_not_cast rtl
+@@ M.dpr
+program M;
+function F(X: Integer): Integer; begin Result := X; end;
+var I: Integer;
+begin
+  I := F(5);
+  I := F(5, 6);
+  I := F();
+  I := F;
+end.
+== M.dpr(6) E2034 Too many actual parameters
+== M.dpr(7) E2035 Not enough actual parameters
+=~ M.dpr(8) E2035 Not enough actual parameters
+
+### c4_is_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Boolean;
+begin
+  B := I is TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_not_type rtl
+@@ M.dpr
+program M;
+var O: TObject; B: Boolean; I: Integer;
+begin
+  B := O is I;
+  B := O is 5;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+
+### c4_is_type_not_class rtl
+@@ M.dpr
+program M;
+var O: TObject; B: Boolean;
+begin
+  B := O is Integer;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_nil rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  B := nil is TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_metaclass_lhs rtl
+@@ M.dpr
+program M;
+var C: TClass; B: Boolean;
+begin
+  B := C is TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_record_lhs rtl
+@@ M.dpr
+program M;
+type R = record end;
+var V: R; B: Boolean;
+begin
+  B := V is TObject;
+end.
+=~ M.dpr(5) E2015 Operator not applicable to this operand type
+!! M.dpr(5) H2077
+
+### c4_is_not_op_lhs_nonclass rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Boolean;
+begin
+  B := I is not TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_not_op_double rtl
+@@ M.dpr
+program M;
+var O: TObject; B: Boolean;
+begin
+  B := O is not not TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+
+### c4_is_missing_lhs rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  B := is TObject;
+end.
+== M.dpr(4) E2029 Expression expected but 'IS' found
+!! M.dpr(4) E2066
+
+### c4_as_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; O: TObject;
+begin
+  O := I as TObject;
+end.
+=~ M.dpr(4) E2015 Operator not applicable to this operand type
+!! M.dpr(4) H2077
+!! M.dpr(4) W1036
+
+### c4_as_member rtl
+@@ M.dpr
+program M;
+type C = class F: Integer; end;
+var O: TObject; I: Integer;
+begin
+  I := (O as C).F;
+  I := O as C.F;
+end.
+=~ M.dpr(6) E2096 Method identifier expected
+!! M.dpr(5) H2077
+!! M.dpr(5) W1036
+!! M.dpr(6) H2077
+
+### c4_as_lhs rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  (O as TObject) := nil;
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+!! M.dpr(4) W1036
+
+### c4_as_chain rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  O := O as TObject as TObject;
+end.
+== M.dpr(4) H2077 Value assigned to 'O' never used
+!! M.dpr(4) W1036
+
+### c4_as_with_call rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin end;
+var O: TObject;
+begin
+  (O as C).M;
+  O as C.M;
+end.
+=~ M.dpr(7) E2076 This form of method call only allowed for class methods or constructor
+!! M.dpr(6) W1036
+
+### c4_nameof_basic rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(NameOf(I));
+  Writeln(NameOf(Writeln));
+  Writeln(NameOf(Integer));
+  Writeln(NameOf(TObject.ClassName));
+end.
+=~ M.dpr(7) E2372 Identifier expected
+!! M.dpr(2) H2164
+
+### c4_nameof_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(NameOf(I + 1));
+  Writeln(NameOf(5));
+  Writeln(NameOf('a'));
+end.
+=~ M.dpr(4) E2029 ')' expected but '+' found
+!! M.dpr(2) H2164
+!! M.dpr(4) W1036
+
+### c4_nameof_no_arg rtl
+@@ M.dpr
+program M;
+begin
+  Writeln(NameOf());
+  Writeln(NameOf);
+end.
+=~ M.dpr(3) E2029 Expression expected but ')' found
+=~ M.dpr(4) E2029 '(' expected but ')' found
+
+### c4_nameof_two_args rtl
+@@ M.dpr
+program M;
+var I, J: Integer;
+begin
+  Writeln(NameOf(I, J));
+end.
+=~ M.dpr(4) E2029 ')' expected but ',' found
+!! M.dpr(2) H2164
+
+### c4_nameof_member rtl
+@@ M.dpr
+program M;
+type R = record F: Integer; end;
+var V: R;
+begin
+  Writeln(NameOf(V.F));
+  Writeln(NameOf(R.F));
+  Writeln(NameOf(V.G));
+end.
+=~ M.dpr(5) E2372 Identifier expected
+=~ M.dpr(6) E2096 Method identifier expected
+=~ M.dpr(7) E2003 Undeclared identifier: 'G'
+!! M.dpr(3) H2164
+
+### c4_nameof_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+begin
+  Writeln(NameOf(F));
+  Writeln(NameOf(F()));
+end.
+=~ M.dpr(5) E2372 Identifier expected
+
+### c4_nameof_qualified rtl
+@@ M.dpr
+program M;
+uses System.SysUtils;
+begin
+  Writeln(NameOf(System.SysUtils.IntToStr));
+  Writeln(NameOf(System.SysUtils));
+  Writeln(NameOf(System));
+end.
+=~ M.dpr(5) E2029 '.' expected but ')' found
+=~ M.dpr(6) E2029 '.' expected but ')' found
+!! M.dpr(5) E2003
+!! M.dpr(6) E2003
+
+### c4_write_width_nonint rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; S: string;
+begin
+  Writeln(I:D);
+  Writeln(I:S);
+  Writeln(I:'a');
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_write_width_real_literal rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5.5);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_write_decimals_on_int rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5:2);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+!! M.dpr(4) W1036
+
+### c4_write_decimals_on_string rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  Writeln(S:5:2);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_bool rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  Writeln(B:5); Writeln(B:5:1);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+!! M.dpr(4) W1036
+
+### c4_write_decimals_on_char rtl
+@@ M.dpr
+program M;
+var C: Char;
+begin
+  Writeln(C:5); Writeln(C:5:1);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+!! M.dpr(4) W1036
+
+### c4_write_empty_width rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  Writeln(D:);
+  Writeln(D::2);
+end.
+== M.dpr(4) E2029 Expression expected but ')' found
+== M.dpr(5) E2029 Expression expected but ':' found
+!! M.dpr(5) E2066
+
+### c4_write_width_on_set rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  Writeln(S:5);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_width_on_variant rtl
+@@ M.dpr
+program M;
+var V: Variant;
+begin
+  Writeln(V:5); Writeln(V:5:2);
+end.
+=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_in_non_write rtl
+@@ M.dpr
+program M;
+var I: Integer;
+function F(X: Integer): Integer; begin Result := X; end;
+begin
+  I := F(I:5);
+end.
+=~ M.dpr(5) E2029 ')' expected but ':' found
+!! M.dpr(5) H2077
+!! M.dpr(5) W1036
+
+### c4_write_str_noncolon rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer; D: Double;
+begin
+  Str(I:5:2, S);
+  Str(S, S);
+end.
+=~ M.dpr(4) E2034 Too many actual parameters
+!! M.dpr(2) H2164
+!! M.dpr(4) W1036
+!! M.dpr(4) W1057
+!! M.dpr(5) W1057
+
+### c4_write_str_bad_dest rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double;
+begin
+  Str(I, D);
+  Str(I, 5);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(4) W1036
+
+### c4_write_str_pchar rtl
+@@ M.dpr
+program M;
+var P: PChar; I: Integer;
+begin
+  Str(I, P);
+end.
+=~ M.dpr(4) E2064 Left side cannot be assigned to
+=~ M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
+!! M.dpr(4) W1036
+
+### c4_write_str_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+var E: TE; S: string;
+begin
+  Str(E, S);
+end.
+=~ M.dpr(5) E2008 Incompatible types
+== M.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+!! M.dpr(5) W1036
+
+### c4_write_str_bool rtl
+@@ M.dpr
+program M;
+var B: Boolean; S: string;
+begin
+  Str(B, S);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+== M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
+!! M.dpr(4) W1036
+
+### c4_write_str_char rtl
+@@ M.dpr
+program M;
+var C: Char; S: string;
+begin
+  Str(C, S);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+== M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
+!! M.dpr(4) W1036
+
+### c4_write_str_noargs rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  Str(S);
+  Str;
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2029 '(' expected but ';' found
+=~ M.dpr(6) E2029 Expression expected but 'END' found
+
+### c4_write_val_bad rtl
+@@ M.dpr
+program M;
+var S: string; I, E: Integer; D: Double;
+begin
+  Val(S, I); Val(I, S, E); Val(S, I, D);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(4) E2035 Not enough actual parameters
+!! M.dpr(4) H2077
+
+### c4_ole_named_arg_syntax_nonvariant rtl
+@@ M.dpr
+program M;
+procedure P(A: Integer); begin end;
+begin
+  P(A := 1);
+end.
+=~ M.dpr(4) E2003 Undeclared identifier: 'A'
+
+### c4_ole_named_arg_before_positional rtl
+@@ M.dpr
+program M;
+var V: Variant;
+begin
+  V.Method(Name := 5, 1);
+end.
+=~ M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call
+
+### c4_ole_method_on_nonvariant rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I.Method;
+end.
+=~ M.dpr(4) E2018 Record, object or class type required
+
+### c4_ole_method_on_nonvariant_obj rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  O.Nope;
+end.
+=~ M.dpr(4) E2003 Undeclared identifier: 'Nope'
+!! M.dpr(4) W1036
+
+### c4_intr_ord_pred_succ rtl
+@@ M.dpr
+program M;
+var B: Byte; C: Char; E: Boolean; I: Integer; L: Int64;
+begin
+  I := Ord(B); I := Ord(C); I := Ord(E); I := Ord(L);
+  B := Pred(B); C := Succ(C); E := Succ(E);
+  L := Ord(5.5);
+end.
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_intr_ord_nonord rtl
+@@ M.dpr
+program M;
+var D: Double; S: string; P: Pointer;
+begin
+  Writeln(Ord(D));
+  Writeln(Ord(S));
+  Writeln(Ord(P));
+end.
+=~ M.dpr(4) E2008 Incompatible types
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(4) W1036
+!! M.dpr(6) W1036
+
+### c4_intr_abs_sqr rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; L: Int64; B: Byte; S: string;
+begin
+  I := Abs(I); D := Abs(D); L := Abs(L); I := Abs(B); D := Sqr(D); I := Sqr(I); L := Sqr(I); B := Sqr(B);
+  Abs(S);
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(4) H2077
+
+### c4_intr_abs_result rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; W: Word;
+begin
+  B := Abs(I);
+  I := Abs(B);
+  I := Abs(W);
+  W := Abs(W);
+end.
+== M.dpr(4) H2077 Value assigned to 'B' never used
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+=~ M.dpr(6) W1036 Variable 'W' might not have been initialized
+== M.dpr(7) H2077 Value assigned to 'W' never used
+
+### c4_intr_odd rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; B: Boolean;
+begin
+  B := Odd(I); B := Odd(D); B := Odd(5); B := Odd(Byte(5));
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) H2077
+
+### c4_intr_lowhigh rtl
+@@ M.dpr
+program M;
+var A: array[1..3] of Integer; D: array of Integer; S: string; I: Integer; E: Boolean;
+begin
+  I := Low(A); I := High(A); I := Low(D); I := High(D); I := High(S); I := Low(S); I := Low(Integer); I := High(Byte); E := High(Boolean);
+  I := High(5);
+  I := High(Double);
+end.
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(2) H2164
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_intr_sizeof rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string; A: array[0..3] of Integer; R: record X: Integer; end;
+const N = SizeOf(I) + SizeOf(S) + SizeOf(A) + SizeOf(R) + SizeOf(Integer) + SizeOf(string) + SizeOf(Pointer) + SizeOf(TObject) + SizeOf(Extended);
+var B: array[0..N] of Byte;
+begin
+  B[0] := 0;
+  I := SizeOf(5);
+  I := SizeOf('abc');
+  I := SizeOf;
+  I := SizeOf(I, I);
+end.
+=~ M.dpr(10) E2029 ')' expected but ',' found
+=~ M.dpr(9) E2029 '(' expected but ';' found
+!! M.dpr(2) H2164
+
+### c4_intr_sizeof_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := SizeOf(I + 1);
+  I := SizeOf(Integer + 1);
+  I := SizeOf(Writeln);
+end.
+=~ M.dpr(4) E2029 ')' expected but '+' found
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+
+### c4_intr_length rtl
+@@ M.dpr
+program M;
+var S: string; A: array[0..3] of Integer; D: array of Integer; I: Integer; P: PChar;
+begin
+  I := Length(S); I := Length(A); I := Length(D); I := Length('abc'); I := Length(P); I := Length(I);
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(2) H2164
+!! M.dpr(4) H2077
+
+### c4_intr_pos_copy rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  I := Pos('a', S); S := Copy(S, 1, 2); S := Copy(S, 1); I := Pos(S, 'a', 1);
+  I := Pos(1, S);
+  S := Copy(5, 1, 2);
+end.
+=~ M.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
+== M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+=~ M.dpr(6) E2008 Incompatible types
+!! M.dpr(6) E2010
+
+### c4_intr_inc_dec rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; C: Char; E: Boolean; P: PInteger; D: Double; S: string;
+begin
+  Inc(I); Inc(I, 2); Dec(B); Inc(C); Inc(E); Inc(P); Dec(P, 2);
+  Inc(D);
+  Inc(S);
+  Inc(5);
+  Inc(I, 'a');
+  Inc(I, I, I);
+  Inc;
+end.
+=~ M.dpr(5) E2064 Left side cannot be assigned to
+=~ M.dpr(6) E2064 Left side cannot be assigned to
+=~ M.dpr(7) E2064 Left side cannot be assigned to
+=~ M.dpr(8) E2008 Incompatible types
+=~ M.dpr(9) E2029 ')' expected but ',' found
+!! M.dpr(4) H2077
+!! M.dpr(4) W1036
+!! M.dpr(5) W1036
+
+### c4_intr_inc_property rtl
+@@ M.dpr
+program M;
+type C = class FX: Integer; property X: Integer read FX write FX; end;
+var O: C;
+begin
+  O := C.Create; Inc(O.X); Inc(O.FX);
+end.
+=~ M.dpr(5) E2064 Left side cannot be assigned to
+
+### c4_intr_inc_readonly_property rtl
+@@ M.dpr
+program M;
+type C = class function G: Integer; property X: Integer read G; end;
+function C.G: Integer; begin Result := 1; end;
+var O: C;
+begin
+  O := C.Create; Inc(O.X);
+end.
+=~ M.dpr(6) E2064 Left side cannot be assigned to
+
+### c4_intr_round_trunc rtl
+@@ M.dpr
+program M;
+var D: Double; I: Integer; L: Int64; B: Byte; S: string;
+begin
+  I := Round(D); L := Round(D); I := Trunc(D); L := Trunc(D); B := Round(D); D := Round(D);
+  I := Round(S);
+  I := Round(I);
+  I := Trunc(5);
+end.
+=~ M.dpr(5) E2008 Incompatible types
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+!! M.dpr(7) H2077
+
+### c4_intr_move_fill rtl
+@@ M.dpr
+program M;
+var A, B: array[0..3] of Byte; I: Integer;
+begin
+  Move(A, B, 4); FillChar(A, SizeOf(A), 0); Move(A[0], B[0], I);
+  FillChar(A, 'x', 0);
+  Move(A, B);
+end.
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2035 Not enough actual parameters
+!! M.dpr(4) W1036
+
+### c4_intr_setlength rtl
+@@ M.dpr
+program M;
+var S: string; D: array of Integer; A: array[0..3] of Integer; I: Integer; Sh: string[5];
+begin
+  SetLength(S, 5); SetLength(D, 5); SetLength(D, I); SetLength(Sh, 3);
+  SetLength(A, 5);
+  SetLength(I, 5);
+  SetLength(S, 'a');
+  SetLength(S);
+end.
+== M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2008 Incompatible types
+=~ M.dpr(7) E2008 Incompatible types
+=~ M.dpr(8) E2035 Not enough actual parameters
+
+### c4_intr_setlength_multi rtl
+@@ M.dpr
+program M;
+var D: array of array of Integer;
+begin
+  SetLength(D, 2, 3);
+  SetLength(D, 2, 3, 4);
+end.
+=~ M.dpr(5) E2029 ')' expected but ',' found
+
+### c4_intr_exit_halt rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Exit(5); end;
+procedure P; begin Exit; Exit(5); end;
+begin
+  Halt; Halt(1);
+  Halt('a');
+end.
+== M.dpr(3) E2025 Procedure cannot have a result type
+=~ M.dpr(6) E2008 Incompatible types
+
+### c4_intr_typeinfo rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  P := TypeInfo(Integer); P := TypeInfo(TObject); P := TypeInfo(string);
+  P := TypeInfo(I);
+  P := TypeInfo(5);
+  P := TypeInfo(Pointer);
+end.
+=~ M.dpr(5) E2133 TYPEINFO standard function expects a type identifier
+=~ M.dpr(6) E2133 TYPEINFO standard function expects a type identifier
+!! M.dpr(2) H2164
+!! M.dpr(4) H2077
+!! M.dpr(5) H2077
+!! M.dpr(6) H2077
+!! M.dpr(7) H2077
+
+### c4_intr_default rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string; D: Double; O: TObject;
+begin
+  I := Default(Integer); S := Default(string); D := Default(Double); O := Default(TObject);
+  I := Default(S);
+  I := Default;
+  I := Default(5);
+  I := Default(string);
+end.
+=~ M.dpr(5) E2537 DEFAULT standard function expects a type identifier
+=~ M.dpr(6) E2029 '(' expected but ';' found
+=~ M.dpr(7) E2537 DEFAULT standard function expects a type identifier
+== M.dpr(8) E2010 Incompatible types: 'Integer' and 'string'
+!! M.dpr(5) E2010
+
+### c4_intr_concat_str rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := Concat('a', 'b'); S := Concat('a'); S := Concat(S, S, S);
+  S := Concat(1, 2);
+  S := Concat;
+end.
+=~ M.dpr(5) E2008 Incompatible types
+=~ M.dpr(6) E2029 '(' expected but ';' found
+
+### c4_intr_ptr rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := Ptr(5); P := Ptr('a');
+end.
+=~ M.dpr(4) E2008 Incompatible types
+!! M.dpr(4) H2077
+
+### c4_intr_result_types_misc rtl
+@@ M.dpr
+program M;
+var C: Char; I: Integer;
+begin
+  C := UpCase(C); C := UpCase('a'); I := UpCase('a');
+end.
+=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+!! M.dpr(4) H2077
+
+### b_prog_semi2 rtl
+@@ M.dpr
+program M;;
+begin
+end.
+=~ M.dpr(1) E2029 Declaration expected but ';' found
+
+### b_prog_semi2b rtl
+@@ M.dpr
+program M; ;
+uses SysUtils;
+begin
+end.
+=~ M.dpr(1) E2029 Declaration expected but ';' found
+!! M.dpr(2) E2029
+
+### b_inline_const_assign rtl
+@@ M.dpr
+program M;
+begin
+  const I := 5;
+end.
+=~ M.dpr(3) E2029 '=' expected but ':=' found
+!! M.dpr(3) H2077
+
+### b_inline_const_assign_typed rtl
+@@ M.dpr
+program M;
+begin
+  const J: Integer := 6;
+end.
+=~ M.dpr(3) E2029 '=' expected but ':=' found
+!! M.dpr(3) H2077

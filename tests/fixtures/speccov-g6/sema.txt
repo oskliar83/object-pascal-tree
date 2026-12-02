@@ -60,8 +60,8 @@ begin
 end.
 =~ P.dpr(9) E2037 Declaration of 'P' differs from previous declaration
 =~ P.dpr(10) E2037 Declaration of 'Q' differs from previous declaration
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TX.P'
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TX.Q'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TX.P'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TX.Q'
 
 ### s1511_selfoverload_valid
 @@ P.dpr
@@ -157,7 +157,7 @@ type
 begin
 end.
 == P.dpr(4) E2029 'END' expected but 'THREADVAR' found
-=~ P.dpr(5) E2029 '.' expected but ';' found
+=? P.dpr(5) E2029 '.' expected but ';' found
 
 ### s1512_bare_threadvar_record
 @@ P.dpr
@@ -169,7 +169,7 @@ type
 begin
 end.
 == P.dpr(4) E2029 'END' expected but 'THREADVAR' found
-=~ P.dpr(5) E2029 '.' expected but ';' found
+=? P.dpr(5) E2029 '.' expected but ';' found
 
 ### s1512_threadvar_forms
 @@ P.dpr
@@ -337,7 +337,7 @@ type
 begin
 end.
 == P.dpr(4) E2167 Abstract methods must be virtual or dynamic
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.S7'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.S7'
 
 ### s1514_static_static_final
 @@ P.dpr
@@ -363,7 +363,7 @@ begin
 end.
 == P.dpr(4) E2169 Field definition not allowed after methods or properties
 == P.dpr(4) E2029 ',' or ':' expected but ';' found
-=~ P.dpr(5) E2029 Type expected but 'END' found
+=? P.dpr(5) E2029 Type expected but 'END' found
 
 ### s1514_static_dynamic_static
 @@ P.dpr
@@ -415,10 +415,10 @@ end.
 =~ P.dpr(10) E2037 Declaration of 'N' differs from previous declaration
 =~ P.dpr(11) E2037 Declaration of 'D' differs from previous declaration
 =~ P.dpr(12) E2037 Declaration of 'O' differs from previous declaration
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.St'
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.N'
-=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.D'
-=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.O'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.St'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.N'
+=? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.D'
+=? P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.O'
 
 ### s1514_static_on_instance_classimpl
 @@ P.dpr
@@ -802,9 +802,9 @@ type
 begin
 end.
 =~ P.dpr(6) E2029 Identifier expected but 'STRING' found
-=~ P.dpr(7) E2029 ';' expected but 'BEGIN' found
-=~ P.dpr(4) E2021 Class type required
-=~ P.dpr(5) E2021 Class type required
+=? P.dpr(7) E2029 ';' expected but 'BEGIN' found
+=? P.dpr(4) E2021 Class type required
+=? P.dpr(5) E2021 Class type required
 
 ### s1521_overload_class_vs_instance
 @@ P.dpr
@@ -897,7 +897,7 @@ var V: type of TObject;
 begin
 end.
 == P.dpr(2) E2029 Type expected but 'TYPE' found
-=~ P.dpr(2) E2029 '=' expected but ';' found
+=? P.dpr(2) E2029 '=' expected but ';' found
 
 ### s1522_typeof_packed
 @@ P.dpr
@@ -907,7 +907,7 @@ type
 begin
 end.
 =~ P.dpr(3) E2006 PACKED not allowed here
-=~ P.dpr(3) E2029
+!! P.dpr(3) E2029
 
 ### s1522_typeof_typeof
 @@ P.dpr
@@ -917,7 +917,7 @@ type
 begin
 end.
 == P.dpr(3) E2029 Identifier expected but 'TYPE' found
-=~ P.dpr(3) E2029 '=' expected but ';' found
+=? P.dpr(3) E2029 '=' expected but ';' found
 
 ### s1522_typeof_hint
 @@ P.dpr
@@ -948,7 +948,7 @@ type
 begin
 end.
 =~ P.dpr(3) E2029 Identifier expected but 'STRING' found
-=~ P.dpr(4) E2029 ';' expected but 'BEGIN' found
+=? P.dpr(4) E2029 ';' expected but 'BEGIN' found
 
 ### s1522_typeof_array
 @@ P.dpr
@@ -1151,20 +1151,20 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TFoo.GetX'
-=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TH1.Inst'
-=~ P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TH1.Cls'
-=~ P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TH1.Stat'
-=~ P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TH1.Ov'
-=~ P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TH1.Vir'
-=~ P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TH1.Dyn'
-=~ P.dpr(14) E2065 Unsatisfied forward or external declaration: 'TH1.Msg'
-=~ P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
-=~ P.dpr(16) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
-=~ P.dpr(17) E2065 Unsatisfied forward or external declaration: 'TH1.Destroy'
-=~ P.dpr(18) E2065 Unsatisfied forward or external declaration: 'TH1.Inst2'
-=~ P.dpr(19) E2065 Unsatisfied forward or external declaration: 'TH1.Inst3'
-=~ P.dpr(22) E2065 Unsatisfied forward or external declaration: 'TH1.Gen<T>'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TFoo.GetX'
+=? P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TH1.Inst'
+=? P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TH1.Cls'
+=? P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TH1.Stat'
+=? P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TH1.Ov'
+=? P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TH1.Vir'
+=? P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TH1.Dyn'
+=? P.dpr(14) E2065 Unsatisfied forward or external declaration: 'TH1.Msg'
+=? P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
+=? P.dpr(16) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
+=? P.dpr(17) E2065 Unsatisfied forward or external declaration: 'TH1.Destroy'
+=? P.dpr(18) E2065 Unsatisfied forward or external declaration: 'TH1.Inst2'
+=? P.dpr(19) E2065 Unsatisfied forward or external declaration: 'TH1.Inst3'
+=? P.dpr(22) E2065 Unsatisfied forward or external declaration: 'TH1.Gen<T>'
 
 ### s1531_helper_override
 @@ P.dpr
@@ -1177,7 +1177,7 @@ type
 begin
 end.
 =~ P.dpr(5) E2137 Method 'V' not found in base class
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
 
 ### s1531_helper_abstract
 @@ P.dpr
@@ -1190,7 +1190,7 @@ type
 begin
 end.
 =~ P.dpr(5) E2167 Abstract methods must be virtual or dynamic
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
 
 ### s1531_helper_virtual_abstract
 @@ P.dpr
@@ -1204,7 +1204,7 @@ procedure TH.A; begin end;
 begin
 end.
 =~ P.dpr(7) E2136 No definition for abstract method 'A' allowed
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
 
 ### s1531_helper_destructor
 @@ P.dpr
@@ -1217,7 +1217,7 @@ type
 begin
 end.
 =~ P.dpr(5) E2295 A class helper cannot introduce a destructor
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.Destroy'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.Destroy'
 
 ### s1531_helper_operator_class
 @@ P.dpr
@@ -1260,7 +1260,7 @@ begin
 end.
 == P.dpr(6) E2599 Field definition not allowed in helper type
 =~ P.dpr(6) E2029 'END' expected but ';' found
-=~ P.dpr(7) E2599 Field definition not allowed in helper type
+=? P.dpr(7) E2599 Field definition not allowed in helper type
 
 ### s1531_helper_var_section
 @@ P.dpr
@@ -1273,7 +1273,7 @@ type
 begin
 end.
 == P.dpr(5) E2029 'END' expected but 'VAR' found
-=~ P.dpr(6) E2029 '.' expected but ';' found
+=? P.dpr(6) E2029 '.' expected but ';' found
 
 ### s1531_helper_property_foreign_accessor
 @@ P.dpr
@@ -1352,16 +1352,16 @@ type
 begin
 end.
 == P.dpr(6) E2398 Class methods in record types must be static
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.Inst'
-=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
-=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TRH.Stat'
-=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TRH.Ov'
-=~ P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
-=~ P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
-=~ P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
-=~ P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TRH.Implicit'
-=~ P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TRH.Get'
-=~ P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TRH.Gen<T>'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.Inst'
+=? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
+=? P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TRH.Stat'
+=? P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TRH.Ov'
+=? P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
+=? P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
+=? P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
+=? P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TRH.Implicit'
+=? P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TRH.Get'
+=? P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TRH.Gen<T>'
 
 ### s1531_helper_record_virtual
 @@ P.dpr
@@ -1374,7 +1374,7 @@ type
 begin
 end.
 =~ P.dpr(5) E2598 Virtual methods not allowed in record helper types
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_dynamic
 @@ P.dpr
@@ -1386,7 +1386,7 @@ type
 begin
 end.
 =~ P.dpr(4) E2598 Virtual methods not allowed in record helper types
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_override
 @@ P.dpr
@@ -1398,7 +1398,7 @@ type
 begin
 end.
 =~ P.dpr(4) E2475 'override' directive not allowed in record helper type
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_abstract
 @@ P.dpr
@@ -1410,7 +1410,7 @@ type
 begin
 end.
 =~ P.dpr(4) E2167 Abstract methods must be virtual or dynamic
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_destructor
 @@ P.dpr
@@ -1422,7 +1422,7 @@ type
 begin
 end.
 =~ P.dpr(4) E2295 A class helper cannot introduce a destructor
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
 
 ### s1531_helper_record_field
 @@ P.dpr
@@ -1445,7 +1445,7 @@ type
 begin
 end.
 == P.dpr(4) E2398 Class methods in record types must be static
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
 
 ### s1531_record_helper_paren
 @@ P.dpr
@@ -1456,7 +1456,7 @@ type
 begin
 end.
 =~ P.dpr(3) E2029 ',' or ':' expected but '(' found
-=~ P.dpr(4) E2029 ',' or ':' expected but 'END' found
+=? P.dpr(4) E2029 ',' or ':' expected but 'END' found
 
 ### s1531_helper_ancestor_ok
 @@ P.dpr
@@ -1728,7 +1728,7 @@ type
 begin
 end.
 == P.dpr(3) E2029 Identifier expected but 'ARRAY' found
-=~ P.dpr(3) E2599
+!! P.dpr(3) E2599
 
 ### s1532_class_helper_for_record
 @@ P.dpr
@@ -1776,7 +1776,7 @@ begin
   I.Tw;
 end.
 =~ P.dpr(12) E2018 Record, object or class type required
-=~ P.dpr(12) E2003
+!! P.dpr(12) E2003
 
 ### s1532_helper_int_names
 @@ P.dpr
@@ -1796,8 +1796,8 @@ begin
 end.
 =~ P.dpr(12) E2018 Record, object or class type required
 =~ P.dpr(13) E2018 Record, object or class type required
-=~ P.dpr(12) E2003
-=~ P.dpr(13) E2003
+!! P.dpr(12) E2003
+!! P.dpr(13) E2003
 
 ### s1532_helper_string_names
 @@ P.dpr
@@ -1816,8 +1816,8 @@ begin
 end.
 =~ P.dpr(11) E2018 Record, object or class type required
 =~ P.dpr(12) E2018 Record, object or class type required
-=~ P.dpr(11) E2003
-=~ P.dpr(12) E2003
+!! P.dpr(11) E2003
+!! P.dpr(12) E2003
 
 ### s1532_helper_distinct_type
 @@ P.dpr
@@ -2604,7 +2604,7 @@ function TFoo<T>.Me: TFoo<T>; begin Result := Self; end;
 begin
 end.
 =~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
-=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Bare'
+=? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Bare'
 
 ### s1611_generic_impl_heading_bare_result
 @@ P.dpr
@@ -2707,7 +2707,7 @@ end.
 =~ P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
 =~ P.dpr(6) E2003 Undeclared identifier: 'TG'
 =~ P.dpr(7) E2007 Constant or type identifier expected
-=~ P.dpr(7) E2029
+!! P.dpr(7) E2029
 
 ### s1611_generic_nongeneric_with_args
 @@ P.dpr
@@ -2760,7 +2760,7 @@ type
 begin
 end.
 =~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
-=~ P.dpr(4) E2004
+!! P.dpr(4) E2004
 
 ### s1612_arity_forward_completion
 @@ P.dpr
@@ -2872,7 +2872,7 @@ procedure TFoo<T, U>.Clear; begin end;
 begin
 end.
 =~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
 
 ### s1612_arity_impl_missing_params
 @@ P.dpr
@@ -2885,7 +2885,7 @@ procedure TFoo.Clear; begin end;
 begin
 end.
 =~ P.dpr(6) E2029 ';' expected but '.' found
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
 
 ### s1621_generic_method_ok
 @@ P.dpr
@@ -2984,7 +2984,7 @@ begin
 end.
 =~ P.dpr(4) E2529 Type parameters not allowed on operator
 =~ P.dpr(6) E2393 Invalid operator declaration
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
 
 ### s1621_generic_property
 @@ P.dpr
@@ -2999,9 +2999,9 @@ end.
 =~ P.dpr(5) E2147 Property 'P' does not exist in base class
 =~ P.dpr(5) E1030 Invalid compiler directive: 'read'
 =~ P.dpr(6) E2029 Type expected but 'END' found
-=~ P.dpr(5) E2004
-=~ P.dpr(5) E2029
-=~ P.dpr(5) E2169
+!! P.dpr(5) E2004
+!! P.dpr(5) E2029
+!! P.dpr(5) E2169
 
 ### s1621_generic_virtual
 @@ P.dpr
@@ -3019,10 +3019,10 @@ end.
 == P.dpr(5) E2533 Virtual, dynamic and message methods cannot have type parameters
 == P.dpr(6) E2533 Virtual, dynamic and message methods cannot have type parameters
 == P.dpr(7) E2533 Virtual, dynamic and message methods cannot have type parameters
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.V<T>'
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TC.D<T>'
-=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.CV<T>'
-=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TC.M<T>'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.V<T>'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TC.D<T>'
+=? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.CV<T>'
+=? P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TC.M<T>'
 
 ### s1621_generic_interface_method
 @@ P.dpr
@@ -3055,7 +3055,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.G<T>'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.G<T>'
 
 ### s1621_generic_call_noparens
 @@ P.dpr
@@ -3504,9 +3504,9 @@ end.
 =~ P.dpr(11) E2037 Declaration of 'TL<T>' differs from previous declaration
 =~ P.dpr(12) E2037 Declaration of 'TK<K,V>' differs from previous declaration
 =~ P.dpr(12) E2007 Constant or type identifier expected
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Get'
-=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Put'
-=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Get'
+=? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Put'
+=? P.dpr(8) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
 
 ### s1635_impl_heading_wrong_param_count
 @@ P.dpr
@@ -3520,7 +3520,7 @@ begin
 end.
 =~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
 =~ P.dpr(6) E2003 Undeclared identifier: 'K'
-=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
+=? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
 
 ### s1635_impl_heading_body_constraint
 @@ P.dpr
@@ -3856,7 +3856,7 @@ end.
 =~ P.dpr(45) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 =~ P.dpr(49) E2010 Incompatible types: 'TArray<T>' and 'TArray<Integer>'
 =~ P.dpr(53) E2010 Incompatible types: 'T' and 'Integer'
-=~ P.dpr(36) E2010
+!! P.dpr(36) E2010
 
 ### s1651_inference_written_all_or_nothing
 @@ P.dpr
@@ -3930,7 +3930,7 @@ begin
 end.
 =~ P.dpr(15) E2010 Incompatible types: 'Integer' and 'TItem'
 =~ P.dpr(17) E2018 Record, object or class type required
-=~ P.dpr(17) E2003
+!! P.dpr(17) E2003
 
 ### s1651_derived_hides_generic
 @@ P.dpr
@@ -4530,7 +4530,7 @@ type
 begin
 end.
 == P.dpr(3) E2029 Identifier expected but 'STRING' found
-=~ P.dpr(3) E2029 ',', ';' or '>' expected but 'END' found
+=? P.dpr(3) E2029 ',', ';' or '>' expected but 'END' found
 
 ### s1641_constraint_reference_to
 @@ P.dpr
@@ -4712,7 +4712,7 @@ end.
 == P.dpr(52) E2511 Type parameter 'T' must be a class type
 == P.dpr(53) E2511 Type parameter 'T' must be a class type
 == P.dpr(54) E2511 Type parameter 'T' must be a class type
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_record
 @@ P.dpr
@@ -4793,7 +4793,7 @@ end.
 == P.dpr(49) E2512 Type parameter 'T' must be a non-nullable value type
 == P.dpr(53) E2512 Type parameter 'T' must be a non-nullable value type
 == P.dpr(54) E2512 Type parameter 'T' must be a non-nullable value type
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_constructor
 @@ P.dpr
@@ -4859,7 +4859,7 @@ end.
 == P.dpr(33) E2513 Type parameter 'T' must have one public parameterless constructor named Create
 == P.dpr(41) E2513 Type parameter 'T' must have one public parameterless constructor named Create
 == P.dpr(46) E2513 Type parameter 'T' must have one public parameterless constructor named Create
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_tbase
 @@ P.dpr
@@ -4946,7 +4946,7 @@ end.
 =~ P.dpr(52) E2515 Type parameter 'T' is not compatible with type 'TBase'
 =~ P.dpr(53) E2515 Type parameter 'T' is not compatible with type 'TBase'
 =~ P.dpr(54) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_ifoo
 @@ P.dpr
@@ -5032,7 +5032,7 @@ end.
 == P.dpr(52) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(53) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(54) E2514 Type parameter 'T' must support interface 'IFoo'
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_unmanaged
 @@ P.dpr
@@ -5100,7 +5100,7 @@ end.
 == P.dpr(41) E2668 Type parameter 'T' must be a unmanaged type
 == P.dpr(49) E2668 Type parameter 'T' must be a unmanaged type
 == P.dpr(53) E2668 Type parameter 'T' must be a unmanaged type
-=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+=? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1711_reference_to_position
 @@ P.dpr
@@ -5414,7 +5414,7 @@ begin
   X := procedure(A: Integer) asm end;
 end.
 =~ P.dpr(5) E2029 Declaration expected but 'ASM' found
-=~ P.dpr(5) E2226 Compilation terminated; too many errors
+=? P.dpr(5) E2226 Compilation terminated; too many errors
 
 ### s1721_literal_function_no_result
 @@ P.dpr
@@ -5582,7 +5582,7 @@ begin
   Writeln(function: Integer begin Result := 7 end());
 end.
 == P.dpr(3) E2066 Missing operator or semicolon
-=~ P.dpr(3) E2054 Illegal type in Write/Writeln statement
+=? P.dpr(3) E2054 Illegal type in Write/Writeln statement
 
 ### s1721_call_or_value
 @@ P.dpr
@@ -5633,9 +5633,9 @@ end;
 begin
 end.
 =~ P.dpr(19) E2014 Statement expected, but expression of type 'TProc0' found
-=~ P.dpr(21) E2014 Statement expected, but expression of type 'TProc0' found
-=~ P.dpr(23) E2014 Statement expected, but expression of type 'TProc0' found
-=~ P.dpr(24) E2014 Statement expected, but expression of type 'TProc0' found
+=? P.dpr(21) E2014 Statement expected, but expression of type 'TProc0' found
+=? P.dpr(23) E2014 Statement expected, but expression of type 'TProc0' found
+=? P.dpr(24) E2014 Statement expected, but expression of type 'TProc0' found
 
 ### s1731_capture_by_ref_ok
 @@ P.dpr

@@ -1,0 +1,593 @@
+; Known defects SpecCov_g6_Fuzz meets in its generated input (format: SpecCovKit):
+; <key> | <input> | <needle> | <count> | <note>. A checker finding containing
+; <needle>, met on <input>, counts against the line; each line must be met
+; EXACTLY <count> times - fewer is a fix (lower the count, or delete the line at
+; 0), more a regression or a new input. SPECCOV_EXEMPT_SPLIT=1 prints the
+; lines a run met, in this format.
+g6-01 | s1511_implrepeats_class | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1511_instance_to_classref_param | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1511_selfoverload_valid | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1512_bare_threadvar | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1512_bare_threadvar_record | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1512_classvar_sections | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1512_threadvar_forms | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1512_threadvar_init | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1513_class_property_ancestor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1513_instance_property_classvar_reader | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1514_static_dynamic_static | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1514_static_on_instance | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1514_static_on_instance_classimpl | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1514_static_order_overload_before | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1514_static_static_final | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1514_static_static_reintroduce | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1515_class_ctor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1515_class_ctor_call_explicit | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1515_class_ctor_generic | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1515_class_ctor_params | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1515_class_ctor_record | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1515_class_dtor_params | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1521_class_of_nonclass | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1521_class_of_undeclared | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1521_classref_incompatible | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1521_classref_instance_members | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1521_classref_of_alias_of_instance | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1521_classref_of_derived_instance | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1521_classref_of_generic_instance | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1521_classref_of_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1521_classtype_not_classmethod | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1521_metaclass_ctor_virtual_missing_arg | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1521_overload_class_vs_instance | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1522_typeof_array | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1522_typeof_classref | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1522_typeof_compat | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1522_typeof_forward | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1522_typeof_generic_args | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1522_typeof_hint | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1522_typeof_keywords | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1522_typeof_later_section | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1522_typeof_nested | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1522_typeof_packed | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1522_typeof_typeof | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1522_typeof_var | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1531_helper_abstract | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_ancestor_is_target_type | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_ancestor_wrong_type | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_destructor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_field_after_method | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_field_class | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1531_helper_for_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_for_record_class_helper | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_generic_declaration | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1531_helper_generic_record_helper | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_in_generic | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_operator_class | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_override | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1531_helper_private_strict | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_property_foreign_accessor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_record_classmethod | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_record_destructor | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1531_helper_record_dynamic | I6.aux: a program's Aux | 6 | g6 finding B07
+g6-01 | s1531_helper_record_field | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_record_members | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_helper_record_override | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1531_helper_record_virtual | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1531_object_helper | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1532_class_helper_for_classref | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1532_class_helper_for_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1532_class_helper_for_record | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1532_helper_generic_instance | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1532_helper_int_names | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1532_helper_string_names | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1532_helper_target_class_bad | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1532_helper_target_classref_bad | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1532_helper_target_inline_array | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1532_helper_target_object_bad | I6.aux: a program's Aux | 5 | g6 finding B07
+g6-01 | s1532_helper_target_proc_bad | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1532_helper_target_reference_bad | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1533_overload_helper | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1533_overload_walk | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1534_ancestor_helper_below_body | I6.aux: a program's Aux | 6 | g6 finding B07
+g6-01 | s1534_bare_name_in_type_method_body_position | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1534_const_above_own_helper | I6.aux: a program's Aux | 5 | g6 finding B07
+g6-01 | s1534_implementation_helper_unit_local | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1534_last_used_helper_wins | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1534_later_helper_hides_earlier | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1534_nested_helper_active_outside_owner | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1534_nested_helper_in_impl_class | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1534_used_unit_helper_hidden_by_own | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1534_with_above_below_helper | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1611_generic_decl_alias | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_decl_distinct | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_decl_enum | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1611_generic_decl_file | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_decl_object | I6.aux: a program's Aux | 5 | g6 finding B07
+g6-01 | s1611_generic_decl_pointer | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1611_generic_decl_set | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_decl_subrange | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1611_generic_duplicate_param | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_empty_params | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1611_generic_forward_heading | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_impl_heading_bare_result | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_nongeneric_with_args | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_own_name_bare | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_param_shadows_type | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_record_sizeof | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_record_variant | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1611_generic_record_variant_class_constraint | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1611_generic_wrong_arity_use | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_arity_impl_missing_params | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_arity_method_impl | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1612_arity_overloads | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_forward_constraint_added | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_forward_constraint_mismatch | I6.aux: a program's Aux | 6 | g6 finding B07
+g6-01 | s1612_forward_never_completed | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_forward_ok | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1612_forward_param_name_differs | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_call_noparens | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_class_constructor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_constructor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_destructor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_global_routine | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_interface_method | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_method_in_forward_unsatisfied | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1621_generic_method_param_reuse_name | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_nested_routine | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_property | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1621_generic_virtual | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1631_class_of_bare_in_generic | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1631_class_of_instance_nested | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1631_lt_after_generic_routine | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_after_value_comparisons | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_generic_method_requires_arg | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_generic_type_expression | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_list_with_value | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1631_lt_plain_type_with_args | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1631_lt_routine_noparens_compared | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_type_position | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1631_lt_value_is_operator | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1632_different_arg_param_call | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1633_in_place_class_not_allowed | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1633_in_place_in_expression | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1633_in_place_set_same | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1634_members_through_instance | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1635_impl_heading_body_constraint | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1635_impl_heading_no_constraint_body | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_constraint_alias | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_constraint_not_a_type | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_constraint_on_parameter_of_list | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_constraint_reference_to | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_constraint_string | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1641_impl_heading_method_constraint_repeated | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_impl_heading_ok | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_method_constraint_explicit | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_cls_cls | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_cls_ctor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_cls_it | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_cls_rec | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_cls_unm | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_conflict_names_later | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_ct_ctor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_ct_unm | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1641_pair_ctor_cls | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_ctor_ctor | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_ctor_rec | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_it_unm | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_rec_ct | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_rec_unm | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_same_class_type | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_same_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_pair_unm_ctor | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_unm_it | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_pair_unm_unm | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_unlock_base_and_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_unlock_record | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1641_unlock_unmanaged | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1641_unmanaged_not_reserved | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1641_unmanaged_var_name | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1651_derived_hides_generic | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1711_class_lists_reference | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1711_reference_calling_convention_ok | I6.aux: a program's Aux | 4 | g6 finding B07
+g6-01 | s1711_reference_in_array | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1711_reference_in_field | I6.aux: a program's Aux | 5 | g6 finding B07
+g6-01 | s1711_reference_in_result | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1711_reference_in_var | I6.aux: a program's Aux | 5 | g6 finding B07
+g6-01 | s1711_reference_of_object | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1711_reference_result_of_reference | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1711_reference_run_after_semicolon | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1711_reference_to_position | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1711_reference_vs_interface | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1721_literal_asm | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1721_literal_directive_mismatch | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1721_literal_directives_ok | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1721_literal_generic | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1721_literal_hint_directive | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1721_literal_inline | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1721_literal_invoked_in_place | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1721_literal_invoked_in_writeln | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1721_literal_label | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1721_literal_semicolon_before_directive | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1721_variable_bare_call | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1731_capture_out_param | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_result | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_self_class | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_self_object | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_self_record | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_self_record_explicit | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_capture_var_param | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1731_literal_own_var_param_ok | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_nested_routine_var_param_ok | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1731_own_result | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1731_result_in_procedure | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-01 | s1731_result_in_procedure_bogus | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_result_param_in_procedure_literal | I6.aux: a program's Aux | 1 | g6 finding B07
+g6-01 | s1731_result_param_named | I6.aux: a program's Aux | 3 | g6 finding B07
+g6-01 | s1731_result_param_named_with_local | I6.aux: a program's Aux | 2 | g6 finding B07
+g6-02 | s1534_ancestor_helper_below_body | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_bare_name_in_type_method_body_position | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_const_above_own_helper | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_implementation_helper_unit_local | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_included_helper | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_interface_helper_active_in_importer | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_last_used_helper_wins | I2.order: empty InterfaceSec | 3 | g6 finding B07
+g6-02 | s1534_later_helper_hides_earlier | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_nested_helper_active_outside_owner | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_nested_helper_in_impl_class | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_used_unit_helper_hidden_by_own | I2.order: empty InterfaceSec | 2 | g6 finding B07
+g6-02 | s1534_variable_carries_declaring_helper | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-02 | s1534_with_above_below_helper | I2.order: empty InterfaceSec | 1 | g6 finding B07
+g6-03 | s1534_ancestor_helper_below_body | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_bare_name_in_type_method_body_position | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_const_above_own_helper | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_implementation_helper_unit_local | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_included_helper | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_interface_helper_active_in_importer | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_last_used_helper_wins | I2.order: empty ImplementationSec | 3 | g6 finding B07
+g6-03 | s1534_later_helper_hides_earlier | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_nested_helper_active_outside_owner | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_nested_helper_in_impl_class | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_used_unit_helper_hidden_by_own | I2.order: empty ImplementationSec | 2 | g6 finding B07
+g6-03 | s1534_variable_carries_declaring_helper | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-03 | s1534_with_above_below_helper | I2.order: empty ImplementationSec | 1 | g6 finding B07
+g6-04 | s1521_classtype_not_classmethod | child 5 of AsmStmt | 1 | g6 finding B07
+g6-05 | s1631_lt_generic_routine_args | of AsmStmt) | 1 | g6 finding B07
+g6-05 | s1731_capture_open_array_value | of AsmStmt) | 1 | g6 finding B07
+g6-05 | s1731_capture_value_and_const_ok | of AsmStmt) | 2 | g6 finding B07
+g6-06 | s1521_classref_instance_members | owns `<asm>` | 13 | g6 finding B07
+g6-06 | s1721_literal_declarations_in_body | owns `<asm>` | 7 | g6 finding B07
+g6-07 | s1621_generic_method_param_reuse_name | I3.orphan | 1 | g6 finding B07
+g6-08 | s1531_helper_ancestor_is_target_type | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1531_helper_ancestor_wrong_type | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1531_helper_generic_declaration | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1532_class_helper_for_classref | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1532_helper_target_proc_bad | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1532_helper_target_reference_bad | HelperType owns 0 token(s) of `end` | 1 | g6 finding B03
+g6-08 | s1532_helper_targets_record | HelperType owns 0 token(s) of `end` | 14 | g6 finding B03
+g6-09 | s1522_typeof_forward | RecordType owns 0 token(s) of `end` | 1 | g6 finding B02
+g6-10 | s1531_helper_for_interface | InterfaceType owns `var` | 1 | g6 finding B04
+g6-10 | s1641_pair_ct_rec | InterfaceType owns `var` | 1 | g6 finding B04
+g6-11 | s1642_arg_ifoo | InterfaceType owns `,` | 1 | g6 finding B08
+g6-19 | s1621_generic_call_noparens | InlineConst owns | 2 | g6 finding B05
+g6-19 | s1731_capture_var_param | InlineConst owns | 2 | g6 finding B05
+g6-19 | s1731_own_result | InlineConst owns | 2 | g6 finding B05
+g6-20 | s1721_literal_semicolon_before_directive | RoutineBody owns `;` at its head | 2 | g6 finding B06
+g6-21 | s1531_helper_members_class | I6.flags: VarSec carries nfThreadvar | 1 | g6 finding B04 (a threadvar inside an interface body)
+g6-21 | s1532_class_helper_for_interface | I6.flags: VarSec carries nfThreadvar | 1 | g6 finding B04 (a threadvar inside an interface body)
+g6-21 | s1641_pair_it_cls | I6.flags: VarSec carries nfThreadvar | 1 | g6 finding B04 (a threadvar inside an interface body)
+g6-21 | s1711_reference_vs_interface | I6.flags: VarSec carries nfThreadvar | 1 | g6 finding B04 (a threadvar inside an interface body)
+g6-22 | s1521_classref_instance_members | I5.own: Ident owns 0 token(s) of `<ident> | 12 | g6 finding B07 (a stray `asm` swallows the statements after it)
+g6-22 | s1721_literal_declarations_in_body | I5.own: Ident owns 0 token(s) of `<ident> | 7 | g6 finding B07 (a stray `asm` swallows the statements after it)
+g6-23 | s1521_classref_instance_members | I5.own: Member owns 0 token(s) of `.` | 1 | g6 finding B07 (a stray `asm` swallows the statements after it)
+g6-b01 | s1511_implrepeats_class | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1511_instance_to_classref_param | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1511_noinstance | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1511_recordclassmethod | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1511_selfoverload_valid | B01: a doubled `;` parsed without a diagnostic | 18 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1512_classvar_sections2 | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1512_threadvar_forms | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1512_threadvar_init | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1513_class_property_accessors | B01: a doubled `;` parsed without a diagnostic | 18 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1513_class_property_ancestor | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1513_instance_property_classvar_reader | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_proc_kinds | B01: a doubled `;` parsed without a diagnostic | 28 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_dynamic_static | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_on_instance | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_on_instance_classimpl | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_order_overload_before | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_static_abstract | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_static_final | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_tail_ok | B01: a doubled `;` parsed without a diagnostic | 17 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1514_static_virtual_static | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_call_explicit | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_generic | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_names | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_params | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_record | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_ctor_virtual | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1515_class_dtor_params | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_class_of_forward | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_class_of_nonclass | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_class_of_undeclared | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_expression_with | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_incompatible | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_instance_members | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_nongeneric_ok | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_of_alias_of_instance | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_of_derived_instance | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_of_generic_instance | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classref_of_interface | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_classtype_not_classmethod | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_metaclass_ctor_virtual_missing_arg | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1521_overload_class_vs_instance | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_class_behaviour | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_classref | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_compat | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_enum_record | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_forward | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_hint | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_integer_table | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_interface_name | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_keywords | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_later_section | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_nested | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_ok | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1522_typeof_overload | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_abstract | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_ancestor_is_target_type | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_ancestor_ok | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_ancestor_wrong_type | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_destructor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_field_named_helper | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_for_interface | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_for_record_class_helper | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_generic_declaration | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_generic_record_helper | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_in_generic | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_inherited | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_members_class | B01: a doubled `;` parsed without a diagnostic | 19 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_operator_class | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_override | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_private_strict | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_property_foreign_accessor | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_abstract | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_classmethod | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_destructor | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_dynamic | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_members | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_override | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_record_virtual | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_self_value | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_helper_virtual_abstract | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_object_helper | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1531_record_helper_paren | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_class_helper_for_classref | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_class_helper_for_interface | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_class_helper_for_record | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_ctor_not_hidden | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_distinct_type | B01: a doubled `;` parsed without a diagnostic | 15 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_generic_instance | B01: a doubled `;` parsed without a diagnostic | 13 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_int_names | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_names_one_type | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_string_names | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_class_bad | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_classref_bad | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_interface_bad | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_object_bad | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_proc_bad | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_reference_bad | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_target_static_array_bad | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1532_helper_targets_record | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1533_ancestry_helpers | B01: a doubled `;` parsed without a diagnostic | 13 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1533_helpers_do_not_accumulate | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1533_overload_helper_plain_hides | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1533_overload_walk | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1533_typequalified_instance_candidate | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_ancestor_helper_below_body | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_bare_name_in_type_method_body_position | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_const_above_own_helper | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_implementation_helper_unit_local | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_included_helper | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_interface_helper_active_in_importer | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_last_used_helper_wins | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_later_helper_hides_earlier | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_nested_helper_active_outside_owner | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_nested_helper_in_impl_class | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_used_unit_helper_hidden_by_own | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_variable_carries_declaring_helper | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1534_with_above_below_helper | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_alias | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_classref | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_distinct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_enum | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_file | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_kinds_ok | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_object | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_pointer | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_set | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_decl_subrange | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_duplicate_param | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_forward_heading | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_group_commas | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_impl_heading_bare_result | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_nongeneric_with_args | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_own_name_bare | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_param_shadows_type | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_record_sizeof | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_record_variant | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_record_variant_class_constraint | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_record_variant_record_constraint | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1611_generic_semicolon_group | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_forward_completion | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_impl_missing_params | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_impl_wrong_arity | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_method_impl | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_method_name_arity | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_overloads | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_arity_same_name_same_arity | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_forward_constraint_added | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_forward_constraint_mismatch | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_forward_never_completed | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_forward_ok | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1612_forward_param_name_differs | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_call_noparens | B01: a doubled `;` parsed without a diagnostic | 17 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_class_constructor | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_constructor | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_destructor | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_global_routine | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_interface_method | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_method_in_forward_unsatisfied | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_method_ok | B01: a doubled `;` parsed without a diagnostic | 20 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_method_param_reuse_name | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_nested_routine | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_operator | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1621_generic_virtual | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_class_of_bare_in_generic | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_class_of_instance_nested | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_ge_closing | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_after_generic_routine | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_after_value_comparisons | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_gen_cast_argument | B01: a doubled `;` parsed without a diagnostic | 13 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_generic_method_requires_arg | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_generic_routine_args | B01: a doubled `;` parsed without a diagnostic | 18 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_generic_type_expression | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_list_with_value | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_plain_type_with_args | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_routine_noparens_compared | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_type_position | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1631_lt_value_is_operator | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1632_alias_of_instance | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1632_different_arg_param_call | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1632_distinct_argument | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1632_generic_interface_identity | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1632_instance_identity_variance | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1633_in_place_array | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1633_in_place_record_not_allowed | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1633_in_place_set_same | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1634_members_ancestry | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1634_members_through_instance | B01: a doubled `;` parsed without a diagnostic | 12 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1635_impl_heading | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1635_impl_heading_body_constraint | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1635_impl_heading_different_names | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1635_impl_heading_no_constraint_body | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1635_impl_heading_wrong_param_count | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_constraint_alias | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_constraint_not_a_type | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_constraint_on_parameter_of_list | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_constraint_reference_to | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_ctor_no_default | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_impl_heading_ok | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_method_constraint_explicit | B01: a doubled `;` parsed without a diagnostic | 14 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_method_overload_filter | B01: a doubled `;` parsed without a diagnostic | 25 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_ct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_rec | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_cls_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_conflict_names_later | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_ct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_rec | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ct_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_ct | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_rec | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_ctor_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_ct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_rec | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_it_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_ct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_rec | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_rec_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_same_class_type | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_same_interface | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_two_interfaces | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_cls | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_ct | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_ctor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_it | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_rec | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_pair_unm_unm | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_base_and_interface | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_class | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_class_constructor | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_constructor | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_none | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_record | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unlock_unmanaged | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unmanaged_not_reserved | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1641_unmanaged_var_name | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_class | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_constructor | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_ifoo | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_record | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_tbase | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1642_arg_unmanaged | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1651_derived_hides_generic | B01: a doubled `;` parsed without a diagnostic | 18 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1651_generic_method_record_overload | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1651_inference_cls_written | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1651_inference_written_all_or_nothing | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1651_plain_vs_generic_overload | B01: a doubled `;` parsed without a diagnostic | 15 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1661_covariant_results | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_class_lists_reference | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_class_lists_reference_typed | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_calling_convention_ok | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_conversions | B01: a doubled `;` parsed without a diagnostic | 28 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_nested_routine | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_nil_and_compare | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_of_object | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_overload_same_signature | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_run_after_semicolon | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_to_position | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1711_reference_vs_interface | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_call_or_value | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_asm | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_basic | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_declarations_in_body | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_directive_mismatch | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_directives_ok | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_function_no_result | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_hint_directive | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_inline | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_inline_var | B01: a doubled `;` parsed without a diagnostic | 11 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_invoked_in_place | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_label | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_only_reference | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_overload | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_result_does_not_choose | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_literal_signature_mismatch | B01: a doubled `;` parsed without a diagnostic | 6 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1721_variable_bare_call | B01: a doubled `;` parsed without a diagnostic | 13 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_by_ref_ok | B01: a doubled `;` parsed without a diagnostic | 4 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_open_array | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_open_array_const | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_open_array_value | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_out_param | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_result | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_self_class | B01: a doubled `;` parsed without a diagnostic | 10 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_self_object | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_self_record | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_self_record_explicit | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_untyped_const | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_value_and_const_ok | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_capture_var_param | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_literal_in_literal_var_param | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_literal_own_var_param_ok | B01: a doubled `;` parsed without a diagnostic | 9 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_loop_var_capture | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_nested_routine_var_param_ok | B01: a doubled `;` parsed without a diagnostic | 5 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_own_result | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_result_in_procedure | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_result_in_procedure_bogus | B01: a doubled `;` parsed without a diagnostic | 7 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_result_param_in_procedure_literal | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_result_param_named | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_result_param_named_with_local | B01: a doubled `;` parsed without a diagnostic | 3 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
+g6-b01 | s1731_sibling_locals | B01: a doubled `;` parsed without a diagnostic | 8 | g6 finding B01: dcc says E2029 for a doubled `;` between declarations, the parser nothing (a doubled `;` in a statement list, which is valid, is counted with it)
