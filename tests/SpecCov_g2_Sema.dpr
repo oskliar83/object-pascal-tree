@@ -138,6 +138,7 @@ begin
   Ok('the Studio''s RTL sources are there for the rtl probes', LRtl);
   for LProbe in GProbes do
   begin
+    SpecWatch('probe ' + LProbe.Name);
     if LProbe.HasWord('rtl') and not LRtl then
       Continue;
     LDir := SpecFreshDir(GDir, 'src_' + LProbe.Name);
@@ -168,12 +169,18 @@ end;
 
 begin
   GCounter.Init;
+  SpecWatchStart('SpecCov_g2_Sema', 300);
   GDir := SpecTempDir('g2sema');
   try
     try
       SpecLoadProbes(SpecFixture('speccov-g2\probes.txt'), GProbes);
       Ok('the fixture holds the probes', Length(GProbes) >= 980);
       SpecLoadProbes(SpecFixture('speccov-g2\known.txt'), GProbes);
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g2\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter);
+      end;
       TestProbes;
     except
       on E: Exception do
@@ -183,6 +190,7 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
     SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g2_Sema') then

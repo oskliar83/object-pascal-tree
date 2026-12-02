@@ -61,6 +61,7 @@ var
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;
   GExempt: TSpecExemptions;
+  GInput: string;        // the seed now mutated: the exemptions' input
   GFails: Integer;
   GMutants: Integer;
 
@@ -152,7 +153,7 @@ begin
     LLines := CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty);
     for LIdx := 0 to High(LLines) do
-      if not GExempt.Match(LLines[LIdx]) then
+      if not GExempt.Match(GInput, LLines[LIdx]) then
         Result := Result + '    ' + LLines[LIdx] + sLineBreak;
     LReport.Init;
     LTree2 := TPasParser.ParseFile(LPre, LDiags2);
@@ -257,6 +258,7 @@ begin
     GCounter.Ok('the fixture holds the seeds', LSeeds.Count >= 19);
     for LPair in LSeeds do
     begin
+      GInput := LPair.Key;
       // The seed itself parses clean and passes the checker.
       GCounter.Ok(LPair.Key + ': the seed is clean',
         Judge(LPair.Value, False) = '');
@@ -276,7 +278,7 @@ begin
   GSM := TPasSourceManager.Create([]);
   GPP := TPasPreprocessor.Create(GSM, TPasDefines.Create(['MSWINDOWS', 'WIN64']));
   GExempt := TSpecExemptions.Create;
-  SpecWatchStart('SpecCov_g2_Fuzz', 20);
+  SpecWatchStart('SpecCov_g2_Fuzz', 20, 5000);
   try
     try
       GExempt.Load(SpecFixture('speccov-g2\exempt-fuzz.txt'));
@@ -295,6 +297,7 @@ begin
     GPP.Free;
     GSM.Free;
   end;
+  SpecWatchFinish(GCounter);
   if GCounter.Finish('SpecCov_g2_Fuzz') then
     ExitCode := 1;
 end.

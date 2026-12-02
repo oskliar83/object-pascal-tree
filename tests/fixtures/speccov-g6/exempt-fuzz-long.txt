@@ -1,9 +1,11 @@
 ; Known defects only a longer SpecCov_g6_Fuzz hunt reaches (G6FUZZROUNDS or
-; G6FUZZSEED set; format: SpecCovKit). The default run does not load this file.
-g6-12 | InterfaceType owns `class` | g6 finding B09
-g6-13 | HelperType owns `;` | g6 finding B10
-g6-14 | HelperType owns `,` | g6 finding B11
-g6-15 | ObjectType owns `,` | g6 finding B11
-g6-16 | InterfaceSec owns `;` | g6 finding B11
-g6-17 | ImplementationSec owns `;` | g6 finding B11
-g6-18 | RoutineBody owns `class` | g6 finding B11
+; G6FUZZSEED set; format: SpecCovKit). Such a run loads this file next to
+; exempt-fuzz.txt and counts nothing (Strict off): the lines only filter, so
+; their input is * and their count 0.
+g6-12 | * | InterfaceType owns `class` | 0 | g6 finding B09
+g6-13 | * | HelperType owns `;` | 0 | g6 finding B10
+g6-14 | * | HelperType owns `,` | 0 | g6 finding B11
+g6-15 | * | ObjectType owns `,` | 0 | g6 finding B11
+g6-16 | * | InterfaceSec owns `;` | 0 | g6 finding B11
+g6-17 | * | ImplementationSec owns `;` | 0 | g6 finding B11
+g6-18 | * | RoutineBody owns `class` | 0 | g6 finding B11

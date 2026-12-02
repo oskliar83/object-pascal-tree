@@ -1,6 +1,34 @@
-; Known defects SpecCov_g5_Mutants meets in its mutants (format: SpecCovKit). A
-; tree checker finding containing <needle> counts against <key>; every key must
-; still be hit, so a fix deletes its line here.
-g5-01 | I2.order: empty InterfaceSec | an unfinished unit head
-g5-02 | I3.orphan: unreachable | a parameter whose `:` or name became `=`
-g5-03 | I2.order: empty ImplementationSec | an unfinished unit head (its second section)
+; Known defects SpecCov_g5_Mutants meets in its generated input (format: SpecCovKit):
+; <key> | <input> | <needle> | <count> | <note>. A checker finding containing
+; <needle>, met on <input>, counts against the line; each line must be met
+; EXACTLY <count> times - fewer is a fix (lower the count, or delete the line at
+; 0), more a regression or a new input. SPECCOV_EXEMPT_SPLIT=1 prints the
+; lines a run met, in this format.
+g5-01 | casts_and_is | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-01 | classes_basic | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | classes_message_automated | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | classes_nested | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | helpers_records | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | interfaces_basic | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-01 | interfaces_disp | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-01 | interfaces_generic | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-01 | interfaces_impl | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-01 | legacy_object | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | properties_all | I2.order: empty InterfaceSec | 3 | an unfinished unit head
+g5-01 | properties_published | I2.order: empty InterfaceSec | 2 | an unfinished unit head
+g5-02 | classes_basic | I3.orphan: unreachable | 10 | a parameter whose `:` or name became `=`
+g5-02 | classes_message_automated | I3.orphan: unreachable | 8 | a parameter whose `:` or name became `=`
+g5-02 | helpers_records | I3.orphan: unreachable | 8 | a parameter whose `:` or name became `=`
+g5-02 | interfaces_generic | I3.orphan: unreachable | 6 | a parameter whose `:` or name became `=`
+g5-03 | casts_and_is | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)
+g5-03 | classes_basic | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | classes_message_automated | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | classes_nested | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | helpers_records | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | interfaces_basic | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)
+g5-03 | interfaces_disp | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)
+g5-03 | interfaces_generic | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)
+g5-03 | interfaces_impl | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)
+g5-03 | legacy_object | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | properties_all | I2.order: empty ImplementationSec | 3 | an unfinished unit head (its second section)
+g5-03 | properties_published | I2.order: empty ImplementationSec | 2 | an unfinished unit head (its second section)

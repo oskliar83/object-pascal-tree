@@ -2422,16 +2422,6 @@ end.
 =~ p04_new_dispose_32.dpr(6) E2008 Incompatible types
 !! p04_new_dispose_32.dpr(6) W1036
 
-### p04_new_dispose_46
-@@ p04_new_dispose_46.dpr
-program p04_new_dispose_46;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  Initialize(PI^);
-end.
-
 ### p05_addr_03
 @@ p05_addr_03.dpr
 program p05_addr_03;

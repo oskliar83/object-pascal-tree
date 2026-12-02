@@ -1455,7 +1455,6 @@ end.
 =~ p.dpr(5) E2128 READ or WRITE clause expected, but identifier 'deprecated' found
 == p.dpr(5) E2029 ',' or ':' expected but identifier 'read' found
 == p.dpr(6) E2029 Type expected but 'END' found
-!! p.dpr(5) E2029
 !! p.dpr(5) E2169
 
 ### c13_prop_hint_directive_own_semicolon

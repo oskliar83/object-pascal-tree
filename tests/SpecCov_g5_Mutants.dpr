@@ -233,7 +233,7 @@ begin
     LBad := '';
     for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty) do
-      if not GExempt.Match(LLine) then
+      if not GExempt.Match(ASeed, LLine) then
         LBad := LBad + LLine + ' ';
     if LBad <> '' then
       Fail(ASeed, AOp, 'tree checker: ' + Copy(LBad, 1, 200), ASource);
@@ -331,7 +331,7 @@ begin
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN32']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
-  SpecWatchStart('SpecCov_g5_Mutants', 20);
+  SpecWatchStart('SpecCov_g5_Mutants', 20, 5000);
   try
     GExempt.Load(SpecFixture('speccov-g5\exempt-mutants.txt'));
     LoadSeeds(SpecFixture('speccov-g5\mutseeds.txt'));
@@ -341,7 +341,8 @@ begin
     GCounter.Ok(Format('%d mutants ran', [GMutants]), GMutants > 10000);
     SpecWatchStop;
     GExempt.Finish(GCounter);
-    if GCounter.Finish('SpecCov_g5_Mutants') then
+    SpecWatchFinish(GCounter);
+  if GCounter.Finish('SpecCov_g5_Mutants') then
       ExitCode := 1;
   finally
     GExempt.Free;

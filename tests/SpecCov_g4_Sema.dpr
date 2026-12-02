@@ -84,6 +84,7 @@ var
 begin
   for LProbe in AProbes do
   begin
+    SpecWatch('probe ' + LProbe.Name);
     LDir := SpecFreshDir(GDir, LProbe.Name);
     SpecWriteProbe(LProbe, LDir);
     LRoot := TPath.Combine(LDir, LProbe.Files[0].Key);
@@ -122,6 +123,7 @@ var
   LFloor: TFloor;
 begin
   GCounter.Init;
+  SpecWatchStart('SpecCov_g4_Sema', 300);
   GDir := SpecTempDir('g4sema');
   try
     try
@@ -136,6 +138,8 @@ begin
           if SameText(LFloor.Key, ExtractFileName(LFile)) then
             GCounter.Ok(Format('%s: the fixture holds %d probes or more',
               [LFloor.Key, LFloor.Value]), Length(LProbes) >= LFloor.Value);
+        if SameText(ExtractFileName(LFile), 'known.txt') then
+          SpecCheckKnown(LProbes, GCounter);
         TestProbes(ExtractFileName(LFile), LProbes);
       end;
     except
@@ -146,6 +150,7 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
     SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g4_Sema') then

@@ -29,12 +29,18 @@ unit SpecCovKit;
   EXEMPTIONS (fixtures\speccov-g*\exempt-*.txt), for the suites that judge
   generated input (fuzzers, mutants, the tree checker) where no row can be
   written down:
-    <key> | <needle> | <note>
-  A finding whose text contains <needle> (a `*` in it: any text, the parts in
-  their order) is counted against <key> instead of
-  failing. At the end every exemption must have been counted at least once:
-  one that no longer matches fails ("no longer hit: delete it"). A fix
-  therefore removes its line. }
+    <key> | <input> | <needle> | <count> | <note>
+  <input> names what the finding was met on - the seed, fixture row or
+  group the suite passes to Match, whole - and <needle> is text of the
+  finding; a `*` in either is any text (the parts in their order). A finding matching
+  both is counted against the line instead of failing. At the end each
+  line's count must be EXACTLY <count>: fewer is a fix (lower the count, or
+  delete the line at 0), more is a regression or a new input that meets the
+  defect - either way the line is edited by hand, never absorbed. One
+  defect (<key>) usually has one line per input. A run with
+  SPECCOV_EXEMPT_SPLIT=1 prints, per line, the inputs it was met on and
+  their counts, in this format. A suite whose input is not the default one
+  (a longer fuzz run) clears Strict: the lines filter, nothing is counted. }
 
 interface
 
@@ -79,22 +85,26 @@ type
   { Counted exemptions of known defects; see the unit comment. }
   TSpecExemptions = class
   private
-    FKeys, FNeedles, FNotes: TList<string>;
-    FHits: TList<Integer>;
+    FKeys, FInputs, FNeedles, FNotes: TList<string>;
+    FCounts, FHits: TList<Integer>;
+    FSplit: TDictionary<string, Integer>;   // line #1 input -> hits
     FLock: TCriticalSection;
+    FStrict: Boolean;
   public
     constructor Create;
     destructor Destroy; override;
-    procedure Add(const AKey, ANeedle, ANote: string);
-    { Loads `<key> | <needle> | <note>` lines; a missing file is no
-      exemption. }
+    procedure Add(const AKey, AInput, ANeedle: string; ACount: Integer;
+      const ANote: string);
+    { Loads the lines of AFile; a missing file is no exemption. }
     procedure Load(const AFile: string);
-    { True (and counted) when AText falls under an exemption. }
-    function Match(const AText: string): Boolean;
+    { True (and counted) when a finding AText met on AInput falls under an
+      exemption. }
+    function Match(const AInput, AText: string): Boolean;
     function HitsOf(const AKey: string): Integer;
-    { One check per exemption: it was hit. }
+    { Strict: one check per line, its count met exactly. }
     procedure Finish(var ACounter: TPasSuiteCounter);
     function Count: Integer;
+    property Strict: Boolean read FStrict write FStrict;
   end;
 
 { ---- paths ---- }
@@ -134,16 +144,30 @@ function SpecDiff(const AExp, AAct, AMissed, AExtra: TArray<string>;
 { The same for a probe, its rows keyed by AKey (default SpecRowKey). }
 function SpecProbeDiff(const AProbe: TSpecProbe; const AAct: TArray<string>;
   const AKey: TSpecRowKey = nil): string;
+{ The load-time check of a known.txt (AProbes): every probe holds a known
+  row (`=~` or `!!`) - one that holds none proves no defect - and no `!!`
+  row has the key of an `==` row of its probe (dcc printed it: it is no
+  false row). Keys by AKey (default SpecRowKey). }
+procedure SpecCheckKnown(const AProbes: TArray<TSpecProbe>;
+  var ACounter: TPasSuiteCounter; const AKey: TSpecRowKey = nil);
 
 { ---- the watchdog ---- }
 
 { A thread that ends the process (exit code 2, a FAIL line naming the item
   and its text) once no SpecWatch call came for AQuietSeconds: a hang fails
-  the build instead of stopping it. }
-procedure SpecWatchStart(const ASuite: string; AQuietSeconds: Integer);
-{ The item now running; also the sign of progress. }
-procedure SpecWatch(const AWhat: string; const AText: string = '');
+  the build instead of stopping it. ACpuLimitMs > 0 also bounds each timed
+  item by the CPU time of the thread that runs it (not the wall clock, which
+  a loaded machine stretches): SpecWatchFinish fails when one went over. }
+procedure SpecWatchStart(const ASuite: string; AQuietSeconds: Integer;
+  ACpuLimitMs: Integer = 0);
+{ The item now running, on this thread; also the sign of progress. ATimed:
+  the item counts against the CPU bound (a phase marker does not). }
+procedure SpecWatch(const AWhat: string; const AText: string = '';
+  ATimed: Boolean = True);
 procedure SpecWatchStop;
+{ After SpecWatchStop: the check of the CPU bound (none when there is no
+  bound). }
+procedure SpecWatchFinish(var ACounter: TPasSuiteCounter);
 
 { ---- the tree checker ---- }
 
@@ -199,26 +223,36 @@ constructor TSpecExemptions.Create;
 begin
   inherited Create;
   FKeys := TList<string>.Create;
+  FInputs := TList<string>.Create;
   FNeedles := TList<string>.Create;
   FNotes := TList<string>.Create;
+  FCounts := TList<Integer>.Create;
   FHits := TList<Integer>.Create;
+  FSplit := TDictionary<string, Integer>.Create;
   FLock := TCriticalSection.Create;
+  FStrict := True;
 end;
 
 destructor TSpecExemptions.Destroy;
 begin
   FLock.Free;
+  FSplit.Free;
   FHits.Free;
+  FCounts.Free;
   FNotes.Free;
   FNeedles.Free;
+  FInputs.Free;
   FKeys.Free;
   inherited;
 end;
 
-procedure TSpecExemptions.Add(const AKey, ANeedle, ANote: string);
+procedure TSpecExemptions.Add(const AKey, AInput, ANeedle: string;
+  ACount: Integer; const ANote: string);
 begin
   FKeys.Add(AKey);
+  FInputs.Add(AInput);
   FNeedles.Add(ANeedle);
+  FCounts.Add(ACount);
   FNotes.Add(ANote);
   FHits.Add(0);
 end;
@@ -227,6 +261,7 @@ procedure TSpecExemptions.Load(const AFile: string);
 var
   LLine: string;
   LParts: TArray<string>;
+  LCount: Integer;
 begin
   if not TFile.Exists(AFile) then
     Exit;
@@ -234,14 +269,15 @@ begin
   begin
     if (LLine.Trim = '') or LLine.StartsWith(';') then
       Continue;
-    LParts := LLine.Split(['|'], 3);
-    if Length(LParts) < 2 then
-      raise Exception.CreateFmt('%s: an exemption is "key | needle | note": %s',
-        [AFile, LLine]);
-    if Length(LParts) = 2 then
-      Add(LParts[0].Trim, LParts[1].Trim, '')
+    LParts := LLine.Split(['|'], 5);
+    if (Length(LParts) < 4) or not TryStrToInt(LParts[3].Trim, LCount) then
+      raise Exception.CreateFmt('%s: an exemption is "key | input | needle | ' +
+        'count | note": %s', [AFile, LLine]);
+    if Length(LParts) = 4 then
+      Add(LParts[0].Trim, LParts[1].Trim, LParts[2].Trim, LCount, '')
     else
-      Add(LParts[0].Trim, LParts[1].Trim, LParts[2].Trim);
+      Add(LParts[0].Trim, LParts[1].Trim, LParts[2].Trim, LCount,
+        LParts[4].Trim);
   end;
 end;
 
@@ -263,16 +299,24 @@ begin
   Result := True;
 end;
 
-function TSpecExemptions.Match(const AText: string): Boolean;
+function TSpecExemptions.Match(const AInput, AText: string): Boolean;
 var
-  LIdx: Integer;
+  LIdx, LHits: Integer;
+  LKey: string;
 begin
   for LIdx := 0 to FNeedles.Count - 1 do
-    if NeedleIn(FNeedles[LIdx], AText) then
+    // an input is named whole (`stmt 1` is not `stmt 10`) unless it has a `*`
+    if ((FInputs[LIdx] = AInput) or ((Pos('*', FInputs[LIdx]) > 0) and
+        NeedleIn(FInputs[LIdx], AInput))) and
+       NeedleIn(FNeedles[LIdx], AText) then
     begin
       FLock.Enter;
       try
         FHits[LIdx] := FHits[LIdx] + 1;
+        LKey := IntToStr(LIdx) + #1 + AInput;
+        if not FSplit.TryGetValue(LKey, LHits) then
+          LHits := 0;
+        FSplit.AddOrSetValue(LKey, LHits + 1);
       finally
         FLock.Leave;
       end;
@@ -299,15 +343,38 @@ end;
 procedure TSpecExemptions.Finish(var ACounter: TPasSuiteCounter);
 var
   LIdx: Integer;
+  LWhy: string;
+  LSplit: TArray<string>;
+  LPair: TPair<string, Integer>;
+  LParts: TArray<string>;
 begin
   for LIdx := 0 to FKeys.Count - 1 do
   begin
-    Writeln(Format('  exempt %s: %d (%s)', [FKeys[LIdx], FHits[LIdx],
-      FNotes[LIdx]]));
-    ACounter.Ok(Format('the known defect %s is still there (no longer hit: ' +
-      'delete its exemption) [%s]', [FKeys[LIdx], FNeedles[LIdx]]),
-      FHits[LIdx] > 0);
+    Writeln(Format('  exempt %s | %s: %d of %d (%s)', [FKeys[LIdx],
+      FInputs[LIdx], FHits[LIdx], FCounts[LIdx], FNotes[LIdx]]));
+    if not FStrict then
+      Continue;
+    if FHits[LIdx] < FCounts[LIdx] then
+      LWhy := 'fewer: a fix - lower the count, or delete the line at 0'
+    else
+      LWhy := 'more: a regression, or a new input meeting the defect';
+    ACounter.Ok(Format('the known defect %s on %s [%s] is met %d time(s), ' +
+      'not %d (%s)', [FKeys[LIdx], FInputs[LIdx], FNeedles[LIdx],
+      FCounts[LIdx], FHits[LIdx], LWhy]), FHits[LIdx] = FCounts[LIdx]);
   end;
+  if GetEnvironmentVariable('SPECCOV_EXEMPT_SPLIT') = '' then
+    Exit;
+  LSplit := nil;
+  for LPair in FSplit do
+  begin
+    LParts := LPair.Key.Split([#1]);
+    LIdx := StrToInt(LParts[0]);
+    LSplit := LSplit + [Format('%s | %s | %s | %d | %s', [FKeys[LIdx],
+      LParts[1], FNeedles[LIdx], LPair.Value, FNotes[LIdx]])];
+  end;
+  TArray.Sort<string>(LSplit);
+  for LIdx := 0 to High(LSplit) do
+    Writeln('SPLIT ', LSplit[LIdx]);
 end;
 
 { ---- paths ---- }
@@ -517,6 +584,24 @@ begin
     SpecKeys(AProbe.Optional, AKey));
 end;
 
+procedure SpecCheckKnown(const AProbes: TArray<TSpecProbe>;
+  var ACounter: TPasSuiteCounter; const AKey: TSpecRowKey);
+var
+  LProbe: TSpecProbe;
+  LRows: TArray<string>;
+  LRow: string;
+begin
+  for LProbe in AProbes do
+  begin
+    ACounter.Ok(LProbe.Name + ': a probe of known.txt holds a known row ' +
+      '(=~ or !!)', LProbe.Known);
+    LRows := SpecKeys(LProbe.Rows, AKey);
+    for LRow in SpecKeys(LProbe.Extra, AKey) do
+      ACounter.Ok(Format('%s: the !! row %s is no == row (dcc printed it)',
+        [LProbe.Name, LRow]), not TArray.Contains<string>(LRows, LRow));
+  end;
+end;
+
 { ---- the watchdog ---- }
 
 type
@@ -531,6 +616,14 @@ var
   GWatchBeat: Integer;
   GWatchQuiet: Integer;
   GWatchdog: TSpecWatchdog;
+  // the CPU bound: the open item, the ones over the bound, the slowest
+  GCpuLimitMs: Integer;
+  GItemStart: Int64;
+  GItemWhat: string;
+  GItemTimed: Boolean;
+  GSlowCount: Integer;
+  GSlowFirst, GSlowestWhat: string;
+  GSlowestMs: Int64;
 
 procedure TSpecWatchdog.Execute;
 var
@@ -568,18 +661,60 @@ begin
   end;
 end;
 
-procedure SpecWatchStart(const ASuite: string; AQuietSeconds: Integer);
+// The CPU time this thread has used, in 100 ns units.
+function ThreadCpu: Int64;
+var
+  LCreate, LExit, LKernel, LUser: TFileTime;
+begin
+  if not GetThreadTimes(GetCurrentThread, LCreate, LExit, LKernel, LUser) then
+    Exit(0);
+  Result := Int64(LKernel.dwLowDateTime) or (Int64(LKernel.dwHighDateTime) shl 32);
+  Inc(Result, Int64(LUser.dwLowDateTime) or (Int64(LUser.dwHighDateTime) shl 32));
+end;
+
+// Closes the open item: its CPU time against the bound.
+procedure CloseItem;
+var
+  LMs: Int64;
+begin
+  if GItemTimed and (GCpuLimitMs > 0) then
+  begin
+    LMs := (ThreadCpu - GItemStart) div 10000;
+    if LMs > GSlowestMs then
+    begin
+      GSlowestMs := LMs;
+      GSlowestWhat := GItemWhat;
+    end;
+    if LMs > GCpuLimitMs then
+    begin
+      Inc(GSlowCount);
+      if GSlowFirst = '' then
+        GSlowFirst := Format('%d ms on %s', [LMs, GItemWhat]);
+    end;
+  end;
+  GItemTimed := False;
+end;
+
+procedure SpecWatchStart(const ASuite: string; AQuietSeconds: Integer;
+  ACpuLimitMs: Integer);
 begin
   SpecWatchStop;
   GWatchSuite := ASuite;
   GWatchQuiet := AQuietSeconds;
   GWatchWhat := '(start)';
   GWatchText := '';
+  GCpuLimitMs := ACpuLimitMs;
+  GItemTimed := False;
+  GSlowCount := 0;
+  GSlowFirst := '';
+  GSlowestMs := 0;
+  GSlowestWhat := '';
   GWatchdog := TSpecWatchdog.Create(False);
 end;
 
-procedure SpecWatch(const AWhat, AText: string);
+procedure SpecWatch(const AWhat, AText: string; ATimed: Boolean);
 begin
+  CloseItem;
   GWatchLock.Enter;
   try
     GWatchWhat := AWhat;
@@ -588,16 +723,30 @@ begin
     GWatchLock.Leave;
   end;
   AtomicIncrement(GWatchBeat);
+  GItemWhat := AWhat;
+  GItemTimed := ATimed;
+  GItemStart := ThreadCpu;
 end;
 
 procedure SpecWatchStop;
 begin
+  CloseItem;
   if GWatchdog <> nil then
   begin
     GWatchdog.Terminate;
     GWatchdog.WaitFor;
     FreeAndNil(GWatchdog);
   end;
+end;
+
+procedure SpecWatchFinish(var ACounter: TPasSuiteCounter);
+begin
+  if GCpuLimitMs <= 0 then
+    Exit;
+  Writeln(Format('  slowest item: %d ms of CPU time on %s', [GSlowestMs,
+    GSlowestWhat]));
+  ACounter.Ok(Format('every item within %d ms of CPU time (%d over; ' +
+    'first: %s)', [GCpuLimitMs, GSlowCount, GSlowFirst]), GSlowCount = 0);
 end;
 
 { ---- the tree checker ---- }

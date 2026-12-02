@@ -3,8 +3,8 @@ program SpecCov_g7_Diag;
 {
   Spec coverage, group g7 (ch.18 exceptions, ch.19 RTTI and attributes, ch.20 memory
   management, appendix C diagnostics): probe programs whose expected rows are what
-  dcc 37.0 printed for them (fixtures\speccov-g7\*.txt, written by the generator
-  local/cov-tests-2026-12/g7/tool/gen.js - the oracle is dcc, not PasTree). Same host
+  dcc 37.0 printed for them (fixtures\speccov-g7\*.txt, written by a generator that
+  compiles each probe - the oracle is dcc, not PasTree). Same host
   as WarnBreadthSmoke: a probe named *_dcc32 is dcc32's and analyzed for Win32; a
   header word codes=A,B narrows the compared codes; rtl uses the Studio RTL sources.
   Format and the known rows (`=~`, `!!`): SpecCovKit; a known row is written as the
@@ -258,6 +258,7 @@ begin
   Ok('the Studio''s RTL sources are there for the rtl probes', LRtl);
   for LProbe in GProbes do
   begin
+    SpecWatch('probe ' + LProbe.Name);
     if LProbe.Rtl and not LRtl then
       Continue;
     LDir := SpecFreshDir(GDir, 'src_' + LProbe.Name);
@@ -309,6 +310,7 @@ end;
 
 begin
   GCounter.Init;
+  SpecWatchStart('SpecCov_g7_Diag', 300);
   GDir := SpecTempDir('g7diag');
   try
     try
@@ -316,6 +318,12 @@ begin
         LoadProbes(LF);
       Ok('the fixtures hold the probes', Length(GProbes) >= 700);
       LoadProbes(SpecFixture('speccov-g7\known.txt'));
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g7\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter,
+        function(const ARow: string): string begin Result := ARow.Trim end);
+      end;
       TestProbes;
     except
       on E: Exception do
@@ -325,6 +333,7 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
     SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g7_Diag') then

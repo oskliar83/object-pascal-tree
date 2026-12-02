@@ -2659,15 +2659,6 @@ begin
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Byte' and 'AnsiChar'
 
-### c4_str_concat_char_char_to_char rtl
-@@ M.dpr
-program M;
-var C: Char;
-begin
-  C := 'a' + 'b';
-end.
-== M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
-
 ### c4_str_concat_int rtl
 @@ M.dpr
 program M;

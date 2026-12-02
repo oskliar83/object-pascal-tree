@@ -183,6 +183,7 @@ var
 begin
   for LRow in GRows do
   begin
+    SpecWatch('row ' + LRow.Section + ' ' + LRow.Name, LRow.Source);
     try
       LDump := ActualDump(LRow, LDiags);
     except
@@ -239,6 +240,7 @@ var
   GFirstRaise, GFirstBad: string;
   GKnown: TDictionary<string, string>;
   GExempt: TSpecExemptions;
+  GInput: string;        // the row now mutated: the exemptions' input
 
 function FirstWords(const AText: string; ACount: Integer): string;
 var
@@ -300,7 +302,7 @@ begin
     // every finding of the mutant must fall under an exemption
     LBad := False;
     for LLine in LText.Split([sLineBreak], TStringSplitOptions.ExcludeEmpty) do
-      if not LLine.StartsWith('... ') and not GExempt.Match(LLine) then
+      if not LLine.StartsWith('... ') and not GExempt.Match(GInput, LLine) then
         LBad := True;
     if LBad then
     begin
@@ -411,6 +413,7 @@ begin
   for LRow in GRows do
     if not LRow.NoMutate then
     begin
+      GInput := LRow.Name;
       MutateRow(LRow);
       StrayRow(LRow);
     end;
@@ -552,7 +555,7 @@ begin
   GPP := TPasPreprocessor.Create(GSM, GDefines);
   GKnown := TDictionary<string, string>.Create;
   GExempt := TSpecExemptions.Create;
-  SpecWatchStart('SpecCov_g3_Parse', 20);
+  SpecWatchStart('SpecCov_g3_Parse', 20, 4000);
   try
     try
       LoadRows(SpecFixture('speccov-g3\parse.txt'));
@@ -562,6 +565,7 @@ begin
       if not GPropose then
       begin
         TestMutations;
+        SpecWatch('the depth cases', '', False);
         TestDepth;
         GExempt.Finish(GCounter);
       end;
@@ -580,6 +584,7 @@ begin
     GDefines.Free;
     GSM.Free;
   end;
+  SpecWatchFinish(GCounter);
   if GCounter.Finish('SpecCov_g3_Parse') then
     ExitCode := 1;
 end.

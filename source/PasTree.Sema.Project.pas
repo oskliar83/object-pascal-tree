@@ -2189,7 +2189,8 @@ type
       character constant is narrowed to, so what W1057 / W1058 between two
       1-byte strings and W1061 / W1062 depend on (spec 7.3.2). 0, the
       default: the system's ANSI code page, as dcc assumes with no switch.
-      Read only under roWarnings. Set BEFORE analyzing. }
+      Read only under roWarnings. Set BEFORE analyzing; a change takes
+      effect for every unit only with the next full AnalyzeProject. }
     property CodePage: Cardinal read FCodePage write SetCodePage;
     { The routine-end messages (H2164, H2077, W1035 - W1037, the `while`
       half of H2135, H2443 / H2445) of a body that ends at or past the unit's
@@ -8746,8 +8747,10 @@ begin
   SetUnitsConsole(AValue);
 end;
 
-// A new code page drops the cached double-byte verdict (FDbcsPage): a host
-// that changes it between two runs gets the new page's rows.
+// A new code page drops the cached double-byte verdict (FDbcsPage), so the
+// next analysis reads the new page. Rows already given stay of the old one:
+// a module-only run (AnalyzeModuleOnly) gives that module's rows in the new
+// page while the other units keep theirs until a full AnalyzeProject.
 procedure TPasSemaProject.SetCodePage(AValue: Cardinal);
 begin
   if AValue <> FCodePage then

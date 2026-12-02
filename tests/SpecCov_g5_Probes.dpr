@@ -240,6 +240,7 @@ var
 begin
   for LProbe in GProbes do
   begin
+    SpecWatch('probe ' + LProbe.Name);
     LDir := SpecFreshDir(GDir, LProbe.Name);
     for var LPair in LProbe.Files do
       TFile.WriteAllText(TPath.Combine(LDir, LPair.Key), LPair.Value,
@@ -268,6 +269,15 @@ begin
         if not TArray.Contains<string>(LProbe.Missed, LRow) then
           LKept := LKept + [LRow];
       LExp := LKept;
+      // a row dcc printed is never a false row: one PasTree gives past the
+      // judged first error is dropped (a known missed row stays, to be seen)
+      LKept := nil;
+      for var LRow in LAct do
+        if TArray.Contains<string>(LExp, LRow) or
+           TArray.Contains<string>(LProbe.Missed, LRow) or
+           not TArray.Contains<string>(LProbe.Rows, LRow) then
+          LKept := LKept + [LRow];
+      LAct := LKept;
       LDiff := SpecDiff(LExp, LAct, LProbe.Missed, LProbe.Extra);
       GCounter.Ok(Format('%s: dcc''s %d row(s)%s', [LProbe.Name,
         Length(LExp), LDiff]), LDiff = '');
@@ -279,12 +289,18 @@ end;
 
 begin
   GCounter.Init;
+  SpecWatchStart('SpecCov_g5_Probes', 300);
   GDir := SpecTempDir('g5probes');
   try
     try
       LoadProbes(SpecFixture('speccov-g5\probes.txt'));
       GCounter.Ok('the fixture holds the probes', Length(GProbes) >= 860);
       LoadProbes(SpecFixture('speccov-g5\known.txt'));
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g5\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter);
+      end;
       TestProbes;
     except
       on E: Exception do
@@ -294,6 +310,7 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
     SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g5_Probes') then

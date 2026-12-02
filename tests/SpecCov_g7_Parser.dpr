@@ -12,7 +12,7 @@ program SpecCov_g7_Parser;
   statement rows inside a procedure body, the declaration rows in an interface
   section) and its dump is the shape the spec's AST line describes; every "must fail"
   snippet is a syntax error in dcc (E2029 / E2066 / E2153 / E2125). The rows were
-  written by local/cov-tests-2026-12/g7/tool/mkparser.js from a reviewed list.
+  generated from a reviewed list.
 
   A hang ends the run through the watchdog (SpecCovKit). The tree checker's
   findings of the classes the parser's recovery is known to break (I2.order,
@@ -986,6 +986,7 @@ var
   GFuzzRuns: Integer;
   GSlowest: Int64;
   GExempt: TSpecExemptions;
+  GInput: string;      // the snippet now mutated: the exemptions' input
 
 // One mutated source through the parser, the tree checker, the lexer round trip and (for
 // the unit shapes) the resolver. '' when all is well, else the reason.
@@ -1057,7 +1058,7 @@ begin
     LBad := '';
     for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty) do
-      if not LLine.StartsWith('... ') and not GExempt.Match(LLine) then
+      if not LLine.StartsWith('... ') and not GExempt.Match(GInput, LLine) then
         LBad := LBad + LLine + sLineBreak;
     if LBad <> '' then
       Exit('tree invariant: ' + LBad.Trim);
@@ -1158,18 +1159,21 @@ var
 begin
   for LRow in MUST_FAIL_STMT do
   begin
+    SpecWatch('must fail: ' + LRow, LRow);
     LPre := GVerdictPP.ProcessText('t.pas', LRow);
     TPasParser.ParseStatements(LPre, LDiags);
     Ok('dcc rejects (syntax), so a diagnostic: ' + LRow, Length(LDiags) >= 1);
   end;
   for LRow in MUST_FAIL_DECL do
   begin
+    SpecWatch('must fail: ' + LRow, LRow);
     LPre := GVerdictPP.ProcessText('t.pas', DeclCaseText(LRow));
     TPasParser.ParseFile(LPre, LDiags);
     Ok('dcc rejects (syntax), so a diagnostic: ' + LRow, Length(LDiags) >= 1);
   end;
   for LRow in MUST_PARSE_STMT do
   begin
+    SpecWatch('must parse: ' + LRow, LRow);
     LPre := GVerdictPP.ProcessText('t.pas', LRow);
     TPasParser.ParseStatements(LPre, LDiags);
     Ok('dcc accepts (syntax), so no diagnostic: ' + LRow, Length(LDiags) = 0);
@@ -1178,19 +1182,28 @@ end;
 
 procedure TestFuzz;
 var
-  LSrc: string;
+  LIdx: Integer;
 begin
   GFuzzFailures := 0;
   GClasses := TDictionary<string, TArray<string>>.Create;
   GSoft := TDictionary<string, TArray<string>>.Create;
   GFuzzRuns := 0;
   GSlowest := 0;
-  for LSrc in FUZZ_STMT do
-    Mutate(LSrc, shStmt);
-  for LSrc in FUZZ_DECL do
-    Mutate(LSrc, shDecl);
-  for LSrc in FUZZ_UNIT do
-    Mutate(LSrc, shUnit);
+  for LIdx := 0 to High(FUZZ_STMT) do
+  begin
+    GInput := 'stmt ' + IntToStr(LIdx);
+    Mutate(FUZZ_STMT[LIdx], shStmt);
+  end;
+  for LIdx := 0 to High(FUZZ_DECL) do
+  begin
+    GInput := 'decl ' + IntToStr(LIdx);
+    Mutate(FUZZ_DECL[LIdx], shDecl);
+  end;
+  for LIdx := 0 to High(FUZZ_UNIT) do
+  begin
+    GInput := 'unit ' + IntToStr(LIdx);
+    Mutate(FUZZ_UNIT[LIdx], shUnit);
+  end;
   for var LP in GClasses do
     Writeln('FUZZ class x', LP.Value[0], ' [', LP.Value[1], '] ', LP.Key, sLineBreak, '   shortest: ', LP.Value[2].Replace(#13, '').Replace(#10, '\n'));
   Writeln('fuzz: ', GSoft.Count, ' classes of findings noted, not failed (set SPECCOV_VERBOSE=1 to list them; repros in the audit bugs/ dirs)');
@@ -1286,15 +1299,19 @@ begin
   GPP := TPasPreprocessor.Create(GSM, GDefines);
   GVerdictPP := GPP;
   GExempt := TSpecExemptions.Create;
-  SpecWatchStart('SpecCov_g7_Parser', 20);
+  SpecWatchStart('SpecCov_g7_Parser', 20, 2000);
   try
     GExempt.Load(SpecFixture('speccov-g7\exempt-parser.txt'));
+    SpecWatch('the golden rows', '', False);
     RunSuite('SpecCov_g7_Parser rows', GPP, GOLD_STMT, GOLD_DECL, [], GPassed, GFailed, TreeVerdict);
     GCounter.Passed := GPassed;
     GCounter.Failed := GFailed;
     TestMustFail;
+    GInput := 'nesting';
     TestNesting;
     TestFuzz;
+    SpecWatchStop;
+    SpecWatchFinish(GCounter);
     GExempt.Finish(GCounter);
     if GCounter.Finish('SpecCov_g7_Parser') then
       ExitCode := 1;

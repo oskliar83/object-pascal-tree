@@ -1,7 +1,376 @@
-; Known defects SpecCov_g4_Parser meets in its mutants (format: SpecCovKit). A
-; tree checker finding containing <needle> counts against <key>; every key must
-; still be hit, so a fix deletes its line here.
-g4-01 | I5.own: *`;` | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
-g4-02 | I2.order: empty InterfaceSec | the empty sections of a lone `unit`
-g4-03 | I2.order: empty ImplementationSec | the empty sections of a lone `unit`
-g4-04 | I3.orphan: unreachable IntLit | an IntLit left behind by `procedure(I:)` recovery
+; Known defects SpecCov_g4_Parser meets in its generated input (format: SpecCovKit):
+; <key> | <input> | <needle> | <count> | <note>. A checker finding containing
+; <needle>, met on <input>, counts against the line; each line must be met
+; EXACTLY <count> times - fewer is a fix (lower the count, or delete the line at
+; 0), more a regression or a new input. SPECCOV_EXEMPT_SPLIT=1 prints the
+; lines a run met, in this format.
+g4-01 | a01_static_08 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01_static_11 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01_static_17 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01_static_20 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01_static_38 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01_static_47 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01f_decl_int64 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01g_decl_word | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01h_decl_cardinal | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a01j_decl_huge | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_01 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_04 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_10 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_22 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_25 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_28 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_37 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_40 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_43 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_46 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_52 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_55 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_58 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_61 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_64 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_67 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_70 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_79 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_88 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a03_dyn_94 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_03 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_18 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_21 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_24 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_27 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_30 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_33 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_36 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_39 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_42 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a04_openarray_48 | I5.own: *`;` | 7 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a05_arrays_of_arrays_01 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a05_arrays_of_arrays_04 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a05_arrays_of_arrays_10 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a05_arrays_of_arrays_13 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a05_arrays_of_arrays_19 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a06_const_arrays_01 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a06_const_arrays_10 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a06_const_arrays_19 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a06_const_arrays_22 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_01 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_04 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_07 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_10 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_13 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_16 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_19 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_34 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_40 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | a10_misc_stmts_46 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_02 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_08 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_102 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_105 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_11 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_14 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_32 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_35 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_38 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_41 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_44 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_47 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_50 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_68 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_74 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_83 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_89 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_92 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01_typed_95 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_12 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_15 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_18 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_24 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_27 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_33 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_36 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_54 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_57 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p01b_ptr_math_72 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_06 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_15 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_27 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_30 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_36 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_39 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_42 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p05_addr_54 | I5.own: *`;` | 4 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p06_untyped_params_02 | I5.own: *`;` | 3 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p06_untyped_params_05 | I5.own: *`;` | 3 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p06_untyped_params_14 | I5.own: *`;` | 3 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | p06_untyped_params_29 | I5.own: *`;` | 3 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_08 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_17 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_20 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_38 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_41 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_44 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r01_simple_50 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r02s_decl_errors | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r03p_align | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04_variant_01 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04_variant_07 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04_variant_10 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04_variant_13 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04_variant_16 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04s_variant_errors | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04y_variant_errors | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r04z_variant_ok | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_09 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_18 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_21 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_24 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_30 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05_methods_45 | I5.own: *`;` | 6 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05c_method_errors | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05g_method_errors | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r05h_method_errors | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r06i_helper_errors | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_02 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_08 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_11 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_17 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_20 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_26 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_29 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_35 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_38 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07_ops_41 | I5.own: *`;` | 14 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07s_ops_all_02 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07s_ops_all_05 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07s_ops_all_08 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r07s_ops_all_11 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r08_managed_01 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r08_managed_04 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | r08_managed_10 | I5.own: *`;` | 5 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 pointer-forward | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 pointer-to-array | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 pointer-to-generic | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 pointer-to-pointer | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 pointer-to-string | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.1.1 typed-pointer | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.2.1 file-of-array | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.2.1 file-param-text | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 10.2.1 file-param-var | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 7.1.2 ansi-codepage | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 7.1.3 short-in-record | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 7.1.3 short-typed-const | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.1.1 const-array | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.1.1 const-array-indexed | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.1.1 static-array-of-array | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.1.1 static-const-bounds | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.1.1 var-array-init | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.2.2 dyn-of-dyn | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.2.2 dyn-of-static | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 8.3.1 open-array-result | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.1 record-empty | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.1 record-method-static | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.1 record-multi-field | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.1 record-trailing-semi-missing | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.2 record-aligned | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.2 record-packed-aligned | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.3 record-variant-after-fields | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.3 record-variant-const-label | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.1.3 record-variant-tag | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.2.1 record-helper | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.2.1 record-helper-ancestor | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.2.1 record-helper-intrinsic | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.3.1 class-operator-explicit | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.3.1 class-operator-inc | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.3.1 class-operator-trunc | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | row 9.3.1 class-operator-unary | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s02_cap_01 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s02_cap_04 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s02_cap_07 | I5.own: *`;` | 2 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s12_idx_type_10 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s14_conv_all_24 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s14_conv_all_30 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s14_conv_all_33 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s14_conv_all_39 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s14_conv_all_51 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s15_str_ops_08 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s15_str_ops_26 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s15_str_ops_29 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s15_str_ops_35 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s17_chararray_02 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s17_chararray_20 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s17_chararray_35 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s17_chararray_41 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s18b_helper_gen_03 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s18b_helper_gen_06 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s23_strcmp_misc_02 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s23_strcmp_misc_05 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s23_strcmp_misc_11 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s23_strcmp_misc_17 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-01 | s23_strcmp_misc_20 | I5.own: *`;` | 1 | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-02 | row 10.1.1 pointer-forward | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 pointer-qualified | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 pointer-to-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 pointer-to-generic | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 pointer-to-pointer | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 pointer-to-string | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.1 typed-pointer | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.1.2 untyped-pointer | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-in-record | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-of-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-of-enum | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-of-record | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-of-subrange | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-param-text | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-param-var | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-text | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-typed | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 10.2.1 file-untyped | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.2 ansi-codepage | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-const-cap | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-generic-arg | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-in-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-in-file | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-in-record | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-typed-const | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 7.1.3 short-zero | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 const-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 const-array-2d | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 const-array-indexed | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 const-array-of-record | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-array-of-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-bool-index | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-char-index | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-const-bounds | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-enum-index | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 static-neg | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.1 var-array-init | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.1.2 static-multi3 | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.2.2 dyn-of-dyn | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.2.2 dyn-of-static | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.2.2 tarray-generic | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.3.1 open-array-of-const | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.3.1 open-array-param | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.3.1 open-array-result | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 8.3.1 open-array-var | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-const-section | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-ctor | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-empty | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-method-static | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-multi-field | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-nested-type | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-property-index | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-strict-private | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-trailing-semi-missing | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.1 record-vis | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.2 packed-array | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.2 record-aligned | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.2 record-packed-aligned | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-after-fields | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-const-label | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-empty-arm | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-nested | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-nested-case | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-semicolon-end | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.1.3 record-variant-tag | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.2.1 record-helper | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.2.1 record-helper-ancestor | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.2.1 record-helper-intrinsic | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-binary | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-explicit | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-implicit | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-in | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-inc | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-trunc | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.3.1 class-operator-unary | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.4.1 class-operator-managed | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-02 | row 9.4.1 class-operator-managed-self | I2.order: empty InterfaceSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-forward | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-qualified | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-to-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-to-generic | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-to-pointer | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 pointer-to-string | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.1 typed-pointer | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.1.2 untyped-pointer | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-in-record | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-of-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-of-enum | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-of-record | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-of-subrange | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-param-text | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-param-var | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-text | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-typed | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 10.2.1 file-untyped | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.2 ansi-codepage | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-const-cap | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-generic-arg | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-in-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-in-file | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-in-record | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-typed-const | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 7.1.3 short-zero | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 const-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 const-array-2d | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 const-array-indexed | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 const-array-of-record | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-array-of-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-bool-index | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-char-index | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-const-bounds | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-enum-index | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 static-neg | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.1 var-array-init | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.1.2 static-multi3 | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.2.2 dyn-of-dyn | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.2.2 dyn-of-static | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.2.2 tarray-generic | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.3.1 open-array-of-const | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.3.1 open-array-param | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.3.1 open-array-result | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 8.3.1 open-array-var | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-const-section | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-ctor | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-empty | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-method-static | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-multi-field | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-nested-type | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-property-index | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-strict-private | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-trailing-semi-missing | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.1 record-vis | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.2 packed-array | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.2 record-aligned | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.2 record-packed-aligned | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-after-fields | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-const-label | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-empty-arm | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-nested | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-nested-case | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-semicolon-end | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.1.3 record-variant-tag | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.2.1 record-helper | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.2.1 record-helper-ancestor | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.2.1 record-helper-intrinsic | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-binary | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-explicit | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-implicit | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-in | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-inc | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-trunc | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.3.1 class-operator-unary | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.4.1 class-operator-managed | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-03 | row 9.4.1 class-operator-managed-self | I2.order: empty ImplementationSec | 1 | the empty sections of a lone `unit`
+g4-04 | p05_addr_06 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_15 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_27 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_30 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_36 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_39 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_42 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-04 | p05_addr_54 | I3.orphan: unreachable IntLit | 1 | an IntLit left behind by `procedure(I:)` recovery
+g4-05 | r06i_helper_errors | HelperType owns 0 token(s) of `end` | 1 | a record helper with no `end` before the next declaration (the g6 finding B03)

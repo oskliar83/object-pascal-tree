@@ -63,6 +63,7 @@ const
 
 var
   GExempt: TSpecExemptions;
+  GInput: string;          // the probe now mutated: the exemptions' input
   GCounter: TPasSuiteCounter;
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;
@@ -178,6 +179,7 @@ var
   LTree: TPasTree;
   LReport: TPasCheckReport;
   LLine: string;
+  LValid: Boolean;
 begin
   Result := '';
   SpecWatch('a g6 mutant', AText);
@@ -188,15 +190,22 @@ begin
     if AMustDiag and (Length(LDiags) = 0) then
       Exit('no diagnostic for a text that cannot be complete');
     // A doubled `;` between declarations is the filed B01 (dcc: E2029, the
-    // parser says nothing): the tree of such a text is not judged.
-    if DoubleSemi(AText) then
-      Exit;
+    // parser says nothing). Such a text is counted against its exemption
+    // (a doubled `;` in a statement list, which is valid, is counted with
+    // it) and its tree judged as a recovery tree, not as a clean one.
+    LValid := Length(LDiags) = 0;
+    if LValid and DoubleSemi(AText) then
+    begin
+      if not GExempt.Match(GInput, 'B01: a doubled `;` parsed without a diagnostic') then
+        Exit('a doubled `;` parsed without a diagnostic');
+      LValid := False;
+    end;
     LReport.Init;
-    CheckTree(LTree, Length(LDiags) = 0, LReport);
+    CheckTree(LTree, LValid, LReport);
     // every finding no exemption covers is a failure
     for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty) do
-      if not GExempt.Match(LLine) then
+      if not GExempt.Match(GInput, LLine) then
         Result := Result + ' ' + LLine;
     if Result <> '' then
       Result := 'tree check (' + IntToStr(Length(LDiags)) + ' diags):' + Result;
@@ -224,6 +233,7 @@ var
   LIdx, LLast, LRound: Integer;
   LFail, LText: string;
 begin
+  GInput := AName;
   LLex := Lexemes(AText);
   if Length(LLex) < 4 then
     Exit;
@@ -334,6 +344,7 @@ var
   LDepth: Integer;
   LText, LFail: string;
 begin
+  GInput := 'deep nesting';
   for LDepth in [50, 200, 800] do
   begin
     // generics inside generics
@@ -428,6 +439,7 @@ var
   LFail: string;
   LText: string;
 begin
+  GInput := 'odd text';
   for LIdx := 0 to High(TEXTS) do
   begin
     for LText in ['program P;' + #13#10 + TEXTS[LIdx],
@@ -451,13 +463,18 @@ begin
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN64']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
   GExempt := TSpecExemptions.Create;
-  SpecWatchStart('SpecCov_g6_Fuzz', 20);
+  SpecWatchStart('SpecCov_g6_Fuzz', 20, 5000);
   GStart := GetTickCount;
   try
     try
       GExempt.Load(SpecFixture('speccov-g6\exempt-fuzz.txt'));
+      // a longer hunt meets the defects a different number of times: the
+      // lines filter, nothing is counted
       if (GRounds <> 40) or (GSeed <> 12345) then
+      begin
+        GExempt.Strict := False;
         GExempt.Load(SpecFixture('speccov-g6\exempt-fuzz-long.txt'));
+      end;
       FuzzFixture(SpecFixture('speccov-g6\sema.txt'));
       DeepNesting;
       Odd;
@@ -478,6 +495,7 @@ begin
     GDefines.Free;
     GSM.Free;
   end;
+  SpecWatchFinish(GCounter);
   if GCounter.Finish('SpecCov_g6_Fuzz') then
     ExitCode := 1;
 end.

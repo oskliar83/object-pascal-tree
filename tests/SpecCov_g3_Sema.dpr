@@ -189,6 +189,11 @@ begin
         SpecLoadProbes(LFile, GProbes);
       GCounter.Ok('the fixtures hold the probes', Length(GProbes) >= 530);
       SpecLoadProbes(SpecFixture('speccov-g3\known.txt'), GProbes);
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g3\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter);
+      end;
       TestProbes;
     except
       on E: Exception do

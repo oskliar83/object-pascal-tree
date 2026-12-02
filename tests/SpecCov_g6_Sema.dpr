@@ -88,6 +88,7 @@ begin
     TDirectory.Exists(SpecRtlDirs[0]));
   for LProbe in GProbes do
   begin
+    SpecWatch('probe ' + LProbe.Name);
     LDir := SpecFreshDir(GDir, 'src_' + LProbe.Name);
     SpecWriteProbe(LProbe, LDir);
     LProj := TPasSemaProject.Create(pfWin64, [LDir] + SpecRtlDirs, []);
@@ -115,12 +116,18 @@ end;
 
 begin
   GCounter.Init;
+  SpecWatchStart('SpecCov_g6_Sema', 300);
   GDir := SpecTempDir('g6sema');
   try
     try
       SpecLoadProbes(SpecFixture('speccov-g6\sema.txt'), GProbes);
       GCounter.Ok('the fixture holds the probes', Length(GProbes) >= 350);
       SpecLoadProbes(SpecFixture('speccov-g6\known.txt'), GProbes);
+      begin
+        var LKnown: TArray<TSpecProbe> := nil;
+        SpecLoadProbes(SpecFixture('speccov-g6\known.txt'), LKnown);
+        SpecCheckKnown(LKnown, GCounter);
+      end;
       TestProbes;
     except
       on E: Exception do
@@ -130,6 +137,7 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
     SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g6_Sema') then

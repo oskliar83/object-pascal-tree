@@ -51,6 +51,7 @@ uses
 
 var
   GExempt: TSpecExemptions;
+  GInput: string;          // the seed now mutated: the exemptions' input
   FailCap: Integer = 5;    // failing mutants shown per case; -v: all
 
 { The checker's verdict on a tree, '' when it holds (RunSuite's callback). }
@@ -100,7 +101,7 @@ var
 begin
   Result := True;
   for LLine in AVerdict.Split([sLineBreak], TStringSplitOptions.ExcludeEmpty) do
-    if not GExempt.Match(LLine) then
+    if not GExempt.Match(GInput, LLine) then
       Result := False;
 end;
 
@@ -137,20 +138,32 @@ end;
 
 var
   GSeeds: TArray<string>;      // complete valid units and programs
+  GSeedNames: TArray<string>;  // their names: the probe's, the row's
+
+// A third of the fixture probes, chosen by name: a probe added to a fixture
+// does not shift which of the others are seeds.
+function SeedPick(const AName: string): Boolean;
+var
+  LSum: Cardinal;
+  LIdx: Integer;
+begin
+  LSum := 0;
+  for LIdx := 1 to Length(AName) do
+    LSum := (LSum * 31 + Ord(AName[LIdx])) mod 65521;   // no overflow under $Q+
+  Result := LSum mod 3 = 0;
+end;
 
 procedure AddSeedsFromFixtures;
 var
-  LFile, LLine, LCur: string;
+  LFile, LLine, LCur, LName: string;
   LHasRows, LIn: Boolean;
-  LCount: Integer;
 
   procedure Flush;
   begin
-    if (LCur <> '') and not LHasRows then
+    if (LCur <> '') and not LHasRows and SeedPick(LName) then
     begin
-      Inc(LCount);
-      if LCount mod 3 = 0 then       // every third: keeps the run short
-        GSeeds := GSeeds + [LCur];
+      GSeeds := GSeeds + [LCur];
+      GSeedNames := GSeedNames + [LName];
     end;
     LCur := '';
     LHasRows := False;
@@ -158,8 +171,8 @@ var
   end;
 
 begin
-  LCount := 0;
   LCur := '';
+  LName := '';
   // known.txt holds filed defects: not a valid seed
   for LFile in SpecProbeFiles('speccov-g4', False) do
   begin
@@ -168,7 +181,10 @@ begin
     for LLine in TFile.ReadAllText(LFile).Replace(#13#10, #10).Split([#10]) do
     begin
       if LLine.StartsWith('### ') then
-        Flush
+      begin
+        Flush;
+        LName := Copy(LLine, 5, MaxInt).Trim.Split([' '])[0];
+      end
       else if LLine.StartsWith('@@ ') then
         LIn := True
       else if LLine.StartsWith('== ') or LLine.StartsWith('=~ ') then
@@ -185,7 +201,10 @@ var
   LRow: TPasCaseRow;
 begin
   for LRow in G4_DECL_CASES do
+  begin
     GSeeds := GSeeds + [DeclCaseText(LRow.Source)];
+    GSeedNames := GSeedNames + ['row ' + LRow.Section + ' ' + LRow.Name];
+  end;
 end;
 
 { ---- the fuzz cases ---- }
@@ -203,15 +222,17 @@ begin
     var
       LSeed, LText, LMsg, LFails: string;
       LCuts: TArray<Integer>;
-      LIdx, LDiags, LBadCount, LRuns, LStart, LEnd: Integer;
+      LIdx, LDiags, LBadCount, LRuns, LStart, LEnd, LSeedIdx: Integer;
     begin
       Result.Passed := False;
       Result.Message := '';
       LFails := '';
       LBadCount := 0;
       LRuns := 0;
-      for LSeed in GSeeds do
+      for LSeedIdx := 0 to High(GSeeds) do
       begin
+        LSeed := GSeeds[LSeedIdx];
+        GInput := GSeedNames[LSeedIdx];
         LCuts := CutOffsets(LSeed);
         for LIdx := 0 to High(LCuts) do
         begin
@@ -413,7 +434,8 @@ begin
     end;
     AddSeedsFromRows;
     AddSeedsFromFixtures;
-    SpecWatchStart('SpecCov_g4_Parser', 60);
+    SpecWatchStart('SpecCov_g4_Parser', 60, 5000);
+    SpecWatch('the golden rows and the broken cases', '', False);
     RunSuite('SpecCov_g4_Parser', GPP, G4_STMT_CASES, G4_DECL_CASES,
       BuildBrokenCases(GPP) + [
         FuzzCase('every proper prefix of a unit is rejected', GPP, fkTruncate),
@@ -424,7 +446,8 @@ begin
     SpecWatchStop;
     LCounter.Init;
     GExempt.Finish(LCounter);
-    if LCounter.Finish('SpecCov_g4_Parser exemptions') then
+    SpecWatchFinish(LCounter);
+    if LCounter.Finish('SpecCov_g4_Parser exemptions and time') then
       Inc(GFailed);
     if GFailed > 0 then
       ExitCode := 1;
