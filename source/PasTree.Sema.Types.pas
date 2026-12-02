@@ -9221,11 +9221,28 @@ begin
       Diag('E2008', SE2008_IncompatibleTypes, N)
     else if (CatOf(LL) in CScalar) and (CatOf(LR) in CScalar) then
     begin
-      if (CatOf(LL) = tcString) and
+      // Under every operator the one-character literal is a Char: `1 -
+      // 'a'`, `'a' * 2` are E2015; and a ShortString takes the E2008 /
+      // E2015 of any other scalar, not the long string's E2010 (`SS + I`
+      // E2008, `I div SS` E2015) - but beside a constant it is E2008 under
+      // every operator (`SS div 1`, `True * SS`; 4.1.1, dcc64 37.0,
+      // 2026-12-02). The same reading at the project level, over the
+      // operands this typer leaves untyped: TPasSemaProject's CheckOpKinds
+      // (Verdict, ReportString), CheckRelation and CheckRecordOps.
+      if ((LFL.Text = stkShort) and (CatOf(LL) = tcString) and
+          (CatOf(LR) in [tcInteger, tcFloat, tcBoolean]) and
+          IsConstExpr(LRight)) or
+         ((LFR.Text = stkShort) and (CatOf(LR) = tcString) and
+          (CatOf(LL) in [tcInteger, tcFloat, tcBoolean]) and
+          IsConstExpr(LLeft)) then
+        Diag('E2008', SE2008_IncompatibleTypes, N)
+      else if (CatOf(LL) = tcString) and not IsCharLiteralExpr(T, LLeft) and
+         (LFL.Text <> stkShort) and
          (CatOf(LR) in [tcInteger, tcFloat, tcBoolean]) then
         Diag('E2010', Format(SE2010_IncompatibleTypes,
           [M.Symbols[LL].Name, M.Symbols[LR].Name]), N)
-      else if (CatOf(LR) = tcString) and
+      else if (CatOf(LR) = tcString) and not IsCharLiteralExpr(T, LRight) and
+              (LFR.Text <> stkShort) and
               (CatOf(LL) in [tcInteger, tcFloat, tcBoolean]) then
         Diag('E2010', Format(SE2010_IncompatibleTypes,
           [M.Symbols[LR].Name, M.Symbols[LL].Name]), N)

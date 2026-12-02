@@ -16,18 +16,6 @@ begin
 end.
 =~ a01_static_41.dpr(7) E2016 Array type required
 
-### a01_static_42
-@@ a01_static_42.dpr
-program a01_static_42;
-type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
-  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
-  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
-var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
-begin
-  I := A[I][0];
-end.
-=~ a01_static_42.dpr(7) E2016 Array type required
-
 ### a01_static_44
 @@ a01_static_44.dpr
 program a01_static_44;
@@ -290,26 +278,6 @@ begin
 end.
 =~ a03_dyn_18.dpr(5) E2010 Incompatible types: 'TD' and 'TDD'
 
-### a03_dyn_30
-@@ a03_dyn_30.dpr
-program a03_dyn_30;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := D - D;
-end.
-=~ a03_dyn_30.dpr(5) E2015 Operator not applicable to this operand type
-
-### a03_dyn_31
-@@ a03_dyn_31.dpr
-program a03_dyn_31;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := D * D;
-end.
-=~ a03_dyn_31.dpr(5) E2015 Operator not applicable to this operand type
-
 ### a03_dyn_33
 @@ a03_dyn_33.dpr
 program a03_dyn_33;
@@ -359,26 +327,6 @@ begin
   I := Length(DD, 1);
 end.
 =~ a03_dyn_44.dpr(5) E2029 ')' expected but ',' found
-
-### a03_dyn_48
-@@ a03_dyn_48.dpr
-program a03_dyn_48;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  B := D < D;
-end.
-=~ a03_dyn_48.dpr(5) E2015 Operator not applicable to this operand type
-
-### a03_dyn_49
-@@ a03_dyn_49.dpr
-program a03_dyn_49;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  B := D = [1];
-end.
-=~ a03_dyn_49.dpr(5) E2008 Incompatible types
 
 ### a03_dyn_51
 @@ a03_dyn_51.dpr
@@ -510,38 +458,8 @@ var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Poi
 begin
   D.Length := 3;
 end.
-=~ a03_dyn_89.dpr(5) E2018 Record, object or class type required
+== a03_dyn_89.dpr(5) E2018 Record, object or class type required
 =~ a03_dyn_89.dpr(5) E2008 Incompatible types
-
-### a03_dyn_90
-@@ a03_dyn_90.dpr
-program a03_dyn_90;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  I := D.Length;
-end.
-=~ a03_dyn_90.dpr(5) E2018 Record, object or class type required
-
-### a03_dyn_91
-@@ a03_dyn_91.dpr
-program a03_dyn_91;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  I := D.Foo;
-end.
-=~ a03_dyn_91.dpr(5) E2018 Record, object or class type required
-
-### a03_dyn_92
-@@ a03_dyn_92.dpr
-program a03_dyn_92;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D.Free;
-end.
-=~ a03_dyn_92.dpr(5) E2018 Record, object or class type required
 
 ### a03_dyn_95
 @@ a03_dyn_95.dpr
@@ -1032,46 +950,6 @@ begin
 end.
 =~ a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
 
-### a10_misc_stmts_26
-@@ a10_misc_stmts_26.dpr
-program a10_misc_stmts_26;
-type TA = array[0..9] of Integer;
-var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
-begin
-  I := A[0].Foo;
-end.
-=~ a10_misc_stmts_26.dpr(5) E2018 Record, object or class type required
-
-### a10_misc_stmts_27
-@@ a10_misc_stmts_27.dpr
-program a10_misc_stmts_27;
-type TA = array[0..9] of Integer;
-var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
-begin
-  I := A.Foo;
-end.
-=~ a10_misc_stmts_27.dpr(5) E2018 Record, object or class type required
-
-### a10_misc_stmts_28
-@@ a10_misc_stmts_28.dpr
-program a10_misc_stmts_28;
-type TA = array[0..9] of Integer;
-var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
-begin
-  I := A.Length;
-end.
-=~ a10_misc_stmts_28.dpr(5) E2018 Record, object or class type required
-
-### a10_misc_stmts_29
-@@ a10_misc_stmts_29.dpr
-program a10_misc_stmts_29;
-type TA = array[0..9] of Integer;
-var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
-begin
-  I := D.Length;
-end.
-=~ a10_misc_stmts_29.dpr(5) E2018 Record, object or class type required
-
 ### a10_misc_stmts_32
 @@ a10_misc_stmts_32.dpr
 program a10_misc_stmts_32;
@@ -1121,16 +999,6 @@ begin
   A[SizeOf(A)] := 1;
 end.
 =~ a10_misc_stmts_52.dpr(5) E1012 Constant expression violates subrange bounds
-
-### p01_typed_16
-@@ p01_typed_16.dpr
-program p01_typed_16;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  I := P^^;
-end.
-=~ p01_typed_16.dpr(5) E2017 Pointer type required
 
 ### p01_typed_17
 @@ p01_typed_17.dpr
@@ -1205,16 +1073,6 @@ begin
 end.
 =~ p01_typed_49.dpr(5) E2036 Variable required
 
-### p01_typed_52
-@@ p01_typed_52.dpr
-program p01_typed_52;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  P := @I.X;
-end.
-=~ p01_typed_52.dpr(5) E2018 Record, object or class type required
-
 ### p01_typed_53
 @@ p01_typed_53.dpr
 program p01_typed_53;
@@ -1224,28 +1082,6 @@ begin
   I := @I;
 end.
 =~ p01_typed_53.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
-
-### p01_typed_58
-@@ p01_typed_58.dpr
-program p01_typed_58;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  if P = 0 then ;
-end.
-=~ p01_typed_58.dpr(5) E2015 Operator not applicable to this operand type
-!! p01_typed_58.dpr(5) W1036
-
-### p01_typed_64
-@@ p01_typed_64.dpr
-program p01_typed_64;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  if not P then ;
-end.
-=~ p01_typed_64.dpr(5) E2015 Operator not applicable to this operand type
-!! p01_typed_64.dpr(5) W1036
 
 ### p01_typed_66
 @@ p01_typed_66.dpr
@@ -1371,36 +1207,6 @@ begin
 end.
 =~ p01b_ptr_math_35.dpr(5) W1036 Variable 'PA' might not have been initialized
 
-### p01b_ptr_math_63
-@@ p01b_ptr_math_63.dpr
-program p01b_ptr_math_63;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := PB + 1.5;
-end.
-=~ p01b_ptr_math_63.dpr(5) E2008 Incompatible types
-
-### p01b_ptr_math_64
-@@ p01b_ptr_math_64.dpr
-program p01b_ptr_math_64;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := PB * 2;
-end.
-=~ p01b_ptr_math_64.dpr(5) E2015 Operator not applicable to this operand type
-
-### p01b_ptr_math_65
-@@ p01b_ptr_math_65.dpr
-program p01b_ptr_math_65;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := PB + B;
-end.
-=~ p01b_ptr_math_65.dpr(5) E2008 Incompatible types
-
 ### p01b_ptr_math_66
 @@ p01b_ptr_math_66.dpr
 program p01b_ptr_math_66;
@@ -1411,16 +1217,6 @@ begin
 end.
 =~ p01b_ptr_math_66.dpr(5) E2008 Incompatible types
 
-### p01b_ptr_math_67
-@@ p01b_ptr_math_67.dpr
-program p01b_ptr_math_67;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := PB and 1;
-end.
-=~ p01b_ptr_math_67.dpr(5) E2015 Operator not applicable to this operand type
-
 ### p01b_ptr_math_68
 @@ p01b_ptr_math_68.dpr
 program p01b_ptr_math_68;
@@ -1430,154 +1226,6 @@ begin
   PB := PB + 'a';
 end.
 =~ p01b_ptr_math_68.dpr(5) E2008 Incompatible types
-
-### p01b_ptr_math_69
-@@ p01b_ptr_math_69.dpr
-program p01b_ptr_math_69;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := PB shl 1;
-end.
-=~ p01b_ptr_math_69.dpr(5) E2015 Operator not applicable to this operand type
-
-### p01b_ptr_math_70
-@@ p01b_ptr_math_70.dpr
-program p01b_ptr_math_70;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := -PB;
-end.
-=~ p01b_ptr_math_70.dpr(5) E2015 Operator not applicable to this operand type
-
-### p01b_ptr_math_71
-@@ p01b_ptr_math_71.dpr
-program p01b_ptr_math_71;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  PB := not PB;
-end.
-=~ p01b_ptr_math_71.dpr(5) E2015 Operator not applicable to this operand type
-
-### p01b_ptr_math_74
-@@ p01b_ptr_math_74.dpr
-program p01b_ptr_math_74;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  I := P[0];
-end.
-=~ p01b_ptr_math_74.dpr(5) E2016 Array type required
-
-### p01b_ptr_math_75
-@@ p01b_ptr_math_75.dpr
-program p01b_ptr_math_75;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  I := W[0];
-end.
-=~ p01b_ptr_math_75.dpr(5) E2016 Array type required
-
-### p01b_ptr_math_76
-@@ p01b_ptr_math_76.dpr
-program p01b_ptr_math_76;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  I := U[0];
-end.
-=~ p01b_ptr_math_76.dpr(5) E2016 Array type required
-
-### p01b_ptr_math_78
-@@ p01b_ptr_math_78.dpr
-program p01b_ptr_math_78;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P[1] := 1;
-end.
-=~ p01b_ptr_math_78.dpr(5) E2016 Array type required
-!! p01b_ptr_math_78.dpr(5) W1036
-
-### p01b_ptr_math_79
-@@ p01b_ptr_math_79.dpr
-program p01b_ptr_math_79;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P[-1] := 1;
-end.
-=~ p01b_ptr_math_79.dpr(5) E2016 Array type required
-!! p01b_ptr_math_79.dpr(5) W1036
-
-### p01b_ptr_math_80
-@@ p01b_ptr_math_80.dpr
-program p01b_ptr_math_80;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P[I] := 1;
-end.
-=~ p01b_ptr_math_80.dpr(5) E2016 Array type required
-!! p01b_ptr_math_80.dpr(5) W1036
-
-### p01b_ptr_math_81
-@@ p01b_ptr_math_81.dpr
-program p01b_ptr_math_81;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P[1, 2] := 1;
-end.
-=~ p01b_ptr_math_81.dpr(5) E2016 Array type required
-!! p01b_ptr_math_81.dpr(5) W1036
-
-### p01b_ptr_math_82
-@@ p01b_ptr_math_82.dpr
-program p01b_ptr_math_82;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P['a'] := 1;
-end.
-=~ p01b_ptr_math_82.dpr(5) E2016 Array type required
-!! p01b_ptr_math_82.dpr(5) W1036
-
-### p01b_ptr_math_83
-@@ p01b_ptr_math_83.dpr
-program p01b_ptr_math_83;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  P[1.5] := 1;
-end.
-=~ p01b_ptr_math_83.dpr(5) E2016 Array type required
-!! p01b_ptr_math_83.dpr(5) W1036
-
-### p01b_ptr_math_86
-@@ p01b_ptr_math_86.dpr
-program p01b_ptr_math_86;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  U[1] := 1;
-end.
-=~ p01b_ptr_math_86.dpr(5) E2016 Array type required
-!! p01b_ptr_math_86.dpr(5) W1036
-
-### p01c_pointermath_on_20
-@@ p01c_pointermath_on_20.dpr
-program p01c_pointermath_on_20;
-{$POINTERMATH ON}
-type PI = ^Integer;
-var P, Q: PI; U: Pointer; I: Integer; B: Boolean; A: array[0..3] of Integer;
-begin
-  P := P + 1.5;
-end.
-=~ p01c_pointermath_on_20.dpr(6) E2008 Incompatible types
 
 ### p02_untyped_21
 @@ p02_untyped_21.dpr
@@ -1656,39 +1304,6 @@ end.
 == p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
 
-### p02_untyped_45
-@@ p02_untyped_45.dpr
-program p02_untyped_45;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  B := P = S;
-end.
-== p02_untyped_45.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_45.dpr(5) E2010 Incompatible types: 'string' and 'Pointer'
-
-### p02_untyped_46
-@@ p02_untyped_46.dpr
-program p02_untyped_46;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  B := P = I;
-end.
-== p02_untyped_46.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_46.dpr(5) E2015 Operator not applicable to this operand type
-
-### p02_untyped_47
-@@ p02_untyped_47.dpr
-program p02_untyped_47;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  B := P = 0;
-end.
-== p02_untyped_47.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_47.dpr(5) E2015 Operator not applicable to this operand type
-
 ### p02_untyped_57
 @@ p02_untyped_57.dpr
 program p02_untyped_57;
@@ -1744,17 +1359,6 @@ end.
 == p02_untyped_64.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_64.dpr(5) E2029 ')' expected but ',' found
 
-### p02_untyped_65
-@@ p02_untyped_65.dpr
-program p02_untyped_65;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  B := P is TObject;
-end.
-== p02_untyped_65.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_65.dpr(5) E2015 Operator not applicable to this operand type
-
 ### p02_untyped_66
 @@ p02_untyped_66.dpr
 program p02_untyped_66;
@@ -1800,17 +1404,6 @@ end.
 == p02_untyped_90.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_90.dpr(5) E2008 Incompatible types
 
-### p02_untyped_100
-@@ p02_untyped_100.dpr
-program p02_untyped_100;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  PInteger(P)[0] := 1;
-end.
-== p02_untyped_100.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_100.dpr(5) E2016 Array type required
-
 ### p03_nil_10
 @@ p03_nil_10.dpr
 program p03_nil_10;
@@ -1847,33 +1440,6 @@ begin
 end.
 =~ p03_nil_21.dpr(4) E2015 Operator not applicable to this operand type
 
-### p03_nil_22
-@@ p03_nil_22.dpr
-program p03_nil_22;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = I;
-end.
-=~ p03_nil_22.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_23
-@@ p03_nil_23.dpr
-program p03_nil_23;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := I = nil;
-end.
-=~ p03_nil_23.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_24
-@@ p03_nil_24.dpr
-program p03_nil_24;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = S;
-end.
-=~ p03_nil_24.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
-
 ### p03_nil_26
 @@ p03_nil_26.dpr
 program p03_nil_26;
@@ -1882,15 +1448,6 @@ begin
   B := nil = F;
 end.
 =~ p03_nil_26.dpr(4) E2008 Incompatible types
-
-### p03_nil_28
-@@ p03_nil_28.dpr
-program p03_nil_28;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = Sa;
-end.
-=~ p03_nil_28.dpr(4) E2008 Incompatible types
 
 ### p03_nil_31
 @@ p03_nil_31.dpr
@@ -1910,15 +1467,6 @@ begin
 end.
 =~ p03_nil_32.dpr(4) E2008 Incompatible types
 
-### p03_nil_33
-@@ p03_nil_33.dpr
-program p03_nil_33;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = D;
-end.
-=~ p03_nil_33.dpr(4) E2008 Incompatible types
-
 ### p03_nil_34
 @@ p03_nil_34.dpr
 program p03_nil_34;
@@ -1927,69 +1475,6 @@ begin
   B := nil = E;
 end.
 =~ p03_nil_34.dpr(4) E2008 Incompatible types
-
-### p03_nil_35
-@@ p03_nil_35.dpr
-program p03_nil_35;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = C;
-end.
-=~ p03_nil_35.dpr(4) E2008 Incompatible types
-
-### p03_nil_36
-@@ p03_nil_36.dpr
-program p03_nil_36;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil is TObject;
-end.
-=~ p03_nil_36.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_37
-@@ p03_nil_37.dpr
-program p03_nil_37;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  O := nil as TObject;
-end.
-=~ p03_nil_37.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_40
-@@ p03_nil_40.dpr
-program p03_nil_40;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := nil + 1;
-end.
-=~ p03_nil_40.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_41
-@@ p03_nil_41.dpr
-program p03_nil_41;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := -nil;
-end.
-=~ p03_nil_41.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_42
-@@ p03_nil_42.dpr
-program p03_nil_42;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := not nil;
-end.
-=~ p03_nil_42.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_43
-@@ p03_nil_43.dpr
-program p03_nil_43;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := nil.Foo;
-end.
-=~ p03_nil_43.dpr(4) E2018 Record, object or class type required
 
 ### p03_nil_44
 @@ p03_nil_44.dpr
@@ -3273,26 +2758,6 @@ end.
 =~ r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
 !! r01_simple_28.dpr(5) W1036
 
-### r01_simple_29
-@@ r01_simple_29.dpr
-program r01_simple_29;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  I := P.X.Y;
-end.
-=~ r01_simple_29.dpr(5) E2018 Record, object or class type required
-
-### r01_simple_31
-@@ r01_simple_31.dpr
-program r01_simple_31;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  P.X.Y := 1;
-end.
-=~ r01_simple_31.dpr(5) E2018 Record, object or class type required
-
 ### r01_simple_46
 @@ r01_simple_46.dpr
 program r01_simple_46;
@@ -3301,9 +2766,8 @@ var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
 begin
   S := N.Name + P;
 end.
-=~ r01_simple_46.dpr(5) E2010 Incompatible types: 'string' and 'TP'
+== r01_simple_46.dpr(5) E2010 Incompatible types: 'string' and 'TP'
 =~ r01_simple_46.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-!! r01_simple_46.dpr(5) E2015
 
 ### r01_simple_47
 @@ r01_simple_47.dpr
@@ -4902,24 +4366,6 @@ begin
 end.
 =~ s11_idx_16.dpr(4) E1012 Constant expression violates subrange bounds
 
-### s11_idx_19
-@@ s11_idx_19.dpr
-program s11_idx_19;
-var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
-begin
-  C := S[1][1];
-end.
-=~ s11_idx_19.dpr(4) E2016 Array type required
-
-### s11_idx_24
-@@ s11_idx_24.dpr
-program s11_idx_24;
-var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
-begin
-  C := S[1, 2];
-end.
-=~ s11_idx_24.dpr(4) E2016 Array type required
-
 ### s12_idx_type_01
 @@ s12_idx_type_01.dpr
 program s12_idx_type_01;
@@ -5060,15 +4506,6 @@ end.
 == s15_str_ops_04.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
 =~ s15_str_ops_04.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
-### s15_str_ops_10
-@@ s15_str_ops_10.dpr
-program s15_str_ops_10;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := S in T;
-end.
-=~ s15_str_ops_10.dpr(4) E2015 Operator not applicable to this operand type
-
 ### s15_str_ops_20
 @@ s15_str_ops_20.dpr
 program s15_str_ops_20;
@@ -5096,7 +4533,7 @@ var S, T: string; I: Integer; C: Char; B: Boolean;
 begin
   B := S = nil;
 end.
-=~ s15_str_ops_22.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+== s15_str_ops_22.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
 =~ s15_str_ops_22.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### s15_str_ops_23
@@ -5106,27 +4543,8 @@ var S, T: string; I: Integer; C: Char; B: Boolean;
 begin
   B := S <> nil;
 end.
-=~ s15_str_ops_23.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+== s15_str_ops_23.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
 =~ s15_str_ops_23.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s15_str_ops_31
-@@ s15_str_ops_31.dpr
-program s15_str_ops_31;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := 'a' < 1;
-end.
-=~ s15_str_ops_31.dpr(4) E2008 Incompatible types
-!! s15_str_ops_31.dpr(4) E2010
-
-### s15_str_ops_32
-@@ s15_str_ops_32.dpr
-program s15_str_ops_32;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := S is T;
-end.
-=~ s15_str_ops_32.dpr(4) E2015 Operator not applicable to this operand type
 
 ### s16_pchar_58
 @@ s16_pchar_58.dpr
@@ -5252,38 +4670,8 @@ var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
 begin
   I := C.ToString.Length;
 end.
-=~ s18_helpers_17.dpr(5) E2018 Record, object or class type required
+== s18_helpers_17.dpr(5) E2018 Record, object or class type required
 =~ s18_helpers_17.dpr(5) E2029 '(' expected but ';' found
-
-### s18_helpers_18
-@@ s18_helpers_18.dpr
-program s18_helpers_18;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  S := C.ToUpper;
-end.
-=~ s18_helpers_18.dpr(5) E2018 Record, object or class type required
-
-### s18_helpers_19
-@@ s18_helpers_19.dpr
-program s18_helpers_19;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  B := C.IsDigit;
-end.
-=~ s18_helpers_19.dpr(5) E2018 Record, object or class type required
-
-### s18_helpers_20
-@@ s18_helpers_20.dpr
-program s18_helpers_20;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  B := C.IsLetter(1);
-end.
-=~ s18_helpers_20.dpr(5) E2018 Record, object or class type required
 
 ### s18_helpers_22
 @@ s18_helpers_22.dpr
@@ -5499,7 +4887,7 @@ var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Bool
 begin
   B := S > nil;
 end.
-=~ s23_strcmp_misc_08.dpr(5) E2010 Incompatible types: 'string' and 'Pointer'
+== s23_strcmp_misc_08.dpr(5) E2010 Incompatible types: 'string' and 'Pointer'
 =~ s23_strcmp_misc_08.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### s23_strcmp_misc_09
@@ -5510,7 +4898,7 @@ var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Bool
 begin
   B := W = nil;
 end.
-=~ s23_strcmp_misc_09.dpr(5) E2010 Incompatible types: 'WideString' and 'Pointer'
+== s23_strcmp_misc_09.dpr(5) E2010 Incompatible types: 'WideString' and 'Pointer'
 =~ s23_strcmp_misc_09.dpr(5) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
 
 ### s23_strcmp_misc_14

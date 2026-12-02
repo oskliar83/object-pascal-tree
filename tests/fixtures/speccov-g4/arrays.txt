@@ -3817,3 +3817,125 @@ const A: array[0..1] of Integer = (V, 2);
 begin
 end.
 == a07c_typed_const_err.dpr(3) E2026 Constant expression expected
+
+### a03_dyn_30
+@@ a03_dyn_30.dpr
+program a03_dyn_30;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := D - D;
+end.
+== a03_dyn_30.dpr(5) E2015 Operator not applicable to this operand type
+
+### a03_dyn_31
+@@ a03_dyn_31.dpr
+program a03_dyn_31;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := D * D;
+end.
+== a03_dyn_31.dpr(5) E2015 Operator not applicable to this operand type
+
+### a03_dyn_48
+@@ a03_dyn_48.dpr
+program a03_dyn_48;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  B := D < D;
+end.
+== a03_dyn_48.dpr(5) E2015 Operator not applicable to this operand type
+
+### a03_dyn_49
+@@ a03_dyn_49.dpr
+program a03_dyn_49;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  B := D = [1];
+end.
+== a03_dyn_49.dpr(5) E2008 Incompatible types
+
+### a01_static_42
+@@ a01_static_42.dpr
+program a01_static_42;
+type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
+  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
+  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
+var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
+begin
+  I := A[I][0];
+end.
+== a01_static_42.dpr(7) E2016 Array type required
+
+### a03_dyn_90
+@@ a03_dyn_90.dpr
+program a03_dyn_90;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  I := D.Length;
+end.
+== a03_dyn_90.dpr(5) E2018 Record, object or class type required
+
+### a03_dyn_91
+@@ a03_dyn_91.dpr
+program a03_dyn_91;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  I := D.Foo;
+end.
+== a03_dyn_91.dpr(5) E2018 Record, object or class type required
+
+### a03_dyn_92
+@@ a03_dyn_92.dpr
+program a03_dyn_92;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D.Free;
+end.
+== a03_dyn_92.dpr(5) E2018 Record, object or class type required
+
+### a10_misc_stmts_26
+@@ a10_misc_stmts_26.dpr
+program a10_misc_stmts_26;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  I := A[0].Foo;
+end.
+== a10_misc_stmts_26.dpr(5) E2018 Record, object or class type required
+
+### a10_misc_stmts_27
+@@ a10_misc_stmts_27.dpr
+program a10_misc_stmts_27;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  I := A.Foo;
+end.
+== a10_misc_stmts_27.dpr(5) E2018 Record, object or class type required
+
+### a10_misc_stmts_28
+@@ a10_misc_stmts_28.dpr
+program a10_misc_stmts_28;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  I := A.Length;
+end.
+== a10_misc_stmts_28.dpr(5) E2018 Record, object or class type required
+
+### a10_misc_stmts_29
+@@ a10_misc_stmts_29.dpr
+program a10_misc_stmts_29;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  I := D.Length;
+end.
+== a10_misc_stmts_29.dpr(5) E2018 Record, object or class type required

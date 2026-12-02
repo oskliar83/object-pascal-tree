@@ -543,6 +543,11 @@ type
     // to exact length; in-flight readers go through HasDiagAt, which stops
     // at the count.
     FDiagCount: Integer;
+    // One bit per node that has carried a row (AddDiag sets it, nothing
+    // clears it): HasDiagAt answers False from it without the scan for the
+    // nodes that never had one. A row removed later leaves its bit, which
+    // only sends that node to the scan.
+    FDiagNodeBits: TArray<UInt64>;
     // Phase 1's spelling pool (BeginNamePool..EndNamePool, around the
     // resolver's Run): text -> the one heap string AddSymbol hands out for
     // it. Every symbol used to own two fresh strings, Name and NameLower,
@@ -3986,6 +3991,19 @@ begin
     SetLength(Diags, FDiagCount * 2 + 8);
   Diags[FDiagCount] := ADiag;
   Inc(FDiagCount);
+  if ADiag.DeclNode >= 0 then
+  begin
+    var LWord := ADiag.DeclNode shr 6;
+    if LWord >= Length(FDiagNodeBits) then
+    begin
+      var LOld := Length(FDiagNodeBits);
+      SetLength(FDiagNodeBits, LWord * 2 + 16);
+      FillChar(FDiagNodeBits[LOld], (Length(FDiagNodeBits) - LOld) *
+        SizeOf(UInt64), 0);
+    end;
+    FDiagNodeBits[LWord] := FDiagNodeBits[LWord] or
+      (UInt64(1) shl (ADiag.DeclNode and 63));
+  end;
 end;
 
 function TPasSemaModel.DemotedRange(ASym: Integer;
@@ -5367,6 +5385,10 @@ end;
 
 function TPasSemaModel.HasDiagAt(ANode: Integer): Boolean;
 begin
+  // A node that never carried a row: no scan (FDiagNodeBits).
+  if (ANode >= 0) and (((ANode shr 6) >= Length(FDiagNodeBits)) or
+     (FDiagNodeBits[ANode shr 6] and (UInt64(1) shl (ANode and 63)) = 0)) then
+    Exit(False);
   for var LIdx := 0 to FDiagCount - 1 do
     if Diags[LIdx].DeclNode = ANode then
       Exit(True);

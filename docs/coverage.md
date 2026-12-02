@@ -432,6 +432,53 @@ H2164 is reported at parity with dcc for the probed shapes
 
 ## 04-expressions-operators.md
 
+### 4.1.1 Which operand pairs an operator takes
+- the operand-class verdicts of 4.1.1, 4.1.2 and 12.4.1 (and CheckRelation's
+  scalar pairs) need every name of the operand bound surely: none is given in
+  a unit with a missing or last-segment-guessed `uses` entry (a unit later in
+  the clause may declare the name again, 3.3.2), nor over a bare name in a
+  method of a struct whose ancestry has no source (an inherited member would
+  bind it). An editor host with an incomplete search path is in that state.
+- judged by the class of each operand (CheckOpKinds); an operand of no
+  class there is not judged: a record (CheckRecordOps' own), a Variant, a
+  type name, a `reference to` value, a function value, a procedure taking
+  parameters, `Self`, a pointer to a character type of one's own, an
+  operand typed by an overload choice or of a generic parameter's type.
+- a variable whose set or enumeration type is written in place (`var S:
+  set of Byte`, `E: (e0, e1)`) has no type here, so no operator over it is
+  judged (`S + 1`, `A < B` of two such sets: dcc's E2008).
+- the pairs whose code depends on the two types are not judged: two sets
+  of different bases, two enumerations, two unrelated classes or
+  interfaces, a typed pointer beside an object, an ordinal beside a set of
+  another base under `in` (dcc's E2010 naming the element and the base);
+  nor a procedure compared (its code depends on where the value goes), two
+  `[...]` under `*` / `-` (E2015), nor a ShortString beside anything but
+  a number, a Boolean or an enumeration.
+- inside an attribute's arguments and an enumeration's own value list no
+  operator is judged.
+
+### 4.1.2 Which operand a selector takes
+- judged by the class of the base (CheckPostfix); not judged: a type
+  name, a property (an array property's base), a function value (it may be
+  called), an operand typed by an overload choice or of a generic
+  parameter's type, an `inherited` call, a selector inside an `asm` block.
+- a class, a class reference, an interface or a record indexed is not
+  judged (the default property's E2149), nor what such an index gives
+  indexed again (`A[1][2]` over a default property of two parameters is
+  dcc's E2035).
+- `X.Name` over a name another unit declares - also through parentheses
+  and casts to its own type - is not judged: a field's or an unqualified
+  global's declaring unit's helpers reach it (4.1.2), and which helpers that
+  unit sees is not computed here. That leaves dcc's E2018 unsaid where the
+  reach does not hold (a unit-qualified global, a constant, a function
+  result of another unit). The members of an active helper that are missing
+  (dcc's E2003) are not judged either.
+- after a refused `X.Name` in a call argument or a condition dcc reports
+  nothing more of the body or loses the statement structure (4.1.2); the
+  rows here go on, so a body with two such errors holds rows dcc's does
+  not.
+- `X[I, J, K]` past the second index is not judged.
+
 ### 4.2.1 Result type of an operator expression
 - one rule table (OperatorAnswer in PasTree.Sema.Types) serves both typers:
   the intra-unit one inside a body, OperatorResultX at the project level for
@@ -1252,7 +1299,22 @@ these differences:
   an ordinary name - to the class's own member when it redeclares one. The
   intra-unit typer leaves the `inherited` expression untyped: typing it there
   read an overload set's head (false E2010 / E2015 on the Studio sources);
-  the project pass types it.
+  the project pass types it. The project pass types a bare `inherited M`
+  over an overloaded `M` by no overload choice either (`inherited GetValue
+  as IDispatch` over `GetValue: IUnknown` read as a Variant), so no
+  operand check judges an `inherited` operand.
+
+### 12.4.1 `is` / `as` operands
+- judged by the class of each operand (CheckIsAsKinds); not judged: a type
+  name or `Self` on the left, a function or `reference to` value, an
+  `inherited` call, an operand typed by an overload choice or of a generic
+  parameter's type, a right operand of a shape a syntax error left, a
+  member read through a type name (`O as C.F` is dcc's E2096).
+- a procedure or method value taking parameters (`N is TObject` over a
+  TNotifyEvent: dcc's E2035) is not judged, nor is E2035 reported there.
+- a `reference to` value on the left (dcc's E2015) is not judged, nor an
+  interface value beside a class reference type on the right (dcc's
+  E2010 naming the two).
 
 ## 13-properties-events.md
 

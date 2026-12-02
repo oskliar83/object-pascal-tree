@@ -4117,3 +4117,78 @@ begin
 end.
 == s22b_codepage.dpr(2) E2029 ';' expected but '(' found
 == s22b_codepage.dpr(3) E2029 ';' expected but '(' found
+
+### s15_str_ops_10
+@@ s15_str_ops_10.dpr
+program s15_str_ops_10;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S in T;
+end.
+== s15_str_ops_10.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_31
+@@ s15_str_ops_31.dpr
+program s15_str_ops_31;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := 'a' < 1;
+end.
+== s15_str_ops_31.dpr(4) E2008 Incompatible types
+
+### s11_idx_19
+@@ s11_idx_19.dpr
+program s11_idx_19;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[1][1];
+end.
+== s11_idx_19.dpr(4) E2016 Array type required
+
+### s11_idx_24
+@@ s11_idx_24.dpr
+program s11_idx_24;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[1, 2];
+end.
+== s11_idx_24.dpr(4) E2016 Array type required
+
+### s15_str_ops_32
+@@ s15_str_ops_32.dpr
+program s15_str_ops_32;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S is T;
+end.
+== s15_str_ops_32.dpr(4) E2015 Operator not applicable to this operand type
+
+### s18_helpers_18
+@@ s18_helpers_18.dpr
+program s18_helpers_18;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := C.ToUpper;
+end.
+== s18_helpers_18.dpr(5) E2018 Record, object or class type required
+
+### s18_helpers_19
+@@ s18_helpers_19.dpr
+program s18_helpers_19;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := C.IsDigit;
+end.
+== s18_helpers_19.dpr(5) E2018 Record, object or class type required
+
+### s18_helpers_20
+@@ s18_helpers_20.dpr
+program s18_helpers_20;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := C.IsLetter(1);
+end.
+== s18_helpers_20.dpr(5) E2018 Record, object or class type required
