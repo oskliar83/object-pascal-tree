@@ -866,55 +866,6 @@ end.
 =~ p.dpr(5) E2379 Virtual methods not allowed in record types
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TR.Handle'
 
-### c12_is_non_class_right
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-var A: TA;
-begin
-  if A is Integer then;
-end.
-=~ p.dpr(7) E2015 Operator not applicable to this operand type
-
-### c12_is_non_object_left
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-var I: Integer;
-begin
-  if I is TA then;
-end.
-=~ p.dpr(7) E2015 Operator not applicable to this operand type
-
-### c12_is_value_right
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-var
-  A: TA;
-  X: TObject;
-begin
-  if A is X then;
-end.
-=~ p.dpr(9) E2015 Operator not applicable to this operand type
-
-### c12_is_nil_const
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-begin
-  if nil is TA then;
-end.
-=~ p.dpr(6) E2015 Operator not applicable to this operand type
-
 ### c12_virtual_on_record
 @@ p.dpr
 program prg;
@@ -2024,17 +1975,6 @@ begin
   I := A as IFoo;
 end.
 =~ p.dpr(12) E2015 Operator not applicable to this operand type
-
-### c14_as_non_interface_non_class
-@@ p.dpr
-program prg;
-var
-  I: IInterface;
-  N: Integer;
-begin
-  N := I as Integer;
-end.
-=~ p.dpr(6) E2015 Operator not applicable to this operand type
 
 ### c14_iprop_stored
 @@ p.dpr

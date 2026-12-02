@@ -5131,3 +5131,23 @@ type TB = record() Y: Integer; end;
 begin
 end.
 == r06d_inherit.dpr(2) E2029 'END' expected but '(' found
+
+### r01_simple_29
+@@ r01_simple_29.dpr
+program r01_simple_29;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := P.X.Y;
+end.
+== r01_simple_29.dpr(5) E2018 Record, object or class type required
+
+### r01_simple_31
+@@ r01_simple_31.dpr
+program r01_simple_31;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.X.Y := 1;
+end.
+== r01_simple_31.dpr(5) E2018 Record, object or class type required

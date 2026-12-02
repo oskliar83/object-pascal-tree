@@ -46804,6 +46804,316 @@ var
       end;
     end;
 
+    // Does N sit in a BASM operand (6.10)? Its words are the parser's
+    // reading of a language it does not parse (`Address.vmtSelfPtr` is a
+    // record offset there): the operand checks do not judge it.
+    function InAsmOperand(N: Integer): Boolean;
+    var
+      LUp: Integer;
+    begin
+      LUp := LM.Tree.Nodes[N].Parent;
+      while LUp <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LUp].Kind = nkAsmStmt then
+          Exit(True);
+        if LM.Tree.Nodes[LUp].Kind in [nkBlock, nkRoutineBody] then
+          Exit(False);
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      end;
+      Result := False;
+    end;
+
+    { 4.9, 12.4.1: the operands `is` / `as` (`is not` too) take - an object
+      or an interface on the left, a class, an interface or a class
+      reference on the right (a type's name or a class-reference value).
+      Any other left operand is E2015 whatever the right (`I is TObject`,
+      `nil is TObject`, `C is TObject` for a class reference, `R as TObj`
+      for a record, a Variant); beside an object or an interface, a right
+      operand that is a type of no such kind (`O is Integer`, `O as TRec`)
+      or a value of no class-reference type (`O is O2`, `O is 5`) is E2015.
+      dcc64 37.0, 2026-12-02 (local/cov2 isas.js: 15 left operands x 12
+      right forms under `is`, `as`, `is not`). At the operator; the pairs
+      CheckIsAs judges are left to it. }
+    procedure CheckIsAsKinds(N: Integer);
+    var
+      LL, LR, LTok, LCore, LMid, LSym: Integer;
+      LOp: TPasTokenKind;
+      LX, LC: TSemaXType;
+      LCat: TSemaTypeCat;
+      LBad: Boolean;
+
+      // The category of the value ANode (tcUnknown: not judged).
+      function ValueCat(ANode: Integer): TSemaTypeCat;
+      var
+        LCore2, LM2, LS2: Integer;
+        LX2, LC2: TSemaXType;
+        LSig2: TPasProcSig;
+      begin
+        Result := tcUnknown;
+        LCore2 := PeelParens(LM.Tree, ANode);
+        if LCore2 = NIL_NODE then
+          Exit;
+        if (LM.Tree.Nodes[LCore2].Kind in [nkIdent, nkMember, nkTypeArgs]) and
+           TargetSym(LCore2, LM2, LS2) and
+           (FModels[LM2].Symbols[LS2].Kind in [skType, skBuiltinType,
+             skUnitRef, skGenericParam, skProperty]) then
+          Exit;
+        if (LM.Tree.Nodes[LCore2].Kind = nkIdent) and
+           (LM.Tree.NodeNameLower(LCore2) = 'self') then
+          Exit;
+        // `inherited GetValue` over an overloaded ancestor method is typed
+        // by no overload choice (`inherited GetValue as IDispatch` over
+        // `GetValue: IUnknown` read as a Variant): not judged.
+        if LM.Tree.Nodes[LCore2].Kind = nkInherited then
+          Exit;
+        // `O as C.F` with C a class: dcc binds `as` to `C` and reads the
+        // `.F` after it (E2096), no verdict on the field - a member read
+        // through a type name is not judged.
+        if (LM.Tree.Nodes[LCore2].Kind = nkMember) and
+           (LM.Tree.Nodes[LCore2].FirstChild <> NIL_NODE) and
+           (LM.Tree.Nodes[LM.Tree.Nodes[LCore2].FirstChild].Kind in [nkIdent,
+             nkMember, nkTypeArgs]) and
+           TargetSym(LM.Tree.Nodes[LCore2].FirstChild, LM2, LS2) and
+           (FModels[LM2].Symbols[LS2].Kind in [skType, skBuiltinType]) then
+          Exit;
+        LX2 := GetX(ANode);
+        if not XValid(LX2) or Unreliable(N, ANode, LX2) then
+          Exit;
+        LC2 := CanonTypeX(LX2);
+        if not XValid(LC2) or OpenX(LC2) then
+          Exit;
+        Result := XCatOf(LC2);
+        // A function value may be called (`GC` yielding a class reference).
+        if (Result = tcProc) and
+           (not ProcTypeSigX(LC2, LSig2) or LSig2.IsFunc or
+            (LSig2.Kind = pkReference)) then
+          Result := tcUnknown;
+      end;
+
+    begin
+      LTok := LM.Tree.Nodes[N].Aux;
+      if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) then
+        Exit;
+      LOp := LM.Tree.Source.VisibleKind(LTok);
+      if not (LOp in [tkIs, tkAs]) then
+        Exit;
+      LL := LM.Tree.Nodes[N].FirstChild;
+      if LL = NIL_NODE then
+        Exit;
+      LR := LM.Tree.Nodes[LL].NextSibling;
+      if LR = NIL_NODE then
+        Exit;
+      LCat := ValueCat(LL);
+      if LCat = tcUnknown then
+        Exit;
+      // A right operand of the shapes probed - not what a syntax error left
+      // (`B is not in [1]`).
+      LCore := PeelParens(LM.Tree, LR);
+      if (LCore = NIL_NODE) or not (LM.Tree.Nodes[LCore].Kind in [nkIdent,
+         nkMember, nkTypeArgs, nkCall, nkIndex, nkIntLit, nkRealLit,
+         nkStrLit]) then
+        Exit;
+      LBad := not (LCat in [tcClass, tcInterface]);
+      if not LBad then
+      begin
+        if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkTypeArgs]) and
+           TargetSym(LCore, LMid, LSym) and
+           (FModels[LMid].Symbols[LSym].Kind in [skType, skBuiltinType]) then
+        begin
+          // A type: a class, an interface or a class reference is taken.
+          LX := GetX(LR);
+          if not XValid(LX) then
+            Exit;
+          LC := CanonTypeX(LX);
+          if not XValid(LC) or OpenX(LC) then
+            Exit;
+          LBad := XCatOf(LC) in [tcInteger, tcFloat, tcBoolean, tcChar,
+            tcString, tcEnum, tcSet, tcRecord, tcArray, tcPointer];
+        end
+        else if LM.Tree.Nodes[LCore].Kind in [nkIntLit, nkRealLit, nkStrLit]
+        then
+          LBad := True
+        else
+          LBad := ValueCat(LR) in [tcInteger, tcFloat, tcBoolean, tcChar,
+            tcString, tcEnum, tcSet, tcRecord, tcArray, tcPointer, tcClass];
+      end;
+      if not LBad or InUntypedWith(N) or InAsmOperand(N) or LM.HasDiagAt(N)
+      then
+        Exit;
+      EmitAtToken(LM, N, LTok, 'E2015', SE2015_OperatorNotApplicable);
+    end;
+
+    { 4.1.2: a postfix selector over a value of a type it does not select
+      from (dcc64 37.0, 2026-12-02; local/cov2 pf.js, 31 operands under
+      `^`, `[1]`, `[1, 1]`, `.F`, `.Foo`, `.Length`, with and without
+      System.SysUtils and the POINTERMATH switch ON):
+      - `X^` over anything but a pointer is E2017 (a Variant too);
+      - `X[I]` over a number, a Boolean, a character, an enumeration, a set,
+        the untyped Pointer, a typed pointer without pointer math (one to a
+        static array is indexed in place) or a procedure value is E2016;
+        `S[I, J]` over a string or a character pointer is E2016 too, its
+        second index a character's;
+      - `X.Name` over a value that is no record, object, class, interface,
+        class reference, Variant, nor a pointer to a record, object or
+        class, is E2018 where no helper for its type is active.
+      Not judged: a function value (it may be called), a type name, a
+      property (an array property's base), an operand typed by an overload
+      choice or of a generic parameter's type; a class, a record or an
+      interface indexed (their default property's E2149). At the selector. }
+    procedure CheckPostfix(N: Integer);
+    var
+      LBase, LTok, LCore, LMid, LSym: Integer;
+      LX, LC, LP: TSemaXType;
+      LCat: TSemaTypeCat;
+      LExt: TPasExtRef;
+      LCode: string;
+
+      // Is ANode a value this check may judge (typed reliably, no type
+      // name, no property, no function value)?
+      function Judged(ANode: Integer; out AX, AC: TSemaXType): Boolean;
+      var
+        LCore, LM2, LS2: Integer;
+        LSig2: TPasProcSig;
+      begin
+        Result := False;
+        LCore := PeelParens(LM.Tree, ANode);
+        if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind = nkInherited) then
+          Exit;
+        // `A[1][2]` over a default property of two parameters: the inner
+        // index is the property's, typed by no parameter count (dcc's
+        // E2035 there) - an index over a class, an interface or a record
+        // is not judged as a base.
+        if LM.Tree.Nodes[LCore].Kind = nkIndex then
+        begin
+          AX := GetX(LM.Tree.Nodes[LCore].FirstChild);
+          if XValid(AX) then
+          begin
+            AC := CanonTypeX(AX);
+            if XValid(AC) and (XCatOf(AC) in [tcClass, tcInterface, tcRecord,
+               tcClassOf, tcUnknown]) then
+              Exit;
+          end;
+        end;
+        if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkTypeArgs]) and
+           TargetSym(LCore, LM2, LS2) and
+           (FModels[LM2].Symbols[LS2].Kind in [skType, skBuiltinType,
+             skProperty, skUnitRef, skGenericParam]) then
+          Exit;
+        AX := GetX(ANode);
+        if not XValid(AX) then
+          AX := InlineTypeX(ANode);
+        if not XValid(AX) or Unreliable(N, ANode, AX) then
+          Exit;
+        AC := CanonTypeX(AX);
+        if not XValid(AC) or OpenX(AC) or (XCatOf(AC) = tcUnknown) then
+          Exit;
+        if (XCatOf(AC) = tcProc) and
+           (not ProcTypeSigX(AC, LSig2) or LSig2.IsFunc) then
+          Exit;
+        Result := True;
+      end;
+
+    begin
+      LBase := LM.Tree.Nodes[N].FirstChild;
+      if LBase = NIL_NODE then
+        Exit;
+      // A member name or an index a syntax error left out (`I := 2end.`).
+      if (LM.Tree.Nodes[N].Kind in [nkMember, nkIndex]) and
+         ((LM.Tree.Nodes[LBase].NextSibling = NIL_NODE) or
+          ((LM.Tree.Nodes[N].Kind = nkMember) and
+           (LM.Tree.Nodes[LM.Tree.Nodes[LBase].NextSibling].Kind <> nkIdent)))
+      then
+        Exit;
+      if not Judged(LBase, LX, LC) then
+        Exit;
+      LCat := XCatOf(LC);
+      LCode := '';
+      case LM.Tree.Nodes[N].Kind of
+        nkDeref:
+          // `nil^` is an untyped variable (`F(nil^)` for an untyped `var`).
+          if not (LCat in [tcPointer, tcNil, tcFile]) then
+            LCode := 'E2017';
+        nkIndex:
+          case LCat of
+            tcInteger, tcFloat, tcBoolean, tcChar, tcEnum, tcSet, tcProc:
+              LCode := 'E2016';
+            tcPointer:
+              begin
+                LTok := LM.Tree.Nodes[N].FirstToken;
+                case PtrOpKind(LX, LTok) of
+                  cpkUntyped:
+                    LCode := 'E2016';
+                  cpkPlain:
+                    begin
+                      // In place of `P^[I]` over a static array (10.1.1).
+                      LP := PointeeX(LC);
+                      if XValid(LP) and IsStaticArrayX(CanonTypeX(LP)) then
+                        Exit;
+                      LCode := 'E2016';
+                    end;
+                  cpkChar:
+                    // `PC[1, 2]`: the second index is a character's.
+                    if LM.Tree.Nodes[LM.Tree.Nodes[LBase].NextSibling]
+                       .NextSibling <> NIL_NODE then
+                      LCode := 'E2016';
+                end;
+              end;
+            tcString:
+              if LM.Tree.Nodes[LM.Tree.Nodes[LBase].NextSibling]
+                 .NextSibling <> NIL_NODE then
+                LCode := 'E2016';
+          end;
+        nkMember:
+          begin
+            case LCat of
+              tcRecord, tcClass, tcInterface, tcClassOf, tcVariant, tcUnknown,
+              tcFile:
+                Exit;
+              tcPointer:
+                if not IsUntypedPointerX(LC) then
+                begin
+                  LP := PointeeX(LC);
+                  if not XValid(LP) or
+                     (XCatOf(CanonTypeX(LP)) in [tcRecord, tcClass, tcUnknown])
+                  then
+                    Exit;
+                end;
+            end;
+            if ActiveHelperOf(AId, LX, LExt, -1) or
+               ActiveHelperOf(AId, LC, LExt, -1) then
+              Exit;
+            // A variable or a field takes the helpers of the unit that
+            // declares it as well (`A.H.Contains` and a global `G.Contains`
+            // compile where that unit, not this one, uses System.SysUtils;
+            // a parameter or a function result does not - 4.1.2): one
+            // another unit declares is not judged.
+            LCore := PeelParens(LM.Tree, LBase);
+            if (LCore <> NIL_NODE) and
+               (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+               TargetSym(LCore, LMid, LSym) and (LMid <> AId) then
+              Exit;
+            LCode := 'E2018';
+          end;
+      end;
+      if LCode = '' then
+        Exit;
+      if InUntypedWith(N) or InAsmOperand(N) or LM.HasDiagAt(N) then
+        Exit;
+      if LCode = 'E2017' then
+        EmitAt(LM, N, LCode, SE2017_PointerTypeRequired)
+      else if LCode = 'E2016' then
+        EmitAt(LM, N, LCode, SE2016_ArrayTypeRequired)
+      else
+      begin
+        // At the member's name, where the unresolved-member report
+        // (ReportUnresolvedMembers) puts the same E2018: one row.
+        LCore := LM.Tree.Nodes[LBase].NextSibling;
+        if LM.HasDiagAt(LCore) then
+          Exit;
+        EmitAt(LM, LCore, LCode, SE2018_RecordObjectClassRequired);
+      end;
+    end;
+
     // Where a file type may not stand (10.2.1), in one pass over the
     // unit's nodes: a value parameter of a file type is E2002 at its type
     // (`var`, `const`, `out` and `const [ref]` compile), a function's or a
@@ -51692,6 +52002,7 @@ var
             CheckCompare(N);
             CheckOperands(N);
             CheckOpKinds(N);
+            CheckIsAsKinds(N);
             if LStrWarn then
             begin
               StrCheckOp(N);
@@ -51736,7 +52047,10 @@ var
               then
                 CheckClassRefMember(LSrc, LDst);
             end;
+            CheckPostfix(N);
           end;
+        nkDeref:
+          CheckPostfix(N);
         nkVarDecl:
           if LM.Tree.Nodes[N].Aux <> 1 then   // not `absolute`
             CheckDecl(N);
@@ -51768,8 +52082,11 @@ var
           if LStrWarn then
             StrCheckSetType(N);
         nkIndex:
-          if LStrWarn then
-            StrCheckIndex(N);
+          begin
+            if LStrWarn then
+              StrCheckIndex(N);
+            CheckPostfix(N);
+          end;
       end;
     end;
     FreeAndNil(LNestTops);

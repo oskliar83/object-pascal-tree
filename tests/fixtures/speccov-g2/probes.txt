@@ -11109,3 +11109,271 @@ begin
 end;
 begin
 end.
+
+### c4_str_index_two rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S[1, 2];
+end.
+== M.dpr(4) E2016 Array type required
+
+### c4_str_index_on_int rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Char;
+begin
+  C := I[1];
+end.
+== M.dpr(4) E2016 Array type required
+
+### c4_str_index_on_pointer rtl
+@@ M.dpr
+program M;
+var P: Pointer; C: Char;
+begin
+  C := P[0];
+end.
+== M.dpr(4) E2016 Array type required
+
+### c4_str_index_on_pinteger rtl
+@@ M.dpr
+program M;
+var P: PInteger; I: Integer;
+begin
+  I := P[0];
+end.
+== M.dpr(4) E2016 Array type required
+
+### c4_str_len_ops rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  I := Length(S) + Length(S + S);
+  I := S.Length;
+  I := 'abc'.Length;
+  I := ('a' + 'b').Length;
+end.
+== M.dpr(5) E2018 Record, object or class type required
+== M.dpr(6) E2018 Record, object or class type required
+== M.dpr(7) E2018 Record, object or class type required
+
+### c4_str_helper_call rtl
+@@ M.dpr
+program M;
+var S: string; U: string;
+begin
+  U := S.ToUpper;
+  U := 'abc'.ToUpper;
+  U := S.Trim.ToLower;
+end.
+== M.dpr(4) E2018 Record, object or class type required
+== M.dpr(5) E2018 Record, object or class type required
+== M.dpr(6) E2018 Record, object or class type required
+
+### c4_ptr_deref_nonptr rtl
+@@ M.dpr
+program M;
+var I: Integer; J: Integer;
+begin
+  J := I^;
+end.
+== M.dpr(4) E2017 Pointer type required
+
+### c4_ptr_deref_string rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S^;
+end.
+== M.dpr(4) E2017 Pointer type required
+
+### c4_ptr_deref_class rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  O^ := nil;
+  O := O^;
+end.
+== M.dpr(4) E2017 Pointer type required
+== M.dpr(5) E2017 Pointer type required
+
+### c4_ptr_deref_interface rtl
+@@ M.dpr
+program M;
+type I = interface end;
+var X: I;
+begin
+  X := X^;
+end.
+== M.dpr(5) E2017 Pointer type required
+
+### c4_ptr_deref_double_caret_missing rtl
+@@ M.dpr
+program M;
+var P: PInteger;
+begin
+  P^^ := 1;
+end.
+== M.dpr(4) E2017 Pointer type required
+
+### c4_cast_class_as_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; O: TObject;
+begin
+  O := I as TObject;
+  I := O as Integer;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+== M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c4_is_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Boolean;
+begin
+  B := I is TObject;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_is_not_type rtl
+@@ M.dpr
+program M;
+var O: TObject; B: Boolean; I: Integer;
+begin
+  B := O is I;
+  B := O is 5;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+== M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c4_is_type_not_class rtl
+@@ M.dpr
+program M;
+var O: TObject; B: Boolean;
+begin
+  B := O is Integer;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_is_nil rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  B := nil is TObject;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_is_metaclass_lhs rtl
+@@ M.dpr
+program M;
+var C: TClass; B: Boolean;
+begin
+  B := C is TObject;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_is_record_lhs rtl
+@@ M.dpr
+program M;
+type R = record end;
+var V: R; B: Boolean;
+begin
+  B := V is TObject;
+end.
+== M.dpr(5) E2015 Operator not applicable to this operand type
+
+### c4_is_not_op_lhs_nonclass rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Boolean;
+begin
+  B := I is not TObject;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_as_not_class rtl
+@@ M.dpr
+program M;
+var I: Integer; O: TObject;
+begin
+  O := I as TObject;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_ole_method_on_nonvariant rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I.Method;
+end.
+== M.dpr(4) E2018 Record, object or class type required
+
+### o7_postfix_kinds rtl
+@@ M.dpr
+program M;
+type TE = (e0, e1); TRec = record F: Integer; end; PRec = ^TRec;
+procedure U(const A: array of const); begin end;
+procedure T(I: Integer; E: TE; P: Pointer; PI: PInteger; S: string; D: Double);
+begin
+  U([I^]);
+  U([E[0]]);
+  U([P[0]]);
+  U([PI[0]]);
+  U([S[1, 1]]);
+  U([D.F]);
+end;
+begin
+end.
+== M.dpr(6) E2017 Pointer type required
+== M.dpr(7) E2016 Array type required
+== M.dpr(8) E2016 Array type required
+== M.dpr(9) E2016 Array type required
+== M.dpr(10) E2016 Array type required
+== M.dpr(11) E2018 Record, object or class type required
+
+### o7_postfix_taken rtl
+@@ M.dpr
+program M;
+type TObj = class F: Integer; end; TCR = class of TObj; TRec = record F: Integer; end;
+  PRec = ^TRec; TSA = array[0..3] of Integer; PSA = ^TSA;
+procedure W(var X); begin end;
+procedure U(const A: array of const); begin end;
+procedure T(PR: PRec; PS: PSA; CR: TCR; V: Variant; R: TRec);
+begin
+  W(nil^);
+  U([PR.F, PS[1], CR.ClassName, V.Foo, R.F, PR^.F]);
+end;
+begin
+end.
+
+### o7_isas_kinds rtl
+@@ M.dpr
+program M;
+type TObj = class end; TRec = record end; TCR = class of TObj;
+procedure U(const A: array of const); begin end;
+procedure T(I: Integer; O, O2: TObj; CR: TCR; R: TRec; V: Variant);
+begin
+  U([I is TObj]);
+  U([O is Integer]);
+  U([O as TRec]);
+  U([O is O2]);
+  U([CR is TObj]);
+  U([V as TObj]);
+  U([O is CR]);
+end;
+begin
+end.
+== M.dpr(6) E2015 Operator not applicable to this operand type
+== M.dpr(7) E2015 Operator not applicable to this operand type
+== M.dpr(8) E2015 Operator not applicable to this operand type
+== M.dpr(9) E2015 Operator not applicable to this operand type
+== M.dpr(10) E2015 Operator not applicable to this operand type
+== M.dpr(11) E2015 Operator not applicable to this operand type

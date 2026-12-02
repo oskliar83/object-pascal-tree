@@ -450,8 +450,6 @@ dcc: ok
 type T = 1..2;
 
 ### real-dot-e-is-member-access
-known: semerr
-bug: 12-number-literal-error-codes
 follow: E2029
 visible: ?
 dcc: E2018
@@ -459,8 +457,6 @@ dcc: E2018
 const A = 100.e2;
 
 ### real-dot-underscore
-known: semerr
-bug: 12-number-literal-error-codes
 follow: E2029
 visible: ?
 dcc: E2018

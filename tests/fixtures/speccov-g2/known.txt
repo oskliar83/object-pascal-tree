@@ -1176,9 +1176,8 @@ var X: array[0..A.ToInteger] of Byte;
 begin
 end.
 =~ M.dpr(10) E2029 Type expected but 'BEGIN' found
-=~ M.dpr(9) E2018 Record, object or class type required
+== M.dpr(9) E2018 Record, object or class type required
 =~ M.dpr(9) E2029 ',' or ':' expected but ';' found
-!! M.dpr(9) H2164
 
 ### c3_const_char_vs_string rtl
 @@ M.dpr
@@ -2129,77 +2128,6 @@ end.
 =~ M.dpr(4) E1012 Constant expression violates subrange bounds
 !! M.dpr(4) H2077
 
-### c4_str_index_two rtl
-@@ M.dpr
-program M;
-var S: string; C: Char;
-begin
-  C := S[1, 2];
-end.
-=~ M.dpr(4) E2016 Array type required
-!! M.dpr(4) H2077
-
-### c4_str_index_on_int rtl
-@@ M.dpr
-program M;
-var I: Integer; C: Char;
-begin
-  C := I[1];
-end.
-=~ M.dpr(4) E2016 Array type required
-!! M.dpr(4) H2077
-
-### c4_str_index_on_pointer rtl
-@@ M.dpr
-program M;
-var P: Pointer; C: Char;
-begin
-  C := P[0];
-end.
-=~ M.dpr(4) E2016 Array type required
-!! M.dpr(4) H2077
-
-### c4_str_index_on_pinteger rtl
-@@ M.dpr
-program M;
-var P: PInteger; I: Integer;
-begin
-  I := P[0];
-end.
-=~ M.dpr(4) E2016 Array type required
-!! M.dpr(4) H2077
-
-### c4_str_len_ops rtl
-@@ M.dpr
-program M;
-var S: string; I: Integer;
-begin
-  I := Length(S) + Length(S + S);
-  I := S.Length;
-  I := 'abc'.Length;
-  I := ('a' + 'b').Length;
-end.
-=~ M.dpr(5) E2018 Record, object or class type required
-=~ M.dpr(6) E2018 Record, object or class type required
-=~ M.dpr(7) E2018 Record, object or class type required
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-!! M.dpr(7) H2077
-
-### c4_str_helper_call rtl
-@@ M.dpr
-program M;
-var S: string; U: string;
-begin
-  U := S.ToUpper;
-  U := 'abc'.ToUpper;
-  U := S.Trim.ToLower;
-end.
-=~ M.dpr(4) E2018 Record, object or class type required
-=~ M.dpr(5) E2018 Record, object or class type required
-=~ M.dpr(6) E2018 Record, object or class type required
-
 ### c4_str_literal_newline rtl
 @@ M.dpr
 program M;
@@ -2412,49 +2340,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) H2077
 
-### c4_ptr_deref_nonptr rtl
-@@ M.dpr
-program M;
-var I: Integer; J: Integer;
-begin
-  J := I^;
-end.
-=~ M.dpr(4) E2017 Pointer type required
-!! M.dpr(4) H2077
-
-### c4_ptr_deref_string rtl
-@@ M.dpr
-program M;
-var S: string; C: Char;
-begin
-  C := S^;
-end.
-=~ M.dpr(4) E2017 Pointer type required
-!! M.dpr(4) H2077
-
-### c4_ptr_deref_class rtl
-@@ M.dpr
-program M;
-var O: TObject;
-begin
-  O^ := nil;
-  O := O^;
-end.
-=~ M.dpr(4) E2017 Pointer type required
-=~ M.dpr(5) E2017 Pointer type required
-!! M.dpr(4) W1036
-!! M.dpr(5) H2077
-
-### c4_ptr_deref_interface rtl
-@@ M.dpr
-program M;
-type I = interface end;
-var X: I;
-begin
-  X := X^;
-end.
-=~ M.dpr(5) E2017 Pointer type required
-
 ### c4_ptr_deref_proc rtl
 @@ M.dpr
 program M;
@@ -2491,16 +2376,6 @@ begin
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) H2077
-
-### c4_ptr_deref_double_caret_missing rtl
-@@ M.dpr
-program M;
-var P: PInteger;
-begin
-  P^^ := 1;
-end.
-=~ M.dpr(4) E2017 Pointer type required
-!! M.dpr(4) W1036
 
 ### c4_ptr_deref_caret_alone rtl
 @@ M.dpr
@@ -2698,19 +2573,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'Set'
 == M.dpr(4) E2029 Expression expected but 'ARRAY' found
 
-### c4_cast_class_as_not_class rtl
-@@ M.dpr
-program M;
-var I: Integer; O: TObject;
-begin
-  O := I as TObject;
-  I := O as Integer;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-=~ M.dpr(5) E2015 Operator not applicable to this operand type
-!! M.dpr(4) W1036
-!! M.dpr(5) H2077
-
 ### c4_cast_class_to_iface rtl
 @@ M.dpr
 program M;
@@ -2901,80 +2763,6 @@ end.
 == M.dpr(7) E2035 Not enough actual parameters
 =~ M.dpr(8) E2035 Not enough actual parameters
 
-### c4_is_not_class rtl
-@@ M.dpr
-program M;
-var I: Integer; B: Boolean;
-begin
-  B := I is TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
-### c4_is_not_type rtl
-@@ M.dpr
-program M;
-var O: TObject; B: Boolean; I: Integer;
-begin
-  B := O is I;
-  B := O is 5;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-=~ M.dpr(5) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-
-### c4_is_type_not_class rtl
-@@ M.dpr
-program M;
-var O: TObject; B: Boolean;
-begin
-  B := O is Integer;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
-### c4_is_nil rtl
-@@ M.dpr
-program M;
-var B: Boolean;
-begin
-  B := nil is TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
-### c4_is_metaclass_lhs rtl
-@@ M.dpr
-program M;
-var C: TClass; B: Boolean;
-begin
-  B := C is TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
-### c4_is_record_lhs rtl
-@@ M.dpr
-program M;
-type R = record end;
-var V: R; B: Boolean;
-begin
-  B := V is TObject;
-end.
-=~ M.dpr(5) E2015 Operator not applicable to this operand type
-!! M.dpr(5) H2077
-
-### c4_is_not_op_lhs_nonclass rtl
-@@ M.dpr
-program M;
-var I: Integer; B: Boolean;
-begin
-  B := I is not TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
 ### c4_is_not_op_double rtl
 @@ M.dpr
 program M;
@@ -2984,17 +2772,6 @@ begin
 end.
 =~ M.dpr(4) E2015 Operator not applicable to this operand type
 !! M.dpr(4) H2077
-
-### c4_as_not_class rtl
-@@ M.dpr
-program M;
-var I: Integer; O: TObject;
-begin
-  O := I as TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-!! M.dpr(4) W1036
 
 ### c4_as_member rtl
 @@ M.dpr
@@ -3322,15 +3099,6 @@ begin
   V.Method(Name := 5, 1);
 end.
 =~ M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call
-
-### c4_ole_method_on_nonvariant rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I.Method;
-end.
-=~ M.dpr(4) E2018 Record, object or class type required
 
 ### c4_ole_method_on_nonvariant_obj rtl
 @@ M.dpr
