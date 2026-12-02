@@ -50074,9 +50074,182 @@ var
           not InUntypedWith(ANode);
       end;
 
+      { 4.10: which value casts of a VARIABLE (a variable, field or parameter
+        declared with a named type) are E2089 Invalid typecast, by the kinds
+        of the two types and their sizes (dcc64 37.0, 2026-12-02):
+        - a character, Boolean or enumeration to a real (an integer
+          converts);
+        - a record, static array or set to or from anything of another size
+          (a Variant as the source only: 24 bytes on Win64);
+        - a ShortString to an ordinal, a real, an object, a class reference
+          or an untyped Pointer; an integer, a real or an untyped Pointer to
+          a ShortString;
+        - a Variant to a character, a pointer, an object or a class
+          reference;
+        - a long string or an interface to or from an ordinal of another
+          size (a character to a string converts), to a real of another
+          size; a pointer, an object or a class reference to a real of
+          another size.
+        Everything else - a constant or an expression as the operand, a
+        procedural type, a generic one, a record with an `Explicit` or
+        `Implicit` operator (`TExtended80Rec(D)` runs it), an array of
+        characters (`string(A)` converts) - gets no verdict here. }
+      procedure CheckCastKinds(AArg, ATMid, ATSym: Integer);
+      type
+        TCastKind = (ckNone, ckInt, ckOrd, ckFloat, ckPtr, ckLong, ckShort,
+          ckVariant, ckBlock);
+      var
+        LMid, LSym, LTn: Integer;
+        LToD, LFromD, LTo, LFrom: TSemaXType;
+        LKTo, LKFrom: TCastKind;
+        LBad: Boolean;
+
+        function KindOf(const ADecl, ACanon: TSemaXType): TCastKind;
+        var
+          LDef: Integer;
+          LName: string;
+        begin
+          Result := ckNone;
+          case XCatOf(ACanon) of
+            tcInteger:
+              Result := ckInt;
+            tcChar, tcBoolean, tcEnum:
+              Result := ckOrd;
+            tcFloat:
+              Result := ckFloat;
+            tcPointer, tcClass, tcClassOf:
+              Result := ckPtr;
+            tcInterface:
+              Result := ckLong;
+            tcVariant:
+              Result := ckVariant;
+            tcRecord, tcSet:
+              Result := ckBlock;
+            tcArray:
+              if IsDynArrayTypeX(ACanon) then
+                Result := ckPtr
+              else
+              begin
+                // An array of characters converts to a string (`string(A)`
+                // of an `array[0..3] of AnsiChar`): no verdict.
+                var LElem := CanonTypeX(ArrayElemX(ACanon));
+                if XValid(LElem) and (XCatOf(LElem) <> tcChar) then
+                  Result := ckBlock;
+              end;
+            tcString:
+              begin
+                if FModels[ADecl.UnitId].Symbols[ADecl.Sym].Kind = skType then
+                begin
+                  LDef := TypeDefNodeOf(ADecl.UnitId, ADecl.Sym);
+                  if (LDef <> NIL_NODE) and
+                     (FModels[ADecl.UnitId].Tree.Nodes[LDef].Kind =
+                      nkStringType) then
+                    Exit(ckShort);
+                end;
+                if FModels[ACanon.UnitId].Symbols[ACanon.Sym].Kind =
+                   skBuiltinType then
+                begin
+                  LName := FModels[ACanon.UnitId].Symbols[ACanon.Sym].NameLower;
+                  if LName = 'shortstring' then
+                    Result := ckShort
+                  else if (LName = 'string') or (LName = 'unicodestring') or
+                          (LName = 'ansistring') or (LName = 'widestring') or
+                          (LName = 'rawbytestring') or
+                          (LName = 'utf8string') then
+                    Result := ckLong;
+                end;
+              end;
+          end;
+        end;
+
+        function UntypedPtr(const ACanon: TSemaXType): Boolean;
+        begin
+          Result := (XCatOf(ACanon) = tcPointer) and
+            (FModels[ACanon.UnitId].Symbols[ACanon.Sym].Kind = skBuiltinType) and
+            (FModels[ACanon.UnitId].Symbols[ACanon.Sym].NameLower = 'pointer');
+        end;
+
+        function SizesDiffer: Boolean;
+        var
+          LToSize, LFromSize: Int64;
+        begin
+          Result := TypeSizeOf(LToD.UnitId, LToD.Sym, LToSize) and
+            TypeSizeOf(LFromD.UnitId, LFromD.Sym, LFromSize) and
+            (LToSize <> LFromSize);
+        end;
+
+        // A record whose cast may run its own operator (`TExtended80Rec(D)`
+        // through `Explicit`), or whose members are not known.
+        function OperatorRecord(const ACanon: TSemaXType): Boolean;
+        var
+          LScope: Integer;
+        begin
+          Result := False;
+          if XCatOf(ACanon) <> tcRecord then
+            Exit;
+          LScope := FModels[ACanon.UnitId].Symbols[ACanon.Sym].MemberScope;
+          Result := (LScope = NIL_SCOPE) or OpenX(ACanon) or
+            FModels[ACanon.UnitId].DeclaresOperator(LScope, 'explicit') or
+            FModels[ACanon.UnitId].DeclaresOperator(LScope, 'implicit');
+        end;
+
+      begin
+        AArg := PeelParens(LM.Tree, AArg);
+        if (AArg = NIL_NODE) or
+           not (LM.Tree.Nodes[AArg].Kind in [nkIdent, nkMember]) or
+           not TargetSym(AArg, LMid, LSym) or
+           not (FModels[LMid].Symbols[LSym].Kind in [skVar, skField,
+             skParam]) or
+           FModels[LMid].Demoted then
+          Exit;
+        LTn := FModels[LMid].Symbols[LSym].TypeNode;
+        if (LTn = NIL_NODE) or
+           not (FModels[LMid].Tree.Nodes[LTn].Kind in [nkIdent, nkMember]) then
+          Exit;
+        LToD := XPlain(ATMid, ATSym);
+        LFromD := DeclTypeX(LMid, LSym);
+        if not XValid(LToD) or not XValid(LFromD) or
+           Unreliable(N, AArg, LFromD) then
+          Exit;
+        LTo := CanonTypeX(LToD);
+        LFrom := CanonTypeX(LFromD);
+        if not XValid(LTo) or not XValid(LFrom) then
+          Exit;
+        LKTo := KindOf(LToD, LTo);
+        LKFrom := KindOf(LFromD, LFrom);
+        if (LKTo = ckNone) or (LKFrom = ckNone) or OperatorRecord(LTo) or
+           OperatorRecord(LFrom) then
+          Exit;
+        if (LKFrom = ckOrd) and (LKTo = ckFloat) then
+          LBad := True
+        else if (LKFrom = ckBlock) or (LKTo = ckBlock) then
+          LBad := (LKTo <> ckVariant) and SizesDiffer
+        else if LKFrom = ckShort then
+          LBad := (LKTo in [ckInt, ckOrd, ckFloat]) or
+            (XCatOf(LTo) in [tcClass, tcClassOf]) or UntypedPtr(LTo)
+        else if LKTo = ckShort then
+          LBad := (LKFrom in [ckInt, ckFloat]) or UntypedPtr(LFrom)
+        else if LKFrom = ckVariant then
+          LBad := (LKTo = ckOrd) and (XCatOf(LTo) = tcChar) or
+            (XCatOf(LTo) in [tcPointer, tcClass, tcClassOf])
+        else if (LKFrom = ckLong) and (LKTo in [ckInt, ckOrd, ckFloat]) then
+          LBad := SizesDiffer
+        else if (LKTo = ckLong) and ((LKFrom = ckInt) or
+                ((LKFrom = ckOrd) and (XCatOf(LFrom) <> tcChar))) then
+          LBad := SizesDiffer
+        else if (LKFrom = ckPtr) and (LKTo = ckFloat) and
+                not IsDynArrayTypeX(LFrom) then
+          LBad := SizesDiffer
+        else
+          LBad := False;
+        if LBad and not InUntypedWith(N) and not LM.HasDiagAt(N) then
+          EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast);
+      end;
+
       // 4.10: a value typecast of a real to an ordinal type is E2089
       // Invalid typecast (`Integer(D)`, `Int64(Cu)` of a Currency, `Byte(1.5)`,
       // `Boolean(D)`, `TE(D)`; dcc64 37.0, local/probe-park/sa4-const P2).
+      // The other kinds by CheckCastKinds.
       procedure CheckCast;
       var
         LCallee, LArg, LMid, LSym: Integer;
@@ -50098,7 +50271,9 @@ var
            (XCatOf(LTo) in [tcInteger, tcBoolean, tcChar, tcEnum]) and
            (XCatOf(CanonTypeX(LFrom)) = tcFloat) and not InUntypedWith(N) and
            not Unreliable(N, LArg, LFrom) then
-          EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast);
+          EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast)
+        else
+          CheckCastKinds(LArg, LMid, LSym);
       end;
 
       // 4.11.2: a Write / Writeln argument of a type it cannot print is

@@ -526,6 +526,23 @@ unless it says otherwise:
 - *W1013*: a dynamic-array or class-reference target is not judged (dcc:
   E2010 for both).
 
+### 4.8 `@` of what is no variable (E2036)
+- a method reached through `with` (`with O do P := @M`) and a class method
+  named bare inside a class method (`@CM`) are not reported; the binding
+  must be sure (every `uses` resolved, the class's ancestry known).
+
+### 4.10 Value casts (E2089) and casts written to (E2064)
+- E2089 beyond a real to an ordinal is judged for a cast of a VARIABLE, a
+  field or a parameter declared with a named type (CheckCastKinds): a
+  constant, an expression or a function's result as the operand, a type
+  written in place (`S: set of Byte`), a procedural type, a Variant as the
+  target, a record with an `Explicit` or `Implicit` operator, an array of
+  characters and a generic parameter get no verdict.
+- a cast on the left of `:=` or in `Inc` is judged the same way
+  (CastNoVariable): over two scalar types of a variable declared with a
+  named type; a string, a record, an array or a set on either side is not
+  judged.
+
 ### 4.10 Casts between pointers and whole numbers (W1076, W1077, W1048)
 
 Implemented with the option on, all three off by default. Rows dcc says and
@@ -1145,6 +1162,10 @@ dcc reports and PasTree does not, unless it says otherwise:
 
 ### 10.2.1 Typed, text, and untyped files
 - `=` of two files (E2008) is not judged.
+- `Write` to a typed file of what is no variable (E2036) is judged only for
+  an element of an integer, real or Boolean type or an enumeration, the
+  value's type the element's; `Read(F, 5)` of a typed file (E2008) is not
+  reported, nor `Str`'s W1057 beside its E2064.
 
 ## 11-classes.md
 

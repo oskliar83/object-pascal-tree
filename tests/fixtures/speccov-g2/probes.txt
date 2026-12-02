@@ -10771,3 +10771,78 @@ begin
   Include([1], 2);
 end.
 == M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_ptr_cast_str_ptr rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer; I: Integer; N: NativeInt;
+begin
+  P := Pointer(S); S := string(P); I := Integer(S); N := NativeInt(S);
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_ptr_cast_record rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+var P: Pointer; V: R;
+begin
+  P := Pointer(V);
+end.
+== M.dpr(5) E2089 Invalid typecast
+
+### c4_cast_string_char rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := Char(S); S := string(C); C := Char('a'); S := string('a');
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_string_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  I := Integer(S); S := string(I);
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_string_bool rtl
+@@ M.dpr
+program M;
+var S: string; B: Boolean;
+begin
+  B := Boolean(S); S := string(B);
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_record_record rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end; Q = record Y: Integer; end; Z = record A, B: Integer; end;
+var V: R; W: Q; X: Z;
+begin
+  W := Q(V); V := R(W); X := Z(V);
+end.
+== M.dpr(5) E2089 Invalid typecast
+
+### c4_cast_record_int_size_mismatch rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: R; I: Integer;
+begin
+  I := Integer(V);
+end.
+== M.dpr(5) E2089 Invalid typecast
+
+### c4_cast_variant_to_class rtl
+@@ M.dpr
+program M;
+var V: Variant; O: TObject;
+begin
+  O := TObject(V);
+end.
+== M.dpr(4) E2089 Invalid typecast
