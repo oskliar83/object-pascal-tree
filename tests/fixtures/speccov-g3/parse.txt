@@ -1,0 +1,509 @@
+### S 5.1.1 assign_indexed_deref_chain
+A[1].F^.G[2] := X;
+=> Block(Assign(Index(Member(Deref(Member(Index(Ident'A' IntLit'1') Ident'F')) Ident'G') IntLit'2') Ident'X'))
+### S 5.1.1 assign_inline_if
+Result := if C then 1 else 2;
+=> Block(Assign(Ident'Result' InlineIf(Ident'C' IntLit'1' IntLit'2')))
+### S 5.1.1 assign_set_constructor
+S := [e1, e2..e3];
+=> Block(Assign(Ident'S' SetCtor(Ident'e1' Range(Ident'e2' Ident'e3'))))
+### S 5.1.1 assign_string_concat
+S := 'a' + #13#10 + 'b';
+=> Block(Assign(Ident'S' BinaryOp'+'(BinaryOp'+'(StrLit''a'' StrLit'#13') StrLit''b'')))
+### S 5.1.1 assign_cast_lhs
+TRec(R).X := 1;
+=> Block(Assign(Member(Call(Ident'TRec' Ident'R') Ident'X') IntLit'1'))
+### S 5.1.1 assign_paren_lhs
+(R).X := 1;
+=> Block(Assign(Member(Paren(Ident'R') Ident'X') IntLit'1'))
+### S 5.1.1 assign_missing_rhs diags=+
+X := ;
+=> -
+### S 5.1.1 assign_missing_lhs diags=+
+:= 1;
+=> -
+### S 5.1.1 assign_compound_plus diags=+
+X += 1;
+=> -
+### S 5.1.1 assign_double diags=+
+X := Y := 1;
+=> -
+### S 5.1.2 call_bare_vs_parens
+P; P(); P(1);
+=> Block(ExprStmt(Ident'P') ExprStmt(Call(Ident'P')) ExprStmt(Call(Ident'P' IntLit'1')))
+### S 5.1.2 call_member_chain
+A.B(1).C.D(2, 3);
+=> Block(ExprStmt(Call(Member(Member(Call(Member(Ident'A' Ident'B') IntLit'1') Ident'C') Ident'D') IntLit'2' IntLit'3')))
+### S 5.1.2 call_inherited
+inherited; inherited Foo(1); inherited Bar;
+=> Block(ExprStmt(Inherited) ExprStmt(Inherited(Call(Ident'Foo' IntLit'1'))) ExprStmt(Inherited(Ident'Bar')))
+### S 5.1.2 call_addr_of
+P := @Foo;
+=> Block(Assign(Ident'P' UnaryOp'@'(Ident'Foo')))
+### S 5.1.2 call_named_arg
+Ov.Add(Source := 1);
+=> Block(ExprStmt(Call(Member(Ident'Ov' Ident'Add') NamedArg(Ident'Source' IntLit'1'))))
+### S 5.1.2 call_generic
+TFactory.Make<TImage>(Owner);
+=> Block(ExprStmt(Call(TypeArgs(Member(Ident'TFactory' Ident'Make') Ident'TImage') Ident'Owner')))
+### S 5.1.2 call_unbalanced diags=+
+P(1, (2);
+=> -
+### S 5.1.2 call_stray_paren diags=+
+P(1));
+=> -
+### S 5.2.1 block_empty
+begin end;
+=> Block(Block)
+### S 5.2.1 block_nested_semicolons
+begin begin end; ;; end;
+=> Block(Block(Block))
+### S 5.2.1 block_unclosed diags=+
+begin X := 1;
+=> -
+### S 5.2.1 block_inline_var
+begin var X := 1; var Y: Integer := 2; const K = 3; X := Y + K; end;
+=> Block(Block(InlineVar#init(Ident'X'#name IntLit'1') InlineVar#init(Ident'Y'#name Ident'Integer' IntLit'2') InlineConst#init(Ident'K'#name IntLit'3') Assign(Ident'X' BinaryOp'+'(Ident'Y' Ident'K'))))
+### S 5.3.1 if_simple
+if A then B;
+=> Block(IfStmt(Ident'A' ExprStmt(Ident'B')))
+### S 5.3.1 if_else_chain
+if A then B else if C then D else E;
+=> Block(IfStmt(Ident'A' ExprStmt(Ident'B') IfStmt(Ident'C' ExprStmt(Ident'D') ExprStmt(Ident'E'))))
+### S 5.3.1 if_empty_then
+if A then ;
+=> Block(IfStmt(Ident'A' EmptyStmt))
+### S 5.3.1 if_empty_else
+if A then B else ;
+=> Block(IfStmt(Ident'A' ExprStmt(Ident'B') EmptyStmt))
+### S 5.3.1 if_semicolon_before_else diags=+
+if A then X := 1; else X := 2;
+=> -
+### S 5.3.1 if_no_then diags=+
+if A X := 1;
+=> -
+### S 5.3.1 if_no_cond diags=+
+if then X := 1;
+=> -
+### S 5.3.1 if_double_else diags=+
+if A then B else C else D;
+=> -
+### S 5.3.1 if_else_inside_case_branch
+case K of 1: if A then B else C end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1') IfStmt(Ident'A' ExprStmt(Ident'B') ExprStmt(Ident'C')))))
+### S 5.3.1 if_semicolon_else_is_cases
+case K of 1: if A then B; else C end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1') IfStmt(Ident'A' ExprStmt(Ident'B'))) Block(ExprStmt(Ident'C'))))
+### S 5.3.1 if_semicolon_else_in_begin diags=+
+case K of 1: begin if A then B; else C end end;
+=> -
+### S 5.3.1 if_semicolon_else_in_repeat diags=+
+repeat if A then B; else C until D;
+=> -
+### S 5.3.1 if_else_inside_except
+try P except on E: T do if A then B else C end;
+=> Block(TryStmt(Block(ExprStmt(Ident'P')) ExceptPart(ExceptOn(Ident'E' Ident'T' IfStmt(Ident'A' ExprStmt(Ident'B') ExprStmt(Ident'C'))))))
+### S 5.3.2 case_basic_labels
+case K of 1, 2, 3: A; 4..9: B; 'a'..'z', 'A': C; end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1' IntLit'2' IntLit'3') ExprStmt(Ident'A')) CaseSel(CaseLabels(Range(IntLit'4' IntLit'9')) ExprStmt(Ident'B')) CaseSel(CaseLabels(Range(StrLit''a'' StrLit''z'') StrLit''A'') ExprStmt(Ident'C'))))
+### S 5.3.2 case_else_stmt_list
+case K of 1: A else B; C; end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1') ExprStmt(Ident'A')) Block(ExprStmt(Ident'B') ExprStmt(Ident'C'))))
+### S 5.3.2 case_else_empty
+case K of 1: ; else end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1') EmptyStmt) Block))
+### S 5.3.2 case_nested_else
+case K of 1: case L of 2: A else B end else C end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(IntLit'1') CaseStmt(Ident'L' CaseSel(CaseLabels(IntLit'2') ExprStmt(Ident'A')) Block(ExprStmt(Ident'B')))) Block(ExprStmt(Ident'C'))))
+### S 5.3.2 case_const_expr_labels
+case K of 1 + 1: A; High(Byte): B; -5..-1: C; end;
+=> Block(CaseStmt(Ident'K' CaseSel(CaseLabels(BinaryOp'+'(IntLit'1' IntLit'1')) ExprStmt(Ident'A')) CaseSel(CaseLabels(Call(Ident'High' Ident'Byte')) ExprStmt(Ident'B')) CaseSel(CaseLabels(Range(UnaryOp'-'(IntLit'5') UnaryOp'-'(IntLit'1'))) ExprStmt(Ident'C'))))
+### S 5.3.2 case_no_of diags=+
+case K 1: A; end;
+=> -
+### S 5.3.2 case_missing_colon diags=+
+case K of 1 A; end;
+=> -
+### S 5.3.2 case_trailing_comma diags=+
+case K of 1,: A; end;
+=> -
+### S 5.3.2 case_open_range diags=+
+case K of 1..: A; end;
+=> -
+### S 5.3.2 case_no_end diags=+
+case K of 1: A;
+=> -
+### S 5.3.2 case_otherwise_is_not_else diags=+
+case K of 1: A; otherwise B end;
+=> -
+### S 5.4.1 inline_if_nested_then
+X := if A then if B then 1 else 2 else 3;
+=> Block(Assign(Ident'X' InlineIf(Ident'A' InlineIf(Ident'B' IntLit'1' IntLit'2') IntLit'3')))
+### S 5.4.1 inline_if_else_runs_to_expr_end
+X := if A then 1 else 2 + 3;
+=> Block(Assign(Ident'X' InlineIf(Ident'A' IntLit'1' BinaryOp'+'(IntLit'2' IntLit'3'))))
+### S 5.4.1 inline_if_as_operand
+X := 1 + if A then 10 else 20;
+=> Block(Assign(Ident'X' BinaryOp'+'(IntLit'1' InlineIf(Ident'A' IntLit'10' IntLit'20'))))
+### S 5.4.1 inline_if_unary
+X := -if A then 1 else 2;
+=> Block(Assign(Ident'X' UnaryOp'-'(InlineIf(Ident'A' IntLit'1' IntLit'2'))))
+### S 5.4.1 inline_if_parenthesized
+X := (if A then 1 else 2) + 3;
+=> Block(Assign(Ident'X' BinaryOp'+'(Paren(InlineIf(Ident'A' IntLit'1' IntLit'2')) IntLit'3')))
+### S 5.4.1 inline_if_argument
+Writeln(if A then 1 else 2);
+=> Block(ExprStmt(Call(Ident'Writeln' InlineIf(Ident'A' IntLit'1' IntLit'2'))))
+### S 5.4.1 inline_if_no_else diags=+
+X := if A then 1;
+=> -
+### S 5.4.1 inline_if_no_then diags=+
+X := if A 1 else 2;
+=> -
+### S 5.4.1 inline_if_empty_branch diags=+
+X := if A then else 2;
+=> -
+### S 5.5.1 for_to_downto
+for I := 1 to 9 do A; for J := 9 downto 1 do B;
+=> Block(ForStmt(Ident'I' IntLit'1' IntLit'9' ExprStmt(Ident'A')) ForStmt#downto(Ident'J' IntLit'9' IntLit'1' ExprStmt(Ident'B')))
+### S 5.5.1 for_inline_counter
+for var I := 0 to 9 do A;
+=> Block(ForStmt(InlineVar(Ident'I'#name) IntLit'0' IntLit'9' ExprStmt(Ident'A')))
+### S 5.5.1 for_inline_typed_counter
+for var I: Byte := 0 to 9 do A;
+=> Block(ForStmt(InlineVar(Ident'I'#name Ident'Byte') IntLit'0' IntLit'9' ExprStmt(Ident'A')))
+### S 5.5.1 for_designator_counter
+for R.F := 1 to 2 do A;
+=> Block(ForStmt(Member(Ident'R' Ident'F') IntLit'1' IntLit'2' ExprStmt(Ident'A')))
+### S 5.5.1 for_expr_bounds
+for I := Low(A) + 1 to High(A) - 1 do B;
+=> Block(ForStmt(Ident'I' BinaryOp'+'(Call(Ident'Low' Ident'A') IntLit'1') BinaryOp'-'(Call(Ident'High' Ident'A') IntLit'1') ExprStmt(Ident'B')))
+### S 5.5.1 for_no_do diags=+
+for I := 1 to 2 A;
+=> -
+### S 5.5.1 for_no_to diags=+
+for I := 1 do A;
+=> -
+### S 5.5.1 for_no_assign diags=+
+for I to 2 do A;
+=> -
+### S 5.5.1 for_step diags=+
+for I := 1 to 9 step 2 do A;
+=> -
+### S 5.5.1 for_empty_body
+for I := 1 to 2 do ;
+=> Block(ForStmt(Ident'I' IntLit'1' IntLit'2' EmptyStmt))
+### S 5.5.2 forin_basic
+for C in S do A;
+=> Block(ForInStmt(Ident'C' Ident'S' ExprStmt(Ident'A')))
+### S 5.5.2 forin_inline
+for var C in S do A; for var D: Integer in L do B;
+=> Block(ForInStmt(InlineVar(Ident'C'#name) Ident'S' ExprStmt(Ident'A')) ForInStmt(InlineVar(Ident'D'#name Ident'Integer') Ident'L' ExprStmt(Ident'B')))
+### S 5.5.2 forin_designator
+for R.F in L do A;
+=> Block(ForInStmt(Member(Ident'R' Ident'F') Ident'L' ExprStmt(Ident'A')))
+### S 5.5.2 forin_expr_collection
+for X in A + B do C; for X in [1, 2, 3] do D; for X in P^ do E;
+=> Block(ForInStmt(Ident'X' BinaryOp'+'(Ident'A' Ident'B') ExprStmt(Ident'C')) ForInStmt(Ident'X' SetCtor(IntLit'1' IntLit'2' IntLit'3') ExprStmt(Ident'D')) ForInStmt(Ident'X' Deref(Ident'P') ExprStmt(Ident'E')))
+### S 5.5.2 forin_missing_collection diags=+
+for X in do A;
+=> -
+### S 5.5.2 forin_no_do diags=+
+for X in L A;
+=> -
+### S 5.5.3 while_basic
+while not Done do Step;
+=> Block(WhileStmt(UnaryOp'not'(Ident'Done') ExprStmt(Ident'Step')))
+### S 5.5.3 while_no_cond diags=+
+while do A;
+=> -
+### S 5.5.3 while_no_do diags=+
+while A B;
+=> -
+### S 5.5.3 while_empty_body
+while A do ;
+=> Block(WhileStmt(Ident'A' EmptyStmt))
+### S 5.5.4 repeat_basic
+repeat A; B until C;
+=> Block(RepeatStmt(Block(ExprStmt(Ident'A') ExprStmt(Ident'B')) Ident'C'))
+### S 5.5.4 repeat_empty
+repeat until C;
+=> Block(RepeatStmt(Block Ident'C'))
+### S 5.5.4 repeat_semicolons
+repeat ; ; until C;
+=> Block(RepeatStmt(Block Ident'C'))
+### S 5.5.4 repeat_no_until diags=+
+repeat A;
+=> -
+### S 5.5.4 repeat_no_cond diags=+
+repeat A until;
+=> -
+### S 5.5.4 repeat_end_instead diags=+
+repeat A end;
+=> -
+### S 5.5.4 repeat_finally diags=+
+repeat A finally B until C;
+=> -
+### S 5.6 break_continue_exit_halt
+Break; Continue; Exit; Exit(1); Halt; Halt(3);
+=> Block(ExprStmt(Ident'Break') ExprStmt(Ident'Continue') ExprStmt(Ident'Exit') ExprStmt(Call(Ident'Exit' IntLit'1')) ExprStmt(Ident'Halt') ExprStmt(Call(Ident'Halt' IntLit'3')))
+### S 5.6.3 exit_empty_parens
+Exit();
+=> Block(ExprStmt(Call(Ident'Exit')))
+### S 5.6.3 exit_qualified
+System.Exit(1); System.Break;
+=> Block(ExprStmt(Call(Member(Ident'System' Ident'Exit') IntLit'1')) ExprStmt(Member(Ident'System' Ident'Break')))
+### S 5.6.4 label_forms
+$A: ; %101: ; 99999: ; 1_0: ; Done: X;
+=> Block(LabeledStmt(IntLit'$A' EmptyStmt) LabeledStmt(IntLit'%101' EmptyStmt) LabeledStmt(IntLit'99999' EmptyStmt) LabeledStmt(IntLit'1_0' EmptyStmt) LabeledStmt(Ident'Done' ExprStmt(Ident'X')))
+### S 5.6.4 goto_forms
+goto 1; goto $A; goto Done; goto 99999;
+=> Block(GotoStmt(IntLit'1') GotoStmt(IntLit'$A') GotoStmt(Ident'Done') GotoStmt(IntLit'99999'))
+### S 5.6.4 label_negative diags=+
+goto -1;
+=> -
+### S 5.6.4 label_real diags=+
+goto 1.5;
+=> -
+### S 5.6.4 goto_nothing diags=+
+goto;
+=> -
+### S 5.6.4 label_double
+A: B: X;
+=> Block(LabeledStmt(Ident'A' LabeledStmt(Ident'B' ExprStmt(Ident'X'))))
+### S 5.6.4 label_in_nested_block
+begin L1: begin L2: X; end; end;
+=> Block(Block(LabeledStmt(Ident'L1' Block(LabeledStmt(Ident'L2' ExprStmt(Ident'X'))))))
+### S 5.7 with_one
+with R do A := 1;
+=> Block(WithStmt(Ident'R' Assign(Ident'A' IntLit'1')))
+### S 5.7 with_many
+with A, B.C, D[1], E^ do F := 1;
+=> Block(WithStmt(Ident'A' Member(Ident'B' Ident'C') Index(Ident'D' IntLit'1') Deref(Ident'E') Assign(Ident'F' IntLit'1')))
+### S 5.7 with_expr_targets
+with Obj as TSub do A; with R1 + R2 do B; with GetR(1) do C; with TFoo.Create do D;
+=> Block(WithStmt(BinaryOp'as'(Ident'Obj' Ident'TSub') ExprStmt(Ident'A')) WithStmt(BinaryOp'+'(Ident'R1' Ident'R2') ExprStmt(Ident'B')) WithStmt(Call(Ident'GetR' IntLit'1') ExprStmt(Ident'C')) WithStmt(Member(Ident'TFoo' Ident'Create') ExprStmt(Ident'D')))
+### S 5.7 with_paren_target
+with (R) do A := 1;
+=> Block(WithStmt(Paren(Ident'R') Assign(Ident'A' IntLit'1')))
+### S 5.7 with_nested_body
+with R do begin with S do X := 1; Y := 2; end;
+=> Block(WithStmt(Ident'R' Block(WithStmt(Ident'S' Assign(Ident'X' IntLit'1')) Assign(Ident'Y' IntLit'2'))))
+### S 5.7 with_no_do diags=+
+with R A := 1;
+=> -
+### S 5.7 with_no_target diags=+
+with do A;
+=> -
+### S 5.7 with_trailing_comma diags=+
+with R, do A;
+=> -
+### S 5.7 with_empty_body
+with R do ;
+=> Block(WithStmt(Ident'R' EmptyStmt))
+### P 6.1.1 proc_basic
+procedure P; begin end;
+function F(A, B: Integer): Integer; begin Result := A + B; end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name RoutineBody(Block)) Routine'function'(Ident'F'#name Params(Param(Ident'A'#name Ident'B'#name Ident'Integer')) Ident'Integer' RoutineBody(Block(Assign(Ident'Result' BinaryOp'+'(Ident'A' Ident'B'))))) Block)
+### P 6.1.1 routine_empty_parens
+procedure P(); begin end; function F(): Integer; begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params RoutineBody(Block)) Routine'function'(Ident'F'#name Params Ident'Integer' RoutineBody(Block)) Block)
+### P 6.1.2 forward_decl
+procedure A; forward;
+procedure B; begin A; end;
+procedure A; begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'A'#name Directive'forward') Routine'procedure'(Ident'B'#name RoutineBody(Block(ExprStmt(Ident'A')))) Routine'procedure'(Ident'A'#name RoutineBody(Block)) Block)
+### P 6.1.2 forward_no_semicolon_before_next
+procedure A; forward
+procedure B; begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'A'#name Directive'forward') Routine'procedure'(Ident'B'#name RoutineBody(Block)) Block)
+### P 6.1.2 bare_completion_header
+procedure A(X: Integer); forward;
+procedure A; begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'A'#name Params(Param(Ident'X'#name Ident'Integer')) Directive'forward') Routine'procedure'(Ident'A'#name RoutineBody(Block)) Block)
+### P 6.1.2 method_bare_header
+type TC = class procedure M(A: Integer); end;
+procedure TC.M; begin end;
+=> Program(Ident'X' TypeSec(TypeDecl(Ident'TC' ClassType(Routine'procedure'(Ident'M'#name Params(Param(Ident'A'#name Ident'Integer')))))) Routine'procedure'(Ident'TC'#name Ident'M'#name RoutineBody(Block)) Block)
+### P 6.1.2 function_dotted_no_result
+type TC = class function M: Integer; end;
+function TC.M; begin end;
+=> Program(Ident'X' TypeSec(TypeDecl(Ident'TC' ClassType(Routine'function'(Ident'M'#name Ident'Integer')))) Routine'function'(Ident'TC'#name Ident'M'#name RoutineBody(Block)) Block)
+### P 6.2 param_modifiers
+procedure P(A: Integer; var B: Integer; const C: Integer; out D: Integer; const [Ref] E: Integer; [Ref] const F: Integer); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer') Param#var(Ident'B'#name Ident'Integer') Param#const(Ident'C'#name Ident'Integer') Param#out(Ident'D'#name Ident'Integer') Param#const(AttrGroup(Attribute#ref(Ident'Ref')) Ident'E'#name Ident'Integer') Param#const(AttrGroup(Attribute#ref(Ident'Ref')) Ident'F'#name Ident'Integer')) RoutineBody(Block)) Block)
+### P 6.2 param_two_modifiers diags=+
+procedure P(const var X: Integer); begin end;
+=> -
+### P 6.2 param_out_as_name
+procedure P(out: Integer); begin end;
+procedure Q(out out: Integer); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'out'#name Ident'Integer')) RoutineBody(Block)) Routine'procedure'(Ident'Q'#name Params(Param#out(Ident'out'#name Ident'Integer')) RoutineBody(Block)) Block)
+### P 6.2 param_var_as_name diags=+
+procedure P(var: Integer); begin end;
+=> -
+### P 6.2 param_untyped
+procedure P(var A; const B; out C; var D, E); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param#var(Ident'A'#name) Param#const(Ident'B'#name) Param#out(Ident'C'#name) Param#var(Ident'D'#name Ident'E'#name)) RoutineBody(Block)) Block)
+### P 6.2 param_value_untyped diags=+
+procedure P(A); begin end;
+=> -
+### P 6.2 param_constref diags=+
+procedure P(constref X: Integer); begin end;
+=> -
+### P 6.2 param_open_array
+procedure P(A: array of Integer; const B: array of const; var C: array of string); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name ArrayType(Ident'Integer')) Param#const(Ident'B'#name ArrayType#ofconst) Param#var(Ident'C'#name ArrayType(Ident'string'))) RoutineBody(Block)) Block)
+### P 6.2.5 default_params
+procedure P(A: Integer = 1; B: string = 'x'; C: TArray<Integer> = []; D: Boolean = True); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer' IntLit'1') Param(Ident'B'#name Ident'string' StrLit''x'') Param(Ident'C'#name TypeArgs(Ident'TArray' Ident'Integer') SetCtor) Param(Ident'D'#name Ident'Boolean' Ident'True')) RoutineBody(Block)) Block)
+### P 6.2.5 default_two_names
+procedure P(A, B: Integer = 0); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'B'#name Ident'Integer' IntLit'0')) RoutineBody(Block)) Block)
+### P 6.2.5 default_missing_after
+procedure P(A: Integer = 1; B: Integer); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer' IntLit'1') Param(Ident'B'#name Ident'Integer')) RoutineBody(Block)) Block)
+### P 6.2.5 default_on_var
+procedure P(var A: Integer = 0); begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Params(Param#var(Ident'A'#name Ident'Integer' IntLit'0')) RoutineBody(Block)) Block)
+### P 6.2.5 default_expression
+const K = 1;
+procedure P(A: Integer = K * 2 + 1; B: Integer = Ord('a')); begin end;
+=> Program(Ident'X' ConstSec'const'(ConstDecl(Ident'K' IntLit'1')) Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer' BinaryOp'+'(BinaryOp'*'(Ident'K' IntLit'2') IntLit'1')) Param(Ident'B'#name Ident'Integer' Call(Ident'Ord' StrLit''a''))) RoutineBody(Block)) Block)
+### P 6.2.5 default_empty_value diags=+
+procedure P(A: Integer = ); begin end;
+=> -
+### P 6.2 param_missing_close diags=+
+procedure P(A: Integer; begin end;
+=> -
+### P 6.2 param_missing_type diags=+
+procedure P(A: ); begin end;
+=> -
+### P 6.2 param_missing_name diags=+
+procedure P(: Integer); begin end;
+=> -
+### P 6.2 param_double_colon diags=+
+procedure P(A:: Integer); begin end;
+=> -
+### D 6.3 overload_set
+procedure P(A: Integer); overload;
+procedure P(A: string); overload;
+function P: Integer; overload;
+=> Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer')) Directive'overload') Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'string')) Directive'overload') Routine'function'(Ident'P'#name Ident'Integer' Directive'overload')
+### D 6.3 overload_duplicated_directive
+procedure P(A: Integer); overload; overload;
+=> Routine'procedure'(Ident'P'#name Params(Param(Ident'A'#name Ident'Integer')) Directive'overload' Directive'overload')
+### D 6.4 inline_directive
+function Add(A, B: Integer): Integer; inline;
+procedure Q; inline; overload;
+=> Routine'function'(Ident'Add'#name Params(Param(Ident'A'#name Ident'B'#name Ident'Integer')) Ident'Integer' Directive'inline') Routine'procedure'(Ident'Q'#name Directive'inline' Directive'overload')
+### D 6.5 conventions
+procedure P1; stdcall;
+procedure P2; cdecl;
+procedure P3; pascal;
+procedure P4; register;
+procedure P5; safecall;
+procedure P6; winapi;
+=> Routine'procedure'(Ident'P1'#name Directive'stdcall') Routine'procedure'(Ident'P2'#name Directive'cdecl') Routine'procedure'(Ident'P3'#name Directive'pascal') Routine'procedure'(Ident'P4'#name Directive'register') Routine'procedure'(Ident'P5'#name Directive'safecall') Routine'procedure'(Ident'P6'#name Directive'winapi')
+### D 6.5 conventions_chain
+procedure P; cdecl; inline; overload;
+=> Routine'procedure'(Ident'P'#name Directive'cdecl' Directive'inline' Directive'overload')
+### P 6.5 convention_no_semicolon diags=+
+procedure P stdcall begin end;
+=> -
+### D 6.5 convention_unknown diags=+
+procedure P; fastcall;
+=> -
+### D 6.6 procedural_types
+type
+  TP = procedure(A: Integer);
+  TF = function(A: Integer): Integer;
+  TM = procedure(A: Integer) of object;
+  TR = reference to procedure(A: Integer);
+  TRF = reference to function: string;
+  TC = procedure; cdecl;
+=> TypeSec(TypeDecl(Ident'TP' ProcType(Params(Param(Ident'A'#name Ident'Integer')))) TypeDecl(Ident'TF' ProcType(Params(Param(Ident'A'#name Ident'Integer')) Ident'Integer')) TypeDecl(Ident'TM' ProcType#ofobject(Params(Param(Ident'A'#name Ident'Integer')))) TypeDecl(Ident'TR' ProcType#reference(Params(Param(Ident'A'#name Ident'Integer')))) TypeDecl(Ident'TRF' ProcType#reference(Ident'string')) TypeDecl(Ident'TC' ProcType(Directive'cdecl'#semi)))
+### D 6.6 proc_type_param_modifiers
+type TP = procedure(var A: Integer; const B: string; out C: Boolean);
+=> TypeSec(TypeDecl(Ident'TP' ProcType(Params(Param#var(Ident'A'#name Ident'Integer') Param#const(Ident'B'#name Ident'string') Param#out(Ident'C'#name Ident'Boolean')))))
+### D 6.6 proc_type_untyped_param
+type TP = procedure(var A; const B);
+=> TypeSec(TypeDecl(Ident'TP' ProcType(Params(Param#var(Ident'A'#name) Param#const(Ident'B'#name)))))
+### D 6.6 proc_var_typed_const
+const C: procedure = nil;
+var V: procedure(A: Integer); cdecl;
+=> ConstSec'const'(ConstDecl(Ident'C' ProcType NilLit)) VarSec'var'(VarDecl(Ident'V'#name ProcType(Params(Param(Ident'A'#name Ident'Integer')) Directive'cdecl'#semi)))
+### D 6.7 external_forms
+procedure A; external 'k.dll';
+procedure B; external 'k.dll' name 'Sleep';
+procedure C; external 'k.dll' index 5;
+procedure D; external 'k.dll' name 'X' delayed;
+procedure E; external;
+function F(X: Integer): Integer; stdcall; external 'u.dll' name 'G';
+function printf(fmt: PAnsiChar): Integer; cdecl; varargs; external 'msvcrt.dll';
+=> Routine'procedure'(Ident'A'#name Directive'external'(StrLit''k.dll'')) Routine'procedure'(Ident'B'#name Directive'external'(StrLit''k.dll'' StrLit''Sleep''#extname)) Routine'procedure'(Ident'C'#name Directive'external'(StrLit''k.dll'' IntLit'5'#extindex)) Routine'procedure'(Ident'D'#name Directive'external'#delayed(StrLit''k.dll'' StrLit''X''#extname)) Routine'procedure'(Ident'E'#name Directive'external') Routine'function'(Ident'F'#name Params(Param(Ident'X'#name Ident'Integer')) Ident'Integer' Directive'stdcall' Directive'external'(StrLit''u.dll'' StrLit''G''#extname)) Routine'function'(Ident'printf'#name Params(Param(Ident'fmt'#name Ident'PAnsiChar')) Ident'Integer' Directive'cdecl' Directive'varargs' Directive'external'(StrLit''msvcrt.dll''))
+### D 6.7 external_const_lib
+const Lib = 'a.dll';
+procedure A; external Lib name 'A';
+=> ConstSec'const'(ConstDecl(Ident'Lib' StrLit''a.dll'')) Routine'procedure'(Ident'A'#name Directive'external'(Ident'Lib' StrLit''A''#extname))
+### D 6.7 external_missing_string diags=+
+procedure A; external name;
+=> -
+### D 6.7 external_repeated_clause diags=+
+procedure A; external 'a.dll' name 'X' name 'Y';
+=> -
+### D 6.8 noreturn
+procedure Fatal; noreturn;
+=> Routine'procedure'(Ident'Fatal'#name Directive'noreturn')
+### P 6.9 nested_routines
+procedure Outer(N: Integer);
+var L: Integer;
+  procedure In1; begin L := N; end;
+  function In2(X: Integer): Integer; begin Result := X; end;
+begin In1; end;
+=> Program(Ident'X' Routine'procedure'(Ident'Outer'#name Params(Param(Ident'N'#name Ident'Integer')) RoutineBody(VarSec'var'(VarDecl(Ident'L'#name Ident'Integer')) Routine'procedure'(Ident'In1'#name RoutineBody(Block(Assign(Ident'L' Ident'N')))) Routine'function'(Ident'In2'#name Params(Param(Ident'X'#name Ident'Integer')) Ident'Integer' RoutineBody(Block(Assign(Ident'Result' Ident'X')))) Block(ExprStmt(Ident'In1')))) Block)
+### P 6.9 nested_forward
+procedure Outer;
+  procedure A; forward;
+  procedure B; begin A; end;
+  procedure A; begin end;
+begin end;
+=> Program(Ident'X' Routine'procedure'(Ident'Outer'#name RoutineBody(Routine'procedure'(Ident'A'#name Directive'forward') Routine'procedure'(Ident'B'#name RoutineBody(Block(ExprStmt(Ident'A')))) Routine'procedure'(Ident'A'#name RoutineBody(Block)) Block)) Block)
+### P 6.10 asm_routine
+procedure P; assembler; asm nop end;
+procedure Q; asm end;
+=> Program(Ident'X' Routine'procedure'(Ident'P'#name Directive'assembler' RoutineBody(AsmStmt)) Routine'procedure'(Ident'Q'#name RoutineBody(AsmStmt)) Block)
+### P 6.1.1 routine_missing_body_semicolon diags=+
+procedure P begin end;
+=> -
+### P 6.1.1 routine_name_missing diags=+
+procedure ; begin end;
+=> -
+### P 6.1.1 routine_keyword_name diags=+
+procedure begin; begin end;
+=> -
+### P 6.1.1 routine_missing_end diags=+
+procedure P; begin X := 1;
+=> -
+### P 6.1.1 routine_extra_end diags=+
+procedure P; begin end end;
+=> -
+### P 6.1.1 function_missing_result_colon diags=+
+function F Integer; begin end;
+=> -
+### P 6.1.1 function_missing_result_type diags=+
+function F: ; begin end;
+=> -
+### P 6.1.1 function_double_result diags=+
+function F: Integer: Integer; begin end;
+=> -
+### D 6.1.1 class_method_decls
+type TC = class
+  procedure M(A: Integer); virtual; abstract;
+  class procedure CM; static;
+  function F: Integer; overload; inline;
+  constructor Create; overload;
+  destructor Destroy; override;
+end;
+
+=> TypeSec(TypeDecl(Ident'TC' ClassType(Routine'procedure'(Ident'M'#name Params(Param(Ident'A'#name Ident'Integer')) Directive'virtual' Directive'abstract') Routine'procedure'#class(Ident'CM'#name Directive'static') Routine'function'(Ident'F'#name Ident'Integer' Directive'overload' Directive'inline') Routine'constructor'(Ident'Create'#name Directive'overload') Routine'destructor'(Ident'Destroy'#name Directive'override'))))

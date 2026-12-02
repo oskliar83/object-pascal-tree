@@ -1,0 +1,593 @@
+; Parser golden rows for spec chapters 02-04 (group g2); format in SpecCov_g2_Parser.dpr.
+S|4.1|unary minus then multiply|I := -J * K;
+= Block(Assign(Ident'I' BinaryOp'*'(UnaryOp'-'(Ident'J') Ident'K')))
+S|4.1|not binds tighter than and|B := not C and E;
+= Block(Assign(Ident'B' BinaryOp'and'(UnaryOp'not'(Ident'C') Ident'E')))
+S|4.1|or is looser than and|B := B or C and E;
+= Block(Assign(Ident'B' BinaryOp'or'(Ident'B' BinaryOp'and'(Ident'C' Ident'E'))))
+S|4.1|parenthesised relationals under and|B := (I > J) and (J > K);
+= Block(Assign(Ident'B' BinaryOp'and'(Paren(BinaryOp'>'(Ident'I' Ident'J')) Paren(BinaryOp'>'(Ident'J' Ident'K')))))
+S|4.1|shl is multiplicative|I := J + K shl 2;
+= Block(Assign(Ident'I' BinaryOp'+'(Ident'J' BinaryOp'shl'(Ident'K' IntLit'2'))))
+S|4.1|shl after mul|I := J * K shl 2;
+= Block(Assign(Ident'I' BinaryOp'shl'(BinaryOp'*'(Ident'J' Ident'K') IntLit'2')))
+S|4.1|shr and and share a level|I := J and K shr 1;
+= Block(Assign(Ident'I' BinaryOp'shr'(BinaryOp'and'(Ident'J' Ident'K') IntLit'1')))
+S|4.1|xor is additive|I := J xor K or I;
+= Block(Assign(Ident'I' BinaryOp'or'(BinaryOp'xor'(Ident'J' Ident'K') Ident'I')))
+S|4.1|div and mod chain|I := J div K mod I;
+= Block(Assign(Ident'I' BinaryOp'mod'(BinaryOp'div'(Ident'J' Ident'K') Ident'I')))
+S|4.1|slash and star chain|D := D / D * D;
+= Block(Assign(Ident'D' BinaryOp'*'(BinaryOp'/'(Ident'D' Ident'D') Ident'D')))
+S|4.1|minus is left associative|I := J - K - I;
+= Block(Assign(Ident'I' BinaryOp'-'(BinaryOp'-'(Ident'J' Ident'K') Ident'I')))
+S|4.1|plus minus mix|I := J - K + I;
+= Block(Assign(Ident'I' BinaryOp'+'(BinaryOp'-'(Ident'J' Ident'K') Ident'I')))
+S|4.1|equality as a plain relational|B := I = J;
+= Block(Assign(Ident'B' BinaryOp'='(Ident'I' Ident'J')))
+S|4.1|parenthesised relational|B := (I < J) = (J < K);
+= Block(Assign(Ident'B' BinaryOp'='(Paren(BinaryOp'<'(Ident'I' Ident'J')) Paren(BinaryOp'<'(Ident'J' Ident'K')))))
+S|4.1|unary plus|I := +J;
+= Block(Assign(Ident'I' UnaryOp'+'(Ident'J')))
+S|4.1|double unary minus|I := - -J;
+= Block(Assign(Ident'I' UnaryOp'-'(UnaryOp'-'(Ident'J'))))
+S|4.1|unary minus on a call|I := -Abs(J);
+= Block(Assign(Ident'I' UnaryOp'-'(Call(Ident'Abs' Ident'J'))))
+S|4.1|minus after multiply|I := J * -K;
+= Block(Assign(Ident'I' BinaryOp'*'(Ident'J' UnaryOp'-'(Ident'K'))))
+S|4.1|not on a comparison in parens|B := not (I > J);
+= Block(Assign(Ident'B' UnaryOp'not'(Paren(BinaryOp'>'(Ident'I' Ident'J')))))
+S|4.1|not not|B := not not B;
+= Block(Assign(Ident'B' UnaryOp'not'(UnaryOp'not'(Ident'B'))))
+S|4.1|at then deref|I := P^;
+= Block(Assign(Ident'I' Deref(Ident'P')))
+S|4.1|deref then plus|I := P^ + J;
+= Block(Assign(Ident'I' BinaryOp'+'(Deref(Ident'P') Ident'J')))
+S|4.1|negated deref|I := -P^;
+= Block(Assign(Ident'I' UnaryOp'-'(Deref(Ident'P'))))
+S|4.1|address of a field|Pt := @Ar[1];
+= Block(Assign(Ident'Pt' UnaryOp'@'(Index(Ident'Ar' IntLit'1'))))
+S|4.1|address of address|Pt := @@Pt;
+= Block(Assign(Ident'Pt' UnaryOp'@'(UnaryOp'@'(Ident'Pt'))))
+S|4.1|in with a range|B := I in [1..3, 5];
+= Block(Assign(Ident'B' BinaryOp'in'(Ident'I' SetCtor(Range(IntLit'1' IntLit'3') IntLit'5'))))
+S|4.1|in parenthesised under and|B := (I in St) and C;
+= Block(Assign(Ident'B' BinaryOp'and'(Paren(BinaryOp'in'(Ident'I' Ident'St')) Ident'C')))
+S|4.1|empty set constructor|St := [];
+= Block(Assign(Ident'St' SetCtor))
+S|4.1|set with ranges and expressions|St := [1, J + 1, 3..K];
+= Block(Assign(Ident'St' SetCtor(IntLit'1' BinaryOp'+'(Ident'J' IntLit'1') Range(IntLit'3' Ident'K'))))
+S|4.1|set difference and union|St := St + [1] - [2];
+= Block(Assign(Ident'St' BinaryOp'-'(BinaryOp'+'(Ident'St' SetCtor(IntLit'1')) SetCtor(IntLit'2'))))
+S|4.1|set intersection before union|St := St + St * St;
+= Block(Assign(Ident'St' BinaryOp'+'(Ident'St' BinaryOp'*'(Ident'St' Ident'St'))))
+S|4.1|string plus string plus char|S := S + T + Ch;
+= Block(Assign(Ident'S' BinaryOp'+'(BinaryOp'+'(Ident'S' Ident'T') Ident'Ch')))
+S|4.1|char plus char|S := Ch + Ch;
+= Block(Assign(Ident'S' BinaryOp'+'(Ident'Ch' Ident'Ch')))
+S|4.2|integer division|I := J div 2;
+= Block(Assign(Ident'I' BinaryOp'div'(Ident'J' IntLit'2')))
+S|4.2|remainder|I := J mod 2;
+= Block(Assign(Ident'I' BinaryOp'mod'(Ident'J' IntLit'2')))
+S|4.2|real division of integers|D := I / J;
+= Block(Assign(Ident'D' BinaryOp'/'(Ident'I' Ident'J')))
+S|4.2|negative literal|I := -5;
+= Block(Assign(Ident'I' UnaryOp'-'(IntLit'5')))
+S|4.2|minus minus literal|I := 5 - -3;
+= Block(Assign(Ident'I' BinaryOp'-'(IntLit'5' UnaryOp'-'(IntLit'3'))))
+S|4.2|hex literal|I := $FF;
+= Block(Assign(Ident'I' IntLit'$FF'))
+S|4.2|binary literal|I := %1010;
+= Block(Assign(Ident'I' IntLit'%1010'))
+S|4.2|octal literal|I := &17;
+= Block(Assign(Ident'I' IntLit'&17'))
+S|4.2|real literal with exponent|D := 1.5e-3;
+= Block(Assign(Ident'D' RealLit'1.5e-3'))
+S|4.2|real literal plain|D := 3.14;
+= Block(Assign(Ident'D' RealLit'3.14'))
+S|4.2|digit separator|I := 1_000;
+= Block(Assign(Ident'I' IntLit'1_000'))
+S|4.2|deref of deref|I := P^^;
+= Block(Assign(Ident'I' Deref(Deref(Ident'P'))))
+S|4.2|call result arithmetic|I := Abs(J) + Sqr(K);
+= Block(Assign(Ident'I' BinaryOp'+'(Call(Ident'Abs' Ident'J') Call(Ident'Sqr' Ident'K'))))
+S|4.2|nested calls|I := Abs(Sqr(Abs(J)));
+= Block(Assign(Ident'I' Call(Ident'Abs' Call(Ident'Sqr' Call(Ident'Abs' Ident'J')))))
+S|4.2|parens nest|I := ((J + K) * (I - 1));
+= Block(Assign(Ident'I' Paren(BinaryOp'*'(Paren(BinaryOp'+'(Ident'J' Ident'K')) Paren(BinaryOp'-'(Ident'I' IntLit'1'))))))
+S|4.3|and with calls|B := Odd(I) and Odd(J);
+= Block(Assign(Ident'B' BinaryOp'and'(Call(Ident'Odd' Ident'I') Call(Ident'Odd' Ident'J'))))
+S|4.3|or chain|B := B or C or E;
+= Block(Assign(Ident'B' BinaryOp'or'(BinaryOp'or'(Ident'B' Ident'C') Ident'E')))
+S|4.3|and chain|B := B and C and E;
+= Block(Assign(Ident'B' BinaryOp'and'(BinaryOp'and'(Ident'B' Ident'C') Ident'E')))
+S|4.3|xor chain|B := B xor C xor E;
+= Block(Assign(Ident'B' BinaryOp'xor'(BinaryOp'xor'(Ident'B' Ident'C') Ident'E')))
+S|4.3|not with call|B := not Odd(I);
+= Block(Assign(Ident'B' UnaryOp'not'(Call(Ident'Odd' Ident'I'))))
+S|4.3|true false literals|B := True and not False;
+= Block(Assign(Ident'B' BinaryOp'and'(Ident'True' UnaryOp'not'(Ident'False'))))
+S|4.4|shift left|I := J shl 2;
+= Block(Assign(Ident'I' BinaryOp'shl'(Ident'J' IntLit'2')))
+S|4.4|shift right|I := J shr 2;
+= Block(Assign(Ident'I' BinaryOp'shr'(Ident'J' IntLit'2')))
+S|4.4|and or xor|I := J and K or I xor J;
+= Block(Assign(Ident'I' BinaryOp'xor'(BinaryOp'or'(BinaryOp'and'(Ident'J' Ident'K') Ident'I') Ident'J')))
+S|4.4|not integer|I := not J;
+= Block(Assign(Ident'I' UnaryOp'not'(Ident'J')))
+S|4.4|shift in condition|B := (J shl 2) > K;
+= Block(Assign(Ident'B' BinaryOp'>'(Paren(BinaryOp'shl'(Ident'J' IntLit'2')) Ident'K')))
+S|4.5|each relational operator|B := (I < J) or (I > J) or (I <= J) or (I >= J) or (I <> J) or (I = J);
+= Block(Assign(Ident'B' BinaryOp'or'(BinaryOp'or'(BinaryOp'or'(BinaryOp'or'(BinaryOp'or'(Paren(BinaryOp'<'(Ident'I' Ident'J')) Paren(BinaryOp'>'(Ident'I' Ident'J'))) Paren(BinaryOp'<='(Ident'I' Ident'J'))) Paren(BinaryOp'>='(Ident'I' Ident'J'))) Paren(BinaryOp'<>'(Ident'I' Ident'J'))) Paren(BinaryOp'='(Ident'I' Ident'J')))))
+S|4.5|string comparison|B := S < T;
+= Block(Assign(Ident'B' BinaryOp'<'(Ident'S' Ident'T')))
+S|4.5|nil comparison|B := O <> nil;
+= Block(Assign(Ident'B' BinaryOp'<>'(Ident'O' NilLit)))
+S|4.5|nil on the left|B := nil = O;
+= Block(Assign(Ident'B' BinaryOp'='(NilLit Ident'O')))
+S|4.5|pointer comparison|B := P = Pt;
+= Block(Assign(Ident'B' BinaryOp'='(Ident'P' Ident'Pt')))
+S|4.5|set subset|B := St <= St;
+= Block(Assign(Ident'B' BinaryOp'<='(Ident'St' Ident'St')))
+S|4.5|set superset|B := St >= St;
+= Block(Assign(Ident'B' BinaryOp'>='(Ident'St' Ident'St')))
+S|4.5|call in comparison|B := Length(S) > 0;
+= Block(Assign(Ident'B' BinaryOp'>'(Call(Ident'Length' Ident'S') IntLit'0')))
+S|4.5|comparison of sums|B := I + 1 > J - 1;
+= Block(Assign(Ident'B' BinaryOp'>'(BinaryOp'+'(Ident'I' IntLit'1') BinaryOp'-'(Ident'J' IntLit'1'))))
+S|4.5|bool eq bool|B := B = C;
+= Block(Assign(Ident'B' BinaryOp'='(Ident'B' Ident'C')))
+S|4.6|set union|St := St + St;
+= Block(Assign(Ident'St' BinaryOp'+'(Ident'St' Ident'St')))
+S|4.6|set difference|St := St - [1];
+= Block(Assign(Ident'St' BinaryOp'-'(Ident'St' SetCtor(IntLit'1'))))
+S|4.6|set intersection|St := St * [1, 2];
+= Block(Assign(Ident'St' BinaryOp'*'(Ident'St' SetCtor(IntLit'1' IntLit'2'))))
+S|4.6|in with set variable|B := I in St;
+= Block(Assign(Ident'B' BinaryOp'in'(Ident'I' Ident'St')))
+S|4.6|in with literal|B := Ch in ['a'..'z', '_'];
+= Block(Assign(Ident'B' BinaryOp'in'(Ident'Ch' SetCtor(Range(StrLit''a'' StrLit''z'') StrLit''_''))))
+S|4.6|in with expression left|B := I + 1 in St;
+= Block(Assign(Ident'B' BinaryOp'in'(BinaryOp'+'(Ident'I' IntLit'1') Ident'St')))
+S|4.6|not in as not parenthesised|B := not (I in St);
+= Block(Assign(Ident'B' UnaryOp'not'(Paren(BinaryOp'in'(Ident'I' Ident'St')))))
+S|4.7|concat literal|S := 'a' + 'b';
+= Block(Assign(Ident'S' BinaryOp'+'(StrLit''a'' StrLit''b'')))
+S|4.7|concat quote escape|S := 'it''s';
+= Block(Assign(Ident'S' StrLit''it''s''))
+S|4.7|concat control chars|S := 'a' + #13#10;
+= Block(Assign(Ident'S' BinaryOp'+'(StrLit''a'' StrLit'#13')))
+S|4.7|hash literal forms|S := #65#$41'x'^A;
+= Block(Assign(Ident'S' StrLit'#65'))
+S|4.7|string index|Ch := S[1];
+= Block(Assign(Ident'Ch' Index(Ident'S' IntLit'1')))
+S|4.7|string index assign|S[1] := Ch;
+= Block(Assign(Index(Ident'S' IntLit'1') Ident'Ch'))
+S|4.7|index expression|Ch := S[I + 1];
+= Block(Assign(Ident'Ch' Index(Ident'S' BinaryOp'+'(Ident'I' IntLit'1'))))
+S|4.7|index of literal|Ch := 'abc'[2];
+= Block(Assign(Ident'Ch' Index(StrLit''abc'' IntLit'2')))
+S|4.7|concat then index|Ch := (S + T)[1];
+= Block(Assign(Ident'Ch' Index(Paren(BinaryOp'+'(Ident'S' Ident'T')) IntLit'1')))
+S|4.8|address of variable|Pt := @I;
+= Block(Assign(Ident'Pt' UnaryOp'@'(Ident'I')))
+S|4.8|address of element|P := @Ar[I];
+= Block(Assign(Ident'P' UnaryOp'@'(Index(Ident'Ar' Ident'I'))))
+S|4.8|address of field|Pt := @O.ClassName;
+= Block(Assign(Ident'Pt' UnaryOp'@'(Member(Ident'O' Ident'ClassName'))))
+S|4.8|deref assign|P^ := 5;
+= Block(Assign(Deref(Ident'P') IntLit'5'))
+S|4.8|deref member|O.ClassName;
+= Block(ExprStmt(Member(Ident'O' Ident'ClassName')))
+S|4.8|double deref|P^^ := 1;
+= Block(Assign(Deref(Deref(Ident'P')) IntLit'1'))
+S|4.8|addr call|Pt := Addr(I);
+= Block(Assign(Ident'Pt' Call(Ident'Addr' Ident'I')))
+S|4.8|cast then deref|I := PInteger(Pt)^;
+= Block(Assign(Ident'I' Deref(Call(Ident'PInteger' Ident'Pt'))))
+S|4.8|cast then deref index|I := PInteger(Pt)^ + 1;
+= Block(Assign(Ident'I' BinaryOp'+'(Deref(Call(Ident'PInteger' Ident'Pt')) IntLit'1')))
+S|4.8|nil assign|Pt := nil;
+= Block(Assign(Ident'Pt' NilLit))
+S|4.9|is test|B := O is TObject;
+= Block(Assign(Ident'B' BinaryOp'is'(Ident'O' Ident'TObject')))
+S|4.9|as cast|O := O as TObject;
+= Block(Assign(Ident'O' BinaryOp'as'(Ident'O' Ident'TObject')))
+S|4.9|as then member|S := (O as TObject).ClassName;
+= Block(Assign(Ident'S' Member(Paren(BinaryOp'as'(Ident'O' Ident'TObject')) Ident'ClassName')))
+S|4.9|is and and|B := (O is TObject) and (O <> nil);
+= Block(Assign(Ident'B' BinaryOp'and'(Paren(BinaryOp'is'(Ident'O' Ident'TObject')) Paren(BinaryOp'<>'(Ident'O' NilLit)))))
+S|4.9|as in call|Writeln((O as TObject).ClassName);
+= Block(ExprStmt(Call(Ident'Writeln' Member(Paren(BinaryOp'as'(Ident'O' Ident'TObject')) Ident'ClassName'))))
+S|4.9.1|is not|B := O is not TObject;
+= Block(Assign(Ident'B' BinaryOp'is'!(Ident'O' Ident'TObject')))
+S|4.9.1|is not in if|if O is not TObject then ;
+= Block(IfStmt(BinaryOp'is'!(Ident'O' Ident'TObject') EmptyStmt))
+S|4.9.1|is not with and|B := (O is not TObject) and C;
+= Block(Assign(Ident'B' BinaryOp'and'(Paren(BinaryOp'is'!(Ident'O' Ident'TObject')) Ident'C')))
+S|4.9.1|not parenthesised is|B := not (O is TObject);
+= Block(Assign(Ident'B' UnaryOp'not'(Paren(BinaryOp'is'(Ident'O' Ident'TObject')))))
+S|4.10|byte cast|I := Byte(J);
+= Block(Assign(Ident'I' Call(Ident'Byte' Ident'J')))
+S|4.10|integer cast of char|I := Integer(Ch);
+= Block(Assign(Ident'I' Call(Ident'Integer' Ident'Ch')))
+S|4.10|char cast of int|Ch := Char(I);
+= Block(Assign(Ident'Ch' Call(Ident'Char' Ident'I')))
+S|4.10|string cast|S := string(Pt);
+= Block(Assign(Ident'S' Call(Ident'string' Ident'Pt')))
+S|4.10|nested casts|I := Integer(Byte(Word(J)));
+= Block(Assign(Ident'I' Call(Ident'Integer' Call(Ident'Byte' Call(Ident'Word' Ident'J')))))
+S|4.10|cast assign target|Integer(Ch) := 65;
+= Block(Assign(Call(Ident'Integer' Ident'Ch') IntLit'65'))
+S|4.10|cast then member|S := TObject(Pt).ClassName;
+= Block(Assign(Ident'S' Member(Call(Ident'TObject' Ident'Pt') Ident'ClassName')))
+S|4.10|pointer cast|P := PInteger(Pt);
+= Block(Assign(Ident'P' Call(Ident'PInteger' Ident'Pt')))
+S|4.10|qualified cast|I := System.Byte(J);
+= Block(Assign(Ident'I' Call(Member(Ident'System' Ident'Byte') Ident'J')))
+S|4.11|nameof|S := NameOf(I);
+= Block(Assign(Ident'S' Call(Ident'NameOf' Ident'I')))
+S|4.11|nameof member|S := NameOf(O.ClassName);
+= Block(Assign(Ident'S' Call(Ident'NameOf' Member(Ident'O' Ident'ClassName'))))
+S|4.11|sizeof|I := SizeOf(Integer);
+= Block(Assign(Ident'I' Call(Ident'SizeOf' Ident'Integer')))
+S|4.11|sizeof var|I := SizeOf(I);
+= Block(Assign(Ident'I' Call(Ident'SizeOf' Ident'I')))
+S|4.11|high low|I := High(Ar) - Low(Ar);
+= Block(Assign(Ident'I' BinaryOp'-'(Call(Ident'High' Ident'Ar') Call(Ident'Low' Ident'Ar'))))
+S|4.11|ord chr|Ch := Chr(Ord(Ch) + 1);
+= Block(Assign(Ident'Ch' Call(Ident'Chr' BinaryOp'+'(Call(Ident'Ord' Ident'Ch') IntLit'1'))))
+S|4.11|length|I := Length(S);
+= Block(Assign(Ident'I' Call(Ident'Length' Ident'S')))
+S|4.11|round trunc|I := Round(D) + Trunc(D);
+= Block(Assign(Ident'I' BinaryOp'+'(Call(Ident'Round' Ident'D') Call(Ident'Trunc' Ident'D'))))
+S|4.11|inc dec|Inc(I); Dec(J, 2);
+= Block(ExprStmt(Call(Ident'Inc' Ident'I')) ExprStmt(Call(Ident'Dec' Ident'J' IntLit'2')))
+S|4.11|setlength|SetLength(S, 5);
+= Block(ExprStmt(Call(Ident'SetLength' Ident'S' IntLit'5')))
+S|4.11.2|write with width|Writeln(I:5);
+= Block(ExprStmt(Call(Ident'Writeln' FormattedArg(Ident'I' IntLit'5'))))
+S|4.11.2|write with width and decimals|Writeln(D:8:2);
+= Block(ExprStmt(Call(Ident'Writeln' FormattedArg(Ident'D' IntLit'8' IntLit'2'))))
+S|4.11.2|write width expression|Writeln(I:J + 2);
+= Block(ExprStmt(Call(Ident'Writeln' FormattedArg(Ident'I' BinaryOp'+'(Ident'J' IntLit'2')))))
+S|4.11.2|write string width|Writeln(S:10);
+= Block(ExprStmt(Call(Ident'Writeln' FormattedArg(Ident'S' IntLit'10'))))
+S|4.11.2|write several formatted|Writeln(I:3, D:5:1, S:4);
+= Block(ExprStmt(Call(Ident'Writeln' FormattedArg(Ident'I' IntLit'3') FormattedArg(Ident'D' IntLit'5' IntLit'1') FormattedArg(Ident'S' IntLit'4'))))
+S|4.11.2|str with width|Str(I:5, S);
+= Block(ExprStmt(Call(Ident'Str' FormattedArg(Ident'I' IntLit'5') Ident'S')))
+S|4.11.2|str with width and decimals|Str(D:8:2, S);
+= Block(ExprStmt(Call(Ident'Str' FormattedArg(Ident'D' IntLit'8' IntLit'2') Ident'S')))
+S|4.11.2|write to file with width|Writeln(F, I:5);
+= Block(ExprStmt(Call(Ident'Writeln' Ident'F' FormattedArg(Ident'I' IntLit'5'))))
+S|4.11.2|write true with width|Write(B:5);
+= Block(ExprStmt(Call(Ident'Write' FormattedArg(Ident'B' IntLit'5'))))
+S|4.11.3|named argument|V.Method(Name := 5);
+= Block(ExprStmt(Call(Member(Ident'V' Ident'Method') NamedArg(Ident'Name' IntLit'5'))))
+S|4.11.3|two named arguments|V.Method(A := 1, B := 2);
+= Block(ExprStmt(Call(Member(Ident'V' Ident'Method') NamedArg(Ident'A' IntLit'1') NamedArg(Ident'B' IntLit'2'))))
+S|4.11.3|positional then named|V.Method(1, Name := 5);
+= Block(ExprStmt(Call(Member(Ident'V' Ident'Method') IntLit'1' NamedArg(Ident'Name' IntLit'5'))))
+S|4.11.3|variant property assign|V.Prop := 5;
+= Block(Assign(Member(Ident'V' Ident'Prop') IntLit'5'))
+S|4.11.3|variant chain|I := V.A.B.C;
+= Block(Assign(Ident'I' Member(Member(Member(Ident'V' Ident'A') Ident'B') Ident'C')))
+S|4.11.3|variant indexed|V.Prop[1] := 5;
+= Block(Assign(Index(Member(Ident'V' Ident'Prop') IntLit'1') IntLit'5'))
+S|4.13|if expression|I := if B then 1 else 2;
+= Block(Assign(Ident'I' InlineIf(Ident'B' IntLit'1' IntLit'2')))
+S|4.13|if expression chain|I := if B then 1 else if C then 2 else 3;
+= Block(Assign(Ident'I' InlineIf(Ident'B' IntLit'1' InlineIf(Ident'C' IntLit'2' IntLit'3'))))
+S|4.13|if expression in parens plus|I := (if B then 1 else 2) + 3;
+= Block(Assign(Ident'I' BinaryOp'+'(Paren(InlineIf(Ident'B' IntLit'1' IntLit'2')) IntLit'3')))
+S|4.13|if expression strings|S := if B then 'a' else 'b';
+= Block(Assign(Ident'S' InlineIf(Ident'B' StrLit''a'' StrLit''b'')))
+S|4.13|if expression nested condition|I := if (I > J) and B then 1 else 2;
+= Block(Assign(Ident'I' InlineIf(BinaryOp'and'(Paren(BinaryOp'>'(Ident'I' Ident'J')) Ident'B') IntLit'1' IntLit'2')))
+S|4.13|if expression in argument|Writeln(if B then 1 else 2);
+= Block(ExprStmt(Call(Ident'Writeln' InlineIf(Ident'B' IntLit'1' IntLit'2'))))
+S|4.13|if expression with calls|I := if Odd(J) then Abs(K) else Sqr(K);
+= Block(Assign(Ident'I' InlineIf(Call(Ident'Odd' Ident'J') Call(Ident'Abs' Ident'K') Call(Ident'Sqr' Ident'K'))))
+S|4.13|if expression in index|I := Ar[if B then 0 else 1];
+= Block(Assign(Ident'I' Index(Ident'Ar' InlineIf(Ident'B' IntLit'0' IntLit'1'))))
+S|4.13|if expression with is not|B := if O is not TObject then True else False;
+= Block(Assign(Ident'B' InlineIf(BinaryOp'is'!(Ident'O' Ident'TObject') Ident'True' Ident'False')))
+S|4.13|if expression with in|I := if J in St then 1 else 0;
+= Block(Assign(Ident'I' InlineIf(BinaryOp'in'(Ident'J' Ident'St') IntLit'1' IntLit'0')))
+S|4.13|if expression in condition|if (if B then C else E) then ;
+= Block(IfStmt(Paren(InlineIf(Ident'B' Ident'C' Ident'E')) EmptyStmt))
+S|4.13|if expression as call argument pair|Writeln(if B then 'a' else 'b', 5);
+= Block(ExprStmt(Call(Ident'Writeln' InlineIf(Ident'B' StrLit''a'' StrLit''b'') IntLit'5')))
+S|4.12|record operator call|R := R + R;
+= Block(Assign(Ident'R' BinaryOp'+'(Ident'R' Ident'R')))
+S|3.1.3|inline var inferred|var X := 5;
+= Block(InlineVar#init(Ident'X'#name IntLit'5'))
+S|3.1.3|inline var typed|var X: Integer := 5;
+= Block(InlineVar#init(Ident'X'#name Ident'Integer' IntLit'5'))
+S|3.1.3|inline var no init|var X: Integer;
+= Block(InlineVar(Ident'X'#name Ident'Integer'))
+S|3.1.3|inline var for|for var X := 1 to 3 do ;
+= Block(ForStmt(InlineVar(Ident'X'#name) IntLit'1' IntLit'3' EmptyStmt))
+S|3.1.3|inline var for in|for var X in Ar do ;
+= Block(ForInStmt(InlineVar(Ident'X'#name) Ident'Ar' EmptyStmt))
+S|3.1.3|inline var typed for in|for var X: Integer in Ar do ;
+= Block(ForInStmt(InlineVar(Ident'X'#name Ident'Integer') Ident'Ar' EmptyStmt))
+S|3.1.3|inline var in block|begin var X := 5; I := X; end;
+= Block(Block(InlineVar#init(Ident'X'#name IntLit'5') Assign(Ident'I' Ident'X')))
+S|3.1.3|inline var in if block|if B then begin var X := 5; I := X; end;
+= Block(IfStmt(Ident'B' Block(InlineVar#init(Ident'X'#name IntLit'5') Assign(Ident'I' Ident'X'))))
+S|3.1.3|inline var from if expression|var X := if B then 1 else 2;
+= Block(InlineVar#init(Ident'X'#name InlineIf(Ident'B' IntLit'1' IntLit'2')))
+S|3.1.3|inline var from call|var X := Abs(I);
+= Block(InlineVar#init(Ident'X'#name Call(Ident'Abs' Ident'I')))
+S|3.1.3|inline var from cast|var X := Byte(I);
+= Block(InlineVar#init(Ident'X'#name Call(Ident'Byte' Ident'I')))
+S|3.1.3|inline var from string|var X := 'abc';
+= Block(InlineVar#init(Ident'X'#name StrLit''abc''))
+S|3.1.3|inline var from set|var X := [1, 2];
+= Block(InlineVar#init(Ident'X'#name SetCtor(IntLit'1' IntLit'2')))
+S|3.1.3|inline var from new class|var X := TObject.Create;
+= Block(InlineVar#init(Ident'X'#name Member(Ident'TObject' Ident'Create')))
+S|3.1.3|inline var from anonymous|var X := procedure begin end;
+= Block(InlineVar#init(Ident'X'#name AnonMethod(RoutineBody(Block))))
+S|3.1.3|inline const|const X = 5;
+= Block(InlineConst#init(Ident'X'#name IntLit'5'))
+S|3.1.3|inline const typed|const X: Integer = 5;
+= Block(InlineConst#init(Ident'X'#name Ident'Integer' IntLit'5'))
+S|3.1.3|inline var generic type|var X: TList<Integer> := nil;
+= Block(InlineVar#init(Ident'X'#name TypeArgs(Ident'TList' Ident'Integer') NilLit))
+S|3.1.3|inline var for with typed counter|for var X: Byte := 1 to 3 do ;
+= Block(ForStmt(InlineVar(Ident'X'#name Ident'Byte') IntLit'1' IntLit'3' EmptyStmt))
+S|3.1.3|inline vars two statements|var X := 1; var Y := X;
+= Block(InlineVar#init(Ident'X'#name IntLit'1') InlineVar#init(Ident'Y'#name Ident'X'))
+S|3.1.3|inline var attribute|var [Weak] X := O;
+= Block(InlineVar#init(AttrGroup(Attribute#weak(Ident'Weak')) Ident'X'#name Ident'O'))
+S|2.2.5|case subrange labels|case I of 1..3: ; 4, 5: ; else ; end;
+= Block(CaseStmt(Ident'I' CaseSel(CaseLabels(Range(IntLit'1' IntLit'3')) EmptyStmt) CaseSel(CaseLabels(IntLit'4' IntLit'5') EmptyStmt) Block))
+S|2.2.5|case char range|case Ch of 'a'..'z': ; end;
+= Block(CaseStmt(Ident'Ch' CaseSel(CaseLabels(Range(StrLit''a'' StrLit''z'')) EmptyStmt)))
+S|2.2.5|case with parenthesised negative range|case I of (-1)..1: ; end;
+= Block(CaseStmt(Ident'I' CaseSel(CaseLabels(Range(Paren(UnaryOp'-'(IntLit'1')) IntLit'1')) EmptyStmt)))
+S|2.4.1|set constructor of enum|St := [Low(Byte), High(Byte)];
+= Block(Assign(Ident'St' SetCtor(Call(Ident'Low' Ident'Byte') Call(Ident'High' Ident'Byte'))))
+S|2.4.1|set constructor nested expr|St := [(I + 1) mod 8];
+= Block(Assign(Ident'St' SetCtor(BinaryOp'mod'(Paren(BinaryOp'+'(Ident'I' IntLit'1')) IntLit'8'))))
+S|2.4.1|a parenthesised range bound in a set constructor|St := [(1)..3];
+= Block(Assign(Ident'St' SetCtor(Range(Paren(IntLit'1') IntLit'3'))))
+S|2.2.2|boolean for loop|for B := False to True do ;
+= Block(ForStmt(Ident'B' Ident'False' Ident'True' EmptyStmt))
+S|2.2.2|boolean case|case B of False: ; True: ; end;
+= Block(CaseStmt(Ident'B' CaseSel(CaseLabels(Ident'False') EmptyStmt) CaseSel(CaseLabels(Ident'True') EmptyStmt)))
+S|2.2.2|succ pred boolean|B := Succ(False);
+= Block(Assign(Ident'B' Call(Ident'Succ' Ident'False')))
+S|2.2.3|char literals in expression|Ch := Chr(65);
+= Block(Assign(Ident'Ch' Call(Ident'Chr' IntLit'65')))
+S|2.2.3|paren literal|Ch := ('x');
+= Block(Assign(Ident'Ch' Paren(StrLit''x'')))
+S|2.2.3|control char literal|Ch := ^M;
+= Block(Assign(Ident'Ch' CaretChar'^'))
+S|2.2.3|hash char|Ch := #65;
+= Block(Assign(Ident'Ch' StrLit'#65'))
+S|2.2.3|hash hex char|Ch := #$41;
+= Block(Assign(Ident'Ch' StrLit'#$41'))
+D|2.2.1|integer alias|type TI = Integer;
+= TypeSec(TypeDecl(Ident'TI' Ident'Integer'))
+D|2.2.1|int range alias|type TB = Byte; TW = Word; TL = Int64;
+= TypeSec(TypeDecl(Ident'TB' Ident'Byte') TypeDecl(Ident'TW' Ident'Word') TypeDecl(Ident'TL' Ident'Int64'))
+D|2.2.4|enum|type TE = (a, b, c);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b') EnumValue(Ident'c'))))
+D|2.2.4|enum explicit|type TE = (a = 0, b = 10, c = 99);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a' IntLit'0') EnumValue(Ident'b' IntLit'10') EnumValue(Ident'c' IntLit'99'))))
+D|2.2.4|enum partial explicit|type TE = (a, b = 5, c);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b' IntLit'5') EnumValue(Ident'c'))))
+D|2.2.4|enum attribute|type TE = ([Tag] e1, [Tag, Tag] e2 = 5, e3);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(AttrGroup(Attribute(Ident'Tag')) Ident'e1') EnumValue(AttrGroup(Attribute(Ident'Tag') Attribute(Ident'Tag')) Ident'e2' IntLit'5') EnumValue(Ident'e3'))))
+D|2.2.4|enum attr stacked|type TE = ([A][B(1)] e2);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(AttrGroup(Attribute(Ident'A') Attribute(Ident'B' IntLit'1')) Ident'e2'))))
+D|2.2.4|enum negative value|type TE = (a = -1, b);
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a' UnaryOp'-'(IntLit'1')) EnumValue(Ident'b'))))
+D|2.2.4|enum expression value|type TE = (a = 1 + 2, b = Ord('a'));
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a' BinaryOp'+'(IntLit'1' IntLit'2')) EnumValue(Ident'b' Call(Ident'Ord' StrLit''a'')))))
+D|2.2.4|anonymous enum var|var V: (v1, v2);
+= VarSec'var'(VarDecl(Ident'V'#name EnumType(EnumValue(Ident'v1') EnumValue(Ident'v2'))))
+D|2.2.4|anonymous enum field|type R = record E: (x, y); end;
+= TypeSec(TypeDecl(Ident'R' RecordType(VarDecl(Ident'E'#name EnumType(EnumValue(Ident'x') EnumValue(Ident'y'))))))
+D|2.2.4|routine heading with a parameter|procedure P(E: Integer);
+= Routine'procedure'(Ident'P'#name Params(Param(Ident'E'#name Ident'Integer')))
+D|2.2.5|subrange|type TD = 0..9;
+= TypeSec(TypeDecl(Ident'TD' Subrange(IntLit'0' IntLit'9')))
+D|2.2.5|char subrange|type TU = 'A'..'Z';
+= TypeSec(TypeDecl(Ident'TU' Subrange(StrLit''A'' StrLit''Z'')))
+D|2.2.5|enum subrange|type TE = (a, b, c); TS = a..b;
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b') EnumValue(Ident'c'))) TypeDecl(Ident'TS' Subrange(Ident'a' Ident'b')))
+D|2.2.5|negative subrange|type TN = -5..5;
+= TypeSec(TypeDecl(Ident'TN' Subrange(UnaryOp'-'(IntLit'5') IntLit'5')))
+D|2.2.5|expression bounds|type TD = N + 1..20;
+= TypeSec(TypeDecl(Ident'TD' Subrange(BinaryOp'+'(Ident'N' IntLit'1') IntLit'20')))
+D|2.2.5|bounds with calls|type TD = Ord('a')..Ord('z');
+= TypeSec(TypeDecl(Ident'TD' Subrange(Call(Ident'Ord' StrLit''a'') Call(Ident'Ord' StrLit''z''))))
+D|2.2.5|Succ bound|type TD = Succ(N)..High(Byte);
+= TypeSec(TypeDecl(Ident'TD' Subrange(Call(Ident'Succ' Ident'N') Call(Ident'High' Ident'Byte'))))
+D|2.2.5|leading factor paren|type TD = 1 * (N - 1)..N;
+= TypeSec(TypeDecl(Ident'TD' Subrange(BinaryOp'*'(IntLit'1' Paren(BinaryOp'-'(Ident'N' IntLit'1'))) Ident'N')))
+D|2.2.5|upper paren|type TD = 0..(N - 1);
+= TypeSec(TypeDecl(Ident'TD' Subrange(IntLit'0' Paren(BinaryOp'-'(Ident'N' IntLit'1')))))
+D|2.2.5|relational bounds|type TD = False..1 < 2;
+= TypeSec(TypeDecl(Ident'TD' Subrange(Ident'False' BinaryOp'<'(IntLit'1' IntLit'2'))))
+D|2.2.5|equals bound|type TD = False..1 = 1;
+= TypeSec(TypeDecl(Ident'TD' Subrange(Ident'False' BinaryOp'='(IntLit'1' IntLit'1'))))
+D|2.2.5|var subrange initialized|var V: 0..31 = 7;
+= VarSec'var'(VarDecl(Ident'V'#name Subrange(IntLit'0' IntLit'31') IntLit'7'))
+D|2.2.5|typed const subrange|const A: 0..31 = 5;
+= ConstSec'const'(ConstDecl(Ident'A' Subrange(IntLit'0' IntLit'31') IntLit'5'))
+D|2.2.5|typed const set subrange|const S: set of 0..31 = [1, 2];
+= ConstSec'const'(ConstDecl(Ident'S' SetType(Subrange(IntLit'0' IntLit'31')) SetCtor(IntLit'1' IntLit'2')))
+D|2.2.5|typed const relational bound|const A: False..1 < 2 = True;
+= ConstSec'const'(ConstDecl(Ident'A' Subrange(Ident'False' BinaryOp'<'(IntLit'1' IntLit'2')) Ident'True'))
+D|2.2.5|typed const lower bound equals|const A: 1 = 1..True = True;
+= ConstSec'const'(ConstDecl(Ident'A' Subrange(BinaryOp'='(IntLit'1' IntLit'1') Ident'True') Ident'True'))
+D|2.2.5|array index relational|const A: array[False..1 = 1] of Integer = (1, 2);
+= ConstSec'const'(ConstDecl(Ident'A' ArrayType(Subrange(Ident'False' BinaryOp'='(IntLit'1' IntLit'1')) Ident'Integer') Aggregate(IntLit'1' IntLit'2')))
+D|2.2.5|subrange in array|type A = array[1..10] of Integer;
+= TypeSec(TypeDecl(Ident'A' ArrayType(Subrange(IntLit'1' IntLit'10') Ident'Integer')))
+D|2.2.5|negative array bound|type A = array[-5..5] of Integer;
+= TypeSec(TypeDecl(Ident'A' ArrayType(Subrange(UnaryOp'-'(IntLit'5') IntLit'5') Ident'Integer')))
+D|2.2.5|two dim array|type A = array[0..1, 0..1] of Integer;
+= TypeSec(TypeDecl(Ident'A' ArrayType(Subrange(IntLit'0' IntLit'1') Subrange(IntLit'0' IntLit'1') Ident'Integer')))
+D|2.2.5|subrange of hex|type TD = $10..$1F;
+= TypeSec(TypeDecl(Ident'TD' Subrange(IntLit'$10' IntLit'$1F')))
+D|2.2.5|subrange of const|const Lo = 1; Hi = 10; type TD = Lo..Hi;
+= ConstSec'const'(ConstDecl(Ident'Lo' IntLit'1') ConstDecl(Ident'Hi' IntLit'10')) TypeSec(TypeDecl(Ident'TD' Subrange(Ident'Lo' Ident'Hi')))
+D|2.2.5|subrange of Low High|type TD = Low(Integer)..High(Integer);
+= TypeSec(TypeDecl(Ident'TD' Subrange(Call(Ident'Low' Ident'Integer') Call(Ident'High' Ident'Integer'))))
+D|2.2.5|subrange of qualified|type TD = System.Low(Byte)..100;
+= TypeSec(TypeDecl(Ident'TD' Subrange(Call(Member(Ident'System' Ident'Low') Ident'Byte') IntLit'100')))
+D|2.2.5|subrange of unary minus const|const N = 5; type TNeg = -N..N;
+= ConstSec'const'(ConstDecl(Ident'N' IntLit'5')) TypeSec(TypeDecl(Ident'TNeg' Subrange(UnaryOp'-'(Ident'N') Ident'N')))
+D|2.4.1|set of byte|type TS = set of Byte;
+= TypeSec(TypeDecl(Ident'TS' SetType(Ident'Byte')))
+D|2.4.1|set of enum|type TS = set of (a, b);
+= TypeSec(TypeDecl(Ident'TS' SetType(EnumType(EnumValue(Ident'a') EnumValue(Ident'b')))))
+D|2.4.1|set of subrange|type TS = set of 0..9;
+= TypeSec(TypeDecl(Ident'TS' SetType(Subrange(IntLit'0' IntLit'9'))))
+D|2.4.1|set of char range|type TS = set of 'a'..'z';
+= TypeSec(TypeDecl(Ident'TS' SetType(Subrange(StrLit''a'' StrLit''z''))))
+D|2.4.1|set of named|type TE = (a, b); TS = set of TE;
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b'))) TypeDecl(Ident'TS' SetType(Ident'TE')))
+D|2.4.1|set of with initializer var|var S: set of Byte = [1, 2];
+= VarSec'var'(VarDecl(Ident'S'#name SetType(Ident'Byte') SetCtor(IntLit'1' IntLit'2')))
+D|2.4.1|set of Boolean|type TS = set of Boolean;
+= TypeSec(TypeDecl(Ident'TS' SetType(Ident'Boolean')))
+D|2.4.1|set of paren subrange mistaken|type TS = set of (0)..7;
+! dcc rejects
+D|2.3.1|real types|var A: Single; B: Double; C: Extended; D: Real; E: Currency; F: Comp;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'Single') VarDecl(Ident'B'#name Ident'Double') VarDecl(Ident'C'#name Ident'Extended') VarDecl(Ident'D'#name Ident'Real') VarDecl(Ident'E'#name Ident'Currency') VarDecl(Ident'F'#name Ident'Comp'))
+D|2.5.1|distinct type|type TI = type Integer;
+= TypeSec(TypeDecl#distinct(Ident'TI' Ident'Integer'))
+D|2.5.1|distinct type string|type TS = type string;
+= TypeSec(TypeDecl#distinct(Ident'TS' Ident'string'))
+D|2.5.1|distinct string with code page|type TS = type AnsiString(1251);
+= TypeSec(TypeDecl#distinct(Ident'TS' Call(Ident'AnsiString' IntLit'1251')))
+D|2.5.1|distinct enum|type TE = (a, b); TF = type TE;
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b'))) TypeDecl#distinct(Ident'TF' Ident'TE'))
+D|2.5.1|alias chain|type A = Integer; B = A; C = B;
+= TypeSec(TypeDecl(Ident'A' Ident'Integer') TypeDecl(Ident'B' Ident'A') TypeDecl(Ident'C' Ident'B'))
+D|2.5.2|deprecated alias|type TOld = Integer deprecated;
+= TypeSec(TypeDecl(Ident'TOld' Ident'Integer' Directive'deprecated'))
+D|2.5.2|deprecated message|type TOld = Integer deprecated 'use TNew';
+= TypeSec(TypeDecl(Ident'TOld' Ident'Integer' Directive'deprecated'(StrLit''use TNew'')))
+D|2.5.2|platform alias|type TP = Integer platform;
+= TypeSec(TypeDecl(Ident'TP' Ident'Integer' Directive'platform'))
+D|2.5.2|library alias|type TL = Integer library;
+= TypeSec(TypeDecl(Ident'TL' Ident'Integer' Directive'library'))
+D|2.5.2|experimental alias|type TE = Integer experimental;
+= TypeSec(TypeDecl(Ident'TE' Ident'Integer' Directive'experimental'))
+D|2.5.2|two hint directives|type TD = Integer deprecated platform;
+= TypeSec(TypeDecl(Ident'TD' Ident'Integer' Directive'deprecated' Directive'platform'))
+D|2.5.2|deprecated enum|type TE = (a, b) deprecated;
+= TypeSec(TypeDecl(Ident'TE' EnumType(EnumValue(Ident'a') EnumValue(Ident'b')) Directive'deprecated'))
+D|2.5.2|deprecated subrange|type TS = 0..9 deprecated;
+= TypeSec(TypeDecl(Ident'TS' Subrange(IntLit'0' IntLit'9') Directive'deprecated'))
+D|2.5.2|deprecated set|type TS = set of Byte deprecated;
+= TypeSec(TypeDecl(Ident'TS' SetType(Ident'Byte') Directive'deprecated'))
+D|2.5.2|deprecated record|type R = record X: Integer; end deprecated;
+= TypeSec(TypeDecl(Ident'R' RecordType(VarDecl(Ident'X'#name Ident'Integer') Directive'deprecated')))
+D|2.5.2|deprecated class|type C = class end deprecated;
+= TypeSec(TypeDecl(Ident'C' ClassType(Directive'deprecated')))
+D|3.1.1|var multi|var A, B, C: Integer;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'B'#name Ident'C'#name Ident'Integer'))
+D|3.1.1|var sections|var A: Integer; B: string;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'Integer') VarDecl(Ident'B'#name Ident'string'))
+D|3.1.2|var initialized|var X: Integer = 5;
+= VarSec'var'(VarDecl(Ident'X'#name Ident'Integer' IntLit'5'))
+D|3.1.2|var initialized string|var X: string = 'abc';
+= VarSec'var'(VarDecl(Ident'X'#name Ident'string' StrLit''abc''))
+D|3.1.2|var initialized expr|var X: Integer = 1 + 2 * 3;
+= VarSec'var'(VarDecl(Ident'X'#name Ident'Integer' BinaryOp'+'(IntLit'1' BinaryOp'*'(IntLit'2' IntLit'3'))))
+D|3.1.2|var initialized array|var A: array[0..2] of Integer = (1, 2, 3);
+= VarSec'var'(VarDecl(Ident'A'#name ArrayType(Subrange(IntLit'0' IntLit'2') Ident'Integer') Aggregate(IntLit'1' IntLit'2' IntLit'3')))
+D|3.1.2|var initialized record|var R: record X, Y: Integer; end = (X: 1; Y: 2);
+= VarSec'var'(VarDecl(Ident'R'#name RecordType(VarDecl(Ident'X'#name Ident'Y'#name Ident'Integer')) Aggregate(AggregateField(Ident'X' IntLit'1') AggregateField(Ident'Y' IntLit'2'))))
+D|3.1.2|var initialized set|var S: set of Byte = [1, 2];
+= VarSec'var'(VarDecl(Ident'S'#name SetType(Ident'Byte') SetCtor(IntLit'1' IntLit'2')))
+D|3.1.2|var initialized nil|var P: Pointer = nil;
+= VarSec'var'(VarDecl(Ident'P'#name Ident'Pointer' NilLit))
+D|3.1.2|var initialized addr|var P: PInteger = @X;
+= VarSec'var'(VarDecl(Ident'P'#name Ident'PInteger' UnaryOp'@'(Ident'X')))
+D|3.1.2|var initialized nested array|var A: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+= VarSec'var'(VarDecl(Ident'A'#name ArrayType(Subrange(IntLit'0' IntLit'1') Subrange(IntLit'0' IntLit'1') Ident'Integer') Aggregate(Aggregate(IntLit'1' IntLit'2') Aggregate(IntLit'3' IntLit'4'))))
+D|3.1.2|var initialized procedural|var P: procedure = Q;
+= VarSec'var'(VarDecl(Ident'P'#name ProcType Ident'Q'))
+D|3.1.4|absolute var|var A: Integer; B: Integer absolute A;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'Integer') VarDecl#absolute(Ident'B'#name Ident'Integer' Ident'A'))
+D|3.1.4|absolute address|var B: Integer absolute $1000;
+= VarSec'var'(VarDecl#absolute(Ident'B'#name Ident'Integer' IntLit'$1000'))
+D|3.1.4|absolute const|var B: Integer absolute Adr;
+= VarSec'var'(VarDecl#absolute(Ident'B'#name Ident'Integer' Ident'Adr'))
+D|3.1.4|absolute multi names|var A: Integer; B, C: Integer absolute A;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'Integer') VarDecl#absolute(Ident'B'#name Ident'C'#name Ident'Integer' Ident'A'))
+D|3.1.4|absolute qualified|var A: Integer; B: Integer absolute M.A;
+= VarSec'var'(VarDecl(Ident'A'#name Ident'Integer') VarDecl#absolute(Ident'B'#name Ident'Integer' Member(Ident'M' Ident'A')))
+D|3.1.5|threadvar|threadvar T: Integer;
+= VarSec'threadvar'(VarDecl(Ident'T'#name Ident'Integer'))
+D|3.1.5|threadvar multi|threadvar A, B: Integer; S: string;
+= VarSec'threadvar'(VarDecl(Ident'A'#name Ident'B'#name Ident'Integer') VarDecl(Ident'S'#name Ident'string'))
+D|3.2.1|const true|const A = 10;
+= ConstSec'const'(ConstDecl(Ident'A' IntLit'10'))
+D|3.2.1|const several|const A = 10; B = A * 2 + 1; S = 'str' + 'ing';
+= ConstSec'const'(ConstDecl(Ident'A' IntLit'10') ConstDecl(Ident'B' BinaryOp'+'(BinaryOp'*'(Ident'A' IntLit'2') IntLit'1')) ConstDecl(Ident'S' BinaryOp'+'(StrLit''str'' StrLit''ing'')))
+D|3.2.1|const set|const S = [1, 2];
+= ConstSec'const'(ConstDecl(Ident'S' SetCtor(IntLit'1' IntLit'2')))
+D|3.2.1|const call|const A = Length('abc');
+= ConstSec'const'(ConstDecl(Ident'A' Call(Ident'Length' StrLit''abc'')))
+D|3.2.1|const cast|const A = Byte(5);
+= ConstSec'const'(ConstDecl(Ident'A' Call(Ident'Byte' IntLit'5')))
+D|3.2.1|const hint|const K = 5 deprecated;
+= ConstSec'const'(ConstDecl(Ident'K' IntLit'5' Directive'deprecated'))
+D|3.2.1|const hint message|const K = 5 deprecated 'old';
+= ConstSec'const'(ConstDecl(Ident'K' IntLit'5' Directive'deprecated'(StrLit''old'')))
+D|3.2.1|const hint platform|const K = 5 platform;
+= ConstSec'const'(ConstDecl(Ident'K' IntLit'5' Directive'platform'))
+D|3.2.2|const typed|const A: Integer = 5;
+= ConstSec'const'(ConstDecl(Ident'A' Ident'Integer' IntLit'5'))
+D|3.2.2|const typed array|const A: array[0..2] of Integer = (1, 2, 3);
+= ConstSec'const'(ConstDecl(Ident'A' ArrayType(Subrange(IntLit'0' IntLit'2') Ident'Integer') Aggregate(IntLit'1' IntLit'2' IntLit'3')))
+D|3.2.2|const typed array enum|const A: array[TE] of Integer = (1, 2);
+= ConstSec'const'(ConstDecl(Ident'A' ArrayType(Ident'TE' Ident'Integer') Aggregate(IntLit'1' IntLit'2')))
+D|3.2.2|const typed nested array|const A: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+= ConstSec'const'(ConstDecl(Ident'A' ArrayType(Subrange(IntLit'0' IntLit'1') Subrange(IntLit'0' IntLit'1') Ident'Integer') Aggregate(Aggregate(IntLit'1' IntLit'2') Aggregate(IntLit'3' IntLit'4'))))
+D|3.2.2|const typed record|const CC: R1 = (X: 1; Y: 2);
+= ConstSec'const'(ConstDecl(Ident'CC' Ident'R1' Aggregate(AggregateField(Ident'X' IntLit'1') AggregateField(Ident'Y' IntLit'2'))))
+D|3.2.2|const typed nested record|const CC: R2 = (Q: (A: 1; B: 2); N: 3);
+= ConstSec'const'(ConstDecl(Ident'CC' Ident'R2' Aggregate(AggregateField(Ident'Q' Aggregate(AggregateField(Ident'A' IntLit'1') AggregateField(Ident'B' IntLit'2'))) AggregateField(Ident'N' IntLit'3'))))
+D|3.2.2|const typed record array field|const CC: R3 = (A: (1, 2));
+= ConstSec'const'(ConstDecl(Ident'CC' Ident'R3' Aggregate(AggregateField(Ident'A' Aggregate(IntLit'1' IntLit'2')))))
+D|3.2.2|const typed array of record|const CC: array[0..1] of R4 = ((X: 1), (X: 2));
+= ConstSec'const'(ConstDecl(Ident'CC' ArrayType(Subrange(IntLit'0' IntLit'1') Ident'R4') Aggregate(Aggregate(AggregateField(Ident'X' IntLit'1')) Aggregate(AggregateField(Ident'X' IntLit'2')))))
+D|3.2.2|const typed set|const S: set of Byte = [1, 2];
+= ConstSec'const'(ConstDecl(Ident'S' SetType(Ident'Byte') SetCtor(IntLit'1' IntLit'2')))
+D|3.2.2|const typed pointer|const P: Pointer = nil;
+= ConstSec'const'(ConstDecl(Ident'P' Ident'Pointer' NilLit))
+D|3.2.2|const typed pchar|const P: PChar = 'abc';
+= ConstSec'const'(ConstDecl(Ident'P' Ident'PChar' StrLit''abc''))
+D|3.2.2|const typed proc|const P: procedure = Q;
+= ConstSec'const'(ConstDecl(Ident'P' ProcType Ident'Q'))
+D|3.2.2|const typed string|const S: string = 'a' + 'b';
+= ConstSec'const'(ConstDecl(Ident'S' Ident'string' BinaryOp'+'(StrLit''a'' StrLit''b'')))
+D|3.2.2|const typed short string|const V: string[5] = 'abc';
+= ConstSec'const'(ConstDecl(Ident'V' StringType(IntLit'5') StrLit''abc''))
+D|3.2.2|const typed char array string|const A: array[0..2] of Char = 'abc';
+= ConstSec'const'(ConstDecl(Ident'A' ArrayType(Subrange(IntLit'0' IntLit'2') Ident'Char') StrLit''abc''))
+D|3.2.2|const typed hint|const K: Integer = 5 platform;
+= ConstSec'const'(ConstDecl(Ident'K' Ident'Integer' IntLit'5' Directive'platform'))
+D|3.2.2|const typed variant record|const CC: R5 = (A: 5);
+= ConstSec'const'(ConstDecl(Ident'CC' Ident'R5' Aggregate(AggregateField(Ident'A' IntLit'5'))))
+D|3.2.2|const typed empty record init|const CC: R6 = ();
+= ConstSec'const'(ConstDecl(Ident'CC' Ident'R6' Aggregate))
+D|3.2.3|resourcestring|resourcestring R1 = 'hello';
+= ConstSec'resourcestring'(ConstDecl(Ident'R1' StrLit''hello''))
+D|3.2.3|resourcestring concat|resourcestring R1 = 'a'; R2 = R1 + 'b';
+= ConstSec'resourcestring'(ConstDecl(Ident'R1' StrLit''a'') ConstDecl(Ident'R2' BinaryOp'+'(Ident'R1' StrLit''b'')))
+D|3.2.3|resourcestring hint|resourcestring R1 = 'a' deprecated;
+= ConstSec'resourcestring'(ConstDecl(Ident'R1' StrLit''a'' Directive'deprecated'))

@@ -1,0 +1,1522 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### f_exit codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally Exit; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_loop codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; finally Break; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_continue_loop codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; finally Continue; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_cond codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally if G = 1 then Exit; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_nested_finally codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally try Exit; finally end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_nested_except codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally try Exit; except end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_in_nested_except_part codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally try G := 2; except Exit; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_value codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally Exit(); end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_inside_inner_loop codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally for I := 0 to 1 do Break; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_continue_inside_inner_loop codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally for I := 0 to 1 do Continue; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_while_break_inside codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally while G < 5 do begin Inc(G); Break; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_repeat_break_inside codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally repeat Break; until True; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_in_anon codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally P := procedure begin Exit; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_in_anon_no_loop codes=E2097,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally P := procedure begin Break; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2097 BREAK or CONTINUE outside of loop
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_in_except codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; except Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_in_except codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; except Break; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_continue_in_except codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; except Continue; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_on_handler codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; except on E: TObject do Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_else_part codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; except on E: TObject do ; else Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_empty_guard_exit codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try finally Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_empty_guard_semi codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try ; finally Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_empty_guard_begin_end codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try begin end; finally Exit; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_no_loop codes=E2097,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally Break; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2097 BREAK or CONTINUE outside of loop
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_continue_no_loop codes=E2097,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally Continue; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2097 BREAK or CONTINUE outside of loop
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_loop_outside_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do begin try G := 1; finally G := 2; end; Break; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_after_try codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally G := 2; end; Exit;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_in_try_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try Exit; finally G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_in_try_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try Break; finally G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_case_in_finally_exit codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally case G of 1: Exit; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_goto_not codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_halt_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try Halt(0); finally G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_exit_second_in_list codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally G := 2; Exit; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_while_cond_exit codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally while G < 0 do Exit; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_loop_around_finally codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; finally if I = 1 then Break; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_break_loop_around_try_in_finally codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+for I := 0 to 1 do try G := 1; finally try Break; except end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### f_for_in_finally_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally for I in [1, 2] do Break; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_into codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L1;
+begin
+  goto L1;
+  try L1: ; finally end;
+end;
+begin
+end.
+
+== p.dpr(13) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_out codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L2;
+begin
+  try goto L2; finally end;
+  L2: ;
+end;
+begin
+end.
+
+== p.dpr(13) E2127 'GOTO L2' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_same_part codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try goto L3; L3: ; finally end;
+end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_same_part_finally codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try G := 1; finally goto L3; L3: ; end;
+end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_try_body_to_finally codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try goto L3; finally L3: ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2127 'GOTO L3' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_finally_to_after codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try G := 1; finally goto L3; end;
+  L3: ;
+end;
+begin
+end.
+
+== p.dpr(13) E2127 'GOTO L3' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_except_part_out codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try G := 1; except goto L3; end;
+  L3: ;
+end;
+begin
+end.
+
+== p.dpr(13) E2127 'GOTO L3' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_except_part_same codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try G := 1; except goto L3; L3: ; end;
+end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_except_into_handler codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  goto L3;
+  try G := 1; except on E: TObject do begin L3: ; end; end;
+end;
+begin
+end.
+
+== p.dpr(13) E2127 'GOTO L3' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_nested_try_out_of_inner codes=E2127,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L3;
+begin
+  try try goto L3; finally end; L3: ; finally end;
+end;
+begin
+end.
+
+== p.dpr(12) E2127 'GOTO L3' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_two_labels_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L1, L2;
+begin
+  goto L1;
+  L1: ;
+  try goto L2; L2: ; finally end;
+end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_backward_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L1;
+begin
+  L1: ;
+  if G = 1 then goto L1;
+end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### g_loop_try_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP;
+label L1;
+var I: Integer;
+begin
+  for I := 0 to 1 do try goto L1; finally end;
+  L1: ;
+end;
+begin
+end.
+
+== p.dpr(14) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_in_handler codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_with_var codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure var V: Integer; begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2164 Variable 'V' is declared but never used in 'P.[0]'
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_with_const codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure const C = 1; begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_with_type codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure type T = Integer; begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_with_nested codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure
+  procedure N; begin end;
+begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(14) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_nested_raise codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure
+  procedure N; begin raise; end;
+begin N; end; end;
+end;
+begin
+end.
+
+== p.dpr(13) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_in_anon_with_nested codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure
+  procedure N; begin end;
+begin P := procedure begin raise; end; end; end;
+end;
+begin
+end.
+
+== p.dpr(14) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_nested_try_except codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except P := procedure
+  procedure N; begin end;
+begin try N; except raise; end; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_outside codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+P := procedure begin raise; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_in_try_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try P := procedure begin raise; end; except end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_in_finally codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally P := procedure begin raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_anon_in_finally_inner_handler codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally P := procedure begin try G := 2; except raise; end; end; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_handler_in_nested_proc codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except on E: TObject do begin try raise; except raise; end; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_raise_in_handler_try_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except on E: TObject do begin try raise; finally end; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_raise_in_handler_try_body2 codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except try raise; except end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_raise_in_handler_finally codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except try G := 1; finally raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_raise_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure TClassX.M; begin raise; end;
+function TClassX.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(9) E2145 Re-raising an exception only allowed in exception handler
+### a_raise_method_in_handler codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure TClassX.M; begin try except raise; end; end;
+function TClassX.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+### a_raise_main codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure PP; begin end;
+procedure QQ; begin raise; end;
+begin
+end.
+
+== p.dpr(10) E2145 Re-raising an exception only allowed in exception handler
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+### a_nested_routine_in_handler codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try except G := 1; end;
+end;
+begin
+end.
+
+
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'P' is declared but never used in 'P'
+== p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'

@@ -1,0 +1,1008 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### d_ok_explicit codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT METHODS([vcPublic, vcPublished]) FIELDS([vcPrivate..vcPublished])}
+begin
+end.
+
+### d_ok_inherit codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI INHERIT}
+begin
+end.
+
+### d_ok_explicit_alone codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT}
+begin
+end.
+
+### d_ok_no_mode codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI METHODS([vcPublic, vcPublished])}
+begin
+end.
+
+### d_ok_properties codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI PROPERTIES([vcPublic])}
+begin
+end.
+
+### d_ok_all_three codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT METHODS([]) FIELDS([]) PROPERTIES([])}
+begin
+end.
+
+### d_ok_any_order codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI PROPERTIES([]) METHODS([]) FIELDS([])}
+begin
+end.
+
+### d_ok_const codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT FIELDS(DefaultFieldRttiVisibility)}
+begin
+end.
+
+### d_ok_own_const codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT FIELDS(KV)}
+begin
+end.
+
+### d_ok_expr codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT FIELDS([vcPublic] + [vcPrivate])}
+begin
+end.
+
+### d_ok_range codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT FIELDS([vcPrivate..vcPublished])}
+begin
+end.
+
+### d_ok_lower codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$rtti explicit methods([vcPublic])}
+begin
+end.
+
+### d_bare codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_unknown_clause codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT BOGUS([])}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_repeated_clause codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI METHODS([]) METHODS([])}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_mode_after_clause codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS([]) EXPLICIT}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_two_modes codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT INHERIT}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_comma_between codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI METHODS([]), FIELDS([])}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_no_parens codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_unbalanced2 codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS(([vcPublic])}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_undeclared_elem codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS([vcBogus])}
+begin
+end.
+
+== p.dpr(3) E2003 Undeclared identifier: 'vcBogus'
+### d_literal_int codes=E2572,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS(5)}
+begin
+end.
+
+== p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
+### d_literal_str codes=E2572,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS('x')}
+begin
+end.
+
+== p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
+### d_literal_in_set codes=E2572,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS([1])}
+begin
+end.
+
+== p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
+### d_mode_only_comma codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT,}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_clause_lower_mode codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI explicit fields([])}
+begin
+end.
+
+### d_clause_extra_text codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT FIELDS([]) junk}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_methods_repeated_diff_case codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI METHODS([]) methods([])}
+begin
+end.
+
+== p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
+### d_before_header codes=E2609 rtl |,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065
+@@ p.dpr
+{$RTTI EXPLICIT METHODS([])}
+program pg;
+const KV = [vcPublic, vcPrivate];
+procedure P;
+begin
+609 |=
+end;
+begin
+end.
+
+== p.dpr(1) E2609 RTTI directive must be used after PROGRAM, UNIT or LIBRARY header
+== p.dpr(6) E2038 Illegal character in input file: '|' (#$7C)
+== p.dpr(7) E2029 Expression expected but 'END' found
+### d_after_header codes=E2609,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI EXPLICIT METHODS([])}
+begin
+end.
+
+### d_in_middle codes=E2609,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+var G: Integer;
+{$RTTI EXPLICIT METHODS([])}
+procedure P; begin end;
+begin
+end.
+
+== p.dpr(3) H2164 Variable 'G' is declared but never used in 'pg'
+### m_plain_published codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+type TC = class published procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(3) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TC'
+### m_mplus codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M+}
+type TC = class published procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+### m_typeinfo_on codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$TYPEINFO ON}
+type TC = class published procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+### m_typeinfo_off codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$TYPEINFO OFF}
+type TC = class published procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TC'
+### m_mminus codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M-}
+type TC = class published procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TC'
+### m_inherit_mplus codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M+}
+type TBase = class end;
+{$M-}
+type TDer = class(TBase) published procedure M; end;
+procedure TDer.M; begin end;
+begin
+end.
+
+### m_inherit_tobject codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+type TBase = class end;
+type TDer = class(TBase) published procedure M; end;
+procedure TDer.M; begin end;
+begin
+end.
+
+== p.dpr(4) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TDer'
+### m_mplus_then_off_plain codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M+}
+type TA1 = class end;
+{$M-}
+type TB1 = class published procedure M; end;
+procedure TB1.M; begin end;
+begin
+end.
+
+== p.dpr(6) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TB1'
+### m_two_published_sections codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+type TC = class published procedure M; published procedure N; end;
+procedure TC.M; begin end;
+procedure TC.N; begin end;
+begin
+end.
+
+== p.dpr(3) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TC'
+### m_mplus_record codes=W1055,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$M+}
+type TR = record X: Integer; end;
+begin
+end.
+
+### ti_enum codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TColor);
+end;
+begin
+end.
+
+### ti_subrange codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TSub);
+end;
+begin
+end.
+
+### ti_set codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TSet);
+end;
+begin
+end.
+
+### ti_record codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TRec);
+end;
+begin
+end.
+
+### ti_static_array codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TStat);
+end;
+begin
+end.
+
+### ti_proc codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TProcT);
+end;
+begin
+end.
+
+### ti_ptr codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(PInt);
+end;
+begin
+end.
+
+### ti_pointer codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Pointer);
+end;
+begin
+end.
+
+### ti_integer codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Integer);
+end;
+begin
+end.
+
+### ti_double codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Double);
+end;
+begin
+end.
+
+### ti_string codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(string);
+end;
+begin
+end.
+
+### ti_dyn codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TDyn);
+end;
+begin
+end.
+
+### ti_class codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TCls);
+end;
+begin
+end.
+
+### ti_classref codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TClsRef);
+end;
+begin
+end.
+
+### ti_intf codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(IIntf);
+end;
+begin
+end.
+
+### ti_flag_set codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TFlagSet);
+end;
+begin
+end.
+
+### ti_boolean codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Boolean);
+end;
+begin
+end.
+
+### ti_char codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Char);
+end;
+begin
+end.
+
+### ti_variant codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(Variant);
+end;
+begin
+end.
+
+### ti_shortstring codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(ShortString);
+end;
+begin
+end.
+
+### ti_unit_qualified codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(System.Integer);
+end;
+begin
+end.
+
+### ti_assign_int codes=E2134,E2133,E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+var I: Integer; I := TypeInfo(TColor);
+end;
+begin
+end.
+
+== p.dpr(19) E2010 Incompatible types: 'Integer' and 'Pointer'
+### ti_call_in_expr codes=E2134,E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+if TypeInfo(TColor) = nil then Exit;
+end;
+begin
+end.
+
+== p.dpr(16) H2164 Variable 'PV' is declared but never used in 'pg'
+### w_weaklink codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+{$WeakLinkRTTI ON}
+{$StrongLinkTypes ON}
+begin
+end.
+
+== p.dpr(16) H2164 Variable 'PV' is declared but never used in 'pg'
+### w_weaklink_off codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+{$WeakLinkRTTI OFF}
+{$StrongLinkTypes OFF}
+begin
+end.
+
+== p.dpr(16) H2164 Variable 'PV' is declared but never used in 'pg'

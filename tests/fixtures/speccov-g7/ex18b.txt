@@ -1,0 +1,149 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### os3 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: array of Integer do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'ARRAY' found
+== p.dpr(7) E2021 Class type required
+### os4 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: ^Integer do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but '^' found
+### os5 codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: TArr do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2021 Class type required
+### os7 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: record end do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'RECORD' found
+== p.dpr(7) E2029 'END' expected but 'DO' found
+== p.dpr(8) E2029 '.' expected but ';' found
+### os8 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: class end do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'CLASS' found
+== p.dpr(8) E2029 '.' expected but ';' found
+### os10 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: TObject.ClassName do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2005 'ClassName' is not a type identifier
+### os11 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: (a, b) do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but '(' found
+### os12 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: 1..2 do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but number found
+### os13 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: set of Byte do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'SET' found
+== p.dpr(7) E2021 Class type required
+### os14 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: procedure do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'PROCEDURE' found
+== p.dpr(7) E2029 Declaration expected but 'END' found
+== p.dpr(7) E2226 Compilation terminated; too many errors

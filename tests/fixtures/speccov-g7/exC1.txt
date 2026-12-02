@@ -1,0 +1,487 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### c_e2038_backslash codes=E2038,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := 1 \ 2;
+end;
+begin
+end.
+
+== p.dpr(22) E2038 Illegal character in input file: '\' (#$5C)
+### c_e2038_question codes=E2038,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := 1 ? 2;
+end;
+begin
+end.
+
+== p.dpr(22) E2038 Illegal character in input file: '?' (#$3F)
+### c_e2038_backtick codes=E2038,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := `1;
+end;
+begin
+end.
+
+== p.dpr(22) E2038 Illegal character in input file: '`' (#$60)
+### c_e2053_exp codes=E2053,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := Trunc(1e_1);
+end;
+begin
+end.
+
+== p.dpr(22) E2053 Syntax error in real number
+### c_e2053_exp2 codes=E2053,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := Trunc(1e);
+end;
+begin
+end.
+
+== p.dpr(22) E2053 Syntax error in real number
+### c_e2102_ok_max codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := Integer(18446744073709551615);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPO' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2150_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+OA([GI, GStr, GV, nil, 1.5, True, 'x', TObject, GPO]);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+### c_e2166_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GV.Add(1, Source := 2);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GI' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPO' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2198_low_string codes=E2198,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := Low(string);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPO' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2382_class_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+var O: TC; O := TC.Create(1); O.Free;
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GI' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPO' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2601_ok_init codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+New(GPO, Init); Dispose(GPO, Done);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GI' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2601_ok_initn codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+New(GPO, InitN(5)); Dispose(GPO, Done);
+end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'GI' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GS' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GA' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GE' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GPR' is declared but never used in 'pg'
+== p.dpr(19) H2164 Variable 'GStr' is declared but never used in 'pg'
+### c_e2530_method_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TC = class procedure M<T>; end;
+procedure TC.M<T>; begin end;
+begin
+end.
+
+### c_e2530_nested codes=E2530,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+procedure Outer;
+  procedure Inner<T>; begin end;
+begin end;
+begin
+end.
+
+== p.dpr(3) E2528 Type parameters not allowed on this method
+### c_e2271_array_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TC = class function GetC(Index: Integer): Integer; overload; function GetC(const S: string): Integer; overload; property C[const S: string]: Integer read GetC; end;
+function TC.GetC(Index: Integer): Integer; begin Result := 1; end;
+function TC.GetC(const S: string): Integer; begin Result := 1; end;
+begin
+end.
+
+### c_e2641_ok_record codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TR = record class operator Finalize(var D: TR); end;
+class operator TR.Finalize(var D: TR); begin end;
+begin
+end.
+
+### c_e2052_string codes=E2052,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+const S = 'unterminated;
+begin
+end.
+
+== p.dpr(2) E2052 Unterminated string
+== p.dpr(3) E2066 Missing operator or semicolon
+### c_e2657_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+const S = '''
+    ok
+    ''';
+begin
+end.
+
+### c_e2641_two codes=E2641,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TR = record class operator Finalize(var D: TR; I: Integer); end;
+class operator TR.Finalize(var D: TR; I: Integer); begin end;
+begin
+end.
+
+== p.dpr(2) E2641 Finalize operator only allowed in record type and takes one var parameter
+### c_e2640_two codes=E2640,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TR = record class operator Initialize(out D: TR; I: Integer); end;
+class operator TR.Initialize(out D: TR; I: Integer); begin end;
+begin
+end.
+
+== p.dpr(2) E2640 Initialize operator only allowed in record type and takes one out parameter
+### c_e2616_one codes=E2616,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TR = record class operator Assign(var D: TR); end;
+class operator TR.Assign(var D: TR); begin end;
+begin
+end.
+
+== p.dpr(2) E2616 Assign operator only allowed in record type and takes two parameters
+### c_e2382_ctor_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TC = class constructor Create; overload; constructor Create(X: Integer); overload; end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin Create; end;
+begin
+end.
+
+

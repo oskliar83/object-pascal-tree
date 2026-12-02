@@ -1,0 +1,629 @@
+### c626_open_array_basic -H-
+@@ c626_open_array_basic.dpr
+program c626_open_array_basic;
+procedure P(A: array of Integer); begin end;
+procedure W(var A: array of Integer); begin end;
+procedure C(const A: array of Integer); begin end;
+var D: array of Integer; S: array[0..2] of Integer; I: Integer; B: array of Byte;
+begin
+  P([1, 2, 3]); P(D); P(S); P([I, I + 1]);
+  C([1, 2]); W(D); W(S);
+end.
+== c626_open_array_basic.dpr(7) W1036 Variable 'I' might not have been initialized
+
+### c626_open_array_wrong_elem -H-
+@@ c626_open_array_wrong_elem.dpr
+program c626_open_array_wrong_elem;
+procedure P(A: array of Integer); begin end;
+var B: array of Byte;
+begin
+  P(B);
+end.
+== c626_open_array_wrong_elem.dpr(5) E2010 Incompatible types: 'array of Integer' and 'array of Byte'
+
+### c626_open_array_var_constructor -H-
+@@ c626_open_array_var_constructor.dpr
+program c626_open_array_var_constructor;
+procedure W(var A: array of Integer); begin end;
+begin
+  W([1, 2]);
+end.
+== c626_open_array_var_constructor.dpr(4) E2197 Constant object cannot be passed as var parameter
+
+### c626_open_array_string_for_chars -H-
+@@ c626_open_array_string_for_chars.dpr
+program c626_open_array_string_for_chars;
+procedure P(A: array of Char); begin end;
+var S: string;
+begin
+  P(S);
+end.
+== c626_open_array_string_for_chars.dpr(5) E2010 Incompatible types: 'array of Char' and 'string'
+
+### c626_open_array_function_result_single -H-
+@@ c626_open_array_function_result_single.dpr
+program c626_open_array_function_result_single;
+procedure P(A: array of Integer); begin end;
+procedure W(var A: array of Integer); begin end;
+function GI: Integer; begin Result := 1; end;
+begin
+  P(GI);
+  W(GI);
+end.
+== c626_open_array_function_result_single.dpr(7) E2036 Variable required
+
+### c626_open_array_typed_const -H-
+@@ c626_open_array_typed_const.dpr
+program c626_open_array_typed_const;
+{$J-}
+procedure P(A: array of Integer); begin end;
+procedure W(var A: array of Integer); begin end;
+const KT: Integer = 3;
+begin
+  P(KT);
+  W(KT);
+end.
+== c626_open_array_typed_const.dpr(8) E2197 Constant object cannot be passed as var parameter
+
+### c626_open_array_range_in_constructor -H-
+@@ c626_open_array_range_in_constructor.dpr
+program c626_open_array_range_in_constructor;
+procedure P(A: array of Integer); begin end;
+begin
+  P(1..3);
+end.
+== c626_open_array_range_in_constructor.dpr(4) E2192 Constants cannot be used as open array arguments
+
+### c626_open_array_assign_from_param -H- rtl
+@@ c626_open_array_assign_from_param.dpr
+program c626_open_array_assign_from_param;
+procedure P(A: array of Integer);
+var D: TArray<Integer>;
+begin
+  D := A;
+end;
+begin end.
+== c626_open_array_assign_from_param.dpr(5) E2010 Incompatible types: 'TArray<Integer>' and 'array of Integer'
+
+### c626_open_array_nil -H-
+@@ c626_open_array_nil.dpr
+program c626_open_array_nil;
+procedure P(var A: array of Integer); begin A := nil; end;
+begin end.
+== c626_open_array_nil.dpr(2) E2010 Incompatible types: 'array of Integer' and 'Pointer'
+
+### c626_open_array_len_high -H-
+@@ c626_open_array_len_high.dpr
+program c626_open_array_len_high;
+procedure P(A: array of Integer);
+var I: Integer;
+begin
+  for I := 0 to High(A) do Writeln(A[I]);
+  Writeln(Length(A), Low(A));
+end;
+begin end.
+
+### c626_array_of_file -H-
+@@ c626_array_of_file.dpr
+program c626_array_of_file;
+procedure P(A: array of file); begin end;
+begin end.
+
+### c626_file_value_param -H-
+@@ c626_file_value_param.dpr
+program c626_file_value_param;
+procedure P(A: file); begin end;
+begin end.
+== c626_file_value_param.dpr(2) E2002 File type not allowed here
+
+### c626_array_of_const -H- rtl
+@@ c626_array_of_const.dpr
+program c626_array_of_const;
+procedure P(const A: array of const); begin end;
+var I: Integer; S: string; D: Double; O: TObject;
+begin
+  P([]); P([1, 'a', 2.5, True, nil, I, S, D, @I, 'c', O]);
+end.
+== c626_array_of_const.dpr(5) W1036 Variable 'D' might not have been initialized
+== c626_array_of_const.dpr(5) W1036 Variable 'O' might not have been initialized
+
+### c627_untyped_params -H-
+@@ c627_untyped_params.dpr
+program c627_untyped_params;
+procedure P(var A; const B; out C); begin end;
+var X: Integer; S: string;
+begin
+  P(X, S, X);
+  P(X, 5, X);
+end.
+== c627_untyped_params.dpr(6) E2036 Variable required
+
+### c627_untyped_value -H- first
+@@ c627_untyped_value.dpr
+program c627_untyped_value;
+procedure P(A); begin end;
+begin end.
+== c627_untyped_value.dpr(2) E2067 Missing parameter type
+
+### c627_untyped_var_literal -H-
+@@ c627_untyped_var_literal.dpr
+program c627_untyped_var_literal;
+procedure P(var A); begin end;
+begin P(5); end.
+== c627_untyped_var_literal.dpr(3) E2197 Constant object cannot be passed as var parameter
+
+### c627_untyped_var_expr -H-
+@@ c627_untyped_var_expr.dpr
+program c627_untyped_var_expr;
+procedure P(var A); begin end;
+var X: Integer;
+begin P(X + 1); end.
+== c627_untyped_var_expr.dpr(4) E2197 Constant object cannot be passed as var parameter
+
+### c627_untyped_const_expr_ok -H-
+@@ c627_untyped_const_expr_ok.dpr
+program c627_untyped_const_expr_ok;
+procedure P(const A); begin end;
+var X: Integer;
+begin P(X + 1); P('abc'); end.
+== c627_untyped_const_expr_ok.dpr(4) E2036 Variable required
+
+### c627_untyped_missing_type_list -H-
+@@ c627_untyped_missing_type_list.dpr
+program c627_untyped_missing_type_list;
+procedure P(A, B); begin end;
+begin end.
+== c627_untyped_missing_type_list.dpr(2) E2067 Missing parameter type
+
+### c627_untyped_mixed_names -H-
+@@ c627_untyped_mixed_names.dpr
+program c627_untyped_mixed_names;
+procedure P(var A, B; C: Integer); begin end;
+begin end.
+
+### c632_overload_basic -H-
+@@ c632_overload_basic.dpr
+program c632_overload_basic;
+procedure P(A: Integer); overload; begin end;
+procedure P(A: string); overload; begin end;
+procedure P(A: Integer; B: Integer); overload; begin end;
+begin P(1); P('a'); P(1, 2); end.
+
+### c632_overload_duplicate -H-
+@@ c632_overload_duplicate.dpr
+program c632_overload_duplicate;
+procedure P(A: Integer); overload; begin end;
+procedure P(A: Integer); overload; begin end;
+begin end.
+== c632_overload_duplicate.dpr(3) E2004 Identifier redeclared: 'P'
+
+### c632_overload_second_unmarked -H-
+@@ c632_overload_second_unmarked.dpr
+program c632_overload_second_unmarked;
+procedure P(A: Integer); overload; begin end;
+procedure P(A: string); begin end;
+begin end.
+== c632_overload_second_unmarked.dpr(3) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
+
+### c632_overload_first_unmarked -H-
+@@ c632_overload_first_unmarked.dpr
+program c632_overload_first_unmarked;
+procedure P(A: Integer); begin end;
+procedure P(A: string); overload; begin end;
+begin end.
+== c632_overload_first_unmarked.dpr(3) E2267 Previous declaration of 'P' was not marked with the 'overload' directive
+
+### c632_overload_neither_marked -H-
+@@ c632_overload_neither_marked.dpr
+program c632_overload_neither_marked;
+procedure P(A: Integer); begin end;
+procedure P(A: string); begin end;
+begin end.
+== c632_overload_neither_marked.dpr(3) E2267 Previous declaration of 'P' was not marked with the 'overload' directive
+
+### c632_overload_three_unmarked -H-
+@@ c632_overload_three_unmarked.dpr
+program c632_overload_three_unmarked;
+procedure P(A: Integer); begin end;
+procedure P(A: string); overload; begin end;
+procedure P(A: Char); overload; begin end;
+begin end.
+== c632_overload_three_unmarked.dpr(3) E2267 Previous declaration of 'P' was not marked with the 'overload' directive
+
+### c632_overload_no_viable -H-
+@@ c632_overload_no_viable.dpr
+program c632_overload_no_viable;
+procedure P(A: Integer); overload; begin end;
+procedure P(A: string); overload; begin end;
+begin P(1.5); end.
+== c632_overload_no_viable.dpr(4) E2250 There is no overloaded version of 'P' that can be called with these arguments
+
+### c632_overload_ambiguous -H-
+@@ c632_overload_ambiguous.dpr
+program c632_overload_ambiguous;
+procedure S(A: Integer; B: Double); overload; begin end;
+procedure S(A: Double; B: Integer); overload; begin end;
+begin S(1, 1); end.
+== c632_overload_ambiguous.dpr(4) E2251 Ambiguous overloaded call to 'S'
+
+### c632_overload_default_collision -H-
+@@ c632_overload_default_collision.dpr
+program c632_overload_default_collision;
+procedure D(A: Integer; B: Integer = 0); overload; begin end;
+procedure D(A: Integer; B: string = ''); overload; begin end;
+begin D(1); end.
+== c632_overload_default_collision.dpr(4) E2251 Ambiguous overloaded call to 'D'
+
+### c632_overload_same_params_different_result -H-
+@@ c632_overload_same_params_different_result.dpr
+program c632_overload_same_params_different_result;
+function F(A: Integer): Integer; overload; begin Result := 1; end;
+function F(A: Integer): string; overload; begin Result := ''; end;
+begin end.
+== c632_overload_same_params_different_result.dpr(3) E2004 Identifier redeclared: 'F'
+
+### c632_overload_var_nonviable_other -H-
+@@ c632_overload_var_nonviable_other.dpr
+program c632_overload_var_nonviable_other;
+procedure P(var A: Integer); overload; begin end;
+procedure P(A: Byte); overload; begin end;
+var X: Integer;
+begin P(5); P(X); end.
+
+### c632_overload_method_unmarked -H-
+@@ c632_overload_method_unmarked.dpr
+program c632_overload_method_unmarked;
+type TC = class procedure M(A: Integer); procedure M(A: string); overload; end;
+procedure TC.M(A: Integer); begin end;
+procedure TC.M(A: string); begin end;
+begin end.
+== c632_overload_method_unmarked.dpr(2) E2267 Previous declaration of 'M' was not marked with the 'overload' directive
+
+### c632_overload_method_second_unmarked -H-
+@@ c632_overload_method_second_unmarked.dpr
+program c632_overload_method_second_unmarked;
+type TC = class procedure M(A: Integer); overload; procedure M(A: string); end;
+procedure TC.M(A: Integer); begin end;
+procedure TC.M(A: string); begin end;
+begin end.
+== c632_overload_method_second_unmarked.dpr(2) E2254 Overloaded procedure 'M' must be marked with the 'overload' directive
+
+### c632_overload_virtual_ok -H-
+@@ c632_overload_virtual_ok.dpr
+program c632_overload_virtual_ok;
+type
+  TB = class procedure M(A: Integer); virtual; end;
+  TD = class(TB) procedure M(A: Integer); override; procedure M(A: string); overload; end;
+procedure TB.M(A: Integer); begin end;
+procedure TD.M(A: Integer); begin end;
+procedure TD.M(A: string); begin end;
+begin end.
+== c632_overload_virtual_ok.dpr(4) E2267 Previous declaration of 'M' was not marked with the 'overload' directive
+== c632_overload_virtual_ok.dpr(4) W1010 Method 'M' hides virtual method of base type 'TB'
+
+### c632_overload_impl_missing_directive -H-
+@@ c632_overload_impl_missing_directive.dpr
+program c632_overload_impl_missing_directive;
+procedure P(A: Integer); overload; forward;
+procedure P(A: string); overload; forward;
+procedure P(A: Integer); begin end;
+procedure P(A: string); begin end;
+begin P(1); P('a'); end.
+
+### c632_overload_by_mode_dup -H-
+@@ c632_overload_by_mode_dup.dpr
+program c632_overload_by_mode_dup;
+procedure P(A: Integer); overload; begin end;
+procedure P(var A: Integer); overload; begin end;
+begin end.
+== c632_overload_by_mode_dup.dpr(3) E2004 Identifier redeclared: 'P'
+
+### c632_overload_const_vs_value_dup -H-
+@@ c632_overload_const_vs_value_dup.dpr
+program c632_overload_const_vs_value_dup;
+procedure P(A: Integer); overload; begin end;
+procedure P(const A: Integer); overload; begin end;
+begin end.
+== c632_overload_const_vs_value_dup.dpr(3) E2004 Identifier redeclared: 'P'
+
+### c632_overload_alias_dup -H-
+@@ c632_overload_alias_dup.dpr
+program c632_overload_alias_dup;
+type TAl = Integer;
+procedure P(A: Integer); overload; begin end;
+procedure P(A: TAl); overload; begin end;
+begin end.
+== c632_overload_alias_dup.dpr(4) E2004 Identifier redeclared: 'P'
+
+### c632_overload_nested -H-
+@@ c632_overload_nested.dpr
+program c632_overload_nested;
+procedure Outer;
+  procedure N(A: Integer); overload; begin end;
+  procedure N(A: string); overload; begin end;
+begin N(1); N('a'); end;
+begin end.
+
+### c64_inline_var_name -H- first
+@@ c64_inline_var_name.dpr
+program c64_inline_var_name;
+var inline: Integer;
+begin end.
+== c64_inline_var_name.dpr(2) E2029 Identifier expected but 'INLINE' found
+
+### c64_inline_ok -H-
+@@ c64_inline_ok.dpr
+program c64_inline_ok;
+function Add(A, B: Integer): Integer; inline; begin Result := A + B; end;
+begin Writeln(Add(1, 2)); end.
+
+### c65_conv_order_and_semis -H-
+@@ c65_conv_order_and_semis.dpr
+program c65_conv_order_and_semis;
+procedure P1; stdcall; begin end;
+procedure P2; cdecl; begin end;
+procedure P3; pascal; begin end;
+procedure P4; register; begin end;
+procedure P5; safecall; begin end;
+procedure P6; winapi; begin end;
+procedure P7; cdecl; inline; begin end;
+begin end.
+
+### c65_conv_no_semicolon_run -H- first
+@@ c65_conv_no_semicolon_run.dpr
+program c65_conv_no_semicolon_run;
+procedure P stdcall begin end;
+begin end.
+== c65_conv_no_semicolon_run.dpr(2) E2029 ';' expected but 'BEGIN' found
+
+### c65_conv_after_result -H-
+@@ c65_conv_after_result.dpr
+program c65_conv_after_result;
+function F: Integer; stdcall; begin Result := 1; end;
+begin end.
+
+### c66_procvar_basic -H-
+@@ c66_procvar_basic.dpr
+program c66_procvar_basic;
+type
+  TP = procedure(A: Integer);
+  TF = function(A: Integer): Integer;
+  TM = procedure(A: Integer) of object;
+  TR = reference to procedure(A: Integer);
+  TOb = class procedure M(A: Integer); end;
+procedure R(A: Integer); begin end;
+function G(A: Integer): Integer; begin Result := A; end;
+procedure TOb.M(A: Integer); begin end;
+var P: TP; F: TF; M: TM; Rf: TR; O: TOb;
+begin
+  P := R; F := G; M := O.M; Rf := R;
+  P(1); F(2); M(3); Rf(4);
+end.
+== c66_procvar_basic.dpr(13) W1036 Variable 'O' might not have been initialized
+
+### c66_procvar_to_method -H-
+@@ c66_procvar_to_method.dpr
+program c66_procvar_to_method;
+type TP = procedure(A: Integer); TM = procedure(A: Integer) of object;
+procedure R(A: Integer); begin end;
+var M: TM; P: TP;
+begin M := R; end.
+== c66_procvar_to_method.dpr(5) E2009 Incompatible types: 'method pointer and regular procedure'
+
+### c66_method_to_proc -H-
+@@ c66_method_to_proc.dpr
+program c66_method_to_proc;
+type TP = procedure(A: Integer); TOb = class procedure M(A: Integer); end;
+procedure TOb.M(A: Integer); begin end;
+var P: TP; O: TOb;
+begin P := O.M; end.
+== c66_method_to_proc.dpr(5) E2009 Incompatible types: 'regular procedure and method pointer'
+
+### c66_ref_to_run -H-
+@@ c66_ref_to_run.dpr
+program c66_ref_to_run;
+type T = reference to procedure; stdcall;
+begin end.
+== c66_ref_to_run.dpr(2) E2029 '=' expected but ';' found
+
+### c66_call_via_var_noparens -H-
+@@ c66_call_via_var_noparens.dpr
+program c66_call_via_var_noparens;
+type TF = function: Integer;
+var F: TF; I: Integer;
+function G: Integer; begin Result := 1; end;
+begin
+  F := G;
+  I := F;
+  I := F();
+end.
+
+### c66_typed_const_proc -H-
+@@ c66_typed_const_proc.dpr
+program c66_typed_const_proc;
+type TP = procedure;
+procedure R; begin end;
+const C: TP = R;
+begin C; end.
+
+### c66_hint_library -H-
+@@ c66_hint_library.dpr
+program c66_hint_library;
+type T = procedure library;
+var V: procedure library;
+begin end.
+
+### c66_hint_deprecated_in_run -H-
+@@ c66_hint_deprecated_in_run.dpr
+program c66_hint_deprecated_in_run;
+type T = procedure; deprecated;
+begin end.
+== c66_hint_deprecated_in_run.dpr(2) E2029 '=' expected but ';' found
+
+### c67_external_undeclared_lib_const -H-
+@@ c67_external_undeclared_lib_const.dpr
+program c67_external_undeclared_lib_const;
+procedure X; external LibName;
+begin end.
+== c67_external_undeclared_lib_const.dpr(2) E2003 Undeclared identifier: 'LibName'
+
+### c67_external_const_lib -H-
+@@ c67_external_const_lib.dpr
+program c67_external_const_lib;
+const LibName = 'a.dll';
+procedure X; external LibName;
+begin end.
+
+### c67_varargs -H-
+@@ c67_varargs.dpr
+program c67_varargs;
+function printf(fmt: PAnsiChar): Integer; cdecl; varargs; external 'msvcrt.dll';
+begin end.
+
+### c67_varargs_nocdecl -H-
+@@ c67_varargs_nocdecl.dpr
+program c67_varargs_nocdecl;
+procedure P(A: Integer); varargs; external 'a.dll';
+begin end.
+
+### c68_noreturn_basic -H-
+@@ c68_noreturn_basic.dpr
+program c68_noreturn_basic;
+procedure Fatal; noreturn; begin Halt(1); end;
+function F(A: Integer): Integer;
+begin
+  if A > 0 then Result := 1 else Fatal;
+end;
+begin end.
+
+### c68_noreturn_type -H-
+@@ c68_noreturn_type.dpr
+program c68_noreturn_type;
+type TN = procedure; noreturn;
+begin end.
+== c68_noreturn_type.dpr(2) E2029 '=' expected but ';' found
+
+### c68_noreturn_w1035 -H+
+@@ c68_noreturn_w1035.dpr
+program c68_noreturn_w1035;
+procedure Fatal; noreturn; begin Halt(1); end;
+function F(A: Integer): Integer;
+begin
+  if A > 0 then Result := 1;
+end;
+begin end.
+== c68_noreturn_w1035.dpr(6) W1035 Return value of function 'F' might be undefined
+
+### c68_noreturn_no_w1035 -H+
+@@ c68_noreturn_no_w1035.dpr
+program c68_noreturn_no_w1035;
+procedure Fatal; noreturn; begin Halt(1); end;
+function F(A: Integer): Integer;
+begin
+  if A > 0 then Result := 1 else Fatal;
+end;
+begin end.
+
+### c68_noreturn_no_w1036 -H+
+@@ c68_noreturn_no_w1036.dpr
+program c68_noreturn_no_w1036;
+procedure Fatal; noreturn; begin Halt(1); end;
+procedure P(A: Boolean);
+var X: Integer;
+begin
+  if A then X := 1 else Fatal;
+  Writeln(X);
+end;
+begin end.
+
+### c68_noreturn_function -H-
+@@ c68_noreturn_function.dpr
+program c68_noreturn_function;
+function F: Integer; noreturn; begin Halt(1); end;
+begin end.
+
+### c69_nested_basic -H-
+@@ c69_nested_basic.dpr
+program c69_nested_basic;
+procedure Outer(N: Integer);
+  var Local: Integer;
+  procedure Inner;
+  begin
+    Local := N;
+  end;
+begin
+  Inner;
+end;
+begin end.
+
+### c69_nested_mutual_needs_forward -H-
+@@ c69_nested_mutual_needs_forward.dpr
+program c69_nested_mutual_needs_forward;
+procedure Outer;
+  procedure A; begin B; end;
+  procedure B; begin A; end;
+begin end;
+begin end.
+== c69_nested_mutual_needs_forward.dpr(3) E2003 Undeclared identifier: 'B'
+
+### c69_nested_proc_value -H-
+@@ c69_nested_proc_value.dpr
+program c69_nested_proc_value;
+procedure Outer;
+  procedure Inner; begin end;
+var G: procedure;
+begin
+  G := Inner;
+end;
+begin end.
+== c69_nested_proc_value.dpr(6) E2094 Local procedure/function 'Inner' assigned to procedure variable
+
+### c69_nested_proc_arg -H-
+@@ c69_nested_proc_arg.dpr
+program c69_nested_proc_arg;
+type TP = procedure;
+procedure Take(P: TP); begin end;
+procedure Outer;
+  procedure Inner; begin end;
+begin
+  Take(Inner);
+end;
+begin end.
+== c69_nested_proc_arg.dpr(7) E2094 Local procedure/function 'Inner' assigned to procedure variable
+
+### c69_nested_call_nested -H-
+@@ c69_nested_call_nested.dpr
+program c69_nested_call_nested;
+procedure Outer;
+  procedure A; begin end;
+  procedure B; begin A; end;
+begin B; end;
+begin end.
+
+### c69_nested_shadow_param -H-
+@@ c69_nested_shadow_param.dpr
+program c69_nested_shadow_param;
+procedure Outer(X: Integer);
+  procedure Inner(X: string); begin Writeln(X); end;
+begin Inner('a'); end;
+begin end.
+
+### c610_asm_basic -H-
+@@ c610_asm_basic.dpr
+program c610_asm_basic;
+procedure P; assembler; asm nop end;
+begin end.
+
+### c610_asm_empty -H-
+@@ c610_asm_empty.dpr
+program c610_asm_empty;
+procedure P; asm end;
+begin end.
+
+### c610_asm_statement_in_begin -H-
+@@ c610_asm_statement_in_begin.dpr
+program c610_asm_statement_in_begin;
+{$IFDEF CPUX86}
+procedure P; begin asm nop end; end;
+{$ENDIF}
+begin end.

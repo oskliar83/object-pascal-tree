@@ -1,0 +1,1011 @@
+; Lexical rows (spec B.1 - B.7); same row format and oracle as cond.txt
+; (local\cov-tests-2026-12\g1\cond-dcc.js). `visible: ?` = no marker check,
+; `impl: 1` = the fragment goes to the implementation section of the unit
+; (it holds routine bodies). `<<c*N>>` is the character c repeated N times.
+; The sema layer compares the E/F codes of the unit with dcc's.
+
+; ---- comments (B.2.1) ----
+
+### cm-unclosed-brace
+follow: E2029
+visible: ?
+dcc: E2057
+---
+const A = 1;
+{ never closed
+const B = 2;
+
+### cm-unclosed-paren-star
+follow: E2029
+visible: ?
+dcc: E2057
+---
+const A = 1;
+(* never closed
+const B = 2;
+
+### cm-unclosed-directive
+follow: E2029
+visible: ?
+dcc: E2057
+---
+const A = 1;
+{$R+ never closed
+const B = 2;
+
+### cm-stray-close-brace
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1; }
+
+### cm-stray-star-paren
+visible: ?
+dcc: E2029
+---
+const A = 1 *);
+
+### cm-star-not-shared-with-closer
+visible: 1
+dcc: ok
+---
+(*) const M9 = 1; *)
+const M1 = 1;
+
+### cm-brace-holds-paren-star
+visible: 1
+dcc: ok
+---
+{ (* }
+(* { *)
+{ (* *) }
+(* { } *)
+const M1 = 1;
+
+### cm-paren-star-ends-at-first-closer
+visible: 1
+dcc: ok
+---
+(* a *) const M1 = 1; (* b *)
+
+### cm-line-comment-triple-slash
+visible: 1
+dcc: ok
+---
+/// doc comment { not a brace
+const M1 = 1; // trailing (* not a comment opener
+
+### cm-brace-bang-ends-at-first-brace
+known: semerr
+bug: 18-brace-bang-stray-close
+follow: E2029
+visible: ?
+dcc: E2029
+---
+{! doc { nested } more }
+const A = 1;
+
+### cm-dollar-space-not-directive
+visible: 1
+dcc: ok
+---
+{ $R+}
+const M1 = 1;
+
+### cm-dollar-then-space-e1030
+known: semerr
+bug: 10-directive-errors-e1030
+visible: ?
+dcc: E1030
+---
+{$ R+}
+const A = 1;
+
+### cm-empty-directive-e1030
+known: semerr
+bug: 10-directive-errors-e1030
+visible: ?
+dcc: E1030
+---
+{$}
+const A = 1;
+
+### cm-paren-star-dollar-two-switches
+visible: 1
+dcc: ok
+---
+(*$R+,Q+*)
+{$IFOPT R+}{$IFOPT Q+}const M1 = 1;{$ENDIF}{$ENDIF}
+
+### cm-unknown-directive-e1030
+known: semerr
+bug: 10-directive-errors-e1030
+visible: ?
+dcc: E1030
+---
+{$NOSUCHDIRECTIVE}
+const A = 1;
+
+; ---- whitespace and source text (B.1, B.2) ----
+
+### ws-control-chars-are-whitespace
+visible: 1 2
+dcc: ok
+---
+const M1 = 1;\u0012 const M2 = 2;
+
+### ws-embedded-nul
+visible: 1 2
+dcc: ok
+---
+const M1 = 1;\u0000const M2 = 2;
+
+### ws-del-is-illegal
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1;\u007F
+
+### ws-nbsp-is-identifier-char
+visible: ?
+dcc: E2003
+---
+var X:\u00A0Integer;
+
+### ws-lone-cr-ends-line
+visible: 1
+dcc: ok
+---
+// comment ends at a lone CR\u000Dconst M1 = 1;
+
+### id-amp-escapes-reserved
+visible: 1
+dcc: ok
+---
+var &begin: Integer;
+var &type, &end: Integer;
+const M1 = 1;
+
+### id-amp-spellings-are-one-name
+visible: ?
+dcc: E2004
+---
+var &Foo, Foo: Integer;
+
+### id-case-insensitive
+visible: ?
+dcc: E2004
+---
+var Count: Integer; COUNT: Integer;
+
+### id-umlaut-case
+visible: ?
+dcc: E2004
+---
+var \u00C4: Integer; \u00E4: Integer;
+
+### id-cyrillic-case
+visible: ?
+dcc: E2004
+---
+var \u0416\u0416: Integer; \u0436\u0436: Integer;
+
+### id-greek-case
+visible: ?
+dcc: E2004
+---
+var \u03A9: Integer; \u03C9: Integer;
+
+### id-y-diaeresis
+visible: ?
+dcc: E2004
+---
+var \u0178: Integer; \u00FF: Integer;
+
+### id-digraph-all-caps
+visible: ?
+dcc: E2004
+---
+var \u01C4: Integer; \u01C6: Integer;
+
+### id-fullwidth-case
+visible: ?
+dcc: E2004
+---
+var \uFF21: Integer; \uFF41: Integer;
+
+### id-final-sigma-differs
+visible: ?
+dcc: ok
+---
+var \u03C2: Integer; \u03C3: Integer;
+
+### id-final-sigma-differs-from-capital
+visible: ?
+dcc: ok
+---
+var \u03C2: Integer; \u03A3: Integer;
+
+### id-dotted-capital-i-differs
+visible: ?
+dcc: ok
+---
+var \u0130: Integer; i: Integer;
+
+### id-dotless-i-differs
+visible: ?
+dcc: ok
+---
+var \u0131: Integer; I: Integer;
+
+### id-kelvin-and-long-s-differ
+visible: ?
+dcc: ok
+---
+var \u212A: Integer; k: Integer; \u017F: Integer; s: Integer;
+
+### id-micro-sign-differs-from-mu
+visible: ?
+dcc: ok
+---
+var \u00B5: Integer; \u03BC: Integer;
+
+### id-no-fold-into-ascii
+visible: ?
+dcc: ok
+---
+var \u00C4: Integer; A: Integer;
+
+### id-title-case-digraph-differs
+visible: ?
+dcc: ok
+---
+var \u01C5: Integer; \u01C4: Integer;
+
+### id-title-case-digraph-differs-from-small
+visible: ?
+dcc: ok
+---
+var \u01C5: Integer; \u01C6: Integer;
+
+### id-nonascii-any-char
+visible: ?
+dcc: ok
+---
+var \u2014Q, \u20ACR, A\u0301B: Integer;
+
+### id-surrogate-pair-illegal
+follow: E2029
+visible: ?
+dcc: E2038
+---
+var \uD83D\uDE00: Integer;
+
+### id-leading-digit
+visible: ?
+dcc: E2029
+---
+var 1x: Integer;
+
+### id-leading-underscore
+visible: 1
+dcc: ok
+---
+var _1, _: Integer;
+const M1 = 1;
+
+### id-long-names-differ-in-last-char
+visible: ?
+dcc: ok
+---
+var <<a*300>>1: Integer; <<a*300>>2: Integer;
+
+### id-long-names-same
+visible: ?
+dcc: E2004
+---
+var <<a*300>>1: Integer; <<a*300>>1: Integer;
+
+### id-amp-before-number
+visible: 1
+dcc: ok
+---
+procedure Q; var X: Integer; begin X := &1; end;
+const M1 = 1;
+
+### id-amp-alone
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2372
+---
+var & : Integer;
+
+### id-amp-then-digit-name
+visible: ?
+dcc: E2029
+---
+var &1x: Integer;
+
+### id-double-amp-is-part-of-name
+visible: ?
+dcc: ok
+---
+type R = record
+  class function &&op_Equality(A: Integer): Boolean; static;
+  class function op_Equality(A: Integer): Boolean; static;
+end;
+class function R.&&op_Equality(A: Integer): Boolean; begin Result := True; end;
+class function R.op_Equality(A: Integer): Boolean; begin Result := True; end;
+
+### int-separators-anywhere
+visible: 1
+dcc: ok
+---
+{$IF (1__0 = 10) and (1_0 = 10) and ($_FF = 255) and ($FF_ = 255) and (%_1 = 1) and (1_000_000 = 1000000) and ($FF_FF = 65535) and (%1010_0001 = 161)}const M1 = 1;{$ENDIF}
+
+### int-underscore-leading-is-identifier
+visible: ?
+dcc: E2003
+---
+const A = _1;
+
+### int-prefix-without-digit-is-zero
+visible: 1
+dcc: ok
+---
+procedure Q; begin Writeln($); Writeln($_); Writeln(%); Writeln($ + 1); end;
+const M1 = 1;
+
+### int-hex-stops-at-nondigit
+visible: ?
+dcc: E2029
+---
+const A = $FFx;
+
+### int-hex-g
+visible: ?
+dcc: E2029
+---
+const A = $G;
+
+### int-dec-then-letters
+visible: ?
+dcc: E2029
+---
+const A = 12ab;
+
+### int-bin-two
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2066
+---
+const A = %2;
+
+### int-uint64-max
+visible: 1
+dcc: ok
+---
+const A = 18446744073709551615; B = $FFFFFFFFFFFFFFFF; C = 9223372036854775808;
+{$IF A = B}const M1 = 1;{$ENDIF}
+
+### int-too-large
+known: semerr
+bug: 11-literal-range-errors
+visible: ?
+dcc: E2102
+---
+const A = 18446744073709551616;
+
+### int-minus-hex-max
+known: semerr
+bug: 11-literal-range-errors
+visible: ?
+dcc: E2099
+---
+const A = -$FFFFFFFFFFFFFFFF;
+
+### int-minus-hex-low-int64
+sema: 1
+visible: 1
+dcc: ok
+---
+const A = -$8000000000000000;
+{$IF A = Low(Int64)}const M1 = 1;{$ENDIF}
+
+### int-subrange-bound-hex-is-int64
+visible: ?
+dcc: ok
+---
+type T = $FFFFFFFFFFFFFFFF..0;
+
+### int-subrange-low-exceeds-high
+known: semerr
+bug: 11-literal-range-errors
+visible: ?
+dcc: E2011
+---
+type T = 0..$8000000000000000;
+
+### int-bad-hex-then-ident
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2066
+---
+const A = 1 2;
+
+; ---- real literals (B.5.2) ----
+
+### real-empty-fraction
+visible: ?
+dcc: ok
+---
+const A = 100.; B = 100. - 1;
+
+### real-range-not-real
+visible: ?
+dcc: ok
+---
+type T = 1..2;
+
+### real-dot-e-is-member-access
+known: semerr
+bug: 12-number-literal-error-codes
+follow: E2029
+visible: ?
+dcc: E2018
+---
+const A = 100.e2;
+
+### real-dot-underscore
+known: semerr
+bug: 12-number-literal-error-codes
+follow: E2029
+visible: ?
+dcc: E2018
+---
+const A = 1._5;
+
+### real-trailing-underscore
+visible: 1
+dcc: ok
+---
+{$IF (1.5_ = 1.5) and (1.5_e1 = 15) and (1_.5 = 1.5)}const M1 = 1;{$ENDIF}
+
+### real-exponent-needs-digit-e
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2053
+---
+const A = 1e;
+
+### real-exponent-needs-digit-frac
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2053
+---
+const A = 1.5e;
+
+### real-exponent-needs-digit-sign
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2053
+---
+const A = 1e+;
+
+### real-exponent-separator-first
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2053
+---
+const A = 1e_1;
+
+### real-exponent-separator-after-sign
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2053
+---
+const A = 1e+_1;
+
+### real-exponent-separator-later
+visible: 1
+dcc: ok
+---
+{$IF (1e1_0 = 1e10) and (1e+1_0 = 1e10) and (2E-0_1 = 0.2) and (1e1__0_ = 1e10)}const M1 = 1;{$ENDIF}
+
+### real-dot-paren-is-bracket
+visible: ?
+dcc: E2029
+---
+const A = (100.);
+
+### real-dot-blank-paren-ok
+visible: ?
+dcc: ok
+---
+const A = (100. );
+
+### real-legacy-brackets-in-types
+visible: ?
+dcc: ok
+---
+type T = array(.0..3.) of Byte;
+var V: T;
+procedure Q; begin V(.1.) := 2; end;
+
+### real-hex-float-none
+known: semerr
+bug: 12-number-literal-error-codes
+visible: ?
+dcc: E2018
+---
+const A = $1.5;
+
+; ---- quoted strings, control characters (B.6.1) ----
+
+### str-doubled-quote
+visible: 1
+dcc: ok
+---
+{$IF ('It''s' = 'It' + #39 + 's') and ('''' = #39)}const M1 = 1;{$ENDIF}
+
+### str-unterminated-at-eol
+follow: E2029
+visible: ?
+dcc: E2052
+---
+const S = 'abc
+const B = 1;
+
+### str-hash-alone
+visible: ?
+dcc: E2026
+---
+const S = #;
+
+### str-hash-dollar-alone
+visible: ?
+dcc: E2026
+---
+const S = #$;
+
+### str-hash-binary
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2026
+---
+const S = #%1000001;
+
+### str-quoted-then-binary
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2026
+---
+const S = 'a'#%1;
+
+### str-adjacent-elements-join
+visible: 1
+dcc: ok
+---
+{$IF ('a'#10'b' = 'a' + #10 + 'b') and (Length('a'#10'b') = 3) and (#1_0 = #10) and (#$4_1 = 'A') and (#_65 = 'A')}const M1 = 1;{$ENDIF}
+
+### str-blank-between-elements
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = 'a' #10;
+
+### str-blank-between-quoted
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = 'a' 'b';
+
+### str-comment-between-elements
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = 'a'{x}'b';
+
+### str-linebreak-between-elements
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = 'a'
+#10;
+
+### str-caret-after-quoted
+known: ppvis semvis
+bug: 17-if-caret-char-literals
+visible: 1
+dcc: ok
+---
+{$IF (Length('a'^M) = 2) and (Length(#10^M) = 2) and (Length(^M#10) = 2)}const M1 = 1;{$ENDIF}
+
+### str-caret-before-quoted-blank
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = ^M 'a';
+
+### str-char-vs-string-typing
+visible: 1
+dcc: ok
+---
+const C1 = 'A'; C2 = ''''; C3 = #65; C4 = #$41; C5 = ^M; S1 = ''; S2 = 'ab'; S3 = 'a'#0; S4 = #$1F600;
+var VC: Char; VS: string;
+procedure Q; begin VC := C1; VC := C2; VC := C3; VC := C4; VC := C5; VS := S1; VS := S2; VS := S3; VS := S4; end;
+const M1 = 1;
+
+### str-string-const-not-char
+known: semerr
+bug: 15-char-vs-string-typing
+visible: ?
+dcc: E2010
+---
+const S2 = 'ab';
+var VC: Char = S2;
+
+### str-surrogate-pair-is-string
+known: semerr
+bug: 15-char-vs-string-typing
+visible: ?
+dcc: E2010
+---
+const S4 = #$1F600;
+var VC: Char = S4;
+
+; ---- caret characters (B.6.2) ----
+
+### caret-blank-between-carets-is-deref
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2017
+follow: E2029
+---
+const B = ^M ^J;
+
+### caret-char-forms
+visible: 1
+dcc: ok
+---
+{$IF (^[ = #27) and (^@ = #0) and (^? = #127) and (^^ = #30) and (^M = #13) and (^m = #13)}const M1 = 1;{$ENDIF}
+
+### caret-blank-is-chr-96
+known: ppvis ppdiag semvis
+bug: 17-if-caret-char-literals
+visible: 1
+dcc: ok
+---
+{$IF ^  = #96}const M1 = 1;{$ENDIF}
+
+### caret-deref-after-operand
+known: semerr
+bug: 13-string-element-errors
+follow: E2029
+visible: ?
+dcc: E2017
+---
+const S = 'a' ^M;
+
+; ---- multiline strings (B.6.3) ----
+
+### ml-basic
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+const S =
+  '''
+  abc
+  def
+  ''';
+{$IF Length(S) = 8}const M1 = 1;{$ENDIF}
+
+### ml-open-quotes-need-line-break
+follow: E2066 E2029
+visible: ?
+dcc: E2052
+---
+const S = ''' abc
+  ''';
+
+### ml-text-before-closing
+known: semerr
+bug: 14-multiline-string-errors
+visible: ?
+dcc: E2658 E2052
+follow: E2066
+---
+const S =
+  '''
+  abc
+  ab'''
+  ''';
+
+### ml-inconsistent-indent-short
+visible: ?
+dcc: E2657
+---
+const S =
+    '''
+  under
+    ''';
+
+### ml-inconsistent-indent-tab
+visible: ?
+dcc: E2657
+---
+const S =
+    '''
+\u0009tab
+    ''';
+
+### ml-blank-line-ok
+visible: 1
+dcc: ok
+---
+const S =
+    '''
+    a
+
+    b
+    ''';
+const M1 = 1;
+
+### ml-empty-line-ok
+visible: 1
+dcc: ok
+---
+const S =
+    '''
+    a
+
+    b
+    ''';
+const M1 = 1;
+
+### ml-extra-indent-kept
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+const S =
+  '''
+  a
+    b
+  ''';
+{$IF Length(S) = 6}const M1 = 1;{$ENDIF}
+
+### ml-closing-at-column-one
+visible: 1
+dcc: ok
+---
+const S =
+'''
+    anything
+''';
+const M1 = 1;
+
+### ml-adjacent-char-after-close
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S =
+  '''
+  a
+  '''#65;
+
+### ml-adjacent-quoted-before
+known: semerr
+bug: 13-string-element-errors
+visible: ?
+dcc: E2066
+---
+const S = 'x' '''
+  a
+  ''';
+
+### ml-plus-concat-ok
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+const S =
+  '''
+  ab
+  ''' + #65;
+{$IF Length(S) = 3}const M1 = 1;{$ENDIF}
+
+### ml-touching-previous-element-opens-no-literal
+known: semerr
+bug: 14-multiline-string-errors
+follow: E2029 E2066
+visible: ?
+dcc: E2052
+---
+const S = #65'''
+  a
+  ''';
+
+### ml-odd-quote-run
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+const S =
+  '''''
+  a ''' b
+  ''''';
+{$IF Length(S) = 7}const M1 = 1;{$ENDIF}
+
+### ml-textblock-bogus
+known: semerr
+bug: 10-directive-errors-e1030
+visible: ?
+dcc: E1030
+---
+{$TEXTBLOCK BOGUS}
+const A = 1;
+
+### ml-textblock-none
+known: semerr
+bug: 10-directive-errors-e1030
+visible: ?
+dcc: E1030
+---
+{$TEXTBLOCK}
+const A = 1;
+
+### ml-textblock-lf-length
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1 2
+dcc: ok
+---
+const S0 =
+  '''
+  a
+  b
+  ''';
+{$TEXTBLOCK LF}
+const S1 =
+  '''
+  a
+  b
+  ''';
+{$TEXTBLOCK CRLF}
+const S2 =
+  '''
+  a
+  b
+  ''';
+{$IF (Length(S0) = 4) and (Length(S1) = 3) and (Length(S2) = 4)}const M1 = 1;{$ENDIF}
+{$IF Length(S1) = 3}const M2 = 1;{$ENDIF}
+
+### ml-textblock-cr-length
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+{$TEXTBLOCK CR}
+const S1 =
+  '''
+  a
+  b
+  ''';
+{$IF Length(S1) = 3}const M1 = 1;{$ENDIF}
+
+### ml-textblock-ignores-trailing-text
+known: semvis
+bug: 16-if-length-of-multiline-const
+sema: 1
+visible: 1
+dcc: ok
+---
+{$TEXTBLOCK LF whatever}
+const S1 =
+  '''
+  a
+  b
+  ''';
+{$IF Length(S1) = 3}const M1 = 1;{$ENDIF}
+
+; ---- operators and punctuation (B.7) ----
+
+### op-illegal-question
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 ? 2;
+
+### op-illegal-bang
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 ! 2;
+
+### op-illegal-backslash
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 \ 2;
+
+### op-illegal-backquote
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 ` 2;
+
+### op-illegal-tilde
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 ~ 2;
+
+### op-illegal-pipe
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = 1 | 2;
+
+### op-illegal-double-quote
+follow: E2029
+visible: ?
+dcc: E2038
+---
+const A = "x";
+
+### op-word-operators
+visible: 1
+dcc: ok
+---
+{$IF (7 div 2 = 3) and (7 mod 2 = 1) and (1 shl 2 = 4) and (8 shr 2 = 2) and (3 and 1 = 1) and (2 or 1 = 3) and (3 xor 1 = 2)}const M1 = 1;{$ENDIF}
+
+### op-assign-and-compare-tokens
+visible: 1
+dcc: ok
+---
+procedure Q; var X: Integer; begin X := 1; if (X <> 2) and (X <= 3) and (X >= 0) and (X < 5) and (X > -1) then; end;
+const M1 = 1;

@@ -1,0 +1,1632 @@
+### c571_basic -H-
+@@ c571_basic.dpr
+program c571_basic;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do begin X := 1; Y := X; end;
+end;
+begin end.
+
+### c571_two_targets -H-
+@@ c571_two_targets.dpr
+program c571_two_targets;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R, Sub do begin X := 1; Z := 2; end;
+end;
+begin end.
+
+### c571_nested_target_in_earlier -H-
+@@ c571_nested_target_in_earlier.dpr
+program c571_nested_target_in_earlier;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with O, Sub do Z := 1;
+end;
+begin end.
+
+### c571_target_shadows_global -H-
+@@ c571_target_shadows_global.dpr
+program c571_target_shadows_global;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do S := 'x';
+  S := 'y';
+end;
+begin end.
+
+### c571_target_shadows_local -H-
+@@ c571_target_shadows_local.dpr
+program c571_target_shadows_local;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q; var S: Integer;
+begin
+  with R do S := 'x';
+end;
+begin end.
+
+### c571_target_shadows_param -H-
+@@ c571_target_shadows_param.dpr
+program c571_target_shadows_param;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q(X: string);
+begin
+  with R do X := 5;
+end;
+begin end.
+
+### c571_target_outranks_inline_in_body -H-
+@@ c571_target_outranks_inline_in_body.dpr
+program c571_target_outranks_inline_in_body;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do begin var X: string := 'a'; X := 5; end;
+end;
+begin end.
+
+### c571_target_outranks_result -H-
+@@ c571_target_outranks_result.dpr
+program c571_target_outranks_result;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+function Q: Integer;
+begin
+  with R do Result := 'x';
+end;
+begin end.
+== c571_target_outranks_result.dpr(35) W1035 Return value of function 'Q' might be undefined
+
+### c571_target_member_missing -H-
+@@ c571_target_member_missing.dpr
+program c571_target_member_missing;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do Nope := 1;
+end;
+begin end.
+== c571_target_member_missing.dpr(34) E2003 Undeclared identifier: 'Nope'
+
+### c571_inherited_member -H-
+@@ c571_inherited_member.dpr
+program c571_inherited_member;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with D do begin Name := 'x'; FA := 1; Go; end;
+end;
+begin end.
+
+### c571_class_var_through_name -H-
+@@ c571_class_var_through_name.dpr
+program c571_class_var_through_name;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with TBase do begin Tick; CV := 1; end;
+end;
+begin end.
+
+### c571_class_ref -H-
+@@ c571_class_ref.dpr
+program c571_class_ref;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with BR do begin Tick; CV := 1; end;
+end;
+begin end.
+
+### c571_literal -H-
+@@ c571_literal.dpr
+program c571_literal;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with 5 do ;
+end;
+begin end.
+== c571_literal.dpr(34) E2018 Record, object or class type required
+
+### c571_nil -H-
+@@ c571_nil.dpr
+program c571_nil;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with nil do ;
+end;
+begin end.
+== c571_nil.dpr(34) E2018 Record, object or class type required
+
+### c571_static_array -H-
+@@ c571_static_array.dpr
+program c571_static_array;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with SA do ;
+end;
+begin end.
+== c571_static_array.dpr(34) E2018 Record, object or class type required
+
+### c571_static_array_elem -H-
+@@ c571_static_array_elem.dpr
+program c571_static_array_elem;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with SA[0] do X := 1;
+end;
+begin end.
+
+### c571_dyn_array -H-
+@@ c571_dyn_array.dpr
+program c571_dyn_array;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with DA do ;
+end;
+begin end.
+== c571_dyn_array.dpr(34) E2018 Record, object or class type required
+
+### c571_dyn_array_elem -H-
+@@ c571_dyn_array_elem.dpr
+program c571_dyn_array_elem;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with DA[0] do X := 1;
+end;
+begin end.
+
+### c571_variant -H-
+@@ c571_variant.dpr
+program c571_variant;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with V do ;
+end;
+begin end.
+== c571_variant.dpr(34) E2018 Record, object or class type required
+
+### c571_integer -H-
+@@ c571_integer.dpr
+program c571_integer;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with I do ;
+end;
+begin end.
+== c571_integer.dpr(34) E2018 Record, object or class type required
+
+### c571_pointer_deref -H-
+@@ c571_pointer_deref.dpr
+program c571_pointer_deref;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with P^ do X := 1;
+end;
+begin end.
+
+### c571_not_operand -H-
+@@ c571_not_operand.dpr
+program c571_not_operand;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with not R do ;
+end;
+begin end.
+== c571_not_operand.dpr(34) E2015 Operator not applicable to this operand type
+
+### c571_paren_value_write -H-
+@@ c571_paren_value_write.dpr
+program c571_paren_value_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with (R) do X := 1;
+end;
+begin end.
+== c571_paren_value_write.dpr(34) E2064 Left side cannot be assigned to
+
+### c571_paren_value_read -H-
+@@ c571_paren_value_read.dpr
+program c571_paren_value_read;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with (R) do I := X;
+end;
+begin end.
+
+### c571_call_result_write -H-
+@@ c571_call_result_write.dpr
+program c571_call_result_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with GetRec do X := 1;
+end;
+begin end.
+== c571_call_result_write.dpr(34) E2064 Left side cannot be assigned to
+
+### c571_call_result_read -H-
+@@ c571_call_result_read.dpr
+program c571_call_result_read;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with GetRec do I := X;
+end;
+begin end.
+
+### c571_property_value_write -H-
+@@ c571_property_value_write.dpr
+program c571_property_value_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with Pr.PR do X := 1;
+end;
+begin end.
+== c571_property_value_write.dpr(34) E2064 Left side cannot be assigned to
+
+### c571_default_prop_value_write -H-
+@@ c571_default_prop_value_write.dpr
+program c571_default_prop_value_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with Pr[0] do X := 1;
+end;
+begin end.
+== c571_default_prop_value_write.dpr(34) E2064 Left side cannot be assigned to
+
+### c571_class_member_chain_ok -H-
+@@ c571_class_member_chain_ok.dpr
+program c571_class_member_chain_ok;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with Pr do FR.X := 1;
+end;
+begin end.
+
+### c571_ctor_target -H- rtl
+@@ c571_ctor_target.dpr
+program c571_ctor_target;
+uses System.SysUtils;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with TBase.Create do FA := 1;
+end;
+begin end.
+
+### c571_as_cast -H- rtl
+@@ c571_as_cast.dpr
+program c571_as_cast;
+uses System.SysUtils;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q; var O2: TObject;
+begin
+  with O2 as TDer do Name := 'x';
+end;
+begin end.
+== c571_as_cast.dpr(35) W1036 Variable 'O2' might not have been initialized
+
+### c571_cast_of_variable_write -H-
+@@ c571_cast_of_variable_write.dpr
+program c571_cast_of_variable_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with TRec(R) do X := 1;
+end;
+begin end.
+
+### c571_deref_paren_write -H-
+@@ c571_deref_paren_write.dpr
+program c571_deref_paren_write;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with (P^) do X := 1;
+end;
+begin end.
+== c571_deref_paren_write.dpr(34) E2064 Left side cannot be assigned to
+
+### c571_with_goto_label -H-
+@@ c571_with_goto_label.dpr
+program c571_with_goto_label;
+type TR = record Done: Integer; end;
+var R: TR;
+label Done;
+begin
+  with R do goto Done;
+  Done: ;
+end.
+
+### c571_multi_nested -H-
+@@ c571_multi_nested.dpr
+program c571_multi_nested;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with O, O.Sub, Sub do Z := 1;
+end;
+begin end.
+
+### c571_empty_body -H-
+@@ c571_empty_body.dpr
+program c571_empty_body;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do ;
+end;
+begin end.
+
+### c571_missing_do -H- first
+@@ c571_missing_do.dpr
+program c571_missing_do;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R X := 1;
+end;
+begin end.
+== c571_missing_do.dpr(34) E2029 'DO' expected but identifier 'X' found
+
+### c571_missing_target -H- first
+@@ c571_missing_target.dpr
+program c571_missing_target;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with do X := 1;
+end;
+begin end.
+== c571_missing_target.dpr(34) E2029 Expression expected but 'DO' found
+
+### c571_trailing_comma -H- first
+@@ c571_trailing_comma.dpr
+program c571_trailing_comma;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R, do X := 1;
+end;
+begin end.
+== c571_trailing_comma.dpr(34) E2029 Expression expected but 'DO' found
+
+### c571_body_decl -H-
+@@ c571_body_decl.dpr
+program c571_body_decl;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do var QQ := 1;
+end;
+begin end.
+
+### c571_with_var_param_member -H-
+@@ c571_with_var_param_member.dpr
+program c571_with_var_param_member;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with R do Inc(X);
+end;
+begin end.
+
+### c571_with_in_loop_counter_member -H-
+@@ c571_with_in_loop_counter_member.dpr
+program c571_with_in_loop_counter_member;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q; var I2: Integer;
+begin
+  for I2 := 1 to 2 do with R do I2 := 1;
+
+end;
+begin end.
+== c571_with_in_loop_counter_member.dpr(34) E2081 Assignment to FOR-Loop variable 'I2'

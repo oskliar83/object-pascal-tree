@@ -1,0 +1,848 @@
+; Whole-file rows (spec 1.1 program, unit, library; 1.2 uses). Unlike
+; cond.txt the row IS the file: `kind:` says program (a .dpr), unit
+; (a .pas named after the unit), library (.dpr). `dcc:` is the set of E/F
+; codes dcc64 37.0 printed (oracle: local\cov-tests-2026-12\g1\cond-dcc.js,
+; whole-file mode); the sema layer must report the same set, a code in
+; `follow:` may come in addition. Warnings are not compared.
+
+### prog-minimal
+kind: program
+dcc: ok
+---
+program P; begin end.
+
+### prog-no-heading-begin
+kind: program
+dcc: ok
+---
+begin Writeln(1); end.
+
+### prog-no-heading-decl
+kind: program
+dcc: ok
+---
+var X: Integer;
+begin X := 1; end.
+
+### prog-no-heading-uses
+kind: program
+dcc: ok
+---
+uses System.SysUtils;
+begin end.
+
+### prog-empty-heading-name
+kind: program
+dcc: ok
+---
+program;
+begin end.
+
+### prog-empty-heading-params
+kind: program
+dcc: ok
+---
+program (A);
+begin end.
+
+### prog-params-input-output
+kind: program
+dcc: ok
+---
+program P(Input, Output);
+begin end.
+
+### prog-params-repeat
+kind: program
+dcc: ok
+---
+program P(A, A);
+begin end.
+
+### prog-params-own-name
+kind: program
+dcc: ok
+---
+program P(P);
+begin end.
+
+### prog-params-escaped-keyword
+kind: program
+dcc: ok
+---
+program P(&begin);
+begin end.
+
+### prog-params-empty
+kind: program
+dcc: E2029
+---
+program P();
+begin end.
+
+### prog-params-number
+kind: program
+dcc: E2029
+---
+program P(1);
+begin end.
+
+### prog-params-dotted
+kind: program
+dcc: E2029
+---
+program P(A.B);
+begin end.
+
+### prog-params-reserved
+follow: E2018
+kind: program
+dcc: E2029
+---
+program P(begin);
+begin end.
+
+### prog-params-typed
+kind: program
+dcc: E2029
+---
+program P(Input: Text);
+begin end.
+
+### prog-params-trailing-comma
+kind: program
+dcc: E2029
+---
+program P(A,);
+begin end.
+
+### prog-params-declare-nothing
+kind: program
+dcc: E2003
+---
+program P(Foo);
+begin Foo := 1; end.
+
+### prog-params-name-then-var
+kind: program
+dcc: ok
+---
+program P(Input);
+var Input: Integer;
+begin end.
+
+### prog-heading-needs-semicolon
+kind: program
+dcc: E2029
+---
+program P
+begin end.
+
+### prog-hint-directive-on-heading
+kind: program
+dcc: E2029
+---
+program P deprecated;
+begin end.
+
+### prog-name-redeclared
+kind: program
+dcc: E2004
+---
+program P;
+var P: Integer;
+begin end.
+
+### prog-decls-then-end
+kind: program
+dcc: ok
+---
+program P;
+var X: Integer;
+end.
+
+### prog-name-qualifier-when-headless
+kind: program
+dcc: E2003
+---
+var X: Integer;
+begin Prog.X := 1; end.
+
+### prog-tokens-after-end-ignored
+kind: program
+dcc: ok
+---
+program P;
+begin end.
+don't be 'unterminated
+{ never closed
+
+### prog-after-end-stray-endif
+kind: program
+dcc: E1030
+---
+program P;
+begin end.
+{$ENDIF}
+
+### prog-after-end-stray-else
+kind: program
+dcc: E1030
+---
+program P;
+begin end.
+{$ELSE}
+
+### prog-after-end-open-ifdef
+kind: program
+dcc: E2280
+---
+program P;
+begin end.
+{$IFDEF X}
+
+### prog-after-end-balanced-conditional
+kind: program
+dcc: ok
+---
+program P;
+begin end.
+{$IFDEF X} one {$ELSE} two {$ENDIF}
+
+### prog-after-end-if-expression-not-read
+kind: program
+dcc: ok
+---
+program P;
+begin end.
+{$IFDEF X} {$IF Zork > 1} {$ENDIF} {$ENDIF}
+
+### prog-after-end-directives-not-read
+kind: program
+dcc: ok
+---
+program P;
+begin end.
+{$MESSAGE ERROR 'x'}
+{$I nosuch.inc}
+{$WARN NOSUCH OFF}
+{$L nosuch.obj}
+
+### prog-directive-between-end-and-dot-read
+known: semerr
+bug: 19-directive-between-end-and-dot
+kind: program
+dcc: E1030
+---
+program P;
+begin end {$NOSUCH} .
+
+### prog-end-dot-after-routine
+kind: program
+dcc: E2029
+---
+program P;
+procedure Q; begin end.
+begin end.
+
+### prog-end-dot-inside-statement
+follow: E2018
+kind: program
+dcc: E2029
+---
+program P;
+begin
+  if True then begin end.
+
+### prog-end-dot-after-record
+kind: program
+dcc: E2029
+---
+program P;
+type R = record X: Integer; end.
+
+### prog-missing-final-dot
+kind: program
+dcc: E2029
+---
+program P;
+begin end
+
+### prog-missing-end
+kind: program
+dcc: E2029
+---
+program P;
+begin
+
+### prog-empty-file
+kind: program
+dcc: E2029
+---
+
+### prog-only-heading
+kind: program
+dcc: E2029
+---
+program P;
+
+### prog-two-uses
+kind: program
+dcc: E2029
+---
+program P;
+uses System.SysUtils;
+uses System.Classes;
+begin end.
+
+### prog-uses-after-var
+kind: program
+dcc: E2029
+---
+program P;
+var X: Integer;
+uses System.SysUtils;
+begin end.
+
+### prog-uses-unknown-unit
+known: semerr
+bug: 20-uses-clause-errors
+kind: program
+dcc: F2613
+---
+program P;
+uses NoSuchUnitAnywhere;
+begin end.
+
+### prog-uses-duplicate
+known: semerr
+bug: 20-uses-clause-errors
+kind: program
+dcc: E2004
+---
+program P;
+uses System.SysUtils, System.SysUtils;
+begin end.
+
+### prog-uses-empty
+kind: program
+dcc: E2029
+---
+program P;
+uses;
+begin end.
+
+### prog-uses-trailing-comma
+kind: program
+dcc: E2029
+---
+program P;
+uses System.SysUtils,;
+begin end.
+
+### prog-uses-no-semicolon
+kind: program
+dcc: E2029
+---
+program P;
+uses System.SysUtils
+begin end.
+
+### prog-uses-in-clause-missing-file
+known: semerr
+bug: 20-uses-clause-errors
+kind: program
+dcc: F2613
+---
+program P;
+uses Foo in 'nosuchfile.pas';
+begin end.
+
+### prog-uses-qualified-name-resolves
+kind: program
+dcc: ok
+---
+program P;
+uses System.SysUtils;
+begin System.SysUtils.Beep; end.
+
+### prog-uses-unit-name-as-qualifier-without-uses
+kind: program
+dcc: E2003
+---
+program P;
+begin System.SysUtils.Beep; end.
+
+; ---- units ----
+
+### unit-minimal
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+implementation
+end.
+
+### unit-heading-required
+kind: unit
+file: U
+dcc: E2029
+---
+interface
+implementation
+end.
+
+### unit-empty-name
+known: semerr
+bug: 21-unit-heading-errors
+kind: unit
+file: U
+dcc: E1038
+---
+unit;
+interface
+implementation
+end.
+
+### unit-no-implementation
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+end.
+
+### unit-no-interface
+kind: unit
+dcc: E2029
+---
+unit U;
+implementation
+end.
+
+### unit-missing-final-dot
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+end
+
+### unit-missing-end
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+
+### unit-forward-unsatisfied
+known: semerr
+bug: 22-unit-interface-errors
+kind: unit
+dcc: E2065
+---
+unit U;
+interface
+procedure P;
+implementation
+end.
+
+### unit-forward-satisfied
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+procedure P;
+implementation
+procedure P; begin end;
+end.
+
+### unit-impl-redeclares-interface-var
+kind: unit
+dcc: E2004
+---
+unit U;
+interface
+var X: Integer;
+implementation
+var X: Integer;
+end.
+
+### unit-impl-redeclares-interface-type
+kind: unit
+dcc: E2004
+---
+unit U;
+interface
+type T = Integer;
+implementation
+type T = Byte;
+end.
+
+### unit-own-name-redeclared
+kind: unit
+dcc: E2004
+---
+unit U;
+interface
+var U: Integer;
+implementation
+end.
+
+### unit-own-name-redeclared-in-impl
+kind: unit
+dcc: E2004
+---
+unit U;
+interface
+implementation
+var U: Integer;
+end.
+
+### unit-init-final
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+implementation
+initialization
+finalization
+end.
+
+### unit-final-only
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+finalization
+end.
+
+### unit-legacy-begin-block
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+implementation
+begin
+end.
+
+### unit-init-and-begin
+follow: E2018
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+initialization
+begin
+end.
+
+### unit-final-before-init
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+finalization
+initialization
+end.
+
+### unit-init-twice
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+implementation
+initialization
+initialization
+end.
+
+### unit-uses-in-both-sections
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+uses System.SysUtils;
+implementation
+uses System.Classes;
+end.
+
+### unit-uses-twice-in-interface
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+uses System.SysUtils;
+uses System.Classes;
+implementation
+end.
+
+### unit-interface-body-illegal
+known: semerr
+bug: 22-unit-interface-errors
+kind: unit
+dcc: E2050 E2065
+---
+unit U;
+interface
+procedure P; begin end;
+implementation
+end.
+
+### unit-interface-const-type-var
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+const C = 1;
+resourcestring RS = 'x';
+type T = Integer;
+var V: Integer;
+threadvar TV: Integer;
+procedure P;
+implementation
+procedure P; begin end;
+end.
+
+### unit-hint-directive-heading
+kind: unit
+dcc: ok
+---
+unit U deprecated;
+interface
+implementation
+end.
+
+### unit-hint-directive-bogus
+known: semerr
+bug: 21-unit-heading-errors
+kind: unit
+dcc: E1030
+---
+unit U bogus;
+interface
+implementation
+end.
+
+### unit-dotted-name
+kind: unit
+file: Ns.U
+dcc: ok
+---
+unit Ns.U;
+interface
+implementation
+end.
+
+### unit-name-file-mismatch
+known: semerr
+bug: 21-unit-heading-errors
+kind: unit
+file: Other
+dcc: E1038
+---
+unit U;
+interface
+implementation
+end.
+
+### unit-exports-in-interface
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+procedure Q;
+exports Q;
+implementation
+procedure Q; begin end;
+end.
+
+### unit-exports-unknown
+kind: unit
+dcc: E2003
+---
+unit U;
+interface
+implementation
+exports Nope;
+end.
+
+### unit-text-after-end-dot
+kind: unit
+dcc: ok
+---
+unit U;
+interface
+implementation
+end.
+don't 'x
+
+### unit-end-dot-before-implementation
+kind: unit
+dcc: E2029
+---
+unit U;
+interface
+end.
+implementation
+end.
+
+; ---- libraries ----
+
+### lib-minimal
+kind: library
+dcc: ok
+---
+library L;
+begin end.
+
+### lib-no-main-block
+kind: library
+dcc: ok
+---
+library L;
+end.
+
+### lib-empty-heading
+kind: library
+dcc: ok
+---
+library;
+begin end.
+
+### lib-params-not-allowed
+kind: library
+dcc: E2029
+---
+library L(A);
+begin end.
+
+### lib-hint-directive
+kind: library
+dcc: E2029
+---
+library L platform;
+begin end.
+
+### lib-exports
+kind: library
+dcc: ok
+---
+library L;
+procedure Q; begin end;
+procedure R; begin end;
+procedure S; begin end;
+exports Q index 3 name 'a' resident, R name 'b', S;
+begin end.
+
+### lib-exports-name-before-index
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q name 'a' index 3;
+begin end.
+
+### lib-exports-resident-before-name
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q resident name 'a';
+begin end.
+
+### lib-exports-name-twice
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q name 'a' name 'b';
+begin end.
+
+### lib-exports-index-twice
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q index 1 index 2;
+begin end.
+
+### lib-exports-resident-twice
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q resident resident;
+begin end.
+
+### lib-exports-local
+kind: library
+dcc: E2191
+---
+library L;
+procedure Q;
+  procedure R; begin end;
+begin
+end;
+procedure Q2;
+exports Q;
+begin end;
+begin end.
+
+### lib-exports-unknown
+kind: library
+dcc: E2003
+---
+library L;
+exports Nope;
+begin end.
+
+### lib-exports-empty-list
+known: semerr
+bug: 23-exports-spurious-e2003
+kind: library
+dcc: E2029
+---
+library L;
+exports;
+begin end.
+
+### lib-exports-trailing-comma
+known: semerr
+bug: 23-exports-spurious-e2003
+kind: library
+dcc: E2029
+---
+library L;
+procedure Q; begin end;
+exports Q,;
+begin end.
+
+### lib-exports-in-program
+kind: program
+dcc: ok
+---
+program P;
+procedure Q; begin end;
+exports Q;
+begin end.

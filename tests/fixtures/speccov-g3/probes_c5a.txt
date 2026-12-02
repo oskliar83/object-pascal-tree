@@ -1,0 +1,2569 @@
+### c511_const_lhs -H-
+@@ c511_const_lhs.dpr
+program c511_const_lhs;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  KI := 4;
+end;
+begin end.
+== c511_const_lhs.dpr(27) E2064 Left side cannot be assigned to
+
+### c511_ro_prop -H-
+@@ c511_ro_prop.dpr
+program c511_ro_prop;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  C.RO := 1;
+end;
+begin end.
+== c511_ro_prop.dpr(27) E2129 Cannot assign to a read-only property
+
+### c511_wo_prop_read -H-
+@@ c511_wo_prop_read.dpr
+program c511_wo_prop_read;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := C.WO;
+end;
+begin end.
+== c511_wo_prop_read.dpr(27) E2130 Cannot read a write-only property
+
+### c511_rw_prop -H-
+@@ c511_rw_prop.dpr
+program c511_rw_prop;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  C.RW := 1;
+  I := C.RW;
+end;
+begin end.
+
+### c511_str_to_int -H-
+@@ c511_str_to_int.dpr
+program c511_str_to_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := 'a';
+end;
+begin end.
+== c511_str_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c511_int_to_str -H-
+@@ c511_int_to_str.dpr
+program c511_int_to_str;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  S := 1;
+end;
+begin end.
+== c511_int_to_str.dpr(27) E2010 Incompatible types: 'string' and 'Integer'
+
+### c511_obj_to_int -H-
+@@ c511_obj_to_int.dpr
+program c511_obj_to_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := C;
+end;
+begin end.
+== c511_obj_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'TC'
+
+### c511_array_whole -H-
+@@ c511_array_whole.dpr
+program c511_array_whole;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  A3 := 3;
+end;
+begin end.
+== c511_array_whole.dpr(27) E2010 Incompatible types: 'array[0..2] of Integer' and 'Integer'
+
+### c511_increment -H-
+@@ c511_increment.dpr
+program c511_increment;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I++;
+end;
+begin end.
+== c511_increment.dpr(27) E2029 Expression expected but ';' found
+
+### c511_ok_forms -H-
+@@ c511_ok_forms.dpr
+program c511_ok_forms;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := 42;
+  PI := nil;
+  PI^ := 3;
+  A3[1] := 2;
+  C.FA := 1;
+  S := 'x' + S;
+  R := I;
+  FV := F0;
+  PV := P0;
+  E := e2;
+  ST := [e1, e3];
+  D := nil;
+end;
+begin end.
+
+### c511_real_to_int -H-
+@@ c511_real_to_int.dpr
+program c511_real_to_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := R;
+end;
+begin end.
+== c511_real_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c511_int_to_real -H-
+@@ c511_int_to_real.dpr
+program c511_int_to_real;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  R := I;
+end;
+begin end.
+
+### c511_set_to_enum -H-
+@@ c511_set_to_enum.dpr
+program c511_set_to_enum;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  E := ST;
+end;
+begin end.
+== c511_set_to_enum.dpr(27) E2010 Incompatible types: 'TE' and 'TSet'
+
+### c511_bool_int -H-
+@@ c511_bool_int.dpr
+program c511_bool_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  BO := I;
+end;
+begin end.
+== c511_bool_int.dpr(27) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### c511_int_bool -H-
+@@ c511_int_bool.dpr
+program c511_int_bool;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := BO;
+end;
+begin end.
+== c511_int_bool.dpr(27) E2010 Incompatible types: 'Integer' and 'Boolean'
+
+### c511_char_str -H-
+@@ c511_char_str.dpr
+program c511_char_str;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  Ch := S;
+end;
+begin end.
+== c511_char_str.dpr(27) E2010 Incompatible types: 'Char' and 'string'
+
+### c511_str_char -H-
+@@ c511_str_char.dpr
+program c511_str_char;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  S := Ch;
+end;
+begin end.
+
+### c511_int64_to_byte -H-
+@@ c511_int64_to_byte.dpr
+program c511_int64_to_byte;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  B := I64;
+end;
+begin end.
+
+### c511_byte_range_const -H-
+@@ c511_byte_range_const.dpr
+program c511_byte_range_const;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  B := 300;
+end;
+begin end.
+== c511_byte_range_const.dpr(27) E1012 Constant expression violates subrange bounds
+
+### c511_shortint_const -H-
+@@ c511_shortint_const.dpr
+program c511_shortint_const;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  SI := 200;
+end;
+begin end.
+== c511_shortint_const.dpr(27) E1012 Constant expression violates subrange bounds
+
+### c511_word_neg -H-
+@@ c511_word_neg.dpr
+program c511_word_neg;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  W := -1;
+end;
+begin end.
+== c511_word_neg.dpr(27) E1012 Constant expression violates subrange bounds
+
+### c511_enum_int -H-
+@@ c511_enum_int.dpr
+program c511_enum_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  E := 1;
+end;
+begin end.
+== c511_enum_int.dpr(27) E2010 Incompatible types: 'TE' and 'Integer'
+
+### c511_int_enum -H-
+@@ c511_int_enum.dpr
+program c511_int_enum;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := e2;
+end;
+begin end.
+== c511_int_enum.dpr(27) E2010 Incompatible types: 'Integer' and 'TE'
+
+### c511_nil_to_int -H-
+@@ c511_nil_to_int.dpr
+program c511_nil_to_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := nil;
+end;
+begin end.
+== c511_nil_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### c511_nil_to_obj -H-
+@@ c511_nil_to_obj.dpr
+program c511_nil_to_obj;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  C := nil;
+end;
+begin end.
+
+### c511_variant_any -H-
+@@ c511_variant_any.dpr
+program c511_variant_any;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  V := 1;
+  V := 'x';
+  I := V;
+  S := V;
+end;
+begin end.
+
+### c511_u64_neg -H-
+@@ c511_u64_neg.dpr
+program c511_u64_neg;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  U64 := -1;
+end;
+begin end.
+== c511_u64_neg.dpr(27) E1012 Constant expression violates subrange bounds
+
+### c511_float_to_extended -H-
+@@ c511_float_to_extended.dpr
+program c511_float_to_extended;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  R := 1.5;
+  I := 1.5;
+end;
+begin end.
+== c511_float_to_extended.dpr(28) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c511_char_const -H-
+@@ c511_char_const.dpr
+program c511_char_const;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  Ch := 'ab';
+end;
+begin end.
+== c511_char_const.dpr(27) E2010 Incompatible types: 'Char' and 'string'
+
+### c511_char_const_ok -H-
+@@ c511_char_const_ok.dpr
+program c511_char_const_ok;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  Ch := 'a';
+  Ch := #65;
+end;
+begin end.
+
+### c511_str_idx_assign -H-
+@@ c511_str_idx_assign.dpr
+program c511_str_idx_assign;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  S[1] := 'a';
+  S[1] := 'ab';
+end;
+begin end.
+== c511_str_idx_assign.dpr(28) E2010 Incompatible types: 'Char' and 'string'
+
+### c512_p_call -H-
+@@ c512_p_call.dpr
+program c512_p_call;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  P0;
+  P0();
+end;
+begin end.
+
+### c512_p1_noargs -H-
+@@ c512_p1_noargs.dpr
+program c512_p1_noargs;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  P1;
+end;
+begin end.
+== c512_p1_noargs.dpr(27) E2035 Not enough actual parameters
+
+### c512_p1_emptyparens -H-
+@@ c512_p1_emptyparens.dpr
+program c512_p1_emptyparens;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  P1();
+end;
+begin end.
+== c512_p1_emptyparens.dpr(27) E2035 Not enough actual parameters
+
+### c512_p1_toomany -H-
+@@ c512_p1_toomany.dpr
+program c512_p1_toomany;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  P1(1, 2);
+end;
+begin end.
+== c512_p1_toomany.dpr(27) E2034 Too many actual parameters
+
+### c512_fn_discard -H-
+@@ c512_fn_discard.dpr
+program c512_fn_discard;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  F0;
+  F0();
+end;
+begin end.
+
+### c512_procvar_call -H-
+@@ c512_procvar_call.dpr
+program c512_procvar_call;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  PV := P0;
+  PV;
+  PV();
+end;
+begin end.
+
+### c512_funcvar_stmt -H-
+@@ c512_funcvar_stmt.dpr
+program c512_funcvar_stmt;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  FV := F0;
+  FV;
+end;
+begin end.
+
+### c512_class_method_stmt -H-
+@@ c512_class_method_stmt.dpr
+program c512_class_method_stmt;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  C.M;
+  C.M();
+  TC.CM;
+  C.CM;
+end;
+begin end.
+
+### c512_undeclared_ident -H-
+@@ c512_undeclared_ident.dpr
+program c512_undeclared_ident;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  Nope;
+end;
+begin end.
+== c512_undeclared_ident.dpr(27) E2003 Undeclared identifier: 'Nope'
+
+### c512_undeclared_call -H-
+@@ c512_undeclared_call.dpr
+program c512_undeclared_call;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  Nope(1);
+end;
+begin end.
+== c512_undeclared_call.dpr(27) E2003 Undeclared identifier: 'Nope'
+
+### c512_unit_call -H- rtl
+@@ c512_unit_call.dpr
+program c512_unit_call;
+uses System.SysUtils;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  System.Writeln;
+  System.Writeln('x');
+end;
+begin end.
+
+### c512_paren_call -H-
+@@ c512_paren_call.dpr
+program c512_paren_call;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  (P0);
+end;
+begin end.
+
+### c521_scope_after -H-
+@@ c521_scope_after.dpr
+program c521_scope_after;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin
+    var X := 1;
+    Writeln(X);
+  end;
+  Writeln(X);
+end;
+begin end.
+== c521_scope_after.dpr(31) E2003 Undeclared identifier: 'X'
+
+### c521_sibling_same_name -H-
+@@ c521_sibling_same_name.dpr
+program c521_sibling_same_name;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin
+    var Y := 1;
+    Writeln(Y);
+  end;
+  begin
+    var Y := 2;
+    Writeln(Y);
+  end;
+end;
+begin end.
+
+### c521_nested_redeclare -H-
+@@ c521_nested_redeclare.dpr
+program c521_nested_redeclare;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  var Z := 1;
+  begin
+    var Z := 2;
+    Writeln(Z);
+  end;
+  Writeln(Z);
+end;
+begin end.
+== c521_nested_redeclare.dpr(29) E2004 Identifier redeclared: 'Z'
+
+### c521_nested_redeclare_inner_first -H-
+@@ c521_nested_redeclare_inner_first.dpr
+program c521_nested_redeclare_inner_first;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin
+    var Z := 1;
+    begin
+      var Z := 2;
+      Writeln(Z);
+    end;
+  end;
+end;
+begin end.
+== c521_nested_redeclare_inner_first.dpr(30) E2004 Identifier redeclared: 'Z'
+
+### c521_inline_const -H-
+@@ c521_inline_const.dpr
+program c521_inline_const;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin
+    const K2 = 5;
+    Writeln(K2);
+  end;
+  Writeln(K2);
+end;
+begin end.
+== c521_inline_const.dpr(31) E2003 Undeclared identifier: 'K2'
+
+### c521_inline_shadow_global -H-
+@@ c521_inline_shadow_global.dpr
+program c521_inline_shadow_global;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin
+    var I := 'x';
+    Writeln(I);
+  end;
+end;
+begin end.
+
+### c521_inline_in_if -H-
+@@ c521_inline_in_if.dpr
+program c521_inline_in_if;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then
+  begin
+    var QQ := 1;
+    Writeln(QQ);
+  end
+  else
+  begin
+    var QQ := 2;
+    Writeln(QQ);
+  end;
+  Writeln(QQ);
+end;
+begin end.
+== c521_inline_in_if.dpr(37) E2003 Undeclared identifier: 'QQ'
+
+### c521_empty_blocks -H-
+@@ c521_empty_blocks.dpr
+program c521_empty_blocks;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  begin end;
+  begin begin end end;
+  begin ; end;
+  begin ;;; end;
+end;
+begin end.
+
+### c521_inline_var_typed_nodef -H-
+@@ c521_inline_var_typed_nodef.dpr
+program c521_inline_var_typed_nodef;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  var QQ: Integer;
+  QQ := 1;
+  Writeln(QQ);
+end;
+begin end.
+
+### c521_inline_in_loop_body -H-
+@@ c521_inline_in_loop_body.dpr
+program c521_inline_in_loop_body;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  for I := 1 to 2 do
+  begin
+    var T := I;
+    Writeln(T);
+  end;
+  Writeln(T);
+end;
+begin end.
+== c521_inline_in_loop_body.dpr(27) W1019 For loop control variable must be simple local variable
+== c521_inline_in_loop_body.dpr(32) E2003 Undeclared identifier: 'T'
+
+### c531_if_else_ok -H-
+@@ c531_if_else_ok.dpr
+program c531_if_else_ok;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then I := 1 else I := 2;
+end;
+begin end.
+
+### c531_nested_dangling -H-
+@@ c531_nested_dangling.dpr
+program c531_nested_dangling;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then if BB then I := 1 else I := 2 else I := 3;
+end;
+begin end.
+
+### c531_nested_dangling3 -H-
+@@ c531_nested_dangling3.dpr
+program c531_nested_dangling3;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then if BB then I := 1 else I := 2 else I := 3 else I := 4;
+end;
+begin end.
+== c531_nested_dangling3.dpr(27) E2029 'END' expected but 'ELSE' found
+
+### c531_case_if_else_is_ifs -H-
+@@ c531_case_if_else_is_ifs.dpr
+program c531_case_if_else_is_ifs;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  case I of 1: if BO then I := 2 else I := 3 end;
+end;
+begin end.
+
+### c531_case_if_semi_else_is_cases -H-
+@@ c531_case_if_semi_else_is_cases.dpr
+program c531_case_if_semi_else_is_cases;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  case I of 1: if BO then I := 2; else I := 3 end;
+end;
+begin end.
+
+### c531_case_while_if_semi_else -H-
+@@ c531_case_while_if_semi_else.dpr
+program c531_case_while_if_semi_else;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  case I of 1: while BO do if BB then I := 2; else I := 3 end;
+end;
+begin end.
+
+### c531_case_if_else_else -H-
+@@ c531_case_if_else_else.dpr
+program c531_case_if_else_else;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  case I of 1: if BO then I := 2 else I := 3 else I := 4 end;
+end;
+begin end.
+
+### c531_if_empty_then -H-
+@@ c531_if_empty_then.dpr
+program c531_if_empty_then;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then ;
+  if BO then else ;
+end;
+begin end.
+
+### c531_if_empty_else -H-
+@@ c531_if_empty_else.dpr
+program c531_if_empty_else;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BO then I := 1 else ;
+end;
+begin end.
+
+### c531_cond_int -H-
+@@ c531_cond_int.dpr
+program c531_cond_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if I then ;
+end;
+begin end.
+== c531_cond_int.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_str -H-
+@@ c531_cond_str.dpr
+program c531_cond_str;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if S then ;
+end;
+begin end.
+== c531_cond_str.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_real -H-
+@@ c531_cond_real.dpr
+program c531_cond_real;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if R then ;
+end;
+begin end.
+== c531_cond_real.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_bytebool -H-
+@@ c531_cond_bytebool.dpr
+program c531_cond_bytebool;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if BB then ;
+  if WB then ;
+  if LB then ;
+end;
+begin end.
+
+### c531_cond_variant -H-
+@@ c531_cond_variant.dpr
+program c531_cond_variant;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if V then ;
+end;
+begin end.
+
+### c531_cond_intlit -H-
+@@ c531_cond_intlit.dpr
+program c531_cond_intlit;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if 1 then ;
+end;
+begin end.
+== c531_cond_intlit.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_obj -H-
+@@ c531_cond_obj.dpr
+program c531_cond_obj;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if C then ;
+end;
+begin end.
+== c531_cond_obj.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_enum -H-
+@@ c531_cond_enum.dpr
+program c531_cond_enum;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if E then ;
+end;
+begin end.
+== c531_cond_enum.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_char -H-
+@@ c531_cond_char.dpr
+program c531_cond_char;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if Ch then ;
+end;
+begin end.
+== c531_cond_char.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_cond_set -H-
+@@ c531_cond_set.dpr
+program c531_cond_set;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  if ST then ;
+end;
+begin end.
+== c531_cond_set.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_while_cond_int -H-
+@@ c531_while_cond_int.dpr
+program c531_while_cond_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  while I do ;
+end;
+begin end.
+== c531_while_cond_int.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_until_cond_int -H-
+@@ c531_until_cond_int.dpr
+program c531_until_cond_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  repeat until I;
+end;
+begin end.
+== c531_until_cond_int.dpr(27) E2012 Type of expression must be BOOLEAN
+
+### c531_while_cond_variant -H-
+@@ c531_while_cond_variant.dpr
+program c531_while_cond_variant;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  while V do ;
+end;
+begin end.
+
+### c531_until_cond_variant -H-
+@@ c531_until_cond_variant.dpr
+program c531_until_cond_variant;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  repeat until V;
+end;
+begin end.
+
+### c531_cond_record_implicit -H-
+@@ c531_cond_record_implicit.dpr
+program X;
+  type TFlag = record V: Boolean; class operator Implicit(A: TFlag): Boolean; end;
+  class operator TFlag.Implicit(A: TFlag): Boolean; begin Result := A.V; end;
+  var F: TFlag;
+  begin
+    if F then ;
+    while F do ;
+    repeat until F;
+  end.

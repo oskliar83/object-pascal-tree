@@ -1,0 +1,1149 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### a_field codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Tag] FX: Integer; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_result_field_waits codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] FY: Integer; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_result_field_then_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] FY: Integer; function F: Integer; end;
+function TC.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_class_const_passes codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class const [Tag] K = 1; procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_vis_word codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Tag] public procedure N; end;
+procedure TC.N; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_dangling_class_end codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Tag] end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_dangling_class_end_two codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Other, Tag] end;
+begin
+end.
+
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_dangling_after_member codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class procedure M; [Tag] end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_dangling_record_end_prog codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TR = record [Tag] end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_dangling_nested_class codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class type TIn = class [Tag] end; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_const_passes_all codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+const [Tag] C1 = 1; D1 = 2;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_const_before_begin codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+const [Tag] C1 = 1;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_group_before_begin codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+const C1 = 1;
+[Tag]
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_group_before_proc_const_after codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+const [Tag] C1 = 1;
+procedure PP; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_section_word_type codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] type T1 = class end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_word_const codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] const C1 = 1;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_word_var codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] var V1: Integer;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_word_label codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] label L1;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_word_resourcestring codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] resourcestring RS = 'x';
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_word_threadvar codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] threadvar TV1: Integer;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### a_section_after_type codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type T0 = Integer;
+[Tag] var V1: Integer;
+begin
+end.
+
+== p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+### a_group_after_routine_type codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP; begin end;
+[Tag] type T1 = class end;
+begin
+end.
+
+== p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+### a_local_section_word codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+const LC = 2;
+[Tag] var L: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(10) E2289 Unresolved custom attribute: TagAttribute
+### a_local_const_group codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  const [Tag] LC = 2;
+  var L: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(10) E2289 Unresolved custom attribute: TagAttribute
+### a_local_const_group_proc codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  const [Tag] LC = 2;
+  procedure N; begin end;
+begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_local_group_const_word codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  [Tag] const LC = 2;
+begin end;
+begin
+end.
+
+== p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+### a_local_group_before_begin codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  var L: Integer;
+  [Tag]
+begin end;
+begin
+end.
+
+== p.dpr(11) E2289 Unresolved custom attribute: TagAttribute
+### a_type_then_var_attr_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type T0 = Integer;
+var [Tag] V1: Integer;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(9) H2164 Variable 'V1' is declared but never used in 'pg'
+### a_class_var_then_attr_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class class var F: Integer; [Tag] procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_const_then_two_groups codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class const C1 = 1; [Tag] [TA] procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_private_group_public codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class private [Tag] public procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_classvar_group_public codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class class var F: Integer; [Tag] public procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_const_group_strict_private_field codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class const C1 = 1; [Tag] strict private FX: Integer; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2219 Private symbol 'FX' declared but never used
+### a_public_const_group_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class public const [Tag] K = 1; procedure M; end;
+procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_group_const_published_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class published const K = 1; [TA] published procedure M2; end;
+procedure TC.M2; begin end;
+begin
+end.
+
+== p.dpr(8) W1055 PUBLISHED caused RTTI ($M+) to be added to type 'TC'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### a_to_next_name_var codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+var X1: Integer; [Tag] Y1: Integer;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'X1' is declared but never used in 'pg'
+== p.dpr(8) H2164 Variable 'Y1' is declared but never used in 'pg'
+### a_not_attr_next_decl_err codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+var GX: Integer;
+[TObject] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(9) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### a_result_target_obj codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: TObject] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(8) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### a_result_target_zork codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: Tag] function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_target_only codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag, Result: TA] function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_proc_unattached codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: Tag] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+### w_result_before_func_after_proc codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] FX: Integer; procedure P1; function F2: Integer; end;
+procedure TC.P1; begin end;
+function TC.F2: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_property_passes codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] property P: Integer read G; function F: Integer; end;
+function TC.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(8) E2168 Field or method identifier expected
+### w_result_ctor_passes codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] constructor Create; function F: Integer; end;
+constructor TC.Create; begin end;
+function TC.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_class_end codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] procedure P1; end;
+procedure TC.P1; begin end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_intf_end codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type IX = interface [Result: Tag] procedure P1; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_intf_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type IX = interface [Result: Tag] procedure P1; function F: Integer; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_nested_class codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] public type TIn = class function G: Integer; end; end;
+function TC.TIn.G: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_type_goes_in codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type [Result: Tag] TZ = class X: Integer; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_record_end_prog codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TR = record [Result: Tag] X: Integer; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_param codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP([Result: Tag] A, B: Integer); begin end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_param_single codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP([Result: Tag] A: Integer); begin end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_param_func codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+function F1([Result: Tag] A: Integer): Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_before_proc_body codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: Tag] procedure PP; begin end;
+function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+### w_result_const_passes codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+const [Result: Tag] C1 = 1;
+function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_ctor_target codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] constructor Create; end;
+constructor TC.Create; begin end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### w_result_class_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TC = class [Result: Tag] class function F: Integer; static; end;
+class function TC.F: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_nested_func_after_proc codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  [Result: Tag] procedure N; begin end;
+begin end;
+begin
+end.
+
+== p.dpr(10) E2289 Unresolved custom attribute: TagAttribute
+### w_result_nested_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+procedure PP;
+  [Result: Tag] function N: Integer; begin Result := 1; end;
+begin end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### w_result_unit_func_forward codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Result: Tag] function F1: Integer; forward;
+function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### o_first_error_hides_e2289 codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+var X1: Undeclared;
+[Tag] type T4 = class end;
+begin
+end.
+
+== p.dpr(8) E2003 Undeclared identifier: 'Undeclared'
+### o_error_after_shows_both codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] type T4 = class end;
+var X1: Undeclared;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+== p.dpr(9) E2003 Undeclared identifier: 'Undeclared'
+### o_e2289_two_groups codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+[Tag] type T1 = class end;
+[TA] type T2 = class end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+### o_two_failing_one_line codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type [TObject, Integer] T1 = class end;
+begin
+end.
+
+== p.dpr(8) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### o_arg_error_hides_dangling codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TD = class(TCustomAttribute) constructor Create(I: Integer); end;
+constructor TD.Create(I: Integer); begin end;
+[TD] type T1 = class end;
+begin
+end.
+
+== p.dpr(10) E2035 Not enough actual parameters
+### o_arg_error_hides_dangling2 codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type TD = class(TCustomAttribute) constructor Create(I: Integer); end;
+constructor TD.Create(I: Integer); begin end;
+[TD] type T1 = class end;
+[TD(1)] type T4 = class end;
+begin
+end.
+
+== p.dpr(10) E2035 Not enough actual parameters
+### u_warn_off codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type [Zork] T1 = class end;
+begin
+end.
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_off_expr codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type [1 + 2] T1 = class end;
+begin
+end.
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_off_string codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type ['x'] T1 = class end;
+begin
+end.
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_off_target codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type [Foo: Zork] T1 = class end;
+begin
+end.
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_off_named codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+const C1 = 1;
+type [C1] T1 = class end;
+begin
+end.
+
+== p.dpr(10) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_error codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE ERROR}
+type [Zork] T1 = class end;
+begin
+end.
+
+== p.dpr(9) W1074 Unknown custom attribute !
+### u_warn_restore codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type [Zork] T1 = class end;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE ON}
+type [Zork2] T2 = class end;
+begin
+end.
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(11) W1074 Unknown custom attribute
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warnings_off codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARNINGS OFF}
+type [Zork] T1 = class end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'
+### u_warn_off_two codes=W1025,W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+{$WARN UNKNOWN_CUSTOM_ATTRIBUTE OFF}
+type [Zork] T1 = class end; [Zork] T2 = class end;
+begin
+end.
+
+
+== p.dpr(9) W1025 Unsupported language feature: 'custom attribute'
+== p.dpr(7) H2164 Variable 'G' is declared but never used in 'pg'

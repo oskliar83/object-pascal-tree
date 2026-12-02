@@ -1,0 +1,92 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### n_e1038_program_ok codes=E1038,F2063,E2003 rtl
+@@ p.dpr
+program anything;
+begin
+end.
+
+### n_e1038_case_ok codes=E1038,F2063,E2003 rtl
+@@ p.dpr
+program pg;
+uses U;
+begin
+end.
+@@ u.pas
+unit U;
+interface
+implementation
+end.
+
+### n_f2092_cycle_interface codes=F2092,F2063,E2003 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses v;
+implementation
+end.
+@@ v.pas
+unit v;
+interface
+uses u;
+implementation
+end.
+
+== v.pas(3) F2047 Circular unit reference to 'u'
+### n_cycle_impl_ok codes=F2092,F2063,E2003 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+uses v;
+end.
+@@ v.pas
+unit v;
+interface
+uses u;
+implementation
+end.
+
+### n_e2245_recursive_include codes=E2245,E2003 rtl
+@@ p.dpr
+program pg;
+{$I a.inc}
+begin
+end.
+@@ a.inc
+{$I a.inc}
+
+== a.inc(1) E2245 Recursive include file %DIR%\a.inc
+### n_e2245_mutual_include codes=E2245,E2003 rtl
+@@ p.dpr
+program pg;
+{$I a.inc}
+begin
+end.
+@@ a.inc
+{$I b.inc}
+@@ b.inc
+{$I a.inc}
+
+== b.inc(1) E2245 Recursive include file %DIR%\a.inc
+### n_include_twice_ok codes=E2245,E2003,E2004 rtl
+@@ p.dpr
+program pg;
+{$I a.inc}
+{$I a.inc}
+begin
+end.
+@@ a.inc
+var G1: Integer;
+
+== a.inc(1) E2004 Identifier redeclared: 'G1'

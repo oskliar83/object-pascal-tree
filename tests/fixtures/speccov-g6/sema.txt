@@ -1,0 +1,5988 @@
+### s1511_noinstance
+@@ P.dpr
+program P;
+type
+  TA = class
+    F: Integer;
+    procedure I;
+    class procedure C1;
+    class procedure C2;
+    class procedure C3;
+    class procedure C4;
+    class function C5: Integer;
+  end;
+procedure TA.I; begin end;
+class procedure TA.C1; begin F := 1; end;
+class procedure TA.C2; begin Self.F := 1; end;
+class procedure TA.C3; begin I; end;
+class procedure TA.C4; begin Self.I; end;
+class function TA.C5: Integer; begin Result := F + 1; end;
+begin
+end.
+=~ P.dpr(13) E2124 Instance member 'F' inaccessible here
+=~ P.dpr(14) E2124 Instance member 'F' inaccessible here
+=~ P.dpr(15) E2076 This form of method call only allowed for class methods or constructor
+=~ P.dpr(16) E2076 This form of method call only allowed for class methods or constructor
+=~ P.dpr(17) E2124 Instance member 'F' inaccessible here
+
+### s1511_recordclassmethod
+@@ P.dpr
+program P;
+type
+  TR = record
+    class procedure Bad;
+    class procedure Good; static;
+    class function BadF: Integer;
+  end;
+class procedure TR.Bad; begin end;
+class procedure TR.Good; begin end;
+class function TR.BadF: Integer; begin Result := 0; end;
+begin
+end.
+== P.dpr(4) E2398 Class methods in record types must be static
+== P.dpr(6) E2398 Class methods in record types must be static
+
+### s1511_implrepeats_class
+@@ P.dpr
+program P;
+type
+  TX = class
+    class procedure P;
+    procedure Q;
+    class procedure OK1;
+    procedure OK2;
+  end;
+procedure TX.P; begin end;
+class procedure TX.Q; begin end;
+class procedure TX.OK1; begin end;
+procedure TX.OK2; begin end;
+begin
+end.
+=~ P.dpr(9) E2037 Declaration of 'P' differs from previous declaration
+=~ P.dpr(10) E2037 Declaration of 'Q' differs from previous declaration
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TX.P'
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TX.Q'
+
+### s1511_selfoverload_valid
+@@ P.dpr
+program P;
+type
+  TFoo = class;
+  TFooClass = class of TFoo;
+  TFoo = class
+    class function Make: TFoo;
+    procedure Inst;
+  end;
+procedure Reg(C: TFooClass); overload; begin end;
+procedure Reg(O: TFoo); overload; begin end;
+procedure RegC(C: TClass); overload; begin end;
+procedure RegC(O: TObject); overload; begin end;
+class function TFoo.Make: TFoo;
+  procedure Nested; begin Reg(Self); end;
+begin
+  Reg(Self);
+  RegC(Self);
+  Nested;
+  Result := Create;
+end;
+procedure TFoo.Inst;
+begin
+  Reg(Self);
+  RegC(Self);
+end;
+begin
+end.
+
+### s1511_instance_to_classref_param
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    procedure Inst;
+  end;
+  TFooClass = class of TFoo;
+procedure OnlyC(C: TFooClass); begin end;
+procedure TFoo.Inst;
+begin
+  OnlyC(Self);
+end;
+begin
+end.
+=~ P.dpr(10) E2010 Incompatible types: 'TFooClass' and 'TFoo'
+
+### s1512_classvar_sections
+@@ P.dpr
+program P;
+type
+  TA = class
+    class var A: Integer;
+    private B: Integer;
+    class var C, D: Integer;
+    var E: Integer;
+    class var F: Integer;
+    class threadvar G: Integer;
+    public H: Integer;
+  end;
+  TB = class
+    class var A: Integer;
+    procedure M;
+    B: Integer;
+  end;
+procedure TB.M; begin end;
+begin
+end.
+== P.dpr(15) E2169 Field definition not allowed after methods or properties
+
+### s1512_classvar_sections2
+@@ P.dpr
+program P;
+type
+  TA = class
+    class var A: Integer;
+    private B: Integer;
+    class property PB: Integer read B;
+    class property PA: Integer read A;
+  end;
+begin
+end.
+== P.dpr(6) E2355 Class property accessor must be a class field or class static method
+
+### s1512_bare_threadvar
+@@ P.dpr
+program P;
+type
+  TC = class
+    threadvar X: Integer;
+  end;
+begin
+end.
+== P.dpr(4) E2029 'END' expected but 'THREADVAR' found
+=~ P.dpr(5) E2029 '.' expected but ';' found
+
+### s1512_bare_threadvar_record
+@@ P.dpr
+program P;
+type
+  TR = record
+    threadvar X: Integer;
+  end;
+begin
+end.
+== P.dpr(4) E2029 'END' expected but 'THREADVAR' found
+=~ P.dpr(5) E2029 '.' expected but ';' found
+
+### s1512_threadvar_forms
+@@ P.dpr
+program P;
+type
+  TC = class
+  private class threadvar A: Integer;
+  protected class threadvar B: Integer;
+  public
+    class var X: Integer;
+    class threadvar Y, Z: Byte;
+  end;
+  TR = record
+    class threadvar A: Integer;
+    class var B: Integer;
+  end;
+  TH = class helper for TObject
+    class threadvar V: Integer;
+  end;
+  TRH = record helper for Integer
+    class threadvar V: Integer;
+  end;
+begin
+end.
+
+### s1512_threadvar_init
+@@ P.dpr
+program P;
+type
+  TC = class
+    class threadvar X: Integer = 5;
+  end;
+begin
+end.
+=~ P.dpr(4) E2029 ';' expected but '=' found
+
+### s1513_class_property_accessors
+@@ P.dpr
+program P;
+type
+  TA = class
+  private
+    class var FV: Integer;
+    FI: Integer;
+    class function GetV: Integer;
+    class function GetS: Integer; static;
+    class function GetVirt: Integer; virtual;
+    function GetInst: Integer;
+    class procedure SetS(V: Integer); static;
+    class procedure SetPlain(V: Integer);
+  public
+    class property P1: Integer read GetV;
+    class property P2: Integer read GetS write SetS;
+    class property P3: Integer read GetVirt;
+    class property P4: Integer read GetInst;
+    class property P5: Integer read FV write FV;
+    class property P6: Integer read FI;
+    class property P7: Integer read GetS write SetPlain;
+  end;
+class function TA.GetV: Integer; begin Result := 0; end;
+class function TA.GetS: Integer; begin Result := 0; end;
+class function TA.GetVirt: Integer; begin Result := 0; end;
+function TA.GetInst: Integer; begin Result := 0; end;
+class procedure TA.SetS(V: Integer); begin end;
+class procedure TA.SetPlain(V: Integer); begin end;
+begin
+end.
+== P.dpr(14) E2355 Class property accessor must be a class field or class static method
+== P.dpr(16) E2355 Class property accessor must be a class field or class static method
+== P.dpr(17) E2355 Class property accessor must be a class field or class static method
+== P.dpr(20) E2355 Class property accessor must be a class field or class static method
+
+### s1513_class_property_ancestor
+@@ P.dpr
+program P;
+type
+  TB = class
+  protected
+    class var FV: Integer;
+    class function GetS: Integer; static;
+  end;
+  TD = class(TB)
+    class property V: Integer read FV write FV;
+    class property S: Integer read GetS;
+  end;
+class function TB.GetS: Integer; begin Result := 0; end;
+begin
+end.
+
+### s1513_instance_property_classvar_reader
+@@ P.dpr
+program P;
+type
+  TA = class
+    class var FV: Integer;
+    FI: Integer;
+    property Q: Integer read FI;
+    property R: Integer read FV;
+  end;
+begin
+end.
+=~ P.dpr(6) E2356 Property accessor must be an instance field or method
+=~ P.dpr(7) E2356 Property accessor must be an instance field or method
+
+### s1514_static_order_overload_after
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S1; static; overload;
+  end;
+class procedure TA.S1; begin end;
+begin
+end.
+== P.dpr(4) E2169 Field definition not allowed after methods or properties
+== P.dpr(5) E2029 Type expected but 'END' found
+
+### s1514_static_order_overload_before
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S2; overload; static;
+  end;
+class procedure TA.S2; begin end;
+begin
+end.
+
+### s1514_static_tail_ok
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S3; static; inline;
+    class procedure S4; static; cdecl;
+    class procedure S5; static; deprecated;
+    class function S5b: Integer; static; platform;
+  end;
+class procedure TA.S3; begin end;
+class procedure TA.S4; begin end;
+class procedure TA.S5; begin end;
+class function TA.S5b: Integer; begin Result := 0; end;
+begin
+end.
+
+### s1514_static_virtual_static
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S6; virtual; static;
+  end;
+class procedure TA.S6; begin end;
+begin
+end.
+== P.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+
+### s1514_static_static_abstract
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S7; static; abstract;
+  end;
+begin
+end.
+== P.dpr(4) E2167 Abstract methods must be virtual or dynamic
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.S7'
+
+### s1514_static_static_final
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S8; static; final;
+  end;
+class procedure TA.S8; begin end;
+begin
+end.
+== P.dpr(4) E2351 Final methods must be virtual or dynamic
+
+### s1514_static_static_reintroduce
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S9; static; reintroduce;
+  end;
+class procedure TA.S9; begin end;
+begin
+end.
+== P.dpr(4) E2169 Field definition not allowed after methods or properties
+== P.dpr(4) E2029 ',' or ':' expected but ';' found
+=~ P.dpr(5) E2029 Type expected but 'END' found
+
+### s1514_static_dynamic_static
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S10; dynamic; static;
+  end;
+class procedure TA.S10; begin end;
+begin
+end.
+== P.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+
+### s1514_static_static_virtual
+@@ P.dpr
+program P;
+type
+  TA = class
+    class procedure S11; static; virtual;
+  end;
+class procedure TA.S11; begin end;
+begin
+end.
+== P.dpr(4) E2169 Field definition not allowed after methods or properties
+== P.dpr(5) E2029 Type expected but 'END' found
+
+### s1514_static_on_instance
+@@ P.dpr
+program P;
+type
+  TA = class
+    procedure St; static;
+    procedure N; virtual; static;
+    procedure D; dynamic; static;
+    procedure O; override; static;
+  end;
+procedure TA.St; begin end;
+procedure TA.N; begin end;
+procedure TA.D; begin end;
+procedure TA.O; begin end;
+begin
+end.
+== P.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+== P.dpr(5) E2376 STATIC can only be used on non-virtual class methods
+== P.dpr(6) E2376 STATIC can only be used on non-virtual class methods
+== P.dpr(7) E2137 Method 'O' not found in base class
+== P.dpr(7) E2376 STATIC can only be used on non-virtual class methods
+=~ P.dpr(9) E2037 Declaration of 'St' differs from previous declaration
+=~ P.dpr(10) E2037 Declaration of 'N' differs from previous declaration
+=~ P.dpr(11) E2037 Declaration of 'D' differs from previous declaration
+=~ P.dpr(12) E2037 Declaration of 'O' differs from previous declaration
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.St'
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.N'
+=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.D'
+=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.O'
+
+### s1514_static_on_instance_classimpl
+@@ P.dpr
+program P;
+type
+  TA = class
+    procedure St; static;
+  end;
+class procedure TA.St; begin end;
+begin
+end.
+== P.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+
+### s1514_proc_kinds
+@@ P.dpr
+program P;
+type
+  TPr = procedure;
+  TMe = procedure of object;
+  TRf = reference to procedure;
+  TA = class
+    class procedure S; static;
+    class procedure C;
+    procedure I;
+  end;
+  TR = record
+    procedure RM;
+    class procedure RS; static;
+  end;
+procedure G; begin end;
+class procedure TA.S; begin end;
+class procedure TA.C; begin end;
+procedure TA.I; begin end;
+procedure TR.RM; begin end;
+class procedure TR.RS; begin end;
+var Pv: TPr; M: TMe; Rf: TRf; A: TA; R: TR;
+begin
+  Pv := TA.S;
+  M := TA.C;
+  Pv := TA.C;
+  M := TA.S;
+  Pv := TR.RS;
+  M := TR.RS;
+  M := R.RM;
+  M := G;
+  Pv := A.I;
+  Rf := TA.S;
+  Rf := TA.C;
+  Rf := A.I;
+  Rf := TR.RS;
+  Rf := R.RM;
+  Rf := G;
+  Rf := M;
+  Rf := Pv;
+end.
+== P.dpr(25) E2009 Incompatible types: 'regular procedure and method pointer'
+== P.dpr(26) E2009 Incompatible types: 'method pointer and regular procedure'
+== P.dpr(28) E2009 Incompatible types: 'method pointer and regular procedure'
+== P.dpr(30) E2009 Incompatible types: 'method pointer and regular procedure'
+== P.dpr(31) E2009 Incompatible types: 'regular procedure and method pointer'
+
+### s1515_class_ctor
+@@ P.dpr
+program P;
+type
+  TTestClass = class
+    class constructor Create;
+    class constructor Foo;
+    class destructor Destroy;
+    class destructor Bar;
+  end;
+  TOk = class
+    class constructor Init;
+    class destructor Done;
+  end;
+class constructor TTestClass.Create; begin end;
+class constructor TTestClass.Foo; begin end;
+class destructor TTestClass.Destroy; begin end;
+class destructor TTestClass.Bar; begin end;
+class constructor TOk.Init; begin end;
+class destructor TOk.Done; begin end;
+begin
+end.
+=~ P.dpr(5) E2359 Multiple class constructors in class TTestClass:  Create and Foo
+=~ P.dpr(7) E2359 Multiple class destructors in class TTestClass:  Destroy and Bar
+
+### s1515_class_ctor_names
+@@ P.dpr
+program P;
+type
+  TFoo = class
+  private
+    class constructor Create;
+  public
+    constructor Create;
+  end;
+  TAnc = class
+    constructor Create(A: Integer);
+  end;
+  TDesc = class(TAnc)
+    class constructor Create;
+  end;
+class constructor TFoo.Create; begin end;
+constructor TFoo.Create; begin end;
+constructor TAnc.Create(A: Integer); begin end;
+class constructor TDesc.Create; begin end;
+var F: TFoo; D: TDesc;
+begin
+  F := TFoo.Create;
+  D := TDesc.Create(7);
+end.
+
+### s1515_class_ctor_params
+@@ P.dpr
+program P;
+type
+  TA = class
+    class constructor Create(A: Integer);
+  end;
+class constructor TA.Create(A: Integer); begin end;
+begin
+end.
+=~ P.dpr(4) E2360 Class constructors cannot have parameters
+
+### s1515_class_dtor_params
+@@ P.dpr
+program P;
+type
+  TA = class
+    class destructor Destroy(A: Integer);
+  end;
+class destructor TA.Destroy(A: Integer); begin end;
+begin
+end.
+=~ P.dpr(4) E2360 Class destructors cannot have parameters
+
+### s1515_class_ctor_virtual
+@@ P.dpr
+program P;
+type
+  TA = class
+    class constructor Create; virtual;
+  end;
+class constructor TA.Create; begin end;
+begin
+end.
+=~ P.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
+
+### s1515_class_ctor_record
+@@ P.dpr
+program P;
+type
+  TR = record
+    class constructor Create;
+    class destructor Destroy;
+  end;
+class constructor TR.Create; begin end;
+class destructor TR.Destroy; begin end;
+begin
+end.
+
+### s1515_class_ctor_generic
+@@ P.dpr
+program P;
+type
+  TBox<T> = class
+    class var N: Integer;
+    class constructor Create;
+  end;
+class constructor TBox<T>.Create; begin Inc(N); end;
+var B: TBox<Integer>; S: TBox<string>;
+begin
+end.
+
+### s1515_class_ctor_call_explicit
+@@ P.dpr
+program P;
+type
+  TA = class
+    class constructor Create;
+  end;
+class constructor TA.Create; begin end;
+begin
+  TA.Create;
+end.
+
+### s1521_classref_instance_members
+@@ P.dpr
+program P;
+type
+  TBase = class
+    F: Integer;
+    property Pr: Integer read F;
+    procedure M;
+    class var CV: Integer;
+    class procedure CM;
+    const K = 1;
+    constructor Create;
+  end;
+  TBaseClass = class of TBase;
+procedure TBase.M; begin end;
+class procedure TBase.CM; begin end;
+constructor TBase.Create; begin end;
+var
+  C: TBaseClass;
+  X: Integer;
+  S: string;
+begin
+  X := C.F;
+  X := C.Pr;
+  C.M;
+  C.Free;
+  X := C.CV;
+  C.CM;
+  X := C.K;
+  S := C.ClassName;
+  C.Create.M;
+  with C do
+  begin
+    X := F;
+    M;
+  end;
+end.
+== P.dpr(21) E2124 Instance member 'F' inaccessible here
+== P.dpr(22) E2233 Property 'Pr' inaccessible here
+== P.dpr(23) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(24) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(32) E2124 Instance member 'F' inaccessible here
+== P.dpr(33) E2076 This form of method call only allowed for class methods or constructor
+
+### s1521_classtype_not_classmethod
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+var
+  O: TFoo;
+  C: TClass;
+begin
+  C := TFoo.ClassType;
+  C := O.ClassType;
+  C := TFoo.ClassParent;
+  Writeln(TFoo.ClassName);
+  Writeln(TFoo.InheritsFrom(TObject));
+end.
+=~ P.dpr(8) E2076 This form of method call only allowed for class methods or constructor
+
+### s1521_classref_of_interface
+@@ P.dpr
+program P;
+type
+  IFoo = interface end;
+  TC = class of IFoo;
+begin
+end.
+=~ P.dpr(4) E2021 Class type required
+
+### s1521_classref_of_generic_instance
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TMeta = class of TG<Integer>;
+begin
+end.
+=~ P.dpr(4) E2029 ';' expected but '<' found
+
+### s1521_classref_of_alias_of_instance
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TGI = TG<Integer>;
+  TMeta2 = class of TGI;
+begin
+end.
+=~ P.dpr(5) E2021 Class type required
+
+### s1521_classref_of_derived_instance
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TGI = class(TG<Integer>) end;
+  TMeta3 = class of TGI;
+var M: TMeta3;
+begin
+  M := TGI;
+end.
+
+### s1521_classref_nongeneric_ok
+@@ P.dpr
+program P;
+uses System.Classes;
+type
+  TShape = class
+    constructor Create; virtual;
+    class function Describe: string; virtual;
+  end;
+  TCircle = class(TShape)
+    constructor Create; override;
+    class function Describe: string; override;
+  end;
+  TShapeClass = class of TShape;
+constructor TShape.Create; begin end;
+class function TShape.Describe: string; begin Result := 'shape'; end;
+constructor TCircle.Create; begin end;
+class function TCircle.Describe: string; begin Result := 'circle'; end;
+var
+  C: TShapeClass;
+  S: TShape;
+  K: TClass;
+begin
+  C := TCircle;
+  S := C.Create;
+  K := C;
+  K := S.ClassType;
+  C := TShape;
+  Writeln(C.Describe);
+end.
+
+### s1521_classref_incompatible
+@@ P.dpr
+program P;
+type
+  TA = class end;
+  TB = class(TA) end;
+  TC = class end;
+  TAC = class of TA;
+  TBC = class of TB;
+  TCC = class of TC;
+var
+  A: TAC; B: TBC; C: TCC; K: TClass;
+begin
+  A := TB;
+  B := TA;
+  A := B;
+  B := A;
+  C := TA;
+  A := C;
+  K := A;
+  A := K;
+  A := TObject;
+end.
+=~ P.dpr(13) E2010 Incompatible types: 'TBC' and 'class of TA'
+== P.dpr(15) E2010 Incompatible types: 'TBC' and 'TAC'
+=~ P.dpr(16) E2010 Incompatible types: 'TCC' and 'class of TA'
+== P.dpr(17) E2010 Incompatible types: 'TAC' and 'TCC'
+== P.dpr(19) E2010 Incompatible types: 'TAC' and 'TClass'
+=~ P.dpr(20) E2010 Incompatible types: 'TAC' and 'class of TObject'
+
+### s1521_class_of_forward
+@@ P.dpr
+program P;
+type
+  TFooClass = class of TFoo;
+  TFoo = class
+    class function New: TFooClass;
+  end;
+class function TFoo.New: TFooClass; begin Result := Self; end;
+begin
+end.
+
+### s1521_class_of_undeclared
+@@ P.dpr
+program P;
+type
+  TFooClass = class of TNope;
+begin
+end.
+== P.dpr(3) E2003 Undeclared identifier: 'TNope'
+
+### s1521_class_of_nonclass
+@@ P.dpr
+program P;
+type
+  TR = record end;
+  T1 = class of TR;
+  T2 = class of Integer;
+  T3 = class of string;
+begin
+end.
+=~ P.dpr(6) E2029 Identifier expected but 'STRING' found
+=~ P.dpr(7) E2029 ';' expected but 'BEGIN' found
+=~ P.dpr(4) E2021 Class type required
+=~ P.dpr(5) E2021 Class type required
+
+### s1521_overload_class_vs_instance
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    constructor Create;
+  end;
+  TFooClass = class of TFoo;
+constructor TFoo.Create; begin end;
+procedure Reg(C: TFooClass); overload; begin end;
+procedure Reg(O: TFoo); overload; begin end;
+procedure Put(A: Integer); overload; begin end;
+procedure Put(A: TFoo); overload; begin end;
+begin
+  Reg(TFoo);
+  Reg(TFoo.Create);
+  Reg(TFoo.Create());
+  Put(TFoo.Create);
+end.
+
+### s1521_classref_expression_with
+@@ P.dpr
+program P;
+type
+  TPainter = class
+    constructor Create(A: Integer);
+    procedure MainPaint;
+  end;
+  TPainterClass = class of TPainter;
+constructor TPainter.Create(A: Integer); begin end;
+procedure TPainter.MainPaint; begin end;
+function GetPainterClass: TPainterClass; begin Result := TPainter; end;
+begin
+  with GetPainterClass.Create(1) do
+    try
+      MainPaint;
+    finally
+      Free;
+    end;
+end.
+
+### s1521_metaclass_ctor_virtual_missing_arg
+@@ P.dpr
+program P;
+type
+  TA = class
+    constructor Create(X: Integer); virtual;
+  end;
+  TAC = class of TA;
+constructor TA.Create(X: Integer); begin end;
+var C: TAC; O: TA;
+begin
+  O := C.Create;
+  O := C.Create(1, 2);
+  O := C.Create('x');
+end.
+=~ P.dpr(10) E2035 Not enough actual parameters
+=~ P.dpr(11) E2034 Too many actual parameters
+=~ P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
+
+### s1522_typeof_ok
+@@ P.dpr
+program P;
+uses System.SysUtils;
+type
+  TForm1 = class end;
+  TC1 = class of TForm1;
+  TC2 = type of TForm1;
+  TC4 = type of IInterface;
+  TIntfRef = type of interface;
+  TE = (e1, e2);
+  TR = record X: Integer; end;
+  TPr = procedure;
+  TB = type of TBytes;
+  TI = type of Integer;
+  TPt = type of Pointer;
+  TQ = type of System.TObject;
+var V: TC2; C: TC1;
+begin
+  V := TForm1;
+  C := V;
+  V := C;
+end.
+
+### s1522_typeof_var
+@@ P.dpr
+program P;
+var V: type of TObject;
+begin
+end.
+== P.dpr(2) E2029 Type expected but 'TYPE' found
+=~ P.dpr(2) E2029 '=' expected but ';' found
+
+### s1522_typeof_packed
+@@ P.dpr
+program P;
+type
+  T = packed type of TObject;
+begin
+end.
+=~ P.dpr(3) E2006 PACKED not allowed here
+=~ P.dpr(3) E2029
+
+### s1522_typeof_typeof
+@@ P.dpr
+program P;
+type
+  T = type type of TObject;
+begin
+end.
+== P.dpr(3) E2029 Identifier expected but 'TYPE' found
+=~ P.dpr(3) E2029 '=' expected but ';' found
+
+### s1522_typeof_hint
+@@ P.dpr
+program P;
+type
+  T = type of TObject platform;
+begin
+end.
+=~ P.dpr(3) E2029 ';' expected but identifier 'platform' found
+
+### s1522_typeof_nested
+@@ P.dpr
+program P;
+type
+  TOuter = class
+  type TNested = class end;
+  end;
+  T = type of TOuter.TNested;
+begin
+end.
+=~ P.dpr(6) E2029 ';' expected but '.' found
+
+### s1522_typeof_keywords
+@@ P.dpr
+program P;
+type
+  T1 = type of string;
+begin
+end.
+=~ P.dpr(3) E2029 Identifier expected but 'STRING' found
+=~ P.dpr(4) E2029 ';' expected but 'BEGIN' found
+
+### s1522_typeof_array
+@@ P.dpr
+program P;
+type
+  T1 = type of array of Integer;
+begin
+end.
+== P.dpr(3) E2029 Identifier expected but 'ARRAY' found
+
+### s1522_typeof_generic_args
+@@ P.dpr
+program P;
+uses System.Generics.Collections;
+type
+  T1 = type of TList<Integer>;
+begin
+end.
+=~ P.dpr(4) E2029 ';' expected but '<' found
+
+### s1522_typeof_classref
+@@ P.dpr
+program P;
+type
+  TCC = class of TObject;
+  T1 = type of TCC;
+begin
+end.
+=~ P.dpr(4) E2110 Type expected
+
+### s1522_typeof_forward
+@@ P.dpr
+program P;
+type
+  TFooType = type of TFoo;
+  TFoo = class end;
+  TRecType = type of TRec;
+  TRec = record end;
+begin
+end.
+
+### s1522_typeof_later_section
+@@ P.dpr
+program P;
+type
+  TFooType = type of TFoo;
+type
+  TFoo = class end;
+begin
+end.
+== P.dpr(3) E2003 Undeclared identifier: 'TFoo'
+== P.dpr(5) E2004 Identifier redeclared: 'TFoo'
+
+### s1522_typeof_class_behaviour
+@@ P.dpr
+program P;
+type
+  TA = class end;
+  TB = class(TA) end;
+  TTA = type of TA;
+var V: TTA; K: TClass;
+begin
+  V := TB;
+  K := V;
+  Writeln(V.ClassName);
+  V := TObject;
+end.
+=~ P.dpr(11) E2010 Incompatible types: 'TTA' and 'class of TObject'
+
+### s1522_typeof_integer_table
+@@ P.dpr
+program P;
+type
+  TI = type of Integer;
+  TI64 = type of Int64;
+  TD = type of Double;
+var V: TI; V64: TI64; VD: TD;
+begin
+  V := Integer;
+  V := Cardinal;
+  V := Byte;
+  V := Word;
+  V := Int64;
+  V := Boolean;
+  V := Char;
+  V := Double;
+  V64 := Int64;
+  V64 := UInt64;
+  V64 := Integer;
+  VD := Single;
+  VD := Double;
+  VD := Integer;
+end.
+=~ P.dpr(12) E2010 Incompatible types: 'TI' and 'Int64'
+=~ P.dpr(13) E2010 Incompatible types: 'TI' and 'Boolean'
+=~ P.dpr(14) E2010 Incompatible types: 'TI' and 'Char'
+=~ P.dpr(15) E2010 Incompatible types: 'TI' and 'Double'
+=~ P.dpr(18) E2010 Incompatible types: 'TI64' and 'Integer'
+=~ P.dpr(21) E2010 Incompatible types: 'TD' and 'Integer'
+
+### s1522_typeof_enum_record
+@@ P.dpr
+program P;
+type
+  TE = (a1, a2);
+  TE2 = (b1, b2);
+  TR = record X: Integer; end;
+  TR2 = record X: Integer; end;
+  TTE = type of TE;
+  TTR = type of TR;
+var V: TTE; W: TTR;
+begin
+  V := TE;
+  V := TE2;
+  W := TR;
+  W := TR2;
+end.
+=~ P.dpr(12) E2010 Incompatible types: 'TTE' and 'TE2'
+=~ P.dpr(14) E2010 Incompatible types: 'TTR' and 'TR2'
+
+### s1522_typeof_interface_name
+@@ P.dpr
+program P;
+type
+  IA = interface ['{11111111-2222-3333-4444-555555555555}'] end;
+  TV = type of interface;
+  TV2 = type of IA;
+var V: TV; W: TV2;
+begin
+  V := TypeInfo(IA);
+  V := nil;
+  V := IA;
+  W := IA;
+  W := TypeInfo(IA);
+end.
+=~ P.dpr(10) E2010 Incompatible types: 'TV' and 'TGUID'
+=~ P.dpr(11) E2010 Incompatible types: 'TV2' and 'TGUID'
+
+### s1522_typeof_compat
+@@ P.dpr
+program P;
+type
+  T1 = type of Integer;
+  T2 = type of Integer;
+  T3 = type of Double;
+  I1 = type of interface;
+  I2 = type of IInterface;
+var A: T1; B: T2; C: T3; X: I1; Y: I2;
+begin
+  A := B;
+  B := A;
+  A := C;
+  X := Y;
+  Y := X;
+end.
+=~ P.dpr(12) E2010 Incompatible types: 'T1' and 'T3'
+=~ P.dpr(13) E2010 Incompatible types: 'I1' and 'I2'
+=~ P.dpr(14) E2010 Incompatible types: 'I2' and 'I1'
+
+### s1522_typeof_overload
+@@ P.dpr
+program P;
+uses System.Classes;
+type
+  T = type of TComponent;
+procedure F(C: TComponentClass); overload; begin end;
+procedure F(C: T); overload; begin end;
+begin
+end.
+
+### s1531_helper_members_class
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    FX: Integer;
+    function GetX: Integer;
+  end;
+  TH1 = class helper for TFoo
+    procedure Inst;
+    class procedure Cls;
+    class procedure Stat; static;
+    procedure Ov(A: Integer); overload;
+    procedure Vir; virtual;
+    procedure Dyn; dynamic;
+    procedure Msg(var M: TObject); message 1;
+    constructor Create(A: Integer);
+    class constructor Create;
+    class destructor Destroy;
+    function Inst2: Integer;
+    procedure Inst3(A: Integer);
+    class var CV: Integer;
+    class threadvar TV: Integer;
+    procedure Gen<T>(A: T);
+    property Own: Integer read Inst2 write Inst3;
+    class property CP: Integer read CV write CV;
+  private
+    type TN = Integer;
+    const K = 1;
+  end;
+begin
+end.
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TFoo.GetX'
+=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TH1.Inst'
+=~ P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TH1.Cls'
+=~ P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TH1.Stat'
+=~ P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TH1.Ov'
+=~ P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TH1.Vir'
+=~ P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TH1.Dyn'
+=~ P.dpr(14) E2065 Unsatisfied forward or external declaration: 'TH1.Msg'
+=~ P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
+=~ P.dpr(16) E2065 Unsatisfied forward or external declaration: 'TH1.Create'
+=~ P.dpr(17) E2065 Unsatisfied forward or external declaration: 'TH1.Destroy'
+=~ P.dpr(18) E2065 Unsatisfied forward or external declaration: 'TH1.Inst2'
+=~ P.dpr(19) E2065 Unsatisfied forward or external declaration: 'TH1.Inst3'
+=~ P.dpr(22) E2065 Unsatisfied forward or external declaration: 'TH1.Gen<T>'
+
+### s1531_helper_override
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure V; override;
+  end;
+begin
+end.
+=~ P.dpr(5) E2137 Method 'V' not found in base class
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
+
+### s1531_helper_abstract
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure A; abstract;
+  end;
+begin
+end.
+=~ P.dpr(5) E2167 Abstract methods must be virtual or dynamic
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
+
+### s1531_helper_virtual_abstract
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure A; virtual; abstract;
+  end;
+procedure TH.A; begin end;
+begin
+end.
+=~ P.dpr(7) E2136 No definition for abstract method 'A' allowed
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
+
+### s1531_helper_destructor
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    destructor Destroy;
+  end;
+begin
+end.
+=~ P.dpr(5) E2295 A class helper cannot introduce a destructor
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.Destroy'
+
+### s1531_helper_operator_class
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    class operator Implicit(A: Integer): Integer;
+  end;
+begin
+end.
+== P.dpr(5) E2123 PROCEDURE, FUNCTION, PROPERTY, or VAR expected
+=~ P.dpr(5) E2029 'END' expected but '(' found
+=~ P.dpr(5) E2029 'END' expected but ')' found
+
+### s1531_helper_field_class
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    F: Integer;
+  end;
+begin
+end.
+== P.dpr(5) E2599 Field definition not allowed in helper type
+
+### s1531_helper_field_after_method
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure M;
+    A, B: Integer;
+    C: Integer;
+  end;
+procedure TH.M; begin end;
+begin
+end.
+== P.dpr(6) E2599 Field definition not allowed in helper type
+=~ P.dpr(6) E2029 'END' expected but ';' found
+=~ P.dpr(7) E2599 Field definition not allowed in helper type
+
+### s1531_helper_var_section
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    var F: Integer;
+  end;
+begin
+end.
+== P.dpr(5) E2029 'END' expected but 'VAR' found
+=~ P.dpr(6) E2029 '.' expected but ';' found
+
+### s1531_helper_property_foreign_accessor
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    X: Integer;
+    function GetX: Integer;
+  end;
+  TH = class helper for TFoo
+    property PX: Integer read X;
+    property PG: Integer read GetX;
+  end;
+function TFoo.GetX: Integer; begin Result := 0; end;
+begin
+end.
+=~ P.dpr(8) E2168 Field or method identifier expected
+=~ P.dpr(9) E2168 Field or method identifier expected
+
+### s1531_helper_generic_declaration
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH<T> = class helper for TFoo
+  end;
+begin
+end.
+=~ P.dpr(4) E2508 Type parameters not allowed on this type
+=~ P.dpr(5) E2029 Declaration expected but ';' found
+
+### s1531_helper_generic_record_helper
+@@ P.dpr
+program P;
+type
+  TH<T> = record helper for Integer
+  end;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+=~ P.dpr(4) E2029 Declaration expected but ';' found
+
+### s1531_helper_in_generic
+@@ P.dpr
+program P;
+type
+  TOuter<T> = class
+  type
+    TH = class helper for TObject
+    end;
+  end;
+begin
+end.
+=~ P.dpr(5) E2589 Helper type can not be declared in parameterized type context
+=~ P.dpr(6) E2029 'END' expected but ';' found
+
+### s1531_helper_record_members
+@@ P.dpr
+program P;
+type
+  TR = record X: Integer; end;
+  TRH = record helper for TR
+    procedure Inst;
+    class procedure Cls;
+    class procedure Stat; static;
+    procedure Ov(A: Integer); overload;
+    constructor Create(A: Integer);
+    class constructor Create;
+    class destructor Destroy;
+    class operator Implicit(A: Integer): TR;
+    function Get: Integer;
+    class var CV: Integer;
+    procedure Gen<T>(A: T);
+    property Own: Integer read Get;
+  end;
+begin
+end.
+== P.dpr(6) E2398 Class methods in record types must be static
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.Inst'
+=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
+=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TRH.Stat'
+=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'TRH.Ov'
+=~ P.dpr(9) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
+=~ P.dpr(10) E2065 Unsatisfied forward or external declaration: 'TRH.Create'
+=~ P.dpr(11) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
+=~ P.dpr(12) E2065 Unsatisfied forward or external declaration: 'TRH.Implicit'
+=~ P.dpr(13) E2065 Unsatisfied forward or external declaration: 'TRH.Get'
+=~ P.dpr(15) E2065 Unsatisfied forward or external declaration: 'TRH.Gen<T>'
+
+### s1531_helper_record_virtual
+@@ P.dpr
+program P;
+type
+  TR = record X: Integer; end;
+  TRH = record helper for TR
+    procedure V; virtual;
+  end;
+begin
+end.
+=~ P.dpr(5) E2598 Virtual methods not allowed in record helper types
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+
+### s1531_helper_record_dynamic
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    procedure V; dynamic;
+  end;
+begin
+end.
+=~ P.dpr(4) E2598 Virtual methods not allowed in record helper types
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+
+### s1531_helper_record_override
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    procedure V; override;
+  end;
+begin
+end.
+=~ P.dpr(4) E2475 'override' directive not allowed in record helper type
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+
+### s1531_helper_record_abstract
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    procedure V; abstract;
+  end;
+begin
+end.
+=~ P.dpr(4) E2167 Abstract methods must be virtual or dynamic
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
+
+### s1531_helper_record_destructor
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    destructor Destroy;
+  end;
+begin
+end.
+=~ P.dpr(4) E2295 A class helper cannot introduce a destructor
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
+
+### s1531_helper_record_field
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    F: Integer;
+  end;
+begin
+end.
+== P.dpr(4) E2599 Field definition not allowed in helper type
+
+### s1531_helper_record_classmethod
+@@ P.dpr
+program P;
+type
+  TRH = record helper for Integer
+    class procedure Cls;
+  end;
+begin
+end.
+== P.dpr(4) E2398 Class methods in record types must be static
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Cls'
+
+### s1531_record_helper_paren
+@@ P.dpr
+program P;
+type
+  TR = record helper (TObject) for Integer
+  end;
+begin
+end.
+=~ P.dpr(3) E2029 ',' or ':' expected but '(' found
+=~ P.dpr(4) E2029 ',' or ':' expected but 'END' found
+
+### s1531_helper_ancestor_ok
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH1 = class helper for TFoo
+    procedure A;
+  end;
+  TH2 = class helper(TH1) for TFoo
+    procedure B;
+  end;
+procedure TH1.A; begin end;
+procedure TH2.B; begin A; end;
+var F: TFoo;
+begin
+  F.A;
+  F.B;
+end.
+
+### s1531_helper_ancestor_wrong_type
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TBar = class end;
+  TH1 = class helper for TFoo
+  end;
+  TH2 = class helper(TH1) for TBar
+  end;
+begin
+end.
+=~ P.dpr(8) E2294 A class helper that descends from 'TH1' can only help classes that are descendents 'TFoo'
+
+### s1531_helper_ancestor_is_target_type
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TH2 = class helper(TFoo) for TFoo
+  end;
+begin
+end.
+=~ P.dpr(4) E2022 Class helper type required
+
+### s1531_helper_field_named_helper
+@@ P.dpr
+program P;
+type
+  TR = record Helper: Integer; end;
+  TC = class Helper: TObject; end;
+  TOb = object helper: Integer; end;
+begin
+end.
+
+### s1531_object_helper
+@@ P.dpr
+program P;
+type
+  TOb = object end;
+  TH = class helper for TOb
+  end;
+begin
+end.
+=~ P.dpr(5) E2021 Class type required
+
+### s1531_helper_for_record_class_helper
+@@ P.dpr
+program P;
+type
+  TR = record end;
+  TH = class helper for TR
+  end;
+begin
+end.
+=~ P.dpr(5) E2021 Class type required
+
+### s1531_helper_for_interface
+@@ P.dpr
+program P;
+type
+  IFoo = interface end;
+  TH = class helper for IFoo
+  end;
+  TH2 = record helper for IFoo
+  end;
+begin
+end.
+=~ P.dpr(5) E2021 Class type required
+=~ P.dpr(7) E2474 Record type required
+
+### s1531_helper_inherited
+@@ P.dpr
+program P;
+type
+  TB = class
+    procedure M; virtual;
+    procedure N;
+  end;
+  TD = class(TB)
+    procedure M; override;
+  end;
+  TH = class helper for TD
+    procedure M2;
+    procedure N;
+  end;
+procedure TB.M; begin end;
+procedure TB.N; begin end;
+procedure TD.M; begin end;
+procedure TH.M2; begin inherited M; end;
+procedure TH.N; begin inherited N; end;
+begin
+end.
+
+### s1531_helper_self_value
+@@ P.dpr
+program P;
+uses System.Classes;
+type
+  TRec = record Tag: Integer; end;
+  TRH = record helper for TRec
+    function Twice: Integer;
+    function Own2: Integer;
+  end;
+  TListH = class helper for TStringList
+    function First2: string;
+  end;
+function TRH.Twice: Integer; begin Result := Self.Tag * 2; end;
+function TRH.Own2: Integer; begin Result := Self.Twice; end;
+function TListH.First2: string;
+var S: TStringList;
+begin
+  S := Self;
+  Result := Self[0] + Self.Strings[0];
+end;
+begin
+end.
+
+### s1531_helper_private_strict
+@@ P.dpr
+program P;
+type
+  TFoo = class
+  strict private
+    FS: Integer;
+  private
+    FP: Integer;
+  end;
+  TH = class helper for TFoo
+    function GetS: Integer;
+    function GetP: Integer;
+  end;
+function TH.GetS: Integer; begin Result := FS; end;
+function TH.GetP: Integer; begin Result := FP; end;
+begin
+end.
+=~ P.dpr(13) E2003 Undeclared identifier: 'FS'
+
+### s1532_helper_targets_record
+@@ P.dpr
+program P;
+type
+  TR = record end;
+  TE = (e1, e2);
+  TSub = 1..5;
+  TSet = set of Byte;
+  TDyn = array of Integer;
+  TStat = array[0..3] of Integer;
+  PInt = ^Integer;
+  TPr = procedure;
+  TRf = reference to procedure;
+  TObj = object end;
+  TCls = class end;
+  TCR = class of TCls;
+  IIf = interface end;
+  H1 = record helper for TR end;
+  H2 = record helper for Integer end;
+  H3 = record helper for Char end;
+  H4 = record helper for Boolean end;
+  H5 = record helper for Double end;
+  H6 = record helper for TE end;
+  H7 = record helper for TSub end;
+  H8 = record helper for TSet end;
+  H9 = record helper for string end;
+  H10 = record helper for ShortString end;
+  H11 = record helper for TDyn end;
+  H12 = record helper for PInt end;
+  H13 = record helper for Pointer end;
+  H14 = record helper for Variant end;
+begin
+end.
+
+### s1532_helper_target_class_bad
+@@ P.dpr
+program P;
+type
+  TCls = class end;
+  H1 = record helper for TCls end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_interface_bad
+@@ P.dpr
+program P;
+type
+  IIf = interface end;
+  H1 = record helper for IIf end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_classref_bad
+@@ P.dpr
+program P;
+type
+  TCls = class end;
+  TCR = class of TCls;
+  H1 = record helper for TCR end;
+begin
+end.
+=~ P.dpr(5) E2474 Record type required
+
+### s1532_helper_target_proc_bad
+@@ P.dpr
+program P;
+type
+  TPr = procedure;
+  H1 = record helper for TPr end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_reference_bad
+@@ P.dpr
+program P;
+type
+  TRf = reference to procedure;
+  H1 = record helper for TRf end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_object_bad
+@@ P.dpr
+program P;
+type
+  TObj = object end;
+  H1 = record helper for TObj end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_static_array_bad
+@@ P.dpr
+program P;
+type
+  TStat = array[0..3] of Integer;
+  H1 = record helper for TStat end;
+begin
+end.
+=~ P.dpr(4) E2474 Record type required
+
+### s1532_helper_target_inline_array
+@@ P.dpr
+program P;
+type
+  H1 = record helper for array of Integer end;
+begin
+end.
+== P.dpr(3) E2029 Identifier expected but 'ARRAY' found
+=~ P.dpr(3) E2599
+
+### s1532_class_helper_for_record
+@@ P.dpr
+program P;
+type
+  TR = record end;
+  H1 = class helper for TR end;
+begin
+end.
+=~ P.dpr(4) E2021 Class type required
+
+### s1532_class_helper_for_interface
+@@ P.dpr
+program P;
+type
+  IIf = interface end;
+  H1 = class helper for IIf end;
+begin
+end.
+=~ P.dpr(4) E2021 Class type required
+
+### s1532_class_helper_for_classref
+@@ P.dpr
+program P;
+type
+  TCR = class of TObject;
+  H1 = class helper for TCR end;
+begin
+end.
+=~ P.dpr(4) E2021 Class type required
+
+### s1532_helper_names_one_type
+@@ P.dpr
+program P;
+type
+  HC = record helper for Cardinal
+    function Tw: Cardinal;
+  end;
+function HC.Tw: Cardinal; begin Result := Self * 2; end;
+var C: Cardinal; L: LongWord; U: UInt32; I: Integer;
+begin
+  C.Tw;
+  L.Tw;
+  U.Tw;
+  I.Tw;
+end.
+=~ P.dpr(12) E2018 Record, object or class type required
+=~ P.dpr(12) E2003
+
+### s1532_helper_int_names
+@@ P.dpr
+program P;
+type
+  HI = record helper for Integer
+    function Tw: Integer;
+  end;
+function HI.Tw: Integer; begin Result := Self * 2; end;
+var A: Integer; B: LongInt; C: Int32; D: Cardinal; E: Int64;
+begin
+  A.Tw;
+  B.Tw;
+  C.Tw;
+  D.Tw;
+  E.Tw;
+end.
+=~ P.dpr(12) E2018 Record, object or class type required
+=~ P.dpr(13) E2018 Record, object or class type required
+=~ P.dpr(12) E2003
+=~ P.dpr(13) E2003
+
+### s1532_helper_string_names
+@@ P.dpr
+program P;
+type
+  HS = record helper for string
+    function Tw: string;
+  end;
+function HS.Tw: string; begin Result := Self + Self; end;
+var A: string; B: UnicodeString; C: AnsiString; D: Char;
+begin
+  A.Tw;
+  B.Tw;
+  C.Tw;
+  D.Tw;
+end.
+=~ P.dpr(11) E2018 Record, object or class type required
+=~ P.dpr(12) E2018 Record, object or class type required
+=~ P.dpr(11) E2003
+=~ P.dpr(12) E2003
+
+### s1532_helper_distinct_type
+@@ P.dpr
+program P;
+type
+  TMy = type string;
+  HS = record helper for string
+    function Tw: string;
+  end;
+  HM = record helper for TMy
+    function Th: string;
+  end;
+function HS.Tw: string; begin Result := Self; end;
+function HM.Th: string; begin Result := Self; end;
+var A: string; M: TMy;
+begin
+  A.Tw;
+  A.Th;
+  M.Th;
+  M.Tw;
+end.
+== P.dpr(15) E2003 Undeclared identifier: 'Th'
+== P.dpr(17) E2003 Undeclared identifier: 'Tw'
+
+### s1532_helper_generic_instance
+@@ P.dpr
+program P;
+uses System.Generics.Collections;
+type
+  HI = class helper for TList<Integer>
+    function SumI: Integer;
+  end;
+  HS = class helper for TList<string>
+    function SumS: Integer;
+  end;
+function HI.SumI: Integer; begin Result := Count; end;
+function HS.SumS: Integer; begin Result := Count; end;
+var LI: TList<Integer>; LS: TList<string>;
+begin
+  LI.SumI;
+  LS.SumS;
+  LI.SumS;
+  LS.SumI;
+end.
+== P.dpr(16) E2003 Undeclared identifier: 'SumS'
+== P.dpr(17) E2003 Undeclared identifier: 'SumI'
+
+### s1532_helper_ctor_not_hidden
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    constructor Create(A: Integer);
+  end;
+  TH = class helper for TFoo
+    class constructor Create;
+  end;
+constructor TFoo.Create(A: Integer); begin end;
+class constructor TH.Create; begin end;
+var F: TFoo;
+begin
+  F := TFoo.Create(1);
+end.
+
+### s1533_helpers_do_not_accumulate
+@@ P.dpr
+program P;
+type
+  TQ = class
+    procedure Baz;
+  end;
+  TQH0 = record helper for Integer
+    procedure Baz;
+  end;
+  TQH1 = record helper for Integer
+    procedure Bar;
+  end;
+procedure TQ.Baz; begin end;
+procedure TQH0.Baz; begin end;
+procedure TQH1.Bar; begin end;
+var I: Integer;
+begin
+  I.Bar;
+  I.Baz;
+end.
+== P.dpr(18) E2003 Undeclared identifier: 'Baz'
+
+### s1533_ancestry_helpers
+@@ P.dpr
+program P;
+type
+  TB = class procedure Own; end;
+  TD = class(TB) end;
+  TBH = class helper for TB
+    procedure Own;
+    procedure X;
+  end;
+  TDH = class helper for TD
+    procedure Y;
+  end;
+procedure TB.Own; begin end;
+procedure TBH.Own; begin end;
+procedure TBH.X; begin end;
+procedure TDH.Y; begin end;
+var D: TD; B: TB;
+begin
+  D.Y;
+  D.X;
+  D.Own;
+  B.Own;
+  B.Y;
+end.
+== P.dpr(22) E2003 Undeclared identifier: 'Y'
+
+### s1533_overload_helper
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure M(I: Integer); overload;
+    procedure N(I: Integer); overload;
+  end;
+  TH = class helper for TC
+    procedure M(const S: string); overload;
+  end;
+procedure TC.M(I: Integer); begin end;
+procedure TC.N(I: Integer); begin end;
+procedure TH.M(const S: string); begin end;
+var C: TC;
+begin
+  C.M(1);
+  C.M('x');
+  C.M(1.5);
+end.
+=~ P.dpr(17) E2250 There is no overloaded version of 'M' that can be called with these arguments
+
+### s1533_overload_helper_plain_hides
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure M(I: Integer); overload;
+  end;
+  TH = class helper for TC
+    procedure M(const S: string);
+  end;
+procedure TC.M(I: Integer); begin end;
+procedure TH.M(const S: string); begin end;
+var C: TC;
+begin
+  C.M('x');
+  C.M(1);
+end.
+=~ P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
+
+### s1533_overload_helper_ancestry_not_level
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure M(I: Integer); overload;
+  end;
+  TCH1 = class helper for TC
+    procedure M(const S: string); overload;
+  end;
+  TCH2 = class helper(TCH1) for TC
+    procedure M(D: Double); overload;
+  end;
+procedure TC.M(I: Integer); begin end;
+procedure TCH1.M(const S: string); begin end;
+procedure TCH2.M(D: Double); begin end;
+var C: TC;
+begin
+  C.M(1);
+  C.M(1.5);
+  C.M('x');
+end.
+=~ P.dpr(19) E2250 There is no overloaded version of 'M' that can be called with these arguments
+
+### s1533_overload_walk
+@@ P.dpr
+program P;
+type
+  TA = class
+    procedure M(B: Boolean); overload;
+  end;
+  TB = class(TA)
+    procedure M(I: Integer); overload;
+  end;
+  TD = class(TB)
+    procedure M(D: Double); overload;
+  end;
+  TBH = class helper for TB
+    procedure M(const S: string);
+  end;
+procedure TA.M(B: Boolean); begin end;
+procedure TB.M(I: Integer); begin end;
+procedure TD.M(D: Double); begin end;
+procedure TBH.M(const S: string); begin end;
+var D: TD;
+begin
+  D.M('x');
+  D.M(1);
+  D.M(True);
+end.
+=~ P.dpr(21) E2250 There is no overloaded version of 'M' that can be called with these arguments
+
+### s1533_typequalified_instance_candidate
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure M(I: Integer); overload;
+  end;
+  TH = class helper for TC
+    procedure M(const S: string); overload;
+  end;
+procedure TC.M(I: Integer); begin end;
+procedure TH.M(const S: string); begin end;
+begin
+  TC.M(1);
+  TC.M('x');
+end.
+=~ P.dpr(12) E2076 This form of method call only allowed for class methods or constructor
+=~ P.dpr(13) E2076 This form of method call only allowed for class methods or constructor
+
+### s1534_later_helper_hides_earlier
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  T = class end;
+  TH1 = class helper for T
+    procedure XA;
+  end;
+procedure Test;
+procedure Test2;
+implementation
+type
+  TH2 = class helper for T
+    procedure XB;
+  end;
+procedure TH1.XA; begin end;
+procedure TH2.XB; begin end;
+procedure Test;
+var O: T;
+begin
+  O.XA;
+  O.XB;
+end;
+procedure Test2;
+var O: T;
+begin
+  O.XB;
+  O.XA;
+end;
+end.
+== U.pas(20) E2003 Undeclared identifier: 'XA'
+== U.pas(27) E2003 Undeclared identifier: 'XA'
+
+### s1534_implementation_helper_unit_local
+@@ P.dpr
+program P;
+uses U;
+var F: TFoo;
+begin
+  F.Info;
+  F.OnlyHelper;
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TFoo = class
+    function Info: Integer;
+  end;
+implementation
+type
+  TH = class helper for TFoo
+    function Info: Integer;
+    function OnlyHelper: Integer;
+  end;
+function TFoo.Info: Integer; begin Result := 1; end;
+function TH.Info: Integer; begin Result := 2; end;
+function TH.OnlyHelper: Integer; begin Result := 3; end;
+end.
+== P.dpr(6) E2003 Undeclared identifier: 'OnlyHelper'
+
+### s1534_interface_helper_active_in_importer
+@@ P.dpr
+program P;
+uses U;
+var F: TFoo;
+begin
+  F.FromHelper;
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure FromHelper;
+  end;
+implementation
+procedure TH.FromHelper; begin end;
+end.
+
+### s1534_nested_helper_active_outside_owner
+@@ P.dpr
+program P;
+uses A;
+var M: TMatrix;
+begin
+  Writeln(TMatrix.Identity);
+  Writeln(M.Twice);
+end.
+@@ A.pas
+unit A;
+interface
+type
+  TMatrix = record m11: Single; end;
+  TOwner = class
+  strict private
+    type
+      TMatrixHelper = record helper for TMatrix
+        const Identity = 42;
+        function Twice: Single;
+      end;
+  end;
+procedure Q;
+implementation
+function TOwner.TMatrixHelper.Twice: Single; begin Result := Self.m11 * 2; end;
+procedure Q;
+var M: TMatrix;
+begin
+  Writeln(TMatrix.Identity);
+end;
+end.
+
+### s1534_nested_helper_in_impl_class
+@@ P.dpr
+program P;
+uses A;
+var M: TMatrix;
+begin
+  Writeln(TMatrix.Identity);
+end.
+@@ A.pas
+unit A;
+interface
+type
+  TMatrix = record m11: Single; end;
+procedure Q;
+implementation
+type
+  TOwner = class
+  strict private
+    type
+      TMatrixHelper = record helper for TMatrix
+        const Identity = 42;
+      end;
+  end;
+procedure Q;
+begin
+  Writeln(TMatrix.Identity);
+end;
+end.
+== P.dpr(5) E2003 Undeclared identifier: 'Identity'
+
+### s1534_const_above_own_helper
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TR = record X: Integer; end;
+const
+  C = TR.KA;
+type
+  TRH = record helper for TR
+    const KA = 1;
+  end;
+const
+  C2 = TR.KA;
+implementation
+end.
+== U.pas(6) E2003 Undeclared identifier: 'KA'
+
+### s1534_with_above_below_helper
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TQR = record Z: Integer; end;
+function Bump: Integer;
+procedure Above;
+procedure Below;
+implementation
+function Bump: Integer; begin Result := 1; end;
+var S: string; R: TQR;
+procedure Above;
+begin
+  with R do S := Bump;
+end;
+type
+  TQRH = record helper for TQR
+    function Bump: string;
+  end;
+function TQRH.Bump: string; begin Result := ''; end;
+procedure Below;
+begin
+  with R do S := Bump;
+end;
+end.
+== U.pas(13) E2010 Incompatible types: 'string' and 'Integer'
+
+### s1534_used_unit_helper_hidden_by_own
+@@ P.dpr
+program P;
+uses UT, UH;
+type
+  TOwnH = class helper for TT
+    procedure Own;
+  end;
+procedure TOwnH.Own; begin end;
+var O: TT;
+begin
+  O.Own;
+  O.FromUH;
+end.
+@@ UT.pas
+unit UT;
+interface
+type TT = class end;
+implementation
+end.
+@@ UH.pas
+unit UH;
+interface
+uses UT;
+type
+  THH = class helper for TT
+    procedure FromUH;
+  end;
+implementation
+procedure THH.FromUH; begin end;
+end.
+== P.dpr(11) E2003 Undeclared identifier: 'FromUH'
+
+### s1534_last_used_helper_wins
+@@ P.dpr
+program P;
+uses UT, UA, UB;
+var O: TT;
+begin
+  O.FromA;
+  O.FromB;
+end.
+@@ UT.pas
+unit UT;
+interface
+type TT = class end;
+implementation
+end.
+@@ UA.pas
+unit UA;
+interface
+uses UT;
+type
+  THA = class helper for TT
+    procedure FromA;
+  end;
+implementation
+procedure THA.FromA; begin end;
+end.
+@@ UB.pas
+unit UB;
+interface
+uses UT;
+type
+  THB = class helper for TT
+    procedure FromB;
+  end;
+implementation
+procedure THB.FromB; begin end;
+end.
+== P.dpr(5) E2003 Undeclared identifier: 'FromA'
+
+### s1534_variable_carries_declaring_helper
+@@ P.dpr
+program P;
+uses UD;
+type
+  TProgH = class helper for TV
+    procedure A3;
+  end;
+procedure TProgH.A3; begin end;
+begin
+  GV.A1;
+  GV.A2;
+  GV.A3;
+  GV2.A2;
+  GV2.A1;
+end.
+@@ UD.pas
+unit UD;
+interface
+type
+  TV = class end;
+  TVH1 = class helper for TV
+    procedure A1;
+  end;
+var
+  GV: TV;
+type
+  TVH2 = class helper for TV
+    procedure A2;
+  end;
+var
+  GV2: TV;
+implementation
+procedure TVH1.A1; begin end;
+procedure TVH2.A2; begin end;
+end.
+== P.dpr(10) E2003 Undeclared identifier: 'A2'
+== P.dpr(11) E2003 Undeclared identifier: 'A3'
+== P.dpr(13) E2003 Undeclared identifier: 'A1'
+
+### s1534_bare_name_in_type_method_body_position
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TQ = class
+    procedure M1;
+    procedure M2;
+  end;
+  TH1 = class helper for TQ
+    procedure XA;
+  end;
+implementation
+procedure TQ.M1;
+begin
+  XA;
+  XB;
+end;
+type
+  TH2 = class helper for TQ
+    procedure XB;
+  end;
+procedure TQ.M2;
+begin
+  XA;
+  XB;
+end;
+procedure TH1.XA; begin end;
+procedure TH2.XB; begin end;
+end.
+== U.pas(15) E2003 Undeclared identifier: 'XB'
+== U.pas(23) E2003 Undeclared identifier: 'XA'
+
+### s1534_ancestor_helper_below_body
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TB = class end;
+  TD = class(TB) end;
+procedure P1;
+implementation
+procedure P1;
+var D: TD;
+begin
+  D.XD;
+end;
+type
+  TBH = class helper for TB
+    procedure XD;
+  end;
+procedure TBH.XD; begin end;
+end.
+== U.pas(11) E2003 Undeclared identifier: 'XD'
+
+### s1534_included_helper
+@@ P.dpr
+program P;
+uses U;
+begin
+end.
+@@ U.pas
+unit U;
+interface
+type
+  TFoo = class end;
+procedure Before;
+procedure After;
+implementation
+procedure Before;
+var F: TFoo;
+begin
+  F.KN;
+end;
+{$I h.inc}
+procedure After;
+var F: TFoo;
+begin
+  F.KN;
+end;
+procedure TH.KN; begin end;
+end.
+@@ h.inc
+type
+  TH = class helper for TFoo
+    procedure KN;
+  end;
+== U.pas(11) E2003 Undeclared identifier: 'KN'
+
+### s1611_generic_decl_kinds_ok
+@@ P.dpr
+program P;
+type
+  TP<T> = record Key: T; end;
+  TL<T> = class
+    procedure Add(const Item: T);
+  end;
+  IG<T> = interface
+    function Get: T;
+  end;
+  TA<T> = array of T;
+  TSA<T> = array[0..3] of T;
+  TF<T> = function: T;
+  TM<T> = procedure(A: T) of object;
+  TRf<T> = reference to function: T;
+procedure TL<T>.Add(const Item: T); begin end;
+var X: TA<Integer>; Y: TSA<string>; Z: TRf<Integer>;
+begin
+end.
+
+### s1611_generic_decl_pointer
+@@ P.dpr
+program P;
+type
+  TP<T> = ^T;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+
+### s1611_generic_decl_set
+@@ P.dpr
+program P;
+type
+  TS<T> = set of Byte;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+=~ P.dpr(3) E2029 Declaration expected but ';' found
+
+### s1611_generic_decl_enum
+@@ P.dpr
+program P;
+type
+  TE<T> = (a, b);
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+
+### s1611_generic_decl_subrange
+@@ P.dpr
+program P;
+type
+  TR<T> = 1..5;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+
+### s1611_generic_decl_file
+@@ P.dpr
+program P;
+type
+  TF<T> = file of Integer;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+=~ P.dpr(3) E2029 Declaration expected but ';' found
+
+### s1611_generic_decl_classref
+@@ P.dpr
+program P;
+type
+  TCr<T: class> = class of T;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+
+### s1611_generic_decl_distinct
+@@ P.dpr
+program P;
+type
+  TD<T> = type Integer;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+=~ P.dpr(3) E2029 Declaration expected but ';' found
+
+### s1611_generic_decl_alias
+@@ P.dpr
+program P;
+type
+  TList<T> = class end;
+  TAl<T> = TList<T>;
+begin
+end.
+=~ P.dpr(4) E2508 Type parameters not allowed on this type
+
+### s1611_generic_decl_object
+@@ P.dpr
+program P;
+type
+  TOb<T> = object end;
+begin
+end.
+=~ P.dpr(3) E2508 Type parameters not allowed on this type
+
+### s1611_generic_group_commas
+@@ P.dpr
+program P;
+type
+  TG1<T, U> = class
+    A: T; B: U;
+  end;
+  TG2<T; U: class> = class end;
+  TG3<T: class, U> = class end;
+begin
+end.
+== P.dpr(7) E2003 Undeclared identifier: 'U'
+
+### s1611_generic_semicolon_group
+@@ P.dpr
+program P;
+type
+  TG2<T; U: class> = class
+    A: T; B: U;
+  end;
+  TG4<T: class; U> = class end;
+var X: TG2<Integer, TObject>; Y: TG4<TObject, Integer>;
+begin
+end.
+
+### s1611_generic_own_name_bare
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class
+    Next: TFoo<T>;
+    function Me: TFoo<T>;
+    function Bare: TFoo;
+  end;
+function TFoo<T>.Me: TFoo<T>; begin Result := Self; end;
+begin
+end.
+=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Bare'
+
+### s1611_generic_impl_heading_bare_result
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class
+    function Bare: TFoo<T>;
+  end;
+function TFoo<T>.Bare: TFoo; begin Result := nil; end;
+begin
+end.
+=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+
+### s1611_generic_record_variant
+@@ P.dpr
+program P;
+type
+  TR1<T> = record
+    case Integer of
+      0: (A: T);
+  end;
+begin
+end.
+== P.dpr(5) E2569 Type parameter 'T' may need finalization - not allowed in variant record.  Consider using RECORD constraint
+
+### s1611_generic_record_variant_class_constraint
+@@ P.dpr
+program P;
+type
+  TR2<T: class> = record
+    case Integer of
+      0: (A: T);
+  end;
+begin
+end.
+== P.dpr(5) E2569 Type parameter 'T' may need finalization - not allowed in variant record.  Consider using RECORD constraint
+
+### s1611_generic_record_variant_record_constraint
+@@ P.dpr
+program P;
+type
+  TR3<T: record> = record
+    case Integer of
+      0: (A: T);
+  end;
+var X: TR3<Integer>;
+begin
+end.
+
+### s1611_generic_record_sizeof
+@@ P.dpr
+program P;
+type
+  TPair<TKey, TValue> = record
+    Key: TKey;
+    Value: TValue;
+  end;
+  TInner<T> = record V: T; end;
+  TOuter<T> = record V: TInner<T>; end;
+var A: TPair<Byte, Int64>; B: TOuter<Integer>;
+begin
+  Writeln(SizeOf(TPair<Byte, Int64>));
+  B.V.V := 1;
+end.
+
+### s1611_generic_duplicate_param
+@@ P.dpr
+program P;
+type
+  TG<T, T> = class end;
+begin
+end.
+== P.dpr(3) E2004 Identifier redeclared: 'T'
+
+### s1611_generic_param_shadows_type
+@@ P.dpr
+program P;
+type
+  T = class end;
+  TG<T> = class
+    F: T;
+  end;
+var G: TG<Integer>;
+begin
+  G.F := 1;
+end.
+== P.dpr(9) E2010 Incompatible types: 'T' and 'Integer'
+
+### s1611_generic_wrong_arity_use
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+var
+  A: TG<Integer, string>;
+  B: TG;
+  C: TG<>;
+begin
+end.
+=~ P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
+=~ P.dpr(6) E2003 Undeclared identifier: 'TG'
+=~ P.dpr(7) E2007 Constant or type identifier expected
+=~ P.dpr(7) E2029
+
+### s1611_generic_nongeneric_with_args
+@@ P.dpr
+program P;
+type
+  TPlain = class end;
+var A: TPlain<Integer>;
+begin
+end.
+=~ P.dpr(4) E2003 Undeclared identifier: 'TPlain<>'
+
+### s1611_generic_empty_params
+@@ P.dpr
+program P;
+type
+  TG<> = class end;
+begin
+end.
+== P.dpr(3) E2029 '=' expected but '<>' found
+
+### s1611_generic_forward_heading
+@@ P.dpr
+program P;
+type
+  TG<T> = class;
+  TG<T> = class
+    F: T;
+  end;
+begin
+end.
+
+### s1612_arity_overloads
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TFoo<T> = class end;
+  TFoo<K, V> = class end;
+var A: TFoo; B: TFoo<Integer>; C: TFoo<Integer, string>; D: TFoo<Integer, string, Byte>;
+begin
+end.
+=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo<,,>'
+
+### s1612_arity_same_name_same_arity
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class end;
+  TFoo<U> = class end;
+begin
+end.
+=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
+=~ P.dpr(4) E2004
+
+### s1612_arity_forward_completion
+@@ P.dpr
+program P;
+type
+  TIterator = class end;
+  TIterator<T> = class;
+  TList<T> = class
+    function It: TIterator<T>;
+  end;
+  TIterator<T> = class
+    F: T;
+  end;
+function TList<T>.It: TIterator<T>; begin Result := nil; end;
+begin
+end.
+
+### s1612_forward_constraint_mismatch
+@@ P.dpr
+program P;
+type
+  TFoo<T: class> = class;
+  TFoo<T> = class end;
+begin
+end.
+=~ P.dpr(4) E2037 Declaration of 'TFoo<T:class>' differs from previous declaration
+
+### s1612_forward_constraint_added
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class;
+  TFoo<T: class> = class end;
+begin
+end.
+=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
+
+### s1612_forward_param_name_differs
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class;
+  TFoo<U> = class end;
+begin
+end.
+=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
+
+### s1612_forward_ok
+@@ P.dpr
+program P;
+type
+  TFoo<T: class> = class;
+  TUse = class
+    F: TFoo<TObject>;
+  end;
+  TFoo<T: class> = class end;
+begin
+end.
+
+### s1612_forward_never_completed
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class;
+var X: TFoo<Integer>;
+begin
+end.
+== P.dpr(3) E2086 Type 'TFoo<T>' is not yet completely defined
+
+### s1612_arity_method_impl
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    procedure Clear;
+  end;
+  TFoo<T> = class
+    procedure Clear;
+  end;
+procedure TFoo<T>.Clear; begin end;
+procedure TFoo.Clear; begin end;
+begin
+end.
+
+### s1612_arity_method_name_arity
+@@ P.dpr
+program P;
+type
+  TFoo = class
+    procedure Gen(A: Integer); overload;
+    procedure Gen<T>(A: Integer); overload;
+  end;
+procedure TFoo.Gen(A: Integer); begin end;
+procedure TFoo.Gen<T>(A: Integer); begin end;
+var F: TFoo;
+begin
+  F.Gen(1);
+  F.Gen<string>(1);
+end.
+
+### s1612_arity_impl_wrong_arity
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class
+    procedure Clear;
+  end;
+procedure TFoo<T, U>.Clear; begin end;
+begin
+end.
+=~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
+
+### s1612_arity_impl_missing_params
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class
+    procedure Clear;
+  end;
+procedure TFoo.Clear; begin end;
+begin
+end.
+=~ P.dpr(6) E2029 ';' expected but '.' found
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
+
+### s1621_generic_method_ok
+@@ P.dpr
+program P;
+type
+  TMath = class
+    class function Max<T>(const A, B: T): T; static;
+    function Inst<T>(A: T): T;
+    class function Cls<T>(A: T): T;
+  end;
+  TR = record
+    function RM<T>(A: T): T;
+    class function RS<T>(A: T): T; static;
+  end;
+  TH = class helper for TObject
+    function HM<T>(A: T): T;
+  end;
+class function TMath.Max<T>(const A, B: T): T; begin Result := A; end;
+function TMath.Inst<T>(A: T): T; begin Result := A; end;
+class function TMath.Cls<T>(A: T): T; begin Result := A; end;
+function TR.RM<T>(A: T): T; begin Result := A; end;
+class function TR.RS<T>(A: T): T; begin Result := A; end;
+function TH.HM<T>(A: T): T; begin Result := A; end;
+var M: TMath;
+begin
+  Writeln(TMath.Max<Integer>(1, 2));
+  Writeln(TMath.Max(1, 2));
+end.
+
+### s1621_generic_global_routine
+@@ P.dpr
+program P;
+function Max<T>(const A, B: T): T; begin Result := A; end;
+begin
+end.
+=~ P.dpr(2) E2530 Type parameters not allowed on global procedure or function
+=~ P.dpr(2) E2003 Undeclared identifier: 'T'
+
+### s1621_generic_nested_routine
+@@ P.dpr
+program P;
+procedure Outer;
+  procedure Inner<T>(A: T); begin end;
+begin
+end;
+begin
+end.
+=~ P.dpr(3) E2528 Type parameters not allowed on this method
+
+### s1621_generic_constructor
+@@ P.dpr
+program P;
+type
+  TC = class
+    constructor Create<T>(A: T);
+  end;
+constructor TC.Create<T>(A: T); begin end;
+begin
+end.
+=~ P.dpr(4) E2528 Type parameters not allowed on this method
+
+### s1621_generic_destructor
+@@ P.dpr
+program P;
+type
+  TC = class
+    destructor Destroy<T>; override;
+  end;
+destructor TC.Destroy<T>; begin end;
+begin
+end.
+=~ P.dpr(4) E2528 Type parameters not allowed on this method
+
+### s1621_generic_class_constructor
+@@ P.dpr
+program P;
+type
+  TC = class
+    class constructor Create<T>;
+  end;
+class constructor TC.Create<T>; begin end;
+begin
+end.
+=~ P.dpr(4) E2528 Type parameters not allowed on this method
+=~ P.dpr(6) E2528 Type parameters not allowed on this method
+
+### s1621_generic_operator
+@@ P.dpr
+program P;
+type
+  TR = record
+    class operator Implicit<T>(A: T): TR;
+  end;
+class operator TR.Implicit<T>(A: T): TR; begin end;
+begin
+end.
+=~ P.dpr(4) E2529 Type parameters not allowed on operator
+=~ P.dpr(6) E2393 Invalid operator declaration
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
+
+### s1621_generic_property
+@@ P.dpr
+program P;
+type
+  TC = class
+    FX: Integer;
+    property P<T>: Integer read FX;
+  end;
+begin
+end.
+=~ P.dpr(5) E2147 Property 'P' does not exist in base class
+=~ P.dpr(5) E1030 Invalid compiler directive: 'read'
+=~ P.dpr(6) E2029 Type expected but 'END' found
+=~ P.dpr(5) E2004
+=~ P.dpr(5) E2029
+=~ P.dpr(5) E2169
+
+### s1621_generic_virtual
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure V<T>; virtual;
+    procedure D<T>; dynamic;
+    class procedure CV<T>; virtual;
+    procedure M<T>(var Msg); message 1;
+  end;
+begin
+end.
+== P.dpr(4) E2533 Virtual, dynamic and message methods cannot have type parameters
+== P.dpr(5) E2533 Virtual, dynamic and message methods cannot have type parameters
+== P.dpr(6) E2533 Virtual, dynamic and message methods cannot have type parameters
+== P.dpr(7) E2533 Virtual, dynamic and message methods cannot have type parameters
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.V<T>'
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TC.D<T>'
+=~ P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.CV<T>'
+=~ P.dpr(7) E2065 Unsatisfied forward or external declaration: 'TC.M<T>'
+
+### s1621_generic_interface_method
+@@ P.dpr
+program P;
+type
+  IFoo = interface
+    procedure M<T>;
+  end;
+begin
+end.
+== P.dpr(4) E2535 Interface methods must not have parameterized methods
+
+### s1621_generic_method_param_reuse_name
+@@ P.dpr
+program P;
+type
+  TConv<T, TT> = class
+    class function Cast(const T: T): TT;
+  end;
+class function TConv<T, TT>.Cast(const T: T): TT; begin Result := Default(TT); end;
+begin
+end.
+
+### s1621_generic_method_in_forward_unsatisfied
+@@ P.dpr
+program P;
+type
+  TC = class
+    procedure G<T>(A: T);
+  end;
+begin
+end.
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.G<T>'
+
+### s1621_generic_call_noparens
+@@ P.dpr
+program P;
+type
+  TC = class
+    class function Make<T>: T; static;
+    class function Two<T, U>(const A: T): U; static;
+    class function Dflt<T>(const A: Integer = 0): T; static;
+  end;
+class function TC.Make<T>: T; begin Result := Default(T); end;
+class function TC.Two<T, U>(const A: T): U; begin Result := Default(U); end;
+class function TC.Dflt<T>(const A: Integer): T; begin Result := Default(T); end;
+var I: Integer;
+begin
+  I := TC.Make<Integer>;
+  I := TC.Make<Integer>();
+  I := TC.Make;
+  I := TC.Make();
+  I := TC.Two(1);
+  I := TC.Dflt;
+  I := TC.Dflt<Integer>;
+end.
+== P.dpr(15) E2531 Method 'Make' requires explicit type argument(s)
+== P.dpr(16) E2531 Method 'Make' requires explicit type argument(s)
+=~ P.dpr(17) E2531 Method 'Two' requires explicit type argument(s)
+== P.dpr(18) E2531 Method 'Dflt' requires explicit type argument(s)
+
+### s1631_lt_type_position
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class end;
+  TBar = class(TFoo<Integer>)
+    F: TFoo<string>;
+    procedure M(A: TFoo<Byte>); virtual;
+    function R: TFoo<Integer>;
+  end;
+procedure TBar.M(A: TFoo<Byte>); begin end;
+function TBar.R: TFoo<Integer>; begin Result := nil; end;
+var V: TFoo<Integer>;
+begin
+end.
+
+### s1631_lt_plain_type_with_args
+@@ P.dpr
+program P;
+type
+  TPlain = class
+    class function Mk: Integer; static;
+  end;
+class function TPlain.Mk: Integer; begin Result := 0; end;
+var I: Integer;
+begin
+  I := TPlain<Integer>.Mk;
+end.
+=~ P.dpr(9) E2029 '(' expected but '>' found
+
+### s1631_lt_generic_type_expression
+@@ P.dpr
+program P;
+type
+  TFoo = class end;
+  TFoo<T> = class
+    constructor Create;
+  end;
+constructor TFoo<T>.Create; begin end;
+var A: TFoo<Integer>;
+begin
+  A := TFoo<Integer>.Create;
+end.
+
+### s1631_lt_value_is_operator
+@@ P.dpr
+program P;
+type
+  TR = record F: Integer; end;
+var Fld, B, C, D: Integer; R: TR; X: Boolean;
+begin
+  X := Fld < B;
+  X := R.F < B;
+  X := Fld < B;
+  X := (Fld < B) and (C > D);
+end.
+
+### s1631_lt_routine_noparens_compared
+@@ P.dpr
+program P;
+function PlainF: Integer; begin Result := 1; end;
+var X: Boolean; I: Integer;
+begin
+  X := PlainF < I;
+  X := PlainF > I;
+end.
+
+### s1631_lt_generic_routine_args
+@@ P.dpr
+program P;
+type
+  TH = class
+    function Gen<T, U>(D: T): U;
+    function Ovl<T, U>(D: T): U; overload;
+    function Ovl(X: Integer): Integer; overload;
+    function NonGen: Integer;
+  end;
+function TH.Gen<T, U>(D: T): U; begin Result := Default(U); end;
+function TH.Ovl<T, U>(D: T): U; begin Result := Default(U); end;
+function TH.Ovl(X: Integer): Integer; begin Result := X; end;
+function TH.NonGen: Integer; begin Result := 1; end;
+var H: TH; D: Integer; S: string;
+begin
+  S := H.Gen<Integer, string>(D);
+  S := H.Ovl<Integer, string>(D);
+  D := H.Ovl(D);
+end.
+
+### s1631_lt_list_with_value
+@@ P.dpr
+program P;
+type
+  TFoo<T> = class end;
+var I, D: Integer;
+begin
+  TFoo < I, I > (D);
+end.
+=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+
+### s1631_lt_generic_method_requires_arg
+@@ P.dpr
+program P;
+type
+  TH = class
+    function Gen<T, U>(D: T): U;
+  end;
+function TH.Gen<T, U>(D: T): U; begin Result := Default(U); end;
+var H: TH; I, D: Integer;
+begin
+  H.Gen < I, I > (D);
+end.
+=~ P.dpr(9) E2531 Method 'Gen' requires explicit type argument(s)
+
+### s1631_lt_after_generic_routine
+@@ P.dpr
+program P;
+type
+  TV = record
+    function AsType<T>: T;
+  end;
+function TV.AsType<T>: T; begin Result := Default(T); end;
+var V: TV; I: Integer;
+begin
+  I := V.AsType<Integer> + 1;
+  I := V.AsType<Integer> - 1;
+end.
+
+### s1631_lt_after_value_comparisons
+@@ P.dpr
+program P;
+procedure F(A, B: Boolean); overload; begin end;
+procedure G(A: Boolean; B: Integer; C: Boolean); begin end;
+var A, B, C, D, E: Integer;
+begin
+  F(A < B, C >= D);
+  F(A < B, C > (D));
+  F(0 < A, B >= 1);
+  G(A < B, E, C > (D));
+end.
+
+### s1631_lt_gen_cast_argument
+@@ P.dpr
+program P;
+type
+  TH = class
+    class function Gen<T, U>(D: T): U; static;
+  end;
+class function TH.Gen<T, U>(D: T): U; begin Result := Default(U); end;
+procedure Foo(X: Integer); overload; begin end;
+procedure Foo(A, B: Boolean); overload; begin end;
+var D: Integer;
+begin
+  Foo(TH.Gen<Integer, Integer>(D));
+end.
+
+### s1631_class_of_instance_nested
+@@ P.dpr
+program P;
+type
+  TH<T> = class
+    type TM = class of TH<T>;
+  end;
+begin
+end.
+=~ P.dpr(4) E2029 ';' expected but '<' found
+
+### s1631_class_of_bare_in_generic
+@@ P.dpr
+program P;
+type
+  TH<T> = class
+    type TM = class of TH;
+  end;
+begin
+end.
+=~ P.dpr(4) E2003 Undeclared identifier: 'TH'
+
+### s1631_ge_closing
+@@ P.dpr
+program P;
+type
+  TFoo<T, U>= class end;
+  TBar<T, U> = class end;
+var A: TFoo<Integer, Integer>;
+begin
+end.
+
+### s1631_nested_generic_segments
+@@ P.dpr
+program P;
+uses System.Generics.Collections;
+var E: TDictionary<string, Integer>.TPairEnumerator;
+    L: TList<TList<Integer>>;
+    M: TDictionary<string, TList<Integer>>;
+begin
+end.
+
+### s1632_instance_identity_variance
+@@ P.dpr
+program P;
+uses System.Generics.Collections;
+type
+  TAnimal = class end;
+  TDog = class(TAnimal) end;
+var
+  A, B: TList<Integer>;
+  LA: TList<TAnimal>;
+  LD: TList<TDog>;
+begin
+  A := B;
+  LA := LD;
+  LD := LA;
+end.
+== P.dpr(12) E2010 Incompatible types: 'TList<TAnimal>' and 'TList<TDog>'
+== P.dpr(13) E2010 Incompatible types: 'TList<TDog>' and 'TList<TAnimal>'
+
+### s1632_alias_of_instance
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TI = TG<Integer>;
+var X: TI; Y: TG<Integer>; Z: TG<string>;
+begin
+  X := Y;
+  Y := X;
+  X := Z;
+end.
+== P.dpr(9) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
+
+### s1632_distinct_argument
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TD = type Integer;
+var A: TG<TD>; B: TG<Integer>; C: TG<TG<Integer>>; D: TG<TG<Byte>>;
+begin
+  A := B;
+  C := D;
+  B := A;
+end.
+== P.dpr(7) E2010 Incompatible types: 'TG<TD>' and 'TG<Integer>'
+== P.dpr(8) E2010 Incompatible types: 'TG<TG<Integer>>' and 'TG<TG<Byte>>'
+== P.dpr(9) E2010 Incompatible types: 'TG<Integer>' and 'TG<TD>'
+
+### s1632_different_arg_param_call
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+procedure Take(A: TG<Integer>); begin end;
+var S: TG<string>; I: TG<Integer>;
+begin
+  Take(I);
+  Take(S);
+end.
+=~ P.dpr(8) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
+
+### s1632_generic_interface_identity
+@@ P.dpr
+program P;
+type
+  IG<T> = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function Get: T;
+  end;
+var A: IG<Integer>; B: IG<string>; C: IG<Integer>;
+begin
+  A := C;
+  A := B;
+end.
+== P.dpr(10) E2010 Incompatible types: 'IG<Integer>' and 'IG<string>'
+
+### s1633_in_place_array
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+var
+  A: TG<array[1..2] of Char>;
+  B: TG<array[1..2] of Char>;
+  C: TG<array of Integer>;
+begin
+  A := B;
+end.
+== P.dpr(9) E2008 Incompatible types
+
+### s1633_in_place_set_same
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+var
+  A: TG<set of Byte>;
+  B: TG<set of Byte>;
+begin
+  A := B;
+end.
+
+### s1633_in_place_class_not_allowed
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+var
+  A: TG<class end>;
+begin
+end.
+== P.dpr(5) E2058 Class, interface and object types only allowed in type section
+
+### s1633_in_place_record_not_allowed
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+var
+  A: TG<record X: Integer; end>;
+begin
+end.
+
+### s1633_in_place_in_expression
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+begin
+  TG<array[1..2] of Char>.Create;
+end.
+=~ P.dpr(5) E2003 Undeclared identifier: 'TG'
+== P.dpr(5) E2029 'END' expected but 'OF' found
+
+### s1634_members_through_instance
+@@ P.dpr
+program P;
+type
+  TBox<T> = class
+    F: T;
+    function Get: T;
+    procedure SetV(const A: T);
+    class var CV: T;
+  end;
+function TBox<T>.Get: T; begin Result := F; end;
+procedure TBox<T>.SetV(const A: T); begin F := A; end;
+var B: TBox<Integer>; S: string; I: Integer;
+begin
+  I := B.F;
+  S := B.F;
+  I := B.Get;
+  S := B.Get;
+  B.SetV(1);
+  B.SetV('x');
+  I := TBox<Integer>.CV;
+  S := TBox<Integer>.CV;
+end.
+== P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
+== P.dpr(16) E2010 Incompatible types: 'string' and 'Integer'
+=~ P.dpr(18) E2010 Incompatible types: 'Integer' and 'Char'
+== P.dpr(20) E2010 Incompatible types: 'string' and 'Integer'
+
+### s1634_members_ancestry
+@@ P.dpr
+program P;
+type
+  TBase<T> = class
+    F: T;
+  end;
+  TMid<U> = class(TBase<TArray<U>>)
+  end;
+  TLeaf = class(TMid<Integer>)
+  end;
+var L: TLeaf; I: Integer; A: TArray<Integer>;
+begin
+  A := L.F;
+  I := L.F;
+end.
+== P.dpr(13) E2010 Incompatible types: 'Integer' and 'TArray<Integer>'
+
+### s1635_impl_heading
+@@ P.dpr
+program P;
+uses System.Generics.Collections;
+type
+  TL<T> = class
+    procedure Sort;
+    function Get: T;
+    procedure M<U>(A: U; B: T);
+  end;
+  TK<TKey, TVal> = class
+    procedure Put(const K: TKey; const V: TVal);
+  end;
+procedure TL<T>.Sort; begin end;
+function TL<T>.Get: T; begin Result := Default(T); end;
+procedure TL<T>.M<U>(A: U; B: T); begin end;
+procedure TK<TKey, TVal>.Put(const K: TKey; const V: TVal); begin end;
+begin
+end.
+
+### s1635_impl_heading_different_names
+@@ P.dpr
+program P;
+type
+  TL<T> = class
+    function Get: T;
+    procedure Put(A: T);
+  end;
+  TK<K, V> = class
+    procedure Put(const A: K; const B: V);
+  end;
+function TL<X>.Get: X; begin Result := Default(X); end;
+procedure TL<Y>.Put(A: Y); begin end;
+procedure TK<A, B>.Put(const A: A; const B: B); begin end;
+begin
+end.
+=~ P.dpr(10) E2037 Declaration of 'TL<T>' differs from previous declaration
+=~ P.dpr(10) E2003 Undeclared identifier: 'Result'
+=~ P.dpr(10) E2003 Undeclared identifier: 'X'
+=~ P.dpr(11) E2037 Declaration of 'TL<T>' differs from previous declaration
+=~ P.dpr(12) E2037 Declaration of 'TK<K,V>' differs from previous declaration
+=~ P.dpr(12) E2007 Constant or type identifier expected
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Get'
+=~ P.dpr(5) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Put'
+=~ P.dpr(8) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
+
+### s1635_impl_heading_wrong_param_count
+@@ P.dpr
+program P;
+type
+  TK<K, V> = class
+    procedure Put(const A: K);
+  end;
+procedure TK<K>.Put(const A: K); begin end;
+begin
+end.
+=~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
+=~ P.dpr(6) E2003 Undeclared identifier: 'K'
+=~ P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
+
+### s1635_impl_heading_body_constraint
+@@ P.dpr
+program P;
+type
+  TL<T: class> = class
+    procedure Free2;
+  end;
+procedure TL<T>.Free2; var X: T; begin X.Free; end;
+begin
+end.
+
+### s1635_impl_heading_no_constraint_body
+@@ P.dpr
+program P;
+type
+  TL<T> = class
+    procedure Free2;
+  end;
+procedure TL<T>.Free2; var X: T; begin X.Free; end;
+begin
+end.
+== P.dpr(6) E2003 Undeclared identifier: 'Free'
+
+### s1641_unlock_none
+@@ P.dpr
+program P;
+type
+  TG<T> = class
+    procedure M(A, B: T; O: TObject);
+  end;
+procedure TG<T>.M(A, B: T; O: TObject);
+var V: T; P: ^T; N: Integer; Q: Boolean;
+begin
+  V.Foo;
+  V := A;
+  V := Default(T);
+  N := SizeOf(T);
+  N := SizeOf(V);
+  P := @V;
+  Q := A = B;
+  Q := A <> B;
+  Q := A < B;
+  V := A + B;
+  Q := V = nil;
+  V := T(O);
+  O := TObject(V);
+  Q := TypeInfo(T) = nil;
+end;
+begin
+end.
+== P.dpr(9) E2003 Undeclared identifier: 'Foo'
+=~ P.dpr(17) E2015 Operator not applicable to this operand type
+=~ P.dpr(18) E2015 Operator not applicable to this operand type
+=~ P.dpr(19) E2015 Operator not applicable to this operand type
+=~ P.dpr(20) E2089 Invalid typecast
+=~ P.dpr(21) E2089 Invalid typecast
+
+### s1641_unlock_class
+@@ P.dpr
+program P;
+type
+  TG<T: class> = class
+    procedure M(O: TObject);
+  end;
+procedure TG<T>.M(O: TObject);
+var V: T; Q: Boolean; S: string;
+begin
+  V.Free;
+  S := V.ClassName;
+  V := T(O);
+  Q := O is T;
+  V := O as T;
+  Q := V = nil;
+  O := V;
+  V := O;
+  V := T.Create;
+  V := V.Create;
+end;
+begin
+end.
+=~ P.dpr(16) E2010 Incompatible types: 'T' and 'TObject'
+=~ P.dpr(17) E2568 Can't create new instance without CONSTRUCTOR constraint in type parameter declaration
+=~ P.dpr(18) E2382 Cannot call constructors using instance variables
+
+### s1641_unlock_record
+@@ P.dpr
+program P;
+type
+  TG<T: record> = class
+    procedure M;
+  end;
+procedure TG<T>.M;
+var V: T;
+begin
+  V.Free;
+end;
+begin
+end.
+== P.dpr(9) E2003 Undeclared identifier: 'Free'
+
+### s1641_unlock_constructor
+@@ P.dpr
+program P;
+type
+  TG<T: constructor> = class
+    procedure M;
+  end;
+procedure TG<T>.M;
+var V: T;
+begin
+  V := T.Create;
+  V.Create;
+  V.ClassName;
+  V.ToString;
+  T.Create.Free;
+end;
+begin
+end.
+== P.dpr(10) E2003 Undeclared identifier: 'Create'
+== P.dpr(11) E2003 Undeclared identifier: 'ClassName'
+== P.dpr(12) E2003 Undeclared identifier: 'ToString'
+== P.dpr(13) E2003 Undeclared identifier: 'Free'
+
+### s1641_unlock_class_constructor
+@@ P.dpr
+program P;
+type
+  TG<T: class, constructor> = class
+    procedure M;
+  end;
+procedure TG<T>.M;
+var V: T;
+begin
+  V := T.Create;
+  V.Free;
+  T.Create.Free;
+  V.Create;
+end;
+begin
+end.
+=~ P.dpr(12) E2382 Cannot call constructors using instance variables
+
+### s1641_unlock_unmanaged
+@@ P.dpr
+program P;
+type
+  TG<T: unmanaged> = class
+    procedure M;
+  end;
+procedure TG<T>.M;
+var V: T;
+begin
+  V.Free;
+  if V = nil then;
+end;
+begin
+end.
+== P.dpr(9) E2003 Undeclared identifier: 'Free'
+=~ P.dpr(10) E2015 Operator not applicable to this operand type
+
+### s1641_unlock_base_and_interface
+@@ P.dpr
+program P;
+type
+  TBase = class
+    procedure BM;
+  end;
+  IFoo = interface
+    procedure FM;
+  end;
+  TG<T: TBase> = class
+    procedure M(V: T);
+  end;
+  TI<T: IFoo> = class
+    procedure M(V: T);
+  end;
+  TU<T: TBase, IFoo> = class
+    procedure M(V: T);
+  end;
+procedure TBase.BM; begin end;
+procedure TG<T>.M(V: T); begin V.BM; V.Free; V.Nope; end;
+procedure TI<T>.M(V: T); begin V.FM; V.Nope; end;
+procedure TU<T>.M(V: T); begin V.BM; V.FM; V.Nope; end;
+begin
+end.
+== P.dpr(19) E2003 Undeclared identifier: 'Nope'
+== P.dpr(20) E2003 Undeclared identifier: 'Nope'
+== P.dpr(21) E2003 Undeclared identifier: 'Nope'
+
+### s1641_ctor_no_default
+@@ P.dpr
+program P;
+type
+  TNoDefaultCtor = class
+    constructor Create(AValue: Integer);
+  end;
+  TFoo<T: constructor> = class
+    function Make: T;
+  end;
+constructor TNoDefaultCtor.Create(AValue: Integer); begin end;
+function TFoo<T>.Make: T; begin Result := T.Create; end;
+var F: TFoo<TNoDefaultCtor>;
+begin
+  TNoDefaultCtor.Create;
+end.
+=~ P.dpr(13) E2035 Not enough actual parameters
+
+### s1641_method_constraint_explicit
+@@ P.dpr
+program P;
+type
+  TItem = class end;
+  TSub = class(TItem) end;
+  TCaster = class
+    class function Cast<T: class>(O: TObject): T; static;
+    function Pick<T: TItem>(O: TObject): T;
+    procedure M<U: unmanaged>(A: U);
+  end;
+class function TCaster.Cast<T>(O: TObject): T; begin Result := T(O); end;
+function TCaster.Pick<T>(O: TObject): T; begin Result := T(O); end;
+procedure TCaster.M<U>(A: U); begin end;
+var F: TCaster; O: TObject;
+begin
+  F.Pick<TObject>(O);
+  F.Pick<TSub>(O);
+  TCaster.Cast<Integer>(O);
+  TCaster.Cast<TObject>(O);
+  F.M<string>('a');
+  F.M<Integer>(1);
+end.
+== P.dpr(15) E2515 Type parameter 'T' is not compatible with type 'TItem'
+== P.dpr(17) E2511 Type parameter 'T' must be a class type
+== P.dpr(19) E2668 Type parameter 'U' must be a unmanaged type
+
+### s1641_method_overload_filter
+@@ P.dpr
+program P;
+type
+  TF = class
+    function Two<T: class>(A: Integer): Integer; overload;
+    function Two<T: record>(A: string): Integer; overload;
+    function Pick<T: class>(A: Integer): Integer; overload;
+    function Pick<T: class>(A: string): Integer; overload;
+  end;
+function TF.Two<T>(A: Integer): Integer; begin Result := 0; end;
+function TF.Two<T>(A: string): Integer; begin Result := 0; end;
+function TF.Pick<T>(A: Integer): Integer; begin Result := 0; end;
+function TF.Pick<T>(A: string): Integer; begin Result := 0; end;
+var F: TF;
+begin
+  F.Two<Integer>('a');
+  F.Two<Integer>(1);
+  F.Two<TObject>('a');
+  F.Pick<Integer>(1);
+end.
+=~ P.dpr(16) E2250 There is no overloaded version of 'TF.Two<System.Integer>' that can be called with these arguments
+=~ P.dpr(17) E2250 There is no overloaded version of 'TF.Two<System.TObject>' that can be called with these arguments
+== P.dpr(18) E2511 Type parameter 'T' must be a class type
+
+### s1651_inference
+@@ P.dpr
+program P;
+type
+  TU = class
+    class function Make<T>: T; static;
+    class function Max<T>(const A, B: T): T; static;
+    class function Two<T, U>(const A: T): U; static;
+    class function Two2<T, U>(A: T; B: U): T; static;
+    class function First<T>(const A: array of T): T; static;
+    class function FirstD<T>(const A: TArray<T>): T; static;
+    class function Cls<T: class>(A: T): T; static;
+    class function Dflt<T>(const A: Integer = 0): T; static;
+    class function Vr<T>(var A: T): T; static;
+  end;
+class function TU.Make<T>: T; begin end;
+class function TU.Max<T>(const A, B: T): T; begin Result := A; end;
+class function TU.Two<T, U>(const A: T): U; begin end;
+class function TU.Two2<T, U>(A: T; B: U): T; begin Result := A; end;
+class function TU.First<T>(const A: array of T): T; begin Result := A[0]; end;
+class function TU.FirstD<T>(const A: TArray<T>): T; begin Result := A[0]; end;
+class function TU.Cls<T>(A: T): T; begin Result := A; end;
+class function TU.Dflt<T>(const A: Integer): T; begin end;
+class function TU.Vr<T>(var A: T): T; begin Result := A; end;
+type
+  TB = class end;
+  TD = class(TB) end;
+var
+  I, J: Integer; B: Byte; D: Double; S: string; C: Char; I64: Int64;
+  O1: TB; O2: TD; A: TArray<Integer>; X: TObject;
+begin
+  I := TU.Max(3, 7);
+  I := TU.Make;
+  I := TU.Make();
+  I := TU.Dflt;
+  I := TU.Two(1);
+  I := TU.Max(3, 7.5);
+  S := TU.Max(1, 'a');
+  I := TU.Max(B, I);
+  O1 := TU.Max(O1, O2);
+  S := TU.Max(S, 'a');
+  D := TU.Max(D, 1);
+  I := TU.Max(I, 1);
+  I := TU.Max(1, 300);
+  I := TU.Max(1, 3000000000);
+  I64 := TU.Max(1, I64);
+  D := TU.Max(1.5, D);
+  C := TU.Max(C, 'a');
+  D := TU.Max(1.5, 2.5);
+  I := TU.First([1, 2]);
+  I := TU.FirstD(A);
+  I := TU.FirstD<Integer>(A);
+  I := TU.Two2(1, 'a');
+  I := TU.Vr(I);
+  I := TU.Cls(I);
+  X := TU.Cls(nil);
+  I := TU.Max<Integer>(1, 2);
+end.
+== P.dpr(31) E2531 Method 'Make' requires explicit type argument(s)
+== P.dpr(32) E2531 Method 'Make' requires explicit type argument(s)
+== P.dpr(33) E2531 Method 'Dflt' requires explicit type argument(s)
+=~ P.dpr(34) E2531 Method 'Two' requires explicit type argument(s)
+== P.dpr(35) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(36) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(37) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(38) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(39) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(40) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(41) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(42) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(43) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(44) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(45) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+=~ P.dpr(49) E2010 Incompatible types: 'TArray<T>' and 'TArray<Integer>'
+=~ P.dpr(53) E2010 Incompatible types: 'T' and 'Integer'
+=~ P.dpr(36) E2010
+
+### s1651_inference_written_all_or_nothing
+@@ P.dpr
+program P;
+type
+  TU = class
+    class function Two<T, U>(A: T; B: U): T; static;
+  end;
+class function TU.Two<T, U>(A: T; B: U): T; begin Result := A; end;
+var I: Integer;
+begin
+  I := TU.Two<Integer>(1, 'a');
+  I := TU.Two<Integer, string>(1, 'a');
+end.
+=~ P.dpr(9) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+
+### s1651_inference_cls_written
+@@ P.dpr
+program P;
+type
+  TU = class
+    class function Cls<T: class>(A: T): T; static;
+  end;
+class function TU.Cls<T>(A: T): T; begin Result := A; end;
+var I: Integer;
+begin
+  I := TU.Cls<Integer>(I);
+end.
+== P.dpr(9) E2511 Type parameter 'T' must be a class type
+
+### s1651_plain_vs_generic_overload
+@@ P.dpr
+program P;
+type
+  TC = class
+    class procedure P(A: Integer); overload; static;
+    class procedure P<T>(A: T); overload; static;
+    class procedure R(const A: string); overload; static;
+    class procedure R<T>(const A: T); overload; static;
+  end;
+class procedure TC.P(A: Integer); begin end;
+class procedure TC.P<T>(A: T); begin end;
+class procedure TC.R(const A: string); begin end;
+class procedure TC.R<T>(const A: T); begin end;
+begin
+  TC.P(1);
+  TC.P('s');
+  TC.R('x');
+  TC.P<Integer>(1);
+end.
+
+### s1651_generic_method_record_overload
+@@ P.dpr
+program P;
+type
+  TItem = record Site: Integer; end;
+  TNode = packed record
+    function GetData(): Pointer; overload;
+    function GetData<T>(): T; overload;
+  end;
+function TNode.GetData(): Pointer; begin Result := nil; end;
+function TNode.GetData<T>(): T; begin Result := Default(T); end;
+var Node: TNode; A: TItem; Ptr: Pointer; Z: Integer;
+begin
+  A := Node.GetData<TItem>;
+  A := Node.GetData<TItem>();
+  Ptr := Node.GetData;
+  Z := Node.GetData<TItem>;
+  Z := Node.GetData<TItem>.Site;
+  Z := Node.GetData.Site;
+end.
+=~ P.dpr(15) E2010 Incompatible types: 'Integer' and 'TItem'
+=~ P.dpr(17) E2018 Record, object or class type required
+=~ P.dpr(17) E2003
+
+### s1651_derived_hides_generic
+@@ P.dpr
+program P;
+type
+  TItem = class Site: Integer; end;
+  TBaseJ = class end;
+  TB = class
+    function GetValue<T>(const APath: string): T;
+  end;
+  TD1 = class(TB)
+    function GetValue(const AName: string): TBaseJ; overload;
+  end;
+  TD2 = class(TB)
+    function GetValue(const AName: string): TBaseJ;
+  end;
+function TB.GetValue<T>(const APath: string): T; begin Result := Default(T); end;
+function TD1.GetValue(const AName: string): TBaseJ; begin Result := nil; end;
+function TD2.GetValue(const AName: string): TBaseJ; begin Result := nil; end;
+var D1: TD1; D2: TD2;
+begin
+  D1.GetValue<TItem>('x').Site := 1;
+  D2.GetValue<TItem>('x').Site := 1;
+end.
+=~ P.dpr(20) E2035 Not enough actual parameters
+=~ P.dpr(20) E2018 Record, object or class type required
+
+### s1661_covariant_results
+@@ P.dpr
+program P;
+type
+  TAnimal = class end;
+  TDog = class(TAnimal) end;
+  TFactory = class
+    class function Make<T: TAnimal, constructor>: T; static;
+  end;
+class function TFactory.Make<T>: T; begin Result := T.Create; end;
+var D: TDog; A: TAnimal;
+begin
+  D := TFactory.Make<TDog>;
+  A := TFactory.Make<TDog>;
+  D := TFactory.Make<TAnimal>;
+end.
+=~ P.dpr(13) E2010 Incompatible types: 'TDog' and 'TAnimal'
+
+### s1641_pair_cls_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, class> = class end;
+begin
+end.
+== P.dpr(7) E2603 Constraint 'class' cannot be specified more than once
+
+### s1641_pair_cls_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, record> = class end;
+begin
+end.
+== P.dpr(7) E2507 CLASS constraint and RECORD constraint cannot be specified together
+
+### s1641_pair_cls_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, constructor> = class end;
+begin
+end.
+
+### s1641_pair_cls_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'unmanaged' is conflicting with previous constraints
+
+### s1641_pair_cls_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, TBase> = class end;
+begin
+end.
+== P.dpr(7) E2552 CLASS or RECORD constraint and class type constraint cannot be specified together
+
+### s1641_pair_cls_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: class, IFoo> = class end;
+begin
+end.
+
+### s1641_pair_rec_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, class> = class end;
+begin
+end.
+== P.dpr(7) E2507 CLASS constraint and RECORD constraint cannot be specified together
+
+### s1641_pair_rec_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, record> = class end;
+begin
+end.
+== P.dpr(7) E2603 Constraint 'record' cannot be specified more than once
+
+### s1641_pair_rec_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, constructor> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'constructor' is conflicting with previous constraints
+
+### s1641_pair_rec_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'unmanaged' is conflicting with previous constraints
+
+### s1641_pair_rec_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, TBase> = class end;
+begin
+end.
+== P.dpr(7) E2552 CLASS or RECORD constraint and class type constraint cannot be specified together
+
+### s1641_pair_rec_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: record, IFoo> = class end;
+begin
+end.
+== P.dpr(7) E2666 Constraint 'record' and interface type constraint cannot be specified together
+
+### s1641_pair_ctor_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, class> = class end;
+begin
+end.
+
+### s1641_pair_ctor_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, record> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'record' is conflicting with previous constraints
+
+### s1641_pair_ctor_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, constructor> = class end;
+begin
+end.
+== P.dpr(7) E2603 Constraint 'constructor' cannot be specified more than once
+
+### s1641_pair_ctor_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'unmanaged' is conflicting with previous constraints
+
+### s1641_pair_ctor_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, TBase> = class end;
+begin
+end.
+
+### s1641_pair_ctor_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, IFoo> = class end;
+begin
+end.
+
+### s1641_pair_unm_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, class> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'class' is conflicting with previous constraints
+
+### s1641_pair_unm_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, record> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'record' is conflicting with previous constraints
+
+### s1641_pair_unm_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, constructor> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'constructor' is conflicting with previous constraints
+
+### s1641_pair_unm_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2603 Constraint 'unmanaged' cannot be specified more than once
+
+### s1641_pair_unm_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, TBase> = class end;
+begin
+end.
+== P.dpr(7) E2665 Constraint 'unmanaged' and class type constraint cannot be specified together
+
+### s1641_pair_unm_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: unmanaged, IFoo> = class end;
+begin
+end.
+== P.dpr(7) E2666 Constraint 'unmanaged' and interface type constraint cannot be specified together
+
+### s1641_pair_ct_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, class> = class end;
+begin
+end.
+== P.dpr(7) E2552 CLASS or RECORD constraint and class type constraint cannot be specified together
+
+### s1641_pair_ct_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, record> = class end;
+begin
+end.
+== P.dpr(7) E2552 CLASS or RECORD constraint and class type constraint cannot be specified together
+
+### s1641_pair_ct_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, constructor> = class end;
+begin
+end.
+
+### s1641_pair_ct_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2665 Constraint 'unmanaged' and class type constraint cannot be specified together
+
+### s1641_pair_ct_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, TBase2> = class end;
+begin
+end.
+== P.dpr(7) E2553 Class type constraint cannot be specified more than once
+
+### s1641_pair_ct_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, IFoo> = class end;
+begin
+end.
+
+### s1641_pair_it_cls
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, class> = class end;
+begin
+end.
+
+### s1641_pair_it_rec
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, record> = class end;
+begin
+end.
+== P.dpr(7) E2666 Constraint 'record' and interface type constraint cannot be specified together
+
+### s1641_pair_it_ctor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, constructor> = class end;
+begin
+end.
+
+### s1641_pair_it_unm
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, unmanaged> = class end;
+begin
+end.
+== P.dpr(7) E2666 Constraint 'unmanaged' and interface type constraint cannot be specified together
+
+### s1641_pair_it_ct
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, TBase> = class end;
+begin
+end.
+
+### s1641_pair_it_it
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, IFoo> = class end;
+begin
+end.
+== P.dpr(7) E2670 Identical interface type constraint cannot be specified more than once
+
+### s1641_pair_same_class_type
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: TBase, TBase> = class end;
+begin
+end.
+== P.dpr(7) E2553 Class type constraint cannot be specified more than once
+
+### s1641_pair_same_interface
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, IFoo> = class end;
+begin
+end.
+== P.dpr(7) E2670 Identical interface type constraint cannot be specified more than once
+
+### s1641_pair_two_interfaces
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: IFoo, IBar> = class end;
+  TG2<T: TBase, IFoo, constructor> = class end;
+  TG3<T: class, constructor> = class end;
+  TG4<T: constructor, class> = class end;
+  TG5<T: IInterface> = class end;
+  TG6<T: TInterfacedObject> = class end;
+  TG7<T: class, IFoo> = class end;
+begin
+end.
+
+### s1641_pair_conflict_names_later
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TBase2 = class end;
+  IFoo = interface end;
+  IBar = interface end;
+  TG<T: constructor, record> = class end;
+  TG2<T: unmanaged, record> = class end;
+  TG3<T: record, unmanaged> = class end;
+  TG4<T: record, constructor> = class end;
+begin
+end.
+== P.dpr(7) E2516 Constraint 'record' is conflicting with previous constraints
+== P.dpr(8) E2516 Constraint 'record' is conflicting with previous constraints
+== P.dpr(9) E2516 Constraint 'unmanaged' is conflicting with previous constraints
+== P.dpr(10) E2516 Constraint 'constructor' is conflicting with previous constraints
+
+### s1641_constraint_not_a_type
+@@ P.dpr
+program P;
+type
+  TRecX = record end;
+  TBase = class end;
+  TG1<T: Integer> = class end;
+  TG2<T: TRecX> = class end;
+  TG3<T: TArray<Integer>> = class end;
+  TG4<T: TClass> = class end;
+  TG5<T: Pointer> = class end;
+  TG6<T: Variant> = class end;
+  TG7<T: TObject> = class end;
+  TG8<T: TBase, TObject> = class end;
+begin
+end.
+== P.dpr(5) E2510 Type 'Integer' is not a valid constraint
+== P.dpr(6) E2510 Type 'TRecX' is not a valid constraint
+== P.dpr(7) E2510 Type 'TArray<Integer>' is not a valid constraint
+== P.dpr(8) E2510 Type 'TClass' is not a valid constraint
+== P.dpr(9) E2510 Type 'Pointer' is not a valid constraint
+== P.dpr(10) E2510 Type 'Variant' is not a valid constraint
+== P.dpr(11) E2510 Type 'TObject' is not a valid constraint
+== P.dpr(12) E2510 Type 'TObject' is not a valid constraint
+
+### s1641_constraint_string
+@@ P.dpr
+program P;
+type
+  TG<T: string> = class end;
+begin
+end.
+== P.dpr(3) E2029 Identifier expected but 'STRING' found
+=~ P.dpr(3) E2029 ',', ';' or '>' expected but 'END' found
+
+### s1641_constraint_reference_to
+@@ P.dpr
+program P;
+type
+  TProcRef = reference to procedure;
+  TG<T: TProcRef> = class end;
+begin
+end.
+
+### s1641_constraint_alias
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TBaseAlias = TBase;
+  TG<T: TBaseAlias> = class end;
+var A: TG<TDer>; B: TG<TBase>; C: TG<TObject>;
+begin
+end.
+== P.dpr(7) E2515 Type parameter 'T' is not compatible with type 'TBase'
+
+### s1641_unmanaged_not_reserved
+@@ P.dpr
+program P;
+type
+  unmanaged = class end;
+  TK<T: unmanaged> = class end;
+var unmanaged2: Integer; K1: TK<string>; K2: TK<Integer>;
+begin
+end.
+== P.dpr(5) E2668 Type parameter 'T' must be a unmanaged type
+
+### s1641_unmanaged_var_name
+@@ P.dpr
+program P;
+var unmanaged: Integer;
+begin
+  unmanaged := 1;
+end.
+
+### s1641_impl_heading_constraint_repeated
+@@ P.dpr
+program P;
+type
+  TL<T: class> = class
+    procedure Sort;
+  end;
+procedure TL<T: class>.Sort; begin end;
+begin
+end.
+== P.dpr(6) E2029 ',', ';' or '>' expected but ':' found
+
+### s1641_impl_heading_ok
+@@ P.dpr
+program P;
+type
+  TL<T: class> = class
+    procedure Sort;
+    procedure M<U: class>(A: U);
+  end;
+procedure TL<T>.Sort; begin end;
+procedure TL<T>.M<U>(A: U); begin end;
+begin
+end.
+
+### s1641_impl_heading_method_constraint_repeated
+@@ P.dpr
+program P;
+type
+  TL = class
+    procedure M<U: class>;
+  end;
+procedure TL.M<U: class>; begin end;
+begin
+end.
+== P.dpr(6) E2029 ',', ';' or '>' expected but ':' found
+
+### s1641_impl_heading_second_param_constraint
+@@ P.dpr
+program P;
+type
+  TL<T; K: record> = class
+    procedure Sort;
+  end;
+procedure TL<T; K: record>.Sort; begin end;
+begin
+end.
+== P.dpr(6) E2029 ',', ';' or '>' expected but ':' found
+
+### s1641_constraint_on_parameter_of_list
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TG<T: TBase; U: T> = class end;
+begin
+end.
+
+### s1642_arg_class
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: class> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(27) E2511 Type parameter 'T' must be a class type
+== P.dpr(28) E2511 Type parameter 'T' must be a class type
+== P.dpr(32) E2511 Type parameter 'T' must be a class type
+== P.dpr(33) E2511 Type parameter 'T' must be a class type
+== P.dpr(34) E2511 Type parameter 'T' must be a class type
+== P.dpr(35) E2511 Type parameter 'T' must be a class type
+== P.dpr(36) E2511 Type parameter 'T' must be a class type
+== P.dpr(37) E2511 Type parameter 'T' must be a class type
+== P.dpr(38) E2511 Type parameter 'T' must be a class type
+== P.dpr(39) E2511 Type parameter 'T' must be a class type
+== P.dpr(40) E2511 Type parameter 'T' must be a class type
+== P.dpr(41) E2511 Type parameter 'T' must be a class type
+== P.dpr(42) E2511 Type parameter 'T' must be a class type
+== P.dpr(43) E2511 Type parameter 'T' must be a class type
+== P.dpr(44) E2511 Type parameter 'T' must be a class type
+== P.dpr(45) E2511 Type parameter 'T' must be a class type
+== P.dpr(46) E2511 Type parameter 'T' must be a class type
+== P.dpr(49) E2511 Type parameter 'T' must be a class type
+== P.dpr(50) E2511 Type parameter 'T' must be a class type
+== P.dpr(51) E2511 Type parameter 'T' must be a class type
+== P.dpr(52) E2511 Type parameter 'T' must be a class type
+== P.dpr(53) E2511 Type parameter 'T' must be a class type
+== P.dpr(54) E2511 Type parameter 'T' must be a class type
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1642_arg_record
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: record> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(24) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(25) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(26) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(27) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(28) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(29) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(30) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(31) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(36) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(37) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(40) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(41) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(42) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(43) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(44) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(45) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(47) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(48) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(49) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(53) E2512 Type parameter 'T' must be a non-nullable value type
+== P.dpr(54) E2512 Type parameter 'T' must be a non-nullable value type
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1642_arg_constructor
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: constructor> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(27) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+== P.dpr(28) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+== P.dpr(32) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+== P.dpr(33) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+== P.dpr(41) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+== P.dpr(46) E2513 Type parameter 'T' must have one public parameterless constructor named Create
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1642_arg_tbase
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: TBase> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(26) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(27) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(28) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(29) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(30) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(31) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(32) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(33) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(34) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(35) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(36) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(37) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(38) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(39) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(40) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(41) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(43) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(45) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(46) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(47) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(48) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(49) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(50) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(51) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(52) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(53) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(54) E2515 Type parameter 'T' is not compatible with type 'TBase'
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1642_arg_ifoo
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: IFoo> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(24) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(25) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(26) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(31) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(32) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(33) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(34) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(35) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(36) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(37) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(38) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(39) E2514 Type parameter 'T' must support interface 'IFoo'
+=~ P.dpr(40) E2514 Type parameter 'T' must support interface 'IFoo'
+=~ P.dpr(41) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(42) E2514 Type parameter 'T' must support interface 'IFoo'
+=~ P.dpr(43) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(45) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(46) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(47) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(48) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(49) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(50) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(51) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(52) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(53) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(54) E2514 Type parameter 'T' must support interface 'IFoo'
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1642_arg_unmanaged
+@@ P.dpr
+program P;
+type
+  TBase = class end;
+  TDer = class(TBase) end;
+  TOther = class end;
+  IFoo = interface end;
+  IDer = interface(IFoo) end;
+  TImpl = class(TInterfacedObject, IFoo) end;
+  TDesc = class(TImpl) end;
+  TOnlyDer = class(TInterfacedObject, IDer) end;
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TE = (e1, e2);
+  TSetB = set of Byte;
+  TPlain = procedure;
+  TProcRef = reference to procedure;
+  TCR = class of TBase;
+  PInt = ^Integer;
+  TStat = array[0..1] of Integer;
+  TOb = object end;
+  TDefCtor = class constructor Create(A: Integer); end;
+  TG<T: unmanaged> = class end;
+var
+  V0: TG<TBase>;
+  V1: TG<TDer>;
+  V2: TG<TOther>;
+  V3: TG<IFoo>;
+  V4: TG<IDer>;
+  V5: TG<TImpl>;
+  V6: TG<TDesc>;
+  V7: TG<TOnlyDer>;
+  V8: TG<TRec>;
+  V9: TG<TRecS>;
+  V10: TG<Integer>;
+  V11: TG<Double>;
+  V12: TG<string>;
+  V13: TG<Variant>;
+  V14: TG<TE>;
+  V15: TG<TSetB>;
+  V16: TG<TPlain>;
+  V17: TG<TProcRef>;
+  V18: TG<TCR>;
+  V19: TG<PInt>;
+  V20: TG<Pointer>;
+  V21: TG<TStat>;
+  V22: TG<TOb>;
+  V23: TG<TDefCtor>;
+  V24: TG<TObject>;
+  V25: TG<TArray<Integer>>;
+  V26: TG<Int64>;
+  V27: TG<Boolean>;
+  V28: TG<Char>;
+  V29: TG<AnsiString>;
+  V30: TG<ShortString>;
+begin
+end.
+== P.dpr(27) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(28) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(33) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(36) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(37) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(41) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(49) E2668 Type parameter 'T' must be a unmanaged type
+== P.dpr(53) E2668 Type parameter 'T' must be a unmanaged type
+=~ P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
+
+### s1711_reference_to_position
+@@ P.dpr
+program P;
+type
+  TP = reference to procedure;
+var
+  R: TP;
+  reference: Integer;
+begin
+  reference := 1;
+end.
+
+### s1711_reference_in_var
+@@ P.dpr
+program P;
+var V: reference to procedure;
+begin
+end.
+== P.dpr(2) E2003 Undeclared identifier: 'reference'
+== P.dpr(2) E2029 Identifier expected but ';' found
+
+### s1711_reference_in_param
+@@ P.dpr
+program P;
+procedure Q(A: reference to procedure); begin end;
+begin
+end.
+== P.dpr(2) E2003 Undeclared identifier: 'reference'
+== P.dpr(2) E2029 ')' expected but 'PROCEDURE' found
+
+### s1711_reference_in_result
+@@ P.dpr
+program P;
+function Q: reference to procedure; begin end;
+begin
+end.
+== P.dpr(2) E2003 Undeclared identifier: 'reference'
+== P.dpr(2) E2029 Identifier expected but ';' found
+
+### s1711_reference_in_field
+@@ P.dpr
+program P;
+type
+  TC = class
+    F: reference to procedure;
+  end;
+begin
+end.
+== P.dpr(4) E2003 Undeclared identifier: 'reference'
+== P.dpr(4) E2029 Identifier expected but ';' found
+
+### s1711_reference_in_array
+@@ P.dpr
+program P;
+var A: array[0..1] of reference to procedure;
+begin
+end.
+== P.dpr(2) E2003 Undeclared identifier: 'reference'
+== P.dpr(2) E2029 Identifier expected but ';' found
+
+### s1711_reference_result_of_reference
+@@ P.dpr
+program P;
+type
+  TQ = reference to function: reference to procedure;
+begin
+end.
+== P.dpr(3) E2003 Undeclared identifier: 'reference'
+== P.dpr(3) E2029 Identifier expected but ';' found
+
+### s1711_reference_of_object
+@@ P.dpr
+program P;
+type
+  TP = reference to procedure of object;
+begin
+end.
+=~ P.dpr(3) E2029 ';' expected but 'OF' found
+
+### s1711_reference_calling_convention_ok
+@@ P.dpr
+program P;
+type
+  T1 = reference to procedure stdcall;
+  T2 = reference to function(A: Integer): Integer cdecl;
+begin
+end.
+
+### s1711_reference_run_after_semicolon
+@@ P.dpr
+program P;
+type
+  T = reference to procedure; stdcall;
+begin
+end.
+== P.dpr(3) E2029 '=' expected but ';' found
+
+### s1711_reference_nil_and_compare
+@@ P.dpr
+program P;
+type
+  TP = reference to procedure(A: Integer);
+  TF = reference to function: Integer;
+var R, R2: TP; F: TF; B: Boolean; U: IInterface;
+begin
+  R := nil;
+  B := Assigned(R);
+  B := R = nil;
+  B := R <> nil;
+  B := R = R2;
+  B := F = nil;
+  U := R;
+end.
+=~ P.dpr(9) E2035 Not enough actual parameters
+=~ P.dpr(10) E2035 Not enough actual parameters
+=~ P.dpr(11) E2035 Not enough actual parameters
+=~ P.dpr(12) E2015 Operator not applicable to this operand type
+=~ P.dpr(13) E2035 Not enough actual parameters
+
+### s1711_reference_vs_interface
+@@ P.dpr
+program P;
+type
+  IMyCallback = interface function Invoke: Integer; end;
+  TFuncInt = reference to function: Integer;
+var
+  Cb: IMyCallback; Fn: TFuncInt;
+begin
+  Fn := function: Integer begin Result := 42; end;
+  Cb := Fn;
+  Fn := Cb;
+end.
+=~ P.dpr(9) E2010 Incompatible types: 'IMyCallback' and 'Integer'
+== P.dpr(10) E2010 Incompatible types: 'TFuncInt' and 'IMyCallback'
+
+### s1711_class_lists_reference
+@@ P.dpr
+program P;
+uses System.SysUtils;
+type
+  TMy = class(TInterfacedObject, TProc)
+    procedure Invoke;
+  end;
+procedure TMy.Invoke; begin end;
+var P2: TProc;
+begin
+  P2 := TMy.Create;
+end.
+=~ P.dpr(10) E2010 Incompatible types: 'System.SysUtils.TProc' and 'TObject.Create'
+
+### s1711_class_lists_reference_typed
+@@ P.dpr
+program P;
+uses System.SysUtils;
+type
+  TMy = class(TInterfacedObject, TProc)
+    procedure Invoke;
+  end;
+procedure TMy.Invoke; begin end;
+var Pr: TProc; M: TMy;
+begin
+  M := TMy.Create;
+  Pr := M;
+  Pr();
+  Pr;
+end.
+
+### s1711_reference_conversions
+@@ P.dpr
+program P;
+uses System.SysUtils;
+type
+  TPlain = procedure(A: Integer);
+  TMeth = procedure(A: Integer) of object;
+  R = reference to procedure(A: Integer);
+  R2 = reference to procedure(A: Integer);
+  TC = class
+    procedure M(A: Integer);
+    class procedure CM(A: Integer);
+    class procedure SM(A: Integer); static;
+  end;
+procedure TC.M(A: Integer); begin end;
+class procedure TC.CM(A: Integer); begin end;
+class procedure TC.SM(A: Integer); begin end;
+procedure Glob(A: Integer); begin end;
+procedure GlobC(const A: Integer); begin end;
+procedure GlobV(var A: Integer); begin end;
+procedure GlobI(A: Int64); begin end;
+procedure GlobS(A: Integer); stdcall; begin end;
+var
+  X: R; Y: R2; PL: TPlain; MP: TMeth; Obj: TC; Z: TProc<Integer>;
+begin
+  X := Glob;
+  X := Obj.M;
+  X := TC.CM;
+  X := TC.SM;
+  X := PL;
+  X := MP;
+  X := Y;
+  Y := X;
+  X := GlobC;
+  X := GlobV;
+  X := GlobI;
+  X := GlobS;
+  PL := X;
+  MP := X;
+  Z := Glob;
+  Z := Obj.M;
+end.
+=~ P.dpr(32) E2010 Incompatible types: 'R' and 'Procedure'
+=~ P.dpr(33) E2010 Incompatible types: 'R' and 'Procedure'
+=~ P.dpr(34) E2010 Incompatible types: 'R' and 'Procedure'
+=~ P.dpr(35) E2010 Incompatible types: 'R' and 'Procedure'
+== P.dpr(36) E2010 Incompatible types: 'TPlain' and 'R'
+== P.dpr(37) E2010 Incompatible types: 'TMeth' and 'R'
+
+### s1711_reference_nested_routine
+@@ P.dpr
+program P;
+type
+  R = reference to procedure;
+  TF = reference to function: Integer;
+procedure Take(A: R); begin end;
+procedure Outer;
+  procedure Nested; begin end;
+  function NF: Integer; begin Result := 1; end;
+var X: R; F: TF; I: Integer;
+begin
+  X := Nested;
+  Take(Nested);
+  F := NF;
+  I := NF;
+end;
+begin
+end.
+== P.dpr(15) E2555 Cannot capture symbol 'Nested'
+
+### s1711_reference_overload_same_signature
+@@ P.dpr
+program P;
+type
+  TR1 = reference to procedure(A: Integer);
+  TR2 = reference to procedure(A: Integer);
+procedure H(A: TR2); begin end;
+procedure F(A: TR2); overload; begin end;
+var X: TR1;
+begin
+  H(X);
+  F(X);
+end.
+=~ P.dpr(10) E2250 There is no overloaded version of 'F' that can be called with these arguments
+
+### s1721_literal_basic
+@@ P.dpr
+program P;
+type
+  TProc1 = reference to procedure(X: Integer);
+  TFunc1 = reference to function(const S: string): Integer;
+var
+  P1: TProc1; F1: TFunc1;
+begin
+  P1 := procedure(X: Integer) begin Writeln(X); end;
+  F1 := function(const S: string): Integer begin Result := Length(S); end;
+  P1(42);
+  Writeln(F1('abc'));
+end.
+
+### s1721_literal_declarations_in_body
+@@ P.dpr
+program P;
+type
+  R = reference to procedure(A: Integer);
+var X: R;
+begin
+  X := procedure(A: Integer)
+       const K = 2;
+       type TI = Integer;
+       var V: TI;
+       procedure Inner; begin end;
+       begin V := A * K; Inner; end;
+end.
+
+### s1721_literal_label
+@@ P.dpr
+program P;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure
+       label L;
+       begin goto L; L: end;
+end.
+
+### s1721_literal_generic
+@@ P.dpr
+program P;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure<T> begin end;
+end.
+== P.dpr(5) E2029 Declaration expected but '<' found
+
+### s1721_literal_asm
+@@ P.dpr
+program P;
+type R = reference to procedure(A: Integer);
+var X: R;
+begin
+  X := procedure(A: Integer) asm end;
+end.
+=~ P.dpr(5) E2029 Declaration expected but 'ASM' found
+=~ P.dpr(5) E2226 Compilation terminated; too many errors
+
+### s1721_literal_function_no_result
+@@ P.dpr
+program P;
+type R = reference to function: Integer;
+var X: R;
+begin
+  X := function begin Result := 1; end;
+end.
+=~ P.dpr(5) E2023 Function needs result type
+
+### s1721_literal_inline
+@@ P.dpr
+program P;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure inline begin end;
+end.
+=~ P.dpr(5) E1030 Invalid compiler directive: 'INLINE'
+
+### s1721_literal_directives_ok
+@@ P.dpr
+program P;
+type
+  R1 = reference to function(ErrorCode: HRESULT): HRESULT stdcall;
+  R2 = reference to procedure;
+var X: R1; Y: R2;
+begin
+  X := function(ErrorCode: HRESULT): HRESULT stdcall begin Result := 0; end;
+  Y := procedure cdecl begin end;
+end.
+=~ P.dpr(8) E2010 Incompatible types: 'R2' and 'Procedure'
+
+### s1721_literal_directive_mismatch
+@@ P.dpr
+program P;
+type
+  R1 = reference to function: Integer;
+  R2 = reference to function: Integer stdcall;
+var X: R1; Y: R2;
+begin
+  X := function: Integer stdcall begin Result := 0; end;
+  Y := function: Integer begin Result := 0; end;
+end.
+=~ P.dpr(7) E2010 Incompatible types: 'R1' and 'Procedure'
+
+### s1721_literal_hint_directive
+@@ P.dpr
+program P;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure platform begin end;
+end.
+=~ P.dpr(5) E1030 Invalid compiler directive: 'PLATFORM'
+
+### s1721_literal_semicolon_before_directive
+@@ P.dpr
+program P;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure; stdcall begin end;
+end.
+== P.dpr(5) E2029 Declaration expected but ';' found
+
+### s1721_literal_only_reference
+@@ P.dpr
+program P;
+uses System.Classes;
+type TPlain = procedure(A: Integer);
+var E: TNotifyEvent; Pl: TPlain;
+procedure Take(AEvent: TNotifyEvent); begin end;
+begin
+  E := procedure(Sender: TObject) begin end;
+  Pl := procedure(A: Integer) begin end;
+  Take(procedure(Sender: TObject) begin end);
+end.
+=~ P.dpr(7) E2010 Incompatible types: 'System.Classes.TNotifyEvent' and 'Procedure'
+
+### s1721_literal_signature_mismatch
+@@ P.dpr
+program P;
+uses System.SysUtils;
+type
+  R = reference to procedure(A: Integer);
+  RF = reference to function: Integer;
+var X: R; Y: RF; Z: TProc<Integer>;
+begin
+  X := procedure begin end;
+  X := procedure(A: string) begin end;
+  X := function(A: Integer): Integer begin Result := 0; end;
+  Y := procedure begin end;
+  Z := procedure(A: Integer) begin end;
+  Z := procedure(A: Byte) begin end;
+end.
+=~ P.dpr(8) E2010 Incompatible types: 'R' and 'Procedure'
+
+### s1721_literal_overload
+@@ P.dpr
+program P;
+uses System.Classes, System.SysUtils;
+procedure Make(AEvent: TNotifyEvent = nil); overload; begin end;
+procedure Make(AProc: TProc); overload; begin end;
+procedure Take(AProc: TProc); overload; begin end;
+procedure Take(AProc: TProc<Integer>); overload; begin end;
+begin
+  Make(procedure begin end);
+  Make((procedure begin end));
+  Take(procedure(X: Integer) begin end);
+  Take(procedure begin end);
+end.
+
+### s1721_literal_result_does_not_choose
+@@ P.dpr
+program P;
+type
+  TFn = reference to function(X: Integer): Integer;
+  TPr = reference to function(X: Integer): string;
+procedure F4(X: TFn); overload; begin end;
+procedure F4(X: TPr); overload; begin end;
+begin
+  F4(function(X: Integer): string begin Result := ''; end);
+  F4(function(X: Integer): Integer begin Result := 0; end);
+end.
+
+### s1721_literal_inline_var
+@@ P.dpr
+program P;
+type
+  TA = class
+    OnlyA: Integer;
+  end;
+procedure Run;
+begin
+  var F := function: TA begin Result := nil; end;
+  var X: Integer;
+  X := F().OnlyA;
+  X := F.OnlyA;
+  X := F().Nope;
+  X := F.Nope;
+end;
+begin
+end.
+== P.dpr(12) E2003 Undeclared identifier: 'Nope'
+== P.dpr(13) E2003 Undeclared identifier: 'Nope'
+
+### s1721_literal_invoked_in_place
+@@ P.dpr
+program P;
+type
+  TA = class
+    B: Integer;
+  end;
+var X: Integer;
+begin
+  X := (function: TA begin Result := nil; end)().B;
+end.
+
+### s1721_literal_invoked_in_writeln
+@@ P.dpr
+program P;
+begin
+  Writeln(function: Integer begin Result := 7 end());
+end.
+== P.dpr(3) E2066 Missing operator or semicolon
+=~ P.dpr(3) E2054 Illegal type in Write/Writeln statement
+
+### s1721_call_or_value
+@@ P.dpr
+program P;
+type
+  TIntProc = reference to procedure(N: Integer);
+function GetShowMethod: TIntProc; begin Result := nil; end;
+var IP: TIntProc;
+begin
+  GetShowMethod;
+  GetShowMethod(3);
+  IP := GetShowMethod;
+  IP := GetShowMethod();
+  GetShowMethod()(3);
+end.
+== P.dpr(8) E2034 Too many actual parameters
+=~ P.dpr(9) E2010 Incompatible types: 'TIntProc' and 'Procedure'
+
+### s1721_variable_bare_call
+@@ P.dpr
+program P;
+type
+  TProc0 = reference to procedure;
+  TOw = class
+    F: TProc0;
+  end;
+var G: TProc0;
+procedure Loc(P: TProc0);
+var L: TProc0;
+begin
+  L;
+  P;
+  G;
+end;
+procedure Inl;
+var Obj: TOw;
+begin
+  var M: TProc0 := nil;
+  M;
+  var N: TProc0;
+  N;
+  var Q := G;
+  Q;
+  Obj.F;
+  M();
+  Obj.F();
+end;
+begin
+end.
+=~ P.dpr(19) E2014 Statement expected, but expression of type 'TProc0' found
+=~ P.dpr(21) E2014 Statement expected, but expression of type 'TProc0' found
+=~ P.dpr(23) E2014 Statement expected, but expression of type 'TProc0' found
+=~ P.dpr(24) E2014 Statement expected, but expression of type 'TProc0' found
+
+### s1731_capture_by_ref_ok
+@@ P.dpr
+program P;
+type
+  TFn = reference to function: Integer;
+function MakeCounter: TFn;
+var N: Integer;
+begin
+  N := 0;
+  Result := function: Integer
+            begin
+              Inc(N);
+              Result := N;
+            end;
+end;
+begin
+  Writeln(MakeCounter()());
+end.
+
+### s1731_capture_var_param
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(var V: Integer);
+var X: R;
+begin
+  X := procedure begin V := 1; end;
+end;
+begin
+end.
+== P.dpr(6) E2555 Cannot capture symbol 'V'
+
+### s1731_capture_out_param
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(out V: Integer);
+var X: R;
+begin
+  V := 0;
+  X := procedure begin V := 1; end;
+end;
+begin
+end.
+== P.dpr(7) E2555 Cannot capture symbol 'V'
+
+### s1731_capture_untyped_const
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(const U);
+var X: R;
+begin
+  X := procedure begin if @U <> nil then; end;
+end;
+begin
+end.
+== P.dpr(6) E2555 Cannot capture symbol 'U'
+
+### s1731_capture_open_array
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(const A: array of Integer);
+var X: R;
+begin
+  X := procedure begin Writeln(A[0]); end;
+end;
+begin
+end.
+== P.dpr(6) E2555 Cannot capture symbol 'A'
+
+### s1731_capture_open_array_value
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(A: array of Integer);
+var X: R;
+begin
+  X := procedure begin Writeln(A[0]); end;
+end;
+begin
+end.
+== P.dpr(6) E2555 Cannot capture symbol 'A'
+
+### s1731_capture_open_array_const
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(const A: array of const);
+var X: R;
+begin
+  X := procedure begin Writeln(Length(A)); end;
+end;
+begin
+end.
+== P.dpr(6) E2555 Cannot capture symbol 'A'
+
+### s1731_capture_value_and_const_ok
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(V: Integer; const C: Integer; const S: string);
+var X: R;
+begin
+  X := procedure begin V := V + C + Length(S); end;
+end;
+begin
+end.
+
+### s1731_capture_self_class
+@@ P.dpr
+program P;
+type
+  R = reference to procedure;
+  TC = class
+    F: Integer;
+    procedure M;
+    class procedure CM;
+  end;
+procedure TC.M;
+var X: R;
+begin
+  X := procedure begin F := 1; end;
+end;
+class procedure TC.CM;
+var X: R;
+begin
+  X := procedure begin Writeln(ClassName); end;
+end;
+begin
+end.
+
+### s1731_capture_self_record
+@@ P.dpr
+program P;
+type
+  R = reference to procedure;
+  TRec = record
+    F: Integer;
+    procedure M;
+  end;
+procedure TRec.M;
+var X: R;
+begin
+  X := procedure begin F := 1; end;
+end;
+begin
+end.
+=~ P.dpr(12) E2555 Cannot capture symbol 'Self'
+
+### s1731_capture_self_record_explicit
+@@ P.dpr
+program P;
+type
+  R = reference to procedure;
+  TRec = record
+    F: Integer;
+    procedure M;
+  end;
+procedure TRec.M;
+var X: R;
+begin
+  X := procedure begin Self.F := 1; end;
+end;
+begin
+end.
+=~ P.dpr(11) E2555 Cannot capture symbol 'Self'
+
+### s1731_capture_self_object
+@@ P.dpr
+program P;
+type
+  R = reference to procedure;
+  TOb = object
+    F: Integer;
+    procedure M;
+  end;
+procedure TOb.M;
+var X: R;
+begin
+  X := procedure begin F := 1; end;
+end;
+begin
+end.
+=~ P.dpr(12) E2555 Cannot capture symbol 'Self'
+
+### s1731_capture_result
+@@ P.dpr
+program P;
+type R = reference to procedure;
+function Q: Integer;
+var X: R;
+begin
+  X := procedure begin Result := 1; end;
+  Result := 0;
+end;
+begin
+end.
+=~ P.dpr(6) E2555 Cannot capture symbol 'Result'
+
+### s1731_own_result
+@@ P.dpr
+program P;
+type RB = reference to function: Boolean;
+function Q: string;
+var X: RB;
+begin
+  X := function: Boolean begin Result := True; end;
+  Result := '';
+end;
+begin
+end.
+
+### s1731_result_in_procedure
+@@ P.dpr
+program P;
+uses System.Classes;
+type
+  R = reference to procedure;
+  TC = class
+    FR: TList;
+    property Result: TList read FR;
+    procedure M;
+  end;
+procedure TC.M;
+var X: R;
+begin
+  X := procedure begin Result.Clear; end;
+end;
+begin
+end.
+
+### s1731_result_in_procedure_bogus
+@@ P.dpr
+program P;
+uses System.Classes;
+type
+  R = reference to procedure;
+  TC = class
+    FR: TList;
+    property Result: TList read FR;
+    procedure M;
+  end;
+procedure TC.M;
+var X: R;
+begin
+  X := procedure begin Result.Bogus; end;
+end;
+begin
+end.
+== P.dpr(13) E2003 Undeclared identifier: 'Bogus'
+
+### s1731_nested_routine_var_param_ok
+@@ P.dpr
+program P;
+procedure Q(var V: Integer);
+  procedure N; begin V := 1; end;
+begin
+  N;
+end;
+begin
+end.
+
+### s1731_literal_in_literal_var_param
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q(var V: Integer);
+var X: R;
+begin
+  X := procedure
+       var Y: R;
+       begin
+         Y := procedure begin V := 1; end;
+       end;
+end;
+begin
+end.
+== P.dpr(9) E2555 Cannot capture symbol 'V'
+
+### s1731_literal_own_var_param_ok
+@@ P.dpr
+program P;
+type R = reference to procedure(var V: Integer);
+procedure Q;
+var X: R;
+begin
+  X := procedure(var V: Integer)
+       procedure Inner; begin V := 2; end;
+       begin V := 1; Inner; end;
+end;
+begin
+end.
+
+### s1731_result_param_named
+@@ P.dpr
+program P;
+type RF = reference to function(Result: Integer): Integer;
+var F: RF;
+begin
+  F := function(Result: Integer): Integer begin end;
+end.
+== P.dpr(5) E2004 Identifier redeclared: 'Result'
+
+### s1731_result_param_named_with_local
+@@ P.dpr
+program P;
+type RF = reference to function(Result: Integer): Integer;
+var F: RF;
+begin
+  F := function(Result: Integer): Integer
+       var X: Integer;
+       begin
+       end;
+end.
+== P.dpr(6) E2004 Identifier redeclared: 'Result'
+
+### s1731_result_param_in_procedure_literal
+@@ P.dpr
+program P;
+type RP = reference to procedure(Result: Integer);
+var F: RP;
+begin
+  F := procedure(Result: Integer) begin end;
+end.
+
+### s1731_loop_var_capture
+@@ P.dpr
+program P;
+type RF = reference to function: Integer;
+var A: array[0..2] of RF; I: Integer;
+begin
+  for I := 0 to 2 do
+    A[I] := function: Integer begin Result := I; end;
+end.
+
+### s1731_sibling_locals
+@@ P.dpr
+program P;
+type R = reference to procedure;
+procedure Q;
+var A, B: R;
+begin
+  A := procedure var LSer: Integer; begin LSer := 1; end;
+  B := procedure var LSer: string; begin LSer := ''; end;
+end;
+begin
+end.

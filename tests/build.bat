@@ -38,6 +38,10 @@ call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 cd /d "%~dp0"
 
 set SUITES=ParserSmoke ResilienceSmoke StagedParseSmoke DProjSmoke SemaSmoke SemaTypeSmoke SemaXTypeSmoke SemaOverloadSmoke ConvSmoke SemaProjectSmoke SemaNavSmoke DfmSmoke SemaCompleteSmoke AsyncSmoke UnitListSmoke NavHistorySmoke DemoSettingsSmoke DcuSmoke FormatSmoke UsesEditSmoke SymbolEditSmoke UnusedScenarioSmoke WarningsSmoke HintDirectiveSmoke DeclWarnSmoke StrConvSmoke IntWarnSmoke UnusedHintSmoke FlowWarnSmoke StmtWarnSmoke TailWarnSmoke WarnThreadsSmoke WarnLightSmoke WarnSettingsSmoke WarnBreadthSmoke
+rem The spec coverage suites (2026-12): one group of spec chapters each - g1
+rem 01 and B, g2 02-04, g3 05-06, g4 07-10, g5 11-14, g6 15-17, g7 18-20 and C.
+rem Expected rows are dcc 37.0's; the PasTree defects they found are left out.
+set SUITES=%SUITES% SpecCov_g1_Cond SpecCov_g1_Lex SpecCov_g1_Fuzz SpecCov_g2_Sema SpecCov_g2_Parser SpecCov_g2_Fuzz SpecCov_g2_SemaFuzz SpecCov_g2_Depth SpecCov_g3_Sema SpecCov_g3_Parse SpecCov_g4_Sema SpecCov_g4_Parser SpecCov_g5_Probes SpecCov_g5_Mutants SpecCov_g6_Sema SpecCov_g6_Fuzz SpecCov_g7_Diag SpecCov_g7_Parser
 set DCU32=%~dp0..\out\dcu\win32
 if not exist out mkdir out
 if not exist "%DCU32%" mkdir "%DCU32%"

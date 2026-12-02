@@ -1,0 +1,2873 @@
+### c532_ok -H-
+@@ c532_ok.dpr
+program c532_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of
+    1, 2: I := 3;
+    3..5: I := 4;
+  else
+    I := 0;
+  end;
+end;
+begin end.
+
+### c532_dup_label -H-
+@@ c532_dup_label.dpr
+program c532_dup_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ; 1: ; end;
+end;
+begin end.
+== c532_dup_label.dpr(20) E2030 Duplicate case label
+
+### c532_overlap_range -H-
+@@ c532_overlap_range.dpr
+program c532_overlap_range;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1..5: ; 3..7: ; end;
+end;
+begin end.
+== c532_overlap_range.dpr(20) E2030 Duplicate case label
+
+### c532_reversed_range -H-
+@@ c532_reversed_range.dpr
+program c532_reversed_range;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 5..1: ; end;
+end;
+begin end.
+== c532_reversed_range.dpr(20) E2011 Low bound exceeds high bound
+
+### c532_typed_const_label -H-
+@@ c532_typed_const_label.dpr
+program c532_typed_const_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of KTC: ; end;
+end;
+begin end.
+== c532_typed_const_label.dpr(20) E2026 Constant expression expected
+
+### c532_const_label -H-
+@@ c532_const_label.dpr
+program c532_const_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of KI: ; KI + 1: ; end;
+end;
+begin end.
+
+### c532_enum_int_label -H-
+@@ c532_enum_int_label.dpr
+program c532_enum_int_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case E of 1: ; end;
+end;
+begin end.
+== c532_enum_int_label.dpr(20) E2010 Incompatible types: 'TE' and 'Integer'
+
+### c532_char_string_label -H-
+@@ c532_char_string_label.dpr
+program c532_char_string_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Ch of 'ab': ; end;
+end;
+begin end.
+== c532_char_string_label.dpr(20) E2010 Incompatible types: 'Char' and 'string'
+
+### c532_byte_300 -H-
+@@ c532_byte_300.dpr
+program c532_byte_300;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case B of 300: ; end;
+end;
+begin end.
+== c532_byte_300.dpr(20) E1012 Constant expression violates subrange bounds
+
+### c532_word_neg -H-
+@@ c532_word_neg.dpr
+program c532_word_neg;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case W of -1: ; end;
+end;
+begin end.
+== c532_word_neg.dpr(20) E1012 Constant expression violates subrange bounds
+
+### c532_shortint_200 -H-
+@@ c532_shortint_200.dpr
+program c532_shortint_200;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case SI of 200: ; end;
+end;
+begin end.
+== c532_shortint_200.dpr(20) E1012 Constant expression violates subrange bounds
+
+### c532_i64_big -H-
+@@ c532_i64_big.dpr
+program c532_i64_big;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I64 of 5000000000: ; end;
+end;
+begin end.
+== c532_i64_big.dpr(20) W1012 Constant expression violates subrange bounds
+
+### c532_u64_big -H-
+@@ c532_u64_big.dpr
+program c532_u64_big;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case U64 of 5000000000: ; -1: ; end;
+end;
+begin end.
+== c532_u64_big.dpr(20) W1012 Constant expression violates subrange bounds
+
+### c532_card_4e9 -H-
+@@ c532_card_4e9.dpr
+program c532_card_4e9;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Card of 4000000000: ; end;
+end;
+begin end.
+
+### c532_subrange_20 -H-
+@@ c532_subrange_20.dpr
+program c532_subrange_20;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Sub of 20: ; end;
+end;
+begin end.
+== c532_subrange_20.dpr(20) E1012 Constant expression violates subrange bounds
+== c532_subrange_20.dpr(20) W1018 Case label outside of range of case expression
+
+### c532_subrange_300 -H-
+@@ c532_subrange_300.dpr
+program c532_subrange_300;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Sub of 300: ; end;
+end;
+begin end.
+== c532_subrange_300.dpr(20) E1012 Constant expression violates subrange bounds
+== c532_subrange_300.dpr(20) W1018 Case label outside of range of case expression
+
+### c532_subrange_266 -H-
+@@ c532_subrange_266.dpr
+program c532_subrange_266;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Sub of 266: ; end;
+end;
+begin end.
+== c532_subrange_266.dpr(20) E1012 Constant expression violates subrange bounds
+
+### c532_subrange_neg20 -H-
+@@ c532_subrange_neg20.dpr
+program c532_subrange_neg20;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Sub of -20: ; end;
+end;
+begin end.
+== c532_subrange_neg20.dpr(20) E1012 Constant expression violates subrange bounds
+== c532_subrange_neg20.dpr(20) W1018 Case label outside of range of case expression
+
+### c532_subrange_range -H-
+@@ c532_subrange_range.dpr
+program c532_subrange_range;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Sub of 5..20: ; end;
+end;
+begin end.
+== c532_subrange_range.dpr(20) E1012 Constant expression violates subrange bounds
+== c532_subrange_range.dpr(20) W1018 Case label outside of range of case expression
+
+### c532_selector_string -H-
+@@ c532_selector_string.dpr
+program c532_selector_string;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case S of 'a': ; end;
+end;
+begin end.
+== c532_selector_string.dpr(20) E2001 Ordinal type required
+
+### c532_selector_real -H-
+@@ c532_selector_real.dpr
+program c532_selector_real;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case R of 1: ; end;
+end;
+begin end.
+== c532_selector_real.dpr(20) E2001 Ordinal type required
+
+### c532_selector_variant -H-
+@@ c532_selector_variant.dpr
+program c532_selector_variant;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case V of 1: ; end;
+end;
+begin end.
+
+### c532_selector_char_consts -H-
+@@ c532_selector_char_consts.dpr
+program c532_selector_char_consts;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case 'a' of 'a': ; end;
+  case #65 of 'A': ; end;
+  case ^A of #1: ; end;
+  case ('a') of 'a': ; end;
+  case KCh of 'a': ; end;
+end;
+begin end.
+
+### c532_selector_charlike_consts_ok -H-
+@@ c532_selector_charlike_consts_ok.dpr
+program c532_selector_charlike_consts_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KA of 'A': ; end;
+  case KQ of '''': ; end;
+end;
+begin end.
+
+### c532_selector_str_ab -H-
+@@ c532_selector_str_ab.dpr
+program c532_selector_str_ab;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case 'ab' of 'a': ; end;
+end;
+begin end.
+== c532_selector_str_ab.dpr(20) E2001 Ordinal type required
+
+### c532_selector_str_empty -H-
+@@ c532_selector_str_empty.dpr
+program c532_selector_str_empty;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case '' of 'a': ; end;
+end;
+begin end.
+== c532_selector_str_empty.dpr(20) E2001 Ordinal type required
+
+### c532_selector_const_ab -H-
+@@ c532_selector_const_ab.dpr
+program c532_selector_const_ab;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KS2 of 'a': ; end;
+end;
+begin end.
+== c532_selector_const_ab.dpr(20) E2001 Ordinal type required
+
+### c532_selector_const_empty -H-
+@@ c532_selector_const_empty.dpr
+program c532_selector_const_empty;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KE of 'a': ; end;
+end;
+begin end.
+== c532_selector_const_empty.dpr(20) E2001 Ordinal type required
+
+### c532_selector_const_paren_ab -H-
+@@ c532_selector_const_paren_ab.dpr
+program c532_selector_const_paren_ab;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KP of 'a': ; end;
+end;
+begin end.
+== c532_selector_const_paren_ab.dpr(20) E2001 Ordinal type required
+
+### c532_selector_const_concat -H-
+@@ c532_selector_const_concat.dpr
+program c532_selector_const_concat;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KC of 'a': ; end;
+end;
+begin end.
+== c532_selector_const_concat.dpr(20) E2001 Ordinal type required
+
+### c532_selector_const_hash2 -H-
+@@ c532_selector_const_hash2.dpr
+program c532_selector_const_hash2;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case KH of 'a': ; end;
+end;
+begin end.
+== c532_selector_const_hash2.dpr(20) E2001 Ordinal type required
+
+### c532_selector_string_var -H-
+@@ c532_selector_string_var.dpr
+program c532_selector_string_var;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case S of 'a': ; end;
+end;
+begin end.
+== c532_selector_string_var.dpr(20) E2001 Ordinal type required
+
+### c532_selector_boolean -H-
+@@ c532_selector_boolean.dpr
+program c532_selector_boolean;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case BO of True: ; False: ; end;
+end;
+begin end.
+
+### c532_selector_ansichar -H-
+@@ c532_selector_ansichar.dpr
+program c532_selector_ansichar;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case AC of 'a': ; end;
+  case WC of 'a': ; end;
+end;
+begin end.
+
+### c532_selector_pointer -H-
+@@ c532_selector_pointer.dpr
+program c532_selector_pointer;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var P: Pointer;
+begin
+  case P of nil: ; end;
+end;
+begin end.
+== c532_selector_pointer.dpr(20) E2001 Ordinal type required
+
+### c532_selector_object -H-
+@@ c532_selector_object.dpr
+program c532_selector_object;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case O of nil: ; end;
+end;
+begin end.
+== c532_selector_object.dpr(20) E2001 Ordinal type required
+
+### c532_selector_int64_ok -H-
+@@ c532_selector_int64_ok.dpr
+program c532_selector_int64_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I64 of 1: ; 2..3: ; end;
+end;
+begin end.
+
+### c532_selector_expr -H-
+@@ c532_selector_expr.dpr
+program c532_selector_expr;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I + 1 of 1: ; end;
+  case Ord(Ch) of 65: ; end;
+end;
+begin end.
+
+### c532_empty_else_ok -H-
+@@ c532_empty_else_ok.dpr
+program c532_empty_else_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ; else end;
+  case I of 1: S := 'a'; else ; end;
+end;
+begin end.
+
+### c532_else_list -H-
+@@ c532_else_list.dpr
+program c532_else_list;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ; else S := 'a'; S := 'b'; end;
+end;
+begin end.
+
+### c532_otherwise -H- first
+@@ c532_otherwise.dpr
+program c532_otherwise;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ; otherwise S := 'a' end;
+end;
+begin end.
+== c532_otherwise.dpr(20) E2003 Undeclared identifier: 'otherwise'
+
+### c532_no_colon -H-
+@@ c532_no_colon.dpr
+program c532_no_colon;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1 S := 'a'; end;
+end;
+begin end.
+== c532_no_colon.dpr(20) E2029 ',' or ':' expected but identifier 'S' found
+
+### c532_label_nonconst -H-
+@@ c532_label_nonconst.dpr
+program c532_label_nonconst;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of J: ; end;
+end;
+begin end.
+== c532_label_nonconst.dpr(20) E2026 Constant expression expected
+
+### c532_nested_case_else -H-
+@@ c532_nested_case_else.dpr
+program c532_nested_case_else;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: case J of 1: ; else S := 'a' end; else S := 'b' end;
+end;
+begin end.
+
+### c532_labels_trailing_comma -H-
+@@ c532_labels_trailing_comma.dpr
+program c532_labels_trailing_comma;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1,: ; end;
+end;
+begin end.
+== c532_labels_trailing_comma.dpr(20) E2029 Expression expected but ':' found
+
+### c532_label_missing_range_hi -H-
+@@ c532_label_missing_range_hi.dpr
+program c532_label_missing_range_hi;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1..: ; end;
+end;
+begin end.
+== c532_label_missing_range_hi.dpr(20) E2029 Expression expected but ':' found
+
+### c532_neg_labels -H-
+@@ c532_neg_labels.dpr
+program c532_neg_labels;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of -1: ; -5..-3: ; end;
+end;
+begin end.
+
+### c532_dup_chars -H-
+@@ c532_dup_chars.dpr
+program c532_dup_chars;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case Ch of 'a'..'z': ; 'm': ; end;
+end;
+begin end.
+== c532_dup_chars.dpr(20) E2030 Duplicate case label
+
+### c532_dup_enum -H-
+@@ c532_dup_enum.dpr
+program c532_dup_enum;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case E of ea, eb: ; eb: ; end;
+end;
+begin end.
+== c532_dup_enum.dpr(20) E2030 Duplicate case label
+
+### c532_const_selector_unreachable -H-
+@@ c532_const_selector_unreachable.dpr
+program c532_const_selector_unreachable;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case 3 of 1: ; 3: ; end;
+end;
+begin end.
+
+### c532_label_expr -H-
+@@ c532_label_expr.dpr
+program c532_label_expr;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1 + 1: ; Ord('a'): ; High(Byte): ; end;
+end;
+begin end.
+
+### c532_label_sizeof -H-
+@@ c532_label_sizeof.dpr
+program c532_label_sizeof;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of SizeOf(Integer): ; end;
+end;
+begin end.
+
+### c532_label_func_call -H-
+@@ c532_label_func_call.dpr
+program c532_label_func_call;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of TOb.CF: ; end;
+end;
+begin end.
+== c532_label_func_call.dpr(20) E2026 Constant expression expected
+
+### c541_cond_int -H-
+@@ c541_cond_int.dpr
+program c541_cond_int;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if I then 1 else 2;
+end;
+begin end.
+== c541_cond_int.dpr(20) E2012 Type of expression must be BOOLEAN
+
+### c541_cond_string -H-
+@@ c541_cond_string.dpr
+program c541_cond_string;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if S then 1 else 2;
+end;
+begin end.
+== c541_cond_string.dpr(20) E2012 Type of expression must be BOOLEAN
+
+### c541_cond_bytebool -H-
+@@ c541_cond_bytebool.dpr
+program c541_cond_bytebool;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var BB: ByteBool;
+begin
+  I := if BB then 1 else 2;
+end;
+begin end.
+== c541_cond_bytebool.dpr(20) W1036 Variable 'BB' might not have been initialized
+
+### c541_cond_variant -H-
+@@ c541_cond_variant.dpr
+program c541_cond_variant;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if V then 1 else 2;
+end;
+begin end.
+
+### c541_const_not_const -H-
+@@ c541_const_not_const.dpr
+program c541_const_not_const;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := 1;
+end;
+begin end.
+
+### c541_same_types_ok -H-
+@@ c541_same_types_ok.dpr
+program c541_same_types_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if BO then 1 else 2;
+  S := if BO then 'a' else 'b';
+  R := if BO then R else R;
+  Ch := if BO then Ch else 'x';
+end;
+begin end.
+
+### c541_bool_ok -H-
+@@ c541_bool_ok.dpr
+program c541_bool_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  BO := if BO then True else False;
+end;
+begin end.
+
+### c541_int_mix_ok -H-
+@@ c541_int_mix_ok.dpr
+program c541_int_mix_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  W := if BO then B else W;
+  I64 := if BO then 1 else I64;
+end;
+begin end.
+
+### c541_prec_ok -H-
+@@ c541_prec_ok.dpr
+program c541_prec_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := 1 + if BO then 10 else 20;
+  I := -if BO then 1 else 2;
+  I := (if BO then 1 else 2) + 3;
+  I := if BO then 1 else 2 + 3;
+end;
+begin end.
+
+### c541_nested_ok -H-
+@@ c541_nested_ok.dpr
+program c541_nested_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if BO then if BO then 1 else 2 else 3;
+  I := if BO then 1 else if BO then 2 else 3;
+end;
+begin end.
+
+### c541_no_else -H- first
+@@ c541_no_else.dpr
+program c541_no_else;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if BO then 1;
+end;
+begin end.
+== c541_no_else.dpr(20) E2029 'ELSE' expected but ';' found
+
+### c541_arg_position -H-
+@@ c541_arg_position.dpr
+program c541_arg_position;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Writeln(if BO then 1 else 2);
+end;
+begin end.
+
+### c541_nil_ok -H-
+@@ c541_nil_ok.dpr
+program c541_nil_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  O := if BO then nil else O;
+end;
+begin end.
+
+### c541_arrays_ok -H- rtl
+@@ c541_arrays_ok.dpr
+program c541_arrays_ok;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var A, A2: TArray<Integer>;
+begin
+  A := if BO then A else A2;
+end;
+begin end.
+
+### c541_string_char_literal -H-
+@@ c541_string_char_literal.dpr
+program c541_string_char_literal;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  S := if BO then 'a' else 'bc';
+end;
+begin end.
+
+### c541_stmt_position_if_then_else -H-
+@@ c541_stmt_position_if_then_else.dpr
+program c541_stmt_position_if_then_else;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  if BO then I := 1 else I := 2;
+end;
+begin end.
+
+### c561_break_outside -H-
+@@ c561_break_outside.dpr
+program c561_break_outside;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Break;
+end;
+begin end.
+== c561_break_outside.dpr(20) E2097 BREAK or CONTINUE outside of loop
+
+### c562_continue_outside -H-
+@@ c562_continue_outside.dpr
+program c562_continue_outside;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Continue;
+end;
+begin end.
+== c562_continue_outside.dpr(20) E2097 BREAK or CONTINUE outside of loop
+
+### c561_break_in_loops -H-
+@@ c561_break_in_loops.dpr
+program c561_break_in_loops;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do Break;
+  while BO do Break;
+  repeat Break until BO;
+  for var X in [1] do Break;
+end;
+begin end.
+== c561_break_in_loops.dpr(20) W1019 For loop control variable must be simple local variable
+
+### c562_continue_in_loops -H-
+@@ c562_continue_in_loops.dpr
+program c562_continue_in_loops;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do Continue;
+  while BO do Continue;
+  repeat Continue until BO;
+  for var X in [1] do Continue;
+end;
+begin end.
+== c562_continue_in_loops.dpr(20) W1019 For loop control variable must be simple local variable
+
+### c56_break_through_case_with_if -H-
+@@ c56_break_through_case_with_if.dpr
+program c56_break_through_case_with_if;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do case I of 0: Break; else Continue end;
+  for I := 1 to 2 do with Rc do Break;
+  for I := 1 to 2 do if BO then Break else Continue;
+  for I := 1 to 2 do begin Break end;
+end;
+begin end.
+== c56_break_through_case_with_if.dpr(20) W1019 For loop control variable must be simple local variable
+== c56_break_through_case_with_if.dpr(21) W1019 For loop control variable must be simple local variable
+== c56_break_through_case_with_if.dpr(22) W1019 For loop control variable must be simple local variable
+== c56_break_through_case_with_if.dpr(23) W1019 For loop control variable must be simple local variable
+
+### c56_break_in_anon -H- rtl
+@@ c56_break_in_anon.dpr
+program c56_break_in_anon;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do begin var P: TProc := procedure begin Break end; end;
+end;
+begin end.
+== c56_break_in_anon.dpr(21) E2097 BREAK or CONTINUE outside of loop
+== c56_break_in_anon.dpr(21) W1019 For loop control variable must be simple local variable
+
+### c56_continue_in_anon -H- rtl
+@@ c56_continue_in_anon.dpr
+program c56_continue_in_anon;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do begin var P: TProc := procedure begin Continue end; end;
+end;
+begin end.
+== c56_continue_in_anon.dpr(21) E2097 BREAK or CONTINUE outside of loop
+== c56_continue_in_anon.dpr(21) W1019 For loop control variable must be simple local variable
+
+### c56_break_in_finally_loop -H-
+@@ c56_break_in_finally_loop.dpr
+program c56_break_in_finally_loop;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do
+    try
+      Inc(J);
+    finally
+      Break;
+    end;
+end;
+begin end.
+== c56_break_in_finally_loop.dpr(20) W1019 For loop control variable must be simple local variable
+== c56_break_in_finally_loop.dpr(24) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+
+### c56_break_in_finally_noloop -H-
+@@ c56_break_in_finally_noloop.dpr
+program c56_break_in_finally_noloop;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  try
+    Inc(J);
+  finally
+    Break;
+  end;
+end;
+begin end.
+== c56_break_in_finally_noloop.dpr(23) E2097 BREAK or CONTINUE outside of loop
+
+### c56_exit_in_finally -H-
+@@ c56_exit_in_finally.dpr
+program c56_exit_in_finally;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  try
+    Inc(J);
+  finally
+    Exit;
+  end;
+end;
+begin end.
+== c56_exit_in_finally.dpr(23) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+
+### c56_exit_in_except_ok -H-
+@@ c56_exit_in_except_ok.dpr
+program c56_exit_in_except_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  try
+    Inc(J);
+  except
+    Exit;
+  end;
+end;
+begin end.
+
+### c56_continue_in_finally -H-
+@@ c56_continue_in_finally.dpr
+program c56_continue_in_finally;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  for I := 1 to 2 do
+    try
+      Inc(J);
+    finally
+      Continue;
+    end;
+end;
+begin end.
+== c56_continue_in_finally.dpr(20) W1019 For loop control variable must be simple local variable
+== c56_continue_in_finally.dpr(24) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+
+### c56_sysexit_in_finally_func -H- rtl
+@@ c56_sysexit_in_finally_func.dpr
+program c56_sysexit_in_finally_func;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  try
+    Inc(J);
+  finally
+    System.Exit(2);
+  end;
+end;
+begin end.
+== c56_sysexit_in_finally_func.dpr(24) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+
+### c56_own_break -H-
+@@ c56_own_break.dpr
+program c56_own_break;
+procedure Break; begin end;
+var I: Integer;
+begin
+  for I := 1 to 2 do Break;
+  Break;
+end.
+
+### c56_var_break -H-
+@@ c56_var_break.dpr
+program c56_var_break;
+var Break: Integer;
+begin
+  Break := 1;
+end.
+
+### c56_system_break_past_own -H- rtl
+@@ c56_system_break_past_own.dpr
+program c56_system_break_past_own;
+procedure Break; begin end;
+var I: Integer;
+begin
+  System.Break;
+  for I := 1 to 2 do System.Break;
+end.
+== c56_system_break_past_own.dpr(5) E2097 BREAK or CONTINUE outside of loop
+
+### c56_own_exit_n -H-
+@@ c56_own_exit_n.dpr
+program c56_own_exit_n;
+procedure Exit(N: Integer); begin end;
+function F: Integer;
+begin
+  Exit(5);
+  Result := 1;
+end;
+begin end.
+
+### c56_own_exit_ab -H-
+@@ c56_own_exit_ab.dpr
+program c56_own_exit_ab;
+procedure Exit(A, B: Integer); begin end;
+function F: Integer;
+begin
+  Exit(1, 2);
+  Result := 1;
+end;
+begin end.
+
+### c563_exit_proc_value -H-
+@@ c563_exit_proc_value.dpr
+program c563_exit_proc_value;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Exit(1);
+end;
+begin end.
+== c563_exit_proc_value.dpr(20) E2025 Procedure cannot have a result type
+
+### c563_exit_proc_empty -H-
+@@ c563_exit_proc_empty.dpr
+program c563_exit_proc_empty;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Exit();
+  Exit;
+end;
+begin end.
+
+### c563_exit_two_args -H- first
+@@ c563_exit_two_args.dpr
+program c563_exit_two_args;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit(1, 2);
+end;
+begin end.
+== c563_exit_two_args.dpr(20) E2029 ')' expected but ',' found
+
+### c563_exit_three_args -H- first
+@@ c563_exit_three_args.dpr
+program c563_exit_three_args;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit(1, 2, 3);
+end;
+begin end.
+== c563_exit_three_args.dpr(20) E2029 ')' expected but ',' found
+
+### c563_exit_paren_two -H- first
+@@ c563_exit_paren_two.dpr
+program c563_exit_paren_two;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit((1), 2);
+end;
+begin end.
+== c563_exit_paren_two.dpr(20) E2029 ')' expected but ',' found
+
+### c563_exit_sys_two -H- first rtl
+@@ c563_exit_sys_two.dpr
+program c563_exit_sys_two;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  System.Exit(1, 2);
+end;
+begin end.
+== c563_exit_sys_two.dpr(21) E2029 ')' expected but ',' found
+
+### c563_exit_no_comma -H- first
+@@ c563_exit_no_comma.dpr
+program c563_exit_no_comma;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit(1 2);
+end;
+begin end.
+== c563_exit_no_comma.dpr(20) E2066 Missing operator or semicolon
+
+### c563_exit_two_args_proc -H-
+@@ c563_exit_two_args_proc.dpr
+program c563_exit_two_args_proc;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Exit(1, 2);
+end;
+begin end.
+== c563_exit_two_args_proc.dpr(20) E2025 Procedure cannot have a result type
+
+### c563_exit_in_ctor -H- rtl
+@@ c563_exit_in_ctor.dpr
+program c563_exit_in_ctor;
+type T = class public constructor Create; destructor Destroy; override; end;
+constructor T.Create; begin Exit(1); end;
+destructor T.Destroy; begin Exit(1); end;
+begin end.
+== c563_exit_in_ctor.dpr(3) E2025 Procedure cannot have a result type
+== c563_exit_in_ctor.dpr(4) E2025 Procedure cannot have a result type
+
+### c563_exit_in_anon_proc -H- rtl
+@@ c563_exit_in_anon_proc.dpr
+program c563_exit_in_anon_proc;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  var P: TProc := procedure begin Exit(1) end;
+end;
+begin end.
+== c563_exit_in_anon_proc.dpr(21) E2025 Procedure cannot have a result type
+
+### c563_exit_in_anon_func -H- rtl
+@@ c563_exit_in_anon_func.dpr
+program c563_exit_in_anon_func;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  var F: TFunc<Integer> := function: Integer begin Exit(1) end;
+end;
+begin end.
+
+### c563_exit_nested_proc_in_func -H-
+@@ c563_exit_nested_proc_in_func.dpr
+program c563_exit_nested_proc_in_func;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer; procedure In1; begin Exit(1); end;
+begin
+  In1;
+end;
+begin end.
+== c563_exit_nested_proc_in_func.dpr(18) E2025 Procedure cannot have a result type
+
+### c563_exit_in_main -H-
+@@ c563_exit_in_main.dpr
+program c563_exit_in_main;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+begin
+  Exit(1);
+end.
+== c563_exit_in_main.dpr(19) E2025 Procedure cannot have a result type
+
+### c563_exit_class_function -H-
+@@ c563_exit_class_function.dpr
+program c563_exit_class_function;
+type T = class class function CF: Integer; end;
+class function T.CF: Integer; begin Exit(1); end;
+begin end.
+
+### c563_exit_func_value_ok -H-
+@@ c563_exit_func_value_ok.dpr
+program c563_exit_func_value_ok;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit(1);
+end;
+begin end.
+
+### c563_exit_func_noarg -H-
+@@ c563_exit_func_noarg.dpr
+program c563_exit_func_noarg;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+function F: Integer;
+begin
+  Exit;
+end;
+begin end.
+== c563_exit_func_noarg.dpr(20) W1035 Return value of function 'F' might be undefined
+
+### c564_goto_basic -H-
+@@ c564_goto_basic.dpr
+program c564_goto_basic;
+label Done;
+begin
+  if True then goto Done;
+  Writeln(1);
+  Done:
+  Writeln(2);
+end.
+
+### c564_goto_undeclared -H-
+@@ c564_goto_undeclared.dpr
+program c564_goto_undeclared;
+begin
+  goto Done;
+end.
+== c564_goto_undeclared.dpr(3) E2003 Undeclared identifier: 'Done'
+
+### c564_label_undeclared_set -H-
+@@ c564_label_undeclared_set.dpr
+program c564_label_undeclared_set;
+begin
+  Done: Writeln(1);
+end.
+== c564_label_undeclared_set.dpr(3) E2003 Undeclared identifier: 'Done'
+
+### c564_label_unused_set -H-
+@@ c564_label_unused_set.dpr
+program c564_label_unused_set;
+label L1;
+begin
+  L1: Writeln(1);
+end.
+
+### c564_label_decl_unused -H-
+@@ c564_label_decl_unused.dpr
+program c564_label_decl_unused;
+label L1;
+begin
+end.
+
+### c564_numeric_labels -H-
+@@ c564_numeric_labels.dpr
+program c564_numeric_labels;
+label 1, 99999, $A, %101;
+begin
+  goto 1; goto 99999; goto $A; goto %101;
+  1: ; 99999: ; $A: ; %101: ;
+end.
+
+### c564_numeric_spelling -H-
+@@ c564_numeric_spelling.dpr
+program c564_numeric_spelling;
+label 10, 010;
+begin
+  goto 10; goto 010;
+  10: ; 010: ;
+end.
+
+### c564_hex_case -H-
+@@ c564_hex_case.dpr
+program c564_hex_case;
+label $a;
+begin
+  goto $A;
+  $A: ;
+end.
+
+### c564_negative_label -H- first
+@@ c564_negative_label.dpr
+program c564_negative_label;
+label -1;
+begin
+end.
+== c564_negative_label.dpr(2) E2029 Identifier or number expected but '-' found
+
+### c564_real_label -H- first
+@@ c564_real_label.dpr
+program c564_real_label;
+label 1.5;
+begin
+end.
+== c564_real_label.dpr(2) E2029 Identifier or number expected but real constant found
+
+### c564_goto_into_compound -H-
+@@ c564_goto_into_compound.dpr
+program c564_goto_into_compound;
+label L1;
+begin
+  goto L1;
+  begin
+    L1: Writeln(1);
+  end;
+end.
+
+### c564_goto_into_case -H-
+@@ c564_goto_into_case.dpr
+program c564_goto_into_case;
+label L1;
+var I: Integer;
+begin
+  goto L1;
+  case I of 1: begin L1: Writeln(1); end; end;
+end.
+
+### c564_goto_into_try -H-
+@@ c564_goto_into_try.dpr
+program c564_goto_into_try;
+label L1;
+begin
+  goto L1;
+  try
+    L1: Writeln(1);
+  finally
+  end;
+end.
+== c564_goto_into_try.dpr(6) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_of_try -H-
+@@ c564_goto_out_of_try.dpr
+program c564_goto_out_of_try;
+label L1;
+begin
+  try
+    goto L1;
+  finally
+  end;
+  L1: Writeln(1);
+end.
+== c564_goto_out_of_try.dpr(8) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_with_field -H-
+@@ c564_goto_with_field.dpr
+program c564_goto_with_field;
+type TR = record Done: Integer; end;
+var R: TR;
+label Done;
+begin
+  with R do goto Done;
+  Done: ;
+end.
+
+### c564_goto_in_nested_routine_label -H-
+@@ c564_goto_in_nested_routine_label.dpr
+program c564_goto_in_nested_routine_label;
+procedure P;
+label L1;
+begin
+  goto L1;
+  L1: ;
+end;
+begin end.
+
+### c564_label_redeclared -H-
+@@ c564_label_redeclared.dpr
+program c564_label_redeclared;
+label L1, L1;
+begin
+  L1: ;
+end.
+== c564_label_redeclared.dpr(2) E2004 Identifier redeclared: 'L1'
+
+### c564_label_vs_var -H- first
+@@ c564_label_vs_var.dpr
+program c564_label_vs_var;
+label L1;
+var L1: Integer;
+begin
+  L1: ;
+end.
+== c564_label_vs_var.dpr(3) E2004 Identifier redeclared: 'L1'
+
+### c565_halt -H-
+@@ c565_halt.dpr
+program c565_halt;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Halt;
+  Halt(3);
+end;
+begin end.
+
+### c565_halt_expr -H-
+@@ c565_halt_expr.dpr
+program c565_halt_expr;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Halt(I + 1);
+end;
+begin end.
+
+### c565_halt_zero_deadcode -H+
+@@ c565_halt_zero_deadcode.dpr
+program c565_halt_zero_deadcode;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  Halt;
+  Writeln('x');
+
+end;
+begin end.
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'B' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'BO' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'Ch' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'E' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'I' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'J' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'R' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'S' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'SI' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(11) H2164 Variable 'W' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'Card' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'I64' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'O' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'Rc' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'Sub' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'U64' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(12) H2164 Variable 'V' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(13) H2164 Variable 'AC' is declared but never used in 'c565_halt_zero_deadcode'
+== c565_halt_zero_deadcode.dpr(13) H2164 Variable 'WC' is declared but never used in 'c565_halt_zero_deadcode'

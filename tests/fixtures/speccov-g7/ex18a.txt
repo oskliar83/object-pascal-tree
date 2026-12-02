@@ -1,0 +1,1902 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### h_two_no_semi codes=E2066,E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1 on F: TObject do G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2066 Missing operator or semicolon
+== p.dpr(12) E2029 'END' expected but 'DO' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_empty_stmt_after codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do ; ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but ';' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_empty_stmt_after2 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1; ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but ';' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_last_semi_else codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1; else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_last_nosemi_else codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1 else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_last_nosemi_end codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1 end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_last_semi_end codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_empty_do_end codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_no_do_stmt_else codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_untyped_two codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on TObject do G := 1; on TObject do G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_else_only codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except else G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_else_only_empty codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except else end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_else_only_semi codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except else ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_catchall_else codes=E2153 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except G := 1; else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2153 ';' not allowed before 'ELSE'
+### h_catchall_else_if codes=E2153 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except if G = 1 then G := 3; else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2153 ';' not allowed before 'ELSE'
+### h_catchall_else2 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except G := 1 else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'ELSE' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_catchall_empty codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_catchall_semis codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except ;;; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_catchall_two codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except G := 1; G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_on_second_stmt codes=E2003,E2066 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except ; on E: TObject do G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'on'
+== p.dpr(12) E2029 'END' expected but 'DO' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_on_first_ident_stmt codes=E2003,E2066 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except G := 1; on E: TObject do G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'on'
+== p.dpr(12) E2029 'END' expected but 'DO' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### h_if_else_belongs codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do if G = 1 then G := 3 else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(12) W1036 Variable 'G' might not have been initialized
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_if_else_semi codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do if G = 1 then G := 3; else G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(12) W1036 Variable 'G' might not have been initialized
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_nested_try codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try try except on E: TObject do G := 1; end; finally G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_empty_try_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_empty_try_finally codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try finally end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### h_empty_try_except codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### t_both_ef codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; except G := 2; finally G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'FINALLY' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_both_fe codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; finally G := 2; except G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'EXCEPT' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_two_except codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; except G := 2; except G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'EXCEPT' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_two_finally codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; finally G := 2; finally G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'FINALLY' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_on_then_finally codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; except on E: TObject do G := 2; finally G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'FINALLY' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_begin_except codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+begin G := 1; except G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'EXCEPT' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_repeat_until_misplaced codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+begin G := 1; until G = 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'END' expected but 'UNTIL' found
+== p.dpr(13) E2029 '.' expected but ';' found
+### t_no_part codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2125 EXCEPT or FINALLY expected
+### t_nest_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try try G := 1; finally G := 2; end; except G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### t_nest_ok2 codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try try G := 1; except G := 2; end; finally G := 3; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_integer codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: Integer do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_iface codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: IFoo do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_rec codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TRec do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_classref codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TCls do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_tobject codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_qualified codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: System.TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_noident_int codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on Integer do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_noident_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_pointer codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: Pointer do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### o_undeclared codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: Zork do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'Zork'
+### o_undeclared_nov codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on Zork do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'Zork'
+### o_no_do codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject G := 1; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 'DO' expected but identifier 'G' found
+### o_no_type codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Identifier expected but 'DO' found
+### o_on_alone codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Identifier expected but 'DO' found
+### o_on_colon_only codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on : TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Identifier expected but ':' found
+### o_dbl_colon codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E:: TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Identifier expected but ':' found
+### o_dup_var_names codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do ; on E: TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_shadow_local codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on G: TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_var_not_in_else codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do ; else G := Ord(E = nil); end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'E'
+### o_var_after_try codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do ; end; G := Ord(E = nil);
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'E'
+### o_var_in_stmt codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do G := Ord(E = nil); end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_assign_nil codes=H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do E := nil; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'E' never used
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_assign_nil_raise codes=H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: TObject do begin E := nil; raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'E' never used
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### o_order_base_first codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: EA do G := 1; on E: EB do G := 2; end;
+end;
+begin
+end.
+
+== p.dpr(12) H2077 Value assigned to 'G' never used
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_int codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise 5;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_iface codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise IFoo(nil);
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_classref codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise TObject;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_nil codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise nil;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_obj codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_create codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise TObject.Create;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_str codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise 'abc';
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_real codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise 1.5;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_bool codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise True;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_pointer codes=E2021 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise PP;
+end;
+begin
+end.
+
+== p.dpr(12) E2021 Class type required
+### r_cast codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise TObject(PP);
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'PP' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+### r_inst_call codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O.ClassType.Create;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_at_ptr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at PP;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(12) W1036 Variable 'PP' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+### r_at_addr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at @G;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_at_ret codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at ReturnAddress;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_at_int codes=E2017 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at 5;
+end;
+begin
+end.
+
+== p.dpr(12) E2017 Pointer type required
+### r_at_intvar codes=E2017 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at G;
+end;
+begin
+end.
+
+== p.dpr(12) E2017 Pointer type required
+### r_at_obj codes=E2017 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at O;
+end;
+begin
+end.
+
+== p.dpr(12) E2017 Pointer type required
+### r_at_nil codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at nil;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_at_str codes=E2017 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at 'x';
+end;
+begin
+end.
+
+== p.dpr(12) E2017 Pointer type required
+### r_at_expr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at Pointer(NativeInt(PP) + 1);
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(12) W1036 Variable 'PP' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+### r_at_only codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise at PP;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'at'
+### r_at_missing codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at ;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Expression expected but ';' found
+### r_at_two codes=E2029,E2066 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise O at PP at PP;
+end;
+begin
+end.
+
+== p.dpr(12) E2066 Missing operator or semicolon
+### r_bare_semi codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except raise; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_bare_no_semi codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except raise end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_paren_expr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+raise (O);
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'O' might not have been initialized
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_twice codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except raise; raise; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_in_if codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except if G = 1 then raise else raise; end;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'G' might not have been initialized
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_if_semi codes=E2153 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except if G = 1 then raise; else raise; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2153 ';' not allowed before 'ELSE'
+### r_raise_case codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except case G of 1: raise; end; end;
+end;
+begin
+end.
+
+== p.dpr(12) W1036 Variable 'G' might not have been initialized
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_loop codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except while True do raise; end;
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+### r_raise_with codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,H2077 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except with O do raise; end;
+end;
+begin
+end.
+
+
+== p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'

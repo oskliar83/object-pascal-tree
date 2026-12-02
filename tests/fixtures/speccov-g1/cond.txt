@@ -1,0 +1,913 @@
+; Conditional-compilation rows (spec 1.3.2, 1.3.7). Each row is a
+; declaration fragment; `const Mk=1;` marks a point of the text. The row
+; says which markers survive preprocessing (visible), which preprocessor
+; diagnostics come out in order (diag, PasTree names), and what dcc64 37.0
+; says about the fragment (dcc: `ok` or a list of error codes) - the
+; oracle: local\cov-tests-2026-12\g1\cond-dcc.js compiles every row as
+; `program P; <fragment> begin end.` plus checks that exactly the visible
+; markers are declared. `\uXXXX` in a row is the character.
+; Sections: chain, text not read, closers, skipped text, structure errors.
+
+### chain-ifdef-taken
+visible: 1
+dcc: ok
+---
+{$DEFINE X}
+{$IFDEF X}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifdef-not-taken
+visible: 2
+dcc: ok
+---
+{$IFDEF X}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifndef
+visible: 2 3
+dcc: ok
+---
+{$DEFINE X}
+{$IFNDEF X}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+{$IFNDEF Y}const M3=1;{$ENDIF}
+
+### chain-first-true-only
+visible: 1
+dcc: ok
+---
+{$IF True}const M1=1;{$ELSEIF True}const M2=1;{$ELSE}const M3=1;{$ENDIF}
+
+### chain-elseif-picks-third
+visible: 3
+dcc: ok
+---
+{$IF False}const M1=1;{$ELSEIF False}const M2=1;{$ELSEIF True}const M3=1;{$ELSEIF True}const M4=1;{$ELSE}const M5=1;{$IFEND}
+
+### chain-else-when-none
+visible: 5
+dcc: ok
+---
+{$IF False}const M1=1;{$ELSEIF False}const M2=1;{$ELSE}const M5=1;{$IFEND}
+
+### chain-ifdef-elseif
+visible: 2
+dcc: ok
+---
+{$IFDEF X}const M1=1;{$ELSEIF True}const M2=1;{$IFEND}
+
+### chain-two-elses-first-true
+visible: 1
+dcc: ok
+---
+{$IF True}const M1=1;{$ELSE}const M2=1;{$ELSE OTHERCPU}const M3=1;{$ENDIF}
+
+### chain-two-elses-first-false
+visible: 2
+dcc: ok
+---
+{$IF False}const M1=1;{$ELSE}const M2=1;{$ELSE OTHERCPU}const M3=1;{$ENDIF}
+
+### chain-three-elses
+visible: 1
+dcc: ok
+---
+{$IFDEF X}const M9=1;{$ELSE}const M1=1;{$ELSE}const M2=1;{$ELSE}const M3=1;{$ENDIF}
+
+### chain-nested-in-dead-else-not-taken
+visible: 3
+dcc: ok
+---
+{$IFDEF NOPE}{$IFDEF NOPE2}const M1=1;{$ELSE}const M2=1;{$ENDIF}{$ELSE}const M3=1;{$ENDIF}
+
+### chain-nested-live
+visible: 1 4
+dcc: ok
+---
+{$DEFINE A}
+{$IFDEF A}
+  {$IFDEF B}const M2=1;{$ELSE}const M1=1;{$ENDIF}
+{$ELSE}
+  const M3=1;
+{$ENDIF}
+const M4=1;
+
+### chain-elseif-in-dead-outer
+visible: 3
+dcc: ok
+---
+{$IF False}
+  {$IF True}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+{$ELSE}const M3=1;{$ENDIF}
+
+### chain-define-in-taken-branch
+visible: 1 2
+dcc: ok
+---
+{$IFNDEF X}{$DEFINE X}const M1=1;{$ENDIF}
+{$IFDEF X}const M2=1;{$ENDIF}
+
+### chain-define-in-dead-not-read
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}{$DEFINE ZZ}{$ENDIF}
+{$IFDEF ZZ}const M1=1;{$ENDIF}
+const M2=1;
+
+### chain-undef
+visible: 2
+dcc: ok
+---
+{$DEFINE ZZ}{$UNDEF ZZ}
+{$IFDEF ZZ}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifopt-on
+visible: 1
+dcc: ok
+---
+{$R+}
+{$IFOPT R+}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifopt-off
+visible: 2
+dcc: ok
+---
+{$R-}
+{$IFOPT R+}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifopt-minus
+visible: 1
+dcc: ok
+---
+{$R-}
+{$IFOPT R-}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifopt-case-insensitive
+visible: 1
+dcc: ok
+---
+{$Q+}
+{$ifopt q+}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### chain-ifopt-ends-with-ifend
+visible: 1
+dcc: ok
+---
+{$R+}
+{$IFOPT R+}const M1=1;{$IFEND}
+
+### chain-ifopt-not-taken-closer
+visible: 2
+dcc: ok
+---
+{$R-}
+{$IFOPT R+}const M1=1;{$ENDIF}const M2=1;
+
+; ---- text that is not read ----
+
+### unread-ifdef-trailing-paren
+visible: 1
+dcc: ok
+---
+{$DEFINE CPU386X}
+{$ifdef CPU386X)}const M1=1;{$ENDIF}
+
+### unread-define-second-word
+visible: 1
+dcc: ok
+---
+{$DEFINE FOO BAR}
+{$IFDEF FOO}const M1=1;{$ENDIF}
+{$IFDEF BAR}const M2=1;{$ENDIF}
+
+### unread-undef-trailing-paren
+visible: 2
+dcc: ok
+---
+{$DEFINE FOO}
+{$UNDEF FOO)}
+{$IFDEF FOO}const M1=1;{$ENDIF}
+const M2=1;
+
+### unread-ifndef-trailing
+visible: 1
+dcc: ok
+---
+{$IFNDEF NOSUCH junk words here}const M1=1;{$ENDIF}
+
+### unread-endif-comment
+visible: 1
+dcc: ok
+---
+{$IFDEF X}const M9=1;{$ELSE !CPUX86}const M1=1;{$ENDIF OTHERCPU}
+
+### unread-ifend-comment
+visible: 1
+dcc: ok
+---
+{$IF True}const M1=1;{$IFEND trailing words}
+
+### unread-if-after-expression
+visible: 1
+dcc: ok
+---
+{$IF SizeOf(Integer) >= 4)}const M1=1;{$ENDIF}
+
+### unread-if-missing-and
+visible: 1
+dcc: ok
+---
+{$DEFINE A}
+{$IF Defined(A) Defined(B) and Defined(C)}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### unread-if-missing-and-false-first
+visible: 2
+dcc: ok
+---
+{$IF Defined(NOPE) Defined(NOPE2) or True}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### unread-if-zero-gt-zero-paren
+visible: 2
+dcc: ok
+---
+{$IF 0 > 0)}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### unread-if-words
+visible: 1
+dcc: ok
+---
+{$DEFINE X}
+{$IF Defined(X) any words}const M1=1;{$ENDIF}
+
+### unread-if-two-comparisons
+visible: 1
+dcc: ok
+---
+{$IF SizeOf(Pointer) = 8 SizeOf(Integer) = 2}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### unread-elseif-trailing
+visible: 2
+dcc: ok
+---
+{$IF False}const M1=1;{$ELSEIF True words}const M2=1;{$ENDIF}
+
+### name-ends-at-paren-if
+visible: 1
+dcc: ok
+---
+{$IF(1=1)}const M1=1;{$ENDIF}
+
+### name-ends-at-paren-elseif
+visible: 2
+dcc: ok
+---
+{$IF False}const M1=1;{$ELSEIF(1=1)}const M2=1;{$ENDIF}
+
+### name-glued-ifdef
+visible: 1
+dcc: E1030
+diag: ppUnbalancedEndif
+---
+{$IFDEFNOPE}const M1=1;{$ENDIF}
+
+### directive-names-case-insensitive
+visible: 1
+dcc: ok
+---
+{$define Xy}{$IfDef xY}const M1=1;{$eNdIf}
+
+### parenstar-directive-forms
+visible: 1 2
+dcc: ok
+---
+(*$DEFINE PS*)(*$IFDEF PS*)const M1=1;(*$ELSE*)const M9=1;(*$ENDIF*)
+{$IFDEF PS}const M2=1;{$ENDIF}
+
+; ---- structure errors ----
+
+### err-unterminated-ifdef
+visible:
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$IFDEF X}
+const M1=1;
+
+### err-unterminated-ifdef-taken
+visible: 1
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$DEFINE X}
+{$IFDEF X}
+const M1=1;
+
+### err-unterminated-nested-one-open
+visible: 1
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$IF True}
+const M1=1;
+{$IF True}{$ENDIF}
+{$IF True}
+
+### err-else-with-nothing-open
+visible: 1
+dcc: E1030
+diag: ppUnbalancedElse
+---
+const M1=1;
+{$ELSE}
+
+### err-elseif-with-nothing-open
+visible: 1
+dcc: E1030
+diag: ppUnbalancedElse
+---
+const M1=1;
+{$ELSEIF True}
+
+### err-endif-with-nothing-open
+visible: 1
+dcc: E1030
+diag: ppUnbalancedEndif
+---
+const M1=1;
+{$ENDIF}
+
+### err-ifend-with-nothing-open
+visible: 1
+dcc: E1030
+diag: ppUnbalancedEndif
+---
+const M1=1;
+{$IFEND}
+
+### err-extra-endif-after-balanced
+visible: 1 2
+dcc: E1030
+diag: ppUnbalancedEndif
+---
+{$IFDEF X}{$ELSE}const M1=1;{$ENDIF}
+{$ENDIF}
+const M2=1;
+
+### err-elseif-after-else
+known: ppvis ppdiag semerr semvis
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IF False}const M9=1;{$ELSE}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+
+### err-ifdef-no-symbol
+known: semerr
+visible: ?
+dcc: E2173
+---
+{$IFDEF}const M1=1;{$ENDIF}
+
+### err-ifndef-no-symbol
+known: semerr
+visible: ?
+dcc: E2173
+---
+{$IFNDEF}const M1=1;{$ENDIF}
+
+### err-define-no-symbol
+known: semerr
+visible: 1
+dcc: E2173
+---
+{$DEFINE}
+const M1=1;
+
+### err-undef-no-symbol
+known: semerr
+visible: 1
+dcc: E2173
+---
+{$UNDEF}
+const M1=1;
+
+### err-ifopt-long-name
+known: semerr
+visible:
+dcc: E1030
+---
+{$IFOPT RANGECHECKS+}const M1=1;{$ENDIF}
+
+### ifopt-trailing-text-not-read
+visible: 1 2
+dcc: ok
+---
+{$IFOPT R-,Q+}const M1=1;{$ENDIF}
+{$IFOPT R-xyz}const M2=1;{$ENDIF}
+{$IFOPT R+,Q-}const M9=1;{$ENDIF}
+
+### err-ifopt-blank-before-sign
+known: semerr
+visible:
+dcc: E1030
+---
+{$IFOPT R +}const M1=1;{$ENDIF}
+
+### err-ifopt-digit
+known: semerr
+visible:
+dcc: E1030
+---
+{$IFOPT 1+}const M1=1;{$ENDIF}
+
+### err-ifopt-missing-sign
+known: semerr
+visible:
+dcc: E1030
+---
+{$IFOPT R}const M1=1;{$ENDIF}
+
+### err-if-not-boolean-int
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IF 1}const M1=1;{$ENDIF}
+
+### err-if-not-boolean-sum
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IF 1 + 1}const M1=1;{$ENDIF}
+
+### err-if-not-boolean-real
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IF 1.5}const M1=1;{$ENDIF}
+
+### err-if-not-boolean-string
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IF 'a'}const M1=1;{$ENDIF}
+
+### err-if-trailing-operator
+known: semerr
+visible: ?
+dcc: E2015 E2280
+diag: ppBadIfExpression
+---
+{$IF not Defined(X) or}const M1=1;{$ENDIF}
+
+### err-defined-dotted
+known: ppdiag semerr
+visible: ?
+dcc: E2029
+diag: ppBadIfExpression
+---
+{$IF Defined(A.B)}const M1=1;{$ENDIF}
+
+### err-defined-digit
+known: semerr
+visible: ?
+dcc: E2029
+diag: ppBadIfExpression
+---
+{$IF Defined(1X)}const M1=1;{$ENDIF}
+
+### err-defined-empty
+known: ppdiag semerr
+visible: ?
+dcc: E2029
+diag: ppBadIfExpression
+---
+{$IF Defined()}const M1=1;{$ENDIF}
+
+### err-defined-no-paren
+known: ppdiag semerr
+visible: ?
+dcc: E2029
+diag: ppBadIfExpression
+---
+{$IF Defined NOPE}const M1=1;{$ENDIF}
+
+### defined-unknown-is-false
+visible: 2
+dcc: ok
+---
+{$IF Defined(NO_SUCH_SYMBOL_ZZ)}const M1=1;{$ELSE}const M2=1;{$ENDIF}
+
+### defined-case-insensitive
+visible: 1
+dcc: ok
+---
+{$DEFINE MixedCase}
+{$IF Defined(MIXEDCASE) and defined(mixedcase)}const M1=1;{$ENDIF}
+
+### defined-not-and-or
+visible: 1 2
+dcc: ok
+---
+{$DEFINE TRACE}
+{$IF Defined(TRACE) and not Defined(RELEASE)}const M1=1;{$IFEND}
+{$IF Defined(RELEASE) or Defined(TRACE)}const M2=1;{$IFEND}
+
+### defined-undef-then-defined
+visible: 2
+dcc: ok
+---
+{$DEFINE TRACE}
+{$UNDEF TRACE}
+{$IF Defined(TRACE)}const M1=1;{$ELSE}const M2=1;{$IFEND}
+
+### symbol-unicode-fold
+visible: 1
+dcc: ok
+---
+{$DEFINE \u00C4X}
+{$IFDEF \u00E4x}const M1=1;{$ENDIF}
+
+### symbol-cyrillic-fold
+visible: 1
+dcc: ok
+---
+{$DEFINE \u0416\u0416}
+{$IFDEF \u0436\u0436}const M1=1;{$ENDIF}
+
+### symbol-greek-fold
+visible: 1
+dcc: ok
+---
+{$DEFINE \u03A9\u0394}
+{$IFDEF \u03C9\u03B4}const M1=1;{$ENDIF}
+
+; ---- LEGACYIFEND ----
+
+### closers-default-if-endif
+visible: 1
+dcc: ok
+---
+{$IF True}const M1=1;{$ENDIF}
+
+### closers-default-ifdef-ifend
+visible: 1
+dcc: ok
+---
+{$DEFINE X}
+{$IFDEF X}const M1=1;{$IFEND}
+
+### closers-default-ifndef-ifend
+visible: 1
+dcc: ok
+---
+{$IFNDEF X}const M1=1;{$IFEND}
+
+### closers-legacy-if-endif
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$ENDIF}
+
+### closers-legacy-ifdef-ifend
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$DEFINE X}
+{$IFDEF X}const M1=1;{$IFEND}
+
+### closers-legacy-if-ifend-ok
+visible: 1
+dcc: ok
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$IFEND}
+
+### closers-legacy-ifdef-endif-ok
+visible: 1
+dcc: ok
+---
+{$LEGACYIFEND ON}
+{$IFDEF X}{$ELSE}const M1=1;{$ENDIF}
+
+### closers-legacy-false-if-checked
+visible: 2
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IF False}const M1=1;{$ENDIF}
+const M2=1;
+
+### closers-mode-read-at-closer
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IF True}const M1=1;{$LEGACYIFEND ON}{$ENDIF}
+
+### closers-mode-off-at-closer
+visible: 1
+dcc: ok
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$LEGACYIFEND OFF}{$ENDIF}
+
+### closers-legacy-elseif-makes-if-chain-ifend
+visible: 2
+dcc: ok
+---
+{$LEGACYIFEND ON}
+{$IFDEF X}const M1=1;{$ELSEIF True}const M2=1;{$IFEND}
+
+### closers-legacy-elseif-makes-if-chain-endif
+visible: 2
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IFDEF X}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+
+### closers-legacy-else-changes-nothing
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$ELSE}{$ENDIF}
+
+### closers-legacy-ifopt-takes-endif
+visible: 1
+dcc: ok
+---
+{$LEGACYIFEND ON}
+{$R+}
+{$IFOPT R+}const M1=1;{$ENDIF}
+
+### closers-legacy-ifopt-ifend-wrong
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$R+}
+{$IFOPT R+}const M1=1;{$IFEND}
+
+### closers-wrong-closer-still-closes-then-extra
+visible: 1 2
+dcc: E2029 E1030
+diag: ppWrongConditionalEnd ppUnbalancedEndif
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$ENDIF}
+const M2=1;
+{$IFEND}
+
+### closers-each-wrong-reported-and-goes-on
+visible: 1 2
+dcc: E2029
+diag: ppWrongConditionalEnd ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IF True}const M1=1;{$ENDIF}
+{$IF True}const M2=1;{$ENDIF}
+
+### closers-legacy-in-skipped-checks-inner
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$LEGACYIFEND ON}
+{$IFDEF NOPE}{$IF True}{$ENDIF}{$ENDIF}
+const M1=1;
+
+### closers-legacy-directive-in-skipped-does-nothing
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$LEGACYIFEND ON}{$ENDIF}
+{$IF True}const M1=1;{$ENDIF}
+
+### closers-default-in-skipped-fine
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$IF True}{$ENDIF}{$ENDIF}
+const M1=1;
+
+; ---- skipped text is scanned as tokens ----
+
+### skip-endif-in-line-comment
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+// {$ENDIF}
+const M1=1;
+{$ENDIF}
+const M2=1;
+
+### skip-endif-in-string
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+const S = '{$ENDIF}';
+const M1=1;
+{$ENDIF}
+const M2=1;
+
+### skip-endif-in-paren-comment
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+(* {$ENDIF} *)
+const M1=1;
+{$ENDIF}
+const M2=1;
+
+### skip-endif-after-plain-brace
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+{ plain {$ENDIF}
+const M1=1;
+{$ENDIF}
+const M2=1;
+
+### skip-brace-comment-swallows-endif
+visible:
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$IFDEF NOPE}
+{ a comment
+{$ENDIF}
+} const M1=1;
+
+### skip-paren-comment-swallows-endif
+visible:
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$IFDEF NOPE}
+(* a comment
+{$ENDIF} *)
+const M1=1;
+
+### skip-apostrophe-string-to-eol
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+don't { or this
+{$ENDIF}
+const M2=1;
+
+### skip-apostrophe-then-endif-same-line-is-text
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+'quote {$ENDIF}
+{$ENDIF}
+const M2=1;
+
+### skip-multiline-string
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+const S = '''
+{$ENDIF}
+''';
+{$ENDIF}
+const M2=1;
+
+### skip-caret-quote-opens-string
+known: ppdiag semerr
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+x := ^' {$ENDIF}
+{$ENDIF}
+const M2=1;
+
+### skip-asm-body-scanned-same
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+procedure P; asm
+  // {$ENDIF}
+end;
+{$ENDIF}
+const M2=1;
+
+### skip-nested-opener-counts
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}{$IFDEF X}{$ENDIF}const M1=1;{$ENDIF}const M2=1;
+
+### skip-nested-opener-needs-own-closer
+visible:
+dcc: E2280
+diag: ppUnterminatedConditional
+---
+{$IFDEF NOPE}{$IFDEF X}const M1=1;{$ENDIF}
+
+### skip-unbalanced-pascal-not-parsed
+visible: 2
+dcc: ok
+---
+{$IFDEF NOPE}
+begin begin ( [ end end end ; ) ] :=
+{$ELSE}
+const M2=1;
+{$ENDIF}
+
+### skip-other-directives-not-read
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$FOOBAR}{$I nosuch.inc}{$MESSAGE FATAL 'x'}{$DEFINE ZZ}{$ENDIF}
+{$IFDEF ZZ}const M9=1;{$ENDIF}
+const M1=1;
+
+### skip-ifdef-no-symbol-is-error
+known: semerr
+visible: 1
+dcc: E2173
+---
+{$IFDEF NOPE}{$IFDEF}{$ENDIF}{$ENDIF}
+const M1=1;
+
+### skip-if-expression-still-evaluated-e2012
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IFDEF NOPE}{$IF 1}{$ENDIF}{$ENDIF}
+const M1=1;
+
+### skip-elseif-after-taken-evaluated
+known: ppdiag semerr
+visible: ?
+dcc: E2012
+diag: ppBadIfExpression
+---
+{$IF True}const M1=1;{$ELSEIF 1}{$ENDIF}
+
+### skip-unresolvable-bare-name-silent
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$IF SomeUnknownName}{$ENDIF}{$ENDIF}
+const M1=1;
+
+### skip-in-else-branch-dead
+visible: 3
+dcc: ok
+---
+{$IF True}const M3=1;{$ELSE}
+const M1=1; {$IF Defined(Q)} const M2=1; {$ELSE} const M4=1; {$ENDIF}
+{$ENDIF}
+
+; ---- nesting limit ----
+
+### nest-32-ok
+visible: 1
+dcc: ok
+---
+{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}
+{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}
+{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}
+{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}
+const M1=1;
+
+### nest-33-too-many
+known: semerr
+visible: 1
+dcc: E2279 F2084
+---
+{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}
+{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}{$IFNDEF A}
+{$IFNDEF A}
+{$ENDIF}
+{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}
+{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}{$ENDIF}
+const M1=1;

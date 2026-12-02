@@ -1,0 +1,4023 @@
+; Spec coverage g4: probes and the rows dcc64 37.0 printed for them, 2026-12-01 (codes PasTree implements only).
+; Format as fixtures\stmtwarn\probes.txt; read by SpecCov_g4_Sema.
+
+### s01_trunc_01
+@@ s01_trunc_01.dpr
+program s01_trunc_01;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S2 := 'abc';
+end.
+== s01_trunc_01.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_01.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_01.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_01.dpr(12) W1014 String constant truncated to fit STRING[2]
+
+### s01_trunc_02
+@@ s01_trunc_02.dpr
+program s01_trunc_02;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := K5;
+end.
+== s01_trunc_02.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_02.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_02.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_02.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_03
+@@ s01_trunc_03.dpr
+program s01_trunc_03;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := K3 + 'x';
+end.
+== s01_trunc_03.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_03.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_03.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_03.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_04
+@@ s01_trunc_04.dpr
+program s01_trunc_04;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := 'ab' + 'cd';
+end.
+== s01_trunc_04.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_04.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_04.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_04.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_05
+@@ s01_trunc_05.dpr
+program s01_trunc_05;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := #65#66#67#68;
+end.
+== s01_trunc_05.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_05.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_05.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_05.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_06
+@@ s01_trunc_06.dpr
+program s01_trunc_06;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := 'abc';
+end.
+== s01_trunc_06.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_06.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_06.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_07
+@@ s01_trunc_07.dpr
+program s01_trunc_07;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := TS3('abcdef');
+end.
+== s01_trunc_07.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_07.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_07.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_08
+@@ s01_trunc_08.dpr
+program s01_trunc_08;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S2 := S2 + 'abcdef';
+end.
+== s01_trunc_08.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_08.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_08.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_09
+@@ s01_trunc_09.dpr
+program s01_trunc_09;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  L := 'abcdefghijklmnopqrstuvwxyz';
+end.
+== s01_trunc_09.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_09.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_09.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_10
+@@ s01_trunc_10.dpr
+program s01_trunc_10;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  A[0] := 'abcd';
+end.
+== s01_trunc_10.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_10.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_10.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_10.dpr(12) W1014 String constant truncated to fit STRING[2]
+
+### s01_trunc_11
+@@ s01_trunc_11.dpr
+program s01_trunc_11;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  if S3 = 'abcdef' then ;
+end.
+== s01_trunc_11.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_11.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_11.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_12
+@@ s01_trunc_12.dpr
+program s01_trunc_12;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  P('abcdef');
+end.
+== s01_trunc_12.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_12.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_12.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_12.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_13
+@@ s01_trunc_13.dpr
+program s01_trunc_13;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  Q('abcdef');
+end.
+== s01_trunc_13.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_13.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_13.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_13.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_14
+@@ s01_trunc_14.dpr
+program s01_trunc_14;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  P('abc');
+end.
+== s01_trunc_14.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_14.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_14.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_15
+@@ s01_trunc_15.dpr
+program s01_trunc_15;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := SS;
+end.
+== s01_trunc_15.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_15.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_15.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_15.dpr(12) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s01_trunc_16
+@@ s01_trunc_16.dpr
+program s01_trunc_16;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := 'abc' + SS;
+end.
+== s01_trunc_16.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_16.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_16.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_16.dpr(12) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s01_trunc_17
+@@ s01_trunc_17.dpr
+program s01_trunc_17;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  G[1] := 'abcd';
+end.
+== s01_trunc_17.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_17.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_17.dpr(10) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_17.dpr(12) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_18
+@@ s01_trunc_18.dpr
+program s01_trunc_18;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S3 := '';
+end.
+== s01_trunc_18.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_18.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_18.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_19
+@@ s01_trunc_19.dpr
+program s01_trunc_19;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  S2 := 'ab';
+end.
+== s01_trunc_19.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_19.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_19.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s01_trunc_20
+@@ s01_trunc_20.dpr
+program s01_trunc_20;
+type TS3 = string[3];
+const K5 = 'abcdefgh'; K3 = 'abc';
+var S2: string[2]; S3: TS3; L: ShortString; SS: string;
+  A: array[0..1] of string[2];
+  G: array[0..1] of TS3 = ('a', 'abcd');
+procedure P(const X: TS3); begin end;
+procedure Q(X: TS3); begin end;
+function F: TS3; begin Result := 'abcdef'; end;
+function F2: TS3; begin Exit('wxyz'); end;
+begin
+  L := '';
+end.
+== s01_trunc_20.dpr(6) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_20.dpr(9) W1014 String constant truncated to fit STRING[3]
+== s01_trunc_20.dpr(10) W1014 String constant truncated to fit STRING[3]
+
+### s02_cap_01
+@@ s02_cap_01.dpr
+program s02_cap_01;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  X := '';
+end.
+
+### s02_cap_02
+@@ s02_cap_02.dpr
+program s02_cap_02;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  X := 'a';
+end.
+== s02_cap_02.dpr(7) W1014 String constant truncated to fit STRING[0]
+
+### s02_cap_03
+@@ s02_cap_03.dpr
+program s02_cap_03;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  I := High(X);
+end.
+
+### s02_cap_04
+@@ s02_cap_04.dpr
+program s02_cap_04;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  I := SizeOf(X);
+end.
+
+### s02_cap_05
+@@ s02_cap_05.dpr
+program s02_cap_05;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  I := SizeOf(Y);
+end.
+
+### s02_cap_06
+@@ s02_cap_06.dpr
+program s02_cap_06;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  I := Low(Y);
+end.
+
+### s02_cap_07
+@@ s02_cap_07.dpr
+program s02_cap_07;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  I := High(Y);
+end.
+
+### s02_cap_08
+@@ s02_cap_08.dpr
+program s02_cap_08;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  Z := 'abcde';
+end.
+== s02_cap_08.dpr(7) W1014 String constant truncated to fit STRING[4]
+
+### s02_cap_09
+@@ s02_cap_09.dpr
+program s02_cap_09;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  Z[0] := #2;
+end.
+
+### s02_cap_10
+@@ s02_cap_10.dpr
+program s02_cap_10;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  Z[5] := 'a';
+end.
+== s02_cap_10.dpr(7) E1012 Constant expression violates subrange bounds
+
+### s02_cap_11
+@@ s02_cap_11.dpr
+program s02_cap_11;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  Z[6] := 'a';
+end.
+== s02_cap_11.dpr(7) E1012 Constant expression violates subrange bounds
+
+### s02_cap_12
+@@ s02_cap_12.dpr
+program s02_cap_12;
+type T0 = string[0]; T1 = string[1]; T255 = string[255];
+const C = 4;
+type TC = string[C];
+var X: T0; Y: T255; Z: TC; I: Integer;
+begin
+  Y[255] := 'a';
+end.
+
+### s02b_cap256
+@@ s02b_cap256.dpr
+program s02b_cap256;
+type T256 = string[256];
+begin
+end.
+
+### s02c_cap256_var
+@@ s02c_cap256_var.dpr
+program s02c_cap256_var;
+var V: string[300];
+begin
+end.
+
+### s02d_cap_neg
+@@ s02d_cap_neg.dpr
+program s02d_cap_neg;
+type T = string[-1];
+begin
+end.
+
+### s02f_cap_float
+@@ s02f_cap_float.dpr
+program s02f_cap_float;
+type T = string[3.5];
+begin
+end.
+
+### s02g_cap_char
+@@ s02g_cap_char.dpr
+program s02g_cap_char;
+type T = string['a'];
+begin
+end.
+
+### s02h_cap_empty
+@@ s02h_cap_empty.dpr
+program s02h_cap_empty;
+type T = string[];
+begin
+end.
+== s02h_cap_empty.dpr(2) E2029 Expression expected but ']' found
+
+### s10_short_generic
+@@ s10_short_generic.dpr
+program s10_short_generic;
+type TG<T> = class end;
+var G: TG<string[10]>;
+begin
+end.
+
+### s10b_short_places
+@@ s10b_short_places.dpr
+program s10b_short_places;
+type
+  TR = record A: string[3]; B: string[4]; end;
+  TArr = array[0..2] of string[5];
+  TF = file of string[10];
+  TC = class FS: string[2]; end;
+  TO = object FS: string[2]; end;
+const
+  K: string[4] = 'abcd';
+  KA: array[0..1] of string[2] = ('a', 'b');
+var
+  V1: string[7]; V2: array of string[3]; V3: set of Byte;
+begin
+end.
+== s10b_short_places.dpr(7) E2029 Declaration expected but 'TO' found
+== s10b_short_places.dpr(7) E2029 '.' expected but ';' found
+
+### s11_idx_01
+@@ s11_idx_01.dpr
+program s11_idx_01;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[0];
+end.
+
+### s11_idx_02
+@@ s11_idx_02.dpr
+program s11_idx_02;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  S[0] := 'a';
+end.
+
+### s11_idx_03
+@@ s11_idx_03.dpr
+program s11_idx_03;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[1];
+end.
+
+### s11_idx_04
+@@ s11_idx_04.dpr
+program s11_idx_04;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := AN[0];
+end.
+
+### s11_idx_05
+@@ s11_idx_05.dpr
+program s11_idx_05;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := W[0];
+end.
+
+### s11_idx_06
+@@ s11_idx_06.dpr
+program s11_idx_06;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  SS[0] := #2;
+end.
+
+### s11_idx_07
+@@ s11_idx_07.dpr
+program s11_idx_07;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SS[6];
+end.
+== s11_idx_07.dpr(4) E1012 Constant expression violates subrange bounds
+
+### s11_idx_08
+@@ s11_idx_08.dpr
+program s11_idx_08;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SS[0];
+end.
+
+### s11_idx_10
+@@ s11_idx_10.dpr
+program s11_idx_10;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  S[1] := 'abc';
+end.
+== s11_idx_10.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### s11_idx_11
+@@ s11_idx_11.dpr
+program s11_idx_11;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  S[1] := #300;
+end.
+
+### s11_idx_12
+@@ s11_idx_12.dpr
+program s11_idx_12;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SH[0];
+end.
+
+### s11_idx_13
+@@ s11_idx_13.dpr
+program s11_idx_13;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SH[255];
+end.
+
+### s11_idx_14
+@@ s11_idx_14.dpr
+program s11_idx_14;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SH[256];
+end.
+== s11_idx_14.dpr(4) E1012 Constant expression violates subrange bounds
+
+### s11_idx_15
+@@ s11_idx_15.dpr
+program s11_idx_15;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  AC := SH[-1];
+end.
+== s11_idx_15.dpr(4) E1012 Constant expression violates subrange bounds
+
+### s11_idx_17
+@@ s11_idx_17.dpr
+program s11_idx_17;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[High(Integer)];
+end.
+
+### s11_idx_18
+@@ s11_idx_18.dpr
+program s11_idx_18;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  S[1] := 5;
+end.
+== s11_idx_18.dpr(4) E2010 Incompatible types: 'Char' and 'Integer'
+
+### s11_idx_20
+@@ s11_idx_20.dpr
+program s11_idx_20;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := 'abc'[1];
+end.
+
+### s11_idx_21
+@@ s11_idx_21.dpr
+program s11_idx_21;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := 'abc'[0];
+end.
+
+### s11_idx_22
+@@ s11_idx_22.dpr
+program s11_idx_22;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := 'abc'[4];
+end.
+
+### s11_idx_23
+@@ s11_idx_23.dpr
+program s11_idx_23;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := (S + S)[1];
+end.
+
+### s12_idx_type_05
+@@ s12_idx_type_05.dpr
+program s12_idx_type_05;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Int64(1)];
+end.
+
+### s12_idx_type_06
+@@ s12_idx_type_06.dpr
+program s12_idx_type_06;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Byte(1)];
+end.
+
+### s12_idx_type_08
+@@ s12_idx_type_08.dpr
+program s12_idx_type_08;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Ord(eb)];
+end.
+
+### s12_idx_type_09
+@@ s12_idx_type_09.dpr
+program s12_idx_type_09;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Cardinal(1)];
+end.
+
+### s12_idx_type_10
+@@ s12_idx_type_10.dpr
+program s12_idx_type_10;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[UInt64(1)];
+end.
+
+### s12_idx_type_11
+@@ s12_idx_type_11.dpr
+program s12_idx_type_11;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Word(1)];
+end.
+
+### s13_chars_01
+@@ s13_chars_01.dpr
+program s13_chars_01;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := C;
+end.
+== s13_chars_01.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_02
+@@ s13_chars_02.dpr
+program s13_chars_02;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := 'a';
+end.
+
+### s13_chars_03
+@@ s13_chars_03.dpr
+program s13_chars_03;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := S;
+end.
+== s13_chars_03.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### s13_chars_04
+@@ s13_chars_04.dpr
+program s13_chars_04;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := 'ab';
+end.
+== s13_chars_04.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### s13_chars_05
+@@ s13_chars_05.dpr
+program s13_chars_05;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := 'a';
+end.
+
+### s13_chars_07
+@@ s13_chars_07.dpr
+program s13_chars_07;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AC := C;
+end.
+== s13_chars_07.dpr(4) E2010 Incompatible types: 'AnsiChar' and 'Char'
+
+### s13_chars_08
+@@ s13_chars_08.dpr
+program s13_chars_08;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := AC;
+end.
+== s13_chars_08.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
+
+### s13_chars_09
+@@ s13_chars_09.dpr
+program s13_chars_09;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  WC := C;
+end.
+
+### s13_chars_10
+@@ s13_chars_10.dpr
+program s13_chars_10;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := WC;
+end.
+
+### s13_chars_11
+@@ s13_chars_11.dpr
+program s13_chars_11;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := 65;
+end.
+== s13_chars_11.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+
+### s13_chars_12
+@@ s13_chars_12.dpr
+program s13_chars_12;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := 'a';
+end.
+== s13_chars_12.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### s13_chars_13
+@@ s13_chars_13.dpr
+program s13_chars_13;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := C;
+end.
+== s13_chars_13.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### s13_chars_14
+@@ s13_chars_14.dpr
+program s13_chars_14;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AN := C;
+end.
+== s13_chars_14.dpr(4) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== s13_chars_14.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_15
+@@ s13_chars_15.dpr
+program s13_chars_15;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AN := WC;
+end.
+== s13_chars_15.dpr(4) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== s13_chars_15.dpr(4) W1036 Variable 'WC' might not have been initialized
+
+### s13_chars_16
+@@ s13_chars_16.dpr
+program s13_chars_16;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AC := 'ab';
+end.
+== s13_chars_16.dpr(4) E2010 Incompatible types: 'AnsiChar' and 'string'
+
+### s13_chars_17
+@@ s13_chars_17.dpr
+program s13_chars_17;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AC := #300;
+end.
+== s13_chars_17.dpr(4) W1061 Narrowing given WideChar constant (#$012C) to AnsiChar lost information
+
+### s13_chars_18
+@@ s13_chars_18.dpr
+program s13_chars_18;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  AC := #255;
+end.
+
+### s13_chars_19
+@@ s13_chars_19.dpr
+program s13_chars_19;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  WC := #300;
+end.
+
+### s13_chars_20
+@@ s13_chars_20.dpr
+program s13_chars_20;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := #65;
+end.
+
+### s13_chars_21
+@@ s13_chars_21.dpr
+program s13_chars_21;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := 65;
+end.
+== s13_chars_21.dpr(4) E2010 Incompatible types: 'Char' and 'Integer'
+
+### s13_chars_22
+@@ s13_chars_22.dpr
+program s13_chars_22;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  W := C;
+end.
+== s13_chars_22.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_23
+@@ s13_chars_23.dpr
+program s13_chars_23;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  U := C;
+end.
+== s13_chars_23.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_24
+@@ s13_chars_24.dpr
+program s13_chars_24;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  U := S;
+end.
+
+### s13_chars_25
+@@ s13_chars_25.dpr
+program s13_chars_25;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := U;
+end.
+
+### s13_chars_26
+@@ s13_chars_26.dpr
+program s13_chars_26;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  W := S;
+end.
+
+### s13_chars_27
+@@ s13_chars_27.dpr
+program s13_chars_27;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := W;
+end.
+
+### s13_chars_28
+@@ s13_chars_28.dpr
+program s13_chars_28;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := Chr(65);
+end.
+
+### s13_chars_29
+@@ s13_chars_29.dpr
+program s13_chars_29;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := Chr(300);
+end.
+
+### s13_chars_30
+@@ s13_chars_30.dpr
+program s13_chars_30;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := Chr(-1);
+end.
+
+### s13_chars_31
+@@ s13_chars_31.dpr
+program s13_chars_31;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := Ord(C);
+end.
+
+### s13_chars_33
+@@ s13_chars_33.dpr
+program s13_chars_33;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := Ord('a');
+end.
+
+### s13_chars_35
+@@ s13_chars_35.dpr
+program s13_chars_35;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := Succ(C);
+end.
+
+### s13_chars_36
+@@ s13_chars_36.dpr
+program s13_chars_36;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := Pred(C);
+end.
+
+### s13_chars_37
+@@ s13_chars_37.dpr
+program s13_chars_37;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  Inc(C);
+end.
+
+### s13_chars_38
+@@ s13_chars_38.dpr
+program s13_chars_38;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  Dec(C, 2);
+end.
+
+### s13_chars_43
+@@ s13_chars_43.dpr
+program s13_chars_43;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := C + 'a';
+end.
+== s13_chars_43.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_44
+@@ s13_chars_44.dpr
+program s13_chars_44;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  S := 'a' + 'b';
+end.
+
+### s14_conv_all_01 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_01.dpr
+program s14_conv_all_01;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := S;
+end.
+== s14_conv_all_01.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+
+### s14_conv_all_02 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_02.dpr
+program s14_conv_all_02;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := AN;
+end.
+== s14_conv_all_02.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_03 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_03.dpr
+program s14_conv_all_03;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  WS := AN;
+end.
+== s14_conv_all_03.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'WideString'
+
+### s14_conv_all_04 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_04.dpr
+program s14_conv_all_04;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := WS;
+end.
+== s14_conv_all_04.dpr(6) W1058 Implicit string cast with potential data loss from 'WideString' to 'AnsiString'
+
+### s14_conv_all_05 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_05.dpr
+program s14_conv_all_05;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := S;
+end.
+== s14_conv_all_05.dpr(6) W1057 Implicit string cast from 'string' to 'UTF8String'
+
+### s14_conv_all_06 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_06.dpr
+program s14_conv_all_06;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := U8;
+end.
+== s14_conv_all_06.dpr(6) W1057 Implicit string cast from 'UTF8String' to 'string'
+
+### s14_conv_all_07 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_07.dpr
+program s14_conv_all_07;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  RB := S;
+end.
+== s14_conv_all_07.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+
+### s14_conv_all_08 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_08.dpr
+program s14_conv_all_08;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := RB;
+end.
+== s14_conv_all_08.dpr(6) W1057 Implicit string cast from 'RawByteString' to 'string'
+
+### s14_conv_all_09 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_09.dpr
+program s14_conv_all_09;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  SS := S;
+end.
+== s14_conv_all_09.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s14_conv_all_10 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_10.dpr
+program s14_conv_all_10;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := SS;
+end.
+== s14_conv_all_10.dpr(6) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### s14_conv_all_11 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_11.dpr
+program s14_conv_all_11;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AnsiString(S);
+end.
+== s14_conv_all_11.dpr(6) W1060 Explicit string cast with potential data loss from 'string' to 'AnsiString'
+
+### s14_conv_all_12 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_12.dpr
+program s14_conv_all_12;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := string(AN);
+end.
+== s14_conv_all_12.dpr(6) W1059 Explicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_13 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_13.dpr
+program s14_conv_all_13;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AnsiString(WS);
+end.
+== s14_conv_all_13.dpr(6) W1060 Explicit string cast with potential data loss from 'WideString' to 'AnsiString'
+
+### s14_conv_all_14 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_14.dpr
+program s14_conv_all_14;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := UTF8String(S);
+end.
+== s14_conv_all_14.dpr(6) W1059 Explicit string cast from 'string' to 'UTF8String'
+
+### s14_conv_all_15 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_15.dpr
+program s14_conv_all_15;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AC := C;
+end.
+== s14_conv_all_15.dpr(6) E2010 Incompatible types: 'AnsiChar' and 'Char'
+
+### s14_conv_all_16 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_16.dpr
+program s14_conv_all_16;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  C := AC;
+end.
+== s14_conv_all_16.dpr(6) E2010 Incompatible types: 'Char' and 'AnsiChar'
+
+### s14_conv_all_17 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_17.dpr
+program s14_conv_all_17;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AN + S;
+end.
+== s14_conv_all_17.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14_conv_all_17.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+
+### s14_conv_all_18 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_18.dpr
+program s14_conv_all_18;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := S + AN;
+end.
+== s14_conv_all_18.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_19 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_19.dpr
+program s14_conv_all_19;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  if S = AN then ;
+end.
+== s14_conv_all_19.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_20 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_20.dpr
+program s14_conv_all_20;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  if AN = S then ;
+end.
+== s14_conv_all_20.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_21 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_21.dpr
+program s14_conv_all_21;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  if WS = AN then ;
+end.
+== s14_conv_all_21.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'WideString'
+
+### s14_conv_all_22 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_22.dpr
+program s14_conv_all_22;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := AN;
+end.
+== s14_conv_all_22.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14_conv_all_22.dpr(6) W1057 Implicit string cast from 'string' to 'UTF8String'
+
+### s14_conv_all_23 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_23.dpr
+program s14_conv_all_23;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := U8;
+end.
+== s14_conv_all_23.dpr(6) W1057 Implicit string cast from 'UTF8String' to 'string'
+== s14_conv_all_23.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+
+### s14_conv_all_24 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_24.dpr
+program s14_conv_all_24;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  RB := AN;
+end.
+
+### s14_conv_all_25 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_25.dpr
+program s14_conv_all_25;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := RB;
+end.
+
+### s14_conv_all_27 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_27.dpr
+program s14_conv_all_27;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  A1252 := U8;
+end.
+== s14_conv_all_27.dpr(6) W1057 Implicit string cast from 'UTF8String' to 'string'
+== s14_conv_all_27.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'T1252'
+
+### s14_conv_all_28 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_28.dpr
+program s14_conv_all_28;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := A1252;
+end.
+== s14_conv_all_28.dpr(6) W1057 Implicit string cast from 'T1252' to 'string'
+== s14_conv_all_28.dpr(6) W1057 Implicit string cast from 'string' to 'UTF8String'
+
+### s14_conv_all_29 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_29.dpr
+program s14_conv_all_29;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  WS := S;
+end.
+
+### s14_conv_all_30 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_30.dpr
+program s14_conv_all_30;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := WS;
+end.
+
+### s14_conv_all_31 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_31.dpr
+program s14_conv_all_31;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  WS := SS;
+end.
+== s14_conv_all_31.dpr(6) W1057 Implicit string cast from 'ShortString' to 'WideString'
+
+### s14_conv_all_32 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_32.dpr
+program s14_conv_all_32;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  SS := WS;
+end.
+== s14_conv_all_32.dpr(6) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+
+### s14_conv_all_33 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_33.dpr
+program s14_conv_all_33;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  SS := AN;
+end.
+
+### s14_conv_all_34 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_34.dpr
+program s14_conv_all_34;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := SS;
+end.
+
+### s14_conv_all_35 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_35.dpr
+program s14_conv_all_35;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  RB := WS;
+end.
+== s14_conv_all_35.dpr(6) W1058 Implicit string cast with potential data loss from 'WideString' to 'RawByteString'
+
+### s14_conv_all_36 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_36.dpr
+program s14_conv_all_36;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  WS := RB;
+end.
+== s14_conv_all_36.dpr(6) W1057 Implicit string cast from 'RawByteString' to 'WideString'
+
+### s14_conv_all_37 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_37.dpr
+program s14_conv_all_37;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := RB + S;
+end.
+== s14_conv_all_37.dpr(6) W1057 Implicit string cast from 'RawByteString' to 'string'
+== s14_conv_all_37.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+
+### s14_conv_all_38 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_38.dpr
+program s14_conv_all_38;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := AnsiString(U8);
+end.
+== s14_conv_all_38.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14_conv_all_38.dpr(6) W1057 Implicit string cast from 'string' to 'UTF8String'
+
+### s14_conv_all_39 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_39.dpr
+program s14_conv_all_39;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  U8 := UTF8String(AN);
+end.
+
+### s14_conv_all_40 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_40.dpr
+program s14_conv_all_40;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AnsiString(RB);
+end.
+
+### s14_conv_all_41 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_41.dpr
+program s14_conv_all_41;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AnsiString(SS);
+end.
+
+### s14_conv_all_42 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_42.dpr
+program s14_conv_all_42;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := string(SS);
+end.
+== s14_conv_all_42.dpr(6) W1059 Explicit string cast from 'ShortString' to 'string'
+
+### s14_conv_all_43 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_43.dpr
+program s14_conv_all_43;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := string(WS);
+end.
+
+### s14_conv_all_44 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_44.dpr
+program s14_conv_all_44;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := string(U8);
+end.
+== s14_conv_all_44.dpr(6) W1059 Explicit string cast from 'UTF8String' to 'string'
+
+### s14_conv_all_45 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_45.dpr
+program s14_conv_all_45;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  RB := RawByteString(S);
+end.
+== s14_conv_all_45.dpr(6) W1060 Explicit string cast with potential data loss from 'string' to 'RawByteString'
+
+### s14_conv_all_46 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_46.dpr
+program s14_conv_all_46;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  SS := ShortString(S);
+end.
+== s14_conv_all_46.dpr(6) W1060 Explicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s14_conv_all_47 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_47.dpr
+program s14_conv_all_47;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  SS := ShortString(AN);
+end.
+
+### s14_conv_all_48 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_48.dpr
+program s14_conv_all_48;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := UnicodeString(AN);
+end.
+== s14_conv_all_48.dpr(6) W1059 Explicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_all_49 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_49.dpr
+program s14_conv_all_49;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := UnicodeString(SS);
+end.
+== s14_conv_all_49.dpr(6) W1059 Explicit string cast from 'ShortString' to 'string'
+
+### s14_conv_all_50 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_50.dpr
+program s14_conv_all_50;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AC := AnsiChar(C);
+end.
+
+### s14_conv_all_51 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_51.dpr
+program s14_conv_all_51;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  C := Char(AC);
+end.
+
+### s14_conv_all_52 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_52.dpr
+program s14_conv_all_52;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := AnsiChar(C);
+end.
+== s14_conv_all_52.dpr(6) W1036 Variable 'C' might not have been initialized
+
+### s14_conv_all_53 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_53.dpr
+program s14_conv_all_53;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  AN := C;
+end.
+== s14_conv_all_53.dpr(6) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== s14_conv_all_53.dpr(6) W1036 Variable 'C' might not have been initialized
+
+### s14_conv_all_54 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_54.dpr
+program s14_conv_all_54;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  S := AC;
+end.
+== s14_conv_all_54.dpr(6) W1057 Implicit string cast from 'AnsiChar' to 'string'
+== s14_conv_all_54.dpr(6) W1036 Variable 'AC' might not have been initialized
+
+### s15_str_ops_01
+@@ s15_str_ops_01.dpr
+program s15_str_ops_01;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S + T;
+end.
+
+### s15_str_ops_02
+@@ s15_str_ops_02.dpr
+program s15_str_ops_02;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S + C;
+end.
+== s15_str_ops_02.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s15_str_ops_03
+@@ s15_str_ops_03.dpr
+program s15_str_ops_03;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := C + C;
+end.
+== s15_str_ops_03.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s15_str_ops_05
+@@ s15_str_ops_05.dpr
+program s15_str_ops_05;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S - T;
+end.
+== s15_str_ops_05.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_06
+@@ s15_str_ops_06.dpr
+program s15_str_ops_06;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S * T;
+end.
+== s15_str_ops_06.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_07
+@@ s15_str_ops_07.dpr
+program s15_str_ops_07;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S / T;
+end.
+== s15_str_ops_07.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_08
+@@ s15_str_ops_08.dpr
+program s15_str_ops_08;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S < T;
+end.
+
+### s15_str_ops_09
+@@ s15_str_ops_09.dpr
+program s15_str_ops_09;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S >= T;
+end.
+
+### s15_str_ops_11
+@@ s15_str_ops_11.dpr
+program s15_str_ops_11;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S and T;
+end.
+== s15_str_ops_11.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_12
+@@ s15_str_ops_12.dpr
+program s15_str_ops_12;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S or T;
+end.
+== s15_str_ops_12.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_13
+@@ s15_str_ops_13.dpr
+program s15_str_ops_13;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S xor T;
+end.
+== s15_str_ops_13.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_14
+@@ s15_str_ops_14.dpr
+program s15_str_ops_14;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  I := S shl 1;
+end.
+== s15_str_ops_14.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+
+### s15_str_ops_15
+@@ s15_str_ops_15.dpr
+program s15_str_ops_15;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  I := S div 2;
+end.
+== s15_str_ops_15.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+
+### s15_str_ops_16
+@@ s15_str_ops_16.dpr
+program s15_str_ops_16;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  I := S mod 2;
+end.
+== s15_str_ops_16.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+
+### s15_str_ops_17
+@@ s15_str_ops_17.dpr
+program s15_str_ops_17;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := not S;
+end.
+== s15_str_ops_17.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_18
+@@ s15_str_ops_18.dpr
+program s15_str_ops_18;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := -S;
+end.
+== s15_str_ops_18.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_19
+@@ s15_str_ops_19.dpr
+program s15_str_ops_19;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := +S;
+end.
+== s15_str_ops_19.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_24
+@@ s15_str_ops_24.dpr
+program s15_str_ops_24;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := C = 'ab';
+end.
+
+### s15_str_ops_25
+@@ s15_str_ops_25.dpr
+program s15_str_ops_25;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := C = S;
+end.
+
+### s15_str_ops_26
+@@ s15_str_ops_26.dpr
+program s15_str_ops_26;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := C < S;
+end.
+
+### s15_str_ops_27
+@@ s15_str_ops_27.dpr
+program s15_str_ops_27;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S = '';
+end.
+
+### s15_str_ops_28
+@@ s15_str_ops_28.dpr
+program s15_str_ops_28;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S = #0;
+end.
+
+### s15_str_ops_29
+@@ s15_str_ops_29.dpr
+program s15_str_ops_29;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := 'a' = 'b';
+end.
+
+### s15_str_ops_30
+@@ s15_str_ops_30.dpr
+program s15_str_ops_30;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := 'ab' < 'b';
+end.
+
+### s15_str_ops_33
+@@ s15_str_ops_33.dpr
+program s15_str_ops_33;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S as T;
+end.
+== s15_str_ops_33.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_34
+@@ s15_str_ops_34.dpr
+program s15_str_ops_34;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := @S = nil;
+end.
+
+### s15_str_ops_35
+@@ s15_str_ops_35.dpr
+program s15_str_ops_35;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S + #0;
+end.
+
+### s15_str_ops_36
+@@ s15_str_ops_36.dpr
+program s15_str_ops_36;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := T + T + T + C + 'x';
+end.
+== s15_str_ops_36.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s16_pchar_01
+@@ s16_pchar_01.dpr
+program s16_pchar_01;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := S;
+end.
+== s16_pchar_01.dpr(5) E2010 Incompatible types: 'PWideChar' and 'string'
+
+### s16_pchar_02
+@@ s16_pchar_02.dpr
+program s16_pchar_02;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PChar(S);
+end.
+
+### s16_pchar_03
+@@ s16_pchar_03.dpr
+program s16_pchar_03;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  S := P;
+end.
+== s16_pchar_03.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_04
+@@ s16_pchar_04.dpr
+program s16_pchar_04;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := AN;
+end.
+== s16_pchar_04.dpr(5) E2010 Incompatible types: 'PAnsiChar' and 'AnsiString'
+
+### s16_pchar_05
+@@ s16_pchar_05.dpr
+program s16_pchar_05;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := S;
+end.
+== s16_pchar_05.dpr(5) E2010 Incompatible types: 'PAnsiChar' and 'string'
+
+### s16_pchar_06
+@@ s16_pchar_06.dpr
+program s16_pchar_06;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PW := S;
+end.
+== s16_pchar_06.dpr(5) E2010 Incompatible types: 'PWideChar' and 'string'
+
+### s16_pchar_07
+@@ s16_pchar_07.dpr
+program s16_pchar_07;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PW := PA;
+end.
+== s16_pchar_07.dpr(5) E2010 Incompatible types: 'PWideChar' and 'PAnsiChar'
+
+### s16_pchar_08
+@@ s16_pchar_08.dpr
+program s16_pchar_08;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := PW;
+end.
+== s16_pchar_08.dpr(5) E2010 Incompatible types: 'PAnsiChar' and 'PWideChar'
+
+### s16_pchar_09
+@@ s16_pchar_09.dpr
+program s16_pchar_09;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := 'abc';
+end.
+
+### s16_pchar_10
+@@ s16_pchar_10.dpr
+program s16_pchar_10;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := 'abc';
+end.
+
+### s16_pchar_11
+@@ s16_pchar_11.dpr
+program s16_pchar_11;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := A;
+end.
+
+### s16_pchar_12
+@@ s16_pchar_12.dpr
+program s16_pchar_12;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := AA;
+end.
+
+### s16_pchar_13
+@@ s16_pchar_13.dpr
+program s16_pchar_13;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := AA;
+end.
+== s16_pchar_13.dpr(5) E2010 Incompatible types: 'PWideChar' and 'array[0..9] of AnsiChar'
+
+### s16_pchar_14
+@@ s16_pchar_14.dpr
+program s16_pchar_14;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := A;
+end.
+== s16_pchar_14.dpr(5) E2010 Incompatible types: 'PAnsiChar' and 'array[0..9] of Char'
+
+### s16_pchar_15
+@@ s16_pchar_15.dpr
+program s16_pchar_15;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  S := A;
+end.
+
+### s16_pchar_16
+@@ s16_pchar_16.dpr
+program s16_pchar_16;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  A := S;
+end.
+== s16_pchar_16.dpr(5) E2010 Incompatible types: 'array[0..9] of Char' and 'string'
+
+### s16_pchar_17
+@@ s16_pchar_17.dpr
+program s16_pchar_17;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  A := 'abc';
+end.
+
+### s16_pchar_18
+@@ s16_pchar_18.dpr
+program s16_pchar_18;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := P;
+end.
+== s16_pchar_18.dpr(5) E2010 Incompatible types: 'Integer' and 'PWideChar'
+
+### s16_pchar_19
+@@ s16_pchar_19.dpr
+program s16_pchar_19;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := 0;
+end.
+== s16_pchar_19.dpr(5) W1013 Constant 0 converted to NIL
+
+### s16_pchar_20
+@@ s16_pchar_20.dpr
+program s16_pchar_20;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := nil;
+end.
+
+### s16_pchar_21
+@@ s16_pchar_21.dpr
+program s16_pchar_21;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PChar(5);
+end.
+
+### s16_pchar_22
+@@ s16_pchar_22.dpr
+program s16_pchar_22;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P^ := 'a';
+end.
+== s16_pchar_22.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_23
+@@ s16_pchar_23.dpr
+program s16_pchar_23;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P[0] := 'a';
+end.
+== s16_pchar_23.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_24
+@@ s16_pchar_24.dpr
+program s16_pchar_24;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := P + 1;
+end.
+
+### s16_pchar_25
+@@ s16_pchar_25.dpr
+program s16_pchar_25;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := P - 1;
+end.
+
+### s16_pchar_26
+@@ s16_pchar_26.dpr
+program s16_pchar_26;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := P - P;
+end.
+
+### s16_pchar_27
+@@ s16_pchar_27.dpr
+program s16_pchar_27;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := P + P;
+end.
+== s16_pchar_27.dpr(5) E2015 Operator not applicable to this operand type
+
+### s16_pchar_28
+@@ s16_pchar_28.dpr
+program s16_pchar_28;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := PA - P;
+end.
+
+### s16_pchar_29
+@@ s16_pchar_29.dpr
+program s16_pchar_29;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  C := P^;
+end.
+
+### s16_pchar_30
+@@ s16_pchar_30.dpr
+program s16_pchar_30;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  C := P[3];
+end.
+
+### s16_pchar_31
+@@ s16_pchar_31.dpr
+program s16_pchar_31;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  C := P[-1];
+end.
+
+### s16_pchar_32
+@@ s16_pchar_32.dpr
+program s16_pchar_32;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  Inc(P);
+end.
+
+### s16_pchar_33
+@@ s16_pchar_33.dpr
+program s16_pchar_33;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  Dec(P, 2);
+end.
+
+### s16_pchar_34
+@@ s16_pchar_34.dpr
+program s16_pchar_34;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  Inc(PA);
+end.
+
+### s16_pchar_35
+@@ s16_pchar_35.dpr
+program s16_pchar_35;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  if P < P then ;
+end.
+== s16_pchar_35.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_36
+@@ s16_pchar_36.dpr
+program s16_pchar_36;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  if P = nil then ;
+end.
+== s16_pchar_36.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_37
+@@ s16_pchar_37.dpr
+program s16_pchar_37;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  if P = PA then ;
+end.
+== s16_pchar_37.dpr(5) E2010 Incompatible types: 'PWideChar' and 'PAnsiChar'
+
+### s16_pchar_38
+@@ s16_pchar_38.dpr
+program s16_pchar_38;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  if P = S then ;
+end.
+== s16_pchar_38.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_39
+@@ s16_pchar_39.dpr
+program s16_pchar_39;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  if P > S then ;
+end.
+== s16_pchar_39.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_40
+@@ s16_pchar_40.dpr
+program s16_pchar_40;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := @A[0];
+end.
+
+### s16_pchar_41
+@@ s16_pchar_41.dpr
+program s16_pchar_41;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := @A;
+end.
+
+### s16_pchar_42
+@@ s16_pchar_42.dpr
+program s16_pchar_42;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := @S[1];
+end.
+
+### s16_pchar_43
+@@ s16_pchar_43.dpr
+program s16_pchar_43;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := @S;
+end.
+
+### s16_pchar_44
+@@ s16_pchar_44.dpr
+program s16_pchar_44;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := @AA[0];
+end.
+
+### s16_pchar_45
+@@ s16_pchar_45.dpr
+program s16_pchar_45;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := @A[0];
+end.
+
+### s16_pchar_46
+@@ s16_pchar_46.dpr
+program s16_pchar_46;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PB := PByte(P);
+end.
+
+### s16_pchar_47
+@@ s16_pchar_47.dpr
+program s16_pchar_47;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PB := P;
+end.
+== s16_pchar_47.dpr(5) E2010 Incompatible types: 'PByte' and 'PWideChar'
+
+### s16_pchar_48
+@@ s16_pchar_48.dpr
+program s16_pchar_48;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PChar(PB);
+end.
+
+### s16_pchar_49
+@@ s16_pchar_49.dpr
+program s16_pchar_49;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PChar(AN);
+end.
+== s16_pchar_49.dpr(5) W1044 Suspicious typecast of AnsiString to PWideChar
+
+### s16_pchar_50
+@@ s16_pchar_50.dpr
+program s16_pchar_50;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := PAnsiChar(S);
+end.
+== s16_pchar_50.dpr(5) W1044 Suspicious typecast of string to PAnsiChar
+
+### s16_pchar_51
+@@ s16_pchar_51.dpr
+program s16_pchar_51;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  PA := PAnsiChar(AnsiString(S));
+end.
+
+### s16_pchar_52
+@@ s16_pchar_52.dpr
+program s16_pchar_52;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  AN := PA;
+end.
+== s16_pchar_52.dpr(5) W1036 Variable 'PA' might not have been initialized
+
+### s16_pchar_53
+@@ s16_pchar_53.dpr
+program s16_pchar_53;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  AN := P;
+end.
+== s16_pchar_53.dpr(5) W1058 Implicit string cast with potential data loss from 'PWideChar' to 'AnsiString'
+== s16_pchar_53.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_54
+@@ s16_pchar_54.dpr
+program s16_pchar_54;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  S := PA;
+end.
+== s16_pchar_54.dpr(5) W1057 Implicit string cast from 'PAnsiChar' to 'string'
+== s16_pchar_54.dpr(5) W1036 Variable 'PA' might not have been initialized
+
+### s16_pchar_55
+@@ s16_pchar_55.dpr
+program s16_pchar_55;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  S := PW;
+end.
+== s16_pchar_55.dpr(5) W1036 Variable 'PW' might not have been initialized
+
+### s16_pchar_56
+@@ s16_pchar_56.dpr
+program s16_pchar_56;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PWideChar(S);
+end.
+
+### s16_pchar_57
+@@ s16_pchar_57.dpr
+program s16_pchar_57;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  P := PWideChar(PA);
+end.
+
+### s16_pchar_59
+@@ s16_pchar_59.dpr
+program s16_pchar_59;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := StrLen(P);
+end.
+== s16_pchar_59.dpr(5) E2003 Undeclared identifier: 'StrLen'
+
+### s16_pchar_60
+@@ s16_pchar_60.dpr
+program s16_pchar_60;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := StrLen(PA);
+end.
+== s16_pchar_60.dpr(5) E2003 Undeclared identifier: 'StrLen'
+
+### s17_chararray_01
+@@ s17_chararray_01.dpr
+program s17_chararray_01;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := 'abcd';
+end.
+
+### s17_chararray_02
+@@ s17_chararray_02.dpr
+program s17_chararray_02;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := 'abcde';
+end.
+
+### s17_chararray_04
+@@ s17_chararray_04.dpr
+program s17_chararray_04;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  B := 'abcde';
+end.
+
+### s17_chararray_06
+@@ s17_chararray_06.dpr
+program s17_chararray_06;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := 'a';
+end.
+
+### s17_chararray_07
+@@ s17_chararray_07.dpr
+program s17_chararray_07;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := '';
+end.
+
+### s17_chararray_08
+@@ s17_chararray_08.dpr
+program s17_chararray_08;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := S;
+end.
+== s17_chararray_08.dpr(6) E2010 Incompatible types: 'TA' and 'string'
+
+### s17_chararray_09
+@@ s17_chararray_09.dpr
+program s17_chararray_09;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := A;
+end.
+
+### s17_chararray_10
+@@ s17_chararray_10.dpr
+program s17_chararray_10;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AA := 'abc';
+end.
+
+### s17_chararray_11
+@@ s17_chararray_11.dpr
+program s17_chararray_11;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AA := AN;
+end.
+== s17_chararray_11.dpr(6) E2010 Incompatible types: 'TAA' and 'AnsiString'
+
+### s17_chararray_12
+@@ s17_chararray_12.dpr
+program s17_chararray_12;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AN := AA;
+end.
+
+### s17_chararray_14
+@@ s17_chararray_14.dpr
+program s17_chararray_14;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := D;
+end.
+== s17_chararray_14.dpr(6) E2010 Incompatible types: 'string' and 'TD'
+
+### s17_chararray_15
+@@ s17_chararray_15.dpr
+program s17_chararray_15;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := B;
+end.
+== s17_chararray_15.dpr(6) E2010 Incompatible types: 'TA' and 'TB'
+
+### s17_chararray_16
+@@ s17_chararray_16.dpr
+program s17_chararray_16;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := A6;
+end.
+== s17_chararray_16.dpr(6) E2010 Incompatible types: 'TA' and 'TA6'
+
+### s17_chararray_17
+@@ s17_chararray_17.dpr
+program s17_chararray_17;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A6 := A;
+end.
+== s17_chararray_17.dpr(6) E2010 Incompatible types: 'TA6' and 'TA'
+
+### s17_chararray_18
+@@ s17_chararray_18.dpr
+program s17_chararray_18;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  if A = 'abcde' then ;
+end.
+
+### s17_chararray_19
+@@ s17_chararray_19.dpr
+program s17_chararray_19;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  if A = S then ;
+end.
+
+### s17_chararray_20
+@@ s17_chararray_20.dpr
+program s17_chararray_20;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  if A = B then ;
+end.
+
+### s17_chararray_21
+@@ s17_chararray_21.dpr
+program s17_chararray_21;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  if A = A then ;
+end.
+
+### s17_chararray_22
+@@ s17_chararray_22.dpr
+program s17_chararray_22;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  if A < A then ;
+end.
+
+### s17_chararray_24
+@@ s17_chararray_24.dpr
+program s17_chararray_24;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := string(A);
+end.
+
+### s17_chararray_25
+@@ s17_chararray_25.dpr
+program s17_chararray_25;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := A[0];
+end.
+
+### s17_chararray_26
+@@ s17_chararray_26.dpr
+program s17_chararray_26;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := A[5];
+end.
+== s17_chararray_26.dpr(6) E1012 Constant expression violates subrange bounds
+
+### s17_chararray_27
+@@ s17_chararray_27.dpr
+program s17_chararray_27;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := B[0];
+end.
+== s17_chararray_27.dpr(6) E1012 Constant expression violates subrange bounds
+
+### s17_chararray_28
+@@ s17_chararray_28.dpr
+program s17_chararray_28;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := B[5];
+end.
+
+### s17_chararray_29
+@@ s17_chararray_29.dpr
+program s17_chararray_29;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := B[6];
+end.
+== s17_chararray_29.dpr(6) E1012 Constant expression violates subrange bounds
+
+### s17_chararray_30
+@@ s17_chararray_30.dpr
+program s17_chararray_30;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  WA := 'abcde';
+end.
+
+### s17_chararray_31
+@@ s17_chararray_31.dpr
+program s17_chararray_31;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  WA := A;
+end.
+== s17_chararray_31.dpr(6) E2010 Incompatible types: 'TS' and 'TA'
+
+### s17_chararray_32
+@@ s17_chararray_32.dpr
+program s17_chararray_32;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := WA;
+end.
+== s17_chararray_32.dpr(6) E2010 Incompatible types: 'TA' and 'TS'
+
+### s17_chararray_33
+@@ s17_chararray_33.dpr
+program s17_chararray_33;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := 'a' + 'b';
+end.
+
+### s17_chararray_34
+@@ s17_chararray_34.dpr
+program s17_chararray_34;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := #65#66;
+end.
+
+### s17_chararray_35
+@@ s17_chararray_35.dpr
+program s17_chararray_35;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := #0;
+end.
+
+### s17_chararray_37
+@@ s17_chararray_37.dpr
+program s17_chararray_37;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := SS;
+end.
+== s17_chararray_37.dpr(6) E2010 Incompatible types: 'TA' and 'ShortString'
+
+### s17_chararray_38
+@@ s17_chararray_38.dpr
+program s17_chararray_38;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AA := SS;
+end.
+== s17_chararray_38.dpr(6) E2010 Incompatible types: 'TAA' and 'ShortString'
+
+### s17_chararray_39
+@@ s17_chararray_39.dpr
+program s17_chararray_39;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  SS := AA;
+end.
+
+### s17_chararray_41
+@@ s17_chararray_41.dpr
+program s17_chararray_41;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AA := #65#66#67#68#69;
+end.
+
+### s18_helpers_01
+@@ s18_helpers_01.dpr
+program s18_helpers_01;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.Length;
+end.
+
+### s18_helpers_03
+@@ s18_helpers_03.dpr
+program s18_helpers_03;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.ToUpper;
+end.
+
+### s18_helpers_04
+@@ s18_helpers_04.dpr
+program s18_helpers_04;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.ToUpper(1);
+end.
+
+### s18_helpers_05
+@@ s18_helpers_05.dpr
+program s18_helpers_05;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := S.StartsWith('a');
+end.
+
+### s18_helpers_06
+@@ s18_helpers_06.dpr
+program s18_helpers_06;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := 'abc'.StartsWith('a');
+end.
+
+### s18_helpers_07
+@@ s18_helpers_07.dpr
+program s18_helpers_07;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := 'abc'.Length;
+end.
+
+### s18_helpers_08
+@@ s18_helpers_08.dpr
+program s18_helpers_08;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.IndexOf('a');
+end.
+
+### s18_helpers_09
+@@ s18_helpers_09.dpr
+program s18_helpers_09;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  Arr := S.Split([',']);
+end.
+
+### s18_helpers_10
+@@ s18_helpers_10.dpr
+program s18_helpers_10;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Trim.ToLower;
+end.
+
+### s18_helpers_11
+@@ s18_helpers_11.dpr
+program s18_helpers_11;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S.Length := 5;
+end.
+== s18_helpers_11.dpr(5) E2129 Cannot assign to a read-only property
+
+### s18_helpers_12
+@@ s18_helpers_12.dpr
+program s18_helpers_12;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := Length(S);
+end.
+
+### s18_helpers_14
+@@ s18_helpers_14.dpr
+program s18_helpers_14;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := string.Join(',', Arr);
+end.
+
+### s18_helpers_15
+@@ s18_helpers_15.dpr
+program s18_helpers_15;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := string.Create('a', 3);
+end.
+
+### s18_helpers_21
+@@ s18_helpers_21.dpr
+program s18_helpers_21;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Substring(1);
+end.
+
+### s18_helpers_23
+@@ s18_helpers_23.dpr
+program s18_helpers_23;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Replace('a', 'b');
+end.
+
+### s18_helpers_25
+@@ s18_helpers_25.dpr
+program s18_helpers_25;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := S.Contains('x');
+end.
+
+### s18_helpers_26
+@@ s18_helpers_26.dpr
+program s18_helpers_26;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.PadLeft(5);
+end.
+
+### s18_helpers_29
+@@ s18_helpers_29.dpr
+program s18_helpers_29;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := string.Format('%d', [1]);
+end.
+
+### s18_helpers_30
+@@ s18_helpers_30.dpr
+program s18_helpers_30;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := string.IsNullOrEmpty(S);
+end.
+== s18_helpers_30.dpr(5) E2010 Incompatible types: 'string' and 'Boolean'
+
+### s18_helpers_31
+@@ s18_helpers_31.dpr
+program s18_helpers_31;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := string.IsNullOrEmpty(S);
+end.
+
+### s18_helpers_32
+@@ s18_helpers_32.dpr
+program s18_helpers_32;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := string.IsNullOrWhiteSpace(S);
+end.
+
+### s18_helpers_33
+@@ s18_helpers_33.dpr
+program s18_helpers_33;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := string.Compare(S, S) = 0;
+end.
+
+### s18_helpers_34
+@@ s18_helpers_34.dpr
+program s18_helpers_34;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := string.Compare(S, S);
+end.
+
+### s18_helpers_37
+@@ s18_helpers_37.dpr
+program s18_helpers_37;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.ToInteger;
+end.
+
+### s18_helpers_38
+@@ s18_helpers_38.dpr
+program s18_helpers_38;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.CompareTo(S);
+end.
+
+### s18_helpers_39
+@@ s18_helpers_39.dpr
+program s18_helpers_39;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := S.Equals(S);
+end.
+
+### s18_helpers_40
+@@ s18_helpers_40.dpr
+program s18_helpers_40;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := S.EndsWith(S);
+end.
+
+### s18_helpers_42
+@@ s18_helpers_42.dpr
+program s18_helpers_42;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.LastIndexOf('a');
+end.
+
+### s18_helpers_43
+@@ s18_helpers_43.dpr
+program s18_helpers_43;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Remove(1);
+end.
+
+### s18_helpers_44
+@@ s18_helpers_44.dpr
+program s18_helpers_44;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Insert(1, 'a');
+end.
+
+### s18_helpers_45
+@@ s18_helpers_45.dpr
+program s18_helpers_45;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Chars[1];
+end.
+
+### s18_helpers_46
+@@ s18_helpers_46.dpr
+program s18_helpers_46;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  C := S.Chars[1];
+end.
+
+### s18_helpers_47
+@@ s18_helpers_47.dpr
+program s18_helpers_47;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S.Chars[1] := 'a';
+end.
+== s18_helpers_47.dpr(5) E2129 Cannot assign to a read-only property
+
+### s18_helpers_50
+@@ s18_helpers_50.dpr
+program s18_helpers_50;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  C := S.Chars[0];
+end.
+
+### s18b_helper_gen_01
+@@ s18b_helper_gen_01.dpr
+program s18b_helper_gen_01;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  S := I.ToString;
+end.
+
+### s18b_helper_gen_02
+@@ s18b_helper_gen_02.dpr
+program s18b_helper_gen_02;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  S := D.ToString;
+end.
+
+### s18b_helper_gen_03
+@@ s18b_helper_gen_03.dpr
+program s18b_helper_gen_03;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  S := B.ToString;
+end.
+
+### s18b_helper_gen_05
+@@ s18b_helper_gen_05.dpr
+program s18b_helper_gen_05;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  S := 5.ToString;
+end.
+
+### s18b_helper_gen_06
+@@ s18b_helper_gen_06.dpr
+program s18b_helper_gen_06;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  S := 1.5.ToString;
+end.
+
+### s18b_helper_gen_07
+@@ s18b_helper_gen_07.dpr
+program s18b_helper_gen_07;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  I := Integer.Parse('5');
+end.
+
+### s18b_helper_gen_08
+@@ s18b_helper_gen_08.dpr
+program s18b_helper_gen_08;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  I := Integer.MaxValue;
+end.
+
+### s18b_helper_gen_10
+@@ s18b_helper_gen_10.dpr
+program s18b_helper_gen_10;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  B := Integer.TryParse('5', I);
+end.
+
+### s19_str_lit_01
+@@ s19_str_lit_01.dpr
+program s19_str_lit_01;
+var S: string; C: Char;
+begin
+  S := 'it''s';
+end.
+
+### s19_str_lit_02
+@@ s19_str_lit_02.dpr
+program s19_str_lit_02;
+var S: string; C: Char;
+begin
+  S := '';
+end.
+
+### s19_str_lit_03
+@@ s19_str_lit_03.dpr
+program s19_str_lit_03;
+var S: string; C: Char;
+begin
+  S := '''';
+end.
+
+### s19_str_lit_04
+@@ s19_str_lit_04.dpr
+program s19_str_lit_04;
+var S: string; C: Char;
+begin
+  S := #13#10;
+end.
+
+### s19_str_lit_05
+@@ s19_str_lit_05.dpr
+program s19_str_lit_05;
+var S: string; C: Char;
+begin
+  S := 'a'#13'b';
+end.
+
+### s19_str_lit_06
+@@ s19_str_lit_06.dpr
+program s19_str_lit_06;
+var S: string; C: Char;
+begin
+  S := ^A;
+end.
+
+### s19_str_lit_08
+@@ s19_str_lit_08.dpr
+program s19_str_lit_08;
+var S: string; C: Char;
+begin
+  C := #65;
+end.
+
+### s19_str_lit_09
+@@ s19_str_lit_09.dpr
+program s19_str_lit_09;
+var S: string; C: Char;
+begin
+  C := #$41;
+end.
+
+### s19_str_lit_12
+@@ s19_str_lit_12.dpr
+program s19_str_lit_12;
+var S: string; C: Char;
+begin
+  S := '#13';
+end.
+
+### s19_str_lit_13
+@@ s19_str_lit_13.dpr
+program s19_str_lit_13;
+var S: string; C: Char;
+begin
+  S := #$10FFFF;
+end.
+
+### s19_str_lit_14
+@@ s19_str_lit_14.dpr
+program s19_str_lit_14;
+var S: string; C: Char;
+begin
+  S := #$D800;
+end.
+
+### s19_str_lit_15
+@@ s19_str_lit_15.dpr
+program s19_str_lit_15;
+var S: string; C: Char;
+begin
+  S := #0;
+end.
+
+### s19_str_lit_16
+@@ s19_str_lit_16.dpr
+program s19_str_lit_16;
+var S: string; C: Char;
+begin
+  S := #65#66;
+end.
+
+### s19_str_lit_17
+@@ s19_str_lit_17.dpr
+program s19_str_lit_17;
+var S: string; C: Char;
+begin
+  S := #65'B'#67;
+end.
+
+### s19_str_lit_18
+@@ s19_str_lit_18.dpr
+program s19_str_lit_18;
+var S: string; C: Char;
+begin
+  S := ^@;
+end.
+
+### s19_str_lit_19
+@@ s19_str_lit_19.dpr
+program s19_str_lit_19;
+var S: string; C: Char;
+begin
+  S := ^Z;
+end.
+
+### s19_str_lit_20
+@@ s19_str_lit_20.dpr
+program s19_str_lit_20;
+var S: string; C: Char;
+begin
+  S := ^a;
+end.
+
+### s19_str_lit_21
+@@ s19_str_lit_21.dpr
+program s19_str_lit_21;
+var S: string; C: Char;
+begin
+  S := ^1;
+end.
+
+### s19_str_lit_22
+@@ s19_str_lit_22.dpr
+program s19_str_lit_22;
+var S: string; C: Char;
+begin
+  S := ^;
+end.
+
+### s19_str_lit_23
+@@ s19_str_lit_23.dpr
+program s19_str_lit_23;
+var S: string; C: Char;
+begin
+  S := #;
+end.
+== s19_str_lit_23.dpr(4) E2026 Constant expression expected
+
+### s19_str_lit_24
+@@ s19_str_lit_24.dpr
+program s19_str_lit_24;
+var S: string; C: Char;
+begin
+  S := #$;
+end.
+== s19_str_lit_24.dpr(4) E2026 Constant expression expected
+
+### s19_str_lit_27
+@@ s19_str_lit_27.dpr
+program s19_str_lit_27;
+var S: string; C: Char;
+begin
+  S := 'abc;
+end.
+== s19_str_lit_27.dpr(4) E2052 Unterminated string
+
+### s19_str_lit_30
+@@ s19_str_lit_30.dpr
+program s19_str_lit_30;
+var S: string; C: Char;
+begin
+  S := 'a'+#13+'b';
+end.
+
+### s19_str_lit_31
+@@ s19_str_lit_31.dpr
+program s19_str_lit_31;
+var S: string; C: Char;
+begin
+  S := '''''';
+end.
+
+### s19_str_lit_32
+@@ s19_str_lit_32.dpr
+program s19_str_lit_32;
+var S: string; C: Char;
+begin
+  S := ' ';
+end.
+
+### s20_ucs4_01
+@@ s20_ucs4_01.dpr
+program s20_ucs4_01;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U := UnicodeStringToUCS4String('abc');
+end.
+
+### s20_ucs4_02
+@@ s20_ucs4_02.dpr
+program s20_ucs4_02;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := U[0];
+end.
+
+### s20_ucs4_03
+@@ s20_ucs4_03.dpr
+program s20_ucs4_03;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := 65;
+end.
+
+### s20_ucs4_04
+@@ s20_ucs4_04.dpr
+program s20_ucs4_04;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := 'a';
+end.
+== s20_ucs4_04.dpr(4) E2010 Incompatible types: 'Cardinal' and 'Char'
+
+### s20_ucs4_05
+@@ s20_ucs4_05.dpr
+program s20_ucs4_05;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  S := C;
+end.
+== s20_ucs4_05.dpr(4) E2010 Incompatible types: 'string' and 'Cardinal'
+
+### s20_ucs4_06
+@@ s20_ucs4_06.dpr
+program s20_ucs4_06;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  S := U;
+end.
+== s20_ucs4_06.dpr(4) E2010 Incompatible types: 'string' and 'UCS4String'
+
+### s20_ucs4_07
+@@ s20_ucs4_07.dpr
+program s20_ucs4_07;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U := S;
+end.
+== s20_ucs4_07.dpr(4) E2010 Incompatible types: 'UCS4String' and 'string'
+
+### s20_ucs4_08
+@@ s20_ucs4_08.dpr
+program s20_ucs4_08;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  SetLength(U, 4);
+end.
+
+### s20_ucs4_09
+@@ s20_ucs4_09.dpr
+program s20_ucs4_09;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := U[Length(U)];
+end.
+
+### s20_ucs4_10
+@@ s20_ucs4_10.dpr
+program s20_ucs4_10;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  S := UCS4StringToUnicodeString(U);
+end.
+
+### s20_ucs4_12
+@@ s20_ucs4_12.dpr
+program s20_ucs4_12;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  CH := C;
+end.
+== s20_ucs4_12.dpr(4) E2010 Incompatible types: 'Char' and 'Cardinal'
+
+### s20_ucs4_13
+@@ s20_ucs4_13.dpr
+program s20_ucs4_13;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := CH;
+end.
+== s20_ucs4_13.dpr(4) E2010 Incompatible types: 'Cardinal' and 'Char'
+
+### s20_ucs4_14
+@@ s20_ucs4_14.dpr
+program s20_ucs4_14;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := Ord(CH);
+end.
+
+### s20_ucs4_15
+@@ s20_ucs4_15.dpr
+program s20_ucs4_15;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  C := UCS4Char(CH);
+end.
+
+### s20_ucs4_16
+@@ s20_ucs4_16.dpr
+program s20_ucs4_16;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U[0] := C;
+end.
+== s20_ucs4_16.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### s20_ucs4_17
+@@ s20_ucs4_17.dpr
+program s20_ucs4_17;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U[0] := 'a';
+end.
+== s20_ucs4_17.dpr(4) E2010 Incompatible types: 'Cardinal' and 'Char'
+
+### s20_ucs4_18
+@@ s20_ucs4_18.dpr
+program s20_ucs4_18;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U := nil;
+end.
+
+### s20_ucs4_19
+@@ s20_ucs4_19.dpr
+program s20_ucs4_19;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  U := [65, 66];
+end.
+
+### s22c_codepage
+@@ s22c_codepage.dpr
+program s22c_codepage;
+type TX = type AnsiString(1252);
+var Y: TX; I: Integer;
+begin
+  I := StringCodePage(Y);
+  SetCodePage(RawByteString(Y), 65001, False);
+end.
+
+### s23_strcmp_misc_01
+@@ s23_strcmp_misc_01.dpr
+program s23_strcmp_misc_01;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S = AN;
+end.
+== s23_strcmp_misc_01.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s23_strcmp_misc_02
+@@ s23_strcmp_misc_02.dpr
+program s23_strcmp_misc_02;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S = W;
+end.
+
+### s23_strcmp_misc_03
+@@ s23_strcmp_misc_03.dpr
+program s23_strcmp_misc_03;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S = SS;
+end.
+== s23_strcmp_misc_03.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### s23_strcmp_misc_04
+@@ s23_strcmp_misc_04.dpr
+program s23_strcmp_misc_04;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S = P;
+end.
+
+### s23_strcmp_misc_05
+@@ s23_strcmp_misc_05.dpr
+program s23_strcmp_misc_05;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := P = P;
+end.
+
+### s23_strcmp_misc_06
+@@ s23_strcmp_misc_06.dpr
+program s23_strcmp_misc_06;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := P = 'abc';
+end.
+
+### s23_strcmp_misc_07
+@@ s23_strcmp_misc_07.dpr
+program s23_strcmp_misc_07;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S = #0;
+end.
+
+### s23_strcmp_misc_10
+@@ s23_strcmp_misc_10.dpr
+program s23_strcmp_misc_10;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := W = '';
+end.
+
+### s23_strcmp_misc_11
+@@ s23_strcmp_misc_11.dpr
+program s23_strcmp_misc_11;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(S, 5);
+end.
+
+### s23_strcmp_misc_12
+@@ s23_strcmp_misc_12.dpr
+program s23_strcmp_misc_12;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(SS, 5);
+end.
+
+### s23_strcmp_misc_13
+@@ s23_strcmp_misc_13.dpr
+program s23_strcmp_misc_13;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(W, 5);
+end.
+
+### s23_strcmp_misc_17
+@@ s23_strcmp_misc_17.dpr
+program s23_strcmp_misc_17;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Delete(S, 1, 2);
+end.
+
+### s23_strcmp_misc_18
+@@ s23_strcmp_misc_18.dpr
+program s23_strcmp_misc_18;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Insert('a', S, 1);
+end.
+
+### s23_strcmp_misc_20
+@@ s23_strcmp_misc_20.dpr
+program s23_strcmp_misc_20;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  S := Copy(S, 1);
+end.
+
+### s23_strcmp_misc_21
+@@ s23_strcmp_misc_21.dpr
+program s23_strcmp_misc_21;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  S := Copy(S, 1, 2);
+end.
+
+### s23_strcmp_misc_22
+@@ s23_strcmp_misc_22.dpr
+program s23_strcmp_misc_22;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  I := Pos(S, S);
+end.
+
+### s23_strcmp_misc_24
+@@ s23_strcmp_misc_24.dpr
+program s23_strcmp_misc_24;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  I := Pos(S, S, 1);
+end.
+
+### s23_strcmp_misc_29
+@@ s23_strcmp_misc_29.dpr
+program s23_strcmp_misc_29;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  S := Copy(AN, 1, 2);
+end.
+== s23_strcmp_misc_29.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s23_strcmp_misc_30
+@@ s23_strcmp_misc_30.dpr
+program s23_strcmp_misc_30;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  S := Copy(P, 1, 2);
+end.
+== s23_strcmp_misc_30.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s23_strcmp_misc_31
+@@ s23_strcmp_misc_31.dpr
+program s23_strcmp_misc_31;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  I := Pos('a', 'b');
+end.
+
+### s24_str_fn_01
+@@ s24_str_fn_01.dpr
+program s24_str_fn_01;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(I, S);
+end.
+== s24_str_fn_01.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== s24_str_fn_01.dpr(5) W1036 Variable 'I' might not have been initialized
+
+### s24_str_fn_02
+@@ s24_str_fn_02.dpr
+program s24_str_fn_02;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(D:5:2, S);
+end.
+== s24_str_fn_02.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== s24_str_fn_02.dpr(5) W1036 Variable 'D' might not have been initialized
+
+### s24_str_fn_03
+@@ s24_str_fn_03.dpr
+program s24_str_fn_03;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(I:5, SS);
+end.
+== s24_str_fn_03.dpr(5) W1036 Variable 'I' might not have been initialized
+
+### s24_str_fn_05
+@@ s24_str_fn_05.dpr
+program s24_str_fn_05;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Val(S, I, I);
+end.
+
+### s24_str_fn_06
+@@ s24_str_fn_06.dpr
+program s24_str_fn_06;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Val(S, D, I);
+end.
+
+### s24_str_fn_09
+@@ s24_str_fn_09.dpr
+program s24_str_fn_09;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Length(S);
+end.
+
+### s24_str_fn_11
+@@ s24_str_fn_11.dpr
+program s24_str_fn_11;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := High(S);
+end.
+
+### s24_str_fn_12
+@@ s24_str_fn_12.dpr
+program s24_str_fn_12;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Low(S);
+end.
+
+### s24_str_fn_13
+@@ s24_str_fn_13.dpr
+program s24_str_fn_13;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := SizeOf(S);
+end.
+
+### s24_str_fn_14
+@@ s24_str_fn_14.dpr
+program s24_str_fn_14;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := SizeOf(SS);
+end.
+
+### s24_str_fn_15
+@@ s24_str_fn_15.dpr
+program s24_str_fn_15;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Concat(S, S);
+end.
+
+### s24_str_fn_16
+@@ s24_str_fn_16.dpr
+program s24_str_fn_16;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Concat(S);
+end.
+
+### s24_str_fn_18
+@@ s24_str_fn_18.dpr
+program s24_str_fn_18;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Chr(65);
+end.
+
+### s24_str_fn_21
+@@ s24_str_fn_21.dpr
+program s24_str_fn_21;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Ord(S[1]);
+end.
+
+### s24_str_fn_22
+@@ s24_str_fn_22.dpr
+program s24_str_fn_22;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  UniqueString(S);
+end.
+
+### s24_str_fn_24
+@@ s24_str_fn_24.dpr
+program s24_str_fn_24;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Length('abc');
+end.
+
+### s24_str_fn_26
+@@ s24_str_fn_26.dpr
+program s24_str_fn_26;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Length(#0);
+end.
+
+### s24_str_fn_27
+@@ s24_str_fn_27.dpr
+program s24_str_fn_27;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := High('abc');
+end.
+
+### s24_str_fn_28
+@@ s24_str_fn_28.dpr
+program s24_str_fn_28;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  B := Length(S);
+end.
+
+### s24_str_fn_29
+@@ s24_str_fn_29.dpr
+program s24_str_fn_29;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(1, S);
+end.
+== s24_str_fn_29.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### s24_str_fn_33
+@@ s24_str_fn_33.dpr
+program s24_str_fn_33;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  SetString(S, nil, 0);
+end.
+
+### s24_str_fn_34
+@@ s24_str_fn_34.dpr
+program s24_str_fn_34;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  SetString(S, PChar(S), 1);
+end.
+
+### s24_str_fn_36
+@@ s24_str_fn_36.dpr
+program s24_str_fn_36;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := StringOfChar('a', 3);
+end.
+
+### s24_str_fn_38
+@@ s24_str_fn_38.dpr
+program s24_str_fn_38;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := CompareStr(S, S);
+end.
+

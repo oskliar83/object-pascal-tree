@@ -1,0 +1,1320 @@
+### c611_result_assign_twice -H-
+@@ c611_result_assign_twice.dpr
+program c611_result_assign_twice;
+function F: Integer;
+begin
+  Result := 1;
+  F := 2;
+end;
+begin end.
+
+### c611_funcname_target_partial -H-
+@@ c611_funcname_target_partial.dpr
+program c611_funcname_target_partial;
+type TA = array[0..1] of Integer;
+function GA: TA;
+begin
+  GA[0] := 1;
+  GA[1] := 2;
+end;
+function HexB(B: Byte): AnsiString;
+begin
+  HexB[1] := 'a';
+  HexB[2] := 'b';
+end;
+begin end.
+
+### c611_funcname_as_var_inc -H-
+@@ c611_funcname_as_var_inc.dpr
+program c611_funcname_as_var_inc;
+function GI: Integer;
+begin
+  Inc(GI);
+end;
+begin end.
+== c611_funcname_as_var_inc.dpr(4) E2064 Left side cannot be assigned to
+
+### c611_funcname_var_arg -H-
+@@ c611_funcname_var_arg.dpr
+program c611_funcname_var_arg;
+procedure V(var X: Integer); begin end;
+function GI: Integer;
+begin
+  V(GI);
+end;
+begin end.
+== c611_funcname_var_arg.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### c611_funcname_recursion_read -H-
+@@ c611_funcname_recursion_read.dpr
+program c611_funcname_recursion_read;
+function Fact(N: Integer): Integer;
+begin
+  if N <= 1 then Result := 1 else Result := N * Fact(N - 1);
+end;
+begin end.
+
+### c611_funcname_nested_target -H-
+@@ c611_funcname_nested_target.dpr
+program c611_funcname_nested_target;
+function F: Integer;
+  procedure In1; begin F := 3; end;
+begin
+  In1;
+end;
+begin end.
+
+### c611_result_w1035 -H+
+@@ c611_result_w1035.dpr
+program c611_result_w1035;
+function F: Integer; begin end;
+begin end.
+== c611_result_w1035.dpr(2) W1035 Return value of function 'F' might be undefined
+
+### c611_result_x_minus -H-
+@@ c611_result_x_minus.dpr
+program c611_result_x_minus;
+function F: Integer;
+{$X-}
+begin
+  Result := 1;
+end;
+begin end.
+== c611_result_x_minus.dpr(5) E2003 Undeclared identifier: 'Result'
+
+### c611_funcname_x_minus -H-
+@@ c611_funcname_x_minus.dpr
+program c611_funcname_x_minus;
+{$X-}
+function F: Integer;
+begin
+  F := 1;
+end;
+begin end.
+
+### c611_empty_params_parens -H-
+@@ c611_empty_params_parens.dpr
+program c611_empty_params_parens;
+procedure P(); begin end;
+function F(): Integer; begin Result := 1; end;
+begin P(); P; Writeln(F()); end.
+
+### c611_ctor_dtor_are_routines -H- rtl
+@@ c611_ctor_dtor_are_routines.dpr
+program c611_ctor_dtor_are_routines;
+type T = class public constructor Create(A: Integer); destructor Destroy; override; end;
+constructor T.Create(A: Integer); begin end;
+destructor T.Destroy; begin end;
+begin end.
+
+### c612_forward_satisfied_bare -H-
+@@ c612_forward_satisfied_bare.dpr
+program c612_forward_satisfied_bare;
+procedure Q(A: Integer); forward;
+procedure Q;
+begin
+  Writeln(A);
+end;
+begin Q(1); end.
+
+### c612_forward_no_semicolon -H-
+@@ c612_forward_no_semicolon.dpr
+program c612_forward_no_semicolon;
+procedure A; forward
+procedure B; begin end;
+procedure A; begin end;
+begin end.
+
+### c612_body_twice -H-
+@@ c612_body_twice.dpr
+program c612_body_twice;
+procedure Q; begin end;
+procedure Q; begin end;
+begin end.
+== c612_body_twice.dpr(3) E2004 Identifier redeclared: 'Q'
+
+### c612_overloaded_bare_completes_noarg -H-
+@@ c612_overloaded_bare_completes_noarg.dpr
+program c612_overloaded_bare_completes_noarg;
+type TC = class procedure M(A: Integer); overload; procedure M; overload; end;
+procedure TC.M(A: Integer); begin end;
+procedure TC.M; var A: Char; begin A := 'x'; end;
+begin end.
+
+### c612_method_bare_header_uses_params -H-
+@@ c612_method_bare_header_uses_params.dpr
+program c612_method_bare_header_uses_params;
+type TC = class procedure M(A: Integer); end;
+procedure TC.M; begin Writeln(A); end;
+begin end.
+
+### c612_new_noarg_overload_marked -H-
+@@ c612_new_noarg_overload_marked.dpr
+program c612_new_noarg_overload_marked;
+function P(A: Integer): Integer; overload; forward;
+function P: string; overload; begin Result := 'x'; end;
+function P(A: Integer): Integer; begin Result := 1; end;
+begin Writeln(P, P(1)); end.
+
+### c612_overload_forwards_any_order -H-
+@@ c612_overload_forwards_any_order.dpr
+program c612_overload_forwards_any_order;
+procedure F(A: Integer); overload; forward;
+procedure F(A: string); overload; forward;
+procedure F(A: string); begin end;
+procedure F(A: Integer); begin end;
+begin end.
+
+### c612_forward_in_nested -H-
+@@ c612_forward_in_nested.dpr
+program c612_forward_in_nested;
+procedure Outer;
+  procedure A; forward;
+  procedure B; begin A; end;
+  procedure A; begin end;
+begin B; end;
+begin end.
+
+### c612_forward_default_omitted -H-
+@@ c612_forward_default_omitted.dpr
+program c612_forward_default_omitted;
+procedure P(A: Integer = 1); forward;
+procedure P(A: Integer); begin end;
+begin P; end.
+
+### c612_forward_default_same_value -H-
+@@ c612_forward_default_same_value.dpr
+program c612_forward_default_same_value;
+const K1 = 1;
+procedure P(A: Integer = 1); forward;
+procedure P(A: Integer = K1); begin end;
+procedure Q(A: Integer = 1); forward;
+procedure Q(A: Integer = 0 + 1); begin end;
+begin end.
+
+### c61_params_modifier_const_var -H- first
+@@ c61_params_modifier_const_var.dpr
+program c61_params_modifier_const_var;
+procedure P(const var X: Integer); begin end;
+begin end.
+== c61_params_modifier_const_var.dpr(2) E2029 Identifier expected but 'VAR' found
+
+### c61_params_modifier_var_const -H- first
+@@ c61_params_modifier_var_const.dpr
+program c61_params_modifier_var_const;
+procedure P(var const X: Integer); begin end;
+begin end.
+== c61_params_modifier_var_const.dpr(2) E2029 Identifier expected but 'CONST' found
+
+### c61_params_modifier_const_out -H- first
+@@ c61_params_modifier_const_out.dpr
+program c61_params_modifier_const_out;
+procedure P(const out X: Integer); begin end;
+begin end.
+== c61_params_modifier_const_out.dpr(2) E2029 ';', ')' or '=' expected but identifier 'X' found
+
+### c611_heading_type_slots_ok -H-
+@@ c611_heading_type_slots_ok.dpr
+program c611_heading_type_slots_ok;
+type TFoo = class end;
+function F1(tfoo: Integer): TFoo; begin Result := nil; end;
+procedure F2(tfoo: Integer; Y: TFoo); begin end;
+function F3(const tfoo: TFoo): TFoo; begin Result := tfoo; end;
+function F4: TFoo;
+var tfoo: Integer;
+begin Result := nil; end;
+begin end.
+
+### c622_var_literal -H-
+@@ c622_var_literal.dpr
+program c622_var_literal;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(5);
+end;
+begin end.
+== c622_var_literal.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_expr -H-
+@@ c622_var_expr.dpr
+program c622_var_expr;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(I + 1);
+end;
+begin end.
+== c622_var_expr.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_func_result -H-
+@@ c622_var_func_result.dpr
+program c622_var_func_result;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(GI);
+end;
+begin end.
+== c622_var_func_result.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_property -H-
+@@ c622_var_property.dpr
+program c622_var_property;
+type TC = class FV: Integer; property Val: Integer read FV write FV; end;
+procedure P(var X: Integer); begin end;
+var O: TC;
+begin
+  P(O.Val);
+end.
+== c622_var_property.dpr(6) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_exact_ok -H-
+@@ c622_var_exact_ok.dpr
+program c622_var_exact_ok;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(I);
+  Q1(Al);
+end;
+begin end.
+
+### c622_var_byte -H-
+@@ c622_var_byte.dpr
+program c622_var_byte;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(B);
+end;
+begin end.
+== c622_var_byte.dpr(26) E2033 Types of actual and formal var parameters must be identical: Integer and Byte
+
+### c622_var_cardinal -H-
+@@ c622_var_cardinal.dpr
+program c622_var_cardinal;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(C);
+end;
+begin end.
+== c622_var_cardinal.dpr(26) E2033 Types of actual and formal var parameters must be identical: Integer and Cardinal
+
+### c622_var_descendant -H-
+@@ c622_var_descendant.dpr
+program c622_var_descendant;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q2(OD);
+end;
+begin end.
+== c622_var_descendant.dpr(26) E2033 Types of actual and formal var parameters must be identical: TB and TD
+
+### c622_var_ansistring_for_string -H-
+@@ c622_var_ansistring_for_string.dpr
+program c622_var_ansistring_for_string;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q3(AS1);
+end;
+begin end.
+== c622_var_ansistring_for_string.dpr(26) E2033 Types of actual and formal var parameters must be identical: string and AnsiString
+
+### c622_var_out_byte -H-
+@@ c622_var_out_byte.dpr
+program c622_var_out_byte;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q4(B);
+end;
+begin end.
+== c622_var_out_byte.dpr(26) E2033 Types of actual and formal var parameters must be identical: Integer and Byte
+
+### c622_var_value_cast_ok -H-
+@@ c622_var_value_cast_ok.dpr
+program c622_var_value_cast_ok;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(Integer(C));
+  Q2(TB(OD));
+end;
+begin end.
+
+### c622_const_param_to_var -H-
+@@ c622_const_param_to_var.dpr
+program c622_const_param_to_var;
+procedure V(var X: Integer); begin end;
+procedure P(const A: Integer); begin V(A); end;
+begin end.
+== c622_const_param_to_var.dpr(3) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_array_elem_ok -H-
+@@ c622_var_array_elem_ok.dpr
+program c622_var_array_elem_ok;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(SA[1]);
+  Q1(Rc.F);
+  Q1(PI^);
+  Q1(DA[0]);
+end;
+begin end.
+
+### c622_var_const_element -H-
+@@ c622_var_const_element.dpr
+program c622_var_const_element;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(KI);
+end;
+begin end.
+== c622_var_const_element.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_typed_const -H-
+@@ c622_var_typed_const.dpr
+program c622_var_typed_const;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(KTc);
+end;
+begin end.
+== c622_var_typed_const.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_nil -H-
+@@ c622_var_nil.dpr
+program c622_var_nil;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q6(nil);
+end;
+begin end.
+== c622_var_nil.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_addr -H-
+@@ c622_var_addr.dpr
+program c622_var_addr;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(@I);
+end;
+begin end.
+== c622_var_addr.dpr(26) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_shortstring_open -H-
+@@ c622_var_shortstring_open.dpr
+program c622_var_shortstring_open;
+procedure P(var S: ShortString); begin end;
+var S10: string[10]; SS: ShortString;
+begin
+  P(S10);
+  P(SS);
+end.
+
+### c622_var_string_wide -H-
+@@ c622_var_string_wide.dpr
+program c622_var_string_wide;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q3(WS);
+end;
+begin end.
+== c622_var_string_wide.dpr(26) E2033 Types of actual and formal var parameters must be identical: string and WideString
+
+### c622_var_cardinal_longword -H-
+@@ c622_var_cardinal_longword.dpr
+program c622_var_cardinal_longword;
+procedure P(var C: Cardinal); begin end;
+var L: LongWord; I: Integer;
+begin
+  P(L);
+  P(I);
+end.
+== c622_var_cardinal_longword.dpr(6) E2033 Types of actual and formal var parameters must be identical: Cardinal and Integer
+
+### c622_var_text_file -H-
+@@ c622_var_text_file.dpr
+program c622_var_text_file;
+procedure P(var F: TextFile); begin end;
+var T: Text;
+begin
+  P(T);
+end.
+
+### c622_var_swap_ok -H-
+@@ c622_var_swap_ok.dpr
+program c622_var_swap_ok;
+procedure Swap(var A, B: Integer); var T: Integer; begin T := A; A := B; B := T; end;
+var X, Y: Integer;
+begin
+  Swap(X, Y);
+  Swap(X, 3);
+end.
+== c622_var_swap_ok.dpr(6) E2197 Constant object cannot be passed as var parameter
+
+### c622_var_inline_var_arg -H-
+@@ c622_var_inline_var_arg.dpr
+program c622_var_inline_var_arg;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  var X := 1;
+  Q1(X);
+end;
+begin end.
+
+### c622_var_missing_arg -H-
+@@ c622_var_missing_arg.dpr
+program c622_var_missing_arg;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1;
+end;
+begin end.
+== c622_var_missing_arg.dpr(26) E2035 Not enough actual parameters
+
+### c622_var_too_many -H-
+@@ c622_var_too_many.dpr
+program c622_var_too_many;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q1(I, I);
+end;
+begin end.
+== c622_var_too_many.dpr(26) E2034 Too many actual parameters
+
+### c623_const_assign -H-
+@@ c623_const_assign.dpr
+program c623_const_assign;
+procedure P(const X: Integer); begin X := 1; end;
+begin end.
+== c623_const_assign.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_const_record_field -H-
+@@ c623_const_record_field.dpr
+program c623_const_record_field;
+type TR = record F: Integer; end;
+procedure P(const R: TR); begin R.F := 1; end;
+begin end.
+== c623_const_record_field.dpr(3) E2064 Left side cannot be assigned to
+
+### c623_const_class_nil -H-
+@@ c623_const_class_nil.dpr
+program c623_const_class_nil;
+type TC = class FF: Integer; end;
+procedure P(const O: TC); begin O := nil; O.FF := 1; end;
+begin end.
+== c623_const_class_nil.dpr(3) E2064 Left side cannot be assigned to
+
+### c623_const_static_elem -H-
+@@ c623_const_static_elem.dpr
+program c623_const_static_elem;
+type TA = array[0..1] of Integer;
+procedure P(const A: TA); begin A[0] := 1; end;
+begin end.
+== c623_const_static_elem.dpr(3) E2064 Left side cannot be assigned to
+
+### c623_const_open_elem -H-
+@@ c623_const_open_elem.dpr
+program c623_const_open_elem;
+procedure P(const A: array of Integer); begin A[0] := 1; end;
+begin end.
+== c623_const_open_elem.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_value_open_elem_ok -H-
+@@ c623_value_open_elem_ok.dpr
+program c623_value_open_elem_ok;
+procedure P(A: array of Integer); begin A[0] := 1; end;
+begin end.
+
+### c623_const_string_char -H-
+@@ c623_const_string_char.dpr
+program c623_const_string_char;
+procedure P(const S: string); begin S[1] := 'a'; end;
+begin end.
+== c623_const_string_char.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_const_dyn_elem_ok -H-
+@@ c623_const_dyn_elem_ok.dpr
+program c623_const_dyn_elem_ok;
+type TD = array of Integer;
+procedure P(const D: TD); begin D[0] := 1; end;
+begin end.
+
+### c623_const_inc -H-
+@@ c623_const_inc.dpr
+program c623_const_inc;
+procedure P(const X: Integer); begin Inc(X); end;
+begin end.
+== c623_const_inc.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_const_dec_char -H-
+@@ c623_const_dec_char.dpr
+program c623_const_dec_char;
+procedure P(const C: Char); begin Dec(C, 2); end;
+begin end.
+== c623_const_dec_char.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_const_inc_field -H-
+@@ c623_const_inc_field.dpr
+program c623_const_inc_field;
+type TR = record F: Integer; end;
+procedure P(const R: TR); begin Inc(R.F); end;
+begin end.
+== c623_const_inc_field.dpr(3) E2064 Left side cannot be assigned to
+
+### c623_const_include -H-
+@@ c623_const_include.dpr
+program c623_const_include;
+type TE = (e1, e2); TS = set of TE;
+procedure P(const S: TS); begin Include(S, e1); end;
+begin end.
+== c623_const_include.dpr(3) E2064 Left side cannot be assigned to
+
+### c623_const_ptr_deref_ok -H- rtl
+@@ c623_const_ptr_deref_ok.dpr
+program c623_const_ptr_deref_ok;
+procedure P(const PP: PInteger); begin PP^ := 1; end;
+begin end.
+
+### c623_const_ref_before_after -H-
+@@ c623_const_ref_before_after.dpr
+program c623_const_ref_before_after;
+procedure P1(const [Ref] R: Integer); begin end;
+procedure P2([Ref] const R: Integer); begin end;
+begin end.
+
+### c623_const_ref_assign -H-
+@@ c623_const_ref_assign.dpr
+program c623_const_ref_assign;
+procedure P(const [Ref] R: Integer); begin R := 1; end;
+begin end.
+== c623_const_ref_assign.dpr(2) E2064 Left side cannot be assigned to
+
+### c623_const_ref_descendant -H-
+@@ c623_const_ref_descendant.dpr
+program c623_const_ref_descendant;
+type TB = class end; TD = class(TB) end;
+procedure P(const [Ref] A: TB); begin end;
+procedure Q(var A: TB); begin end;
+var D: TD;
+begin
+  P(D);
+  Q(D);
+end.
+== c623_const_ref_descendant.dpr(8) E2033 Types of actual and formal var parameters must be identical: TB and TD
+
+### c623_constref_keyword -H-
+@@ c623_constref_keyword.dpr
+program c623_constref_keyword;
+procedure P(constref X: Integer); begin X := 1; end;
+begin end.
+== c623_constref_keyword.dpr(2) E2067 Missing parameter type
+
+### c623_const_string_ok -H-
+@@ c623_const_string_ok.dpr
+program c623_const_string_ok;
+type
+  TE = (e1, e2, e3);
+  TSet = set of TE;
+  TB = class end;
+  TD = class(TB) end;
+  TAl = Integer;
+  TDA = array of Integer;
+  TArr3 = array[0..2] of Integer;
+  TRec = record F: Integer; S: string; end;
+var
+  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
+  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
+  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
+const KI = 1; KTc: Integer = 5; KS = 'abc';
+function GI: Integer; begin Result := 1; end;
+procedure Q1(var X: Integer); begin end;
+procedure Q2(var X: TB); begin end;
+procedure Q3(var X: string); begin end;
+procedure Q4(out X: Integer); begin end;
+procedure Q5(var X: Pointer); begin end;
+procedure Q6(var X: Pointer); begin end;
+procedure Q7(const S: string); begin end;
+procedure Q;
+begin
+  Q7(S);
+  Q7('lit');
+  Q7(KS);
+end;
+begin end.
+
+### c624_out_basic -H-
+@@ c624_out_basic.dpr
+program c624_out_basic;
+procedure GetSize(out W, H: Integer); begin W := 1; H := 2; end;
+var A, B: Integer;
+begin GetSize(A, B); end.
+
+### c624_out_literal -H-
+@@ c624_out_literal.dpr
+program c624_out_literal;
+procedure P(out W: Integer); begin W := 1; end;
+begin P(5); end.
+== c624_out_literal.dpr(3) E2197 Constant object cannot be passed as var parameter
+
+### c624_out_name -H-
+@@ c624_out_name.dpr
+program c624_out_name;
+procedure P(out: Integer); begin Writeln(out); end;
+procedure Q(out out: Integer); begin out := 1; end;
+var X: Integer;
+begin P(1); Q(X); end.
+
+### c624_out_attr -H-
+@@ c624_out_attr.dpr
+program c624_out_attr;
+procedure P(out [Ref] X: Integer); begin end;
+begin end.
+
+### c624_var_as_name -H- first
+@@ c624_var_as_name.dpr
+program c624_var_as_name;
+procedure P(var: Integer); begin end;
+begin end.
+== c624_var_as_name.dpr(2) E2029 Identifier expected but ':' found
+
+### c624_out_type_mismatch -H-
+@@ c624_out_type_mismatch.dpr
+program c624_out_type_mismatch;
+procedure P(out W: Integer); begin end;
+var B: Byte;
+begin P(B); end.
+== c624_out_type_mismatch.dpr(4) E2033 Types of actual and formal var parameters must be identical: Integer and Byte
+
+### c624_out_untyped -H-
+@@ c624_out_untyped.dpr
+program c624_out_untyped;
+procedure P(out W); begin end;
+var X: Integer;
+begin P(X); P(5); end.
+== c624_out_untyped.dpr(4) E2197 Constant object cannot be passed as var parameter
+
+### c625_default_basic -H-
+@@ c625_default_basic.dpr
+program c625_default_basic;
+procedure Show(Msg: string; Modal: Boolean = True); begin end;
+begin Show('a'); Show('a', False); end.
+
+### c625_default_missing_after -H-
+@@ c625_default_missing_after.dpr
+program c625_default_missing_after;
+procedure P(A: Integer = 1; B: Integer); begin end;
+begin end.
+== c625_default_missing_after.dpr(2) E2238 Default value required for 'B'
+
+### c625_default_var -H-
+@@ c625_default_var.dpr
+program c625_default_var;
+procedure P(var A: Integer = 0); begin end;
+begin end.
+== c625_default_var.dpr(2) E2239 Default parameter 'A' must be by-value or const
+
+### c625_default_out -H-
+@@ c625_default_out.dpr
+program c625_default_out;
+procedure P(out A: Integer = 0); begin end;
+begin end.
+== c625_default_out.dpr(2) E2239 Default parameter 'A' must be by-value or const
+
+### c625_default_const_ref -H-
+@@ c625_default_const_ref.dpr
+program c625_default_const_ref;
+procedure P(const [Ref] A: Integer = 0); begin end;
+begin end.
+== c625_default_const_ref.dpr(2) E2239 Default parameter 'A' must be by-value or const
+
+### c625_default_skip_arg -H- first
+@@ c625_default_skip_arg.dpr
+program c625_default_skip_arg;
+procedure E1(A: Integer = 1; B: Integer = 2; C: Integer = 3); begin end;
+begin E1(, 3); end.
+== c625_default_skip_arg.dpr(3) E2029 Expression expected but ',' found
+
+### c625_default_types_ok -H- rtl
+@@ c625_default_types_ok.dpr
+program c625_default_types_ok;
+type TE = (e1, e2); TS = set of TE; TC = class end; TCR = class of TC; TDA = array of Integer;
+procedure P1(A: Char = 'a'; B: Double = 1.5; C: string = 'x'; D: TS = [e1]; E: TE = e2);  begin end;
+procedure P2(A: Pointer = nil; B: TC = nil; C: TCR = nil; D: IInterface = nil); begin end;
+procedure P3(A: TDA = nil; B: TDA = []); begin end;
+procedure P4(A: PChar = nil); begin end;
+begin end.
+
+### c625_default_dyn_with_elements -H-
+@@ c625_default_dyn_with_elements.dpr
+program c625_default_dyn_with_elements;
+type TDA = array of Integer;
+procedure P(A: TDA = [1]); begin end;
+begin end.
+== c625_default_dyn_with_elements.dpr(3) E2026 Constant expression expected
+
+### c625_default_variant -H-
+@@ c625_default_variant.dpr
+program c625_default_variant;
+procedure P(V: Variant = 1); begin end;
+begin end.
+== c625_default_variant.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_record -H-
+@@ c625_default_record.dpr
+program c625_default_record;
+type TR = record F: Integer; end;
+procedure P(R: TR = nil); begin end;
+begin end.
+== c625_default_record.dpr(3) E2268 Parameters of this type cannot have default values
+
+### c625_default_static_array -H-
+@@ c625_default_static_array.dpr
+program c625_default_static_array;
+type TA = array[0..2] of Integer;
+procedure P(A: TA = nil); begin end;
+begin end.
+== c625_default_static_array.dpr(3) E2268 Parameters of this type cannot have default values
+
+### c625_default_open_array -H-
+@@ c625_default_open_array.dpr
+program c625_default_open_array;
+procedure P(A: array of Integer = nil); begin end;
+begin end.
+== c625_default_open_array.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_untyped_const -H-
+@@ c625_default_untyped_const.dpr
+program c625_default_untyped_const;
+procedure P(const A = nil); begin end;
+begin end.
+== c625_default_untyped_const.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_untyped_names -H-
+@@ c625_default_untyped_names.dpr
+program c625_default_untyped_names;
+procedure P(const A, B = nil); begin end;
+begin end.
+== c625_default_untyped_names.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_untyped_counts -H-
+@@ c625_default_untyped_counts.dpr
+program c625_default_untyped_counts;
+procedure P(const A = nil; B: Integer); begin end;
+begin end.
+== c625_default_untyped_counts.dpr(2) E2238 Default value required for 'B'
+== c625_default_untyped_counts.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_untyped_var_counts_not -H-
+@@ c625_default_untyped_var_counts_not.dpr
+program c625_default_untyped_var_counts_not;
+procedure P(var A = nil; B: Integer); begin end;
+begin end.
+== c625_default_untyped_var_counts_not.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_variant_then_missing -H-
+@@ c625_default_variant_then_missing.dpr
+program c625_default_variant_then_missing;
+procedure P(V: Variant = 1; B: Integer); begin end;
+begin end.
+== c625_default_variant_then_missing.dpr(2) E2238 Default value required for 'B'
+== c625_default_variant_then_missing.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_var_then_missing -H-
+@@ c625_default_var_then_missing.dpr
+program c625_default_var_then_missing;
+procedure P(var A: Integer = 0; B: Integer); begin end;
+begin end.
+== c625_default_var_then_missing.dpr(2) E2239 Default parameter 'A' must be by-value or const
+
+### c625_default_two_missing -H-
+@@ c625_default_two_missing.dpr
+program c625_default_two_missing;
+procedure P(A: Integer = 1; B: Integer; C: Integer); begin end;
+begin end.
+== c625_default_two_missing.dpr(2) E2238 Default value required for 'B'
+== c625_default_two_missing.dpr(2) E2238 Default value required for 'C'
+
+### c625_default_untyped_missing -H-
+@@ c625_default_untyped_missing.dpr
+program c625_default_untyped_missing;
+procedure P(A: Integer = 1; const B); begin end;
+begin end.
+== c625_default_untyped_missing.dpr(2) E2238 Default value required for 'B'
+
+### c625_default_proc_type_var -H-
+@@ c625_default_proc_type_var.dpr
+program c625_default_proc_type_var;
+type TP = procedure(var A: Integer = 0);
+begin end.
+== c625_default_proc_type_var.dpr(2) E2239 Default parameter 'A' must be by-value or const
+
+### c625_default_proc_type_variant -H-
+@@ c625_default_proc_type_variant.dpr
+program c625_default_proc_type_variant;
+type TP = procedure(A: Variant = 1) of object;
+begin end.
+== c625_default_proc_type_variant.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_default_const_expr -H-
+@@ c625_default_const_expr.dpr
+program c625_default_const_expr;
+const K = 3;
+procedure P(A: Integer = K * 2 + 1; B: string = 'a' + 'b'); begin end;
+begin end.
+
+### c625_default_trailing_comma_ok -H-
+@@ c625_default_trailing_comma_ok.dpr
+program c625_default_trailing_comma_ok;
+procedure H(A: Integer; B: Integer = 0); begin end;
+begin H(1, 2,); end.
+
+### c625_default_trailing_comma_due -H- first
+@@ c625_default_trailing_comma_due.dpr
+program c625_default_trailing_comma_due;
+procedure G(A: Boolean; B: Integer = 0; C: Integer = 0); begin end;
+begin G(True, 1,); end.
+== c625_default_trailing_comma_due.dpr(3) E2029 Expression expected but ')' found
+
+### c625_default_trailing_comma_nodefault -H-
+@@ c625_default_trailing_comma_nodefault.dpr
+program c625_default_trailing_comma_nodefault;
+procedure P(A: Integer; B: Integer); begin end;
+begin P(1, 2,); end.
+== c625_default_trailing_comma_nodefault.dpr(3) E2034 Too many actual parameters
+
+### c625_default_empty_slot -H- first
+@@ c625_default_empty_slot.dpr
+program c625_default_empty_slot;
+procedure H(A: Integer = 0; B: Integer = 0); begin end;
+begin H(,); end.
+== c625_default_empty_slot.dpr(3) E2029 Expression expected but ',' found
+
+### c625_default_empty_middle -H- first
+@@ c625_default_empty_middle.dpr
+program c625_default_empty_middle;
+procedure H(A: Integer = 0; B: Integer = 0; C: Integer = 0); begin end;
+begin H(1,,2); end.
+== c625_default_empty_middle.dpr(3) E2029 Expression expected but ',' found
+
+### c625_default_forward_two_decl_checks -H-
+@@ c625_default_forward_two_decl_checks.dpr
+program c625_default_forward_two_decl_checks;
+procedure P(A: Integer = 1; B: Integer); forward;
+procedure P(A: Integer = 1; B: Integer); begin end;
+begin end.
+== c625_default_forward_two_decl_checks.dpr(2) E2238 Default value required for 'B'
+== c625_default_forward_two_decl_checks.dpr(3) E2238 Default value required for 'B'

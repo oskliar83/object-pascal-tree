@@ -1,0 +1,373 @@
+; Seeds of SpecCov_g5_Mutants: valid units (spec 11-14) that every mutation starts from.
+; Format: ### name, then the unit text up to the next ###.
+
+### classes_basic
+unit U1;
+interface
+type
+  TA = class;
+  TB = class(TObject)
+  strict private
+    FA: TA;
+    FN, FM: Integer;
+  private
+    procedure Priv;
+  strict protected
+    procedure SP; virtual;
+  protected
+    procedure Pro; dynamic;
+  public
+    constructor Create(AOwner: TObject); virtual;
+    destructor Destroy; override;
+    class procedure CP; static;
+    class function CF: Integer;
+    procedure Over(X: Integer); overload;
+    procedure Over(X: string); overload; inline;
+    function Func(const S: string; var N: Integer; out R: Double): Boolean; stdcall;
+  published
+    property N: Integer read FN write FN default 5;
+  end;
+  TA = class abstract(TB)
+    procedure Abs; virtual; abstract;
+  end;
+  TS = class sealed
+    procedure Fin; virtual; final;
+  end;
+  TE = class(TB);
+implementation
+constructor TB.Create(AOwner: TObject);
+begin
+  inherited Create;
+  FN := 1;
+end;
+destructor TB.Destroy;
+begin
+  inherited;
+end;
+procedure TB.Priv; begin end;
+procedure TB.SP; begin end;
+procedure TB.Pro; begin end;
+class procedure TB.CP; begin end;
+class function TB.CF: Integer; begin Result := 0; end;
+procedure TB.Over(X: Integer); begin end;
+procedure TB.Over(X: string); begin end;
+function TB.Func(const S: string; var N: Integer; out R: Double): Boolean; begin Result := True; end;
+procedure TS.Fin; begin end;
+end.
+
+### classes_nested
+unit U2;
+interface
+type
+  TGrid = class
+  public
+    type TCell = record Row, Col: Integer; end;
+    const MaxRows = 100;
+  public type
+    TInner = class
+      A: array[0..MaxRows] of Integer;
+      procedure M;
+    end;
+  private const
+    K = 3;
+  var
+    FCells: array[0..3] of TCell;
+    class var Count: Integer;
+  public
+    var X, Y: Integer;
+    procedure Run;
+  end;
+implementation
+procedure TGrid.TInner.M; begin end;
+procedure TGrid.Run;
+var C: TCell;
+begin
+  C.Row := MaxRows;
+end;
+end.
+
+### classes_message_automated
+unit U3;
+interface
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+  private
+    FX: Integer;
+  public
+    procedure Handle(var M: TMsg); message 5;
+    procedure H2(var M: TMsg); message $BFFF;
+    procedure V; virtual;
+    procedure W; reintroduce; overload; virtual; deprecated 'old'; platform;
+  automated
+    procedure Auto;
+  end;
+  TB = class(TA)
+    procedure V; override;
+    procedure W; reintroduce;
+  end;
+implementation
+procedure TA.Handle(var M: TMsg); begin end;
+procedure TA.H2(var M: TMsg); begin end;
+procedure TA.V; begin end;
+procedure TA.W; begin end;
+procedure TA.Auto; begin end;
+procedure TB.V; begin inherited; inherited V; end;
+procedure TB.W; begin end;
+end.
+
+### legacy_object
+unit U4;
+interface
+type
+  PBase = ^TBase;
+  TBase = object
+    A: Integer;
+    constructor Init;
+    destructor Done; virtual;
+    procedure P; virtual;
+  end;
+  TDer = object(TBase)
+    B: Byte;
+    procedure P; virtual;
+  private
+    C: Integer;
+  end;
+implementation
+constructor TBase.Init; begin end;
+destructor TBase.Done; begin end;
+procedure TBase.P; begin end;
+procedure TDer.P; begin inherited P; end;
+var
+  P: PBase;
+initialization
+  New(P, Init);
+  Dispose(P, Done);
+end.
+
+### properties_all
+unit U5;
+interface
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+  private
+    FX: Integer;
+    FS: string;
+    FOnX: TNotify;
+    class var CV: Integer;
+    function GetI(I: Integer): Integer;
+    procedure SetI(I, V: Integer);
+    function GetC(R, C: Integer): string;
+    function IsX: Boolean;
+    function GetV(I: Integer): Integer;
+  public
+    property X: Integer read FX write FX;
+    property RO: Integer read FX;
+    property WO: Integer write FX;
+    property Items[I: Integer]: Integer read GetI write SetI; default;
+    property Cells[R, C: Integer]: string read GetC;
+    property V1: Integer index 1 read GetV;
+    property V2: Integer index 2 read GetV;
+    property S: string read FS write FS stored IsX;
+    property D: Integer read FX write FX default 3;
+    property ND: Integer read FX write FX nodefault;
+    property OnX: TNotify read FOnX write FOnX;
+    class property CP: Integer read CV;
+    property read: Integer read FX;
+  end;
+  TB = class(TA)
+  public
+    property X;
+    property S stored False;
+  end;
+implementation
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+procedure TA.SetI(I, V: Integer); begin end;
+function TA.GetC(R, C: Integer): string; begin Result := ''; end;
+function TA.IsX: Boolean; begin Result := True; end;
+function TA.GetV(I: Integer): Integer; begin Result := I; end;
+end.
+
+### properties_published
+unit U6;
+interface
+{$M+}
+type
+  TByteSet = set of 0..7;
+  TA = class
+  private
+    FO: TObject;
+    FS: TByteSet;
+  published
+    F1, F2: TObject;
+    property O: TObject read FO write FO;
+    property S: TByteSet read FS write FS;
+  end;
+{$M-}
+implementation
+end.
+
+### interfaces_basic
+unit U7;
+interface
+const
+  SID_IFoo = '{11111111-2222-3333-4444-555555555555}';
+type
+  IFoo = interface
+    [SID_IFoo]
+    procedure A;
+    function B(X: Integer): Integer; stdcall; overload;
+    function C: Integer;
+    property P: Integer read C;
+  end;
+  IBar = interface(IFoo)
+    ['{11111111-2222-3333-4444-555555555556}']
+    procedure D; deprecated;
+  end;
+  IFwd = interface;
+  IUse = interface
+    procedure E(A: IFwd);
+  end;
+  IFwd = interface
+  end;
+implementation
+end.
+
+### interfaces_impl
+unit U8;
+interface
+type
+  IFoo = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure A;
+    function B: Integer;
+  end;
+  TImpl = class(TInterfacedObject, IFoo)
+    procedure A;
+    function B2: Integer;
+    function IFoo.B = B2;
+  end;
+  TDel = class(TInterfacedObject, IFoo)
+  private
+    FI: IFoo;
+  public
+    property I: IFoo read FI implements IFoo;
+  end;
+  TWeak = class
+    [Weak] FW: IFoo;
+    [Unsafe] FU: IFoo;
+  end;
+implementation
+procedure TImpl.A; begin end;
+function TImpl.B2: Integer; begin Result := 0; end;
+end.
+
+### interfaces_disp
+unit U9;
+interface
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+    function F(A: Integer): Integer; dispid 2;
+    property X: Integer readonly dispid 3;
+    property Y: Integer writeonly dispid 4;
+    property Z: Integer dispid 5;
+  end;
+implementation
+end.
+
+### interfaces_generic
+unit U10;
+interface
+type
+  IGen<T> = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function Get: T;
+    procedure SetV(const V: T);
+    property V: T read Get write SetV;
+  end;
+  TGen<T: class> = class(TInterfacedObject, IGen<T>)
+  private
+    FV: T;
+  public
+    function Get: T;
+    procedure SetV(const V: T);
+  end;
+implementation
+function TGen<T>.Get: T; begin Result := FV; end;
+procedure TGen<T>.SetV(const V: T); begin FV := V; end;
+end.
+
+### casts_and_is
+unit U11;
+interface
+type
+  IFoo = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+  TA = class(TInterfacedObject, IFoo)
+  end;
+  TB = class(TA)
+  end;
+implementation
+procedure P(A: TA; I: IFoo);
+var
+  B: TB;
+  O: TObject;
+begin
+  if A is TB then B := A as TB;
+  if not (A is TB) then Exit;
+  B := TB(A);
+  I := A as IFoo;
+  A := TA(I);
+  O := I as TObject;
+  if A is not TB then Exit;
+end;
+end.
+
+### helpers_records
+unit U12;
+interface
+type
+  TR = record
+    A: Integer;
+    constructor Create(AA: Integer);
+    procedure P;
+    class operator Add(const L, R: TR): TR;
+  private
+    B: Integer;
+  public
+    property Prop: Integer read A;
+  end;
+  TH = class helper for TObject
+    procedure Hp;
+  end;
+implementation
+constructor TR.Create(AA: Integer); begin A := AA; end;
+procedure TR.P; begin Self := Default(TR); end;
+class operator TR.Add(const L, R: TR): TR; begin Result := L; end;
+procedure TH.Hp; begin end;
+end.
+
+### program_main
+program Prog;
+type
+  TA = class
+    FX: Integer;
+    procedure M; virtual;
+    property X: Integer read FX;
+  end;
+  TB = class(TA)
+    procedure M; override;
+  end;
+procedure TA.M; begin end;
+procedure TB.M; begin inherited; end;
+var
+  A: TA;
+begin
+  A := TB.Create;
+  A.M;
+  A.Free;
+end.

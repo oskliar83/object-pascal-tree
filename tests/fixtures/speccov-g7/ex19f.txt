@@ -1,0 +1,73 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### var_1 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TEnum = (eA, eB);
+constructor TVa.Create(V: Variant); begin end;
+const CI = 5; CS = 'abc';
+var GV: Integer;
+type [TVa(CI)] T1 = class end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'GV' is declared but never used in 'pg'
+### var_5 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TEnum = (eA, eB);
+constructor TVa.Create(V: Variant); begin end;
+const CI = 5; CS = 'abc';
+var GV: Integer;
+type [TVa(eA)] T1 = class end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'GV' is declared but never used in 'pg'
+### var_6 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TEnum = (eA, eB);
+constructor TVa.Create(V: Variant); begin end;
+const CI = 5; CS = 'abc';
+var GV: Integer;
+type [TVa(CS)] T1 = class end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'GV' is declared but never used in 'pg'
+### var_7 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TEnum = (eA, eB);
+constructor TVa.Create(V: Variant); begin end;
+const CI = 5; CS = 'abc';
+var GV: Integer;
+type [TVa(1 + 2)] T1 = class end;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'GV' is declared but never used in 'pg'
+### var_9 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TEnum = (eA, eB);
+constructor TVa.Create(V: Variant); begin end;
+const CI = 5; CS = 'abc';
+var GV: Integer;
+type [TVa(#65)] T1 = class end;
+begin
+end.
+
+
+== p.dpr(7) H2164 Variable 'GV' is declared but never used in 'pg'

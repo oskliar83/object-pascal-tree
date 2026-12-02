@@ -1,0 +1,462 @@
+; {$IF} expression rows (spec 1.3.8, 1.3.9); same row format and oracle
+; as cond.txt (local\cov-tests-2026-12\g1\cond-dcc.js).
+
+### expr-bool-ops
+visible: 1 2 3
+dcc: ok
+---
+{$IF (1 < 2) and (2 <= 2) and (3 > 2) and (3 >= 3) and (1 <> 2) and (1 = 1)}const M1=1;{$ENDIF}
+{$IF True xor False}const M2=1;{$ENDIF}
+{$IF not False}const M3=1;{$ENDIF}
+
+### expr-integer-ops
+visible: 1
+dcc: ok
+---
+{$IF (7 div 2 = 3) and (7 mod 2 = 1) and (1 shl 3 = 8) and (16 shr 2 = 4) and (5 and 3 = 1) and (5 or 3 = 7) and (5 xor 3 = 6)}const M1=1;{$ENDIF}
+
+### expr-not-bitwise-on-integer
+visible: 1
+dcc: ok
+---
+{$IF (not 0) = -1}const M1=1;{$ENDIF}
+
+### expr-string-concat-compare
+visible: 1 2
+dcc: ok
+---
+{$IF 'ab' + 'c' = 'abc'}const M1=1;{$ENDIF}
+{$IF 'a' < 'b'}const M2=1;{$ENDIF}
+
+### expr-char-escape-in-string
+visible: 1
+dcc: ok
+---
+{$IF 'a'#66'c' = 'aBc'}const M1=1;{$ENDIF}
+
+### expr-abs-real
+visible: 1
+dcc: ok
+---
+{$IF Abs(-3.5) = 3.5}const M1=1;{$ENDIF}
+
+### expr-in-set
+visible: 1 2
+dcc: ok
+---
+{$IF 2 in [1,2,3]}const M1=1;{$ENDIF}
+{$IF not (5 in [1..3])}const M2=1;{$ENDIF}
+
+### expr-intrinsics
+visible: 1
+dcc: ok
+---
+{$IF (Ord('A') = 65) and (Chr(66) = 'B') and (Succ(1) = 2) and (Pred(2) = 1) and Odd(3) and not Odd(4) and (Abs(-2) = 2)}const M1=1;{$ENDIF}
+
+### expr-sizeof
+visible: 1
+dcc: ok
+---
+{$IF (SizeOf(Byte) = 1) and (SizeOf(Integer) = 4) and (SizeOf(Int64) = 8) and (SizeOf(Pointer) = 8)}const M1=1;{$ENDIF}
+
+### expr-length-literal
+visible: 1
+dcc: ok
+---
+{$IF (Length('xy') = 2)}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-1
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(Byte) = 255}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-2
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF Low(Integer) = -2147483648}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-3
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(Char) = #65535}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-4
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(AnsiChar) = #255}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-5
+known: semvis
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(ShortString) = 255}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-6
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(NativeInt) > 2147483647}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-7
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF Low(Byte) = 0}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-8
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(Boolean) = True}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-9
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(Int64) = 9223372036854775807}const M1=1;{$ENDIF}
+
+### expr-high-low-builtin-10
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF High(Word) = 65535}const M1=1;{$ENDIF}
+
+### expr-high-string-e2198
+known: semerr
+sema: 1
+visible:
+dcc: E2198
+---
+{$IF High(string) > 0}const M1=1;{$ENDIF}
+
+### expr-string-vs-number-e2008
+known: semerr semvis
+sema: 1
+visible:
+dcc: E2008
+---
+{$IF SizeOf(Integer) + 'a' = 'x'}const M1=1;{$ENDIF}
+
+### expr-const-above-resolves
+sema: 1
+visible: 1
+dcc: ok
+---
+const K = 7;
+{$IF K = 7}const M1=1;{$ENDIF}
+{$IF K = 8}const M2=1;{$ENDIF}
+
+### expr-const-below-unresolved-true
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF LateConst = 7}const M1=1;{$ENDIF}
+const LateConst = 0;
+
+### expr-typed-const-unresolved
+sema: 1
+visible: 1 2
+dcc: ok
+---
+const TC: Integer = 7;
+{$IF TC = 7}const M1=1;{$ENDIF}
+{$IF TC <> 7}const M2=1;{$ENDIF}
+
+### expr-untyped-const-ne
+sema: 1
+visible:
+dcc: ok
+---
+const UC = 7;
+{$IF UC <> 7}const M1=1;{$ENDIF}
+
+### expr-var-bare-int-e2012
+known: semerr
+sema: 1
+visible: ?
+dcc: E2012
+---
+var V: Integer;
+{$IF V}const M1=1;{$ENDIF}
+
+### expr-var-relational-true
+sema: 1
+visible: 1
+dcc: ok
+---
+var V: Integer;
+{$IF V > 1}const M1=1;{$ENDIF}
+
+### expr-enum-value-ord
+sema: 1
+visible: 1 2
+dcc: ok
+---
+type TE = (e1, e2, e3);
+{$IF Ord(e3) = 2}const M1=1;{$ENDIF}
+{$IF High(TE) = e3}const M2=1;{$ENDIF}
+
+### expr-unresolved-arith-true
+sema: 1
+visible: 1 2 3 4 5
+dcc: ok
+---
+{$IF X+1=1}const M1=1;{$ENDIF}
+{$IF 1 shl X = 2}const M2=1;{$ENDIF}
+{$IF -X = 0}const M3=1;{$ENDIF}
+{$IF +X = 1}const M4=1;{$ENDIF}
+{$IF X div 2 = 0}const M5=1;{$ENDIF}
+
+### expr-unresolved-relational-true
+sema: 1
+visible: 1 2 3 4
+dcc: ok
+---
+const KnownConst = 5;
+{$IF X>1}const M1=1;{$ENDIF}
+{$IF 1=X}const M2=1;{$ENDIF}
+{$IF X>KnownConst}const M3=1;{$ENDIF}
+{$IF X=$10}const M4=1;{$ENDIF}
+
+### expr-unresolved-in-true
+sema: 1
+visible: 1 2
+dcc: ok
+---
+{$IF X in [1,2]}const M1=1;{$ENDIF}
+{$IF 1 in [X]}const M2=1;{$ENDIF}
+
+### expr-unresolved-cast-intrinsic-true
+sema: 1
+visible: 1 2 3 4 5 6
+dcc: ok
+---
+{$IF Byte(X) = 1}const M1=1;{$ENDIF}
+{$IF Integer(X) <> 0}const M2=1;{$ENDIF}
+{$IF Ord(X) = 1}const M3=1;{$ENDIF}
+{$IF Odd(X)}const M4=1;{$ENDIF}
+{$IF Abs(X) = 1}const M5=1;{$ENDIF}
+{$IF High(X) > 1}const M6=1;{$ENDIF}
+
+### expr-unresolved-vs-unresolved-true
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF X > Y}const M1=1;{$ENDIF}
+
+### expr-unresolved-bare-false
+sema: 1
+visible:
+dcc: ok
+---
+{$IF X}const M1=1;{$ENDIF}
+{$IF (X)}const M2=1;{$ENDIF}
+
+### expr-unresolved-not-false
+sema: 1
+visible:
+dcc: ok
+---
+{$IF not X}const M1=1;{$ENDIF}
+{$IF not not X}const M2=1;{$ENDIF}
+{$IF not (X >= '1.0')}const M3=1;{$ENDIF}
+{$IF (not X) = False}const M4=1;{$ENDIF}
+
+### expr-unresolved-vs-literals-false
+sema: 1
+visible:
+dcc: ok
+---
+{$IF X >= '1.0'}const M1=1;{$ENDIF}
+{$IF '1.0' <= X}const M2=1;{$ENDIF}
+{$IF X = 'a'}const M3=1;{$ENDIF}
+{$IF X = #65}const M4=1;{$ENDIF}
+{$IF X = True}const M5=1;{$ENDIF}
+{$IF X = False}const M6=1;{$ENDIF}
+{$IF not (X = True)}const M7=1;{$ENDIF}
+
+### expr-unresolved-dotted-false
+known: semvis
+sema: 1
+visible:
+dcc: ok
+---
+{$IF A.B}const M1=1;{$ENDIF}
+{$IF A.B > 1}const M2=1;{$ENDIF}
+{$IF A.B < 5}const M3=1;{$ENDIF}
+{$IF A.B = 0}const M4=1;{$ENDIF}
+{$IF A.B + 1 = 1}const M5=1;{$ENDIF}
+{$IF not A.B}const M6=1;{$ENDIF}
+{$IF A.B in [1]}const M7=1;{$ENDIF}
+{$IF A.B.C > 1}const M8=1;{$ENDIF}
+
+### expr-abort-not-gt-true
+sema: 1
+visible: 1 2 3 4
+dcc: ok
+---
+{$IF not (X > 1)}const M1=1;{$ENDIF}
+{$IF not not (X > 1)}const M2=1;{$ENDIF}
+{$IF ((X > 1))}const M3=1;{$ENDIF}
+{$IF (X > 1) and False}const M4=1;{$ENDIF}
+
+### expr-short-circuit-protects
+sema: 1
+visible:
+dcc: ok
+---
+{$IF False and (X > 1)}const M1=1;{$ENDIF}
+{$IF Defined(NOPE) and (X > 1)}const M2=1;{$ENDIF}
+{$IF Declared(X) and (X > 1)}const M3=1;{$ENDIF}
+
+### expr-error-token-in-and-e2015
+known: semerr
+sema: 1
+visible:
+dcc: E2015
+---
+{$IF (X >= '1.0') and True}const M1=1;{$ENDIF}
+
+### expr-sizeof-unresolved-type
+visible: 1
+dcc: ok
+---
+{$IF SizeOf(TNoSuchType) <> 32}const M1=1;{$ENDIF}
+{$IF SizeOf(TNoSuchType) = 32}const M2=1;{$ENDIF}
+
+### expr-declared-false-never-aborts
+sema: 1
+visible: 1
+dcc: ok
+---
+{$IF not Declared(NoSuchThing)}const M1=1;{$ENDIF}
+{$IF Declared(NoSuchThing)}const M2=1;{$ENDIF}
+
+### expr-declared-by-position
+sema: 1
+visible: 1 2
+dcc: ok
+---
+const Above = 1;
+{$IF Declared(Above)}const M1=1;{$ENDIF}
+{$IF Declared(Below)}const M9=1;{$ENDIF}
+{$IF not Declared(Below)}const M2=1;{$ENDIF}
+const Below = 1;
+
+### expr-big-decimal-is-real
+visible: 1
+dcc: ok
+---
+{$IF 18446744073709551616 > 0}const M1=1;{$ENDIF}
+
+### expr-uint64-literals
+visible: 1
+dcc: ok
+---
+{$IF ($FFFFFFFFFFFFFFFF > 0) and ($8000000000000000 > $7FFFFFFFFFFFFFFF) and (18446744073709551615 = $FFFFFFFFFFFFFFFF)}const M1=1;{$ENDIF}
+
+### expr-uint64-minus-one-not-equal
+visible:
+dcc: ok
+---
+{$IF $FFFFFFFFFFFFFFFF = -1}const M1=1;{$ENDIF}
+
+### expr-int64-exact
+visible: 1
+dcc: ok
+---
+{$IF 9223372036854775807 = 9223372036854775806 + 1}const M1=1;{$ENDIF}
+{$IF 9007199254740993 = 9007199254740992}const M9=1;{$ENDIF}
+
+### expr-int64-unsigned-ops
+visible: 1
+dcc: ok
+---
+{$IF ($FFFFFFFFFFFFFFFF mod 10 = 5) and (High(UInt64) div 2 = High(Int64))}const M1=1;{$ENDIF}
+
+### expr-shl-wraps
+visible: 1
+dcc: ok
+---
+{$IF High(Int64) shl 1 = -2}const M1=1;{$ENDIF}
+
+### expr-overflow-e2099
+known: semerr
+visible: 1
+dcc: E2099
+---
+{$IF High(Int64) + 1 < 0}const M1=1;{$ENDIF}
+
+### expr-overflow-integer-e2099
+known: semerr semvis
+sema: 1
+visible:
+dcc: E2099
+---
+{$IF High(Integer) + 1 > 0}const M1=1;{$ENDIF}
+
+### expr-hex-bin-literals
+visible: 1
+dcc: ok
+---
+{$IF ($FF = 255) and (%1010 = 10) and (&1 = 1)}const M1=1;{$ENDIF}
+
+### expr-compilerversion-sym
+visible: 1 2
+dcc: ok
+---
+{$IF CompilerVersion >= 36}const M1=1;{$ENDIF}
+{$IF Defined(VER370)}const M2=1;{$ENDIF}
+
+### expr-high-low-subrange-array
+sema: 1
+visible: 1
+dcc: ok
+---
+type TSub = 0..9; TC = 'a'..'z'; TA = array[2..7] of Byte; TS10 = string[10];
+{$IF (High(TSub) = 9) and (High(TC) = 'z') and (Low(TC) = 'a') and (High(TA) = 7) and (Low(TA) = 2) and (High(TS10) = 10)}const M1=1;{$ENDIF}
+
+### expr-length-static-array
+sema: 1
+visible: 1
+dcc: ok
+---
+type TArr = array[1..4] of Byte;
+var A3: TArr; V8: array[0..7] of Byte;
+{$IF (Length(A3) = 4) and (Length(V8) = 8)}const M1=1;{$ENDIF}
+
+### expr-length-type-name-e2029
+known: semerr
+sema: 1
+visible:
+dcc: E2029
+---
+type TArr = array[1..4] of Byte;
+{$IF Length(TArr) = 4}const M1=1;{$ENDIF}
+
+### expr-sizeof-generic-instance
+sema: 1
+visible: 1
+dcc: ok
+---
+type TPair<K, V> = record Key: K; Value: V; end;
+const ZZ0 = 0;
+{$IF SizeOf(TPair<Byte, Int64>) = 16}const M1=1;{$ENDIF}
+

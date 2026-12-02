@@ -1,0 +1,277 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### z_attr_arr_finally codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [TA[1] finally ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) E2029 ',' or ']' expected but '[' found
+### z_attr_arr_record codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [TA[1] record ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) E2029 ',' or ']' expected but '[' found
+### z_attr_sum_else codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1 + 2 else ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but 'ELSE' found
+### z_attr_sum_raise codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1 + 2 raise ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but 'RAISE' found
+### z_attr_sum_colon codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1 + 2 : ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
+### z_attr_arr_do codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [TA[1] do ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) E2029 ',' or ']' expected but '[' found
+### z_attr_arr_at codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [TA[1] at ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) E2029 ',' or ']' expected but '[' found
+== p.dpr(7) E2029 ';' expected but '=' found
+== p.dpr(7) E2029 '.' expected but ';' found
+### z_attr_arr_proc codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [TA[1] procedure ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) E2029 ',' or ']' expected but '[' found
+== p.dpr(7) E2029 Identifier expected but ']' found
+### z_class_attr_class_proc codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type TC = class [TA] class procedure M; end;
+class procedure TC.M; begin end;
+begin
+end.
+
+== p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
+### z_inline_const_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure PP; begin const B = 1; end;
+begin
+end.
+
+== p.dpr(7) H2077 Value assigned to 'B' never used
+== p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
+### z_attr_skip_dollar codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+[ $ TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but identifier 'TA' found
+### z_attr_skip_at codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+[ @ Result: unsafe] function F1: IInterface; begin Result := nil; end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
+== p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
+### z_attr_dollar_str codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [ $ 'abc'] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but string constant found
+### z_attr_hash codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1 + 2 # ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2026 Constant expression expected
+### z_attr_one_two codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1  2] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but number found
+### z_attr_amp codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type [1 + 2 & ] T1 = class end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2372 Identifier expected
+### z_attr_open_open codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type T1 = class [ [TA][TB][TC] FX: Integer; end;
+begin
+end.
+
+== p.dpr(7) W1074 Unknown custom attribute
+== p.dpr(7) E2029 ',' or ']' expected but identifier 'FX' found
+== p.dpr(7) E2029 ',' or ']' expected but 'END' found
+### z_case_semi codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure PP; begin case ; end; end;
+begin
+end.
+
+== p.dpr(7) E2029 Expression expected but ';' found
+== p.dpr(8) E2029 Expression expected but 'BEGIN' found
+== p.dpr(9) E2018 Record, object or class type required
+== p.dpr(12) E2029 'END' expected but end of file found
+== p.dpr(12) E2029 ';' expected but end of file found
+### z_case_semi_end codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure PP; begin G := 1; case ; end; end;
+begin
+end.
+
+== p.dpr(7) E2029 Expression expected but ';' found
+== p.dpr(8) E2029 Expression expected but 'BEGIN' found
+== p.dpr(9) E2018 Record, object or class type required
+== p.dpr(12) E2029 'END' expected but end of file found
+== p.dpr(12) E2029 ';' expected but end of file found

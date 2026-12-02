@@ -1,0 +1,3309 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### p_type codes=W1074,E2289,E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TA] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_type_two_groups codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TA] [TB] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_type_one_group codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TA, TB] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_type_adjacent codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TA][TB] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_field codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [TA] FX: Integer; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_method codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [TA] procedure M; end;
+procedure T1.M; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_property codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class FX: Integer; [TA] property P: Integer read FX; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_record_field codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record [TA] X: Integer; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_intf_member codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type I1 = interface [TA] procedure M; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_routine codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_nested_routine codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+  [TA] procedure N; begin end;
+begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_var_unit codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+var [TA] L1: Integer;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(18) H2164 Variable 'L1' is declared but never used in 'pg'
+### p_var_second codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+var X1: Integer; [TA] Y1: Integer;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(18) H2164 Variable 'X1' is declared but never used in 'pg'
+== p.dpr(18) H2164 Variable 'Y1' is declared but never used in 'pg'
+### p_var_local codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+var [TA] L: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'L' is declared but never used in 'PP'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_inline_var codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+begin
+  var [TA] I := 1;
+end;
+begin
+end.
+
+== p.dpr(20) H2077 Value assigned to 'I' never used
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_inline_var_zork codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+begin
+  var [Zork] I: Integer := 1;
+end;
+begin
+end.
+
+== p.dpr(20) W1074 Unknown custom attribute
+== p.dpr(20) H2077 Value assigned to 'I' never used
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_param codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP([TA] const D: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_param_mode_after codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(const [TA] D: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_param_var_after codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(var [TA] D: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_param_two codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP([TA] A: Integer; [TB] B: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_result_target codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: TA] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_param codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<[TA] T> = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_param_second codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<K; [TA] V: class> = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_param_list codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<T, [TA] U> = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_method codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class procedure M<[TA] T>; end;
+procedure T1.M<T>; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_record codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<[TA] T> = record end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_intf codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<[TA] T> = interface end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_generic_proc_type codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TGen<[TA] T> = reference to procedure(A: T);
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_enum_value codes=W1074,E2289,E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TE = ([TA] e1, [TA, TB] e2 = 5, e3);
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_enum_zork codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TE = ([Zork] f1);
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_enum_type_err codes=W1074,E2289,E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TE = ([TObject] g1);
+begin
+end.
+
+== p.dpr(18) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### p_variant_branch codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record case Integer of 0: ([TA] I: Integer; [TA] [TB] J: Byte); end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_variant_nested_case codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record case Integer of 0: ([TA] case Byte of 0: (K: Integer)); end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_variant_tag codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record case [TA] Tag: Integer of 0: (I: Integer); end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_variant_last codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record case Integer of 0: (I: Integer; [TA]); end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_const_passes codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+const [TA] K1 = 1;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_const_then_proc codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+const [TA] K1 = 1;
+procedure PP; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### p_before_type_word codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[TA] type T1 = class end;
+begin
+end.
+
+== p.dpr(18) E2289 Unresolved custom attribute: TA
+### p_before_const_word codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[TA] const K1 = 1;
+begin
+end.
+
+== p.dpr(18) E2289 Unresolved custom attribute: TA
+### p_before_var_word codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[TA] var V1: Integer;
+begin
+end.
+
+== p.dpr(18) E2289 Unresolved custom attribute: TA
+### p_before_var_word_after_type codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T0 = Integer;
+[TA] var V1: Integer;
+begin
+end.
+
+== p.dpr(19) E2289 Unresolved custom attribute: TA
+### p_no_target_restriction codes=W1074,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TA] T1 = class [TA] F: Integer; [TA] procedure M(A: Integer); end;
+procedure T1.M([TA] A: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_ref_const codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(const [Ref] R: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_ref_value codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP([Ref] X: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_ref_var codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(var [Ref] X: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_volatile_field codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [Volatile] FRef: Integer; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_constref codes=E2067,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(constref X: Integer); begin end;
+begin
+end.
+
+== p.dpr(18) E2067 Missing parameter type
+### m_weak_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FI: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FI: Integer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
+### m_weak_dynarr codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FA: TArray<TObject>; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FA
+### m_weak_string codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FS: string; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FS
+### m_weak_record codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record X: Integer; end;
+T1 = class [weak] FR: R1; end;
+begin
+end.
+
+== p.dpr(19) E2584 Weak attribute only allowed on fields and variables of type class or interface: FR
+### m_weak_pointer codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FP: Pointer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FP
+### m_weak_class codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] FO: TObject; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_local_obj codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+var [weak] O: TObject;
+begin end;
+begin
+end.
+
+== p.dpr(19) H2164 Variable 'O' is declared but never used in 'PP'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_local_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP;
+var [weak] O: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(19) E2584 Weak attribute only allowed on fields and variables of type class or interface: O
+### m_weak_param codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(const [weak] I: IInterface); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_param_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+procedure PP(const [weak] I: Integer); begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_unit_var codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+var [weak] GI: IInterface;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+== p.dpr(18) H2164 Variable 'GI' is declared but never used in 'pg'
+### m_weak_unit_var_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+var [weak] GI: Integer;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: GI
+### m_unsafe_string codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [unsafe] FS: string; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_unsafe_int codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [unsafe] FS: Integer; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_unsafe_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [unsafe] FI: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_unsafe_result codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: unsafe] function FF: IInterface; begin Result := nil; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_unsafe_func_plain codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unsafe] function FF: IInterface; begin Result := nil; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_qualified codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [System.Weak] FI: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_qualified_attr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [System.WeakAttribute] FI: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_own_class_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type WeakAttribute = class(TCustomAttribute) end;
+  T1 = class [weak] FI: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_case codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [WEAK] FI: Integer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
+### m_unsafe_case codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [UNSAFE] FI: Integer; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_record_field codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record [weak] X: Integer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: X
+### m_weak_record_field_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type R1 = record [weak] X: IInterface; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_two_groups codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [TA] [weak] FI: Integer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
+### m_weak_in_group codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [TA, weak] FI: Integer; end;
+begin
+end.
+
+== p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
+### m_weak_property codes=E2584,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class FX: IInterface; [weak] property P: IInterface read FX; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_method codes=E2584,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [weak] procedure M; end;
+procedure T1.M; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_type codes=E2584,E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [weak] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_unsafe_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [unsafe] procedure M; end;
+procedure T1.M; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_result codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: weak] function FF: IInterface; begin Result := nil; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_weak_result_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: weak] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### m_volatile_method codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class [Volatile] procedure M; end;
+procedure T1.M; begin end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_suffix_first codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type Table = class(TCustomAttribute) end;
+  TableAttribute = class(TCustomAttribute) end;
+  [Table] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_type_not_attr codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [TObject] T1 = class end;
+begin
+end.
+
+== p.dpr(18) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### r_zork codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [Zork] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_const codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [CK] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute: 'CK'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_const_call codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [CK(1)] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute: 'CK'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_var codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [GV] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute: 'GV'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_routine codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+function FF(A: Integer): Integer; begin Result := A; end;
+type [FF(1)] T1 = class end;
+begin
+end.
+
+== p.dpr(19) W1074 Unknown custom attribute: 'FF'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_const_with_suffix_class codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+const QAttribute = 1;
+type Q = class(TCustomAttribute) end;
+[Q] T1 = class end;
+begin
+end.
+
+== p.dpr(20) W1074 Unknown custom attribute: 'QAttribute'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_dotted_unit codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [System.TObject] T1 = class end;
+begin
+end.
+
+== p.dpr(18) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### r_dotted_undeclared codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [Undeclared.X] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_dotted_system_maxint codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type [System.MaxInt] T1 = class end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute: 'MaxInt'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_alias_ending_attribute codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TableAttributeAttribute = class(TCustomAttribute) end;
+  TableAttribute = class(TCustomAttribute) end;
+  [TableAttribute] T1 = class end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_class_own_nested codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class
+    type QuxAttribute = class(TCustomAttribute) end;
+    var [Qux] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_class_own_const codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class
+    const K = 1;
+    var [K] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(20) W1074 Unknown custom attribute: 'K'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_anc_nested codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TBase = class
+    type ZedAttribute = class(TCustomAttribute) end;
+  end;
+  TDer = class(TBase)
+    [Zed] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(22) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_anc_method codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TBase = class procedure Foo; end;
+  TDer = class(TBase)
+    [Foo] FX: Integer;
+  end;
+procedure TBase.Foo; begin end;
+begin
+end.
+
+== p.dpr(20) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_arg_own_const_above codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class
+    const KO = 1;
+    var [Tag(KO)] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_arg_anc_const codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TBase = class const KB = 1; end;
+  TDer = class(TBase)
+    [Tag(KB)] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(20) E2003 Undeclared identifier: 'KB'
+### r_arg_anc_const_qualified codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TBase = class const KB = 1; end;
+  TDer = class(TBase)
+    [Tag(TBase.KB)] FX: Integer;
+  end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_arg_in_body codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type TBase = class const KB = 1; end;
+  TDer = class(TBase) procedure M; end;
+procedure TDer.M;
+var [Tag(KB)] L: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(21) H2164 Variable 'L' is declared but never used in 'TDer.M'
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_result_target_zork codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: Zork] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_result_target_type codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: TObject] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2010 Incompatible types: 'TObject' and 'TCustomAttribute'
+### r_result_undeclared_arg codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result: Tag(Undeclared)] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2003 Undeclared identifier: 'Undeclared'
+### r_target_self codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Self: TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_foo codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Foo: TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_one codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[1: TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_foo_undeclared_arg codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Foo: Tag(Undeclared)] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_assembly codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[assembly: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_module codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[module: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_unit codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unit: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_type_kw codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[type: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(18) E2029 ',' or ']' expected but 'TYPE' found
+== p.dpr(18) E2070 Unknown directive: 'PP'
+== p.dpr(18) E2029 '.' expected but ';' found
+### r_target_expr_str codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+['s': Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_expr_real codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[1.5: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_expr_hex codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[$FF: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_expr_sum codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[1 + 2: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_expr_paren codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[(1): Zork(Undeclared)] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_unit_nocolon codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unit] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but ']' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_target_unit_zork codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unit Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but identifier 'Zork' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_target_args codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[assembly: Zork(1, 2)] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_comma_other codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[module: Zork, TA] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_unit_two codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unit: Zork(Undeclared), unit: 1 + 2] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_chain codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Zork: Other: Third] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_unit_str codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[unit: 'abc'] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_result_alone codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but ']' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_result_call codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result(1)] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but '(' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_result_comma codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result, TA] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but ',' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_result_plus codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result + 1] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but '+' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_result_dot codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[Result.X] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but '.' found
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(18) E2029 ',' or ']' expected but '.' found
+### r_result_amp codes=E2029,W1074,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[&Result] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(18) E2029 ':' expected but ']' found
+== p.dpr(18) W1074 Unknown custom attribute
+### r_result_upper codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[RESULT: TA] function FF: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_target_amp_unit codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[&unit: Zork] procedure PP; begin end;
+begin
+end.
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+### r_program_level_assembly codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+[assembly: Zork]
+type T1 = class end;
+begin
+end.
+
+
+== p.dpr(18) W1074 Unknown custom attribute
+== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'

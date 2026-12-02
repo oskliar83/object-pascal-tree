@@ -1,0 +1,5022 @@
+; Spec coverage g4: probes and the rows dcc64 37.0 printed for them, 2026-12-01 (codes PasTree implements only).
+; Format as fixtures\stmtwarn\probes.txt; read by SpecCov_g4_Sema.
+
+### r01_simple_01
+@@ r01_simple_01.dpr
+program r01_simple_01;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.X := 1;
+end.
+
+### r01_simple_03
+@@ r01_simple_03.dpr
+program r01_simple_03;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := Q;
+end.
+
+### r01_simple_04
+@@ r01_simple_04.dpr
+program r01_simple_04;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := N;
+end.
+== r01_simple_04.dpr(5) E2010 Incompatible types: 'TP' and 'TN'
+
+### r01_simple_06
+@@ r01_simple_06.dpr
+program r01_simple_06;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := TP(Q);
+end.
+
+### r01_simple_07
+@@ r01_simple_07.dpr
+program r01_simple_07;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.P.X := 1;
+end.
+
+### r01_simple_08
+@@ r01_simple_08.dpr
+program r01_simple_08;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.P := P;
+end.
+
+### r01_simple_10
+@@ r01_simple_10.dpr
+program r01_simple_10;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.Name := 'a';
+end.
+
+### r01_simple_11
+@@ r01_simple_11.dpr
+program r01_simple_11;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.Name := 1;
+end.
+== r01_simple_11.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
+
+### r01_simple_12
+@@ r01_simple_12.dpr
+program r01_simple_12;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := P;
+end.
+== r01_simple_12.dpr(5) E2010 Incompatible types: 'Integer' and 'TP'
+
+### r01_simple_13
+@@ r01_simple_13.dpr
+program r01_simple_13;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := I;
+end.
+== r01_simple_13.dpr(5) E2010 Incompatible types: 'TP' and 'Integer'
+
+### r01_simple_14
+@@ r01_simple_14.dpr
+program r01_simple_14;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  if P = Q then ;
+end.
+== r01_simple_14.dpr(5) E2015 Operator not applicable to this operand type
+
+### r01_simple_15
+@@ r01_simple_15.dpr
+program r01_simple_15;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  if P <> Q then ;
+end.
+== r01_simple_15.dpr(5) E2015 Operator not applicable to this operand type
+
+### r01_simple_16
+@@ r01_simple_16.dpr
+program r01_simple_16;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  if P < Q then ;
+end.
+== r01_simple_16.dpr(5) E2015 Operator not applicable to this operand type
+
+### r01_simple_17
+@@ r01_simple_17.dpr
+program r01_simple_17;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  E := E;
+end.
+
+### r01_simple_18
+@@ r01_simple_18.dpr
+program r01_simple_18;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := SizeOf(E);
+end.
+
+### r01_simple_19
+@@ r01_simple_19.dpr
+program r01_simple_19;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := SizeOf(P);
+end.
+
+### r01_simple_20
+@@ r01_simple_20.dpr
+program r01_simple_20;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := SizeOf(TP);
+end.
+
+### r01_simple_21
+@@ r01_simple_21.dpr
+program r01_simple_21;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := SizeOf(N);
+end.
+
+### r01_simple_22
+@@ r01_simple_22.dpr
+program r01_simple_22;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP := @P;
+end.
+
+### r01_simple_23
+@@ r01_simple_23.dpr
+program r01_simple_23;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP^.X := 1;
+end.
+== r01_simple_23.dpr(5) W1036 Variable 'PP' might not have been initialized
+
+### r01_simple_24
+@@ r01_simple_24.dpr
+program r01_simple_24;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP.X := 1;
+end.
+== r01_simple_24.dpr(5) W1036 Variable 'PP' might not have been initialized
+
+### r01_simple_26
+@@ r01_simple_26.dpr
+program r01_simple_26;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP^ := P;
+end.
+== r01_simple_26.dpr(5) W1036 Variable 'PP' might not have been initialized
+
+### r01_simple_27
+@@ r01_simple_27.dpr
+program r01_simple_27;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := PP^;
+end.
+== r01_simple_27.dpr(5) W1036 Variable 'PP' might not have been initialized
+
+### r01_simple_30
+@@ r01_simple_30.dpr
+program r01_simple_30;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := P.X + P.Y;
+end.
+
+### r01_simple_32
+@@ r01_simple_32.dpr
+program r01_simple_32;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.X := P;
+end.
+== r01_simple_32.dpr(5) E2010 Incompatible types: 'Integer' and 'TP'
+
+### r01_simple_33
+@@ r01_simple_33.dpr
+program r01_simple_33;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.X := S;
+end.
+== r01_simple_33.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+
+### r01_simple_34
+@@ r01_simple_34.dpr
+program r01_simple_34;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with P do X := 1;
+end.
+
+### r01_simple_35
+@@ r01_simple_35.dpr
+program r01_simple_35;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with P do Z := 1;
+end.
+== r01_simple_35.dpr(5) E2003 Undeclared identifier: 'Z'
+
+### r01_simple_36
+@@ r01_simple_36.dpr
+program r01_simple_36;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with P, N do begin X := 1; Name := 'a'; end;
+end.
+
+### r01_simple_37
+@@ r01_simple_37.dpr
+program r01_simple_37;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with I do ;
+end.
+== r01_simple_37.dpr(5) E2018 Record, object or class type required
+
+### r01_simple_38
+@@ r01_simple_38.dpr
+program r01_simple_38;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with N.P do Y := 2;
+end.
+
+### r01_simple_39
+@@ r01_simple_39.dpr
+program r01_simple_39;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with PP^ do X := 3;
+end.
+== r01_simple_39.dpr(5) W1036 Variable 'PP' might not have been initialized
+
+### r01_simple_41
+@@ r01_simple_41.dpr
+program r01_simple_41;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  FillChar(P, SizeOf(P), 0);
+end.
+
+### r01_simple_42
+@@ r01_simple_42.dpr
+program r01_simple_42;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  Initialize(N);
+end.
+
+### r01_simple_43
+@@ r01_simple_43.dpr
+program r01_simple_43;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  Finalize(N);
+end.
+
+### r01_simple_44
+@@ r01_simple_44.dpr
+program r01_simple_44;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  Initialize(P);
+end.
+
+### r01_simple_45
+@@ r01_simple_45.dpr
+program r01_simple_45;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  Finalize(P);
+end.
+
+### r01_simple_50
+@@ r01_simple_50.dpr
+program r01_simple_50;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  TP.X := 1;
+end.
+
+### r01_simple_51
+@@ r01_simple_51.dpr
+program r01_simple_51;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := TP.X;
+end.
+
+### r01_simple_52
+@@ r01_simple_52.dpr
+program r01_simple_52;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := Default(TP);
+end.
+
+### r01_simple_53
+@@ r01_simple_53.dpr
+program r01_simple_53;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := Default(TN);
+end.
+== r01_simple_53.dpr(5) E2010 Incompatible types: 'TP' and 'TN'
+
+### r01_simple_54
+@@ r01_simple_54.dpr
+program r01_simple_54;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N := Default(TN);
+end.
+
+### r01_simple_55
+@@ r01_simple_55.dpr
+program r01_simple_55;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := Default(Integer);
+end.
+== r01_simple_55.dpr(5) E2010 Incompatible types: 'TP' and 'Integer'
+
+### r01_simple_56
+@@ r01_simple_56.dpr
+program r01_simple_56;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := Default(TP);
+end.
+== r01_simple_56.dpr(5) E2010 Incompatible types: 'Integer' and 'TP'
+
+### r02_decl_errors
+@@ r02_decl_errors.dpr
+program r02_decl_errors;
+type T = record X: Integer; X: Byte; end;
+begin
+end.
+== r02_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
+
+### r02b_decl_errors
+@@ r02b_decl_errors.dpr
+program r02b_decl_errors;
+type T = record X: Integer; Y: Q; end;
+begin
+end.
+== r02b_decl_errors.dpr(2) E2003 Undeclared identifier: 'Q'
+
+### r02d_decl_errors
+@@ r02d_decl_errors.dpr
+program r02d_decl_errors;
+type T = record X: Integer; Y: ^T; end;
+begin
+end.
+
+### r02e_decl_errors
+@@ r02e_decl_errors.dpr
+program r02e_decl_errors;
+type T = record X, Y: Integer end;
+begin
+end.
+
+### r02f_decl_errors
+@@ r02f_decl_errors.dpr
+program r02f_decl_errors;
+type T = record X, Y: Integer; Z: end;
+begin
+end.
+== r02f_decl_errors.dpr(2) E2029 Type expected but 'END' found
+
+### r02i_decl_errors
+@@ r02i_decl_errors.dpr
+program r02i_decl_errors;
+type T = record , X: Integer; end;
+begin
+end.
+== r02i_decl_errors.dpr(2) E2029 'END' expected but ',' found
+
+### r02j_decl_errors
+@@ r02j_decl_errors.dpr
+program r02j_decl_errors;
+type T = record X Integer; end;
+begin
+end.
+== r02j_decl_errors.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
+
+### r02k_decl_errors
+@@ r02k_decl_errors.dpr
+program r02k_decl_errors;
+type T = record X:: Integer; end;
+begin
+end.
+== r02k_decl_errors.dpr(2) E2029 Type expected but ':' found
+
+### r02l_decl_errors
+@@ r02l_decl_errors.dpr
+program r02l_decl_errors;
+type T = record X: Integer; end end;
+begin
+end.
+== r02l_decl_errors.dpr(2) E2029 ';' expected but 'END' found
+
+### r02m_decl_errors
+@@ r02m_decl_errors.dpr
+program r02m_decl_errors;
+type T = record 1: Integer; end;
+begin
+end.
+== r02m_decl_errors.dpr(2) E2029 'END' expected but number found
+== r02m_decl_errors.dpr(2) E2029 Type expected but 'END' found
+
+### r02n_decl_errors
+@@ r02n_decl_errors.dpr
+program r02n_decl_errors;
+type T = record begin: Integer; end;
+begin
+end.
+== r02n_decl_errors.dpr(2) E2029 'END' expected but 'BEGIN' found
+== r02n_decl_errors.dpr(2) E2029 '(' expected but ';' found
+
+### r02o_decl_ok
+@@ r02o_decl_ok.dpr
+program r02o_decl_ok;
+type T = record &begin, &end: Integer; end;
+begin
+end.
+
+### r02p_decl_errors
+@@ r02p_decl_errors.dpr
+program r02p_decl_errors;
+type T = record X: Integer; private Y: Integer; end;
+begin
+end.
+
+### r02r_decl_errors
+@@ r02r_decl_errors.dpr
+program r02r_decl_errors;
+type T = record X: Integer; var Y: Integer; end;
+begin
+end.
+
+### r02s_decl_errors
+@@ r02s_decl_errors.dpr
+program r02s_decl_errors;
+type T = record X: Integer; var Y: Integer; Z: Integer; end;
+begin
+end.
+
+### r02t_decl_errors
+@@ r02t_decl_errors.dpr
+program r02t_decl_errors;
+type T = record X: Integer; const C = 1; Y: Integer; end;
+begin
+end.
+== r02t_decl_errors.dpr(2) E2029 '=' expected but ';' found
+
+### r02v_decl_errors
+@@ r02v_decl_errors.dpr
+program r02v_decl_errors;
+type T = record X: Integer; class var Y: Integer; Z: Integer; end;
+begin
+end.
+
+### r02x_decl_errors
+@@ r02x_decl_errors.dpr
+program r02x_decl_errors;
+type T = record X: Integer; end;
+  T = record Y: Integer; end;
+begin
+end.
+== r02x_decl_errors.dpr(3) E2004 Identifier redeclared: 'T'
+
+### r02z_decl_errors
+@@ r02z_decl_errors.dpr
+program r02z_decl_errors;
+type T = record X: Integer; property X: Integer read X; end;
+begin
+end.
+== r02z_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
+
+### r03_packed_01
+@@ r03_packed_01.dpr
+program r03_packed_01;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(P);
+end.
+
+### r03_packed_02
+@@ r03_packed_02.dpr
+program r03_packed_02;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(N);
+end.
+
+### r03_packed_03
+@@ r03_packed_03.dpr
+program r03_packed_03;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(TP);
+end.
+
+### r03_packed_04
+@@ r03_packed_04.dpr
+program r03_packed_04;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(TA1);
+end.
+
+### r03_packed_05
+@@ r03_packed_05.dpr
+program r03_packed_05;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(TPS);
+end.
+
+### r03_packed_06
+@@ r03_packed_06.dpr
+program r03_packed_06;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := SizeOf(TPAr);
+end.
+
+### r03_packed_07
+@@ r03_packed_07.dpr
+program r03_packed_07;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  P.B := 1;
+end.
+
+### r03_packed_08
+@@ r03_packed_08.dpr
+program r03_packed_08;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := @P.B - @P.A;
+end.
+== r03_packed_08.dpr(16) E2015 Operator not applicable to this operand type
+
+### r03_packed_09
+@@ r03_packed_09.dpr
+program r03_packed_09;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  I := Integer(@P.B);
+end.
+
+### r03_packed_10
+@@ r03_packed_10.dpr
+program r03_packed_10;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  P := N;
+end.
+== r03_packed_10.dpr(16) E2010 Incompatible types: 'TP' and 'TN'
+
+### r03_packed_11
+@@ r03_packed_11.dpr
+program r03_packed_11;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  N := P;
+end.
+== r03_packed_11.dpr(16) E2010 Incompatible types: 'TN' and 'TP'
+
+### r03_packed_12
+@@ r03_packed_12.dpr
+program r03_packed_12;
+type
+  TP = packed record A: Byte; B: Integer; C: Word; end;
+  TN = record A: Byte; B: Integer; C: Word; end;
+  TA1 = record A: Byte; B: Integer; end align 1;
+  TA2 = record A: Byte; B: Integer; end;
+  TPS = packed record S: string; end;
+  TPD = packed record D: array of Integer; end;
+  TPI = packed record I: IInterface; end;
+  TPO = packed record O: TObject; end;
+  TPV = packed record V: Variant; end;
+  TPR = packed record R: record X: Integer; end; end;
+  TPAr = packed record A: array[0..2] of Byte; end;
+var P: TP; N: TN; I: Integer;
+begin
+  if P = N then ;
+end.
+== r03_packed_12.dpr(16) E2015 Operator not applicable to this operand type
+
+### r03b_packed_errors
+@@ r03b_packed_errors.dpr
+program r03b_packed_errors;
+type T = packed class end;
+begin
+end.
+
+### r03f_packed_ok
+@@ r03f_packed_ok.dpr
+program r03f_packed_ok;
+type T = packed array[0..1] of Byte; S = packed set of (a, b); O = packed object X: Integer; end; F = packed file of Byte;
+begin
+end.
+
+### r03h_align
+@@ r03h_align.dpr
+program r03h_align;
+type T = record X: Byte; end align 4;
+begin
+end.
+
+### r03i_align
+@@ r03i_align.dpr
+program r03i_align;
+type T = record X: Byte; end align 3;
+begin
+end.
+
+### r03j_align
+@@ r03j_align.dpr
+program r03j_align;
+type T = record X: Byte; end align;
+begin
+end.
+== r03j_align.dpr(2) E2029 Expression expected but ';' found
+
+### r03k_align
+@@ r03k_align.dpr
+program r03k_align;
+type T = record X: Byte; end align 16;
+begin
+end.
+
+### r03l_align
+@@ r03l_align.dpr
+program r03l_align;
+type T = record X: Byte; end align 32;
+begin
+end.
+
+### r03m_align
+@@ r03m_align.dpr
+program r03m_align;
+const A = 4;
+type T = record X: Byte; end align A;
+begin
+end.
+
+### r03n_align
+@@ r03n_align.dpr
+program r03n_align;
+type T = packed record X: Byte; end align 4;
+begin
+end.
+
+### r03o_align
+@@ r03o_align.dpr
+program r03o_align;
+type T = record X: Byte; end align 0;
+begin
+end.
+
+### r03p_align
+@@ r03p_align.dpr
+program r03p_align;
+type T = record X: Byte; end align -1;
+begin
+end.
+
+### r03q_align
+@@ r03q_align.dpr
+program r03q_align;
+type T = record X: Byte; end align 8; U = record Y: Byte; end align 2;
+begin
+end.
+
+### r03r_align
+@@ r03r_align.dpr
+program r03r_align;
+{$A1}
+type T = record X: Byte; Y: Integer; end;
+var I: Integer;
+begin
+  I := SizeOf(T);
+end.
+
+### r04_variant_01
+@@ r04_variant_01.dpr
+program r04_variant_01;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.I := 1;
+end.
+
+### r04_variant_02
+@@ r04_variant_02.dpr
+program r04_variant_02;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.S := 1.5;
+end.
+
+### r04_variant_03
+@@ r04_variant_03.dpr
+program r04_variant_03;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.A[3] := 1;
+end.
+
+### r04_variant_04
+@@ r04_variant_04.dpr
+program r04_variant_04;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.A[4] := 1;
+end.
+== r04_variant_04.dpr(28) E1012 Constant expression violates subrange bounds
+
+### r04_variant_05
+@@ r04_variant_05.dpr
+program r04_variant_05;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.Kind := 1;
+end.
+
+### r04_variant_07
+@@ r04_variant_07.dpr
+program r04_variant_07;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V2.Tag := True;
+end.
+
+### r04_variant_08
+@@ r04_variant_08.dpr
+program r04_variant_08;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V2.X := 1;
+end.
+
+### r04_variant_09
+@@ r04_variant_09.dpr
+program r04_variant_09;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V2.Y := 1.5;
+end.
+
+### r04_variant_10
+@@ r04_variant_10.dpr
+program r04_variant_10;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V4.E := ea;
+end.
+
+### r04_variant_11
+@@ r04_variant_11.dpr
+program r04_variant_11;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V4.E := True;
+end.
+== r04_variant_11.dpr(28) E2010 Incompatible types: 'TE' and 'Boolean'
+
+### r04_variant_12
+@@ r04_variant_12.dpr
+program r04_variant_12;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V4.A := 1;
+end.
+
+### r04_variant_13
+@@ r04_variant_13.dpr
+program r04_variant_13;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V4.B := 1;
+end.
+
+### r04_variant_14
+@@ r04_variant_14.dpr
+program r04_variant_14;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  I := SizeOf(V);
+end.
+
+### r04_variant_15
+@@ r04_variant_15.dpr
+program r04_variant_15;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  I := SizeOf(V2);
+end.
+
+### r04_variant_16
+@@ r04_variant_16.dpr
+program r04_variant_16;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  I := SizeOf(V4);
+end.
+
+### r04_variant_17
+@@ r04_variant_17.dpr
+program r04_variant_17;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V := (Kind: 1; I: 2);
+end.
+== r04_variant_17.dpr(28) E2003 Undeclared identifier: 'Kind'
+== r04_variant_17.dpr(28) E2029 'END' expected but ')' found
+
+### r04b_variant_errors
+@@ r04b_variant_errors.dpr
+program r04b_variant_errors;
+type T = record case Integer of 0: (I: Integer); 0: (J: Integer); end;
+begin
+end.
+== r04b_variant_errors.dpr(2) E2027 Duplicate tag value
+
+### r04c_variant_errors
+@@ r04c_variant_errors.dpr
+program r04c_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (I: Byte); end;
+begin
+end.
+== r04c_variant_errors.dpr(2) E2004 Identifier redeclared: 'I'
+
+### r04d_variant_errors
+@@ r04d_variant_errors.dpr
+program r04d_variant_errors;
+type T = record case Integer of 0: I: Integer; end;
+begin
+end.
+== r04d_variant_errors.dpr(2) E2029 '(' expected but identifier 'I' found
+== r04d_variant_errors.dpr(2) E2029 ')' expected but 'END' found
+
+### r04e_variant_errors
+@@ r04e_variant_errors.dpr
+program r04e_variant_errors;
+type T = record case Integer of 0: (I: Integer) 1: (J: Integer); end;
+begin
+end.
+== r04e_variant_errors.dpr(2) E2029 'END' expected but number found
+== r04e_variant_errors.dpr(2) E2029 '=' expected but ')' found
+
+### r04g_variant_errors
+@@ r04g_variant_errors.dpr
+program r04g_variant_errors;
+type T = record case of 0: (I: Integer); end;
+begin
+end.
+== r04g_variant_errors.dpr(2) E2029 Identifier expected but 'OF' found
+== r04g_variant_errors.dpr(2) E2029 '=' expected but ')' found
+
+### r04h_variant_errors
+@@ r04h_variant_errors.dpr
+program r04h_variant_errors;
+type T = record case Integer 0: (I: Integer); end;
+begin
+end.
+== r04h_variant_errors.dpr(2) E2029 'OF' expected but number found
+
+### r04i_variant_errors
+@@ r04i_variant_errors.dpr
+program r04i_variant_errors;
+type T = record case Integer of 0: (I: Integer); X: Integer; end;
+begin
+end.
+== r04i_variant_errors.dpr(2) E2003 Undeclared identifier: 'X'
+== r04i_variant_errors.dpr(2) E2029 Type expected but 'END' found
+
+### r04k_variant_errors
+@@ r04k_variant_errors.dpr
+program r04k_variant_errors;
+type T = record case Real of 0: (I: Integer); end;
+begin
+end.
+
+### r04m_variant_errors
+@@ r04m_variant_errors.dpr
+program r04m_variant_errors;
+type T = record case Byte of 256: (I: Integer); end;
+begin
+end.
+== r04m_variant_errors.dpr(2) E1012 Constant expression violates subrange bounds
+
+### r04n_variant_errors
+@@ r04n_variant_errors.dpr
+program r04n_variant_errors;
+type T = record case Boolean of True: (I: Integer); 1: (J: Integer); end;
+begin
+end.
+== r04n_variant_errors.dpr(2) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### r04o_variant_errors
+@@ r04o_variant_errors.dpr
+program r04o_variant_errors;
+type T = record case Byte of 0..3: (I: Integer); 2..5: (J: Integer); end;
+begin
+end.
+== r04o_variant_errors.dpr(2) E2029 ':' expected but '..' found
+== r04o_variant_errors.dpr(2) E2029 '=' expected but ')' found
+== r04o_variant_errors.dpr(2) E2029 '.' expected but ';' found
+
+### r04p_variant_ok
+@@ r04p_variant_ok.dpr
+program r04p_variant_ok;
+type T = record case Byte of 0..3: (I: Integer); 4..5: (J: Integer); end;
+begin
+end.
+== r04p_variant_ok.dpr(2) E2029 ':' expected but '..' found
+== r04p_variant_ok.dpr(2) E2029 '=' expected but ')' found
+== r04p_variant_ok.dpr(2) E2029 '.' expected but ';' found
+
+### r04q_variant_errors
+@@ r04q_variant_errors.dpr
+program r04q_variant_errors;
+type T = record case Integer of 0: (S: string); end;
+begin
+end.
+== r04q_variant_errors.dpr(2) E2154 Type 'string' needs finalization - not allowed in variant record
+
+### r04r_variant_ok
+@@ r04r_variant_ok.dpr
+program r04r_variant_ok;
+type T = record case Integer of 0: (I: Integer); 1: (O: record A, B: Integer; end); 2: (Q: record case Byte of 0: (X: Byte); 1: (Y: Word); end); end;
+begin
+end.
+
+### r04s_variant_errors
+@@ r04s_variant_errors.dpr
+program r04s_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (O: TObject); end;
+begin
+end.
+
+### r04t_variant_errors
+@@ r04t_variant_errors.dpr
+program r04t_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (S: IInterface); end;
+begin
+end.
+== r04t_variant_errors.dpr(2) E2154 Type 'IInterface' needs finalization - not allowed in variant record
+
+### r04u_variant_errors
+@@ r04u_variant_errors.dpr
+program r04u_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (D: array of Integer); end;
+begin
+end.
+== r04u_variant_errors.dpr(2) E2154 Type 'array of Integer' needs finalization - not allowed in variant record
+
+### r04v_variant_errors
+@@ r04v_variant_errors.dpr
+program r04v_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (V: Variant); end;
+begin
+end.
+== r04v_variant_errors.dpr(2) E2154 Type 'Variant' needs finalization - not allowed in variant record
+
+### r04w_variant_errors
+@@ r04w_variant_errors.dpr
+program r04w_variant_errors;
+type T = record case Integer of 0: (I: Integer); 1: (P: procedure); end;
+begin
+end.
+
+### r04x_variant_errors
+@@ r04x_variant_errors.dpr
+program r04x_variant_errors;
+type T = record case X: Integer of 0: (I: Integer); end;
+begin
+end.
+
+### r04y_variant_errors
+@@ r04y_variant_errors.dpr
+program r04y_variant_errors;
+type T = record case T: Integer of 0: (I: Integer); end;
+begin
+end.
+
+### r04z_variant_ok
+@@ r04z_variant_ok.dpr
+program r04z_variant_ok;
+type T = record A: Integer; case B: Byte of 0: (C: Integer); end;
+var V: T;
+begin
+  V.B := 1;
+  V.C := 2;
+end.
+
+### r05_methods_01
+@@ r05_methods_01.dpr
+program r05_methods_01;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.SetX(1);
+end.
+
+### r05_methods_02
+@@ r05_methods_02.dpr
+program r05_methods_02;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.SetX;
+end.
+== r05_methods_02.dpr(29) E2035 Not enough actual parameters
+
+### r05_methods_05
+@@ r05_methods_05.dpr
+program r05_methods_05;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.GetX;
+end.
+
+### r05_methods_07
+@@ r05_methods_07.dpr
+program r05_methods_07;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R := TR.Make(1);
+end.
+
+### r05_methods_08
+@@ r05_methods_08.dpr
+program r05_methods_08;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R := R.Make(1);
+end.
+
+### r05_methods_09
+@@ r05_methods_09.dpr
+program r05_methods_09;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R := TR.Create(1);
+end.
+
+### r05_methods_11
+@@ r05_methods_11.dpr
+program r05_methods_11;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.Create(1);
+end.
+
+### r05_methods_13
+@@ r05_methods_13.dpr
+program r05_methods_13;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  TR.Reset;
+end.
+
+### r05_methods_14
+@@ r05_methods_14.dpr
+program r05_methods_14;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.Reset;
+end.
+
+### r05_methods_17
+@@ r05_methods_17.dpr
+program r05_methods_17;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.Y;
+end.
+
+### r05_methods_18
+@@ r05_methods_18.dpr
+program r05_methods_18;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.Y := 1;
+end.
+
+### r05_methods_19
+@@ r05_methods_19.dpr
+program r05_methods_19;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.XX;
+end.
+
+### r05_methods_20
+@@ r05_methods_20.dpr
+program r05_methods_20;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.XX := 1;
+end.
+
+### r05_methods_21
+@@ r05_methods_21.dpr
+program r05_methods_21;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.RO;
+end.
+
+### r05_methods_22
+@@ r05_methods_22.dpr
+program r05_methods_22;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.RO := 1;
+end.
+== r05_methods_22.dpr(29) E2129 Cannot assign to a read-only property
+
+### r05_methods_23
+@@ r05_methods_23.dpr
+program r05_methods_23;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.WO;
+end.
+== r05_methods_23.dpr(29) E2130 Cannot read a write-only property
+
+### r05_methods_24
+@@ r05_methods_24.dpr
+program r05_methods_24;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.WO := 1;
+end.
+
+### r05_methods_25
+@@ r05_methods_25.dpr
+program r05_methods_25;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.Idx[1];
+end.
+
+### r05_methods_27
+@@ r05_methods_27.dpr
+program r05_methods_27;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.Idx[1] := 1;
+end.
+== r05_methods_27.dpr(29) E2129 Cannot assign to a read-only property
+
+### r05_methods_28
+@@ r05_methods_28.dpr
+program r05_methods_28;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.Count;
+end.
+
+### r05_methods_29
+@@ r05_methods_29.dpr
+program r05_methods_29;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  TR.Count := 1;
+end.
+
+### r05_methods_30
+@@ r05_methods_30.dpr
+program r05_methods_30;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.Count := 1;
+end.
+
+### r05_methods_31
+@@ r05_methods_31.dpr
+program r05_methods_31;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.K;
+end.
+
+### r05_methods_32
+@@ r05_methods_32.dpr
+program r05_methods_32;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.K;
+end.
+
+### r05_methods_33
+@@ r05_methods_33.dpr
+program r05_methods_33;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.K := 1;
+end.
+== r05_methods_33.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_34
+@@ r05_methods_34.dpr
+program r05_methods_34;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  N := 1;
+end.
+
+### r05_methods_35
+@@ r05_methods_35.dpr
+program r05_methods_35;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  N := 'a';
+end.
+== r05_methods_35.dpr(29) E2010 Incompatible types: 'Integer' and 'Char'
+
+### r05_methods_41
+@@ r05_methods_41.dpr
+program r05_methods_41;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(TR.Count);
+end.
+
+### r05_methods_42
+@@ r05_methods_42.dpr
+program r05_methods_42;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(R.K);
+end.
+== r05_methods_42.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_43
+@@ r05_methods_43.dpr
+program r05_methods_43;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.X := R.Make(2).X;
+end.
+
+### r05_methods_44
+@@ r05_methods_44.dpr
+program r05_methods_44;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.Make(2).GetX;
+end.
+
+### r05_methods_45
+@@ r05_methods_45.dpr
+program r05_methods_45;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  TR.Make(2).SetX(3);
+end.
+
+### r05_methods_46
+@@ r05_methods_46.dpr
+program r05_methods_46;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  TR.Make(2).X := 3;
+end.
+== r05_methods_46.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_47
+@@ r05_methods_47.dpr
+program r05_methods_47;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.Create(2).X;
+end.
+
+### r05c_method_errors
+@@ r05c_method_errors.dpr
+program r05c_method_errors;
+type TR = record procedure P; virtual; end;
+procedure TR.P; begin end;
+begin
+end.
+
+### r05d_method_errors
+@@ r05d_method_errors.dpr
+program r05d_method_errors;
+type TR = record procedure P; override; end;
+procedure TR.P; begin end;
+begin
+end.
+
+### r05f_method_errors
+@@ r05f_method_errors.dpr
+program r05f_method_errors;
+type TR = record destructor Destroy; end;
+destructor TR.Destroy; begin end;
+begin
+end.
+== r05f_method_errors.dpr(2) E2465 A record cannot introduce a destructor
+
+### r05g_method_errors
+@@ r05g_method_errors.dpr
+program r05g_method_errors;
+type TR = record procedure P; dynamic; end;
+procedure TR.P; begin end;
+begin
+end.
+
+### r05h_method_errors
+@@ r05h_method_errors.dpr
+program r05h_method_errors;
+type TR = record procedure P; message 1; end;
+procedure TR.P; begin end;
+begin
+end.
+
+### r05j_method_errors
+@@ r05j_method_errors.dpr
+program r05j_method_errors;
+type TR = record procedure P; procedure P(I: Integer); end;
+procedure TR.P; begin end;
+procedure TR.P(I: Integer); begin end;
+begin
+end.
+== r05j_method_errors.dpr(2) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
+
+### r05o_method_errors
+@@ r05o_method_errors.dpr
+program r05o_method_errors;
+type TR = record X: Integer; procedure P; end;
+procedure TR.P; begin X := 1; Y := 2; Self.X := 3; Self.Z := 4; end;
+begin
+end.
+== r05o_method_errors.dpr(3) E2003 Undeclared identifier: 'Y'
+== r05o_method_errors.dpr(3) E2003 Undeclared identifier: 'Z'
+
+### r05s_class_method_nonstatic
+@@ r05s_class_method_nonstatic.dpr
+program r05s_class_method_nonstatic;
+type TR = record X: Integer; class function F: Integer; end;
+class function TR.F: Integer; begin Result := 1; end;
+begin
+end.
+== r05s_class_method_nonstatic.dpr(2) E2398 Class methods in record types must be static
+
+### r05u_ctor
+@@ r05u_ctor.dpr
+program r05u_ctor;
+type TR = record X: Integer; constructor Create; end;
+constructor TR.Create; begin end;
+begin
+end.
+== r05u_ctor.dpr(2) E2394 Parameterless constructors not allowed on record types
+
+### r05x_ctor_errors
+@@ r05x_ctor_errors.dpr
+program r05x_ctor_errors;
+type TR = record X: Integer; constructor Create(A: Integer); end;
+constructor TR.Create(A: Integer); begin X := A; end;
+var R: TR; I: Integer;
+begin
+  I := TR.Create(1);
+end.
+== r05x_ctor_errors.dpr(6) E2010 Incompatible types: 'Integer' and 'TR'
+
+### r06b_inherit
+@@ r06b_inherit.dpr
+program r06b_inherit;
+type TA = record X: Integer; end; TB = record inherited; end;
+begin
+end.
+== r06b_inherit.dpr(2) E2029 'END' expected but 'INHERITED' found
+
+### r06g_helper_errors
+@@ r06g_helper_errors.dpr
+program r06g_helper_errors;
+type TH = record helper for Integer X: Integer; end;
+begin
+end.
+== r06g_helper_errors.dpr(2) E2599 Field definition not allowed in helper type
+
+### r06i_helper_errors
+@@ r06i_helper_errors.dpr
+program r06i_helper_errors;
+type TR = record end; TH = record helper for TR end; TH2 = record helper for TR end;
+begin
+end.
+
+### r06k_helper_errors
+@@ r06k_helper_errors.dpr
+program r06k_helper_errors;
+type TH = record helper for end;
+begin
+end.
+== r06k_helper_errors.dpr(2) E2029 Identifier expected but 'END' found
+
+### r07_ops_01
+@@ r07_ops_01.dpr
+program r07_ops_01;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A + B;
+end.
+
+### r07_ops_02
+@@ r07_ops_02.dpr
+program r07_ops_02;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A - B;
+end.
+
+### r07_ops_03
+@@ r07_ops_03.dpr
+program r07_ops_03;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A * 2;
+end.
+
+### r07_ops_07
+@@ r07_ops_07.dpr
+program r07_ops_07;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A + 1;
+end.
+
+### r07_ops_08
+@@ r07_ops_08.dpr
+program r07_ops_08;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := 1 + A;
+end.
+
+### r07_ops_09
+@@ r07_ops_09.dpr
+program r07_ops_09;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := 1 + 2;
+end.
+
+### r07_ops_10
+@@ r07_ops_10.dpr
+program r07_ops_10;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A = B;
+end.
+
+### r07_ops_11
+@@ r07_ops_11.dpr
+program r07_ops_11;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A <> B;
+end.
+
+### r07_ops_12
+@@ r07_ops_12.dpr
+program r07_ops_12;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A < B;
+end.
+
+### r07_ops_15
+@@ r07_ops_15.dpr
+program r07_ops_15;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A = 1;
+end.
+
+### r07_ops_16
+@@ r07_ops_16.dpr
+program r07_ops_16;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := 1 = A;
+end.
+
+### r07_ops_17
+@@ r07_ops_17.dpr
+program r07_ops_17;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := -A;
+end.
+
+### r07_ops_19
+@@ r07_ops_19.dpr
+program r07_ops_19;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := not A;
+end.
+== r07_ops_19.dpr(32) E2010 Incompatible types: 'TV' and 'Boolean'
+
+### r07_ops_20
+@@ r07_ops_20.dpr
+program r07_ops_20;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := not A;
+end.
+
+### r07_ops_21
+@@ r07_ops_21.dpr
+program r07_ops_21;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A;
+end.
+
+### r07_ops_22
+@@ r07_ops_22.dpr
+program r07_ops_22;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := 5;
+end.
+
+### r07_ops_23
+@@ r07_ops_23.dpr
+program r07_ops_23;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := 'a';
+end.
+== r07_ops_23.dpr(32) E2010 Incompatible types: 'TV' and 'Char'
+
+### r07_ops_24
+@@ r07_ops_24.dpr
+program r07_ops_24;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  I := A;
+end.
+== r07_ops_24.dpr(32) E2010 Incompatible types: 'Integer' and 'TV'
+
+### r07_ops_25
+@@ r07_ops_25.dpr
+program r07_ops_25;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  I := Integer(A);
+end.
+
+### r07_ops_26
+@@ r07_ops_26.dpr
+program r07_ops_26;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  I := Byte(A);
+end.
+
+### r07_ops_27
+@@ r07_ops_27.dpr
+program r07_ops_27;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Inc(A);
+end.
+
+### r07_ops_28
+@@ r07_ops_28.dpr
+program r07_ops_28;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Dec(A);
+end.
+
+### r07_ops_29
+@@ r07_ops_29.dpr
+program r07_ops_29;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A in B;
+end.
+
+### r07_ops_30
+@@ r07_ops_30.dpr
+program r07_ops_30;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := 1 in B;
+end.
+
+### r07_ops_34
+@@ r07_ops_34.dpr
+program r07_ops_34;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A + B + A - B;
+end.
+
+### r07_ops_35
+@@ r07_ops_35.dpr
+program r07_ops_35;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := (A + B) * 3;
+end.
+
+### r07_ops_36
+@@ r07_ops_36.dpr
+program r07_ops_36;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  S := A + B;
+end.
+== r07_ops_36.dpr(32) E2010 Incompatible types: 'string' and 'TV'
+
+### r07_ops_37
+@@ r07_ops_37.dpr
+program r07_ops_37;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  S := A;
+end.
+== r07_ops_37.dpr(32) E2010 Incompatible types: 'string' and 'TV'
+
+### r07_ops_38
+@@ r07_ops_38.dpr
+program r07_ops_38;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := TV(5);
+end.
+
+### r07_ops_39
+@@ r07_ops_39.dpr
+program r07_ops_39;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := TV(A);
+end.
+
+### r07_ops_41
+@@ r07_ops_41.dpr
+program r07_ops_41;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  A := A + (B - C);
+end.
+
+### r07b_op_errors
+@@ r07b_op_errors.dpr
+program r07b_op_errors;
+type TV = record class operator Add(A: TV): TV; end;
+class operator TV.Add(A: TV): TV; begin end;
+begin
+end.
+== r07b_op_errors.dpr(2) E2517 Operator 'Add' must take 2 parameter(s)
+
+### r07d_op_errors
+@@ r07d_op_errors.dpr
+program r07d_op_errors;
+type TV = record class operator Add(A, B: Integer): TV; end;
+class operator TV.Add(A, B: Integer): TV; begin end;
+begin
+end.
+
+### r07f_op_errors
+@@ r07f_op_errors.dpr
+program r07f_op_errors;
+type TV = record class operator Add(A, B: TV): TV; static; end;
+class operator TV.Add(A, B: TV): TV; begin end;
+begin
+end.
+
+### r07g_op_errors
+@@ r07g_op_errors.dpr
+program r07g_op_errors;
+type TV = record class operator Implicit(A: TV): TV; end;
+class operator TV.Implicit(A: TV): TV; begin end;
+begin
+end.
+
+### r07h_op_errors
+@@ r07h_op_errors.dpr
+program r07h_op_errors;
+type TV = record class operator Equal(A, B: TV): Integer; end;
+class operator TV.Equal(A, B: TV): Integer; begin end;
+begin
+end.
+== r07h_op_errors.dpr(3) W1035 Return value of function 'TV.Equal' might be undefined
+
+### r07q_op_ok
+@@ r07q_op_ok.dpr
+program r07q_op_ok;
+type TV = record X: Integer; class operator Explicit(A: TV): string; class operator Implicit(A: string): TV; end;
+class operator TV.Explicit(A: TV): string; begin Result := ''; end;
+class operator TV.Implicit(A: string): TV; begin end;
+var V: TV; S: string;
+begin
+  S := string(V);
+  V := S;
+  S := V;
+end.
+== r07q_op_ok.dpr(9) E2010 Incompatible types: 'string' and 'TV'
+
+### r07s_ops_all_01
+@@ r07s_ops_all_01.dpr
+program r07s_ops_all_01;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A + B;
+end.
+
+### r07s_ops_all_02
+@@ r07s_ops_all_02.dpr
+program r07s_ops_all_02;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A - B;
+end.
+
+### r07s_ops_all_03
+@@ r07s_ops_all_03.dpr
+program r07s_ops_all_03;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A * B;
+end.
+
+### r07s_ops_all_04
+@@ r07s_ops_all_04.dpr
+program r07s_ops_all_04;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A / B;
+end.
+
+### r07s_ops_all_05
+@@ r07s_ops_all_05.dpr
+program r07s_ops_all_05;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A div B;
+end.
+
+### r07s_ops_all_06
+@@ r07s_ops_all_06.dpr
+program r07s_ops_all_06;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A mod B;
+end.
+
+### r07s_ops_all_07
+@@ r07s_ops_all_07.dpr
+program r07s_ops_all_07;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A shl B;
+end.
+
+### r07s_ops_all_08
+@@ r07s_ops_all_08.dpr
+program r07s_ops_all_08;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A shr B;
+end.
+
+### r07s_ops_all_09
+@@ r07s_ops_all_09.dpr
+program r07s_ops_all_09;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A and B;
+end.
+
+### r07s_ops_all_10
+@@ r07s_ops_all_10.dpr
+program r07s_ops_all_10;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A or B;
+end.
+
+### r07s_ops_all_11
+@@ r07s_ops_all_11.dpr
+program r07s_ops_all_11;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A xor B;
+end.
+
+### r07s_ops_all_12
+@@ r07s_ops_all_12.dpr
+program r07s_ops_all_12;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := -A;
+end.
+
+### r07s_ops_all_13
+@@ r07s_ops_all_13.dpr
+program r07s_ops_all_13;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := +A;
+end.
+
+### r07s_ops_all_16
+@@ r07s_ops_all_16.dpr
+program r07s_ops_all_16;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  Dec(A);
+end.
+
+### r07s_ops_all_18
+@@ r07s_ops_all_18.dpr
+program r07s_ops_all_18;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := not A;
+end.
+== r07s_ops_all_18.dpr(44) E2015 Operator not applicable to this operand type
+
+### r08_managed_01
+@@ r08_managed_01.dpr
+program r08_managed_01;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  A := B;
+end.
+
+### r08_managed_02
+@@ r08_managed_02.dpr
+program r08_managed_02;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  I := A.X;
+end.
+
+### r08_managed_03
+@@ r08_managed_03.dpr
+program r08_managed_03;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  Initialize(A);
+end.
+
+### r08_managed_04
+@@ r08_managed_04.dpr
+program r08_managed_04;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  Finalize(A);
+end.
+
+### r08_managed_05
+@@ r08_managed_05.dpr
+program r08_managed_05;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  Initialize(P^);
+end.
+== r08_managed_05.dpr(14) W1036 Variable 'P' might not have been initialized
+
+### r08_managed_06
+@@ r08_managed_06.dpr
+program r08_managed_06;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  New(P);
+end.
+
+### r08_managed_07
+@@ r08_managed_07.dpr
+program r08_managed_07;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  Dispose(P);
+end.
+== r08_managed_07.dpr(14) W1036 Variable 'P' might not have been initialized
+
+### r08_managed_08
+@@ r08_managed_08.dpr
+program r08_managed_08;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  A := Default(TM);
+end.
+
+### r08_managed_09
+@@ r08_managed_09.dpr
+program r08_managed_09;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  FillChar(A, SizeOf(A), 0);
+end.
+
+### r08_managed_10
+@@ r08_managed_10.dpr
+program r08_managed_10;
+type
+  TM = record
+    X: Integer;
+    class operator Initialize(out Dest: TM);
+    class operator Finalize(var Dest: TM);
+    class operator Assign(var Dest: TM; const [ref] Src: TM);
+  end;
+class operator TM.Initialize(out Dest: TM); begin Dest.X := 1; end;
+class operator TM.Finalize(var Dest: TM); begin end;
+class operator TM.Assign(var Dest: TM; const [ref] Src: TM); begin Dest.X := Src.X; end;
+var A, B: TM; I: Integer; P: ^TM;
+begin
+  Move(A, B, SizeOf(A));
+end.
+
+### r08c_managed_errors
+@@ r08c_managed_errors.dpr
+program r08c_managed_errors;
+type TM = record class operator Initialize(var Dest: TM); end;
+class operator TM.Initialize(var Dest: TM); begin end;
+begin
+end.
+== r08c_managed_errors.dpr(2) E2644 The parameter of Initialize operator must be a out parameter of the container type
+
+### r08d_managed_errors
+@@ r08d_managed_errors.dpr
+program r08d_managed_errors;
+type TM = record class operator Finalize(out Dest: TM); end;
+class operator TM.Finalize(out Dest: TM); begin end;
+begin
+end.
+== r08d_managed_errors.dpr(2) E2645 The parameter of Finalize operator must be a var parameter of the container type
+
+### r08e_managed_errors
+@@ r08e_managed_errors.dpr
+program r08e_managed_errors;
+type TM = record class operator Assign(var Dest: TM; Src: TM); end;
+class operator TM.Assign(var Dest: TM; Src: TM); begin end;
+begin
+end.
+== r08e_managed_errors.dpr(2) E2618 Second parameter of Assign operator must be a const[Ref] or var parameter of the container type
+
+### r08f_managed_errors
+@@ r08f_managed_errors.dpr
+program r08f_managed_errors;
+type TM = record class operator Initialize(out Dest: TM; X: Integer); end;
+class operator TM.Initialize(out Dest: TM; X: Integer); begin end;
+begin
+end.
+== r08f_managed_errors.dpr(2) E2640 Initialize operator only allowed in record type and takes one out parameter
+
+### r08h_managed_errors
+@@ r08h_managed_errors.dpr
+program r08h_managed_errors;
+type TM = record class operator Initialize(out Dest: Integer); end;
+class operator TM.Initialize(out Dest: Integer); begin end;
+begin
+end.
+== r08h_managed_errors.dpr(2) E2644 The parameter of Initialize operator must be a out parameter of the container type
+
+### r08i_managed_packed
+@@ r08i_managed_packed.dpr
+program r08i_managed_packed;
+type TM = packed record X: Integer; class operator Initialize(out Dest: TM); end;
+class operator TM.Initialize(out Dest: TM); begin end;
+begin
+end.
+
+### r08j_managed_variant
+@@ r08j_managed_variant.dpr
+program r08j_managed_variant;
+type TM = record case Integer of 0: (X: Integer); 1: (Y: Byte); end;
+type TN = record class operator Initialize(out Dest: TN); case Integer of 0: (X: Integer); 1: (Y: Byte); end;
+class operator TN.Initialize(out Dest: TN); begin end;
+begin
+end.
+
+### r08l_managed_selfdecl
+@@ r08l_managed_selfdecl.dpr
+program r08l_managed_selfdecl;
+type TM = record X: Integer; class operator Initialize; class operator Finalize; end;
+class operator TM.Initialize; begin Self.X := 1; end;
+class operator TM.Finalize; begin Self.X := 0; end;
+begin
+end.
+
+### r08m_managed_selfdecl
+@@ r08m_managed_selfdecl.dpr
+program r08m_managed_selfdecl;
+type TM = record X: Integer; class operator Assign(const [ref] Src: TM); end;
+class operator TM.Assign(const [ref] Src: TM); begin end;
+begin
+end.
+== r08m_managed_selfdecl.dpr(2) E2616 Assign operator only allowed in record type and takes two parameters
+
+### r08n_managed_selfdecl
+@@ r08n_managed_selfdecl.dpr
+program r08n_managed_selfdecl;
+type TM = record X: Integer; class operator Initialize(Dest: TM); end;
+class operator TM.Initialize(Dest: TM); begin end;
+begin
+end.
+== r08n_managed_selfdecl.dpr(2) E2644 The parameter of Initialize operator must be a out parameter of the container type
+

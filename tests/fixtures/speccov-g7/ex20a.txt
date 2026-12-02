@@ -1,0 +1,3301 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them (local/cov-tests-2026-12/g7/tool/gen.js)
+
+### m_string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(string))] of Byte;
+begin
+end.
+
+### m_ansistring codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(AnsiString))] of Byte;
+begin
+end.
+
+### m_utf8string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(UTF8String))] of Byte;
+begin
+end.
+
+### m_widestring codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(WideString))] of Byte;
+begin
+end.
+
+### m_variant codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(Variant))] of Byte;
+begin
+end.
+
+### m_olevariant codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(OleVariant))] of Byte;
+begin
+end.
+
+### m_dynarray codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TDynInt))] of Byte;
+begin
+end.
+
+### m_interface codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(IInterface))] of Byte;
+begin
+end.
+
+### m_reference codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRef))] of Byte;
+begin
+end.
+
+### m_rec_init codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecInit))] of Byte;
+begin
+end.
+
+### m_rec_fin codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecFin))] of Byte;
+begin
+end.
+
+### m_rec_assign codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecAssign))] of Byte;
+begin
+end.
+
+### m_rec_string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecS))] of Byte;
+begin
+end.
+
+### m_rec_intf codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecI))] of Byte;
+begin
+end.
+
+### m_object_string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TObj))] of Byte;
+begin
+end.
+
+### m_static_of_managed codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TArrOfRec))] of Byte;
+begin
+end.
+
+### m_rec_nested codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecNest))] of Byte;
+begin
+end.
+
+### m_rec_dyn codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecArr))] of Byte;
+begin
+end.
+
+### m_rec_static_string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecStat))] of Byte;
+begin
+end.
+
+### m_rec_inline codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecInl))] of Byte;
+begin
+end.
+
+### m_alias_string codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TStrAlias))] of Byte;
+begin
+end.
+
+### m_rec_weak_intf codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TRecW))] of Byte;
+begin
+end.
+
+### m_unicodestring codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(UnicodeString))] of Byte;
+begin
+end.
+
+### m_rawbytestring codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(RawByteString))] of Byte;
+begin
+end.
+
+### m_variant_arr codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TChk = array[1..Ord(IsManagedType(TVarArr))] of Byte;
+begin
+end.
+
+### um_string codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<string>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_integer codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<Integer>;
+begin
+end.
+
+### um_class codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TObject>;
+begin
+end.
+
+### um_pointer codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<Pointer>;
+begin
+end.
+
+### um_shortstring codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<ShortString>;
+begin
+end.
+
+### um_intf codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<IInterface>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_dyn codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TArray<Integer>>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_ref codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TRef>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_variant codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<Variant>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_rec_plain codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TRec>;
+begin
+end.
+
+### um_rec_string codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TRecS>;
+begin
+end.
+
+== p.dpr(42) E2668 Type parameter 'T' must be a unmanaged type
+### um_classref codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TClass>;
+begin
+end.
+
+### um_proc codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TProcPlain>;
+begin
+end.
+
+### um_rec_unsafe codes=E2668,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+type TG<T: unmanaged> = class end;
+  TU = TG<TRecU>;
+begin
+end.
+
+### f_freeandnil_obj codes=E2033,E2010,E2250,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+FreeAndNil(O);
+end;
+begin
+end.
+
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### f_freeandnil_desc codes=E2033,E2010,E2250,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+FreeAndNil(SL);
+end;
+begin
+end.
+
+== p.dpr(42) H2164 Variable 'O' is declared but never used in 'P'
+### f_freeandnil_nil codes=E2033,E2010,E2250,E2036,E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+FreeAndNil(nil);
+end;
+begin
+end.
+
+== p.dpr(42) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### f_freeandnil_call codes=E2033,E2010,E2250,E2036,E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+FreeAndNil(TObject.Create);
+end;
+begin
+end.
+
+== p.dpr(42) H2164 Variable 'O' is declared but never used in 'P'
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### f_free_plain codes=W1000,H2077,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+O.Free;
+end;
+begin
+end.
+
+== p.dpr(44) W1036 Variable 'O' might not have been initialized
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### f_disposeof codes=W1000,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+O.DisposeOf;
+end;
+begin
+end.
+
+== p.dpr(44) W1000 Symbol 'DisposeOf' is deprecated: 'Use Free instead'
+== p.dpr(44) W1036 Variable 'O' might not have been initialized
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### f_disposeof_call codes=W1000,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+SL.DisposeOf();
+end;
+begin
+end.
+
+== p.dpr(44) W1000 Symbol 'DisposeOf' is deprecated: 'Use Free instead'
+== p.dpr(44) W1036 Variable 'SL' might not have been initialized
+== p.dpr(42) H2164 Variable 'O' is declared but never used in 'P'
+### f_free_nil codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+O := nil; O.Free;
+end;
+begin
+end.
+
+== p.dpr(42) H2164 Variable 'SL' is declared but never used in 'P'
+### v_var_ok codes=E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(var X: TObject); begin end;
+var O1: TObject;
+procedure PP; begin Take(O1); end;
+begin
+end.
+
+### v_var_desc codes=E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(var X: TObject); begin end;
+var L1: TStringList;
+procedure PP; begin Take(L1); end;
+begin
+end.
+
+== p.dpr(43) E2033 Types of actual and formal var parameters must be identical: TObject and TStringList
+### v_constref_desc codes=E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(const [ref] X: TObject); begin end;
+var L1: TStringList;
+procedure PP; begin Take(L1); end;
+begin
+end.
+
+### v_constref_nil codes=E2033,E2010,E2250,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(const [ref] X: TObject); begin end;
+procedure PP; begin Take(nil); end;
+begin
+end.
+
+### v_untyped_var codes=E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(var X); begin end;
+var L1: TStringList;
+procedure PP; begin Take(L1); end;
+begin
+end.
+
+### w_field_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: IIntf; end;
+begin
+end.
+
+### w_field_cls codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: TCls; end;
+begin
+end.
+
+### w_field_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_rec codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: TRec; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_str codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: string; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_ptr codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: Pointer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_dyn codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: TDynO; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_arr_generic codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] FA: TArray<TObject>; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: FA
+### w_field_variant codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: Variant; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_double codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: Double; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_field_bool codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] F: Boolean; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_local_cls codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP;
+var [weak] O: TCls;
+begin end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'O' is declared but never used in 'PP'
+### w_local_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP;
+var [weak] O: Integer;
+begin end;
+begin
+end.
+
+== p.dpr(8) E2584 Weak attribute only allowed on fields and variables of type class or interface: O
+### w_local_inline codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP;
+begin
+  var [weak] O: TCls := nil;
+end;
+begin
+end.
+
+== p.dpr(9) H2077 Value assigned to 'O' never used
+### w_local_inline_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP;
+begin
+  var [weak] O: Integer := 0;
+end;
+begin
+end.
+
+== p.dpr(9) H2077 Value assigned to 'O' never used
+### w_param_const codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP(const [weak] I: IIntf); begin end;
+begin
+end.
+
+### w_param_value codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP([weak] I: IIntf); begin end;
+begin
+end.
+
+### w_param_var codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP(var [weak] I: IIntf); begin end;
+begin
+end.
+
+### w_param_int codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP(const [weak] I: Integer); begin end;
+begin
+end.
+
+### w_unit_var_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+var [weak] GI: IIntf;
+begin
+end.
+
+== p.dpr(7) H2164 Variable 'GI' is declared but never used in 'pg'
+### w_unit_var_str codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+var [weak] GS: string;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: GS
+### w_record_field_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type R1 = record [weak] X: IIntf; end;
+begin
+end.
+
+### w_record_field_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type R1 = record [weak] X: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: X
+### w_unsafe_everything codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [unsafe] A: string; [unsafe] B: Integer; [unsafe] C: IIntf; [unsafe] D: TCls; [unsafe] E: TRec; end;
+begin
+end.
+
+### w_unsafe_local codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP;
+var [unsafe] U: IIntf;
+begin end;
+begin
+end.
+
+== p.dpr(8) H2164 Variable 'U' is declared but never used in 'PP'
+### w_unsafe_param codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+procedure PP([unsafe] I: IIntf); begin end;
+begin
+end.
+
+### w_unsafe_result codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+[Result: unsafe] function FF: IIntf; begin Result := nil; end;
+begin
+end.
+
+### w_unsafe_func codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+[unsafe] function FF: IIntf; begin Result := nil; end;
+begin
+end.
+
+### w_both codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak, unsafe] F: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_both_intf codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak, unsafe] F: IIntf; end;
+begin
+end.
+
+### w_case codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [Weak] F: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_group_each codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class [weak] [unsafe] F: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+### w_property codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  IIntf = interface end;
+  TCls = class end;
+  TRec = record X: Integer; end;
+  TDynO = array of TObject;
+type T1 = class FX: IIntf; [weak] property P: IIntf read FX; end;
+begin
+end.
+
+### c_weakintfref codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFDEF WEAKINTFREF}
+{$ELSE}
+procedure NotDefined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_weakinstref codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFDEF WEAKINSTREF}
+procedure Defined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_autorefcount codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFDEF AUTOREFCOUNT}
+procedure Defined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_nextgen codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFDEF NEXTGEN}
+procedure Defined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_weakintfref_if codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IF DEFINED(WEAKINTFREF) and not DEFINED(WEAKINSTREF)}
+{$ELSE}
+procedure NotDefined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_weak_ifndef_instref codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFNDEF WEAKINSTREF}
+{$ELSE}
+procedure Defined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_autorefcount_ifndef codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFNDEF AUTOREFCOUNT}
+{$ELSE}
+procedure Defined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### c_weakintfref_dcc32_marker codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+{$IFDEF WEAKINTFREF}
+{$ELSE}
+procedure NotDefined; begin Undeclared1; end;
+{$ENDIF}
+begin
+end.
+
+### h_new_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(GP); Dispose(GP);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_new_rec codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(GR); Dispose(GR);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_new_untyped codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(GPtr);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_new_func_form codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GO := New(PObj, Init);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_new_func_form_nonobj codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GP := New(PInt);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_dispose_two codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(GO, Init); Dispose(GO, Done);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_getmem_ok codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GetMem(GPtr, 10); FreeMem(GPtr);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_getmem_typed codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GetMem(GP, 10); FreeMem(GP);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_freemem_nil codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+FreeMem(nil);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_freemem_expr codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+FreeMem(Pointer(GI));
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+### h_reallocmem codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+ReallocMem(GPtr, 20);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_dispose_nil codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+Dispose(nil);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_dispose_untyped codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+Dispose(GPtr);
+end;
+begin
+end.
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GR' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'
+### h_initialize_getmem codes=H2243,H2244,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GetMem(GR, SizeOf(TRecS)); Initialize(GR^); Finalize(GR^); FreeMem(GR);
+end;
+begin
+end.
+
+
+== p.dpr(10) H2164 Variable 'GP' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GO' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GPtr' is declared but never used in 'pg'
+== p.dpr(10) H2164 Variable 'GI' is declared but never used in 'pg'

@@ -1,0 +1,3514 @@
+### c551_field_counter -H-
+@@ c551_field_counter.dpr
+program c551_field_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: TRec;
+begin
+  for L.F := 1 to 2 do ;
+end;
+begin end.
+== c551_field_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_array_elem_counter -H-
+@@ c551_array_elem_counter.dpr
+program c551_array_elem_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: array[0..1] of Integer;
+begin
+  for L[0] := 1 to 2 do ;
+end;
+begin end.
+== c551_array_elem_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_var_param_counter -H-
+@@ c551_var_param_counter.dpr
+program c551_var_param_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q(var X: Integer);
+begin
+  for X := 1 to 2 do ;
+end;
+begin end.
+== c551_var_param_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_value_param_counter -H-
+@@ c551_value_param_counter.dpr
+program c551_value_param_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q(X: Integer);
+begin
+  for X := 1 to 2 do ;
+end;
+begin end.
+
+### c551_const_param_counter -H-
+@@ c551_const_param_counter.dpr
+program c551_const_param_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q(const X: Integer);
+begin
+  for X := 1 to 2 do ;
+end;
+begin end.
+== c551_const_param_counter.dpr(25) E2064 Left side cannot be assigned to
+
+### c551_out_param_counter -H-
+@@ c551_out_param_counter.dpr
+program c551_out_param_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q(out X: Integer);
+begin
+  for X := 1 to 2 do ;
+end;
+begin end.
+== c551_out_param_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_real_counter -H-
+@@ c551_real_counter.dpr
+program c551_real_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Double;
+begin
+  for L := 1 to 2 do ;
+end;
+begin end.
+== c551_real_counter.dpr(25) E2032 For loop control variable must have ordinal type
+
+### c551_nested_local_counter -H-
+@@ c551_nested_local_counter.dpr
+program c551_nested_local_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer; procedure In1; begin for L := 1 to 2 do ; end;
+begin
+  In1;
+end;
+begin end.
+== c551_nested_local_counter.dpr(23) E1019 For loop control variable must be simple local variable
+
+### c551_anon_captured_counter -H- rtl
+@@ c551_anon_captured_counter.dpr
+program c551_anon_captured_counter;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  var F: TProc := procedure begin for L := 1 to 2 do ; end;
+  F();
+end;
+begin end.
+== c551_anon_captured_counter.dpr(26) E1019 For loop control variable must be simple local variable
+
+### c551_method_field_counter -H-
+@@ c551_method_field_counter.dpr
+program c551_method_field_counter;
+type TOb = class FI: Integer; procedure Run2; end;
+procedure TOb.Run2;
+begin
+  for FI := 1 to 2 do ;
+end;
+begin end.
+== c551_method_field_counter.dpr(5) E1019 For loop control variable must be simple local variable
+
+### c551_class_var_counter -H-
+@@ c551_class_var_counter.dpr
+program c551_class_var_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for TOb.CV := 1 to 2 do ;
+end;
+begin end.
+== c551_class_var_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_class_var_counter_classmethod -H-
+@@ c551_class_var_counter_classmethod.dpr
+program c551_class_var_counter_classmethod;
+type TOb = class class var CV: Integer; class procedure CR; end;
+class procedure TOb.CR;
+begin
+  for CV := 1 to 2 do ;
+end;
+begin end.
+== c551_class_var_counter_classmethod.dpr(5) E1019 For loop control variable must be simple local variable
+
+### c551_with_field_counter -H-
+@@ c551_with_field_counter.dpr
+program c551_with_field_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: TRec;
+begin
+  with L do for F := 1 to 2 do ;
+end;
+begin end.
+== c551_with_field_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_deref_counter -H-
+@@ c551_deref_counter.dpr
+program c551_deref_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for P^ := 1 to 2 do ;
+end;
+begin end.
+== c551_deref_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_typed_const_counter -H-
+@@ c551_typed_const_counter.dpr
+program c551_typed_const_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for KT := 1 to 2 do ;
+end;
+begin end.
+== c551_typed_const_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_threadvar_counter -H-
+@@ c551_threadvar_counter.dpr
+program c551_threadvar_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for TV := 1 to 2 do ;
+end;
+begin end.
+== c551_threadvar_counter.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c551_global_in_main -H-
+@@ c551_global_in_main.dpr
+program c551_global_in_main;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+begin
+  for G := 1 to 2 do ;
+end.
+
+### c551_global_in_routine_w1019 -H-
+@@ c551_global_in_routine_w1019.dpr
+program c551_global_in_routine_w1019;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for G := 1 to 2 do ;
+end;
+begin end.
+== c551_global_in_routine_w1019.dpr(25) W1019 For loop control variable must be simple local variable
+
+### c551_qualified_global -H-
+@@ c551_qualified_global.dpr
+program c551_qualified_global;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for c551_qualified_global.G := 1 to 2 do ;
+end;
+begin end.
+== c551_qualified_global.dpr(25) W1019 For loop control variable must be simple local variable
+
+### c551_bounds_byte_300 -H-
+@@ c551_bounds_byte_300.dpr
+program c551_bounds_byte_300;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Byte;
+begin
+  for L := 0 to 300 do ;
+end;
+begin end.
+== c551_bounds_byte_300.dpr(25) E1012 Constant expression violates subrange bounds
+
+### c551_bounds_int_3e9 -H-
+@@ c551_bounds_int_3e9.dpr
+program c551_bounds_int_3e9;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 0 to 3000000000 do ;
+end;
+begin end.
+== c551_bounds_int_3e9.dpr(25) W1012 Constant expression violates subrange bounds
+
+### c551_bounds_char_to_int -H-
+@@ c551_bounds_char_to_int.dpr
+program c551_bounds_char_to_int;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 0 to 'a' do ;
+end;
+begin end.
+== c551_bounds_char_to_int.dpr(25) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c551_write_assign -H-
+@@ c551_write_assign.dpr
+program c551_write_assign;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do L := 5;
+end;
+begin end.
+== c551_write_assign.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_inc -H-
+@@ c551_write_inc.dpr
+program c551_write_inc;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do Inc(L);
+end;
+begin end.
+== c551_write_inc.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_dec2 -H-
+@@ c551_write_dec2.dpr
+program c551_write_dec2;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do Dec(L, 2);
+end;
+begin end.
+== c551_write_dec2.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_sysinc -H- rtl
+@@ c551_write_sysinc.dpr
+program c551_write_sysinc;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do System.Inc(L);
+end;
+begin end.
+== c551_write_sysinc.dpr(26) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_nested_to -H-
+@@ c551_write_nested_to.dpr
+program c551_write_nested_to;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do for L := 1 to 2 do ;
+end;
+begin end.
+== c551_write_nested_to.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_nested_downto -H-
+@@ c551_write_nested_downto.dpr
+program c551_write_nested_downto;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do for L := 2 downto 1 do ;
+end;
+begin end.
+== c551_write_nested_downto.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_nested_forin -H-
+@@ c551_write_nested_forin.dpr
+program c551_write_nested_forin;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do for L in [1, 2] do ;
+end;
+begin end.
+== c551_write_nested_forin.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_readln -H-
+@@ c551_write_readln.dpr
+program c551_write_readln;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do ReadLn(L);
+end;
+begin end.
+== c551_write_readln.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_read_file -H-
+@@ c551_write_read_file.dpr
+program c551_write_read_file;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer; F: Text;
+begin
+  for L := 1 to 2 do Read(F, L);
+end;
+begin end.
+== c551_write_read_file.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_write_val -H-
+@@ c551_write_val.dpr
+program c551_write_val;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L, K: Integer;
+begin
+  for L := 1 to 2 do Val('1', L, K);
+end;
+begin end.
+== c551_write_val.dpr(25) E2081 Assignment to FOR-Loop variable 'L'
+
+### c551_inline_write -H-
+@@ c551_inline_write.dpr
+program c551_inline_write;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var K := 0 to 9 do for K := 0 to 1 do ;
+end;
+begin end.
+== c551_inline_write.dpr(25) E2081 Assignment to FOR-Loop variable 'K'
+
+### c551_varpar_w1015 -H-
+@@ c551_varpar_w1015.dpr
+program c551_varpar_w1015;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do PV(L);
+end;
+begin end.
+== c551_varpar_w1015.dpr(25) W1015 FOR-Loop variable 'L' cannot be passed as var parameter
+
+### c551_addr_ok -H-
+@@ c551_addr_ok.dpr
+program c551_addr_ok;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer; PP: ^Integer;
+begin
+  for L := 1 to 2 do PP := @L;
+end;
+begin end.
+
+### c551_after_loop_read_w1037 -H+
+@@ c551_after_loop_read_w1037.dpr
+program c551_after_loop_read_w1037;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 do ;
+  Writeln(L);
+end;
+begin end.
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_after_loop_read_w1037'
+== c551_after_loop_read_w1037.dpr(26) W1037 FOR-Loop variable 'L' may be undefined after loop
+
+### c551_scope_inline_counter -H-
+@@ c551_scope_inline_counter.dpr
+program c551_scope_inline_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var K := 1 to 2 do ;
+  for var K := 1 to 2 do ;
+  Writeln(K);
+end;
+begin end.
+== c551_scope_inline_counter.dpr(27) E2003 Undeclared identifier: 'K'
+
+### c551_inline_counter_typed -H-
+@@ c551_inline_counter_typed.dpr
+program c551_inline_counter_typed;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var K: Byte := 1 to 2 do Writeln(K);
+end;
+begin end.
+
+### c551_inline_redeclare_outer -H-
+@@ c551_inline_redeclare_outer.dpr
+program c551_inline_redeclare_outer;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var K: Integer;
+begin
+  for var K := 1 to 2 do ;
+end;
+begin end.
+== c551_inline_redeclare_outer.dpr(25) E2004 Identifier redeclared: 'K'
+
+### c551_inline_inner_redeclare -H-
+@@ c551_inline_inner_redeclare.dpr
+program c551_inline_inner_redeclare;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  var K := 1;
+  for var K := 1 to 2 do ;
+end;
+begin end.
+== c551_inline_inner_redeclare.dpr(26) E2004 Identifier redeclared: 'K'
+
+### c551_enum_counter -H-
+@@ c551_enum_counter.dpr
+program c551_enum_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: TE;
+begin
+  for L := ea to ec do ;
+  for L := ec downto ea do ;
+end;
+begin end.
+
+### c551_bool_counter -H-
+@@ c551_bool_counter.dpr
+program c551_bool_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Boolean;
+begin
+  for L := False to True do ;
+end;
+begin end.
+
+### c551_char_counter -H-
+@@ c551_char_counter.dpr
+program c551_char_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Char;
+begin
+  for L := 'a' to 'z' do ;
+end;
+begin end.
+
+### c551_string_counter -H-
+@@ c551_string_counter.dpr
+program c551_string_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: string;
+begin
+  for L := 'a' to 'z' do ;
+end;
+begin end.
+== c551_string_counter.dpr(25) E2032 For loop control variable must have ordinal type
+
+### c551_int64_counter -H-
+@@ c551_int64_counter.dpr
+program c551_int64_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Int64;
+begin
+  for L := 1 to 2 do ;
+end;
+begin end.
+
+### c551_pointer_counter -H-
+@@ c551_pointer_counter.dpr
+program c551_pointer_counter;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Pointer;
+begin
+  for L := nil to nil do ;
+end;
+begin end.
+== c551_pointer_counter.dpr(25) E2032 For loop control variable must have ordinal type
+
+### c551_enum_to_int_bound -H-
+@@ c551_enum_to_int_bound.dpr
+program c551_enum_to_int_bound;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: TE;
+begin
+  for L := ea to 2 do ;
+end;
+begin end.
+== c551_enum_to_int_bound.dpr(25) E2010 Incompatible types: 'TE' and 'Integer'
+
+### c551_missing_do -H-
+@@ c551_missing_do.dpr
+program c551_missing_do;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 2 ;
+end;
+begin end.
+== c551_missing_do.dpr(25) E2029 'DO' expected but ';' found
+
+### c551_missing_to -H- first
+@@ c551_missing_to.dpr
+program c551_missing_to;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 do ;
+end;
+begin end.
+== c551_missing_to.dpr(25) E2029 'TO' expected but 'DO' found
+
+### c551_no_assign -H- first
+@@ c551_no_assign.dpr
+program c551_no_assign;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L to 2 do ;
+end;
+begin end.
+== c551_no_assign.dpr(25) E2029 ':=' expected but 'TO' found
+
+### c551_zero_to -H+
+@@ c551_zero_to.dpr
+program c551_zero_to;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 3 to 1 do ;
+  for L := 1 downto 3 do ;
+  for L := 1 to 1 do ;
+  for L := 1 to 3 do ;
+end;
+begin end.
+== c551_zero_to.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_to'
+== c551_zero_to.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_to.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c551_zero_folds -H+
+@@ c551_zero_folds.dpr
+program c551_zero_folds;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := SizeOf(Integer) to 0 do ;
+  for L := Ord('b') to Ord('a') do ;
+  for L := Length('abc') to 0 do ;
+  for L := High(Byte) to Low(Byte) do ;
+  for L := Abs(-3) to Succ(0) do ;
+  for L := 10 div 3 to 10 mod 3 do ;
+  for L := 1 shl 2 to 1 shl 1 do ;
+  for L := Pred(1) + 1 to 0 do ;
+  for L := Ord(Chr(66)) to 65 do ;
+end;
+begin end.
+== c551_zero_folds.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_folds'
+== c551_zero_folds.dpr(23) H2164 Variable 'L' is declared but never used in 'Q'
+== c551_zero_folds.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_folds.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c551_zero_true_consts -H+
+@@ c551_zero_true_consts.dpr
+program c551_zero_true_consts;
+const K1 = 1; K0 = 0;
+procedure Q;
+var L: Integer;
+begin
+  for L := K1 to K0 do ;
+  for L := K1 to K0 - 1 do ;
+end;
+begin end.
+== c551_zero_true_consts.dpr(4) H2164 Variable 'L' is declared but never used in 'Q'
+== c551_zero_true_consts.dpr(6) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_true_consts.dpr(7) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c551_zero_chars_enums -H+
+@@ c551_zero_chars_enums.dpr
+program c551_zero_chars_enums;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Char; M: TE; N: Boolean;
+begin
+  for L := 'b' to 'a' do ;
+  for M := ec to ea do ;
+  for N := True to False do ;
+  for M := TE(1) to TE(0) do ;
+  for var B2 := Byte(1) to Byte(0) do ;
+end;
+begin end.
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_chars_enums'
+== c551_zero_chars_enums.dpr(23) H2164 Variable 'L' is declared but never used in 'Q'
+== c551_zero_chars_enums.dpr(23) H2164 Variable 'M' is declared but never used in 'Q'
+== c551_zero_chars_enums.dpr(23) H2164 Variable 'N' is declared but never used in 'Q'
+== c551_zero_chars_enums.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_chars_enums.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_chars_enums.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_chars_enums.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_chars_enums.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== c551_zero_chars_enums.dpr(30) H2164 Variable 'B2' is declared but never used in 'Q'
+
+### c551_zero_not_constant -H+
+@@ c551_zero_not_constant.dpr
+program c551_zero_not_constant;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L, Lo: Integer;
+begin
+  Lo := 5;
+  for L := KT to 0 do ;
+  for L := Lo to 0 do ;
+  for L := 1 to Lo do ;
+end;
+begin end.
+== c551_zero_not_constant.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_not_constant'
+== c551_zero_not_constant.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_not_constant'
+
+### c551_zero_nested -H+
+@@ c551_zero_nested.dpr
+program c551_zero_nested;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L, M: Integer;
+begin
+  for L := 1 to 0 do for M := 1 to 0 do ;
+end;
+begin end.
+== c551_zero_nested.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_nested'
+== c551_zero_nested.dpr(23) H2164 Variable 'L' is declared but never used in 'Q'
+== c551_zero_nested.dpr(23) H2164 Variable 'M' is declared but never used in 'Q'
+== c551_zero_nested.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c551_zero_in_dead_if -H+
+@@ c551_zero_in_dead_if.dpr
+program c551_zero_in_dead_if;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  if False then for L := 1 to 0 do ;
+end;
+begin end.
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_in_dead_if'
+== c551_zero_in_dead_if.dpr(23) H2164 Variable 'L' is declared but never used in 'Q'
+== c551_zero_in_dead_if.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c551_zero_forin_empty_set -H+
+@@ c551_zero_forin_empty_set.dpr
+program c551_zero_forin_empty_set;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L in [] do ;
+end;
+begin end.
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'B' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'C' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'G' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'I' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'I64' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'J' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(13) H2164 Variable 'W' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'A' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'BO' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'E' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'R' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(14) H2164 Variable 'S' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(15) H2164 Variable 'D' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(15) H2164 Variable 'O' is declared but never used in 'c551_zero_forin_empty_set'
+== c551_zero_forin_empty_set.dpr(15) H2164 Variable 'P' is declared but never used in 'c551_zero_forin_empty_set'
+
+### c552_in_string -H-
+@@ c552_in_string.dpr
+program c552_in_string;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var C2: Char;
+begin
+  for C2 in 'Pascal' do Write(C2);
+  for C2 in S do ;
+  for var C3 in S do Write(C3);
+end;
+begin end.
+
+### c552_in_integer -H-
+@@ c552_in_integer.dpr
+program c552_in_integer;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in I do ;
+end;
+begin end.
+== c552_in_integer.dpr(25) E2430 for-in statement cannot operate on collection type 'Integer'
+
+### c552_in_double -H-
+@@ c552_in_double.dpr
+program c552_in_double;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in R do ;
+end;
+begin end.
+== c552_in_double.dpr(25) E2430 for-in statement cannot operate on collection type 'Double'
+
+### c552_in_enum_var -H-
+@@ c552_in_enum_var.dpr
+program c552_in_enum_var;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in E do ;
+end;
+begin end.
+== c552_in_enum_var.dpr(25) E2430 for-in statement cannot operate on collection type 'TE'
+
+### c552_in_char -H-
+@@ c552_in_char.dpr
+program c552_in_char;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in Ch do ;
+end;
+begin end.
+== c552_in_char.dpr(25) E2430 for-in statement cannot operate on collection type 'Char'
+
+### c552_in_bool -H-
+@@ c552_in_bool.dpr
+program c552_in_bool;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in BO do ;
+end;
+begin end.
+== c552_in_bool.dpr(25) E2430 for-in statement cannot operate on collection type 'Boolean'
+
+### c552_in_nil -H-
+@@ c552_in_nil.dpr
+program c552_in_nil;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in nil do ;
+end;
+begin end.
+== c552_in_nil.dpr(25) E2430 for-in statement cannot operate on collection type 'Pointer'
+
+### c552_in_type -H- first
+@@ c552_in_type.dpr
+program c552_in_type;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in TDyn do ;
+end;
+begin end.
+== c552_in_type.dpr(25) E2029 '(' expected but 'DO' found
+
+### c552_in_array_static -H-
+@@ c552_in_array_static.dpr
+program c552_in_array_static;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in A do Writeln(X);
+end;
+begin end.
+
+### c552_in_array_dyn -H-
+@@ c552_in_array_dyn.dpr
+program c552_in_array_dyn;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in D do Writeln(X);
+end;
+begin end.
+
+### c552_in_set -H-
+@@ c552_in_set.dpr
+program c552_in_set;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var St: set of TE; X: TE;
+begin
+  for X in St do ;
+  for X in [ea, ec] do ;
+end;
+begin end.
+
+### c552_in_deref -H-
+@@ c552_in_deref.dpr
+program c552_in_deref;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var PA: ^TDyn;
+begin
+  for var X in PA^ do Writeln(X);
+end;
+begin end.
+== c552_in_deref.dpr(25) W1036 Variable 'PA' might not have been initialized
+
+### c552_in_elem_assign_ok -H-
+@@ c552_in_elem_assign_ok.dpr
+program c552_in_elem_assign_ok;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var X8: Byte; X64: Int64;
+begin
+  for X8 in D do ;
+  for X64 in D do ;
+end;
+begin end.
+
+### c552_in_elem_string_over_ints -H-
+@@ c552_in_elem_string_over_ints.dpr
+program c552_in_elem_string_over_ints;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var X: string;
+begin
+  for X in D do ;
+end;
+begin end.
+== c552_in_elem_string_over_ints.dpr(25) E2010 Incompatible types: 'string' and 'Integer'
+
+### c552_in_write_assign -H-
+@@ c552_in_write_assign.dpr
+program c552_in_write_assign;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var X: Integer;
+begin
+  for X in D do X := 5;
+end;
+begin end.
+== c552_in_write_assign.dpr(25) E2081 Assignment to FOR-Loop variable 'X'
+
+### c552_in_write_inc -H-
+@@ c552_in_write_inc.dpr
+program c552_in_write_inc;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var X: Integer;
+begin
+  for X in D do Inc(X);
+end;
+begin end.
+== c552_in_write_inc.dpr(25) E2081 Assignment to FOR-Loop variable 'X'
+
+### c552_in_field_elem -H-
+@@ c552_in_field_elem.dpr
+program c552_in_field_elem;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: TRec;
+begin
+  for L.F in D do ;
+end;
+begin end.
+== c552_in_field_elem.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c552_in_varparam_elem -H-
+@@ c552_in_varparam_elem.dpr
+program c552_in_varparam_elem;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q(var X: Integer);
+begin
+  for X in D do ;
+end;
+begin end.
+== c552_in_varparam_elem.dpr(25) E1019 For loop control variable must be simple local variable
+
+### c552_in_global_elem_routine -H-
+@@ c552_in_global_elem_routine.dpr
+program c552_in_global_elem_routine;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for G in D do ;
+end;
+begin end.
+== c552_in_global_elem_routine.dpr(25) W1019 For loop control variable must be simple local variable
+
+### c552_in_missing_do -H-
+@@ c552_in_missing_do.dpr
+program c552_in_missing_do;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in D ;
+end;
+begin end.
+== c552_in_missing_do.dpr(25) E2029 'DO' expected but ';' found
+
+### c552_in_missing_collection -H- first
+@@ c552_in_missing_collection.dpr
+program c552_in_missing_collection;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  for var X in do ;
+end;
+begin end.
+== c552_in_missing_collection.dpr(25) E2029 Expression expected but 'DO' found
+
+### c552_chars_set_vs_ansi -H-
+@@ c552_chars_set_vs_ansi.dpr
+program c552_chars_set_vs_ansi;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var AC: AnsiChar; WC: WideChar; SA: set of AnsiChar; SC: set of Char; ASt: AnsiString;
+begin
+  for Ch in SA do ;
+  for WC in SA do ;
+  for AC in SC do ;
+  for Ch in ASt do ;
+  for AC in ASt do ;
+end;
+begin end.
+== c552_chars_set_vs_ansi.dpr(23) W1050 WideChar reduced to byte char in set expressions.  Consider using 'CharInSet' function in 'SysUtils' unit.
+== c552_chars_set_vs_ansi.dpr(25) W1019 For loop control variable must be simple local variable
+== c552_chars_set_vs_ansi.dpr(28) E2010 Incompatible types: 'Char' and 'AnsiChar'
+== c552_chars_set_vs_ansi.dpr(28) W1019 For loop control variable must be simple local variable
+
+### c552_elem_string_kinds -H- rtl
+@@ c552_elem_string_kinds.dpr
+program c552_elem_string_kinds;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var AC: AnsiChar; US: UnicodeString; WS: WideString; AS2: AnsiString; SS: ShortString; S5: string[5]; RB: RawByteString; U8: UTF8String;
+begin
+  for Ch in US do ;
+  for Ch in WS do ;
+  for AC in AS2 do ;
+  for AC in SS do ;
+  for AC in S5 do ;
+  for AC in RB do ;
+  for AC in U8 do ;
+end;
+begin end.
+== c552_elem_string_kinds.dpr(26) W1019 For loop control variable must be simple local variable
+== c552_elem_string_kinds.dpr(27) W1019 For loop control variable must be simple local variable
+
+### c552_open_array_constructors -H-
+@@ c552_open_array_constructors.dpr
+program c552_open_array_constructors;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var X: string;
+begin
+  for X in ['.pas', '.inc'] do ;
+  for Ch in ['a', 'b'] do ;
+  for var Y in [1, 2, 300] do Writeln(Y);
+  for var Z in [1, 3000000000] do Writeln(Z);
+  for var T in [True] do Writeln(T);
+end;
+begin end.
+== c552_open_array_constructors.dpr(26) W1019 For loop control variable must be simple local variable
+
+### c552_static_plus_dyn -H- rtl
+@@ c552_static_plus_dyn.dpr
+program c552_static_plus_dyn;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var AS3: array[0..1] of string; PS: TArray<string>;
+begin
+  for var X in AS3 + PS do ;
+end;
+begin end.
+== c552_static_plus_dyn.dpr(26) E2008 Incompatible types
+
+### c552_enumerator_ok -H-
+@@ c552_enumerator_ok.dpr
+type
+  TEn = class
+    function MoveNext: Boolean;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_ok.dpr(15) W1036 Variable 'Cl' might not have been initialized
+
+### c552_enumerator_current_func -H-
+@@ c552_enumerator_current_func.dpr
+type
+  TEn = class
+    function MoveNext: Boolean;
+    function Current: Integer;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.Current: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_current_func.dpr(14) E2431 for-in statement cannot operate on collection type 'TCol' because 'TEn' does not contain a member for 'Current', or it is inaccessible
+
+### c552_enumerator_current_field -H-
+@@ c552_enumerator_current_field.dpr
+type
+  TEn = class
+    Current: Integer;
+    function MoveNext: Boolean;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_current_field.dpr(13) E2431 for-in statement cannot operate on collection type 'TCol' because 'TEn' does not contain a member for 'Current', or it is inaccessible
+
+### c552_enumerator_movenext_int -H-
+@@ c552_enumerator_movenext_int.dpr
+type
+  TEn = class
+    function MoveNext: Integer;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Integer; begin Result := 0; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_movenext_int.dpr(15) E2431 for-in statement cannot operate on collection type 'TCol' because 'TEn' does not contain a member for 'MoveNext', or it is inaccessible
+
+### c552_enumerator_movenext_longbool -H-
+@@ c552_enumerator_movenext_longbool.dpr
+type
+  TEn = class
+    function MoveNext: LongBool;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: LongBool; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_movenext_longbool.dpr(15) W1036 Variable 'Cl' might not have been initialized
+
+### c552_enumerator_no_movenext -H-
+@@ c552_enumerator_no_movenext.dpr
+type
+  TEn = class
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_no_movenext.dpr(13) E2431 for-in statement cannot operate on collection type 'TCol' because 'TEn' does not contain a member for 'MoveNext', or it is inaccessible
+
+### c552_enumerator_private_get -H-
+@@ c552_enumerator_private_get.dpr
+type
+  TEn = class
+    function MoveNext: Boolean;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+  private
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_private_get.dpr(16) E2431 for-in statement cannot operate on collection type 'TCol' because 'TCol' does not contain a member for 'GetEnumerator', or it is inaccessible
+
+### c552_enumerator_protected_get -H-
+@@ c552_enumerator_protected_get.dpr
+type
+  TEn = class
+    function MoveNext: Boolean;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+  protected
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_protected_get.dpr(16) E2431 for-in statement cannot operate on collection type 'TCol' because 'TCol' does not contain a member for 'GetEnumerator', or it is inaccessible
+
+### c552_enumerator_private_movenext -H-
+@@ c552_enumerator_private_movenext.dpr
+type
+  TEn = class
+  private
+    function MoveNext: Boolean;
+  public
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_private_movenext.dpr(17) E2431 for-in statement cannot operate on collection type 'TCol' because 'TEn' does not contain a member for 'MoveNext', or it is inaccessible
+
+### c552_enumerator_inherited -H-
+@@ c552_enumerator_inherited.dpr
+type
+  TEn = class
+    function MoveNext: Boolean;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TCol = class
+    function GetEnumerator: TEn;
+  end;
+  TCol2 = class(TCol) end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TCol.GetEnumerator: TEn; begin Result := nil; end;
+var Cl: TCol2;
+begin
+  for var X in Cl do Writeln(X);
+end.
+== c552_enumerator_inherited.dpr(16) W1036 Variable 'Cl' might not have been initialized
+
+### c552_enumerator_record -H-
+@@ c552_enumerator_record.dpr
+type
+  TEn = record
+    function MoveNext: Boolean;
+    function GetCurrent: string;
+    property Current: string read GetCurrent;
+  end;
+  TCol = record
+    function GetEnumerator: TEn;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: string; begin Result := ''; end;
+function TCol.GetEnumerator: TEn; begin end;
+var Cl: TCol;
+begin
+  for var X in Cl do Writeln(X);
+end.
+
+### c552_no_getenumerator -H- rtl
+@@ c552_no_getenumerator.dpr
+program c552_no_getenumerator;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var Ob: TObject;
+begin
+  for var X in Ob do ;
+end;
+begin end.
+== c552_no_getenumerator.dpr(26) E2431 for-in statement cannot operate on collection type 'TObject' because 'TObject' does not contain a member for 'GetEnumerator', or it is inaccessible
+
+### c553_while_zero -H+
+@@ c553_while_zero.dpr
+program c553_while_zero;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  while False do ;
+  while not True do ;
+  while 1 > 2 do ;
+  while SizeOf(Char) = 1 do ;
+  while 'a' = 'b' do ;
+  while ea > eb do ;
+  while nil <> nil do ;
+  while Assigned(nil) do ;
+  while Boolean(0) do ;
+  while False or False do ;
+  while False and BO do ;
+  while BO and False do ;
+  while BO and BO and False do ;
+end;
+begin end.
+== c553_while_zero.dpr(13) H2164 Variable 'B' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'C' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'G' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'I' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'I64' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'J' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(13) H2164 Variable 'W' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'A' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'BO' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'E' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'R' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(14) H2164 Variable 'S' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(15) H2164 Variable 'D' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(15) H2164 Variable 'O' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(15) H2164 Variable 'P' is declared but never used in 'c553_while_zero'
+== c553_while_zero.dpr(25) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(27) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(28) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(29) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(30) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(31) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(32) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(33) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(34) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(35) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(36) H2135 FOR or WHILE loop executes zero times - deleted
+== c553_while_zero.dpr(37) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c553_while_not_const -H+
+@@ c553_while_not_const.dpr
+program c553_while_not_const;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  while KT = 4 do ;
+  while BO do ;
+end;
+begin end.
+== c553_while_not_const.dpr(13) H2164 Variable 'B' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'C' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'G' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'I' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'I64' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'J' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(13) H2164 Variable 'W' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'A' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'E' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'R' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(14) H2164 Variable 'S' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(15) H2164 Variable 'D' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(15) H2164 Variable 'O' is declared but never used in 'c553_while_not_const'
+== c553_while_not_const.dpr(15) H2164 Variable 'P' is declared but never used in 'c553_while_not_const'
+
+### c553_while_zero_inside_dead -H+
+@@ c553_while_zero_inside_dead.dpr
+program c553_while_zero_inside_dead;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  if False then while False do ;
+  while False do while False do ;
+end;
+begin end.
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'B' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'C' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'G' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'I' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'I64' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'J' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(13) H2164 Variable 'W' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'A' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'BO' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'E' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'R' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(14) H2164 Variable 'S' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(15) H2164 Variable 'D' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(15) H2164 Variable 'O' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(15) H2164 Variable 'P' is declared but never used in 'c553_while_zero_inside_dead'
+== c553_while_zero_inside_dead.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c553_repeat_true_silent -H+
+@@ c553_repeat_true_silent.dpr
+program c553_repeat_true_silent;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat until True;
+end;
+begin end.
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'B' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'C' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'G' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'I' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'I64' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'J' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(13) H2164 Variable 'W' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'A' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'BO' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'E' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'R' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(14) H2164 Variable 'S' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(15) H2164 Variable 'D' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(15) H2164 Variable 'O' is declared but never used in 'c553_repeat_true_silent'
+== c553_repeat_true_silent.dpr(15) H2164 Variable 'P' is declared but never used in 'c553_repeat_true_silent'
+
+### c553_while_after_exit -H+
+@@ c553_while_after_exit.dpr
+program c553_while_after_exit;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  Exit;
+  while False do ;
+end;
+begin end.
+== c553_while_after_exit.dpr(13) H2164 Variable 'B' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'C' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'G' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'I' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'I64' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'J' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'Sh' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(13) H2164 Variable 'W' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'A' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'BO' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'Ch' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'E' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'R' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'Rec' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(14) H2164 Variable 'S' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(15) H2164 Variable 'D' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(15) H2164 Variable 'O' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(15) H2164 Variable 'P' is declared but never used in 'c553_while_after_exit'
+== c553_while_after_exit.dpr(26) H2135 FOR or WHILE loop executes zero times - deleted
+
+### c553_while_cond_missing_do -H-
+@@ c553_while_cond_missing_do.dpr
+program c553_while_cond_missing_do;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  while BO ;
+end;
+begin end.
+== c553_while_cond_missing_do.dpr(25) E2029 'DO' expected but ';' found
+
+### c553_while_nocond -H- first
+@@ c553_while_nocond.dpr
+program c553_while_nocond;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  while do ;
+end;
+begin end.
+== c553_while_nocond.dpr(25) E2029 Expression expected but 'DO' found
+
+### c553_while_body_decl -H-
+@@ c553_while_body_decl.dpr
+program c553_while_body_decl;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  while BO do var X := 1;
+end;
+begin end.
+
+### c554_repeat_ok -H-
+@@ c554_repeat_ok.dpr
+program c554_repeat_ok;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I); Inc(J) until I > J;
+  repeat until BO;
+  repeat ; until BO;
+end;
+begin end.
+
+### c554_repeat_no_until -H- first
+@@ c554_repeat_no_until.dpr
+program c554_repeat_no_until;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I);
+end;
+begin end.
+== c554_repeat_no_until.dpr(26) E2029 'UNTIL' expected but 'END' found
+
+### c554_repeat_finally -H- first
+@@ c554_repeat_finally.dpr
+program c554_repeat_finally;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I) finally Inc(J) until BO;
+end;
+begin end.
+== c554_repeat_finally.dpr(25) E2029 'UNTIL' expected but 'FINALLY' found
+
+### c554_repeat_except -H- first
+@@ c554_repeat_except.dpr
+program c554_repeat_except;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I) except Inc(J) until BO;
+end;
+begin end.
+== c554_repeat_except.dpr(25) E2029 'UNTIL' expected but 'EXCEPT' found
+
+### c554_repeat_no_cond -H-
+@@ c554_repeat_no_cond.dpr
+program c554_repeat_no_cond;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I) until;
+end;
+begin end.
+== c554_repeat_no_cond.dpr(25) E2029 Expression expected but ';' found
+
+### c554_repeat_end -H- first
+@@ c554_repeat_end.dpr
+program c554_repeat_end;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q;
+begin
+  repeat Inc(I) end;
+
+end;
+begin end.
+== c554_repeat_end.dpr(25) E2029 'UNTIL' expected but 'END' found

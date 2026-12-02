@@ -1,0 +1,382 @@
+; Directive-form rows (spec 1.3.1 forms, 1.3.4 PUSHOPT/POPOPT, 1.3.6
+; MESSAGE); same row format and oracle as cond.txt. State is read back with
+; IFOPT markers: `{$IFOPT R+}const M1=1;{$ENDIF}`.
+
+### form-group-sets-both
+visible: 1 2
+dcc: ok
+---
+{$R+,Q+}
+{$IFOPT R+}const M1=1;{$ENDIF}
+{$IFOPT Q+}const M2=1;{$ENDIF}
+
+### form-group-blank-after-comma
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$R+, Q+}
+const A=1;
+
+### form-group-trailing-comma
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$R-,}
+const A=1;
+
+### form-group-last-item-letter-only
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$Q+,R}
+const A=1;
+
+### form-group-blank-before-comma-ends
+visible: 1
+dcc: ok
+---
+{$R+ ,Q+}
+{$IFOPT R+}const M1=1;{$ENDIF}
+{$IFOPT Q+}const M2=1;{$ENDIF}
+
+### form-trailing-junk-ends
+visible: 1
+dcc: ok
+---
+{$R+junk}
+{$IFOPT R+}const M1=1;{$ENDIF}
+{$IFOPT Q+}const M2=1;{$ENDIF}
+
+### form-group-last-item-long
+visible: 1 2
+dcc: ok
+---
+{$R+,OVERFLOWCHECKS ON}
+{$IFOPT R+}const M1=1;{$ENDIF}
+{$IFOPT Q+}const M2=1;{$ENDIF}
+
+### form-long-ignores-rest
+visible: 1
+dcc: ok
+---
+{$RANGECHECKS ON,Q+}
+{$IFOPT R+}const M1=1;{$ENDIF}
+{$IFOPT Q+}const M2=1;{$ENDIF}
+
+### form-long-two-options-first-only
+visible: 1
+dcc: ok
+---
+{$RANGECHECKS ON}{$OVERFLOWCHECKS ON}
+{$RANGECHECKS OFF, OVERFLOWCHECKS OFF}
+{$IFOPT R+}const M9=1;{$ENDIF}
+{$IFOPT Q+}const M1=1;{$ENDIF}
+
+### form-long-without-word
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$RANGECHECKS}
+const A=1;
+
+### form-long-plus-sign
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$RANGECHECKS +}
+const A=1;
+
+### form-long-glued-plus
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$RANGECHECKS+}
+const A=1;
+
+### form-long-wrong-word
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$MINENUMSIZE ON}
+const A=1;
+
+### form-apptype-bogus
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$APPTYPE BOGUS}
+const A=1;
+
+### form-unknown-live
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$FOOBAR}
+const A=1;
+
+### form-digit-blank
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$A 8}
+const A=1;
+
+### form-digit-blank-z
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$Z 4}
+const A=1;
+
+### form-digit-bad-a3
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$A3}
+const A=1;
+
+### form-digit-bad-a32
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$A32}
+const A=1;
+
+### form-digit-bad-z3
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$Z3}
+const A=1;
+
+### form-digit-bad-z8
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$Z8}
+const A=1;
+
+### form-digit-bad-d3
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$D3}
+const A=1;
+
+### form-digit-bad-b1
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$B1}
+const A=1;
+
+### form-letter-bad-yx
+known: semerr
+bug: 24-directive-forms-e1030
+visible: ?
+dcc: E1030
+---
+{$YX}
+const A=1;
+
+### form-letter-blank-no-parameter-form
+visible: 1
+dcc: ok
+---
+{$B +}
+const M1=1;
+
+### form-long-align-and-minenum
+visible: 1
+dcc: ok
+---
+{$ALIGN 8}{$MINENUMSIZE 4}
+const M1=1;
+
+### form-include-minus-names-file
+visible: ?
+dcc: F1026
+diag: ppIncludeNotFound
+---
+{$I -}
+const A=1;
+
+### form-resource-plus-names-file
+known: semerr
+bug: 25-resource-file-e1026
+visible: ?
+dcc: E1026
+---
+{$R +}
+const A=1;
+
+### form-switch-letters-all
+visible: 1
+dcc: ok
+---
+{$A+}{$B-}{$C+}{$D+}{$E-}{$F-}{$G+}{$H+}{$I+}{$J-}{$K-}{$L+}{$M-}{$N+}{$O+}{$P+}{$Q-}{$R-}{$S-}{$T-}{$U-}{$V+}{$W-}{$X+}{$Y-}{$Z-}
+const M1=1;
+
+; ---- PUSHOPT / POPOPT (1.3.4) ----
+
+### push-restores-switch
+visible: 1
+dcc: ok
+---
+{$R+}
+{$PUSHOPT}
+{$R-}
+{$POPOPT}
+{$IFOPT R+}const M1=1;{$ENDIF}
+
+### push-nested
+visible: 1 2 3
+dcc: ok
+---
+{$R+}{$Q-}
+{$PUSHOPT}
+{$R-}{$Q+}
+{$PUSHOPT}
+{$R+}
+{$POPOPT}
+{$IFOPT R-}const M1=1;{$ENDIF}
+{$POPOPT}
+{$IFOPT R+}const M2=1;{$ENDIF}
+{$IFOPT Q-}const M3=1;{$ENDIF}
+{$IFOPT R-}const M9=1;{$ENDIF}
+
+### push-saves-legacyifend
+visible: 1
+dcc: ok
+---
+{$PUSHOPT}
+{$LEGACYIFEND ON}
+{$POPOPT}
+{$IF True}const M1=1;{$ENDIF}
+
+### push-does-not-save-defines
+visible: 1
+dcc: ok
+---
+{$PUSHOPT}
+{$DEFINE KEPT}
+{$POPOPT}
+{$IFDEF KEPT}const M1=1;{$ENDIF}
+
+### push-in-dead-branch-not-read
+visible: 1
+dcc: ok
+---
+{$R+}
+{$IFDEF NOPE}{$PUSHOPT}{$R-}{$ENDIF}
+{$IFDEF NOPE}{$POPOPT}{$ENDIF}
+{$IFOPT R+}const M1=1;{$ENDIF}
+
+### push-pop-text-after-ignored
+visible: 1
+dcc: ok
+---
+{$R+}
+{$PUSHOPT whatever}
+{$R-}
+{$POPOPT whatever}
+{$IFOPT R+}const M1=1;{$ENDIF}
+
+; ---- MESSAGE (1.3.6) ----
+
+### msg-error
+visible: 1
+dcc: E1054
+---
+{$MESSAGE ERROR 'boom'}
+const M1=1;
+
+### msg-fatal
+visible: ?
+dcc: F1054
+---
+{$MESSAGE FATAL 'stop'}
+const A=1;
+
+### msg-hint-warn-plain
+visible: 1
+dcc: ok
+---
+{$MESSAGE HINT 'h'}
+{$MESSAGE WARN 'w'}
+{$MESSAGE 'plain'}
+const M1=1;
+
+### msg-in-dead-branch-not-read
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$MESSAGE ERROR 'never'}{$MESSAGE FATAL 'never'}{$ENDIF}
+const M1=1;
+
+### msg-error-in-taken-branch
+visible: 1
+dcc: E1054
+---
+{$DEFINE X}
+{$IFDEF X}{$MESSAGE ERROR 'taken'}{$ENDIF}
+const M1=1;
+
+; ---- include of a missing file ----
+
+### inc-missing
+visible: ?
+dcc: F1026
+diag: ppIncludeNotFound
+---
+{$I nosuch.inc}
+const A=1;
+
+### inc-missing-long-form
+visible: ?
+dcc: F1026
+diag: ppIncludeNotFound
+---
+{$INCLUDE nosuch.inc}
+const A=1;
+
+### inc-missing-in-dead-branch
+visible: 1
+dcc: ok
+---
+{$IFDEF NOPE}{$I nosuch.inc}{$ENDIF}
+const M1=1;

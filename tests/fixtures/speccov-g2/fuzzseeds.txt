@@ -1,0 +1,373 @@
+### s_enum
+program M;
+type
+  TSuit = (Clubs, Diamonds, Hearts, Spades);
+  TError = (errNone = 0, errIO = 10, errFatal = 99);
+  TSub = Clubs..Hearts;
+  TSet = set of TSuit;
+  TByteSet = set of Byte;
+  TCh = 'a'..'z';
+var
+  S: TSet;
+  E: TError;
+begin
+  S := [Clubs, Hearts..Spades];
+  S := S + [Diamonds] - [Clubs];
+  if Hearts in S then E := errIO;
+  Include(S, Clubs);
+end.
+### s_sub
+program M;
+const
+  Lo = 1;
+  Hi = Lo + 9;
+type
+  TDigit = 0..9;
+  TRng = Lo..Hi;
+  TNeg = -5..5;
+  TA = array[TRng] of Integer;
+  TC = Char;
+var
+  D: TDigit;
+  A: TA;
+begin
+  D := 5;
+  A[3] := D * 2;
+end.
+### s_const
+program M;
+const
+  A = 10;
+  B = A * 2 + 1;
+  S = 'str' + 'ing';
+  C: Integer = 5;
+  D: array[0..2] of Integer = (1, 2, 3);
+  R: record X, Y: Integer; end = (X: 1; Y: 2);
+  P: PChar = 'abc';
+  Pi2 = 3.14159 * 2;
+  H = $FF and $0F;
+  Z = High(Byte) + 1;
+resourcestring
+  RS = 'hello';
+begin
+  Writeln(A, B, S, C, D[1], R.X, RS);
+end.
+### s_var
+program M;
+var
+  A, B, C: Integer;
+  X: Integer = 5;
+  Arr: array[1..3] of Byte = (1, 2, 3);
+  Y: Integer absolute A;
+  Z: Byte absolute X;
+threadvar
+  T: Integer;
+  U: string;
+begin
+  A := 1; B := A; C := B;
+  T := C;
+end.
+### s_inline
+program M;
+begin
+  var I := 5;
+  var S: string := 'a';
+  var D: Double;
+  for var K := 0 to 3 do
+    I := I + K;
+  var P := PInteger(@I);
+  P^ := 2;
+  if I > 1 then
+  begin
+    var J: Integer := I;
+    I := J;
+  end;
+end.
+### s_ops
+program M;
+uses System.SysUtils;
+var
+  I, J: Integer;
+  B: Boolean;
+  D: Double;
+  S: string;
+begin
+  I := (J + 3) * 4 - J div 2 + J mod 3;
+  D := I / 3 + 1.5e3 - 2;
+  B := (I > J) and not (I = J) or (I <> 0) xor True;
+  I := I shl 2 or J shr 1 and $FF;
+  I := -I + +J;
+  S := 'a' + 'b' + IntToStr(I);
+  B := (S = 'ab') and (S <> 'x') and (S < 'z');
+  B := I in [1, 2, 3, 5..9];
+  I := Abs(Sqr(I)) + Round(D) + Trunc(D);
+end.
+### s_casts
+program M;
+type
+  TC = class end;
+  TD = class(TC) end;
+var
+  O: TObject;
+  C: TC;
+  P: Pointer;
+  I: Integer;
+  B: Byte;
+begin
+  C := TC.Create;
+  O := C;
+  if O is TC then C := O as TC;
+  if not (O is TD) then Exit;
+  I := Integer(P);
+  B := Byte(I);
+  P := Pointer(C);
+  C := TC(P);
+  I := Ord('A') + Ord(True);
+  C := TD(O) as TD;
+end.
+### s_ptr
+program M;
+type
+  PInt = ^Integer;
+  PRec = ^TRec;
+  TRec = record V: Integer; N: PRec; end;
+var
+  I: Integer;
+  P: PInt;
+  R: TRec;
+  Q: PRec;
+  A: array[0..3] of Integer;
+begin
+  P := @I;
+  P^ := 3;
+  Q := @R;
+  Q^.V := P^;
+  Q^.N := nil;
+  P := @A[1];
+  Inc(P^);
+  I := PInt(@A)^;
+end.
+### s_str
+program M;
+uses System.SysUtils;
+var
+  S, T: string;
+  C: Char;
+  W: WideString;
+  A: AnsiString;
+begin
+  S := 'abc';
+  T := S + 'x' + C + #13#10 + #$41 + ^M;
+  C := S[1];
+  S[2] := 'z';
+  if (S >= T) or (S[1] = 'a') then
+    S := Copy(S, 1, 2) + Format('%d', [3]);
+  W := S;
+  A := AnsiString(S);
+  Writeln(S:10, 3.5:8:2, 42:5);
+end.
+### s_if
+program M;
+uses System.SysUtils;
+var
+  I, J: Integer;
+  S: string;
+  O: TObject;
+begin
+  I := if J > 0 then 1 else 2;
+  S := if J > 0 then 'a' else if J < 0 then 'b' else 'c';
+  I := (if I = 0 then 1 else 2) + 3;
+  if O is not TObject then ;
+  if (I = 1) and not (J in [1, 2]) then ;
+  S := NameOf(I) + NameOf(S);
+end.
+### s_anon
+program M;
+type
+  TF = reference to function(X: Integer): Integer;
+var
+  F: TF;
+  I: Integer;
+begin
+  F := function(X: Integer): Integer
+    begin
+      Result := X * 2;
+    end;
+  I := F(3) + F(F(4));
+  var G := procedure begin I := 1; end;
+  G();
+end.
+### s_sets2
+program M;
+type
+  TS = set of (a, b, c, d);
+  TCh = set of Char;
+var
+  S, T: TS;
+  CS: TCh;
+begin
+  S := [a..c];
+  T := [b, d];
+  S := S * T + (S - T);
+  if S <= T then ;
+  if S >= T then ;
+  if S <> T then ;
+  CS := ['a'..'z', 'A'..'Z'] - ['x'];
+  if 'q' in CS then Include(CS, 'x');
+  S := [];
+end.
+### s_typecast_misc
+program M;
+uses System.SysUtils;
+type
+  TEn = (e1, e2, e3);
+var
+  E: TEn;
+  I: Integer;
+  PC: PChar;
+  S: string;
+  V: Variant;
+  D: Double;
+begin
+  E := TEn(1);
+  I := Integer(E);
+  PC := PChar(S);
+  V := 5;
+  I := V + 1;
+  D := Double(I);
+  I := Trunc(D) shl 2;
+  Str(I:3, S);
+  S := string(PC);
+  I := SizeOf(Integer) + SizeOf(E);
+  I := Ord(Low(TEn)) + Ord(High(TEn));
+end.
+### s_hints
+program M;
+type
+  TOld = Integer deprecated 'use TNew';
+  TPlat = Byte platform;
+  TE = (a, b) deprecated;
+  TS = set of Byte library;
+  TX = type Integer;
+const
+  K = 5 deprecated;
+  L: Integer = 6 platform;
+var
+  V: TOld;
+  W: TPlat platform;
+procedure P; deprecated;
+begin
+end;
+begin
+  V := K;
+  P;
+  Writeln(V, W, L);
+end.
+### s_typed_const
+program M;
+type
+  R1 = record X, Y: Integer; end;
+  R2 = record Q: R1; N: Integer; end;
+  TE = (e1, e2, e3);
+const
+  A: array[0..2] of Integer = (1, 2, 3);
+  M2: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  C1: R1 = (X: 1; Y: 2);
+  C2: R2 = (Q: (X: 1; Y: 2); N: 3);
+  N: array[TE] of string = ('a', 'b', 'c');
+  S: set of TE = [e1, e3];
+  P: PChar = 'abc';
+  Z: array[0..1] of R1 = ((X: 1; Y: 2), (X: 3; Y: 4));
+resourcestring
+  RS = 'hello';
+begin
+  Writeln(A[1], M2[1, 0], C1.X, C2.Q.Y, N[e2], P, Z[1].Y, RS, e2 in S);
+end.
+### s_abs_thread
+program M;
+var
+  A: Integer;
+  B: Byte absolute A;
+  C: Word absolute A;
+  D: Integer = 5;
+  E: string = 'x';
+threadvar
+  T: Integer;
+  U: string;
+begin
+  A := 1;
+  T := A + B + C + D;
+  U := E;
+  Writeln(T, U);
+end.
+### s_inline2
+program M;
+begin
+  const K = 5;
+  const T: Integer = 6;
+  var A := K + T;
+  var B: string := 'x';
+  for var I := 1 to A do
+  begin
+    var C := I * 2;
+    B := B + Chr(Ord('a') + C mod 26);
+  end;
+  for var Ch in B do
+    Write(Ch);
+  var F := function(X: Integer): Integer
+    begin
+      var Y := X + 1;
+      Result := Y * 2;
+    end;
+  Writeln(F(3));
+end.
+### s_subr_sets
+program M;
+const N = 4;
+type
+  TD = 0..9;
+  TE = (a, b, c, d);
+  TS = b..c;
+  TN = -N..N;
+  TC = 'a'..'z';
+  TB = False..True;
+  TSet1 = set of TD;
+  TSet2 = set of TS;
+  TSet3 = set of TC;
+  A1 = array[TD] of Integer;
+  A2 = array[TN] of Integer;
+  A3 = array[TC] of Boolean;
+var
+  X: TD; Y: TS; Z: TN; W: TC; S1: TSet1; S2: TSet2; S3: TSet3;
+  Ar: A1; Br: A2; Cr: A3;
+begin
+  X := 5; Y := c; Z := -2; W := 'q';
+  S1 := [0, 5..9]; S2 := [b]; S3 := ['a'..'e'];
+  Ar[X] := 1; Br[Z] := 2; Cr[W] := True;
+  if X in S1 then Include(S1, 1);
+  if Y in S2 then Exclude(S2, b);
+  Writeln(Ar[5], Br[-2], Cr['q'], W in S3);
+end.
+### s_ops2
+program M;
+uses System.SysUtils;
+type
+  TRec = record
+    V: Integer;
+    class operator Add(const A, B: TRec): TRec;
+    class operator Equal(const A, B: TRec): Boolean;
+    class operator Implicit(A: Integer): TRec;
+  end;
+class operator TRec.Add(const A, B: TRec): TRec; begin Result.V := A.V + B.V; end;
+class operator TRec.Equal(const A, B: TRec): Boolean; begin Result := A.V = B.V; end;
+class operator TRec.Implicit(A: Integer): TRec; begin Result.V := A; end;
+var
+  R, Q: TRec; B: Boolean; V: Variant; D: Double; I: Integer; O: TObject;
+begin
+  R := 1; Q := R + 2;
+  B := R = Q;
+  V := 5; V := V + 1; D := V / 2; I := V div 2;
+  B := (O is TObject) and not (O is not TObject);
+  I := Round(D) + Trunc(D) + Ord(B);
+  Writeln(I:5, D:8:2, B:5, NameOf(I));
+end.

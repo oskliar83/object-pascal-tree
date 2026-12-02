@@ -1,0 +1,129 @@
+### c564_goto_out_unmanaged_inline -H-
+@@ c564_goto_out_unmanaged_inline.dpr
+program c564_goto_out_unmanaged_inline;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: Integer;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+
+### c564_goto_out_inferred_literal -H-
+@@ c564_goto_out_inferred_literal.dpr
+program c564_goto_out_inferred_literal;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X := 'a';
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+
+### c564_goto_into_unmanaged_inline -H+
+@@ c564_goto_into_unmanaged_inline.dpr
+program c564_goto_into_unmanaged_inline;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  goto L1;
+  begin
+    var X := 1;
+    L1: Writeln(X);
+  end;
+end;
+begin end.
+== c564_goto_into_unmanaged_inline.dpr(3) H2164 Variable 'G' is declared but never used in 'c564_goto_into_unmanaged_inline'
+== c564_goto_into_unmanaged_inline.dpr(11) W1036 Variable 'X' might not have been initialized
+
+### c564_goto_inside_same_managed_block -H- rtl
+@@ c564_goto_inside_same_managed_block.dpr
+program c564_goto_inside_same_managed_block;
+uses System.SysUtils;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: string;
+    L1: X := 'a';
+    goto L1;
+  end;
+end;
+begin end.
+
+### c564_goto_out_in_for_body_plain -H-
+@@ c564_goto_out_in_for_body_plain.dpr
+program c564_goto_out_in_for_body_plain;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  for var K := 1 to 2 do
+  begin
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+
+### c571_nontarget_two_assigns -H-
+@@ c571_nontarget_two_assigns.dpr
+program c571_nontarget_two_assigns;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with P do begin X := 1; Y := 2; end;
+end;
+begin end.
+== c571_nontarget_two_assigns.dpr(6) E2003 Undeclared identifier: 'Y'
+== c571_nontarget_two_assigns.dpr(6) E2018 Record, object or class type required
+
+### c571_nontarget_writeln_arg -H-
+@@ c571_nontarget_writeln_arg.dpr
+program c571_nontarget_writeln_arg;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with P do Writeln(X);
+end;
+begin end.
+== c571_nontarget_writeln_arg.dpr(6) E2003 Undeclared identifier: 'X'
+== c571_nontarget_writeln_arg.dpr(6) E2018 Record, object or class type required
+
+### c571_nontarget_literal_assign -H-
+@@ c571_nontarget_literal_assign.dpr
+program c571_nontarget_literal_assign;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with 5 do X := 1;
+end;
+begin end.
+== c571_nontarget_literal_assign.dpr(6) E2018 Record, object or class type required
+
+### c571_nontarget_int_two_members -H-
+@@ c571_nontarget_int_two_members.dpr
+program c571_nontarget_int_two_members;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with I do I := X + Y;
+
+end;
+begin end.
+== c571_nontarget_int_two_members.dpr(6) E2003 Undeclared identifier: 'Y'
+== c571_nontarget_int_two_members.dpr(6) E2018 Record, object or class type required
