@@ -368,18 +368,6 @@ end.
 =~ p.dpr(8) E2003 Undeclared identifier: 'Self'
 == p.dpr(8) E2029 'END' expected but ')' found
 
-### c11_self_unit_level
-@@ p.dpr
-program prg;
-procedure P;
-begin
-  Writeln(Self);
-end;
-
-begin
-end.
-=~ p.dpr(4) E2003 Undeclared identifier: 'Self'
-
 ### c11_obj_no_root_classname
 @@ p.dpr
 program prg;

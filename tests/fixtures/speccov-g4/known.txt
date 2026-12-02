@@ -929,15 +929,6 @@ begin
 end.
 =~ a06o_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Double'
 
-### a07c_typed_const_err
-@@ a07c_typed_const_err.dpr
-program a07c_typed_const_err;
-var V: Integer;
-const A: array[0..1] of Integer = (V, 2);
-begin
-end.
-=~ a07c_typed_const_err.dpr(3) E2026 Constant expression expected
-
 ### a07e_typed_const_err
 @@ a07e_typed_const_err.dpr
 program a07e_typed_const_err;
@@ -970,6 +961,7 @@ end;
 begin
 end.
 =~ a08_var_init.dpr(5) E2029 ')' expected but ',' found
+== a08_var_init.dpr(4) E2072 Number of elements (2) differs from declaration (3)
 
 ### a09_assign_compat_06
 @@ a09_assign_compat_06.dpr
@@ -1286,48 +1278,6 @@ begin
   New(P, 1);
 end.
 =~ p01_typed_69.dpr(5) E2029 Identifier expected but number found
-
-### p01_typed_71
-@@ p01_typed_71.dpr
-program p01_typed_71;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  Dispose(I);
-end.
-=~ p01_typed_71.dpr(5) E2008 Incompatible types
-!! p01_typed_71.dpr(5) W1036
-
-### p01_typed_77
-@@ p01_typed_77.dpr
-program p01_typed_77;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  GetMem(P);
-end.
-=~ p01_typed_77.dpr(5) E2035 Not enough actual parameters
-
-### p01_typed_79
-@@ p01_typed_79.dpr
-program p01_typed_79;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  GetMem(I, 4);
-end.
-=~ p01_typed_79.dpr(5) E2008 Incompatible types
-
-### p01_typed_82
-@@ p01_typed_82.dpr
-program p01_typed_82;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  FreeMem(I);
-end.
-=~ p01_typed_82.dpr(5) E2008 Incompatible types
-!! p01_typed_82.dpr(5) W1036
 
 ### p01_typed_86
 @@ p01_typed_86.dpr
@@ -1828,39 +1778,6 @@ end.
 == p02_untyped_73.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_73.dpr(5) E2036 Variable required
 
-### p02_untyped_81
-@@ p02_untyped_81.dpr
-program p02_untyped_81;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  GetMem(P, 'a');
-end.
-== p02_untyped_81.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_81.dpr(5) E2008 Incompatible types
-
-### p02_untyped_82
-@@ p02_untyped_82.dpr
-program p02_untyped_82;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  GetMem(P, 1.5);
-end.
-== p02_untyped_82.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_82.dpr(5) E2008 Incompatible types
-
-### p02_untyped_84
-@@ p02_untyped_84.dpr
-program p02_untyped_84;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  ReallocMem(P);
-end.
-== p02_untyped_84.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_84.dpr(5) E2035 Not enough actual parameters
-
 ### p02_untyped_86
 @@ p02_untyped_86.dpr
 program p02_untyped_86;
@@ -2193,29 +2110,6 @@ begin
 end.
 =~ p04_new_dispose_08.dpr(6) E2029 Identifier expected but number found
 
-### p04_new_dispose_13
-@@ p04_new_dispose_13.dpr
-program p04_new_dispose_13;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  New(C);
-end.
-=~ p04_new_dispose_13.dpr(6) E2008 Incompatible types
-
-### p04_new_dispose_14
-@@ p04_new_dispose_14.dpr
-program p04_new_dispose_14;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  Dispose(C);
-end.
-=~ p04_new_dispose_14.dpr(6) E2008 Incompatible types
-!! p04_new_dispose_14.dpr(6) W1036
-
 ### p04_new_dispose_23
 @@ p04_new_dispose_23.dpr
 program p04_new_dispose_23;
@@ -2238,28 +2132,6 @@ begin
   New(P, P);
 end.
 !! p04_new_dispose_24.dpr(6) W1036
-
-### p04_new_dispose_25
-@@ p04_new_dispose_25.dpr
-program p04_new_dispose_25;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  New(5);
-end.
-=~ p04_new_dispose_25.dpr(6) E2008 Incompatible types
-
-### p04_new_dispose_26
-@@ p04_new_dispose_26.dpr
-program p04_new_dispose_26;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  New(nil);
-end.
-=~ p04_new_dispose_26.dpr(6) E2064 Left side cannot be assigned to
 
 ### p04_new_dispose_27
 @@ p04_new_dispose_27.dpr
@@ -2295,18 +2167,6 @@ begin
 end.
 =~ p04_new_dispose_31.dpr(6) E2029 '(' expected but ';' found
 =~ p04_new_dispose_31.dpr(7) E2029 Identifier expected but 'END' found
-
-### p04_new_dispose_32
-@@ p04_new_dispose_32.dpr
-program p04_new_dispose_32;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  Dispose(P^);
-end.
-=~ p04_new_dispose_32.dpr(6) E2008 Incompatible types
-!! p04_new_dispose_32.dpr(6) W1036
 
 ### p05_addr_03
 @@ p05_addr_03.dpr
@@ -2497,40 +2357,6 @@ begin
   P := @(I + 1);
 end.
 =~ p05_addr_46.dpr(12) E2036 Variable required
-
-### p05_addr_47
-@@ p05_addr_47.dpr
-program p05_addr_47;
-type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
-procedure TR.M; begin end;
-class procedure TR.CM; begin end;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure Pn(I: Integer); begin end;
-function Fn: Integer; begin Result := 0; end;
-var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
-const K = 5;
-begin
-  P := @Result;
-end.
-=~ p05_addr_47.dpr(12) E2003 Undeclared identifier: 'Result'
-
-### p05_addr_48
-@@ p05_addr_48.dpr
-program p05_addr_48;
-type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
-procedure TR.M; begin end;
-class procedure TR.CM; begin end;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure Pn(I: Integer); begin end;
-function Fn: Integer; begin Result := 0; end;
-var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
-const K = 5;
-begin
-  P := @Self;
-end.
-=~ p05_addr_48.dpr(12) E2003 Undeclared identifier: 'Self'
 
 ### p05_addr_50
 @@ p05_addr_50.dpr
@@ -2908,28 +2734,6 @@ begin
 end.
 == p07_files_41.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_41.dpr(5) E2054 Illegal type in Write/Writeln statement
-
-### p07_files_44
-@@ p07_files_44.dpr
-program p07_files_44;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Write(FT, I:5:2);
-end.
-== p07_files_44.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_44.dpr(5) E2054 Illegal type in Write/Writeln statement
-
-### p07_files_46
-@@ p07_files_46.dpr
-program p07_files_46;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Write(FT, S:'a');
-end.
-== p07_files_46.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_46.dpr(5) E2008 Incompatible types
 
 ### p07_files_48
 @@ p07_files_48.dpr
@@ -4153,7 +3957,7 @@ begin
   New(P);
   P^ := TR.Create(1);
 end.
-=~ r05v_ctor.dpr(7) E2008 Incompatible types
+== r05v_ctor.dpr(7) E2008 Incompatible types
 == r05v_ctor.dpr(11) E2064 Left side cannot be assigned to
 !! r05v_ctor.dpr(7) E2029
 

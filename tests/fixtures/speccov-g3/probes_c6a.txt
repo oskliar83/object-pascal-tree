@@ -1339,3 +1339,10 @@ program c611_proc_with_colon_type;
 procedure P: Integer; begin end;
 begin end.
 == c611_proc_with_colon_type.dpr(2) E2025 Procedure cannot have a result type
+
+### c611_proc_result_assign -H-
+@@ c611_proc_result_assign.dpr
+program c611_proc_result_assign;
+procedure P; begin Result := 1; end;
+begin end.
+== c611_proc_result_assign.dpr(2) E2003 Undeclared identifier: 'Result'

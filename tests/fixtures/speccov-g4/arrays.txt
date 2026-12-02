@@ -3021,6 +3021,7 @@ const
   CB: array[0..2] of Integer = (1, 2);
 begin
 end.
+== a06b_const.dpr(4) E2072 Number of elements (2) differs from declaration (3)
 
 ### a06c_const
 @@ a06c_const.dpr
@@ -3030,6 +3031,7 @@ const
   CC: array[0..1] of Integer = (1, 2, 3);
 begin
 end.
+== a06c_const.dpr(4) E2072 Number of elements (3) differs from declaration (2)
 
 ### a06d_const
 @@ a06d_const.dpr
@@ -3039,6 +3041,7 @@ const
   CF: array[0..1, 0..1] of Integer = ((1, 2), (3));
 begin
 end.
+== a06d_const.dpr(4) E2072 Number of elements (1) differs from declaration (2)
 
 ### a06g_const
 @@ a06g_const.dpr
@@ -3077,6 +3080,7 @@ const
   CV: array[0..2] of Integer = (1, 2, 3, 4);
 begin
 end.
+== a06n_const.dpr(4) E2072 Number of elements (4) differs from declaration (3)
 
 ### a06p_const
 @@ a06p_const.dpr
@@ -3186,6 +3190,7 @@ program a07_typed_const_err;
 const A: array[0..2] of Integer = (1, 2, 3, 4);
 begin
 end.
+== a07_typed_const_err.dpr(2) E2072 Number of elements (4) differs from declaration (3)
 
 ### a07b_typed_const_err
 @@ a07b_typed_const_err.dpr
@@ -3193,6 +3198,7 @@ program a07b_typed_const_err;
 const A: array[0..2] of Integer = (1, 2);
 begin
 end.
+== a07b_typed_const_err.dpr(2) E2072 Number of elements (2) differs from declaration (3)
 
 ### a07g_typed_const_err
 @@ a07g_typed_const_err.dpr
@@ -3802,3 +3808,12 @@ type T = array[False..True] of Integer; U = array[True..False] of Integer;
 begin
 end.
 == a01t_decl_bool.dpr(2) E2011 Low bound exceeds high bound
+
+### a07c_typed_const_err
+@@ a07c_typed_const_err.dpr
+program a07c_typed_const_err;
+var V: Integer;
+const A: array[0..1] of Integer = (V, 2);
+begin
+end.
+== a07c_typed_const_err.dpr(3) E2026 Constant expression expected

@@ -3041,3 +3041,67 @@ program X;
     if F then ;
   end.
 == c531_cond_record_noimplicit.dpr(5) E2012 Type of expression must be BOOLEAN
+
+### c511_result_in_main -H-
+@@ c511_result_in_main.dpr
+program c511_result_in_main;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+begin
+  Result := 1;
+end.
+== c511_result_in_main.dpr(26) E2003 Undeclared identifier: 'Result'
+
+### c564_label_not_set -H-
+@@ c564_label_not_set.dpr
+program c564_label_not_set;
+label L1;
+begin
+  goto L1;
+end.
+== c564_label_not_set.dpr(2) E2074 Label declared and referenced, but not set: 'L1'
+
+### c564_label_set_twice -H-
+@@ c564_label_set_twice.dpr
+program c564_label_set_twice;
+label L1;
+begin
+  L1: Writeln(1);
+  L1: Writeln(2);
+end.
+== c564_label_set_twice.dpr(5) E2073 Label already defined: 'L1'
+
+### c564_goto_out_of_routine -H-
+@@ c564_goto_out_of_routine.dpr
+program c564_goto_out_of_routine;
+label L1;
+procedure P;
+begin
+  goto L1;
+end;
+begin
+  P;
+  L1: ;
+end.
+== c564_goto_out_of_routine.dpr(5) E2093 Label 'L1' is not declared in current procedure

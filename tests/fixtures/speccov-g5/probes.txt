@@ -19390,3 +19390,15 @@ begin
   TA.Destroy;
 end.
 == p.dpr(6) E2076 This form of method call only allowed for class methods or constructor
+
+### c11_self_unit_level
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  Writeln(Self);
+end;
+
+begin
+end.
+== p.dpr(4) E2003 Undeclared identifier: 'Self'

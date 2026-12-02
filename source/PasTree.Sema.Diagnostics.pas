@@ -348,6 +348,19 @@ const
   // An instance field named through its type (11.3.1, 4.11.1).
   SE2096_MethodIdentExpected = 'E2096 Method identifier expected';
   SE2372_IdentifierExpected = 'E2372 Identifier expected';
+  // The heap intrinsics' arguments (20.7.1).
+  SE2255_NewDynArray =
+    'E2255 New not supported for dynamic arrays - use SetLength';
+  // A typed constant's aggregate against its type (3.2.2, 8.1.1).
+  SE2072_ElementCount =
+    'E2072 Number of elements (%d) differs from declaration (%d)';
+  SE2083_FieldOrder =
+    'E2083 Order of fields in record constant differs from declaration';
+  // A routine's label table (5.6.4).
+  SE2073_LabelDefined = 'E2073 Label already defined: ''%s''';
+  SE2074_LabelNotSet =
+    'E2074 Label declared and referenced, but not set: ''%s''';
+  SE2093_LabelNotHere = 'E2093 Label ''%s'' is not declared in current procedure';
   SE2088_VariableNameExpected = 'E2088 Variable name expected';
   SE2194_ThreadVarInit = 'E2194 Cannot initialize thread local variables';
   // The attribute class's name as declared, unquoted (dcc64 37.0).

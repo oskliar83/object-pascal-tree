@@ -6627,6 +6627,84 @@ type
     end;
   end;
 
+  // The routine, literal or main block ANode belongs to.
+  function OwnerOf(ANode: Integer): Integer;
+  begin
+    Result := ANode;
+    while (Result <> NIL_NODE) and
+          not (KindOf(Result) in [nkRoutine, nkAnonMethod]) do
+      Result := FTree.Nodes[Result].Parent;
+  end;
+
+  // 5.6.4: a label's table is its routine's (or the main block's). Set
+  // twice in it: E2073 at each setting after the first; a `goto` to it from
+  // a routine nested in it: E2093 at the goto; referenced in it and never
+  // set: E2074 at its declaration. Labels told by their binding (an
+  // identifier label declared in a `label` section); dcc64 37.0, 2026-12-02.
+  procedure CheckLabelTable(const AGotos, ALabels: TArray<Integer>);
+  var
+    LFirst: TArray<Integer>;   // per label symbol: its first setting's token
+    LUsed: TArray<Boolean>;    // per label symbol: a goto in its own block
+    LNode, LName, LSym, LDeclOwner: Integer;
+
+    function LabelSym(AName: Integer): Integer;
+    begin
+      Result := NIL_SYM;
+      if (AName = NIL_NODE) or (KindOf(AName) <> nkIdent) or
+         (AName > High(FModel.RefMap)) then
+        Exit;
+      Result := FModel.RefMap[AName];
+      if (Result <> NIL_SYM) and ((FModel.Symbols[Result].Kind <> skLabel) or
+         (FModel.Symbols[Result].DeclNode = NIL_NODE)) then
+        Result := NIL_SYM;
+    end;
+
+  begin
+    if (AGotos = nil) and (ALabels = nil) then
+      Exit;
+    SetLength(LFirst, FModel.SymCount);
+    SetLength(LUsed, FModel.SymCount);
+    for LSym := 0 to High(LFirst) do
+      LFirst[LSym] := -1;
+    // The settings in the label's own block, the first by its position.
+    for LNode in ALabels do
+    begin
+      LName := FirstChild(LNode);
+      LSym := LabelSym(LName);
+      if (LSym = NIL_SYM) or (OwnerOf(LNode) <>
+         OwnerOf(FModel.Symbols[LSym].DeclNode)) then
+        Continue;
+      if (LFirst[LSym] < 0) or
+         (FTree.Nodes[LNode].FirstToken < LFirst[LSym]) then
+        LFirst[LSym] := FTree.Nodes[LNode].FirstToken;
+    end;
+    for LNode in ALabels do
+    begin
+      LName := FirstChild(LNode);
+      LSym := LabelSym(LName);
+      if (LSym <> NIL_SYM) and (LFirst[LSym] >= 0) and
+         (FTree.Nodes[LNode].FirstToken > LFirst[LSym]) and
+         (OwnerOf(LNode) = OwnerOf(FModel.Symbols[LSym].DeclNode)) then
+        Report(LName, 'E2073', Format(SE2073_LabelDefined, [NodeText(LName)]));
+    end;
+    for LNode in AGotos do
+    begin
+      LName := FirstChild(LNode);
+      LSym := LabelSym(LName);
+      if LSym = NIL_SYM then
+        Continue;
+      LDeclOwner := OwnerOf(FModel.Symbols[LSym].DeclNode);
+      if OwnerOf(LNode) = LDeclOwner then
+        LUsed[LSym] := True
+      else
+        Report(LNode, 'E2093', Format(SE2093_LabelNotHere, [NodeText(LName)]));
+    end;
+    for LSym := 0 to High(LUsed) do
+      if LUsed[LSym] and (LFirst[LSym] < 0) then
+        Report(FModel.Symbols[LSym].DeclNode, 'E2074',
+          Format(SE2074_LabelNotSet, [FModel.Symbols[LSym].Name]));
+  end;
+
 var
   LIdx, LCount, LGoto, LLabel, LGotoOwner, LLabelOwner, I: Integer;
   LGotos, LLabels: TArray<Integer>;
@@ -6650,6 +6728,7 @@ begin
         if FirstChild(LIdx) <> NIL_NODE then
           LLabels := LLabels + [LIdx];
     end;
+  CheckLabelTable(LGotos, LLabels);
   if (LGotos = nil) or (LLabels = nil) then
     Exit;
   SetLength(LReported, Length(LLabels));

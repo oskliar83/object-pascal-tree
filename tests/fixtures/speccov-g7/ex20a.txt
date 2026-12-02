@@ -4595,3 +4595,171 @@ begin
 end.
 
 == p.dpr(41) E2011 Low bound exceeds high bound
+
+### h_new_int codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(GI);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types
+
+### h_new_nil codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(nil);
+end;
+begin
+end.
+
+== p.dpr(13) E2064 Left side cannot be assigned to
+
+### h_new_literal codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+New(5);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types
+
+### h_getmem_int codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GetMem(GI, 10);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types
+
+### h_getmem_noargs codes=E2035,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+GetMem(GPtr);
+end;
+begin
+end.
+
+== p.dpr(13) E2035 Not enough actual parameters
+
+### h_freemem_literal codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+FreeMem(5);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types
+
+### h_reallocmem_int codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+ReallocMem(GI, 20);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types
+
+### h_dispose_int codes=E2036,E2010,E2250,E2064,E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+type
+  PInt = ^Integer;
+  PRec = ^TRecS;
+  TRecS = record S: string; end;
+  PObj = ^TObjX;
+  TObjX = object constructor Init; destructor Done; end;
+constructor TObjX.Init; begin end;
+destructor TObjX.Done; begin end;
+var GP: PInt; GR: PRec; GO: PObj; GPtr: Pointer; GI: Integer;
+procedure P;
+begin
+Dispose(GI);
+end;
+begin
+end.
+
+== p.dpr(13) E2008 Incompatible types

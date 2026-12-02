@@ -10713,3 +10713,256 @@ begin
   New(PP); New(PP^); PP^^.X := 1; Writeln(PP^^.X); Dispose(PP^); Dispose(PP);
   Dispose(nil); FreeMem(nil);
 end.
+
+### c4_cov2_valid_consts rtl
+@@ M.dpr
+program M;
+type
+  TE = (ea, eb, ec);
+  R = record X, Y: Integer; end;
+  RV = record Z: Integer; case K: Boolean of True: (A: Integer); False: (B: Byte; C: Byte); end;
+  TArr = array[0..1] of Integer;
+  PInt = ^Integer;
+const
+  K1 = 5;
+  A1: array[0..2] of Integer = (1, 2, K1);
+  A2: array[TE] of string = ('a', 'b', 'c');
+  A3: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  A4: array[0..0] of Integer = (1);
+  A5: array[0..1] of TArr = ((1, 2), (3, 4));
+  A6: array[0..2] of Char = 'abc';
+  A7: array[Boolean] of R = ((X: 1; Y: 2), (Y: 3));
+  C1: R = (X: 1);
+  C2: RV = (Z: 1; K: False; B: 1; C: 2);
+  C3: RV = (Z: 1; A: 5);
+  C4: R = ();
+var
+  G: Integer;
+  GP: PInt = @G;
+  GA: array[0..1] of Integer = (1, 2);
+function F: Integer;
+  procedure N; begin Result := 1; end;
+begin
+  N;
+end;
+procedure Q;
+label L1, L2;
+begin
+  goto L2;
+  L1: Writeln(1);
+  L2: if G = 0 then goto L1;
+end;
+begin
+  Writeln(A1[0], A2[ea], A3[0, 0], A4[0], A5[0][0], A6, A7[True].X, C1.X, C2.Z, C3.A, C4.X);
+  Writeln(F, GP^, GA[0]);
+  Q;
+end.
+
+### c2_enum_typed_const_array rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c);
+const N: array[TE] of string = ('A', 'B', 'C');
+const M: array[TE] of string = ('A', 'B');
+begin
+end.
+== M.dpr(4) E2004 Identifier redeclared: 'M'
+== M.dpr(4) E2072 Number of elements (2) differs from declaration (3)
+
+### c2_enum_typed_const_array_over rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+const N: array[TE] of string = ('A', 'B', 'C');
+begin
+end.
+== M.dpr(3) E2072 Number of elements (3) differs from declaration (2)
+
+### c2_compat_assign_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin Result := 1; end;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'Result'
+
+### c3_var_init_array_short rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_var_init_array_long rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2, 3, 4);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (4) differs from declaration (3)
+
+### c3_const_addr rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A = @V;
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_const_typed_array_short rtl
+@@ M.dpr
+program M;
+const A: array[0..2] of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_const_typed_array_long rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2, 3);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (3) differs from declaration (2)
+
+### c3_const_typed_array_open_nonconst rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..1] of Integer = (1, V);
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_const_typed_record_dup_field rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (X: 1; X: 2; Y: 3);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_order rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (Y: 1; X: 2);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_variant_both rtl
+@@ M.dpr
+program M;
+type R = record case Boolean of True: (A: Integer); False: (B: Byte); end;
+const C: R = (A: 5; B: 1);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_scope_self_outside rtl
+@@ M.dpr
+program M;
+begin
+  Self := nil;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Self'
+
+### c3_scope_result_outside rtl
+@@ M.dpr
+program M;
+begin
+  Result := 1;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Result'
+
+### c3_scope_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P;
+begin
+  Result := 1;
+end;
+begin
+end.
+== M.dpr(4) E2003 Undeclared identifier: 'Result'
+
+### c4_cov2_valid_write rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; S: string; C: Char; B: Boolean; V: Variant; W: Word; Cu: Currency; E: Extended;
+begin
+  I := 1; D := 1; S := 'a'; C := 'b'; B := True; V := 1; W := 2; Cu := 3; E := 4;
+  Writeln(I:5, D:5:2, S:3, C:2, B:4, V, W:I, Cu:6:2, E:1:W);
+  Write(D:I:W, I:W);
+end.
+
+### c4_write_width_nonint rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; S: string;
+begin
+  Writeln(I:D);
+  Writeln(I:S);
+  Writeln(I:'a');
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
+== M.dpr(6) E2008 Incompatible types
+
+### c4_write_width_real_literal rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5.5);
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_write_decimals_on_int rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5:2);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_string rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  Writeln(S:5:2);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_bool rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  Writeln(B:5); Writeln(B:5:1);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_char rtl
+@@ M.dpr
+program M;
+var C: Char;
+begin
+  Writeln(C:5); Writeln(C:5:1);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_width_on_variant rtl
+@@ M.dpr
+program M;
+var V: Variant;
+begin
+  Writeln(V:5); Writeln(V:5:2);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
