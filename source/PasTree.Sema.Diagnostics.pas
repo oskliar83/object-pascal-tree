@@ -193,6 +193,8 @@ const
   // The flow-control statements' limits (5.6, 5.6.4, 18.2.1). E2127 names
   // the goto's label.
   SE2097_BreakOutsideLoop = 'E2097 BREAK or CONTINUE outside of loop';
+  SE2075_InheritedOutsideMethod = 'E2075 This form of method call only ' +
+    'allowed in methods of derived types';
   SE2025_ProcedureResultType = 'E2025 Procedure cannot have a result type';
   SE2126_ExitFromFinally =
     'E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause';
@@ -306,13 +308,12 @@ const
     'E2239 Default parameter ''%s'' must be by-value or const';
   SE2268_NoDefaultForType =
     'E2268 Parameters of this type cannot have default values';
-  // A `uses` name with no SOURCE on any search path. dcc's own code, but its
-  // wording is "Unit not found: 'X' or binary equivalents (.dcu)" because the
-  // compiler accepts a precompiled unit; a source analyzer cannot, so the
-  // message says source explicitly. That difference is real and not cosmetic:
-  // a library shipped as .dcu only builds fine and is still unanalyzable here.
-  SF1027_UnitSourceNotFound =
-    'F1027 Unit not found: ''%s'' (no source on the search path)';
+  // A `uses` name no step resolves: dcc's `F2613 Unit 'X' not found.` (1.2.2;
+  // dcc64 37.0 - F1027 is said of System alone), the text adding that no
+  // source is on the search path: a library shipped as .dcu only builds fine
+  // and is still unanalyzable here.
+  SF2613_UnitNotFound =
+    'F2613 Unit ''%s'' not found (no source on the search path)';
   // The same F1027 when the search path HAS the unit compiled but the .dcu
   // reader could not read it (a compiler version it does not know, a
   // record it cannot follow): the message names that, because "no source"
@@ -504,7 +505,7 @@ begin
     dcInconsistentIndentChars:
       begin
         ACode := 'E2657';
-        AMsg := 'E2657 Inconsistent indentation characters in multiline string';
+        AMsg := 'E2657 Inconsistent indent characters';   // dcc's text (B.6.3)
       end;
   else
     ACode := 'E2029';

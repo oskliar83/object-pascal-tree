@@ -38998,3 +38998,40 @@ begin
 end.
 == fx2_flow_deleted.dpr(14) W1036 Variable 'P' might not have been initialized
 == fx2_flow_deleted.dpr(32) W1036 Variable 'P' might not have been initialized
+
+### ip01
+@@ ip01.dpr
+program ip01;
+{$APPTYPE CONSOLE}
+procedure A1;
+var V: Integer;
+begin
+  V := V + 1;
+  Writeln(V);
+end;
+procedure A2;
+var V: Integer;
+begin
+  Inc(V);
+  Writeln(V);
+end;
+procedure A3;
+var V, W: Integer;
+begin
+  W := 5;
+  V := V + W;
+  if W > 0 then
+    Writeln(W);
+  Writeln(V);
+end;
+label L;
+begin
+  A1; A2; A3;
+  goto L;
+  var X := 1;
+  L: Writeln(X);
+end.
+== ip01.dpr(7) W1036 Variable 'V' might not have been initialized
+== ip01.dpr(13) W1036 Variable 'V' might not have been initialized
+== ip01.dpr(22) W1036 Variable 'V' might not have been initialized
+== ip01.dpr(30) W1036 Variable 'X' might not have been initialized

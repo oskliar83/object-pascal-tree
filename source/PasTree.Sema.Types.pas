@@ -9101,6 +9101,23 @@ var
   LLeft, LRight, LL, LR: Integer;
   LOp: TPasTokenKind;
   LAns: TSemaOpAnswer;
+
+  // A PChar / PAnsiChar operand: with a Char it is pointer arithmetic
+  // (`P + 'x'`, 4.2.1), not the E2008 of a Char literal.
+  function CharPtrOperand(ASym, ANode: Integer): Boolean;
+  var
+    LF: TSemaOpFacts;
+    LP: Integer;
+  begin
+    Result := False;
+    if CatOf(ASym) <> tcPointer then
+      Exit;
+    if ConvKindSym(ASym, ANode, True, LF) in [cnkPChar, cnkPAnsiChar] then
+      Exit(True);
+    LP := PointeeSym(ASym);
+    Result := (LP <> NIL_SYM) and (CatOf(LP) = tcChar);
+  end;
+
 begin
   LLeft := Child(N);
   LRight := Sib(LLeft);
@@ -9150,7 +9167,20 @@ begin
     // E2010 naming the string's type first, whatever the operator and the
     // order (`'ab' + 1`, `I xor S`); any other scalar mismatch is E2008
     // under `+` (`I + True`, `Ch + I`) and E2015 under the rest (audit E3-21).
-    if (CatOf(LL) in CScalar) and (CatOf(LR) in CScalar) then
+    // A one-character literal is a Char here, not a string: `'a' + I`, `I
+    // + 'a'`, `'a' + True`, `'a' + 1.5`, `'a' + nil`, `'a' + P` are E2008,
+    // where `'ab' + I` is the E2010 (spec 4.2.1, dcc64 37.0, 2026-12-02,
+    // cov-g2 c4_str_concat_*).
+    if (LOp = tkPlus) and
+       ((IsCharLiteralExpr(T, LLeft) and not (CatOf(LR) in [tcString,
+         tcChar])) or
+        (IsCharLiteralExpr(T, LRight) and not (CatOf(LL) in [tcString,
+         tcChar]))) and
+       (CatOf(LL) in CScalar + [tcNil, tcPointer]) and
+       (CatOf(LR) in CScalar + [tcNil, tcPointer]) and
+       not CharPtrOperand(LL, LLeft) and not CharPtrOperand(LR, LRight) then
+      Diag('E2008', SE2008_IncompatibleTypes, N)
+    else if (CatOf(LL) in CScalar) and (CatOf(LR) in CScalar) then
     begin
       if (CatOf(LL) = tcString) and
          (CatOf(LR) in [tcInteger, tcFloat, tcBoolean]) then

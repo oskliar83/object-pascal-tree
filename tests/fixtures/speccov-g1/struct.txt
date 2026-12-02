@@ -305,8 +305,6 @@ uses System.SysUtils;
 begin end.
 
 ### prog-uses-unknown-unit
-known: semerr
-bug: 20-uses-clause-errors
 kind: program
 dcc: F2613
 ---
@@ -349,8 +347,6 @@ uses System.SysUtils
 begin end.
 
 ### prog-uses-in-clause-missing-file
-known: semerr
-bug: 20-uses-clause-errors
 kind: program
 dcc: F2613
 ---

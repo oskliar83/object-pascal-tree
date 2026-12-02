@@ -6192,7 +6192,7 @@ begin
     GProj.AnalyzeProject(TPath.Combine(LDir, 'NaP.dpr'));
     LM := ModelByName('nap');
     Ok('non-ASCII fold: a used unit named in another case is found',
-      (LM <> nil) and (DiagCount(LM, 'F1027') = 0));
+      (LM <> nil) and (DiagCount(LM, 'F2613') = 0));
     Ok('non-ASCII fold: A-umlaut, Cyrillic, a define and a qualified ' +
       'member bind in another case - only the final sigma and Kelvin rows ' +
       'stay E2003',
@@ -7010,7 +7010,7 @@ end;
 
 { A unit whose source is on the path but whose load raises - here a file held
   open exclusively, so the read is EInOutError - is LoadFailures' row on every
-  route, and its importer's F1027 says the source is there and what stopped it
+  route, and its importer's F2613 says the source is there and what stopped it
   instead of "no source on the search path" (audit B3-22, B3-23). }
 procedure TestLoadFailures;
 var
@@ -7069,7 +7069,7 @@ begin
     GProj.AnalyzeProject(TPath.Combine(LDir, 'LfApp.dpr'));
     Ok('load failure: readable, nothing is listed and nothing reported',
       (Length(GProj.LoadFailures) = 0) and
-      (DiagCount(ModelByName('lfapp'), 'F1027') = 0));
+      (DiagCount(ModelByName('lfapp'), 'F2613') = 0));
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -7140,8 +7140,8 @@ begin
     LOk := GProj.AnalyzeModuleOnly(LUnitA);
     Ok('sm runs: a unit created on disk after the build is taken in [' +
       GProj.StageTimings + ']', LOk and (MidByName('srb') >= 0));
-    Ok('sm runs: ...its importer binds it, no F1027, its own E2003 back',
-      (DiagCount(ModelByName('sra'), 'F1027') = 0) and
+    Ok('sm runs: ...its importer binds it, no F2613, its own E2003 back',
+      (DiagCount(ModelByName('sra'), 'F2613') = 0) and
       DiagHasText(ModelByName('sra'), 'E2003', 'Undecl1') and
       CrossRefTo(ModelByName('sra'), 'PB', 'PB'));
     Ok('sm runs: ...the project is the one a fresh build makes',
@@ -7230,7 +7230,7 @@ begin
       'the pinned units - one model each',
       (ModelCountByName('acme.forms') = 1) and
       (ModelCountByName('acme.foo.bar') = 1) and
-      (DiagCount(ModelByName('psu'), 'F1027') = 0) and
+      (DiagCount(ModelByName('psu'), 'F2613') = 0) and
       (DiagCount(ModelByName('psu'), 'E2003') = 0));
   finally
     GProj.Free;
@@ -7868,7 +7868,7 @@ begin
       MidByName('pbinc') >= 0);
     Ok('bad path text: the program resolves all three',
       (MidByName('pbapp') >= 0) and
-      (DiagCount(ModelByName('pbapp'), 'F1027') = 0) and
+      (DiagCount(ModelByName('pbapp'), 'F2613') = 0) and
       (DiagCount(ModelByName('pbapp'), 'E2003') = 0));
   finally
     FreeAndNil(GProj);
@@ -13292,13 +13292,13 @@ begin
     LM := ModelByName('ctp');
     Ok('consttyping: -members - Bogus2..7 after hinted constants, the' +
       ' inferred var and D[0] reported; F(R1), F(V), F(CDep) take F(string)' +
-      ' clean [' + IntToStr(DiagCount(LM, 'E2003')) + ']',
-      (DiagCount(LM, 'E2003') = 6) and
-      DiagHasText(LM, 'E2003', 'Bogus2') and
-      DiagHasText(LM, 'E2003', 'Bogus3') and
-      DiagHasText(LM, 'E2003', 'Bogus4') and
-      DiagHasText(LM, 'E2003', 'Bogus5') and
-      DiagHasText(LM, 'E2003', 'Bogus6') and
+      ' clean [' + IntToStr(DiagCount(LM, 'E2003')) + '/' +
+      IntToStr(DiagCount(LM, 'E2018')) + ']',
+      // Bogus2..6 qualify a string or an integer and this System has no
+      // helper for either: E2018 (15.3.3, dcc64 37.0, 2026-12-02); D[0] is
+      // a class, its Bogus7 E2003.
+      (DiagCount(LM, 'E2018') = 5) and
+      (DiagCount(LM, 'E2003') = 1) and
       DiagHasText(LM, 'E2003', 'Bogus7'));
   finally
     GProj.Free;
@@ -13525,7 +13525,7 @@ begin
   try
     GProj.AnalyzeProject(TPath.Combine(LDir, 'WrQ.dpr'));
     LM := ModelByName('wrq');
-    Ok('withrecheck: an untyped target''s body is not judged after F1027 [' +
+    Ok('withrecheck: an untyped target''s body is not judged after F2613 [' +
       IntToStr(DiagCount(LM, 'E2010')) + ']', DiagCount(LM, 'E2010') = 0);
   finally
     GProj.Free;
@@ -18385,7 +18385,7 @@ begin
     LSeen.Sort;
     Ok('anon type args: E1012 / E2003 on dcc''s lines alone [' +
       LSeen.CommaText + ']',
-      LSeen.CommaText = '25:E1012,30:E2003,39:E2003');
+      LSeen.CommaText = '25:E1012,30:E2003,39:E2018');
     Ok('anon type args: the anonymous record''s missing field',
       DiagHasText(LM, 'E2003', '''Y'''));
   finally
@@ -21273,6 +21273,145 @@ begin
   end;
 end;
 
+{ Batch 3 / 5 of the coverage round (dcc64 37.0, 2026-12-02; spec 3.3.2, 5,
+  11.2.1, 12.2.5, 13.1.1, 16, 4.2.1), under DccErrorCut and -members: an
+  undeclared name is entered as an error symbol - its later uses are silent,
+  a later declaration in its scope is E2004, unless that row stands at most
+  10 columns after the E2003 on its line (P7); a second complete generic
+  class is E2004 'TA`1' or E2037 naming the first list; E2383 at the second
+  word; a global named by an accessor is E2168; an ancestor named by its
+  forward is E2086; a one-character literal is a Char (E2008); a member of
+  an array or an Integer is E2018; `inherited` outside a method is E2075;
+  `class` before a field is E2123; a class body open at `begin` is the
+  E2029 there. Each line of the fixtures is what dcc64 reports on it. }
+procedure TestCascadeCodes;
+const
+  SYS = 'unit System;'#10'interface'#10'type'#10 +
+    '  TObject = class constructor Create; end;'#10 +
+    '  IInterface = interface end;'#10 +
+    'implementation'#10'constructor TObject.Create; begin end;'#10 +
+    'end.'#10;
+var
+  LDir: string;
+  LM: TPasSemaModel;
+
+  function Run(const AName, ASrc: string): TPasSemaModel;
+  begin
+    TFile.WriteAllText(TPath.Combine(LDir, AName + '.dpr'), ASrc);
+    FreeAndNil(GProj);
+    GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+    GProj.DccErrorCut := True;
+    GProj.ReportUnresolvedMembers := True;
+    GProj.AnalyzeProject(TPath.Combine(LDir, AName + '.dpr'));
+    Result := ModelByName(LowerCase(AName));
+  end;
+
+  procedure Expect(const ATag, ACode, AWant: string);
+  begin
+    Ok(ATag + ': ' + ACode + ' [' + DiagLinesOf(LM, ACode) + ']',
+      DiagLinesOf(LM, ACode) = AWant);
+  end;
+
+begin
+  LDir := FreshDir('pastree_sema_cascadecodes');
+  GProj := nil;
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'), SYS);
+  try
+    LM := Run('CA',
+    'program CA;'#10 +                                                  // 1
+    'var G: Integer;'#10 +                                              // 2
+    'type'#10 +                                                         // 3
+    '  TA<T> = class end;'#10 +                                         // 4
+    '  TA<T> = class end;'#10 +                                         // 5
+    '  TC<T> = class end;'#10 +                                         // 6
+    '  TC<T: class> = class end;'#10 +                                  // 7
+    '  TR = class abstract sealed end;'#10 +                            // 8
+    '  TP = class'#10 +                                                 // 9
+    '    property P: Integer read G;'#10 +                              // 10
+    '  end;'#10 +                                                       // 11
+    '  TF = class;'#10 +                                                // 12
+    '  TD = class(TF) end;'#10 +                                        // 13
+    '  TF = class end;'#10 +                                            // 14
+    'procedure P1;'#10 +                                                // 15
+    'var I: Integer;'#10 +                                              // 16
+    'begin'#10 +                                                        // 17
+    '  I := ''a'' + 1;'#10 +                                            // 18
+    '  I := ''ab'' + 1;'#10 +                                           // 19
+    'end;'#10 +                                                         // 20
+    'procedure P2;'#10 +                                                // 21
+    'var A: array of Byte; I: Integer;'#10 +                            // 22
+    'begin'#10 +                                                        // 23
+    '  I := A.Foo;'#10 +                                                // 24
+    '  I := I.Bar;'#10 +                                                // 25
+    'end;'#10 +                                                         // 26
+    'procedure P4;'#10 +                                                // 27
+    'var X: TQ4;'#10 +                                                  // 28
+    'type TQ4 =                Integer;'#10 +                           // 29
+    'begin'#10 +                                                        // 30
+    'end;'#10 +                                                         // 31
+    'procedure P5;'#10 +                                                // 32
+    'begin'#10 +                                                        // 33
+    '  Y5 := 1;'#10 +                                                   // 34
+    '  Y5 := 2;'#10 +                                                   // 35
+    '  var Y5:                 Integer;'#10 +                           // 36
+    'end;'#10 +                                                         // 37
+    'procedure P6;'#10 +                                                // 38
+    'begin'#10 +                                                        // 39
+    '  inherited;'#10 +                                                 // 40
+    'end;'#10 +                                                         // 41
+    'procedure P7;'#10 +                                                // 42
+    'type A7 = B7; B7 = Integer;'#10 +                                  // 43
+    'begin'#10 +                                                        // 44
+    'end;'#10 +                                                         // 45
+    'begin'#10 +                                                        // 46
+    'end.'#10);                                                         // 47
+    Ok('cascade: CA loaded', Assigned(LM));
+    if not Assigned(LM) then
+      Exit;
+    Expect('cascade', 'E2004', '5 29 36');
+    Ok('cascade: the generic E2004 names TA`1',
+      DiagHasText(LM, 'E2004', '''TA`1'''));
+    Expect('cascade', 'E2037', '7');
+    Ok('cascade: E2037 names the first list',
+      DiagHasText(LM, 'E2037', '''TC<T>'''));
+    Expect('cascade', 'E2383', '8');
+    Expect('cascade', 'E2168', '10');
+    Expect('cascade', 'E2086', '13');
+    Expect('cascade', 'E2008', '18');
+    Expect('cascade', 'E2010', '19');
+    Expect('cascade', 'E2018', '24 25');
+    Expect('cascade', 'E2003', '28 34 43');
+    Expect('cascade', 'E2075', '40');
+    Ok('cascade: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
+      Length(LM.Diags) = 15);
+    LM := Run('CB',
+    'program CB;'#10 +                                                  // 1
+    'type'#10 +                                                         // 2
+    '  TX = class'#10 +                                                 // 3
+    '    class X: Integer;'#10 +                                        // 4
+    '  end;'#10 +                                                       // 5
+    '  TS = class sealed abstract end;'#10 +                            // 6
+    '  TU = class'#10 +                                                 // 7
+    '    Y: Integer;'#10 +                                              // 8
+    'begin'#10 +                                                        // 9
+    'end.'#10);                                                         // 10
+    Ok('cascade: CB loaded', Assigned(LM));
+    if not Assigned(LM) then
+      Exit;
+    Expect('class body', 'E2123', '4');
+    Expect('class body', 'E2383', '6');
+    var LAt9 := False;
+    for var LD in LM.Diags do
+      if (LD.Line = 9) and LD.Msg.Contains('"end" expected') then
+        LAt9 := True;
+    Ok('class body: the open body ends at begin', LAt9);
+  finally
+    FreeAndNil(GProj);
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 { Spec audit block 5, expressions and calls (dcc64 37.0; local/probe-park/
   sa5-exprs - each fixture line is what dcc64 reports on it, the OK lines
   nothing): a Write argument that is an anonymous method literal or a
@@ -21882,13 +22021,13 @@ begin
     // why made a unit look checked and clean when it was neither.
     Ok('D: uses NOT fully resolved', not LD.AllUsesResolved);
     Ok('D: E2003 suppressed', DiagCount(LD, 'E2003') = 0);
-    Ok('D: the missing unit is reported as F1027',
-      DiagCount(LD, 'F1027') = 1);
-    Ok('D: F1027 names the unit that could not be found',
+    Ok('D: the missing unit is reported as F2613',
+      DiagCount(LD, 'F2613') = 1);
+    Ok('D: F2613 names the unit that could not be found',
       (Length(LD.Diags) = 1) and LD.Diags[0].Msg.Contains('NoSuchUnit'));
     // Units whose imports all resolve must stay silent - F1027 is not a
     // per-uses-clause remark, it fires only on an actual failure.
-    Ok('B: no F1027 when every uses resolves', DiagCount(LB, 'F1027') = 0);
+    Ok('B: no F2613 when every uses resolves', DiagCount(LB, 'F2613') = 0);
     // NodeSite over the very `uses` item that failed: hosts need the IMPORT
     // SITE of a unit they could not find, so a closure-health summary row can
     // be clicked through to whoever asked for the unit. `uses NoSuchUnit;` is
@@ -22623,9 +22762,9 @@ begin
     // demo was actually in, so the positive below cannot pass vacuously.
     GProj.AnalyzeDirectory(LDir);
     Ok('defaults: without -NS, legacy imports FAIL',
-      DiagCount(ModelByName('nslegacy'), 'F1027') = 2);
+      DiagCount(ModelByName('nslegacy'), 'F2613') = 2);
     Ok('defaults: without -A, WinTypes/WinProcs FAIL',
-      DiagCount(ModelByName('nsalias'), 'F1027') = 2);
+      DiagCount(ModelByName('nsalias'), 'F2613') = 2);
   finally
     GProj.Free;
   end;
@@ -22638,11 +22777,11 @@ begin
     var LLeg := ModelByName('nslegacy');
     Ok('defaults: NSLegacy loaded', Assigned(LLeg));
     Ok('defaults: `uses Windows` -> Winapi.Windows, `Graphics` -> Vcl.Graphics',
-      DiagCount(LLeg, 'F1027') = 0);
+      DiagCount(LLeg, 'F2613') = 0);
     Ok('defaults: and its uses closure is complete', LLeg.AllUsesResolved);
     var LAl := ModelByName('nsalias');
     Ok('defaults: `uses WinTypes, WinProcs` both alias to Winapi.Windows',
-      Assigned(LAl) and (DiagCount(LAl, 'F1027') = 0) and LAl.AllUsesResolved);
+      Assigned(LAl) and (DiagCount(LAl, 'F2613') = 0) and LAl.AllUsesResolved);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -22972,7 +23111,7 @@ begin
     '  LA := TMyArr.Create(1, 2);'#10 +  // a declared dynamic array
     '  LB := TBytes.Create(1);'#10 +     // the SEEDED one
     '  LA := TMyArr.Create();'#10 +      // no arguments
-    '  LS := TStat.Create(1, 2);'#10 +   // dcc: E2671 - we report the member
+    '  LS := TStat.Create(1, 2);'#10 +   // dcc32 / dcc64 37.0: E2018
     '  LA := LA.Create(1);'#10 +         // a VARIABLE qualifier, likewise
     'end;'#10 +
     'end.'#10);
@@ -22982,10 +23121,13 @@ begin
     GProj.AnalyzeDirectory(LDir);
     var LCF := ModelByName('cfuse');
     Ok('ctorfree: CFUse loaded', Assigned(LCF));
-    // Six left: the record-constrained Free, the two illegal Creates, the
-    // two Frees under a lone `constructor` and its `V.Create`.
+    // Four left: the record-constrained Free, the two Frees under a lone
+    // `constructor` and its `V.Create`. The two illegal Creates over an
+    // array qualifier are E2018 (a type with no members, 2026-12-02).
     Ok('ctorfree: `class` answers TObject and the other kinds do not',
-      DiagCount(LCF, 'E2003') = 6);
+      DiagCount(LCF, 'E2003') = 4);
+    Ok('ctorfree: TStat.Create and LA.Create are E2018',
+      DiagCount(LCF, 'E2018') = 2);
     Ok('ctorfree: the surviving report is the record-constrained Free',
       DiagHasText(LCF, 'E2003', 'Free'));
     var LCreates := 0;
@@ -22994,8 +23136,8 @@ begin
          LCF.Diags[LDi].Msg.Contains('''Create''') then
         Inc(LCreates);
     Ok('ctorfree: a lone `constructor` resolves T.Create - the only Create ' +
-      'reports are the three illegal ones, V.Create among them',
-      LCreates = 3);
+      'E2003 is V.Create',
+      LCreates = 1);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -23333,8 +23475,12 @@ begin
         CrossRefTo(LWN, LOwn, LOwn) and not CrossRefTo(LWN, LOther, LOther));
       Ok(LTag + 'a NativeUInt helper is that integer''s',
         CrossRefTo(LWN, 'TagU', 'TagU'));
-      Ok(LTag + 'the other size''s are E2003 (N.' + LOther +
-        ', the other TagU)', DiagCount(LWN, 'E2003') = 2);
+      // N.<other> stays E2003 - a helper is active for NativeInt's type;
+      // the other TagU's integer has none, so it is E2018 (dcc32 / dcc64
+      // 37.0, 2026-12-02).
+      Ok(LTag + 'the other size''s is E2003 (N.' + LOther +
+        '), the other TagU E2018', (DiagCount(LWN, 'E2003') = 1) and
+        (DiagCount(LWN, 'E2018') = 1));
     finally
       GProj.Free;
     end;
@@ -23948,8 +24094,8 @@ begin
   GProj := TPasSemaProject.Create(pfWin32, [LDir], []);
   try
     GProj.AnalyzeDirectory(LDir);
-    Ok('behindmissing: the missing import is F1027',
-      DiagCount(ModelByName('bmuse'), 'F1027') = 1);
+    Ok('behindmissing: the missing import is F2613',
+      DiagCount(ModelByName('bmuse'), 'F2613') = 1);
     Ok('behindmissing: by default no E2003 behind it',
       DiagCount(ModelByName('bmuse'), 'E2003') = 0);
   finally
@@ -23959,8 +24105,8 @@ begin
   try
     GProj.ReportUndeclaredBehindMissingUnits := True;
     GProj.AnalyzeDirectory(LDir);
-    Ok('behindmissing: switched on, the F1027 stays',
-      DiagCount(ModelByName('bmuse'), 'F1027') = 1);
+    Ok('behindmissing: switched on, the F2613 stays',
+      DiagCount(ModelByName('bmuse'), 'F2613') = 1);
     Ok('behindmissing: ...and the undeclared name is E2003',
       DiagHasText(ModelByName('bmuse'), 'E2003', 'BMUndeclared'));
   finally
@@ -26164,7 +26310,7 @@ begin
     Ok('noancestor: a descendant of an unknowable ancestor is not diagnosed',
       DiagCount(ModelByName('dockuser'), 'E2003') = 0);
     Ok('noancestor: the missing unit itself is still reported',
-      DiagCount(ModelByName('dockbase'), 'F1027') = 1);
+      DiagCount(ModelByName('dockbase'), 'F2613') = 1);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -26362,7 +26508,7 @@ begin
     Ok('module: an unresolvable new import is not a refusal by itself',
       GProj.AnalyzeModuleOnly(TPath.Combine(LDir, 'UnitMB.pas')));
     Ok('module: it reports the missing unit like the full path does',
-      DiagCount(ModelByName('unitmb'), 'F1027') = 1);
+      DiagCount(ModelByName('unitmb'), 'F2613') = 1);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -27240,10 +27386,10 @@ begin
       (MidByName('shfoo') >= 0) and
       SameText(GProj.ModelFile(MidByName('shfoo')),
         TPath.Combine(LDir, 'lib\ShFoo.pas')));
-    Ok('shadow/missing pin: no F1027 in the program or the importer',
+    Ok('shadow/missing pin: no F2613 in the program or the importer',
       (MidByName('shapp') >= 0) and (MidByName('shbar') >= 0) and
-      (DiagCount(ModelByName('shapp'), 'F1027') = 0) and
-      (DiagCount(ModelByName('shbar'), 'F1027') = 0));
+      (DiagCount(ModelByName('shapp'), 'F2613') = 0) and
+      (DiagCount(ModelByName('shbar'), 'F2613') = 0));
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -27279,9 +27425,9 @@ begin
       'unit UsRooted;'#10'interface'#10'procedure RootedHello;'#10 +
       'implementation'#10'procedure RootedHello; begin end;'#10'end.'#10, 1);
     GProj.AnalyzeProject(TPath.Combine(LDir, 'UsApp.dpr'));
-    Ok('unsaved: the program finds its buffer-only unit (no F1027)',
+    Ok('unsaved: the program finds its buffer-only unit (no F2613)',
       (MidByName('usapp') >= 0) and
-      (DiagCount(ModelByName('usapp'), 'F1027') = 0));
+      (DiagCount(ModelByName('usapp'), 'F2613') = 0));
     Ok('unsaved: the buffer-only unit is in the closure, at its own path',
       (MidByName('usnew') >= 0) and
       SameText(GProj.ModelFile(MidByName('usnew')),
@@ -27295,7 +27441,7 @@ begin
       CrossRefTo(ModelByName('usapp'), 'RootedHello', 'RootedHello'));
     Ok('unsaved: an importer without an in-path gets the pinned buffer',
       (MidByName('ususer') >= 0) and
-      (DiagCount(ModelByName('ususer'), 'F1027') = 0) and
+      (DiagCount(ModelByName('ususer'), 'F2613') = 0) and
       CrossRefTo(ModelByName('ususer'), 'NewHello', 'NewHello'));
   finally
     GProj.Free;
@@ -27315,7 +27461,7 @@ begin
       (MidByName('usnew') >= 0) and (MidByName('usrooted') >= 0));
     Ok('unsaved/staged: and the program binds them',
       (MidByName('usapp') >= 0) and
-      (DiagCount(ModelByName('usapp'), 'F1027') = 0) and
+      (DiagCount(ModelByName('usapp'), 'F2613') = 0) and
       CrossRefTo(ModelByName('usapp'), 'NewHello', 'NewHello'));
   finally
     GProj.Free;
@@ -27422,7 +27568,7 @@ begin
       (GProj.ModuleStatus(MidByName('tiondisk')) = msCrossReady) and
       (GProj.ModuleStatus(MidByName('tideep')) = msCrossReady));
     Ok('takein: the program binds the new unit''s routine and its helper',
-      (DiagCount(ModelByName('tiapp'), 'F1027') = 0) and
+      (DiagCount(ModelByName('tiapp'), 'F2613') = 0) and
       (DiagCount(ModelByName('tiapp'), 'E2003') = 0) and
       CrossRefTo(ModelByName('tiapp'), 'OnDiskHello', 'OnDiskHello') and
       CrossRefTo(ModelByName('tiapp'), 'Extra', 'Extra'));
@@ -27492,7 +27638,7 @@ begin
   try
     GProj.AnalyzeProject(LTiApp2);
     Ok('takein/refuse: the early importer reports the unit missing',
-      DiagCount(ModelByName('tilateuser'), 'F1027') = 1);
+      DiagCount(ModelByName('tilateuser'), 'F2613') = 1);
     var LTiCount2 := GProj.ModelCount;
     var LTiSig := ProjSig(GProj);
     GProj.SetBuffer(LTiLate, TI_LATE, 1);
@@ -27505,7 +27651,7 @@ begin
     Ok('takein/refuse: and the project is left exactly as it was',
       (GProj.ModelCount = LTiCount2) and (ProjSig(GProj) = LTiSig));
     Ok('takein/refuse: a rebuild resolves the early importer to it',
-      Pos('tilateuser D F1027',
+      Pos('tilateuser D F2613',
         FreshSig(LTiApp2, [LDir], [LTiLate, LTiApp2], [TI_LATE, TI_APP2_LATE]))
         = 0);
 
@@ -28037,6 +28183,7 @@ begin
   TestInstanceIdentity;
   TestSa4ProgramRules;
   TestSa5Exprs;
+  TestCascadeCodes;
 
   if GCounter.Finish('SemaProjectSmoke') then
     ExitCode := 1;

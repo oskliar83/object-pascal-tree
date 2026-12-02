@@ -9075,9 +9075,9 @@ begin
       // 3789-unit project were exactly this).
       Ok('project: namespace prefix on a DOTTED name',
         GNav.ModelIdOf(TPath.Combine(LDir, 'Wide.Deep.NavX.pas')) >= 0);
-      Ok('project: no false F1027 for the dotted namespaced name',
+      Ok('project: no false F2613 for the dotted namespaced name',
         DiagCount(GProj.Model(GNav.ModelIdOf(
-          TPath.Combine(LDir, 'NavMain.dpr'))), 'F1027') = 0);
+          TPath.Combine(LDir, 'NavMain.dpr'))), 'F2613') = 0);
       // Nav INSIDE the dependency NavB - the reported-bug shape (clicking
       // TSynCustomHighlighter inside a dependency unit did nothing).
       GMidB := GNav.ModelIdOf(TPath.Combine(LDir, 'NavB.pas'));

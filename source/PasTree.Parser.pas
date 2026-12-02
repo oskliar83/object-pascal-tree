@@ -284,6 +284,8 @@ type
     function ParseDirectiveRun(AOwner: Integer; AHints: Boolean): Integer;
     function ParseClassLike(AHeadKind: TPasTokenKind): Integer;
     procedure ParseMemberList(AOwner: Integer);
+    // Does a diagnostic stand at or after the visible token ATok?
+    function ErrorSince(ATok: Integer): Boolean;
     procedure ParseVariantPart(AOwner: Integer);
     procedure ParseFieldList(AOwner: Integer;
       const ATerminators: array of TPasTokenKind);
@@ -3127,6 +3129,7 @@ function TPasParser.ParseClassLike(AHeadKind: TPasTokenKind): Integer;
 var
   LKind: TPasNodeKind;
   LIsHelper, LAbstract, LSealed: Boolean;
+  LPair: Integer;
 begin
   case AHeadKind of
     tkRecord: LKind := nkRecordType;
@@ -3151,6 +3154,7 @@ begin
   // member's name - `record abstract: Integer; end` compiles.
   LAbstract := False;
   LSealed := False;
+  LPair := -1;
   if LKind in [nkClassType, nkObjectType] then
     while IsWord('abstract') or IsWord('sealed') do
     begin
@@ -3158,6 +3162,8 @@ begin
         LAbstract := True
       else
         LSealed := True;
+      if LAbstract and LSealed and (LPair < 0) then
+        LPair := FPos;   // the word completing the pair: dcc's E2383 there
       MarkContextKeyword;   // color 'abstract' / 'sealed'
       Next;
     end;
@@ -3171,7 +3177,12 @@ begin
   else
   begin
     if LAbstract and LSealed then
-      Error('ABSTRACT and SEALED cannot be used together');   // dcc: E2383
+    begin
+      // E2383 at the word that completes the pair (12.2.4, dcc64 37.0,
+      // 2026-12-02, cov-g5 06).
+      ErrorAt(LPair, 'ABSTRACT and SEALED cannot be used together');
+      FDiags[FDiagCount - 1].Code := 'E2383';
+    end;
     if LAbstract then
       FB.AddFlag(Result, nfAbstract);
     if LSealed then
@@ -3269,6 +3280,19 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
+function TPasParser.ErrorSince(ATok: Integer): Boolean;
+var
+  LIdx: Integer;
+begin
+  for LIdx := FDiagCount - 1 downto 0 do
+    // the field-placement rows themselves are no syntax error: dcc reports
+    // each misplaced list of one type (spec 11.1.2)
+    if (FDiags[LIdx].VisIndex >= ATok) and (FDiags[LIdx].Code <> 'E2169') and
+       (FDiags[LIdx].Code <> 'E2599') then
+      Exit(True);
+  Result := False;
+end;
+
 procedure TPasParser.ParseMemberList(AOwner: Integer);
 var
   LVis, LNode, LSavedBody: Integer;
@@ -3306,6 +3330,15 @@ begin
   try
   while not (CurKind in [tkEnd, tkEndOfFile]) do
   begin
+    // A `begin` is no member and starts none: the body was never closed,
+    // and dcc says `'END' expected but 'BEGIN' found` there and reads the
+    // block that follows as what it is - `type T = record X: Integer;` then
+    // `begin end.` is that one error (9.1.1, dcc64 37.0, 2026-12-02, cov-g4
+    // r02g). The caller's `end` expectation reports it. Not `begin:`, a
+    // field written with the reserved word, which dcc reads on as a field
+    // list (cov-g4 r02n).
+    if (CurKind = tkBegin) and (PeekKind(1) <> tkColon) then
+      Break;
     // Visibility sections (11.2.1), incl. strict and legacy automated.
     // A bare visibility word in member position IS a section marker: a
     // field genuinely named `private` must be written `&private`, and the
@@ -3316,6 +3349,17 @@ begin
     // spec audit g4 RVis2).
     LStrict := IsWord('strict') and (FPos < FLast) and
       (VisLevel(FPos + 1) > 0);
+    // `strict` before anything but a visibility word is E2375 at that
+    // token: in member position the word is always the prefix, never a
+    // field's name (`strict: Integer`, `strict end`, `strict A: Integer`;
+    // 11.2.1, dcc64 37.0, 2026-12-02, cov-g5 81). Only `strict` is read.
+    if IsWord('strict') and not LStrict and (FPos < FLast) then
+    begin
+      Next;
+      ErrorAt(FPos, 'PRIVATE or PROTECTED expected');
+      FDiags[FDiagCount - 1].Code := 'E2375';
+      Continue;
+    end;
     if LStrict or ((CurKind = tkIdentifier) and (VisLevel(FPos) > 0)) then
     begin
       LVis := FB.AddNode(nkVisibility, NIL_NODE, FPos);
@@ -3386,8 +3430,12 @@ begin
             end
             else
             begin
-              Error('class member expected');
+              // E2123 at the token after `class` (`class class procedure`,
+              // `class A: Integer`, `class end`; 15.1, dcc64 37.0,
+              // 2026-12-02, cov-g5 82).
               Next;
+              ErrorAt(FPos, 'PROCEDURE, FUNCTION, PROPERTY, or VAR expected');
+              FDiags[FDiagCount - 1].Code := 'E2123';
             end;
           end;
         end;
@@ -3441,7 +3489,14 @@ begin
           // A field list in a helper is E2599 (15.3.1); after a method or a
           // property in a class, record or object body E2169 (11.1.2) - one
           // report at the list's first name, the fields read as written.
-          if FMemberBody = 2 then
+          // Not once a syntax error stands in the type (from its first
+          // token): dcc leaves the declaration at that error (spec 5, "An
+          // error ends the construct"; `record helper for array of Integer
+          // end` is the E2029 alone, dcc64 37.0, cov-g6 58).
+          if ((FMemberBody = 2) or (LAfterMember and (FMemberBody = 1))) and
+             ErrorSince(FB.FirstTokenOf(AOwner)) then
+            // the field list is read, unreported
+          else if FMemberBody = 2 then
             ErrorCode('E2599', 'Field definition not allowed in helper type',
               NIL_NODE)
           else if LAfterMember and (FMemberBody = 1) then

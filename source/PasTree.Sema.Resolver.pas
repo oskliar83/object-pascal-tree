@@ -160,6 +160,8 @@ type
     // collect
     procedure MarkDeclName(ANode, ASym: Integer);
     procedure ReportRedeclared(ADeclNode: Integer);
+    // A generic parameter list's text without blanks, `<` and `>` included.
+    function GenericListText(AGen: Integer): string;
     procedure ReportOpenForwards(ASection: Integer);
     { A parameter list's names, each nkParam declared into AScope, which is
       the list's own scope too (a climb from inside it lands there). }
@@ -315,6 +317,15 @@ type
       const AFlowHead: TPasFlowHeadFunc); static;
   end;
 
+{ Is the nkInherited node AInherited outside every method - in a plain
+  routine (and the routines nested in it), or the main block? dcc's E2075
+  there, whatever follows the word (12.1.2; dcc64 37.0, 2026-12-02, cov-g5
+  02 / 32): a routine nested in a method, an anonymous method in one and a
+  record's method are inside. A method is told by its qualified name, or a
+  name that did not parse (nothing said then). }
+function PasInheritedOutsideMethod(const ATree: TPasTree;
+  AInherited: Integer): Boolean;
+
 implementation
 
 uses
@@ -324,6 +335,41 @@ uses
   PasTree.Sema.Builtins,
   PasTree.Sema.Diagnostics,
   PasTree.Sema.Types;
+
+function PasInheritedOutsideMethod(const ATree: TPasTree;
+  AInherited: Integer): Boolean;
+var
+  LUp, LKid, LNames: Integer;
+begin
+  LUp := ATree.Nodes[AInherited].Parent;
+  while LUp <> NIL_NODE do
+  begin
+    case ATree.Nodes[LUp].Kind of
+      nkRoutine:
+        begin
+          LNames := 0;
+          LKid := ATree.Nodes[LUp].FirstChild;
+          while (LKid <> NIL_NODE) and
+                ((nfName in ATree.Nodes[LKid].Flags) or
+                 (ATree.Nodes[LKid].Kind = nkGenericParams)) do
+          begin
+            if ATree.Nodes[LKid].Kind = nkMissing then
+              Exit(False);
+            if nfName in ATree.Nodes[LKid].Flags then
+              Inc(LNames);
+            LKid := ATree.Nodes[LKid].NextSibling;
+          end;
+          if (LNames <> 1) then
+            Exit(False);
+        end;
+      nkClassType, nkRecordType, nkObjectType, nkHelperType,
+      nkInterfaceType:
+        Exit(False);
+    end;
+    LUp := ATree.Nodes[LUp].Parent;
+  end;
+  Result := True;
+end;
 
 class function TPasSemaResolver.Analyze(const ATree: TPasTree;
   ASkipTyper: Boolean = False;
@@ -1443,9 +1489,29 @@ begin
       end;
     end;
   end;
+  // A generic class's or interface's name carries its arity (`TA`1`), a
+  // record's does not (16.1.2; dcc64 37.0, 2026-12-02).
+  var LText := NodeText(ADeclNode);
+  if (LDecl <> NIL_NODE) and (KindOf(LDecl) = nkTypeDecl) and
+     ((FindChildKind(LDecl, nkClassType) <> NIL_NODE) or
+      (FindChildKind(LDecl, nkInterfaceType) <> NIL_NODE)) and
+     (FindChildKind(LDecl, nkGenericParams) <> NIL_NODE) then
+    LText := LText + '`' + IntToStr(GenericArityOfParamsNode(
+      FindChildKind(LDecl, nkGenericParams)));
   FModel.AddDiag(MakeDiag('E2004',
-    Format(SE2004_IdentifierRedeclared, [NodeText(ADeclNode)]), ADeclNode,
+    Format(SE2004_IdentifierRedeclared, [LText]), ADeclNode,
     LFileId, LLine, LCol));
+end;
+
+function TPasSemaResolver.GenericListText(AGen: Integer): string;
+var
+  LTok: Integer;
+begin
+  Result := '';
+  for LTok := FTree.Nodes[AGen].FirstToken to FTree.Nodes[AGen].LastToken do
+    Result := Result + FTree.Source.VisibleText(LTok);
+  if (Result = '') or (Result[1] <> '<') then
+    Result := '<' + Result + '>';
 end;
 
 { Where the blocks of a statement part lead up to - Collect's nkBlock case
@@ -2119,6 +2185,37 @@ begin
   LGen := FindChildKind(ANode, nkGenericParams);
   LExisting := FModel.FindLocal(AScope, LNameKey);
   LMatch := ArityOnChain(LExisting, GenericArityOfParamsNode(LGen));
+  // A generic class or interface declared again with the arity of one
+  // above but other formal parameters - names or constraints, a forward's
+  // completion too - is `E2037 Declaration of 'TD<T:record;U>' differs
+  // from previous declaration`, the previous one's list as written without
+  // blanks, where the same list is E2004 (16.1.2, 11.1.1; dcc64 37.0,
+  // 2026-12-02, cov-g6 84-87). A record's is E2004 whatever its list.
+  if (LMatch <> NIL_SYM) and (LGen <> NIL_NODE) and
+     (FModel.Symbols[LMatch].Kind = skType) and
+     (FModel.Symbols[LMatch].DeclNode <> NIL_NODE) and
+     ((FindChildKind(ANode, nkClassType) <> NIL_NODE) or
+      (FindChildKind(ANode, nkInterfaceType) <> NIL_NODE)) then
+  begin
+    var LPrevDecl := FTree.Nodes[FModel.Symbols[LMatch].DeclNode].Parent;
+    var LPrevGen := NIL_NODE;
+    if (LPrevDecl <> NIL_NODE) and (KindOf(LPrevDecl) = nkTypeDecl) and
+       ((FindChildKind(LPrevDecl, nkClassType) <> NIL_NODE) or
+        (FindChildKind(LPrevDecl, nkInterfaceType) <> NIL_NODE)) then
+      LPrevGen := FindChildKind(LPrevDecl, nkGenericParams);
+    if (LPrevGen <> NIL_NODE) and
+       not SameText(GenericListText(LPrevGen), GenericListText(LGen)) then
+    begin
+      var LFileId, LLine, LCol: Integer;
+      NodePos(LName, LFileId, LLine, LCol);
+      FModel.AddDiag(MakeDiag('E2037', Format(SE2037_DeclarationDiffers,
+        [NodeText(FModel.Symbols[LMatch].DeclNode) +
+         GenericListText(LPrevGen)]), LName, LFileId, LLine, LCol));
+      if FReported = nil then
+        SetLength(FReported, Length(FTree.Nodes));
+      FReported[LName] := True;   // no E2004 beside it
+    end;
+  end;
   // Only a FORWARD is completed: `TX = Integer; TX = string;`, a complete
   // class followed by another, `TE = class(TObject);` and then a body, a
   // forward completed twice - each is E2004 (dcc64 37.0; audit B4-19).
@@ -4111,6 +4208,20 @@ begin
         if (LSym <> NIL_SYM) and IsHeritageRef(ANode) and
            DeclaredAfter(LSym, ANode) then
         begin
+          // Named by its forward above, completed below: `E2086 Type 'TFoo'
+          // is not yet completely defined` at the ancestor's name (11.1.1,
+          // 14.1.1; dcc64 37.0, 2026-12-02, cov-g5 03).
+          var LFwdTok: Integer;
+          if (sfCompletesForward in FModel.Symbols[LSym].Flags) and
+             FModel.ForwardTokens.TryGetValue(LSym, LFwdTok) and
+             (LFwdTok < LTok) and (FModel.Symbols[LSym].DeclNode <> NIL_NODE) then
+          begin
+            var LFileId, LLine, LCol: Integer;
+            NodePos(ANode, LFileId, LLine, LCol);
+            FModel.AddDiag(MakeDiag('E2086', Format(SE2086_NotCompletelyDefined,
+              [NodeText(FModel.Symbols[LSym].DeclNode)]), ANode, LFileId, LLine,
+              LCol));
+          end;
           var LLater := LSym;
           LSym := NIL_SYM;
           for var LHop := 1 to 32 do
@@ -6490,6 +6601,9 @@ begin
     case FTree.Nodes[LIdx].Kind of
       nkExprStmt:
         CheckStmt(LIdx);
+      nkInherited:
+        if PasInheritedOutsideMethod(FTree, LIdx) then
+          Report(LIdx, 'E2075', SE2075_InheritedOutsideMethod);
       nkGotoStmt:
         if FirstChild(LIdx) <> NIL_NODE then
           LGotos := LGotos + [LIdx];

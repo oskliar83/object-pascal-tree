@@ -326,6 +326,11 @@ H2164 is reported at parity with dcc for the probed shapes
   declaration's count and modes, every type a plain name. dcc's follow-on
   reports are not given: E2065 at a declaration whose heading differed, and
   the E2004 for both halves of a forward completed after an E2003 above it.
+- the error symbol (an undeclared name entered into its scope, a later
+  declaration of it E2004) is kept under `DccErrorCut` alone.
+- a program whose main block's `end` has no `.` is read no further here;
+  dcc reads on and reports what the text below it holds (`begin end;
+  begin Zork; end.` adds dcc's E2003 of `Zork`).
 
 ## 04-expressions-operators.md
 
@@ -607,7 +612,14 @@ about (each one dcc's own once the body is cut down to the variable).
   `repeat` / `for` (no verdict on what is unassigned there); the element
   of a `for .. in` over a collection whose type is not known here (a set
   constructor); a variable assigned in every branch of a `case` whose
-  labels the checks did not read.
+  labels the checks did not read; a `goto` into a nested `begin .. end`
+  over the inline variable it declares (dcc: at the main block's `end.`
+  line, as for a jump over a top-level one).
+- **H2077 / W1036 and the optimizer**: where a later statement computes
+  the same subexpression (`A shl 2`, `P^`, `PInteger(Q)^`, a widening),
+  dcc's optimizer keeps the read of a dead store's right side and its
+  W1036 stays (5.8.3); `A + 1` then `A + 2` keeps nothing. Not modelled:
+  a wrong model would add rows dcc does not say.
 - **W1037**: of two loops that reach one read from outside their
   statements dcc reports each at its `for` line, PasTree the last; a row
   dcc prints twice (a read inside a later loop, a body with `Continue`, a
@@ -999,7 +1011,9 @@ dcc reports and PasTree does not, unless it says otherwise:
   (`C - P`) and a character pointer with a real or Boolean operand
   (`C + 1.5`, E2008) are not judged; `P[I]` over a pointer without pointer
   math (E2016) is not reported, and `P - Q` types as the pointer, not as
-  the Int64 distance (`P := P - B` is no E2010 here).
+  the Int64 distance (`P := P - B` is no E2010 here). A character pointer
+  with a one-character literal (`PC + 'a'`) is a string to dcc - `PC :=
+  PC + 'a'` is E2010 'PWideChar' and 'string' - and is not typed so here.
 
 ### 10.2.1 Typed, text, and untyped files
 - `=` of two files (E2008) is not judged.
@@ -1052,6 +1066,8 @@ dcc reports and PasTree does not, unless it says otherwise:
 ## 12-inheritance-polymorphism.md
 
 ### 12.2.1 `virtual` / `override`, 12.2.4 `abstract`
+- `class sealed abstract` is the E2383 alone here; dcc adds `E2540
+  Cannot seal abstract type` (12.2.5).
 - the class-body checks (TPasSemaProject.CheckClassDecls) judge classes
   only, not `object` types, records or helpers. An `override` whose
   signature cannot be compared with a candidate - a type written in place
