@@ -16602,3 +16602,385 @@ type A = array of Integer library;
 begin
 end.
 == p.dpr(2) E2029 ';' expected but 'LIBRARY' found
+
+; Batch 4 family 8: property clauses (spec 13.1.1)
+
+### c13_prop_hint_directive_before
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer deprecated read FP;
+  end;
+
+begin
+end.
+== p.dpr(5) E2128 READ or WRITE clause expected, but identifier 'deprecated' found
+== p.dpr(5) E2029 ',' or ':' expected but identifier 'read' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### s16_property_colon_no_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2005 'Read' is not a type identifier
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### s16_property_index_no_value
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function G(I: Integer): Integer;
+    property X: Integer index read G;
+  end;
+
+begin
+end.
+== p.dpr(5) E2026 Constant expression expected
+== p.dpr(6) E2029 Type expected but 'END' found
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### s16_default_value_missing
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default;
+  end;
+
+begin
+end.
+== p.dpr(5) E2029 Expression expected but ';' found
+
+### f8_61
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X[I: Integer]: Integer read G default;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2029 Expression expected but ';' found
+
+### f8_62
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer deprecated;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2128 READ or WRITE clause expected, but identifier 'deprecated' found
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### f8_63
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2128 INDEX, READ or WRITE clause expected, but ';' found
+== p.dpr(5) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### f8_64
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer index write G;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2026 Constant expression expected
+== p.dpr(5) E2029 Type expected but 'END' found
+== p.dpr(6) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(6) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_65
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer read G stored;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2008 Incompatible types
+
+### f8_66
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: write G;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2005 'Write' is not a type identifier
+== p.dpr(5) E2029 Type expected but 'END' found
+== p.dpr(6) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(6) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_67
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer dispid read G;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2128 READ or WRITE clause expected, but identifier 'dispid' found
+== p.dpr(4) E2026 Constant expression expected
+== p.dpr(5) E2029 Type expected but 'END' found
+== p.dpr(6) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(6) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_68
+@@ p.dpr
+program prog;
+type TA = class
+  function G(I: Integer): Integer;
+  property X: Integer read G platform write G;
+end;
+function TA.G(I: Integer): Integer; begin Result := I; end;
+begin
+end.
+== p.dpr(4) E2008 Incompatible types
+== p.dpr(4) E2029 ',' or ':' expected but identifier 'G' found
+== p.dpr(5) E2029 Type expected but 'END' found
+== p.dpr(6) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(6) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_71
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G read G;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'read' found
+== p.dpr(8) E2029 Type expected but 'END' found
+== p.dpr(9) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(9) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_72
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer write S read G;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'read' found
+== p.dpr(8) E2029 Type expected but 'END' found
+== p.dpr(9) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(9) E2003 Undeclared identifier: 'Result'
+== p.dpr(3) E2065 Unsatisfied forward or external declaration: 'TA.G'
+
+### f8_73
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G index 1;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'index' found
+
+### f8_74
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G default 1 stored True;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'stored' found
+== p.dpr(7) E2029 ',' or ':' expected but ';' found
+== p.dpr(8) E2029 Type expected but 'END' found
+
+### f8_75
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G nodefault default 1;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'default' found
+
+### f8_76
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G default 1 nodefault;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'nodefault' found
+== p.dpr(8) E2029 Type expected but 'END' found
+
+### f8_77
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer read G stored True write S;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+== p.dpr(7) E2029 ';' expected but identifier 'write' found
+== p.dpr(8) E2029 Type expected but 'END' found
+== p.dpr(10) E2037 Declaration of 'S' differs from previous declaration
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.S'
+
+### f8_78
+@@ p.dpr
+program prog;
+type TA = class
+  function G: Integer;
+  procedure S(V: Integer);
+  function G2(I: Integer): Integer;
+  procedure S2(I, V: Integer);
+  property X: Integer index 1 read G2 write S2 stored True default 0;
+end;
+function TA.G: Integer; begin Result := 0; end;
+procedure TA.S(V: Integer); begin end;
+function TA.G2(I: Integer): Integer; begin Result := 0; end;
+procedure TA.S2(I, V: Integer); begin end;
+begin
+end.
+
+### f8x_ph
+@@ p.dpr
+program prog;
+type TA = class
+  FP: Integer;
+  property P: Integer read FP deprecated;
+end;
+begin
+end.
+== p.dpr(4) E2029 ';' expected but identifier 'deprecated' found
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### f8x_hh
+@@ p.dpr
+program prog;
+type TH = record helper for Integer
+  function G: Integer;
+  property P: Integer read G; deprecated;
+end;
+function TH.G: Integer; begin Result := 0; end;
+begin
+end.
+== p.dpr(4) E2599 Field definition not allowed in helper type
+
+### f8x_hi
+@@ p.dpr
+program prog;
+type I = interface
+  function G: Integer;
+  property P: Integer read G; deprecated;
+end;
+begin
+end.
+== p.dpr(4) E2209 Field declarations not allowed in interface type
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c13_prop_hint_directive_own_semicolon
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer read FP; deprecated;
+  end;
+
+begin
+end.
+== p.dpr(5) E2169 Field definition not allowed after methods or properties
+== p.dpr(6) E2029 Type expected but 'END' found

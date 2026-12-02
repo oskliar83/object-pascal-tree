@@ -5387,8 +5387,55 @@ end;
 
 function TPasParser.ParseProperty(AClassProp: Boolean): Integer;
 var
-  LSpec: Integer;
-  LArgless: Boolean;
+  LSpec, LRank, LLastRank: Integer;
+  LArgless, LTyped, LOrderSaid, LNeedRW: Boolean;
+  LText: string;
+
+  // 13.1.1: a property declared with a type in a class, record, object or
+  // helper body needs `read` or `write`, after an `index` at most: the
+  // first other token is `E2128 READ or WRITE clause expected, but
+  // identifier 'stored' found` (`INDEX, READ or WRITE` with no `index`
+  // before it, at a `;`), said once (dcc64 37.0, 2026-12-02). A
+  // dispinterface's property takes readonly / dispid instead.
+  procedure NeedReadWrite;
+  begin
+    LNeedRW := False;
+    if (CurKind = tkSemicolon) and (LLastRank = 0) then
+      LText := 'INDEX, READ or WRITE clause expected, but '
+    else
+      LText := 'READ or WRITE clause expected, but ';
+    if CurKind = tkIdentifier then
+      LText := LText + 'identifier ';
+    ErrorCode('E2128', LText + '''' + CurText + ''' found', NIL_NODE);
+  end;
+
+  // 13.1: the place of a specifier in the order dcc reads them - index,
+  // read, write, stored, default / nodefault, implements, readonly /
+  // writeonly, dispid; 0 for a word that is none.
+  function SpecRank(AVisIndex: Integer): Integer;
+  begin
+    if IsWordAt(AVisIndex, 'index') then
+      Result := 1
+    else if IsWordAt(AVisIndex, 'read') then
+      Result := 2
+    else if IsWordAt(AVisIndex, 'write') then
+      Result := 3
+    else if IsWordAt(AVisIndex, 'stored') then
+      Result := 4
+    else if IsWordAt(AVisIndex, 'default') or
+            IsWordAt(AVisIndex, 'nodefault') then
+      Result := 5
+    else if IsWordAt(AVisIndex, 'implements') then
+      Result := 6
+    else if IsWordAt(AVisIndex, 'readonly') or
+            IsWordAt(AVisIndex, 'writeonly') then
+      Result := 7
+    else if IsWordAt(AVisIndex, 'dispid') then
+      Result := 8
+    else
+      Result := 0;
+  end;
+
 begin
   // 13.1: property Name[params]: T specifiers; [default;]
   Result := FB.AddNode(nkPropertyDecl, NIL_NODE, FPos);
@@ -5404,25 +5451,54 @@ begin
     Error('property name expected');
   if CurKind = tkLBracket then
     FB.Adopt(Result, ParseParamList(tkRBracket));
-  if CurKind = tkColon then
+  LTyped := CurKind = tkColon;
+  if LTyped then
   begin
     Next;
-    FTypeSlot := tsProperty;
-    FB.Adopt(Result, ParseTypeExpr);
+    // `property X: read FX;`: no type before the specifier - `E2005 'Read'
+    // is not a type identifier` at the word, which is read as the
+    // specifier it is (13.1.1; dcc64 37.0, 2026-12-02).
+    if (IsWord('read') or IsWord('write')) and
+       (PeekKind(1) = tkIdentifier) then
+      ErrorCode('E2005', '''' + UpperCase(Copy(CurText, 1, 1)) +
+        Copy(CurText, 2, MaxInt) + ''' is not a type identifier', NIL_NODE)
+    else
+    begin
+      FTypeSlot := tsProperty;
+      FB.Adopt(Result, ParseTypeExpr);
+    end;
   end;
   // Specifiers until ';' (13.1.x): read write index stored default
   // nodefault implements readonly writeonly dispid.
+  LLastRank := 0;
+  LOrderSaid := False;
+  LNeedRW := LTyped and (FMemberBody in [1, 2]);
   while not (CurKind in [tkSemicolon, tkEndOfFile]) do
   begin
+    // 13.1.1: a property with a type opens with a specifier - a hint first
+    // is `E2128 READ or WRITE clause expected, but identifier 'deprecated'
+    // found` at it (dcc64 37.0, 2026-12-02).
+    if LTyped and (LLastRank = 0) and IsHintWord(FPos) then
+    begin
+      LNeedRW := True;
+      NeedReadWrite;
+    end
+    else if LNeedRW and not (SpecRank(FPos) in [1, 2, 3]) then
+      NeedReadWrite
+    else if SpecRank(FPos) in [2, 3] then
+      LNeedRW := False;
     // Only a specifier WORD opens a specifier. `r` half-typed before the next
     // member's `function GetP...` used to become a specifier whose expression
     // swallowed that member as an anonymous method.
-    // A hint directive sits BEFORE the property's semicolon - `property P:
-    // Integer read FP deprecated;` - the one place a hint is not after a `;`
-    // (dcc-probed 2026-09-17: `read FP; deprecated;` is an error). It ends
-    // the specifiers; ParseHintsOpt takes it and whatever hints follow.
+    // 13.1.1: a property takes no hint - `property P: Integer read FP
+    // deprecated;` is `E2029 ';' expected but identifier 'deprecated'
+    // found` at the hint (dcc64 37.0, 2026-12-02; the E2128 above when no
+    // specifier stands before it). It ends the specifiers; ParseHintsOpt
+    // takes it and whatever hints follow, for the recovery.
     if IsHintWord(FPos) then
     begin
+      if LLastRank > 0 then
+        ErrorFound('";"');
       ParseHintsOpt(Result);
       Break;
     end;
@@ -5432,9 +5508,29 @@ begin
        IsWord('stored') or IsWord('default') or IsWord('implements') or
        IsWord('dispid') then
     begin
+      // 13.1: the specifiers come in one order, each once - one out of it
+      // is `E2029 ';' expected but identifier 'read' found` at it, said
+      // once, the specifier read on (dcc64 37.0, 2026-12-02).
+      LRank := SpecRank(FPos);
+      if (LRank <= LLastRank) and not LOrderSaid then
+      begin
+        ErrorFound('";"');
+        LOrderSaid := True;
+      end;
+      if LRank > LLastRank then
+        LLastRank := LRank;
       LSpec := FB.AddNode(nkPropSpec, NIL_NODE, FPos);
       Next;
-      if not LArgless and (CurKind <> tkSemicolon) then
+      // `index read G`: the value is missing - `E2026 Constant expression
+      // expected` at the next specifier, which is read on (13.1.3);
+      // `read G default;` `E2029 Expression expected but ';' found`
+      // (13.1, dcc64 37.0).
+      if (LRank in [1, 8]) and (SpecRank(FPos) > 0) then
+        ErrorCode('E2026', 'Constant expression expected', NIL_NODE)
+      else if (LRank = 5) and not LArgless and (CurKind = tkSemicolon) then
+        ErrorFound('expression');
+      if not LArgless and (CurKind <> tkSemicolon) and
+         ((SpecRank(FPos) = 0) or not (LRank in [1, 8])) then
       begin
         FB.Adopt(LSpec, ParseExpression);
         // implements I1, I2 (14.4.1)
@@ -5457,6 +5553,8 @@ begin
       Break;
     end;
   end;
+  if LNeedRW and (CurKind = tkSemicolon) then
+    NeedReadWrite;
   Expect(tkSemicolon, '";"');
   // Trailing `default;` = default array property (13.1.4).
   if IsWord('default') and (PeekKind(1) = tkSemicolon) then
@@ -5466,6 +5564,23 @@ begin
     Next;
     FB.SetLast(LSpec, FPos - 1);
     FB.Adopt(Result, LSpec);
+  end;
+  // 13.1.1: no hint follows a property's `;` - dcc reads `deprecated`
+  // there as a field: `E2169 Field definition not allowed after methods or
+  // properties` in a class or a record body, E2599 in a helper, `E2209
+  // Field declarations not allowed in interface type` in an interface, at
+  // it (dcc64 37.0, 2026-12-02). The hints are read on.
+  if IsHintWord(FPos) and (FMemberBody in [1, 2, 3]) then
+  begin
+    if FMemberBody = 3 then
+      ErrorCode('E2209', 'Field declarations not allowed in interface type',
+        NIL_NODE)
+    else if FMemberBody = 2 then
+      ErrorCode('E2599', 'Field definition not allowed in helper type',
+        NIL_NODE)
+    else
+      ErrorCode('E2169',
+        'Field definition not allowed after methods or properties', NIL_NODE);
   end;
   ParseHintsOpt(Result);
   if CurKind = tkSemicolon then
