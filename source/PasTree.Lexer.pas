@@ -51,6 +51,13 @@ type
     FDiags: TArray<TPasDiagnostic>;
     FDiagCount: Integer;
     FInAsm: Boolean;
+    // Step's text is in a branch not taken (TPasPreprocessor.ProcessFile):
+    // no caret character is read there, so a quote after a caret opens a
+    // string (spec 1.3.2).
+    FDeadText: Boolean;
+    // The text is an `{$IF}` expression (TokenizeExpression): every caret in
+    // operand position is a character there, a blank after it included.
+    FExprText: Boolean;
     // Conditional nesting seen so far (a raw count - the lexer does not know
     // which branch is live) and the depth the open `asm` started at; see
     // NoteDirective for what the pair is for.
@@ -118,9 +125,15 @@ type
       block the file ends in) and returns the stream: new arrays, AStream's
       are never written, so a stream shared by several includers stays
       intact. }
+    { An `$IF` / `$ELSEIF` expression alone (TPasParser.
+      ParseExpressionText): as Tokenize, except that a caret in operand
+      position followed by a blank or a tab is the character those make
+      (`^ ` is #96, B.6.2) - no type position to tell apart there. }
+    class function TokenizeExpression(const ASource: string): TPasTokenStream;
+      static;
     procedure Resume(const AStream: TPasTokenStream; AIndex: Integer);
     function AtEnd: Boolean; inline;
-    procedure Step(AInAsm: Boolean);
+    procedure Step(AInAsm: Boolean; ADeadText: Boolean = False);
     function Count: Integer; inline;
     function Token(AIndex: Integer): TPasToken; inline;
     function Finish(AUnterminatedAsm: Boolean): TPasTokenStream;
@@ -225,6 +238,29 @@ begin
   Result.Truncated := LLexer.FPos < LLexer.FLen;
 end;
 
+class function TPasLexer.TokenizeExpression(const ASource: string):
+  TPasTokenStream;
+var
+  LLexer: TPasLexer;
+begin
+  LLexer := Default(TPasLexer);
+  LLexer.FExprText := True;
+  LLexer.FSource := ASource;
+  LLexer.FLen := Length(ASource);
+  if LLexer.FLen > 0 then
+    LLexer.FBase := PChar(LLexer.FSource)
+  else
+    LLexer.FBase := nil;
+  SetLength(LLexer.FTokens, (LLexer.FLen div 4) + 16);
+  LLexer.Run;
+  Result.Source := LLexer.FSource;
+  Result.Tokens := Copy(LLexer.FTokens, 0, LLexer.FTokenCount);
+  SetLength(LLexer.FDiags, LLexer.FDiagCount);
+  Result.Diagnostics := LLexer.FDiags;
+  Result.LineStarts := BuildLineStarts(LLexer.FSource);
+  Result.Truncated := False;
+end;
+
 procedure TPasLexer.Resume(const AStream: TPasTokenStream; AIndex: Integer);
 var
   LFrom, LIdx: Integer;
@@ -257,12 +293,13 @@ begin
   Result := FPos >= FLen;
 end;
 
-procedure TPasLexer.Step(AInAsm: Boolean);
+procedure TPasLexer.Step(AInAsm: Boolean; ADeadText: Boolean);
 begin
   // The caller's mode, whatever the last token left: a dead `asm` must not
   // open BASM mode, a dead `end` must not close it (NoteDirective's $ELSE
   // rule is Tokenize's guess, overruled here as well).
   FInAsm := AInAsm;
+  FDeadText := ADeadText;
   LexOne;
 end;
 
@@ -390,6 +427,12 @@ begin
   // `{$IFNDEF CLR}^{$ENDIF}TBitmap`, a pointer type with a directive glued
   // to the caret; `^{` there is not chr 59.
   LCh := CharAt(FPos);
+  // In a branch not taken a quote after the caret opens a string, the
+  // caret stays a token of its own (dcc64 37.0, spec 1.3.2).
+  if FDeadText and (LCh = '''') then
+    Exit(False);
+  if FExprText and ((LCh = ' ') or (LCh = #9)) then
+    Exit(not PrevEndsOperand);
   if (LCh <= #32) or (LCh > #127) or (LCh = '&') or (LCh = '{') or
      (LCh = '(') or ((LCh = '/') and (CharAt(FPos + 1) = '/')) or
      IsIdentStart(LCh) then

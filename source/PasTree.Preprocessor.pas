@@ -255,6 +255,13 @@ type
     // declaration: dcc's error token that reads False in every shape and
     // never aborts (1.3.2). Same trust condition as NoSymbol.
     UnknownPrefix: Boolean;
+    // Set (with a False result) for a Boolean variable or typed Boolean
+    // constant: what it reads as the whole expression (BoolBare) and once
+    // parenthesized (BoolParen); any operator on it aborts True (1.3.8,
+    // TPasCondValue.BoolSym).
+    BoolSym: Boolean;
+    BoolBare: Boolean;
+    BoolParen: Boolean;
   end;
 
   { Answers symbol questions from a `$IF` expression - the widened sibling of
@@ -313,6 +320,10 @@ type
     // {$ZEROBASEDSTRINGS ON} (7.2.1): `Low(string)` in an `{$IF}` is 0
     // under it, 1 otherwise.
     ZeroBasedStrings: Boolean;
+    // {$TEXTBLOCK} (B.6.3): the line break a multiline literal's value
+    // holds - PAS_TEXTBLOCK_NATIVE (the start state), _CR, _LF, _CRLF.
+    // Positional, journaled in TPasPreprocessed.TextBlockEvents.
+    TextBlock: Integer;
     MinEnumSize: Integer;
     Align: Integer;
     // The hints / warnings state (spec 1.3.6): `{$HINTS}`, `{$WARNINGS}`,
@@ -455,6 +466,9 @@ type
     // is a WideChar where the state is ON at its own token, an AnsiChar
     // otherwise (7.3.2) - read through HighCharUnicodeAt.
     HighCharEvents: TArray<TPasStateEvent>;
+    // {$TEXTBLOCK} state changes (a PAS_TEXTBLOCK_* value), ascending by
+    // VisIndex; empty for nearly every unit - read through TextBlockAt.
+    TextBlockEvents: TArray<TPasStateEvent>;
     // Names a `$IF Declared(X)` guard asked about that no one could answer,
     // in source order, deduplicated. Empty unless the unit uses that guard AND
     // the run had no OnDeclared to ask - which is the signal a caller with a
@@ -536,6 +550,9 @@ type
     // The HIGHCHARUNICODE state in effect at AVisIndex (False = OFF, the
     // default): a character escape reads it at its own token.
     function HighCharUnicodeAt(AVisIndex: Integer): Boolean;
+    // The TEXTBLOCK state in effect at AVisIndex (PAS_TEXTBLOCK_NATIVE, the
+    // default): a multiline literal reads it at its own token (B.6.3).
+    function TextBlockAt(AVisIndex: Integer): Integer;
     // The minimum-enum-size in effect at AVisIndex (1 = the default).
     function MinEnumSizeAt(AVisIndex: Integer): Integer;
     // The record field-alignment CAP in effect at AVisIndex (8 = the default).
@@ -592,6 +609,13 @@ const
   { The compiler the analyzer emulates when the host names none - see
     PasTree.Platforms, which republishes it under the same name. }
   DEFAULT_COMPILER_VERSION = 37.0;
+
+  // The {$TEXTBLOCK} settings (B.6.3): the line break a multiline
+  // literal's value holds. NATIVE is the target's, CR LF on Windows.
+  PAS_TEXTBLOCK_NATIVE = 0;
+  PAS_TEXTBLOCK_CR = 1;
+  PAS_TEXTBLOCK_LF = 2;
+  PAS_TEXTBLOCK_CRLF = 3;
 
   // The long name of each tracked option, the one its long-form directive
   // spells - '' for E, F, K and N, letters with no switch of their own.
@@ -669,7 +693,7 @@ type
       lsReferenceInfo, lsTypeInfo, lsDefinitionInfo, lsStackChecks, lsYD,
       lsAppType, lsImportedData, lsVarStringChecks, lsScopedEnums, lsRtti,
       lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath,
-      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode);
+      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode, lsTextBlock);
   private type
     // One open conditional: whether the code around it is live
     // (ParentActive), whether a branch has been taken (AnyTaken), whether the
@@ -701,6 +725,7 @@ type
     // {$HIGHCHARUNICODE}: its state and the journal of its changes.
     FHighChar: Boolean;
     FHighCharEvents: TList<TPasStateEvent>;
+    FTextBlockEvents: TList<TPasStateEvent>;
     FMinEnumEvents: TList<TPasStateEvent>;
     FAlignEvents: TList<TPasStateEvent>;
     // PAS_SEMA_SWITCHES - journaled by AddOptionRef, which sees every option
@@ -806,6 +831,7 @@ type
     procedure Journal(AEvents: TList<TPasStateEvent>; AValue: Integer);
     procedure SetScopedEnums(AValue: Boolean);
     procedure SetPointerMath(AValue: Boolean);
+    procedure SetTextBlock(AValue: Integer);
     procedure SetMinEnumSize(AValue: Integer);
     procedure SetAlign(AValue: Integer);
     procedure ApplyRtti(const AArg: string);
@@ -1057,7 +1083,7 @@ const
     'STACKCHECKS', 'YD', 'APPTYPE', 'IMPORTEDDATA', 'VARSTRINGCHECKS',
     'SCOPEDENUMS', 'RTTI', 'MINENUMSIZE', 'ALIGN', 'VARPROPSETTER',
     'LEGACYIFEND', 'POINTERMATH', 'METHODINFO',
-    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE');
+    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE', 'TEXTBLOCK');
 
 // The long switch the word AText/ALen names (any case), lsNone for any other
 // - a length test first, so a passthrough word builds no string and compares
@@ -1163,6 +1189,14 @@ end;
 function TPasPreprocessed.PointerMathAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(PointerMathEvents, AVisIndex, 0) <> 0;   // OFF
+end;
+
+function TPasPreprocessed.TextBlockAt(AVisIndex: Integer): Integer;
+begin
+  if TextBlockEvents = nil then
+    Result := PAS_TEXTBLOCK_NATIVE
+  else
+    Result := StateAt(TextBlockEvents, AVisIndex, PAS_TEXTBLOCK_NATIVE);
 end;
 
 function TPasPreprocessed.HighCharUnicodeAt(AVisIndex: Integer): Boolean;
@@ -1507,6 +1541,7 @@ begin
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
   FHighCharEvents := TList<TPasStateEvent>.Create;
+  FTextBlockEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
   FAlignEvents := TList<TPasStateEvent>.Create;
   FSwitchEvents := TList<TPasStateEvent>.Create;
@@ -1797,6 +1832,7 @@ begin
   FScopedEnumsEvents.Free;
   FPointerMathEvents.Free;
   FHighCharEvents.Free;
+  FTextBlockEvents.Free;
   FMinEnumEvents.Free;
   FAlignEvents.Free;
   FSwitchEvents.Free;
@@ -1926,6 +1962,7 @@ begin
   FScopedEnumsEvents.Clear;
   FPointerMathEvents.Clear;
   FHighCharEvents.Clear;
+  FTextBlockEvents.Clear;
   FHighChar := False;
   FMinEnumEvents.Clear;
   FAlignEvents.Clear;
@@ -2005,6 +2042,8 @@ begin
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
   if FHighCharEvents.Count > 0 then
     Result.HighCharEvents := FHighCharEvents.ToArray;
+  if FTextBlockEvents.Count > 0 then
+    Result.TextBlockEvents := FTextBlockEvents.ToArray;
   Result.UnresolvedDeclared := FUnresolvedDeclared.ToArray;
   Result.DeclaredAsks := FDeclaredAsks.ToArray;
   Result.UnresolvedSymbols := FUnresolvedSymbols.ToArray;
@@ -2084,7 +2123,7 @@ begin
       begin
         if LLexer.AtEnd then
           Break;
-        LLexer.Step(LWantAsm);
+        LLexer.Step(LWantAsm, not LActive);
       end;
       LTok := LLexer.Token(LIdx);
     end
@@ -2093,8 +2132,12 @@ begin
       if LIdx > LLast then
         Break;
       LTok := LTokens[LIdx];
-      if (LTok.Kind <> tkEndOfFile) and ((tfAsm in LTok.Flags) <> LWantAsm)
-      then
+      // A dead caret and quote the guessing lexer read as one caret character: in a
+      // branch not taken the quote opens a string (1.3.2), which may hide the
+      // directive after it - lexed again from here, like a wrong asm guess.
+      if ((LTok.Kind <> tkEndOfFile) and ((tfAsm in LTok.Flags) <> LWantAsm)) or
+         (not LActive and (LTok.Kind = tkCaretChar) and
+          (FFiles.List[AFileId].Source[LTok.Start + 2] = '''')) then
       begin
         LLexer.Resume(FFiles.List[AFileId], LIdx);
         LPull := True;
@@ -2471,7 +2514,20 @@ begin
     if LTop < 0 then
       Diag(ppUnbalancedElse, AFileId, AToken.Start, AToken.Len)
     else if FCond.List[LTop].SeenElse then
-      Diag(ppUnbalancedElse, AFileId, AToken.Start, AToken.Len)
+    begin
+      // After the chain's $ELSE: E2029 naming the closer the chain wants -
+      // $ENDIF for an $IF chain, $IFEND for the others, $IFEND for both
+      // under {$LEGACYIFEND ON} - in a dead branch too, and its branch is
+      // never taken (1.3.2, dcc64 37.0). Not the E1030 of a stray $ELSEIF:
+      // the conditional is open.
+      if FCond.List[LTop].WantsIfEnd and not FOpt.LegacyIfEnd then
+        Diag(ppWrongConditionalEnd, AFileId, AToken.Start, AToken.Len,
+          '$ENDIF')
+      else
+        Diag(ppWrongConditionalEnd, AFileId, AToken.Start, AToken.Len,
+          '$IFEND');
+      FCond.List[LTop].ThisActive := False;
+    end
     else
     begin
       LArg := Arg;
@@ -2582,6 +2638,7 @@ begin
         FPushSites.Delete(FPushSites.Count - 1);
       SetScopedEnums(LOpt.ScopedEnums);
       SetPointerMath(LOpt.PointerMath);
+      SetTextBlock(LOpt.TextBlock);
       SetMinEnumSize(LOpt.MinEnumSize);
       SetAlign(LOpt.Align);
       // The hints / warnings state comes back with the rest (1.3.6).
@@ -3047,6 +3104,19 @@ end;
 // The state word is the argument's leading run of letters: what follows it
 // is ignored (1.3.1 - `{$RANGECHECKS ON,Q+}` and `{$RANGECHECKS OFF,
 // OVERFLOWCHECKS OFF}` change R alone, dcc64 37.0, 2026-11-29).
+// The leading run of letters of a directive argument - the word a switch
+// reads; what follows it is not read (1.3.1).
+function PasLeadingWord(const AArg: string): string;
+var
+  LLen: Integer;
+begin
+  LLen := 0;
+  while (LLen < Length(AArg)) and
+        CharInSet(AArg[LLen + 1], ['A'..'Z', 'a'..'z']) do
+    Inc(LLen);
+  Result := Copy(AArg, 1, LLen);
+end;
+
 function TryOnOff(const AArg: string; out AOn: Boolean): Boolean;
 var
   LLen: Integer;
@@ -3202,6 +3272,20 @@ begin
       Exit;
     FOpt.VarPropSetter := LOn;
     Include(FTouched, optVarPropSetter);
+  end
+  else if AKind = lsTextBlock then
+  begin
+    // B.6.3: NATIVE, CR, LF or CRLF; text after the word is not read. Any
+    // other word, or none, changes nothing (E1030, CheckLongArg).
+    var LWord := PasLeadingWord(AArg);
+    if SameText(LWord, 'NATIVE') then
+      SetTextBlock(PAS_TEXTBLOCK_NATIVE)
+    else if SameText(LWord, 'CR') then
+      SetTextBlock(PAS_TEXTBLOCK_CR)
+    else if SameText(LWord, 'LF') then
+      SetTextBlock(PAS_TEXTBLOCK_LF)
+    else if SameText(LWord, 'CRLF') then
+      SetTextBlock(PAS_TEXTBLOCK_CRLF);
   end
   else if AKind = lsLegacyIfEnd then
   begin
@@ -3552,6 +3636,14 @@ begin
   LEvent.VisIndex := FVisibleCount;
   LEvent.Value := AValue;
   AEvents.Add(LEvent);
+end;
+
+procedure TPasPreprocessor.SetTextBlock(AValue: Integer);
+begin
+  if FOpt.TextBlock = AValue then
+    Exit;
+  FOpt.TextBlock := AValue;
+  Journal(FTextBlockEvents, AValue);
 end;
 
 procedure TPasPreprocessor.SetPointerMath(AValue: Boolean);

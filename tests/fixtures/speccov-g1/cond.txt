@@ -352,12 +352,28 @@ diag: ppUnbalancedEndif
 const M2=1;
 
 ### err-elseif-after-else
-known: ppvis ppdiag semerr semvis
 visible: 1
 dcc: E2029
 diag: ppWrongConditionalEnd
 ---
 {$IF False}const M9=1;{$ELSE}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+
+### err-elseif-after-else-ifdef-chain
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IFDEF NOPE}{$ELSE}const M1=1;{$ELSEIF True}const M2=1;{$ENDIF}
+
+### err-elseif-after-else-in-skipped-text
+visible: 1
+dcc: E2029
+diag: ppWrongConditionalEnd
+---
+{$IFDEF NOPE}
+{$IF False}{$ELSE}{$ELSEIF True}{$ENDIF}
+{$ENDIF}
+const M1=1;
 
 ### err-ifdef-no-symbol
 known: semerr
@@ -796,7 +812,6 @@ const S = '''
 const M2=1;
 
 ### skip-caret-quote-opens-string
-known: ppdiag semerr
 visible: 2
 dcc: ok
 ---
