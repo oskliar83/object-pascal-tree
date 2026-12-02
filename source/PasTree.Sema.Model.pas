@@ -102,14 +102,16 @@ type
   // symbol carries one and nothing is read for them. sfNoReturn: a routine
   // declared `noreturn` (6.8.1) - what follows a call of it is not reached;
   // stamped with them, for a model that reports hints too (the flow
-  // analysis reads it of a callee in whatever unit declares it). 23 flags -
+  // analysis reads it of a callee in whatever unit declares it). sfStatic: a
+  // method declared `static` (no Self: NameOf names it, 4.11.1), stamped
+  // with sfInline so a demoted model, its text gone, still tells. 24 flags -
   // the set is still four bytes, the record still 48.
   TSemaSymbolFlag = (sfBuiltin, sfExternalUnresolved, sfStrict, sfOverload,
     sfClassMember, sfForward, sfHasBody, sfHasDefault, sfGeneric, sfVarArgs,
     sfDefaultArrayProp, sfInline, sfOverloadDirective, sfOverrideDirective,
     sfCompletesForward, sfWriteableConst, sfFixedString,
     sfHintDeprecated, sfHintLibrary, sfHintPlatform, sfHintExperimental,
-    sfVirtual, sfNoReturn);
+    sfVirtual, sfNoReturn, sfStatic);
   TSemaSymbolFlags = set of TSemaSymbolFlag;
 
 const

@@ -6355,6 +6355,9 @@ begin
               if FTree.NodeTextEquals(LChild, 'inline') then
                 FModel.Symbols[LSym].Flags :=
                   FModel.Symbols[LSym].Flags + [sfInline]
+              else if FTree.NodeTextEquals(LChild, 'static') then
+                FModel.Symbols[LSym].Flags :=
+                  FModel.Symbols[LSym].Flags + [sfStatic]
               else if FTree.NodeTextEquals(LChild, 'overload') then
                 FModel.Symbols[LSym].Flags :=
                   FModel.Symbols[LSym].Flags + [sfOverloadDirective]
@@ -6639,9 +6642,11 @@ type
   // 5.6.4: a label's table is its routine's (or the main block's). Set
   // twice in it: E2073 at each setting after the first; a `goto` to it from
   // a routine nested in it: E2093 at the goto; referenced in it and never
-  // set: E2074 at its declaration. Labels told by their binding (an
-  // identifier label declared in a `label` section); dcc64 37.0, 2026-12-02.
-  procedure CheckLabelTable(const AGotos, ALabels: TArray<Integer>);
+  // set: E2074 at its declaration - not in a block holding an `asm` block,
+  // whose own `L:` sets it too (dcc32 37.0). Labels told by their binding
+  // (an identifier label declared in a `label` section); dcc64 37.0,
+  // 2026-12-02.
+  procedure CheckLabelTable(const AGotos, ALabels, AAsms: TArray<Integer>);
   var
     LFirst: TArray<Integer>;   // per label symbol: its first setting's token
     LUsed: TArray<Boolean>;    // per label symbol: a goto in its own block
@@ -6701,19 +6706,33 @@ type
     end;
     for LSym := 0 to High(LUsed) do
       if LUsed[LSym] and (LFirst[LSym] < 0) then
-        Report(FModel.Symbols[LSym].DeclNode, 'E2074',
-          Format(SE2074_LabelNotSet, [FModel.Symbols[LSym].Name]));
+      begin
+        LDeclOwner := OwnerOf(FModel.Symbols[LSym].DeclNode);
+        LName := NIL_NODE;   // an asm block of the label's own block
+        for LNode in AAsms do
+          if OwnerOf(LNode) = LDeclOwner then
+          begin
+            LName := LNode;
+            Break;
+          end;
+        if LName = NIL_NODE then
+          Report(FModel.Symbols[LSym].DeclNode, 'E2074',
+            Format(SE2074_LabelNotSet, [FModel.Symbols[LSym].Name]));
+      end;
   end;
 
 var
   LIdx, LCount, LGoto, LLabel, LGotoOwner, LLabelOwner, I: Integer;
-  LGotos, LLabels: TArray<Integer>;
+  LAsmCount: Integer;
+  LGotos, LLabels, LAsms: TArray<Integer>;
   LGotoPath, LLabelPath: TArray<Integer>;
   LSame: Boolean;
   LReported: TArray<Boolean>;
 begin
   LGotos := nil;
   LLabels := nil;
+  LAsms := nil;
+  LAsmCount := 0;
   for LIdx := 0 to High(FTree.Nodes) do
     case FTree.Nodes[LIdx].Kind of
       nkExprStmt:
@@ -6727,8 +6746,16 @@ begin
       nkLabeledStmt:
         if FirstChild(LIdx) <> NIL_NODE then
           LLabels := LLabels + [LIdx];
+      nkAsmStmt:
+        begin
+          if LAsmCount = Length(LAsms) then
+            SetLength(LAsms, 2 * LAsmCount + 8);
+          LAsms[LAsmCount] := LIdx;
+          Inc(LAsmCount);
+        end;
     end;
-  CheckLabelTable(LGotos, LLabels);
+  SetLength(LAsms, LAsmCount);
+  CheckLabelTable(LGotos, LLabels, LAsms);
   if (LGotos = nil) or (LLabels = nil) then
     Exit;
   SetLength(LReported, Length(LLabels));

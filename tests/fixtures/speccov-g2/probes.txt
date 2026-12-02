@@ -10963,6 +10963,173 @@ end.
 program M;
 var V: Variant;
 begin
-  Writeln(V:5); Writeln(V:5:2);
+  Writeln(V:5);
+  Writeln(V:5:2);
 end.
-== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+== M.dpr(5) E2054 Illegal type in Write/Writeln statement
+
+### c4_cov2_valid_variant_width rtl
+@@ M.dpr
+program M;
+var V: Variant; S: string;
+begin
+  V := 1;
+  Writeln(V:5);
+  Write(V:8);
+  Str(V:3, S);
+end.
+== M.dpr(7) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### c4_cov2_valid_nameof_static rtl
+@@ M.dpr
+program M;
+type
+  TR = record
+    X: Integer;
+    class function Make: TR; static;
+    class procedure CP; static;
+  end;
+  TC = class
+    class function CF: Integer; static;
+    class procedure SP; static;
+    class procedure Show;
+  end;
+class function TR.Make: TR; begin Result.X := 0 end;
+class procedure TR.CP; begin end;
+class function TC.CF: Integer; begin Result := 1 end;
+class procedure TC.SP; begin end;
+class procedure TC.Show; begin Writeln(NameOf(CF), NameOf(SP)) end;
+begin
+  Writeln(NameOf(TR.Make), NameOf(TR.CP), NameOf(TC.CF), NameOf(TC.SP));
+end.
+
+### c4_cov2_valid_nameof_static_value rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    class function CF: Integer; static;
+  end;
+  TR = record
+    X: Integer;
+    class function Make: Integer; static;
+  end;
+class function TC.CF: Integer; begin Result := 1 end;
+class function TR.Make: Integer; begin Result := 0 end;
+var C: TC; R: TR;
+begin
+  C := nil;
+  R.X := 0;
+  Writeln(NameOf(C.CF), NameOf(R.Make));
+end.
+== M.dpr(14) H2077 Value assigned to 'C' never used
+
+### c4_cov2_nameof_class_nonstatic rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    class function CF: Integer;
+    class procedure Show;
+  end;
+class function TC.CF: Integer; begin Result := 1 end;
+class procedure TC.Show;
+begin
+  Writeln(NameOf(CF));
+end;
+begin
+  Writeln(NameOf(TC.CF));
+end.
+== M.dpr(10) E2372 Identifier expected
+== M.dpr(13) E2372 Identifier expected
+
+### c4_cov2_nameof_through_value rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    X: Integer;
+    class var CV: Integer;
+    function F: Integer;
+    class function CF: Integer;
+  end;
+function TC.F: Integer; begin Result := 1 end;
+class function TC.CF: Integer; begin Result := 1 end;
+var C: TC;
+begin
+  C := nil;
+  Writeln(NameOf(C.X));
+  Writeln(NameOf(C.CV));
+  Writeln(NameOf(C.F));
+  Writeln(NameOf(C.CF));
+end.
+== M.dpr(14) E2372 Identifier expected
+== M.dpr(16) E2372 Identifier expected
+== M.dpr(17) E2372 Identifier expected
+
+### c4_cov2_valid_label_asm_after_dcc32 rtl
+@@ M.dpr
+program M;
+procedure P;
+label L;
+begin
+  goto L;
+  asm
+    nop
+  L:
+  end;
+end;
+begin
+  P;
+end.
+
+### c4_cov2_valid_label_asm_before_dcc32 rtl
+@@ M.dpr
+program M;
+procedure P;
+label L;
+begin
+  asm
+  L:
+    nop
+  end;
+  goto L;
+end;
+begin
+  P;
+end.
+
+### c4_cov2_label_asm_other_routine_dcc32 rtl
+@@ M.dpr
+program M;
+procedure Q;
+begin
+  asm
+    nop
+  end;
+end;
+procedure P;
+label L;
+begin
+  goto L;
+end;
+begin
+  P; Q;
+end.
+== M.dpr(9) E2074 Label declared and referenced, but not set: 'L'
+
+### c4_cov2_valid_include_stmts rtl
+@@ M.dpr
+program M;
+var I: Integer;
+procedure P;
+begin
+  {$I body.inc}
+end;
+begin
+  P;
+end.
+@@ body.inc
+  I := 1;
+  if I > 0 then
+    Writeln(I);

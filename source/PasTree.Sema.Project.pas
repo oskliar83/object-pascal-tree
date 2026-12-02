@@ -40657,6 +40657,27 @@ var
     end;
   end;
 
+  { Is a verdict that rests on what the name N (NIL_NODE: the unit alone)
+    binds sure? Not where a `uses` unit is missing or was found by its last
+    segment alone - a unit later in the clause can declare the name again
+    and hide the binding seen (a missing unit hides a declaration as it does
+    for E2003, UndeclaredReported) - nor for a bare name in a method of a
+    struct whose ancestry has no source (an inherited member would bind it).
+    The gate of the intrinsic-argument, statement and constant rules
+    (spec 3.3.2: the last unit of the clause wins). }
+  function VerdictSure(N: Integer): Boolean;
+  var
+    LStruct: Integer;
+  begin
+    Result := LM.AllUsesResolved and not UsesLeafGuessed(LM);
+    if Result and (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind = nkIdent) then
+    begin
+      LStruct := StructSymOfNode(LM, N);
+      Result := (LStruct = NIL_SYM) or
+        not UnknownAncestryX(XPlain(AId, LStruct));
+    end;
+  end;
+
   { 11.3.1, 15.2.1: an instance member of a class or a record named through
     the TYPE (`TC.F`, `TR.Y`, `TC.M`) - in a method of that type or of a
     descendant too: a field is E2096 Method identifier expected (in SizeOf,
@@ -40673,7 +40694,8 @@ var
     LDm: TPasSemaModel;
     LX: TSemaXType;
   begin
-    if not (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember, nkTypeArgs]) or
+    if not VerdictSure(ABase) or
+       not (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember, nkTypeArgs]) or
        not IsTypeDesignator(ABase) or not TargetSym(ANameNode, LMid, LSym) then
       Exit;
     LDm := FModels[LMid];
@@ -46711,7 +46733,7 @@ var
     begin
       LArg := CallFirstArg(LM.Tree, N);
       if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
-         InUntypedWith(N) or LM.HasDiagAt(LArg) then
+         not VerdictSure(LArg) or InUntypedWith(N) or LM.HasDiagAt(LArg) then
         Exit;
       LValue := False;
       case LM.Tree.Nodes[LArg].Kind of
@@ -46779,20 +46801,31 @@ var
 
     { 4.11.1: NameOf's argument is a name resolved, never evaluated - E2372
       Identifier expected for a literal, a call, an index, an instance member
-      reached through a value (`NameOf(V.F)`, `NameOf(Self.F)`) or bare in a
-      method, a class method bare or through its type, and a member constant
-      or an enumeration value through its type (`NameOf(TFoo.KC)`,
-      `NameOf(TE.eA)`). An instance field or property through the type is
+      or a method reached through a value (`NameOf(V.F)`, `NameOf(Self.F)`)
+      or bare in a method, a class method bare or through its type, and a
+      member constant or an enumeration value through its type
+      (`NameOf(TFoo.KC)`, `NameOf(TE.eA)`). A `static` class method and a
+      class var name themselves however they are reached. An instance field or property through the type is
       CheckTypeNameMember's (E2096, E2233). dcc64 37.0. }
     procedure CheckNameOfArg(N: Integer);
     var
       LArg, LBase, LName, LMid, LSym, LBMid, LBSym: Integer;
       LBad: Boolean;
       LDm: TPasSemaModel;
+
+      // A method that NameOf names: a `static` class method is a plain
+      // routine to it (`NameOf(TC.CF)`, a bare `CF`) - sfStatic, which a
+      // demoted unit keeps.
+      function NamesMethod(AMid, ASym: Integer): Boolean;
+      begin
+        Result := (FModels[AMid].RoutineHead(ASym) in [rhProcedure,
+          rhFunction]) and not (sfStatic in FModels[AMid].Symbols[ASym].Flags);
+      end;
+
     begin
       LArg := CallFirstArg(LM.Tree, N);
       if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
-         InUntypedWith(N) or LM.HasDiagAt(LArg) then
+         not VerdictSure(LArg) or InUntypedWith(N) or LM.HasDiagAt(LArg) then
         Exit;
       LBad := False;
       case LM.Tree.Nodes[LArg].Kind of
@@ -46814,7 +46847,7 @@ var
               (((LDm.Symbols[LSym].Kind in [skField, skProperty]) and
                 not LDm.ClassSideMember(LSym)) or
                ((LDm.Symbols[LSym].Kind = skRoutine) and
-                (LDm.RoutineHead(LSym) in [rhProcedure, rhFunction])));
+                NamesMethod(LMid, LSym)));
           end;
         nkMember:
           begin
@@ -46834,14 +46867,16 @@ var
             begin
               case FModels[LBMid].Symbols[LBSym].Kind of
                 skVar, skField, skParam, skConst, skProperty:
-                  // through a value: any member but a type or a constant
-                  LBad := LDm.Symbols[LSym].Kind in [skField, skProperty,
-                    skRoutine];
+                  // through a value: an instance field or property, a method
+                  // (a class var and a static method name themselves)
+                  LBad := (LDm.Symbols[LSym].Kind in [skField, skProperty]) and
+                    not LDm.ClassSideMember(LSym) or
+                    (LDm.Symbols[LSym].Kind = skRoutine) and
+                    NamesMethod(LMid, LSym);
                 skType:
                   LBad := (LDm.Symbols[LSym].Kind in [skConst, skEnumValue]) or
                     (LDm.Symbols[LSym].Kind = skRoutine) and
-                    LDm.ClassSideMember(LSym) and
-                    (LDm.RoutineHead(LSym) in [rhProcedure, rhFunction]);
+                    LDm.ClassSideMember(LSym) and NamesMethod(LMid, LSym);
               end;
             end;
           end;
@@ -46866,8 +46901,8 @@ var
       LSized: Boolean;
     begin
       LArg := CallFirstArg(LM.Tree, N);
-      if (LArg = NIL_NODE) or InUntypedWith(N) or LM.HasDiagAt(LArg) or
-         LM.HasDiagAt(N) then
+      if (LArg = NIL_NODE) or not VerdictSure(PeelParens(LM.Tree, LArg)) or
+         InUntypedWith(N) or LM.HasDiagAt(LArg) or LM.HasDiagAt(N) then
         Exit;
       LSize := LM.Tree.Nodes[LArg].NextSibling;
       LSized := (AName = 'getmem') or (AName = 'freemem') or
@@ -47730,38 +47765,55 @@ var
     var
       LCore, LMid, LSym: Integer;
       LX: TSemaXType;
+
+      // A statement the parser rebuilt after a syntax error is no statement
+      // dcc reads (`P := (X: 1; Y: 2);` leaves `2` behind a label `Y:`): no
+      // verdict from the statement before it on. Asked last, and only in a
+      // unit with a syntax error: the walk to the previous statement is
+      // linear in the block.
+      function Recovered: Boolean;
+      var
+        LStmt, LFrom, LPrev: Integer;
+      begin
+        Result := False;
+        if Length(LM.ParseDiags) = 0 then
+          Exit;
+        LStmt := N;
+        while (LM.Tree.Nodes[LStmt].Parent <> NIL_NODE) and
+              (LM.Tree.Nodes[LM.Tree.Nodes[LStmt].Parent].Kind =
+               nkLabeledStmt) do
+          LStmt := LM.Tree.Nodes[LStmt].Parent;
+        LFrom := LM.Tree.Nodes[LStmt].FirstToken;
+        if LM.Tree.Nodes[LStmt].Parent <> NIL_NODE then
+        begin
+          LFrom := LM.Tree.Nodes[LM.Tree.Nodes[LStmt].Parent].FirstToken;
+          LPrev := LM.Tree.Nodes[LM.Tree.Nodes[LStmt].Parent].FirstChild;
+          while (LPrev <> NIL_NODE) and (LPrev <> LStmt) do
+          begin
+            if LM.Tree.Nodes[LPrev].NextSibling = LStmt then
+              LFrom := LM.Tree.Nodes[LPrev].FirstToken;
+            LPrev := LM.Tree.Nodes[LPrev].NextSibling;
+          end;
+        end;
+        for var LDiag in LM.ParseDiags do
+          if (LDiag.VisIndex >= LFrom) and
+             (LDiag.VisIndex <= LM.Tree.Nodes[N].LastToken) then
+            Exit(True);
+      end;
+
     begin
       LCore := PeelParens(LM.Tree, LM.Tree.Nodes[N].FirstChild);
-      if (LCore = NIL_NODE) or InUntypedWith(N) or LM.HasDiagAt(LCore) then
+      if (LCore = NIL_NODE) or not (LM.Tree.Nodes[LCore].Kind in [nkNilLit,
+         nkIntLit, nkRealLit, nkStrLit, nkDeref, nkUnaryOp, nkBinaryOp,
+         nkIndex, nkIdent, nkMember]) or not VerdictSure(LCore) or
+         InUntypedWith(N) or LM.HasDiagAt(LCore) then
         Exit;
-      // A statement the parser rebuilt after a syntax error is no statement
-      // dcc reads (`P := (X: 1; Y: 2);` leaves `2` behind a label `Y:`):
-      // no verdict from the statement before it on.
-      LMid := N;
-      while (LM.Tree.Nodes[LMid].Parent <> NIL_NODE) and
-            (LM.Tree.Nodes[LM.Tree.Nodes[LMid].Parent].Kind = nkLabeledStmt) do
-        LMid := LM.Tree.Nodes[LMid].Parent;
-      LSym := LM.Tree.Nodes[LMid].FirstToken;
-      if LM.Tree.Nodes[LMid].Parent <> NIL_NODE then
-      begin
-        LSym := LM.Tree.Nodes[LM.Tree.Nodes[LMid].Parent].FirstToken;
-        var LPrev := LM.Tree.Nodes[LM.Tree.Nodes[LMid].Parent].FirstChild;
-        while (LPrev <> NIL_NODE) and (LPrev <> LMid) do
-        begin
-          if LM.Tree.Nodes[LPrev].NextSibling = LMid then
-            LSym := LM.Tree.Nodes[LPrev].FirstToken;
-          LPrev := LM.Tree.Nodes[LPrev].NextSibling;
-        end;
-      end;
-      for var LDiag in LM.ParseDiags do
-        if (LDiag.VisIndex >= LSym) and
-           (LDiag.VisIndex <= LM.Tree.Nodes[N].LastToken) then
-          Exit;
       case LM.Tree.Nodes[LCore].Kind of
         nkNilLit:
           begin
-            EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
-              ['Pointer']));
+            if not Recovered then
+              EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
+                ['Pointer']));
             Exit;
           end;
         nkIntLit, nkRealLit, nkStrLit, nkDeref, nkUnaryOp:
@@ -47797,7 +47849,8 @@ var
       // An index of a property, a deref of a procedural pointer: their own
       // readings.
       if (LM.Tree.Nodes[LCore].Kind = nkIndex) and
-         IsArrayPropertyDesignator(LM.Tree.Nodes[LCore].FirstChild) then
+         IsArrayPropertyDesignator(LM.Tree.Nodes[LCore].FirstChild) or
+         Recovered then
         Exit;
       EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
         [XTypeText(LX)]));
@@ -47857,7 +47910,8 @@ var
           if LM.Tree.Nodes[N].FirstChild <> NIL_NODE then
             LCond := LM.Tree.Nodes[LM.Tree.Nodes[N].FirstChild].NextSibling;
       end;
-      if (LCond = NIL_NODE) or InUntypedWith(N) or LM.HasDiagAt(LCond) or
+      if (LCond = NIL_NODE) or not VerdictSure(PeelParens(LM.Tree, LCond)) or
+         InUntypedWith(N) or LM.HasDiagAt(LCond) or
          IsTypeDesignator(PeelParens(LM.Tree, LCond)) then
         Exit;
       if LM.Tree.Nodes[PeelParens(LM.Tree, LCond)].Kind = nkNilLit then
@@ -48574,7 +48628,8 @@ var
            LDef)) or InUntypedWith(AParen) or LM.HasDiagAt(LInner) then
         Exit;
       Result := True;
-      if AggrDimCount(LMid, LDef, 1, LWant) and (LWant <> 1) then
+      if VerdictSure(NIL_NODE) and AggrDimCount(LMid, LDef, 1, LWant) and
+         (LWant <> 1) then
         EmitAtToken(LM, AParen, LM.Tree.Nodes[AParen].LastToken, 'E2072',
           Format(SE2072_ElementCount, [1, LWant]));
     end;
@@ -48702,6 +48757,7 @@ var
                (LDiag.VisIndex <= LM.Tree.Nodes[AAggr].LastToken + 1) then
               LFit := False;   // a list the parser rebuilt (`(0: 1; 1: 2)`)
           if LFit and (LCount > 0) and (LM.DiagCount = LBefore) and
+             VerdictSure(NIL_NODE) and
              not ((Length(LM.Tree.Source.FileNames) > 0) and
              TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0])) and
              AggrDimCount(ATMid, ATNode, ADims, LWant) and
@@ -48730,7 +48786,7 @@ var
       // and one variant part gives them from one branch - E2083 at the first
       // label out of place; a label bound to no field of the record's own
       // declaration ends the judgement.
-      LOrder := True;
+      LOrder := VerdictSure(NIL_NODE);
       LPrevDecl := NIL_NODE;
       LPrevPos := -1;
       LChild := LM.Tree.Nodes[AAggr].FirstChild;
@@ -50390,19 +50446,22 @@ var
                 LBad := not XValid(PointeeX(LC)) or
                   (XCatOf(CanonTypeX(PointeeX(LC))) <> tcChar);
             end;
-            // 4.11.2: a precision of no real, a width of a Variant.
-            if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) then
+            // 4.11.2: a precision of no real - a Variant's too (its width
+            // alone prints).
+            if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) and
+               VerdictSure(LCore) then
             begin
               LWidth := LM.Tree.Nodes[LM.Tree.Nodes[LArg].FirstChild].
                 NextSibling;
               if LWidth <> NIL_NODE then
-                LBad := (XCatOf(LC) = tcVariant) or
-                  (LM.Tree.Nodes[LWidth].NextSibling <> NIL_NODE) and
-                  (XCatOf(LC) in [tcInteger, tcString, tcChar, tcBoolean]);
+                LBad := (LM.Tree.Nodes[LWidth].NextSibling <> NIL_NODE) and
+                  (XCatOf(LC) in [tcInteger, tcString, tcChar, tcBoolean,
+                   tcVariant]);
             end;
           end;
           // 4.11.2: a width or a precision that is no integer: E2008.
-          if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) then
+          if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) and
+             VerdictSure(NIL_NODE) then
           begin
             LWidth := LM.Tree.Nodes[LM.Tree.Nodes[LArg].FirstChild].NextSibling;
             while LWidth <> NIL_NODE do
@@ -51805,7 +51864,7 @@ var
           Exit;
         LHi := LM.Tree.Nodes[LLo].NextSibling;
         if (LHi = NIL_NODE) or (LM.Tree.Nodes[LHi].NextSibling <> NIL_NODE) or
-           InUntypedWith(N) then
+           not VerdictSure(NIL_NODE) or InUntypedWith(N) then
           Exit;
         // Bounds of two types are E2010, not this.
         LXLo := GetX(LLo);
@@ -51847,7 +51906,8 @@ var
                 Exit(True);
             end
             else if (LM.Tree.Nodes[LVal].Kind in [nkIdent, nkMember]) and
-                    not IsTypeDesignator(LVal) and TargetSym(LVal, LMid, LSym)
+                    VerdictSure(LVal) and not IsTypeDesignator(LVal) and
+                    TargetSym(LVal, LMid, LSym)
                     and (FModels[LMid].Symbols[LSym].Kind in [skVar, skParam])
                     and not InUntypedWith(LVal) and not LM.HasDiagAt(LVal) then
             begin
@@ -51963,7 +52023,7 @@ var
                 if IsAddrOfExpr(LM.Tree, LKid, LCount) or
                    (LM.Tree.Nodes[LKid].Kind = nkCall) and
                    (LM.Tree.Nodes[LM.Tree.Nodes[LKid].FirstChild].Kind =
-                     nkIdent) and
+                     nkIdent) and VerdictSure(LM.Tree.Nodes[LKid].FirstChild) and
                    TargetSym(LM.Tree.Nodes[LKid].FirstChild, LAMid, LASym) and
                    (sfBuiltin in FModels[LAMid].Symbols[LASym].Flags) and
                    (FModels[LAMid].Symbols[LASym].NameLower = 'addr') then

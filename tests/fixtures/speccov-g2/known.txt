@@ -3675,3 +3675,31 @@ end.
 == M.dpr(1) E2029 Declaration expected but ';' found
 !! M.dpr(2) E2613
 
+
+### c4_cov2_valid_missing_unit rtl
+@@ M.dpr
+program M;
+uses U1, U2;
+const
+  CA: array[0..1] of Integer = (1, 2, 3);
+  CR: TRec = (Size: 1);
+type
+  TS = Lo..Hi;
+begin
+  Refresh;
+  Writeln(TypeInfo(TKind) <> nil, NameOf(Flag));
+  if Flag then Writeln;
+  GetMem(Buf, 10);
+  Writeln(TRec.Size);
+  Writeln(Refresh:5:2);
+end.
+@@ U1.pas
+unit U1;
+interface
+type TRec = record Size: Integer; end;
+const Lo = 5; Hi = 1;
+var Refresh: Integer; TKind: Integer; Flag: Pointer; Buf: TObject;
+implementation
+end.
+=~ M.dpr(2) F2613 Unit 'U2' not found.
+!! M.dpr(2) E2613
