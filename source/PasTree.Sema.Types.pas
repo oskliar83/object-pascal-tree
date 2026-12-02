@@ -1911,6 +1911,18 @@ uses
   PasTree.Sema.Builtins,
   PasTree.Sema.Diagnostics;
 
+const
+  // How many declarations deep OrdinalDefRange reads a range through bounds
+  // naming other types (`Low(t1)..High(t1)`): 64 hops cost about 100 KB of
+  // stack on Win64 (docs/coverage.md, "Nesting depth"); real code chains
+  // two or three.
+  SEMA_MAX_ORD_CHAIN = 64;
+
+threadvar
+  // How many OrdinalDefRange calls are open on this thread, one inside the
+  // other - see there. Per thread: the project's typing runs on the pool.
+  GOrdDefDepth: Integer;
+
 { ---- TSemaConvView: the one conversion rule set ---- }
 
 { May the pair of categories be ArrayArgFit's - an array on one side, or a
@@ -6740,7 +6752,36 @@ begin
   end;
 end;
 
+// OrdinalDefRange's reading, below it.
+function OrdinalDefRangeOf(const ATree: TPasTree; ADef: Integer;
+  const AName: TSemaOrdNameValue; out ALo, AHi: Int64;
+  const AFacts: TSemaConstFactsFunc): Boolean; forward;
+
 function OrdinalDefRange(const ATree: TPasTree; ADef: Integer;
+  const AName: TSemaOrdNameValue; out ALo, AHi: Int64;
+  const AFacts: TSemaConstFactsFunc): Boolean;
+begin
+  Result := False;
+  ALo := 0;
+  AHi := 0;
+  // A bound reads the range of the type it names, whose bound reads the
+  // next one's: `t2 = Low(t1)..High(t1); t1 = Low(t0)..High(t0)` folds one
+  // declaration inside the other (through the typer's or the project's
+  // OrdFacts), about 1.5 KB of stack a hop on Win64. The compiler takes such
+  // a chain at any length (spec 1.4.1: each declaration is complete when it
+  // is read); past SEMA_MAX_ORD_CHAIN the range is left unknown, which
+  // decides nothing, rather than overflowing the stack.
+  if (ADef = NIL_NODE) or (GOrdDefDepth >= SEMA_MAX_ORD_CHAIN) then
+    Exit;
+  Inc(GOrdDefDepth);
+  try
+    Result := OrdinalDefRangeOf(ATree, ADef, AName, ALo, AHi, AFacts);
+  finally
+    Dec(GOrdDefDepth);
+  end;
+end;
+
+function OrdinalDefRangeOf(const ATree: TPasTree; ADef: Integer;
   const AName: TSemaOrdNameValue; out ALo, AHi: Int64;
   const AFacts: TSemaConstFactsFunc): Boolean;
 var
@@ -6751,8 +6792,6 @@ begin
   Result := False;
   ALo := 0;
   AHi := 0;
-  if ADef = NIL_NODE then
-    Exit;
   case ATree.Nodes[ADef].Kind of
     nkEnumType:
       begin

@@ -159,6 +159,51 @@ of less work, not a gap in following the language; its consequences are in
   cannot mix versions inside one project, and no other version-dependent
   behaviour (language features gated per release) is emulated.
 
+### 1.4.1 Nesting depth
+The compiler dies of its own stack on deep text (F2084, from about 25,500
+links of an operator or member chain and 1,500 - 3,200 levels of nesting,
+spec 1.4.1). PasTree draws its line lower, at the parser, and says so with
+the same number:
+- **The limit.** The parser never builds a tree deeper than
+  `PAS_MAX_NESTING` = 960 (`PasTree.Parser`): the recursion depth of the
+  parse plus the height of the expression being built. Every expression
+  routine keeps the height of what it built (a leaf 1, a node one more than
+  its tallest child; an anonymous method counts what its body reaches), so
+  the loops that build depth without recursing are bounded too - a
+  left-associative operator chain, a selector chain (`^`, `[ ]`, `.`, a
+  call), a dotted name. The recursion alone stops at `PAS_MAX_RECURSION` =
+  512 as before (`EnterGuard`: nested parentheses, calls, unary operators,
+  statements, types).
+- **Past it.** `F2084 Expression too complex: nested over 960 levels` (or
+  `F2084 Nesting too deep: over 512 levels`) at the token where the limit
+  was passed; the expression built so far goes under one nkError that runs
+  over the rest of the expression, to the end of its statement or clause;
+  the `)` / `]` the enclosing levels miss at that token are not reported;
+  parsing goes on. So text between PasTree's limit and the compiler's - a
+  chain of 1,000 to 25,000 terms, 513 to about 2,500 nested parentheses or
+  blocks - is an F2084 here that dcc does not give. Real code is far below:
+  the deepest tree in the client, the RTL and the VCL (3,146 files) is 122
+  levels, its longest expression run 118.
+- **How the number was measured.** Stack committed by a single-threaded
+  parse and analysis (TEB StackBase - StackLimit) at two sizes of each
+  shape of `tests/SpecCov_g2_Depth` (kit kept out of the tree): about
+  530 bytes a level on Win64 and 460 on Win32 for parentheses, calls,
+  blocks, `if`, `^`, `[ ]` and member chains (193 for an operator chain), 2
+  KB for an anonymous method level. At the limit the worst shape commits
+  508 KB on Win64 and 440 KB on Win32 - under half of the 1 MB stack the
+  suites run with; the hosts reserve 16 MB (`{$MAXSTACKSIZE $01000000}`,
+  README).
+- **Chained declarations.** A range read through bounds that name other
+  types (`t2 = Low(t1)..High(t1); t1 = Low(t0)..High(t0)`) is folded one
+  declaration inside the other, about 1.5 KB of stack a hop on Win64.
+  The compiler takes such a chain at any length; PasTree follows 64 hops
+  (`SEMA_MAX_ORD_CHAIN`, `OrdinalDefRange` in `PasTree.Sema.Types`) and
+  leaves the range unknown past it - no diagnostic, and no verdict that
+  needs the range.
+- **Slow, not deep.** Flat but huge input still finishes, slowly: 100,000
+  nested `begin` blocks (stopped at 512 but then 298,000 rows), a
+  200,000-member enumeration, 100,000 case labels. Not bounded.
+
 ## 02-fundamental-types.md
 
 ### 2.2.1 Integer types

@@ -503,6 +503,55 @@ begin
   end;
 end;
 
+{ Deep expressions (spec 1.4.1, docs/coverage.md "Nesting depth"): the
+  routine body ABody of a unit parses into a well-formed tree with exactly
+  ACut `Expression too complex` rows and no other diagnostic, and AAssigns
+  assignment statements - the statements after a cut are still parsed. }
+function DeepCut(APP: TPasPreprocessor; const ABody: string;
+  ACut, AAssigns: Integer): TPasCheckResult;
+var
+  LPre: TPasPreprocessed;
+  LDiags: TArray<TPasParseDiag>;
+  LTree: TPasTree;
+  LReport: TPasCheckReport;
+  LIdx, LCut, LOther, LAssigns: Integer;
+begin
+  Result.Passed := False;
+  Result.Message := '';
+  try
+    LPre := APP.ProcessText('deep.pas', 'unit Deep;'#10'interface'#10 +
+      'implementation'#10'type PR = ^TR; TR = record B: PR; end;'#10 +
+      'procedure P(R: PR; A: array of Integer);'#10'var I: Integer;'#10 +
+      'begin'#10 + ABody + #10'end;'#10'end.'#10);
+    LTree := TPasParser.ParseFile(LPre, LDiags);
+    LCut := 0;
+    LOther := 0;
+    for LIdx := 0 to High(LDiags) do
+      if (LDiags[LIdx].Code = 'F2084') and
+         LDiags[LIdx].Msg.StartsWith('Expression too complex') then
+        Inc(LCut)
+      else
+        Inc(LOther);
+    LAssigns := 0;
+    for LIdx := 0 to High(LTree.Nodes) do
+      if LTree.Nodes[LIdx].Kind = nkAssign then
+        Inc(LAssigns);
+    LReport.Init;
+    Result.Passed := CheckTree(LTree, False, LReport) and (LCut = ACut) and
+      (LOther = 0) and (LAssigns = AAssigns);
+    if not Result.Passed then
+      Result.Message := Format('  cut %d (want %d), other rows %d, ' +
+        'assignments %d (want %d), tree check %d', [LCut, ACut, LOther,
+        LAssigns, AAssigns, LReport.Total]);
+    for LIdx := 0 to High(LReport.Violations) do
+      if LIdx < 4 then
+        Result.Message := Result.Message + #10'    ' + LReport.Violations[LIdx].Msg;
+  except
+    on E: Exception do
+      Result.Message := '  raised ' + E.ClassName + ': ' + E.Message;
+  end;
+end;
+
 { Generated nesting the parser's recursion guard did not cover: a type
   argument per `<` in a type position, and a routine per nesting level. And
   outside the parser, the $IF evaluator's operator chain, one recursion per
@@ -510,6 +559,42 @@ end;
 function BuildDepthCases(APP: TPasPreprocessor): TPasCustomCases;
 begin
   Result := [
+    DepthCase('a 900-term operator chain is below the nesting limit',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'I := I' + DupeString(' + I', 900) + ';', 0, 1);
+      end),
+    DepthCase('a 3,000-term operator chain: one F2084, the next statement parsed',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'I := I' + DupeString(' + I', 3000) +
+          '; I := 2;', 1, 2);
+      end),
+    DepthCase('3,000 carets, indexes, members: one F2084 each, the cut of an assignment target takes the assignment',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'I := Integer(R' + DupeString('^.B', 1500) +
+          '); I := A' + DupeString('[0]', 3000) + '; R' +
+          DupeString('.B', 3000) + ' := nil;', 3, 2);   // the cut takes `:= nil`
+      end),
+    DepthCase('a chain inside 200 parentheses: one F2084, no ")" rows',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'I := ' + DupeString('(', 200) + 'I' +
+          DupeString(' * I', 3000) + DupeString(')', 200) + '; I := 2;', 1, 2);
+      end),
+    DepthCase('a chain in an if condition: the cut stops at then',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'if I' + DupeString(' + I', 3000) +
+          ' = 0 then I := 1 else I := 2;', 1, 2);
+      end),
+    DepthCase('a chain in a call argument and a dotted type name',
+      function: TPasCheckResult
+      begin
+        Result := DeepCut(APP, 'I := Abs(I' + DupeString(' - I', 3000) +
+          ', I); var V: System' + DupeString('.T', 3000) + '; I := 2;', 2, 2);
+      end),
     DepthCase('100,000 nested type arguments parse without raising',
       function: TPasCheckResult
       begin
@@ -964,8 +1049,10 @@ begin
             Result.Message := '  raised ' + E.ClassName + ': ' + E.Message;
         end;
       end),
-    ChainCase('A1-01', 'a 50,000-term operator chain prints, dumps and ' +
-      'serializes',
+    // Past PAS_MAX_NESTING since v0.250.0: the chain is cut (one F2084) and
+    // what is kept prints, dumps and serializes - by loops, still.
+    ChainCase('A1-01', 'a 50,000-term operator chain: one F2084, the rest ' +
+      'prints, dumps and serializes',
       function: TPasCheckResult
       const
         TERMS = 50000;
@@ -992,10 +1079,11 @@ begin
           end;
           LDump := LTree.Dump(0);
           LJson := AstToJson(LTree);
-          // One string leaf per term in each.
-          Result.Passed := (Length(LDiags) = 0) and
-            (CountOf(LDump, 'StrLit''') = TERMS) and
-            (CountOf(LJson, '"kind":"StrLit"') = TERMS);
+          // One string leaf per kept term in each.
+          Result.Passed := (Length(LDiags) = 1) and
+            (LDiags[0].Code = 'F2084') and
+            (CountOf(LDump, 'StrLit''') > PAS_MAX_NESTING - 10) and
+            (CountOf(LJson, '"kind":"StrLit"') = CountOf(LDump, 'StrLit'''));
           if not Result.Passed then
             Result.Message := Format(
               '  %d diagnostics, %d leaves in the dump, %d in the JSON',
