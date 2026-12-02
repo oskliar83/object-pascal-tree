@@ -10547,3 +10547,589 @@ begin
   const J: Integer := 6;
 end.
 == M.dpr(3) E2029 '=' expected but ':=' found
+
+### c2_enum_subrange_reversed rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c, d); TS = c..b;
+begin
+end.
+== M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_sub_reversed rtl
+@@ M.dpr
+program M;
+type TD = 5..1;
+begin
+end.
+== M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_sub_bool rtl
+@@ M.dpr
+program M;
+type TB = False..True; TC = True..False;
+begin
+end.
+== M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_set_of_subrange_reverse rtl
+@@ M.dpr
+program M;
+var S: set of 9..0;
+begin
+end.
+== M.dpr(2) E2011 Low bound exceeds high bound
+
+### c2_bool_cond_set rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  if S then ;
+end.
+== M.dpr(4) E2012 Type of expression must be BOOLEAN
+
+### c2_bool_cond_array rtl
+@@ M.dpr
+program M;
+var A: array[0..1] of Boolean;
+begin
+  if A then ;
+end.
+== M.dpr(4) E2012 Type of expression must be BOOLEAN
+
+### c2_bool_cond_record_implicit_int rtl
+@@ M.dpr
+program M;
+type
+  TR = record
+    class operator Implicit(const A: TR): Integer;
+  end;
+class operator TR.Implicit(const A: TR): Integer; begin Result := 1; end;
+var R: TR;
+begin
+  if R then ;
+end.
+== M.dpr(9) E2012 Type of expression must be BOOLEAN
+
+### c4_as_member rtl
+@@ M.dpr
+program M;
+type C = class F: Integer; end;
+var O: TObject; I: Integer;
+begin
+  I := (O as C).F;
+  I := O as C.F;
+end.
+== M.dpr(6) E2096 Method identifier expected
+
+### c4_as_with_call rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin end;
+var O: TObject;
+begin
+  (O as C).M;
+  O as C.M;
+end.
+== M.dpr(7) E2076 This form of method call only allowed for class methods or constructor
+
+### c4_nameof_basic rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(NameOf(I));
+  Writeln(NameOf(Writeln));
+  Writeln(NameOf(Integer));
+  Writeln(NameOf(TObject.ClassName));
+end.
+== M.dpr(7) E2372 Identifier expected
+
+### c4_nameof_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+begin
+  Writeln(NameOf(F));
+  Writeln(NameOf(F()));
+end.
+== M.dpr(5) E2372 Identifier expected
+
+### c4_intr_typeinfo rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  P := TypeInfo(Integer); P := TypeInfo(TObject); P := TypeInfo(string);
+  P := TypeInfo(I);
+  P := TypeInfo(5);
+  P := TypeInfo(Pointer);
+end.
+== M.dpr(5) E2133 TYPEINFO standard function expects a type identifier
+== M.dpr(6) E2133 TYPEINFO standard function expects a type identifier
+
+### c4_cov2_valid_mix rtl
+@@ M.dpr
+program M;
+type
+  TE = (ea = 0, eb = 1, ec = 2);
+  TC = class
+    X: Integer;
+    procedure M;
+    class procedure CM;
+    property Q: Integer read X;
+  end;
+  TR = record X, Y: Integer; end;
+  PR = ^TR;
+  TSub = 0..Ord(IsManagedType(string));
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure AsmProc;
+asm
+  MOV RAX, TR.Y
+  MOV EAX, [RCX].TR.Y
+end;
+var O: TC; Pt: Pointer; I: Integer; P: PR; PC: PChar; PI: PInteger; PP: ^PR; S: TSub;
+begin
+  Writeln(Integer(TypeInfo(TE) <> nil));
+  O := TC.Create;
+  Pt := @TC.M;
+  TC.CM;
+  Writeln(NameOf(TC.M));
+  Writeln(NameOf(O));
+  Writeln(SizeOf(TR));
+  I := 1;
+  S := 1;
+  if I = S then Writeln(I);
+  O.Free;
+  Writeln(Pt <> nil);
+  AsmProc;
+  New(P); P^.X := 1; Writeln(P^.X); Dispose(P);
+  GetMem(Pt, 10); ReallocMem(Pt, 20); FreeMem(Pt, 20);
+  GetMem(PC, 10); PC^ := 'a'; Writeln(PC^); FreeMem(PC);
+  New(PI); PI^ := 1; Writeln(PI^); Dispose(PI);
+  New(PP); New(PP^); PP^^.X := 1; Writeln(PP^^.X); Dispose(PP^); Dispose(PP);
+  Dispose(nil); FreeMem(nil);
+end.
+
+### c4_cov2_valid_consts rtl
+@@ M.dpr
+program M;
+type
+  TE = (ea, eb, ec);
+  R = record X, Y: Integer; end;
+  RV = record Z: Integer; case K: Boolean of True: (A: Integer); False: (B: Byte; C: Byte); end;
+  TArr = array[0..1] of Integer;
+  PInt = ^Integer;
+const
+  K1 = 5;
+  A1: array[0..2] of Integer = (1, 2, K1);
+  A2: array[TE] of string = ('a', 'b', 'c');
+  A3: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  A4: array[0..0] of Integer = (1);
+  A5: array[0..1] of TArr = ((1, 2), (3, 4));
+  A6: array[0..2] of Char = 'abc';
+  A7: array[Boolean] of R = ((X: 1; Y: 2), (Y: 3));
+  C1: R = (X: 1);
+  C2: RV = (Z: 1; K: False; B: 1; C: 2);
+  C3: RV = (Z: 1; A: 5);
+  C4: R = ();
+var
+  G: Integer;
+  GP: PInt = @G;
+  GA: array[0..1] of Integer = (1, 2);
+function F: Integer;
+  procedure N; begin Result := 1; end;
+begin
+  N;
+end;
+procedure Q;
+label L1, L2;
+begin
+  goto L2;
+  L1: Writeln(1);
+  L2: if G = 0 then goto L1;
+end;
+begin
+  Writeln(A1[0], A2[ea], A3[0, 0], A4[0], A5[0][0], A6, A7[True].X, C1.X, C2.Z, C3.A, C4.X);
+  Writeln(F, GP^, GA[0]);
+  Q;
+end.
+
+### c2_enum_typed_const_array rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c);
+const N: array[TE] of string = ('A', 'B', 'C');
+const M: array[TE] of string = ('A', 'B');
+begin
+end.
+== M.dpr(4) E2004 Identifier redeclared: 'M'
+== M.dpr(4) E2072 Number of elements (2) differs from declaration (3)
+
+### c2_enum_typed_const_array_over rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+const N: array[TE] of string = ('A', 'B', 'C');
+begin
+end.
+== M.dpr(3) E2072 Number of elements (3) differs from declaration (2)
+
+### c2_compat_assign_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin Result := 1; end;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'Result'
+
+### c3_var_init_array_short rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_var_init_array_long rtl
+@@ M.dpr
+program M;
+var A: array[0..2] of Integer = (1, 2, 3, 4);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (4) differs from declaration (3)
+
+### c3_const_addr rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A = @V;
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_const_typed_array_short rtl
+@@ M.dpr
+program M;
+const A: array[0..2] of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (2) differs from declaration (3)
+
+### c3_const_typed_array_long rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2, 3);
+begin
+end.
+== M.dpr(2) E2072 Number of elements (3) differs from declaration (2)
+
+### c3_const_typed_array_open_nonconst rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..1] of Integer = (1, V);
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_const_typed_record_dup_field rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (X: 1; X: 2; Y: 3);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_order rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (Y: 1; X: 2);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_const_typed_record_variant_both rtl
+@@ M.dpr
+program M;
+type R = record case Boolean of True: (A: Integer); False: (B: Byte); end;
+const C: R = (A: 5; B: 1);
+begin
+end.
+== M.dpr(3) E2083 Order of fields in record constant differs from declaration
+
+### c3_scope_self_outside rtl
+@@ M.dpr
+program M;
+begin
+  Self := nil;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Self'
+
+### c3_scope_result_outside rtl
+@@ M.dpr
+program M;
+begin
+  Result := 1;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Result'
+
+### c3_scope_result_in_proc rtl
+@@ M.dpr
+program M;
+procedure P;
+begin
+  Result := 1;
+end;
+begin
+end.
+== M.dpr(4) E2003 Undeclared identifier: 'Result'
+
+### c4_cov2_valid_write rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; S: string; C: Char; B: Boolean; V: Variant; W: Word; Cu: Currency; E: Extended;
+begin
+  I := 1; D := 1; S := 'a'; C := 'b'; B := True; V := 1; W := 2; Cu := 3; E := 4;
+  Writeln(I:5, D:5:2, S:3, C:2, B:4, V, W:I, Cu:6:2, E:1:W);
+  Write(D:I:W, I:W);
+end.
+
+### c4_write_width_nonint rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; S: string;
+begin
+  Writeln(I:D);
+  Writeln(I:S);
+  Writeln(I:'a');
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
+== M.dpr(6) E2008 Incompatible types
+
+### c4_write_width_real_literal rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5.5);
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_write_decimals_on_int rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(I:5:2);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_string rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  Writeln(S:5:2);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_bool rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  Writeln(B:5); Writeln(B:5:1);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_decimals_on_char rtl
+@@ M.dpr
+program M;
+var C: Char;
+begin
+  Writeln(C:5); Writeln(C:5:1);
+end.
+== M.dpr(4) E2054 Illegal type in Write/Writeln statement
+
+### c4_write_width_on_variant rtl
+@@ M.dpr
+program M;
+var V: Variant;
+begin
+  Writeln(V:5);
+  Writeln(V:5:2);
+end.
+== M.dpr(5) E2054 Illegal type in Write/Writeln statement
+
+### c4_cov2_valid_variant_width rtl
+@@ M.dpr
+program M;
+var V: Variant; S: string;
+begin
+  V := 1;
+  Writeln(V:5);
+  Write(V:8);
+  Str(V:3, S);
+end.
+== M.dpr(7) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### c4_cov2_valid_nameof_static rtl
+@@ M.dpr
+program M;
+type
+  TR = record
+    X: Integer;
+    class function Make: TR; static;
+    class procedure CP; static;
+  end;
+  TC = class
+    class function CF: Integer; static;
+    class procedure SP; static;
+    class procedure Show;
+  end;
+class function TR.Make: TR; begin Result.X := 0 end;
+class procedure TR.CP; begin end;
+class function TC.CF: Integer; begin Result := 1 end;
+class procedure TC.SP; begin end;
+class procedure TC.Show; begin Writeln(NameOf(CF), NameOf(SP)) end;
+begin
+  Writeln(NameOf(TR.Make), NameOf(TR.CP), NameOf(TC.CF), NameOf(TC.SP));
+end.
+
+### c4_cov2_valid_nameof_static_value rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    class function CF: Integer; static;
+  end;
+  TR = record
+    X: Integer;
+    class function Make: Integer; static;
+  end;
+class function TC.CF: Integer; begin Result := 1 end;
+class function TR.Make: Integer; begin Result := 0 end;
+var C: TC; R: TR;
+begin
+  C := nil;
+  R.X := 0;
+  Writeln(NameOf(C.CF), NameOf(R.Make));
+end.
+== M.dpr(14) H2077 Value assigned to 'C' never used
+
+### c4_cov2_nameof_class_nonstatic rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    class function CF: Integer;
+    class procedure Show;
+  end;
+class function TC.CF: Integer; begin Result := 1 end;
+class procedure TC.Show;
+begin
+  Writeln(NameOf(CF));
+end;
+begin
+  Writeln(NameOf(TC.CF));
+end.
+== M.dpr(10) E2372 Identifier expected
+== M.dpr(13) E2372 Identifier expected
+
+### c4_cov2_nameof_through_value rtl
+@@ M.dpr
+program M;
+type
+  TC = class
+    X: Integer;
+    class var CV: Integer;
+    function F: Integer;
+    class function CF: Integer;
+  end;
+function TC.F: Integer; begin Result := 1 end;
+class function TC.CF: Integer; begin Result := 1 end;
+var C: TC;
+begin
+  C := nil;
+  Writeln(NameOf(C.X));
+  Writeln(NameOf(C.CV));
+  Writeln(NameOf(C.F));
+  Writeln(NameOf(C.CF));
+end.
+== M.dpr(14) E2372 Identifier expected
+== M.dpr(16) E2372 Identifier expected
+== M.dpr(17) E2372 Identifier expected
+
+### c4_cov2_valid_label_asm_after_dcc32 rtl
+@@ M.dpr
+program M;
+procedure P;
+label L;
+begin
+  goto L;
+  asm
+    nop
+  L:
+  end;
+end;
+begin
+  P;
+end.
+
+### c4_cov2_valid_label_asm_before_dcc32 rtl
+@@ M.dpr
+program M;
+procedure P;
+label L;
+begin
+  asm
+  L:
+    nop
+  end;
+  goto L;
+end;
+begin
+  P;
+end.
+
+### c4_cov2_label_asm_other_routine_dcc32 rtl
+@@ M.dpr
+program M;
+procedure Q;
+begin
+  asm
+    nop
+  end;
+end;
+procedure P;
+label L;
+begin
+  goto L;
+end;
+begin
+  P; Q;
+end.
+== M.dpr(9) E2074 Label declared and referenced, but not set: 'L'
+
+### c4_cov2_valid_include_stmts rtl
+@@ M.dpr
+program M;
+var I: Integer;
+procedure P;
+begin
+  {$I body.inc}
+end;
+begin
+  P;
+end.
+@@ body.inc
+  I := 1;
+  if I > 0 then
+    Writeln(I);

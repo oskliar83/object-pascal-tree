@@ -358,6 +358,7 @@ var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
 begin
   TP.X := 1;
 end.
+== r01_simple_50.dpr(5) E2096 Method identifier expected
 
 ### r01_simple_51
 @@ r01_simple_51.dpr
@@ -367,6 +368,7 @@ var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
 begin
   I := TP.X;
 end.
+== r01_simple_51.dpr(5) E2096 Method identifier expected
 
 ### r01_simple_52
 @@ r01_simple_52.dpr
@@ -5131,3 +5133,105 @@ type TB = record() Y: Integer; end;
 begin
 end.
 == r06d_inherit.dpr(2) E2029 'END' expected but '(' found
+
+### r05_methods_15
+@@ r05_methods_15.dpr
+program r05_methods_15;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  TR.SetX(1);
+end.
+== r05_methods_15.dpr(29) E2076 This form of method call only allowed for class methods or constructor
+
+### r05_methods_16
+@@ r05_methods_16.dpr
+program r05_methods_16;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.GetX;
+end.
+== r05_methods_16.dpr(29) E2076 This form of method call only allowed for class methods or constructor
+
+### r05_methods_36
+@@ r05_methods_36.dpr
+program r05_methods_36;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := TR.Y;
+end.
+== r05_methods_36.dpr(29) E2233 Property 'Y' inaccessible here

@@ -339,6 +339,28 @@ const
   SE2027_DuplicateTagValue = 'E2027 Duplicate tag value';   // 9.1.3
   SE2089_InvalidTypecast = 'E2089 Invalid typecast';
   SE2054_IllegalWriteType = 'E2054 Illegal type in Write/Writeln statement';
+  // The arguments of the type-taking intrinsics (4.11, 4.11.1, 19.1.2).
+  SE2133_TypeInfoNeedsType =
+    'E2133 TYPEINFO standard function expects a type identifier';
+  SE2134_NoTypeInfo = 'E2134 Type ''%s'' has no type info';
+  SE2537_DefaultNeedsType =
+    'E2537 DEFAULT standard function expects a type identifier';
+  // An instance field named through its type (11.3.1, 4.11.1).
+  SE2096_MethodIdentExpected = 'E2096 Method identifier expected';
+  SE2372_IdentifierExpected = 'E2372 Identifier expected';
+  // The heap intrinsics' arguments (20.7.1).
+  SE2255_NewDynArray =
+    'E2255 New not supported for dynamic arrays - use SetLength';
+  // A typed constant's aggregate against its type (3.2.2, 8.1.1).
+  SE2072_ElementCount =
+    'E2072 Number of elements (%d) differs from declaration (%d)';
+  SE2083_FieldOrder =
+    'E2083 Order of fields in record constant differs from declaration';
+  // A routine's label table (5.6.4).
+  SE2073_LabelDefined = 'E2073 Label already defined: ''%s''';
+  SE2074_LabelNotSet =
+    'E2074 Label declared and referenced, but not set: ''%s''';
+  SE2093_LabelNotHere = 'E2093 Label ''%s'' is not declared in current procedure';
   SE2088_VariableNameExpected = 'E2088 Variable name expected';
   SE2194_ThreadVarInit = 'E2194 Cannot initialize thread local variables';
   // The attribute class's name as declared, unquoted (dcc64 37.0).

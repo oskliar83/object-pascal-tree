@@ -269,37 +269,6 @@ end;
 begin end.
 =~ c511_funcptr_assign_nomatch.dpr(27) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 
-### c511_result_in_main -H-
-@@ c511_result_in_main.dpr
-program c511_result_in_main;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-begin
-  Result := 1;
-end.
-=~ c511_result_in_main.dpr(26) E2003 Undeclared identifier: 'Result'
-
 ### c512_p1_wrongtype -H-
 @@ c512_p1_wrongtype.dpr
 program c512_p1_wrongtype;
@@ -332,39 +301,6 @@ begin
 end;
 begin end.
 =~ c512_p1_wrongtype.dpr(27) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c512_var_as_stmt -H-
-@@ c512_var_as_stmt.dpr
-program c512_var_as_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  I;
-end;
-begin end.
-=~ c512_var_as_stmt.dpr(27) E2014 Statement expected, but expression of type 'Integer' found
 
 ### c512_var_call_stmt -H-
 @@ c512_var_call_stmt.dpr
@@ -399,105 +335,6 @@ end;
 begin end.
 =~ c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
 
-### c512_expr_stmts -H-
-@@ c512_expr_stmts.dpr
-program c512_expr_stmts;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  1 + 2;
-end;
-begin end.
-=~ c512_expr_stmts.dpr(27) E2014 Statement expected, but expression of type 'Integer' found
-
-### c512_str_stmt -H-
-@@ c512_str_stmt.dpr
-program c512_str_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  'abc';
-end;
-begin end.
-=~ c512_str_stmt.dpr(27) E2014 Statement expected, but expression of type 'string' found
-
-### c512_addr_stmt -H-
-@@ c512_addr_stmt.dpr
-program c512_addr_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  @P0;
-end;
-begin end.
-=~ c512_addr_stmt.dpr(27) E2014 Statement expected, but expression of type 'Pointer' found
-
 ### c512_undeclared_member -H-
 @@ c512_undeclared_member.dpr
 program c512_undeclared_member;
@@ -531,171 +368,6 @@ end;
 begin end.
 =~ c512_undeclared_member.dpr(27) E2003 Undeclared identifier: 'Nope'
 
-### c512_inst_method_on_class -H-
-@@ c512_inst_method_on_class.dpr
-program c512_inst_method_on_class;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  TC.M;
-end;
-begin end.
-=~ c512_inst_method_on_class.dpr(27) E2076 This form of method call only allowed for class methods or constructor
-
-### c512_deref_call -H-
-@@ c512_deref_call.dpr
-program c512_deref_call;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  PI^;
-end;
-begin end.
-=~ c512_deref_call.dpr(27) E2014 Statement expected, but expression of type 'Integer' found
-
-### c512_nil_stmt -H-
-@@ c512_nil_stmt.dpr
-program c512_nil_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  nil;
-end;
-begin end.
-=~ c512_nil_stmt.dpr(27) E2014 Statement expected, but expression of type 'Pointer' found
-
-### c531_cond_nil -H-
-@@ c531_cond_nil.dpr
-program c531_cond_nil;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  if nil then ;
-end;
-begin end.
-=~ c531_cond_nil.dpr(27) E2012 Type of expression must be BOOLEAN
-
-### c531_cond_ptr -H-
-@@ c531_cond_ptr.dpr
-program c531_cond_ptr;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  if PI then ;
-end;
-begin end.
-=~ c531_cond_ptr.dpr(27) E2012 Type of expression must be BOOLEAN
-
 ### c531_cond_proc -H-
 @@ c531_cond_proc.dpr
 program c531_cond_proc;
@@ -728,16 +400,6 @@ begin
 end;
 begin end.
 =~ c531_cond_proc.dpr(27) E2012 Type of expression must be BOOLEAN
-
-### c531_cond_record_noimplicit -H-
-@@ c531_cond_record_noimplicit.dpr
-program X;
-  type TFlag = record V: Boolean; end;
-  var F: TFlag;
-  begin
-    if F then ;
-  end.
-=~ c531_cond_record_noimplicit.dpr(5) E2012 Type of expression must be BOOLEAN
 
 ### c552_in_pointer -H-
 @@ c552_in_pointer.dpr
@@ -1176,25 +838,6 @@ end;
 begin end.
 =~ c563_exit_func_string_to_int_expr.dpr(20) E2010 Incompatible types: 'string' and 'Integer'
 
-### c564_label_not_set -H-
-@@ c564_label_not_set.dpr
-program c564_label_not_set;
-label L1;
-begin
-  goto L1;
-end.
-=~ c564_label_not_set.dpr(2) E2074 Label declared and referenced, but not set: 'L1'
-
-### c564_label_set_twice -H-
-@@ c564_label_set_twice.dpr
-program c564_label_set_twice;
-label L1;
-begin
-  L1: Writeln(1);
-  L1: Writeln(2);
-end.
-=~ c564_label_set_twice.dpr(5) E2073 Label already defined: 'L1'
-
 ### c564_goto_010_only -H-
 @@ c564_goto_010_only.dpr
 program c564_goto_010_only;
@@ -1234,20 +877,6 @@ begin
   while B do begin L1: Writeln(1); end;
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
-
-### c564_goto_out_of_routine -H-
-@@ c564_goto_out_of_routine.dpr
-program c564_goto_out_of_routine;
-label L1;
-procedure P;
-begin
-  goto L1;
-end;
-begin
-  P;
-  L1: ;
-end.
-=~ c564_goto_out_of_routine.dpr(5) E2093 Label 'L1' is not declared in current procedure
 
 ### c564_goto_with_field_nolabel -H-
 @@ c564_goto_with_field_nolabel.dpr
@@ -1571,13 +1200,6 @@ begin
 end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c611_proc_result_assign -H-
-@@ c611_proc_result_assign.dpr
-program c611_proc_result_assign;
-procedure P; begin Result := 1; end;
-begin end.
-=~ c611_proc_result_assign.dpr(2) E2003 Undeclared identifier: 'Result'
 
 ### c612_forward_unsatisfied -H-
 @@ c612_forward_unsatisfied.dpr

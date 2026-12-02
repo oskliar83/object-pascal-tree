@@ -1107,3 +1107,84 @@ end.
 
 
 == p.dpr(17) E1030 Invalid compiler directive: 'StrongLinkTypes'
+
+### ti_flag codes=E2134,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+PV := TypeInfo(TFlag);
+end;
+begin
+end.
+
+== p.dpr(19) E2134 Type 'TFlag' has no type info
+
+### ti_var_arg codes=E2133,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+var I: Integer; PV := TypeInfo(I);
+end;
+begin
+end.
+
+== p.dpr(19) E2133 TYPEINFO standard function expects a type identifier
+
+### ti_flag_in_expr codes=E2134,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TColor = (Red, Green);
+  TFlag = (fA = 1, fB = 3);
+  TSub = 1..3;
+  TSet = set of TColor;
+  TRec = record X: Integer; end;
+  TStat = array[0..1] of Integer;
+  TProcT = procedure;
+  PInt = ^Integer;
+  TDyn = array of Integer;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TFlagSet = set of TFlag;
+var PV: Pointer;
+procedure P;
+begin
+if TypeInfo(TFlag) = nil then Exit;
+end;
+begin
+end.
+
+== p.dpr(19) E2134 Type 'TFlag' has no type info
