@@ -407,10 +407,27 @@ most of them matrices of a statement per (target, source) pair).
   says nothing for a WideChar (`TStrVal.Named`), as in dcc.
   `AnsiChar(C)` of a character the code page lacks as one byte is W1061 at
   the cast (`StrCheckCast`).
+- **A double-byte page reads a literal as characters** (`DbcsOneCharLit`,
+  `IsDbcsOneChar`: escapes and quoted one-byte text with one `#$80`..`#$FF`
+  that `PasAnsiBytesValid` accepts and `PasDecodeAnsi` turns into ONE
+  character, `#$81#$40` under 932). That literal is a Char - typed so by
+  `LiteralTypeName`, a WideChar constant of the decoded character in
+  `StrConstM`, no E2010 for a character target. `PasLeadBytePage` gates it
+  (cached in `FDbcsPage`; one integer test per literal under any other page).
+- **A `+` of constants is a string** (`TStrVal.Sum`, set in `StrOp`'s
+  constant head): one character long it is still no Char - the name `'string'`
+  in W1058, no W1061 beside an AnsiChar, E2010 for a Char target of a `+`
+  of literals (`PlusOfLiterals` in `AssignConvX`; operands that are names
+  or calls give no verdict). A cast of ONE character to a short string
+  (`StrOneCharVal`) is a ShortString value, not a constant: no row of its
+  own, W1057 where it meets a string; a cast constant of another unit is
+  read from that unit's literal (`StrValueOf`, `ForeignLit`).
 - **Position.** Every row stands at the token AFTER the converted
   expression - dcc's line, and where it reads the state - with the
   expression's node as `TSemaDiag.Node`: a host takes the range from the
-  node, never from the line and column.
+  node, never from the line and column. Those of a `+` before `>` (or `name <`)
+  are read one token further, as the integer operators' rows are
+  (`PasStateTokAfterOperand` through `LStrState`, 1.3.6).
 - **No verdict** rather than a guess where the binding is one: a call
   chosen among overloads with an argument the walk did not type or with a
   character constant typed by a cast, a statement inside a `with` whose

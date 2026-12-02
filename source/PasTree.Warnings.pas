@@ -439,6 +439,11 @@ function PasDecodeAnsi(ACodePage: Cardinal; const ABytes: string): string;
   constant a 1-byte one. }
 function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;
 
+{ Is ACodePage a double-byte one (932, 936, 949, 950), where a lead byte and
+  the byte after it are ONE character? UTF-8 and the single-byte pages are
+  not. }
+function PasLeadBytePage(ACodePage: Cardinal): Boolean;
+
 { AText in the code page, one byte a character: what a cast of a constant to
   a 1-byte type holds (`AnsiChar(#$0100)` under UTF-8 is the bytes C4 80).
   A code page this machine lacks gives the text as written. }
@@ -1378,6 +1383,14 @@ end;
 function PasDefaultCodePage: Cardinal;
 begin
   Result := GetACP;
+end;
+
+function PasLeadBytePage(ACodePage: Cardinal): Boolean;
+var
+  LInfo: TCPInfo;
+begin
+  Result := (ACodePage <> CP_UTF8) and GetCPInfo(ACodePage, LInfo) and
+    (LInfo.MaxCharSize > 1) and (LInfo.LeadByte[0] <> 0);
 end;
 
 function PasAnsiBytesValid(ACodePage: Cardinal; const ABytes: string): Boolean;

@@ -29073,3 +29073,335 @@ end.
 == p.dpr(217) W1063 Widening given AnsiChar constant (#$80) to WideChar lost information
 == p.dpr(218) W1061 Narrowing given WideChar constant (#$00E9) to AnsiChar lost information
 == p.dpr(218) W1063 Widening given AnsiChar constant (#$A9) to WideChar lost information
+### s2_dbcs_literal_932 rtl cp=932
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  W := #$81#$40;
+  W := #$81'x';
+  W := #$E9#$E9;
+  PC(#$81#$40);
+  if W = #$81#$40 then ;
+  case W of #$81#$40: ; end;
+  AC := #$81#$40;
+  AC := #$81#$81;
+  AC := #$E9#$E9;
+  R := #$81#$78;
+  R := #$81'x';
+  R := #$81#$81;
+  U := #$81#$40;
+  A := #$81#$40;
+  CA := #$81#$40;
+  R := #$C3#$A9;
+  R := #$81#$40'x';
+end.
+== p.dpr(11) W1061 Narrowing given WideChar constant (#$3000) to AnsiChar lost information
+== p.dpr(12) W1061 Narrowing given WideChar constant (#$FF1D) to AnsiChar lost information
+== p.dpr(13) W1061 Narrowing given WideChar constant (#$9CEC) to AnsiChar lost information
+== p.dpr(14) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(15) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(16) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(20) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(21) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+### s2_dbcs_literal_950 rtl cp=950
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  W := #$81#$40;
+  W := #$81'x';
+  PC(#$81#$78);
+  if W = #$81#$40 then ;
+  case W of #$81#$40: ; end;
+  AC := #$81#$40;
+  AC := #$E9#$E9;
+  R := #$81#$78;
+  R := #$81#$81;
+  R := #$C3#$A9;
+  U := #$81#$81;
+  R := #$81#$40'x';
+end.
+== p.dpr(10) W1061 Narrowing given WideChar constant (#$EEB8) to AnsiChar lost information
+== p.dpr(11) W1061 Narrowing given WideChar constant (#$6FAD) to AnsiChar lost information
+== p.dpr(12) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(14) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(15) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(16) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+### s2_sum_is_string_932 rtl cp=932
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  R := '' + #$81;
+  R := #$81 + '';
+  R := '' + 'x';
+  R := '' + #$81#$40;
+  U := '' + #$81;
+  if AC = '' + #$81 then ;
+  if AC = #$81 + '' then ;
+  R := #$81 + 'xy';
+  R := #$81 + 'x';
+  R := 'a' + #$81 + 'x';
+  U := #$81 + #$40;
+  R := #$81 + #$40;
+end.
+== p.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(8) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(12) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(13) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(14) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(16) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+### s2_sum_is_string_1252 rtl cp=1252
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  R := '' + #$4E2D;
+  R := #$4E2D + '';
+  R := '' + 'x';
+  SS := '' + #$4E2D;
+  if AC = '' + #$4E2D then ;
+  AC := #$4E2D;
+end.
+== p.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(5) W1062 Narrowing given wide string constant lost information
+== p.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(6) W1062 Narrowing given wide string constant lost information
+== p.dpr(8) W1062 Narrowing given wide string constant lost information
+== p.dpr(10) W1061 Narrowing given WideChar constant (#$4E2D) to AnsiChar lost information
+### s2_sum_is_string_950 rtl cp=950
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  R := '' + #$81#$40;
+  R := #$81 + 'xy';
+  R := #$81 + '1';
+  R := '1' + #$81;
+  U := #$81 + #$81;
+  R := #$81 + #$81;
+  if AC = '' + #$81#$40 then ;
+end.
+== p.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+### s2_short_cast_one_char_1252 rtl cp=1252
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  U := ShortString('a');
+  U := ShortString(#65);
+  U := ShortString(#$A0);
+  U := ShortString(#$FF);
+  U := ShortString(#$E9);
+  U := ShortString('');
+  U := ShortString('ab');
+  U := ShortString(#$E9'a');
+  U := ShortString(#$4E2D);
+  U := ShortString(#$4E2D'a');
+  WS := ShortString('a');
+  SS := ShortString(#$4E2D);
+  A := ShortString(#$4E2D);
+  R := ShortString(#$4E2D'a');
+end.
+== p.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(6) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(13) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(14) W1062 Narrowing given wide string constant lost information
+== p.dpr(15) W1057 Implicit string cast from 'ShortString' to 'WideString'
+== p.dpr(18) W1062 Narrowing given wide string constant lost information
+### s2_short_cast_one_char_932 rtl cp=932
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  U := ShortString('a');
+  U := ShortString(#$A0);
+  U := ShortString(#$FF);
+  U := ShortString(#$E9'a');
+  U := ShortString(#$4E2D);
+  U := ShortString(#$4E2D'a');
+  U := ShortString(#$81'x');
+  U := ShortString(#$81#$40);
+  U := ShortString(#$81);
+  U := ShortString(#$E9#$E9);
+  U := ShortString(#$C3#$A9);
+  U := ShortString('ab'#$81);
+  U := ShortString(#$81'xyz');
+  U := ShortString(AnsiChar(#$81));
+  WS := ShortString(#$81'x');
+  A := ShortString(#$81'x');
+  R := ShortString(#$81'x');
+  U8 := ShortString(#$E9);
+  CA := ShortString(#$E9);
+  CA := ShortString('ab'#$81);
+  CA := ShortString(#$A0#$A0);
+end.
+== p.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(9) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(11) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(12) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(13) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(14) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(16) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(18) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(19) W1057 Implicit string cast from 'ShortString' to 'WideString'
+### s2_short_cast_one_char_950 rtl cp=950
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  U := ShortString(#$81'x');
+  U := ShortString(#$81#$40);
+  U := ShortString(#$E9#$E9);
+  U := ShortString(#$C3#$A9);
+  U := ShortString(#$81#$81);
+  U := ShortString('ab'#$81);
+  WS := ShortString(#$81'x');
+  CA := ShortString(#$81#$81);
+  CA := ShortString(#$81#$81#$81);
+  CA := ShortString('ab'#$81);
+  CA := ShortString(#$A0#$A0);
+  CA := ShortString(#$81'x'#$81);
+  CA := ShortString(#$E9);
+end.
+== p.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(6) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(7) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(9) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(10) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(11) W1057 Implicit string cast from 'ShortString' to 'WideString'
+== p.dpr(12) W1064 Widening given AnsiString constant lost information
+== p.dpr(13) W1064 Widening given AnsiString constant lost information
+== p.dpr(15) W1064 Widening given AnsiString constant lost information
+### s2_short_cast_one_char_65001 rtl cp=65001
+@@ p.dpr
+program p;
+var W: WideChar; U: string; WS: WideString; R: RawByteString; A: AnsiString; U8: UTF8String; SS: ShortString; AC: AnsiChar; CA: array[0..3] of Char; PW: PWideChar;
+procedure PC(C: WideChar); begin end;
+begin
+  U := ShortString('a');
+  U := ShortString(#$A0);
+  U := ShortString(#$E9);
+  U := ShortString(#$E9'a');
+  U := ShortString(#$C3#$A9);
+  U := ShortString(#$C3#$A9#$C3#$A9);
+  U := ShortString(#$81'xyz');
+  U := ShortString(#$4E2D);
+  U := ShortString(AnsiChar(#$81));
+  CA := ShortString(#$80);
+  CA := ShortString(#$E9);
+  CA := ShortString(#$A0'x');
+  CA := ShortString(#$C3'x');
+  CA := ShortString('x'#$81'y');
+  CA := ShortString('ab'#$81);
+  CA := ShortString(#$81#$81);
+  CA := ShortString(#$E9#$E9);
+  A := ShortString(#$81'x');
+  U8 := ShortString(#$E9);
+end.
+== p.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(6) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(7) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(8) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(9) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(11) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(12) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(13) W1057 Implicit string cast from 'ShortString' to 'string'
+== p.dpr(16) W1064 Widening given AnsiString constant lost information
+== p.dpr(17) W1064 Widening given AnsiString constant lost information
+== p.dpr(18) W1064 Widening given AnsiString constant lost information
+== p.dpr(20) W1064 Widening given AnsiString constant lost information
+== p.dpr(21) W1064 Widening given AnsiString constant lost information
+### s2_named_char_to_ansichar_1252 rtl cp=1252
+@@ p.dpr
+program p;
+const KW = #$4E2D; KE = #$E9; KS = 'x' + #$4E2D;
+var AC: AnsiChar; SS: ShortString; R: RawByteString;
+begin
+  AC := KW;
+  AC := KE;
+  if AC = KW then ;
+  AC := #$4E2D;
+  SS := KW;
+  R := KW;
+  R := KS;
+end.
+== p.dpr(8) W1061 Narrowing given WideChar constant (#$4E2D) to AnsiChar lost information
+== p.dpr(9) W1062 Narrowing given wide string constant lost information
+== p.dpr(10) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(10) W1062 Narrowing given wide string constant lost information
+== p.dpr(11) W1058 Implicit string cast with potential data loss from 'string' to 'RawByteString'
+== p.dpr(11) W1062 Narrowing given wide string constant lost information
+### s2_short_wide_twice_1252 rtl cp=1252
+@@ p.dpr
+program p;
+type TS5 = string[5]; TAA = array[0..3] of AnsiChar;
+var SS: ShortString; S5: string[5]; AA: TAA; PA: PAnsiChar; A: AnsiString; R: RawByteString; U8: UTF8String;
+procedure PS(const S: ShortString); begin end;
+procedure PA1(const S: AnsiString); begin end;
+const K = #$4E2D;
+begin
+  SS := #$4E2D;
+  SS := K;
+  SS := #$4E2D#$4E2E;
+  SS := 'ab' + #$4E2D;
+  S5 := #$4E2D;
+  PS(#$4E2D);
+  PA1(#$4E2D);
+  AA := #$4E2D;
+  PA := #$4E2D;
+  A := #$4E2D;
+  R := #$4E2D;
+  U8 := #$4E2D;
+end.
+== p.dpr(8) W1062 Narrowing given wide string constant lost information
+== p.dpr(9) W1062 Narrowing given wide string constant lost information
+== p.dpr(10) W1062 Narrowing given wide string constant lost information
+== p.dpr(11) W1062 Narrowing given wide string constant lost information
+== p.dpr(12) W1062 Narrowing given wide string constant lost information
+== p.dpr(13) W1062 Narrowing given wide string constant lost information
+== p.dpr(14) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== p.dpr(14) W1062 Narrowing given wide string constant lost information
+== p.dpr(15) W1062 Narrowing given wide string constant lost information
+== p.dpr(16) W1062 Narrowing given wide string constant lost information
+== p.dpr(17) W1058 Implicit string cast with potential data loss from 'Char' to 'AnsiString'
+== p.dpr(17) W1062 Narrowing given wide string constant lost information
+== p.dpr(18) W1058 Implicit string cast with potential data loss from 'Char' to 'RawByteString'
+== p.dpr(18) W1062 Narrowing given wide string constant lost information
+### s2_plus_before_gt_1252 rtl cp=1252
+@@ p.dpr
+program p;
+var A: AnsiString; U, U2: string;
+procedure V0 ; begin if A + U > U2 then ; end ;
+{$WARN IMPLICIT_STRING_CAST OFF} procedure {$WARN IMPLICIT_STRING_CAST ON} V1 ; begin if A + U > U2 then ; end ;
+procedure V8 ; begin if A + {$WARN IMPLICIT_STRING_CAST OFF} U {$WARN IMPLICIT_STRING_CAST ON} > U2 then ; end ;
+procedure V9 ; begin if A + U {$WARN IMPLICIT_STRING_CAST OFF} > {$WARN IMPLICIT_STRING_CAST ON} U2 then ; end ;
+procedure V10 ; begin if A + U > {$WARN IMPLICIT_STRING_CAST OFF} U2 {$WARN IMPLICIT_STRING_CAST ON} then ; end ;
+procedure V11 ; begin if A + U > U2 {$WARN IMPLICIT_STRING_CAST OFF} then {$WARN IMPLICIT_STRING_CAST ON} ; end ;
+procedure L9 ; begin if A + U {$WARN IMPLICIT_STRING_CAST OFF} < {$WARN IMPLICIT_STRING_CAST ON} U2 then ; end ;
+procedure L10 ; begin if A + U < {$WARN IMPLICIT_STRING_CAST OFF} U2 {$WARN IMPLICIT_STRING_CAST ON} then ; end ;
+procedure L11 ; begin if A + U < U2 {$WARN IMPLICIT_STRING_CAST OFF} then {$WARN IMPLICIT_STRING_CAST ON} ; end ;
+procedure G9 ; begin if A + U {$WARN IMPLICIT_STRING_CAST OFF} >= {$WARN IMPLICIT_STRING_CAST ON} U2 then ; end ;
+procedure E9 ; begin if A + U {$WARN IMPLICIT_STRING_CAST OFF} = {$WARN IMPLICIT_STRING_CAST ON} U2 then ; end ;
+begin
+end.
+== p.dpr(3) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(4) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(8) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
+== p.dpr(10) W1057 Implicit string cast from 'AnsiString' to 'string'
