@@ -3744,3 +3744,36 @@ begin
   A[0] += 1;
 end.
 == a10_misc_stmts_22.dpr(5) E2029 Expression expected but '=' found
+
+### a01l_decl_empty
+@@ a01l_decl_empty.dpr
+program a01l_decl_empty;
+type T = array[] of Integer;
+begin
+end.
+== a01l_decl_empty.dpr(2) E2029 Type expected but ']' found
+
+### a01p_decl_comma_empty
+@@ a01p_decl_comma_empty.dpr
+program a01p_decl_comma_empty;
+type T = array[0..1, ] of Integer;
+begin
+end.
+== a01p_decl_comma_empty.dpr(2) E2029 Type expected but ']' found
+
+### a07d_typed_const_err
+@@ a07d_typed_const_err.dpr
+program a07d_typed_const_err;
+const A: array[0..1] of Integer = (1, 2;
+begin
+end.
+== a07d_typed_const_err.dpr(2) E2029 ')' expected but ';' found
+== a07d_typed_const_err.dpr(3) E2029 ';' expected but 'BEGIN' found
+
+### a07h_typed_const_ok
+@@ a07h_typed_const_ok.dpr
+program a07h_typed_const_ok;
+const A: array[0..1] of Integer = (1, 2,);
+begin
+end.
+== a07h_typed_const_ok.dpr(2) E2029 Expression expected but ')' found

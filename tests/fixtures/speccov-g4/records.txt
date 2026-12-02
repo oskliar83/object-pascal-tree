@@ -5094,3 +5094,40 @@ begin
 end.
 == r07e_op_errors.dpr(2) E2029 ',' or ':' expected but identifier 'Add' found
 == r07e_op_errors.dpr(2) E2029 ';' expected but ':' found
+
+### r02h_decl_errors
+@@ r02h_decl_errors.dpr
+program r02h_decl_errors;
+type T = record X: Integer;; Y: Integer; end;
+begin
+end.
+== r02h_decl_errors.dpr(2) E2029 'END' expected but ';' found
+
+### r05p_method_self
+@@ r05p_method_self.dpr
+program r05p_method_self;
+type TR = record X: Integer; procedure P; function Me: TR; function Ptr: ^TR; end;
+procedure TR.P; begin Self := Default(TR); Self.X := 1; X := 2; end;
+function TR.Me: TR; begin Result := Self; end;
+function TR.Ptr: ^TR; begin Result := @Self; end;
+begin
+end.
+== r05p_method_self.dpr(2) E2029 Identifier expected but '^' found
+== r05p_method_self.dpr(5) E2029 Identifier expected but '^' found
+
+### r05z_ctor_result
+@@ r05z_ctor_result.dpr
+program r05z_ctor_result;
+type TR = record X: Integer; constructor Create(A: Integer); end;
+constructor TR.Create(A: Integer): TR; begin end;
+begin
+end.
+== r05z_ctor_result.dpr(3) E2025 Procedure cannot have a result type
+
+### r06d_inherit
+@@ r06d_inherit.dpr
+program r06d_inherit;
+type TB = record() Y: Integer; end;
+begin
+end.
+== r06d_inherit.dpr(2) E2029 'END' expected but '(' found

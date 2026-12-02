@@ -4029,3 +4029,91 @@ begin
   S := #$G;
 end.
 == s19_str_lit_25.dpr(4) E2026 Constant expression expected
+
+### s03_short_param
+@@ s03_short_param.dpr
+program s03_short_param;
+procedure P(S: string[10]); begin end;
+begin
+end.
+== s03_short_param.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### s03b_short_cparam
+@@ s03b_short_cparam.dpr
+program s03b_short_cparam;
+procedure P(const S: string[10]); begin end;
+begin
+end.
+== s03b_short_cparam.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### s03c_short_vparam
+@@ s03c_short_vparam.dpr
+program s03c_short_vparam;
+procedure P(var S: string[10]); begin end;
+begin
+end.
+== s03c_short_vparam.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### s03d_proc_type_param
+@@ s03d_proc_type_param.dpr
+program s03d_proc_type_param;
+type TP = procedure(S: string[10]);
+begin
+end.
+== s03d_proc_type_param.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### s04_short_result
+@@ s04_short_result.dpr
+program s04_short_result;
+function F: string[10]; begin end;
+begin
+end.
+== s04_short_result.dpr(2) E2029 ';' expected but '[' found
+
+### s05_short_ptr
+@@ s05_short_ptr.dpr
+program s05_short_ptr;
+type PS = ^string[10];
+begin
+end.
+== s05_short_ptr.dpr(2) E2029 ';' expected but '[' found
+
+### s09_short_distinct
+@@ s09_short_distinct.dpr
+program s09_short_distinct;
+type T = type string[5];
+begin
+end.
+== s09_short_distinct.dpr(2) E2029 ';' expected but '[' found
+
+### s21_codepage_01
+@@ s21_codepage_01.dpr
+program s21_codepage_01;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  A := B;
+end.
+== s21_codepage_01.dpr(3) E2029 ';' expected but '(' found
+== s21_codepage_01.dpr(5) W1057 Implicit string cast from 'T65001' to 'string'
+
+### s21_codepage_02
+@@ s21_codepage_02.dpr
+program s21_codepage_02;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  B := A;
+end.
+== s21_codepage_02.dpr(3) E2029 ';' expected but '(' found
+== s21_codepage_02.dpr(5) W1057 Implicit string cast from 'T1252' to 'string'
+
+### s22b_codepage
+@@ s22b_codepage.dpr
+program s22b_codepage;
+type TX = AnsiString(0);
+var Y: AnsiString(65536);
+begin
+end.
+== s22b_codepage.dpr(2) E2029 ';' expected but '(' found
+== s22b_codepage.dpr(3) E2029 ';' expected but '(' found

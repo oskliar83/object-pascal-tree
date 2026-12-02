@@ -1318,3 +1318,24 @@ procedure P(A: Integer = 1; B: Integer); begin end;
 begin end.
 == c625_default_forward_two_decl_checks.dpr(2) E2238 Default value required for 'B'
 == c625_default_forward_two_decl_checks.dpr(3) E2238 Default value required for 'B'
+
+### c611_no_result_type -H-
+@@ c611_no_result_type.dpr
+program c611_no_result_type;
+function F; begin end;
+begin end.
+== c611_no_result_type.dpr(2) E2023 Function needs result type
+
+### c611_no_result_type_with_params -H-
+@@ c611_no_result_type_with_params.dpr
+program c611_no_result_type_with_params;
+function F(A: Integer); begin end;
+begin end.
+== c611_no_result_type_with_params.dpr(2) E2023 Function needs result type
+
+### c611_proc_with_colon_type -H-
+@@ c611_proc_with_colon_type.dpr
+program c611_proc_with_colon_type;
+procedure P: Integer; begin end;
+begin end.
+== c611_proc_with_colon_type.dpr(2) E2025 Procedure cannot have a result type

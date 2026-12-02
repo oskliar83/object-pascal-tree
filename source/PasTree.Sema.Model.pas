@@ -4627,6 +4627,27 @@ var
 
   function Unread(AFile, AStart: Integer): Boolean; forward;
 
+  // B.5.1: after a literal with no exponent digit (the lexer's E2053) dcc
+  // reports no syntax error on the rest of its line - `if B then I :=
+  // 2else I := 3;` is the E2053 alone (dcc64 37.0, 2026-12-02). The parser
+  // keeps its rows (a parse with none is valid code to the tree checker);
+  // they are left out here. Asked per parser row only.
+  function AfterBadNumber(AFile, ALine, AStart: Integer): Boolean;
+  var
+    LAt, LBadLine, LBadCol: Integer;
+  begin
+    Result := False;
+    for LAt := 0 to High(Tree.Source.Files[AFile].Diagnostics) do
+      if (Tree.Source.Files[AFile].Diagnostics[LAt].Code = dcBadRealNumber) and
+         (Tree.Source.Files[AFile].Diagnostics[LAt].Start < AStart) then
+      begin
+        Tree.Source.Files[AFile].OffsetToLineCol(
+          Tree.Source.Files[AFile].Diagnostics[LAt].Start, LBadLine, LBadCol);
+        if LBadLine = ALine then
+          Exit(True);
+      end;
+  end;
+
   procedure PrepareTail;
   var
     LAt, LBy, LInc, LPass, LVisFile, LRestFile: Integer;
@@ -4725,6 +4746,9 @@ begin
     LVis := Tree.Source.Visible[LTok];
     Tree.Source.Files[LVis.FileId].OffsetToLineCol(
       Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start, LLine, LCol);
+    if AfterBadNumber(LVis.FileId, LLine,
+         Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start) then
+      Continue;
     if ADiags[LIdx].Code <> '' then
       AddDiag(MakeDiag(ADiags[LIdx].Code, ADiags[LIdx].Code + ' ' +
         ADiags[LIdx].Msg, ADiags[LIdx].Node, LVis.FileId, LLine, LCol))

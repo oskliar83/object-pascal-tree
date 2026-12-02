@@ -147,3 +147,87 @@ end.
 == p.dpr(7) E2029 Identifier expected but 'PROCEDURE' found
 == p.dpr(7) E2029 Declaration expected but 'END' found
 == p.dpr(7) E2226 Compilation terminated; too many errors
+
+### o_string codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E: string do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2029 Identifier expected but 'STRING' found
+== p.dpr(12) E2029 'DO' expected but 'END' found
+
+### os1 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: string do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'STRING' found
+== p.dpr(7) E2029 'DO' expected but 'END' found
+
+### os2 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: String do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'STRING' found
+== p.dpr(7) E2029 'DO' expected but 'END' found
+
+### os6 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: file do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'FILE' found
+
+### os9 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on string do ; end;
+end;
+begin
+end.
+
+== p.dpr(7) E2029 Identifier expected but 'STRING' found
+== p.dpr(7) E2029 'DO' expected but 'END' found

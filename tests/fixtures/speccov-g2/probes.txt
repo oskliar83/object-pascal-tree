@@ -10434,3 +10434,116 @@ begin
 end.
 == M.dpr(4) E2029 Expression expected but ')' found
 == M.dpr(5) E2029 Expression expected but ':' found
+
+### c2_enum_empty rtl
+@@ M.dpr
+program M;
+type TE = ();
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but ')' found
+
+### c2_enum_trailing_comma rtl
+@@ M.dpr
+program M;
+type TE = (a, b, );
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but ')' found
+
+### c2_enum_anon_param rtl
+@@ M.dpr
+program M;
+procedure P(E: (a, b));
+begin
+end;
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but '(' found
+
+### c2_real_literal_forms rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := 1e10; D := 1E-10; D := 1.5e+3; D := .5; D := 5.; D := 1e;
+end.
+== M.dpr(4) E2029 Expression expected but '.' found
+== M.dpr(4) E2053 Syntax error in real number
+
+### c2_real_literal_exp_bare rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := 1e;
+end.
+== M.dpr(4) E2053 Syntax error in real number
+
+### c2_alias_hint_dup rtl
+@@ M.dpr
+program M;
+type TD = Integer deprecated deprecated;
+var X: TD;
+begin
+  X := 1;
+end.
+== M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+== M.dpr(3) W1000 Symbol 'TD' is deprecated
+
+### c3_var_missing_semicolon rtl
+@@ M.dpr
+program M;
+var A: Integer
+    B: Integer;
+begin
+end.
+== M.dpr(3) E1030 Invalid compiler directive: 'B'
+
+### c3_const_typed_array_trailing_comma rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2, );
+begin
+end.
+== M.dpr(2) E2029 Expression expected but ')' found
+
+### c3_const_typed_array_missing_paren rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = (1, 2;
+begin
+end.
+== M.dpr(2) E2029 ')' expected but ';' found
+== M.dpr(3) E2029 ';' expected but 'BEGIN' found
+
+### c3_const_hint_dup rtl
+@@ M.dpr
+program M;
+const K = 5 deprecated deprecated;
+begin
+end.
+== M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### b_prog_semi2 rtl
+@@ M.dpr
+program M;;
+begin
+end.
+== M.dpr(1) E2029 Declaration expected but ';' found
+
+### b_inline_const_assign rtl
+@@ M.dpr
+program M;
+begin
+  const I := 5;
+end.
+== M.dpr(3) E2029 '=' expected but ':=' found
+
+### b_inline_const_assign_typed rtl
+@@ M.dpr
+program M;
+begin
+  const J: Integer := 6;
+end.
+== M.dpr(3) E2029 '=' expected but ':=' found

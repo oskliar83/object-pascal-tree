@@ -79,22 +79,6 @@ begin
 end.
 =~ a01k_decl_0.dpr(2) E2011 Low bound exceeds high bound
 
-### a01l_decl_empty
-@@ a01l_decl_empty.dpr
-program a01l_decl_empty;
-type T = array[] of Integer;
-begin
-end.
-=~ a01l_decl_empty.dpr(2) E2029 Type expected but ']' found
-
-### a01p_decl_comma_empty
-@@ a01p_decl_comma_empty.dpr
-program a01p_decl_comma_empty;
-type T = array[0..1, ] of Integer;
-begin
-end.
-=~ a01p_decl_comma_empty.dpr(2) E2029 Type expected but ']' found
-
 ### a01t_decl_bool
 @@ a01t_decl_bool.dpr
 program a01t_decl_bool;
@@ -979,15 +963,6 @@ begin
 end.
 =~ a07c_typed_const_err.dpr(3) E2026 Constant expression expected
 
-### a07d_typed_const_err
-@@ a07d_typed_const_err.dpr
-program a07d_typed_const_err;
-const A: array[0..1] of Integer = (1, 2;
-begin
-end.
-=~ a07d_typed_const_err.dpr(2) E2029 ')' expected but ';' found
-== a07d_typed_const_err.dpr(3) E2029 ';' expected but 'BEGIN' found
-
 ### a07e_typed_const_err
 @@ a07e_typed_const_err.dpr
 program a07e_typed_const_err;
@@ -1004,14 +979,6 @@ const A: array[0..1] of Integer = ();
 begin
 end.
 =~ a07f_typed_const_err.dpr(2) E2029 Expression expected but ')' found
-
-### a07h_typed_const_ok
-@@ a07h_typed_const_ok.dpr
-program a07h_typed_const_ok;
-const A: array[0..1] of Integer = (1, 2,);
-begin
-end.
-=~ a07h_typed_const_ok.dpr(2) E2029 Expression expected but ')' found
 
 ### a08_var_init
 @@ a08_var_init.dpr
@@ -3438,15 +3405,6 @@ end.
 == p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type
 !! p07b_file_decls.dpr(25) E2155
 
-### p07d_file_syntax
-@@ p07d_file_syntax.dpr
-program p07d_file_syntax;
-type T = file Integer;
-begin
-end.
-=~ p07d_file_syntax.dpr(2) E1030 Invalid compiler directive: 'Integer'
-!! p07d_file_syntax.dpr(2) E2029
-
 ### p07g_file_syntax
 @@ p07g_file_syntax.dpr
 program p07g_file_syntax;
@@ -3615,14 +3573,6 @@ type T = record X: Integer; Y: T; end;
 begin
 end.
 =~ r02c_decl_errors.dpr(2) E2086 Type 'T' is not yet completely defined
-
-### r02h_decl_errors
-@@ r02h_decl_errors.dpr
-program r02h_decl_errors;
-type T = record X: Integer;; Y: Integer; end;
-begin
-end.
-=~ r02h_decl_errors.dpr(2) E2029 'END' expected but ';' found
 
 ### r02q_decl_errors
 @@ r02q_decl_errors.dpr
@@ -4295,18 +4245,6 @@ begin
 end.
 =~ r05n_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
 
-### r05p_method_self
-@@ r05p_method_self.dpr
-program r05p_method_self;
-type TR = record X: Integer; procedure P; function Me: TR; function Ptr: ^TR; end;
-procedure TR.P; begin Self := Default(TR); Self.X := 1; X := 2; end;
-function TR.Me: TR; begin Result := Self; end;
-function TR.Ptr: ^TR; begin Result := @Self; end;
-begin
-end.
-=~ r05p_method_self.dpr(2) E2029 Identifier expected but '^' found
-=~ r05p_method_self.dpr(5) E2029 Identifier expected but '^' found
-
 ### r05q_static_self
 @@ r05q_static_self.dpr
 program r05q_static_self;
@@ -4375,15 +4313,6 @@ begin
 end.
 =~ r05y_ctor_result.dpr(3) E2003 Undeclared identifier: 'Result'
 
-### r05z_ctor_result
-@@ r05z_ctor_result.dpr
-program r05z_ctor_result;
-type TR = record X: Integer; constructor Create(A: Integer); end;
-constructor TR.Create(A: Integer): TR; begin end;
-begin
-end.
-=~ r05z_ctor_result.dpr(3) E2025 Procedure cannot have a result type
-
 ### r06_inherit
 @@ r06_inherit.dpr
 program r06_inherit;
@@ -4399,14 +4328,6 @@ type TA = record X: Integer; end; TB = record(TA, TA) Y: Integer; end;
 begin
 end.
 =~ r06c_inherit.dpr(2) E2029 'END' expected but '(' found
-
-### r06d_inherit
-@@ r06d_inherit.dpr
-program r06d_inherit;
-type TB = record() Y: Integer; end;
-begin
-end.
-=~ r06d_inherit.dpr(2) E2029 'END' expected but '(' found
 
 ### r06e_helper
 @@ r06e_helper.dpr
@@ -5265,54 +5186,6 @@ begin
 end.
 =~ s02e_cap_nonconst.dpr(3) E2026 Constant expression expected
 
-### s03_short_param
-@@ s03_short_param.dpr
-program s03_short_param;
-procedure P(S: string[10]); begin end;
-begin
-end.
-=~ s03_short_param.dpr(2) E2029 ';', ')' or '=' expected but '[' found
-
-### s03b_short_cparam
-@@ s03b_short_cparam.dpr
-program s03b_short_cparam;
-procedure P(const S: string[10]); begin end;
-begin
-end.
-=~ s03b_short_cparam.dpr(2) E2029 ';', ')' or '=' expected but '[' found
-
-### s03c_short_vparam
-@@ s03c_short_vparam.dpr
-program s03c_short_vparam;
-procedure P(var S: string[10]); begin end;
-begin
-end.
-=~ s03c_short_vparam.dpr(2) E2029 ';', ')' or '=' expected but '[' found
-
-### s03d_proc_type_param
-@@ s03d_proc_type_param.dpr
-program s03d_proc_type_param;
-type TP = procedure(S: string[10]);
-begin
-end.
-=~ s03d_proc_type_param.dpr(2) E2029 ';', ')' or '=' expected but '[' found
-
-### s04_short_result
-@@ s04_short_result.dpr
-program s04_short_result;
-function F: string[10]; begin end;
-begin
-end.
-=~ s04_short_result.dpr(2) E2029 ';' expected but '[' found
-
-### s05_short_ptr
-@@ s05_short_ptr.dpr
-program s05_short_ptr;
-type PS = ^string[10];
-begin
-end.
-=~ s05_short_ptr.dpr(2) E2029 ';' expected but '[' found
-
 ### s06_short_prop
 @@ s06_short_prop.dpr
 program s06_short_prop;
@@ -5322,6 +5195,7 @@ type T = class
 end;
 begin
 end.
+== s06_short_prop.dpr(4) E2128 INDEX, READ or WRITE clause expected, but '[' found
 =~ s06_short_prop.dpr(4) E2010 Incompatible types: 'string' and 'ShortString'
 
 ### s07_short_inline
@@ -5341,14 +5215,6 @@ begin
   S := string[10](S);
 end.
 =~ s08_short_cast.dpr(4) E2029 '(' expected but '[' found
-
-### s09_short_distinct
-@@ s09_short_distinct.dpr
-program s09_short_distinct;
-type T = type string[5];
-begin
-end.
-=~ s09_short_distinct.dpr(2) E2029 ';' expected but '[' found
 
 ### s11_idx_09
 @@ s11_idx_09.dpr
@@ -5937,29 +5803,6 @@ begin
 end.
 =~ s20_ucs4_11.dpr(4) E2010 Incompatible types: 'UCS4String' and 'string'
 
-### s21_codepage_01
-@@ s21_codepage_01.dpr
-program s21_codepage_01;
-type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
-var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
-begin
-  A := B;
-end.
-=~ s21_codepage_01.dpr(3) E2029 ';' expected but '(' found
-== s21_codepage_01.dpr(5) W1057 Implicit string cast from 'T65001' to 'string'
-!! s21_codepage_01.dpr(5) W1058
-
-### s21_codepage_02
-@@ s21_codepage_02.dpr
-program s21_codepage_02;
-type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
-var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
-begin
-  B := A;
-end.
-=~ s21_codepage_02.dpr(3) E2029 ';' expected but '(' found
-== s21_codepage_02.dpr(5) W1057 Implicit string cast from 'T1252' to 'string'
-
 ### s21_codepage_03
 @@ s21_codepage_03.dpr
 program s21_codepage_03;
@@ -5968,7 +5811,7 @@ var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiStr
 begin
   A := S;
 end.
-=~ s21_codepage_03.dpr(3) E2029 ';' expected but '(' found
+== s21_codepage_03.dpr(3) E2029 ';' expected but '(' found
 =~ s21_codepage_03.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
 
 ### s22_codepage_b
@@ -5977,19 +5820,8 @@ program s22_codepage_b;
 var E: AnsiString(X);
 begin
 end.
-=~ s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
+== s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
 =~ s22_codepage_b.dpr(3) E2029 Type expected but 'BEGIN' found
-!! s22_codepage_b.dpr(2) E2003
-
-### s22b_codepage
-@@ s22b_codepage.dpr
-program s22b_codepage;
-type TX = AnsiString(0);
-var Y: AnsiString(65536);
-begin
-end.
-=~ s22b_codepage.dpr(2) E2029 ';' expected but '(' found
-=~ s22b_codepage.dpr(3) E2029 ';' expected but '(' found
 
 ### s23_strcmp_misc_08
 @@ s23_strcmp_misc_08.dpr

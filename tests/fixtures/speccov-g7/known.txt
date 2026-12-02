@@ -4,27 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### o_string codes=E2029 rtl
-@@ p.dpr
-program pg;
-type
-  IFoo = interface end;
-  TRec = record end;
-  TCls = class of TObject;
-  EGen<T> = class(TObject) end;
-  EA = class(TObject) end;
-  EB = class(EA) end;
-procedure P;
-var G: Integer; O: TObject; PP: Pointer;
-begin
-try except on E: string do ; end;
-end;
-begin
-end.
-
-=~ p.dpr(12) E2029 Identifier expected but 'STRING' found
-=~ p.dpr(12) E2029 'DO' expected but 'END' found
-
 ### o_no_colon_type codes=E2029 rtl
 @@ p.dpr
 program pg;
@@ -45,69 +24,6 @@ end.
 
 == p.dpr(12) E2003 Undeclared identifier: 'E'
 !! p.dpr(12) (syntax)
-
-### os1 codes=E2029 rtl
-@@ p.dpr
-program pg;
-type
-  TArr = array of Integer;
-procedure P;
-var G: Integer;
-begin
-try except on E: string do ; end;
-end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but 'STRING' found
-=~ p.dpr(7) E2029 'DO' expected but 'END' found
-
-### os2 codes=E2029 rtl
-@@ p.dpr
-program pg;
-type
-  TArr = array of Integer;
-procedure P;
-var G: Integer;
-begin
-try except on E: String do ; end;
-end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but 'STRING' found
-=~ p.dpr(7) E2029 'DO' expected but 'END' found
-
-### os6 codes=E2029 rtl
-@@ p.dpr
-program pg;
-type
-  TArr = array of Integer;
-procedure P;
-var G: Integer;
-begin
-try except on E: file do ; end;
-end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but 'FILE' found
-
-### os9 codes=E2029 rtl
-@@ p.dpr
-program pg;
-type
-  TArr = array of Integer;
-procedure P;
-var G: Integer;
-begin
-try except on string do ; end;
-end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but 'STRING' found
-=~ p.dpr(7) E2029 'DO' expected but 'END' found
 
 ### os15 codes=E2029 rtl
 @@ p.dpr
@@ -1714,34 +1630,6 @@ end.
 
 =~ p.dpr(19) E2134 Type 'TFlag' has no type info
 
-### z_type_attr_semi codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type [TA] ;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but ';' found
-
-### z_attr_then_semi codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type T1 = class end; [TA] ;
-begin
-end.
-
-=~ p.dpr(7) E2029 Declaration expected but ';' found
-
 ### z_const_noeq codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -1770,77 +1658,6 @@ begin
 end.
 
 =~ p.dpr(7) E2029 '=' expected but ';' found
-
-### z_extra_semi_before_begin codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-procedure PP; ; begin end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Declaration expected but ';' found
-
-### z_params_trailing_semi codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-procedure PP(var R: TRect2 ; ); begin end;
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but ')' found
-
-### z_enum_trailing_comma codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type TE = (a1, a2, );
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but ')' found
-
-### z_enum_attr_trailing codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type TE = ([TA] a1, [TA, TB] a2 = 5, );
-begin
-end.
-
-=~ p.dpr(7) E2029 Identifier expected but ')' found
-
-### z_typeargs_trailing_comma codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type TG<T> = class end;
-procedure PP; begin try G := 1; except on E: TG<Integer, > do ; end; end;
-begin
-end.
-
-=~ p.dpr(8) E2029 Type expected but '>' found
 
 ### z_label_missing_comma codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
@@ -1875,34 +1692,6 @@ end.
 == p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
 =~ p.dpr(10) E2029 Expression expected but 'END' found
 !! p.dpr(9) (syntax)
-
-### z_intf_class_member codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type IX = interface [TA] class procedure M; end;
-begin
-end.
-
-=~ p.dpr(7) E2029 'END' expected but 'CLASS' found
-
-### z_intf_var codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type IX = interface procedure M; var end;
-begin
-end.
-
-=~ p.dpr(7) E2029 'END' expected but 'VAR' found
 
 ### z_attr_colon_align codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr

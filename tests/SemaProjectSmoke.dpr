@@ -18115,7 +18115,7 @@ begin
     '  IBad = interface'#10 +                                            // 15
     '  private'#10 +                                                     // 16 E2210
     '    procedure A;'#10 +                                              // 17
-    '    F: Integer;'#10 +                                               // 18 E2209
+    '    F: Integer;'#10 +                                               // 18 E2070 'F'
     '  end;'#10 +                                                        // 19
     '  TImp = class(TInterfacedObject, IBase)'#10 +                      // 20 E2291
     '    FB: IDer; FI: IGen<Integer>; FW: IBase;'#10 +                   // 21
@@ -18180,9 +18180,12 @@ begin
       Pos('interface method IBase.A', DiagText(LM, 'E2291')) > 0);
     Ok('sa4 intf: E2003 lines [' + DiagLinesOf(LM, 'E2003') + ']',
       DiagLinesOf(LM, 'E2003') = '12 13');
-    Ok('sa4 intf: E2210 E2209 [' + DiagLinesOf(LM, 'E2210') + '/' +
-      DiagLinesOf(LM, 'E2209') + ']',
-      (DiagLinesOf(LM, 'E2210') = '16') and (DiagLinesOf(LM, 'E2209') = '18'));
+    // After a method's `;` a field's name is one more directive of it,
+    // E2070, not E2209 (14.1.1; dcc64 37.0, 2026-12-01).
+    Ok('sa4 intf: E2210 E2209 E2070 [' + DiagLinesOf(LM, 'E2210') + '/' +
+      DiagLinesOf(LM, 'E2209') + '/' + DiagLinesOf(LM, 'E2070') + ']',
+      (DiagLinesOf(LM, 'E2210') = '16') and (DiagLinesOf(LM, 'E2209') = '') and
+      (DiagLinesOf(LM, 'E2070') = '18'));
     Ok('sa4 intf: E2265 E2261 [' + DiagLinesOf(LM, 'E2265') + '/' +
       DiagLinesOf(LM, 'E2261') + ']',
       (DiagLinesOf(LM, 'E2265') = '22') and (DiagLinesOf(LM, 'E2261') = '24'));

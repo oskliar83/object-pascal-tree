@@ -630,108 +630,6 @@ end;
 begin end.
 =~ c512_nil_stmt.dpr(27) E2014 Statement expected, but expression of type 'Pointer' found
 
-### c531_if_semicolon_else -H- first
-@@ c531_if_semicolon_else.dpr
-program c531_if_semicolon_else;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  if BO then I := 1; else I := 2;
-end;
-begin end.
-=~ c531_if_semicolon_else.dpr(27) E2153 ';' not allowed before 'ELSE'
-!! c531_if_semicolon_else.dpr(27) E2029
-
-### c531_case_begin_semi_else -H- first
-@@ c531_case_begin_semi_else.dpr
-program c531_case_begin_semi_else;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  case I of 1: begin if BO then I := 2; else I := 3 end end;
-end;
-begin end.
-=~ c531_case_begin_semi_else.dpr(27) E2153 ';' not allowed before 'ELSE'
-!! c531_case_begin_semi_else.dpr(27) E2029
-
-### c531_repeat_semi_else -H- first
-@@ c531_repeat_semi_else.dpr
-program c531_repeat_semi_else;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  repeat if BO then I := 2; else I := 3 until BO;
-end;
-begin end.
-=~ c531_repeat_semi_else.dpr(27) E2153 ';' not allowed before 'ELSE'
-!! c531_repeat_semi_else.dpr(27) E2029
-
 ### c531_cond_nil -H-
 @@ c531_cond_nil.dpr
 program c531_cond_nil;
@@ -930,58 +828,6 @@ begin end.
 =~ c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
 =~ c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression
 
-### c532_empty_case -H-
-@@ c532_empty_case.dpr
-program c532_empty_case;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of end;
-end;
-begin end.
-=~ c532_empty_case.dpr(20) E2029 Expression expected but 'END' found
-
-### c532_else_only -H-
-@@ c532_else_only.dpr
-program c532_else_only;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of else S := 'x' end;
-end;
-begin end.
-=~ c532_else_only.dpr(20) E2029 Expression expected but 'ELSE' found
-
 ### c532_double_semi -H-
 @@ c532_double_semi.dpr
 program c532_double_semi;
@@ -1034,33 +880,6 @@ end;
 begin end.
 =~ c532_no_end.dpr(22) E2018 Record, object or class type required
 !! c532_no_end.dpr(22) E2029
-
-### c532_no_of -H- first
-@@ c532_no_of.dpr
-program c532_no_of;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I 1: ; end;
-end;
-begin end.
-=~ c532_no_of.dpr(20) E2066 Missing operator or semicolon
-!! c532_no_of.dpr(20) E2029
 
 ### c541_double_int -H-
 @@ c541_double_int.dpr
@@ -1404,14 +1223,6 @@ begin
   10: ;
 end.
 =~ c564_digit_sep.dpr(2) E2004 Identifier redeclared: '10'
-
-### c564_two_labels_no_comma -H- first
-@@ c564_two_labels_no_comma.dpr
-program c564_two_labels_no_comma;
-label A B;
-begin
-end.
-=~ c564_two_labels_no_comma.dpr(2) E2029 ',' or ';' expected but identifier 'B' found
 
 ### c564_goto_into_while -H-
 @@ c564_goto_into_while.dpr
@@ -1761,33 +1572,12 @@ end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
 
-### c611_no_result_type -H-
-@@ c611_no_result_type.dpr
-program c611_no_result_type;
-function F; begin end;
-begin end.
-=~ c611_no_result_type.dpr(2) E2023 Function needs result type
-
-### c611_no_result_type_with_params -H-
-@@ c611_no_result_type_with_params.dpr
-program c611_no_result_type_with_params;
-function F(A: Integer); begin end;
-begin end.
-=~ c611_no_result_type_with_params.dpr(2) E2023 Function needs result type
-
 ### c611_proc_result_assign -H-
 @@ c611_proc_result_assign.dpr
 program c611_proc_result_assign;
 procedure P; begin Result := 1; end;
 begin end.
 =~ c611_proc_result_assign.dpr(2) E2003 Undeclared identifier: 'Result'
-
-### c611_proc_with_colon_type -H-
-@@ c611_proc_with_colon_type.dpr
-program c611_proc_with_colon_type;
-procedure P: Integer; begin end;
-begin end.
-=~ c611_proc_with_colon_type.dpr(2) E2025 Procedure cannot have a result type
 
 ### c612_forward_unsatisfied -H-
 @@ c612_forward_unsatisfied.dpr
@@ -1802,7 +1592,7 @@ program c612_forward_function_wrong_place;
 function F: Integer forward;
 function F: Integer; begin Result := 1; end;
 begin end.
-=~ c612_forward_function_wrong_place.dpr(2) E2070 Unknown directive: 'forward'
+== c612_forward_function_wrong_place.dpr(2) E2070 Unknown directive: 'forward'
 == c612_forward_function_wrong_place.dpr(4) E2029 ';' expected but '.' found
 =~ c612_forward_function_wrong_place.dpr(6) E2029 Declaration expected but end of file found
 !! c612_forward_function_wrong_place.dpr(5) E2029
@@ -2020,20 +1810,6 @@ begin
 end.
 =~ c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'
 
-### c626_open_array_type_param_slice -H- first
-@@ c626_open_array_type_param_slice.dpr
-program c626_open_array_type_param_slice;
-procedure P(A: 1..2); begin end;
-begin end.
-=~ c626_open_array_type_param_slice.dpr(2) E2029 Identifier expected but number found
-
-### c626_open_array_set_param -H- first
-@@ c626_open_array_set_param.dpr
-program c626_open_array_set_param;
-procedure P(A: set of Byte); begin end;
-begin end.
-=~ c626_open_array_set_param.dpr(2) E2029 Identifier expected but 'SET' found
-
 ### c626_array_of_const_dyn_array -H-
 @@ c626_array_of_const_dyn_array.dpr
 program c626_array_of_const_dyn_array;
@@ -2084,13 +1860,6 @@ type TC = class procedure M; virtual; inline; end;
 procedure TC.M; begin end;
 begin end.
 =~ c64_inline_on_virtual.dpr(2) E2425 Inline methods must not be virtual nor dynamic
-
-### c64_inline_before_semicolon -H-
-@@ c64_inline_before_semicolon.dpr
-program c64_inline_before_semicolon;
-procedure P inline; begin end;
-begin end.
-=~ c64_inline_before_semicolon.dpr(2) E1030 Invalid compiler directive: 'INLINE'
 
 ### c64_inline_open_array -H-
 @@ c64_inline_open_array.dpr
@@ -2170,13 +1939,6 @@ end.
 =~ c66_nil_compare.dpr(5) E2008 Incompatible types
 =~ c66_nil_compare.dpr(7) E2015 Operator not applicable to this operand type
 
-### c66_ref_to_of_object -H- first
-@@ c66_ref_to_of_object.dpr
-program c66_ref_to_of_object;
-type T = reference to procedure of object;
-begin end.
-=~ c66_ref_to_of_object.dpr(2) E2029 ';' expected but 'OF' found
-
 ### c67_external_no_library -H-
 @@ c67_external_no_library.dpr
 program c67_external_no_library;
@@ -2224,10 +1986,4 @@ procedure X; external 'a.dll' dependency 'b.dll';
 begin end.
 =~ c67_external_dependency.dpr(2) E2029 Declaration expected but string constant found
 =~ c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'
-
-### c68_noreturn_before_semicolon -H-
-@@ c68_noreturn_before_semicolon.dpr
-program c68_noreturn_before_semicolon;
-procedure Fatal noreturn; begin end;
-begin end.
-=~ c68_noreturn_before_semicolon.dpr(2) E1030 Invalid compiler directive: 'NORETURN'
+

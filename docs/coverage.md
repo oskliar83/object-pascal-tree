@@ -380,6 +380,11 @@ Reported at parity with dcc 37.0 over the probe set
 - a set constructor (`[1, 2]`, `[meA, meB]`) and `nil` give a constant no
   type: dcc's are anonymous, and nothing in PasTree can name them.
 
+### 3.2.2 Typed constants
+- an empty `()` for an array constant (`A: array[0..1] of Integer = ()`,
+  dcc's E2029) is not reported: the parser cannot tell it from a record
+  constant's, which compiles.
+
 ### 3.3.1 A variable never used (H2164)
 H2164 is reported at parity with dcc for the probed shapes
 (local/warnings/probe-b6: 85 programs, both compilers). Narrower:
@@ -957,6 +962,10 @@ is said only where both are certain. Rows dcc says and PasTree does not:
 
 ## 07-strings.md
 
+### 7.1.3 `ShortString` / `string[N]`
+- a cast to an in-place `string[N]` (`string[10](S)`, dcc's E2029 at the
+  `(`) is not reported: the expression routines read it.
+
 ### 7.1.2 `AnsiString` (with code page)
 - `AnsiString(codepage)` declarations parse via the
   generic call-selector path (an nkCall in type position); there is no
@@ -1069,6 +1078,10 @@ dcc reports and PasTree does not, unless it says otherwise:
   of T`) untyped - no E2018 is reported on a member after one. A
   multi-dimensional row (`High(M[0])` of `array[a, b] of T`) has no bounds
   type.
+
+- an index list's trailing comma (`A[0, ]`) and a set constructor's
+  (`[1, 2, ]`), dcc's E2029, are not reported: the expression routines read
+  them.
 
 ### 8.2.2 Dynamic arrays
 - `+` over a `[...]` operand is not judged, nor `+` of a static array with
@@ -1243,6 +1256,12 @@ these differences:
 
 ## 13-properties-events.md
 
+### 13.1 Property specifiers
+- `dispid` on a class's property (dcc's E2183) is not reported. After an
+  out-of-order specifier dcc reads the rest of the declaration as fields
+  (a `read G` after it is a field named `read`, its E2029 / E2037 /
+  E2065 rows); PasTree reports the one E2029 and reads the specifier on.
+
 ### 13.1.3 Indexed properties (`index` directive)
 - an accessor's signature is checked (E2008) by parameter count, function
   or procedure, and type category - identity within a category only for
@@ -1378,6 +1397,8 @@ these differences:
   type either (spec 17.2.1: two reference types differing only in it are
   E2250), but beside an Integer overload dcc takes `F9(X: Integer)` for a
   literal where PasTree takes the `reference to` one - not modelled.
+- a function literal with no result type (`function begin Result := 1;
+  end`, dcc's E2023) is not reported.
 
 ## 18-exceptions.md
 
@@ -1412,6 +1433,8 @@ these differences:
   + 1]` E2010), but an attribute class with arguments before the rest
   (`[TA(1) + 1]`, its arguments judged first) and a dotted name past one
   (`[TA.ClassName]`, E2029 at the `.`) are not reported.
+- `[TA<Integer>]` over a TA that is not generic (dcc's E2029 at the `<`)
+  is not reported - whether TA is generic is the resolver's to know.
 - E2289 for a group dcc cannot place is reported where the walk is read
   exactly: a `Result:` attribute on a parameter, in a class's or an
   interface's member list with no function before its `end`, before a
@@ -1461,6 +1484,15 @@ says and PasTree does not:
   not judged at all.
 
 ## B-lexical-grammar.md
+
+### B.5.2 Real literals
+- `$1.5` and `100.e2` (member access on an integer literal, dcc's E2018)
+  are not reported.
+- after an exponent with no digit (E2053) dcc reports no other syntax error
+  on that line, and PasTree drops its own parser rows there likewise; on the
+  lines after, both read the word the `e` begins as the literal's (`2end`
+  leaves the block open), but the rows each recovery gives are not matched
+  one for one.
 
 ### B.6.1 Quoted string & character literals
 - the lexer emits adjacent string elements as separate

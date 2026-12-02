@@ -2884,3 +2884,89 @@ begin
   end;
 end.
 == c564_goto_into_forin_block_var.dpr(9) W1036 Variable 'X' might not have been initialized
+
+### c532_empty_case -H-
+@@ c532_empty_case.dpr
+program c532_empty_case;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of end;
+end;
+begin end.
+== c532_empty_case.dpr(20) E2029 Expression expected but 'END' found
+
+### c532_else_only -H-
+@@ c532_else_only.dpr
+program c532_else_only;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of else S := 'x' end;
+end;
+begin end.
+== c532_else_only.dpr(20) E2029 Expression expected but 'ELSE' found
+
+### c532_no_of -H- first
+@@ c532_no_of.dpr
+program c532_no_of;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I 1: ; end;
+end;
+begin end.
+== c532_no_of.dpr(20) E2066 Missing operator or semicolon
+
+### c564_two_labels_no_comma -H- first
+@@ c564_two_labels_no_comma.dpr
+program c564_two_labels_no_comma;
+label A B;
+begin
+end.
+== c564_two_labels_no_comma.dpr(2) E2029 ',' or ';' expected but identifier 'B' found

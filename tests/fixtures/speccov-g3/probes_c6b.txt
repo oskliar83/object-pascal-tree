@@ -627,3 +627,38 @@ program c610_asm_statement_in_begin;
 procedure P; begin asm nop end; end;
 {$ENDIF}
 begin end.
+
+### c626_open_array_type_param_slice -H- first
+@@ c626_open_array_type_param_slice.dpr
+program c626_open_array_type_param_slice;
+procedure P(A: 1..2); begin end;
+begin end.
+== c626_open_array_type_param_slice.dpr(2) E2029 Identifier expected but number found
+
+### c626_open_array_set_param -H- first
+@@ c626_open_array_set_param.dpr
+program c626_open_array_set_param;
+procedure P(A: set of Byte); begin end;
+begin end.
+== c626_open_array_set_param.dpr(2) E2029 Identifier expected but 'SET' found
+
+### c64_inline_before_semicolon -H-
+@@ c64_inline_before_semicolon.dpr
+program c64_inline_before_semicolon;
+procedure P inline; begin end;
+begin end.
+== c64_inline_before_semicolon.dpr(2) E1030 Invalid compiler directive: 'INLINE'
+
+### c66_ref_to_of_object -H- first
+@@ c66_ref_to_of_object.dpr
+program c66_ref_to_of_object;
+type T = reference to procedure of object;
+begin end.
+== c66_ref_to_of_object.dpr(2) E2029 ';' expected but 'OF' found
+
+### c68_noreturn_before_semicolon -H-
+@@ c68_noreturn_before_semicolon.dpr
+program c68_noreturn_before_semicolon;
+procedure Fatal noreturn; begin end;
+begin end.
+== c68_noreturn_before_semicolon.dpr(2) E1030 Invalid compiler directive: 'NORETURN'

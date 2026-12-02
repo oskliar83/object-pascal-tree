@@ -926,7 +926,7 @@ type
   T = type of TObject platform;
 begin
 end.
-=~ P.dpr(3) E2029 ';' expected but identifier 'platform' found
+== P.dpr(3) E2029 ';' expected but identifier 'platform' found
 
 ### s1522_typeof_nested
 @@ P.dpr
@@ -2990,7 +2990,7 @@ type
 begin
 end.
 =~ P.dpr(5) E2147 Property 'P' does not exist in base class
-=~ P.dpr(5) E1030 Invalid compiler directive: 'read'
+== P.dpr(5) E1030 Invalid compiler directive: 'read'
 =~ P.dpr(6) E2029 Type expected but 'END' found
 !! P.dpr(5) E2004
 !! P.dpr(5) E2029
@@ -5170,7 +5170,7 @@ type
   TP = reference to procedure of object;
 begin
 end.
-=~ P.dpr(3) E2029 ';' expected but 'OF' found
+== P.dpr(3) E2029 ';' expected but 'OF' found
 
 ### s1711_reference_calling_convention_ok
 @@ P.dpr
@@ -5977,3 +5977,63 @@ begin
 end;
 begin
 end.
+
+### b01_stray_semicolon_between_declarations
+@@ A.dpr
+program A;
+type
+  TA = class
+    procedure I;
+  end;
+procedure TA.I; begin end;
+;
+procedure G; begin end;;
+procedure H;
+; begin end;
+begin
+end.
+== A.dpr(7) E2029 Declaration expected but ';' found
+== A.dpr(8) E2029 Declaration expected but ';' found
+== A.dpr(10) E2029 Declaration expected but ';' found
+
+### b04_interface_var_threadvar_accepted
+@@ A.dpr
+program A;
+type
+  IFoo = interface var end;
+  IBar = interface threadvar end;
+begin
+end.
+== A.dpr(3) E2029 'END' expected but 'VAR' found
+== A.dpr(4) E2029 Identifier expected but 'END' found
+
+### b05_inline_const_colon_equals
+@@ A.dpr
+program A;
+begin
+  const V := 1;
+  const Z: Integer := 3;
+end.
+== A.dpr(3) E2029 '=' expected but ':=' found
+== A.dpr(4) E2029 '=' expected but ':=' found
+
+### b06_anon_method_semicolon_before_body
+@@ A.dpr
+program A;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure; begin end;
+end.
+== A.dpr(5) E2029 Declaration expected but ';' found
+
+### b08_interface_two_ancestors
+@@ A.dpr
+program A;
+type
+  IA = interface end;
+  IB = interface end;
+  TE = interface (IA, IB) end;
+begin
+end.
+== A.dpr(5) E2029 ')' expected but ',' found

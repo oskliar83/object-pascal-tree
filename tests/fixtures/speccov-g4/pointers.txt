@@ -5633,3 +5633,11 @@ begin
 end.
 == p02_untyped_52.dpr(2) E2004 Identifier redeclared: 'Pr'
 == p02_untyped_52.dpr(5) E2015 Operator not applicable to this operand type
+
+### p07d_file_syntax
+@@ p07d_file_syntax.dpr
+program p07d_file_syntax;
+type T = file Integer;
+begin
+end.
+== p07d_file_syntax.dpr(2) E1030 Invalid compiler directive: 'Integer'

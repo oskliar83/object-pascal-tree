@@ -107,7 +107,10 @@ type
     dcUnterminatedAsm,
     // B.6.3: a content line of a multiline string whose indentation does not
     // start with the closing line's. dcc's E2657.
-    dcInconsistentIndentChars
+    dcInconsistentIndentChars,
+    // B.5.1: an exponent with no digit after its `e` and sign - `1e`,
+    // `1e+`, `1e_1`. dcc's E2053.
+    dcBadRealNumber
   );
 
   TPasDiagnostic = record
@@ -231,7 +234,8 @@ const
     'Unterminated compiler directive',
     'Unterminated multiline string literal',
     'Unterminated asm block',
-    'Inconsistent indent characters'
+    'Inconsistent indent characters',
+    'Syntax error in real number'
   );
 
 { True for trivia kinds - tokens the parser's visible stream skips. }

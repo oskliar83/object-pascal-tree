@@ -92,24 +92,6 @@ end.
 == p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
 =~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
 
-### pair_i_deprecated_deprecated
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); deprecated; deprecated;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E1030 Invalid compiler directive: 'DEPRECATED'
-
 ### pair_c_virtual_inline
 @@ p.dpr
 program prg;
@@ -179,24 +161,6 @@ class procedure TA.M(var Msg: TMsg); begin end;
 begin
 end.
 =~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
-### pair_c_deprecated_deprecated
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); deprecated; deprecated;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E1030 Invalid compiler directive: 'DEPRECATED'
 
 ### c11_fwd_twice
 @@ p.dpr
@@ -272,19 +236,6 @@ end.
 =~ p.dpr(9) E2029 ';' expected but '.' found
 == p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
 
-### c11_func_no_result_in_class
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function F;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2023 Function needs result type
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.F'
-
 ### c11_method_no_body
 @@ p.dpr
 program prg;
@@ -324,38 +275,6 @@ end.
 =~ p.dpr(4) E2169 Field definition not allowed after methods or properties
 == p.dpr(4) E2226 Compilation terminated; too many errors
 !! p.dpr(4) E2029
-
-### c11_vis_interface_after_method
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure P;
-  private
-    procedure Q;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2070 Unknown directive: 'private'
-== p.dpr(6) E2029 ';' expected but 'PROCEDURE' found
-!! p.dpr(5) E2210
-
-### c11_vis_interface_strict_name
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure P;
-    strict: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2070 Unknown directive: 'strict'
-!! p.dpr(5) E2209
-!! p.dpr(5) E2029
-!! p.dpr(5) E2375
 
 ### c11_vis_class_automated_field
 @@ p.dpr
@@ -723,29 +642,6 @@ begin
 end.
 =~ p.dpr(5) E2205 Interface type required
 
-### c12_heritage_empty_parens
-@@ p.dpr
-program prg;
-type
-  TA = class()
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2029 Identifier expected but ')' found
-
-### c12_heritage_trailing_comma
-@@ p.dpr
-program prg;
-type
-  TA = class(TObject,)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2029 Identifier expected but ')' found
-== p.dpr(4) E2029 ',' or identifier expected but 'END' found
-
 ### c12_inherited_field
 @@ p.dpr
 program prg;
@@ -1058,17 +954,6 @@ end.
 =~ p.dpr(4) E1025 Unsupported language feature: 'override'
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
 
-### c12_virtual_in_unit_level
-@@ p.dpr
-program prg;
-procedure P; virtual;
-begin
-end;
-
-begin
-end.
-=~ p.dpr(2) E2070 Unknown directive: 'virtual'
-
 ### c12_object_virtual_wrong_sig
 @@ p.dpr
 program prg;
@@ -1087,31 +972,6 @@ procedure TO2.P(A: string); begin end;
 begin
 end.
 =~ p.dpr(8) E2037 Declaration of 'P' differs from previous declaration
-
-### c13_prop_no_accessors
-@@ p.dpr
-program prg;
-type
-  TA = class
-    property P: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2128 INDEX, READ or WRITE clause expected, but ';' found
-== p.dpr(5) E2128 INDEX, READ or WRITE clause expected, but 'END' found
-
-### c13_prop_stored_only
-@@ p.dpr
-program prg;
-type
-  TA = class
-    property P: Integer stored False;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2128 READ or WRITE clause expected, but identifier 'stored' found
 
 ### c13_prop_untyped_new
 @@ p.dpr
@@ -1198,50 +1058,6 @@ begin
 end.
 =~ p.dpr(9) E2064 Left side cannot be assigned to
 
-### c13_prop_hint_directive_after
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FP: Integer;
-    property P: Integer read FP deprecated;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'deprecated' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_prop_hint_directive_before
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FP: Integer;
-    property P: Integer deprecated read FP;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2128 READ or WRITE clause expected, but identifier 'deprecated' found
-== p.dpr(5) E2029 ',' or ':' expected but identifier 'read' found
-== p.dpr(6) E2029 Type expected but 'END' found
-!! p.dpr(5) E2169
-
-### c13_prop_hint_directive_own_semicolon
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FP: Integer;
-    property P: Integer read FP; deprecated;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2169 Field definition not allowed after methods or properties
-== p.dpr(6) E2029 Type expected but 'END' found
-
 ### c13_prop_platform_library
 @@ p.dpr
 program prg;
@@ -1254,6 +1070,7 @@ type
 begin
 end.
 =~ p.dpr(5) E2029 'END' expected but 'LIBRARY' found
+!! p.dpr(5) E2169
 
 ### c13_prop_redecl_type_change
 @@ p.dpr
@@ -1373,20 +1190,6 @@ begin
 end.
 =~ p.dpr(5) E2010 Incompatible types: 'Procedure' and 'Integer'
 
-### c13_index_after_read
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function GetV(I: Integer): Integer;
-    property V1: Integer read GetV index 1;
-  end;
-function TA.GetV(I: Integer): Integer; begin Result := 0; end;
-
-begin
-end.
-=~ p.dpr(5) E2008 Incompatible types
-
 ### c13_default_two
 @@ p.dpr
 program prg;
@@ -1418,20 +1221,6 @@ begin
 end.
 =~ p.dpr(9) E2149 Class does not have a default property
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.GetI'
-
-### c13_default_missing_semicolon
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function GetI(I: Integer): Integer;
-    property Items[I: Integer]: Integer read GetI default;
-  end;
-function TA.GetI(I: Integer): Integer; begin Result := I; end;
-
-begin
-end.
-=~ p.dpr(5) E2029 Expression expected but ';' found
 
 ### c13_default_overloaded_one_default
 @@ p.dpr
@@ -1537,65 +1326,6 @@ begin
 end.
 =~ p.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
 
-### c13_stream_default_nodefault_both
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX default 1 nodefault;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'nodefault' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_stored_after_default
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX default 1 stored False;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
-=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_default_nodefault_stored
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX nodefault stored False;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
-=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_stored_stored
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX stored True stored False;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
-=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
 ### c13_stream_default_nonconst
 @@ p.dpr
 program prg;
@@ -1634,80 +1364,6 @@ type
 begin
 end.
 =~ p.dpr(5) E1012 Constant expression violates subrange bounds
-
-### c13_stream_default_range_set
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: set of 0..31;
-    property X: set of 0..31 read FX default [];
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 Identifier expected but 'SET' found
-== p.dpr(5) E2005 'Read' is not a type identifier
-=~ p.dpr(5) E2029 ',' or ':' expected but '[' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_order_read_write_index
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function GetV(I: Integer): Integer;
-    procedure SetV(I, V: Integer);
-    property V1: Integer read GetV write SetV index 1;
-  end;
-function TA.GetV(I: Integer): Integer; begin Result := 0; end;
-procedure TA.SetV(I, V: Integer); begin end;
-
-begin
-end.
-=~ p.dpr(6) E2008 Incompatible types
-
-### c13_stream_write_before_read
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer write FX read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'read' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_read_twice
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'read' found
-== p.dpr(6) E2029 Type expected but 'END' found
-
-### c13_stream_write_twice
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX write FX write FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'write' found
-== p.dpr(6) E2029 Type expected but 'END' found
 
 ### c13_event_call_wrong_args
 @@ p.dpr
@@ -1830,94 +1486,6 @@ begin
 end.
 =~ p.dpr(4) E2029 Expression expected but ']' found
 
-### c14_iface_class_procedure
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    class procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but 'CLASS' found
-
-### c14_iface_ctor
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    constructor Create;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but 'CONSTRUCTOR' found
-== p.dpr(4) E2003 Undeclared identifier: 'Create'
-
-### c14_iface_const_section
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    const K = 1;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but 'CONST' found
-== p.dpr(5) E2029 '.' expected but ';' found
-
-### c14_iface_type_section
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    type T = Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but 'TYPE' found
-== p.dpr(5) E2029 '.' expected but ';' found
-
-### c14_iface_virtual
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure P; virtual;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2070 Unknown directive: 'virtual'
-
-### c14_iface_abstract
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure P; abstract;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2070 Unknown directive: 'abstract'
-
-### c14_iface_inline
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure P; inline;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but 'INLINE' found
-== p.dpr(5) E2029 '.' expected but ';' found
-
 ### c14_iface_method_body
 @@ p.dpr
 program prg;
@@ -1941,21 +1509,6 @@ type
 begin
 end.
 =~ p.dpr(3) E2205 Interface type required
-
-### c14_iface_ancestor_two
-@@ p.dpr
-program prg;
-type
-  IA = interface
-  end;
-  IB = interface
-  end;
-  IC = interface(IA, IB)
-  end;
-
-begin
-end.
-=~ p.dpr(7) E2029 ')' expected but ',' found
 
 ### c14_iface_ancestor_self
 @@ p.dpr
@@ -2125,21 +1678,6 @@ end.
 == p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
 =~ p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
 !! p.dpr(9) E2033
-
-### c14_disp_property_readonly_order
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    property X: Integer dispid 1 readonly;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 ';' expected but identifier 'readonly' found
-== p.dpr(6) E2029 Type expected but 'END' found
-== p.dpr(5) H2219 Private symbol 'readonly' declared but never used
 
 ### c14_disp_property_read
 @@ p.dpr
@@ -2606,102 +2144,6 @@ begin
 end.
 =~ p.dpr(5) E2258 Implements clause only allowed within class types
 
-### c14_vis_iface_field_after_method
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure P;
-    F: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2070 Unknown directive: 'F'
-!! p.dpr(5) E2209
-
-### s16_semi_class_body
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M;;
-  end;
-procedure TA.M; begin end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but ';' found
-
-### s16_semi_class_between_fields
-@@ p.dpr
-program prg;
-type
-  TA = class
-    A: Integer;;
-    B: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but ';' found
-
-### s16_semi_interface_body
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure M;;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but ';' found
-== p.dpr(5) E2029 '.' expected but ';' found
-
-### s16_semi_after_type_decl
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;;
-  TB = class
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 Declaration expected but ';' found
-== p.dpr(6) E2029 '.' expected but ';' found
-!! p.dpr(5) E2029
-
-### s16_semi_impl_between_routines
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M;
-    procedure N;
-  end;
-procedure TA.M; begin end;;
-procedure TA.N; begin end;
-
-begin
-end.
-=~ p.dpr(7) E2029 Declaration expected but ';' found
-
-### s16_semi_after_header
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M;
-  end;
-procedure TA.M;; begin end;
-
-begin
-end.
-=~ p.dpr(6) E2029 Declaration expected but ';' found
-
 ### s16_semi_property_double
 @@ p.dpr
 program prg;
@@ -2715,80 +2157,6 @@ begin
 end.
 =~ p.dpr(5) E2029 'END' expected but ';' found
 
-### s16_semi_visibility_after
-@@ p.dpr
-program prg;
-type
-  TA = class
-  public;
-    A: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 'END' expected but ';' found
-
-### s16_semi_message_directive
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure H(var M: TMsg); message 5;;
-  end;
-procedure TA.H(var M: TMsg); begin end;
-
-begin
-end.
-=~ p.dpr(5) E2029 'END' expected but ';' found
-
-### s16_class_end_missing_semi
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end
-  TB = class
-  end;
-
-begin
-end.
-=~ p.dpr(5) E1030 Invalid compiler directive: 'TB'
-== p.dpr(6) E2029 '.' expected but ';' found
-!! p.dpr(5) E2029
-
-### s16_class_missing_end
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M;
-  TB = class
-  end;
-procedure TA.M; begin end;
-
-begin
-end.
-=~ p.dpr(5) E2169 Field definition not allowed after methods or properties
-== p.dpr(7) E2003 Undeclared identifier: 'TA'
-== p.dpr(7) E2029 '.' expected but ';' found
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
-!! p.dpr(5) E2029
-
-### s16_interface_missing_end
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure M;
-  IB = interface
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2070 Unknown directive: 'IB'
-!! p.dpr(5) E2029
-
 ### s16_property_missing_type
 @@ p.dpr
 program prg;
@@ -2801,23 +2169,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2147 Property 'X' does not exist in base class
-
-### s16_property_colon_no_type
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2005 'Read' is not a type identifier
-== p.dpr(6) E2029 Type expected but 'END' found
-!! p.dpr(5) E2004
-!! p.dpr(5) E2029
-!! p.dpr(5) E2169
 
 ### s16_param_list_empty_parens_ok
 @@ p.dpr
@@ -2833,64 +2184,6 @@ end.
 =~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.F'
 
-### s16_param_semicolon_trailing
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M(A: Integer;);
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2029 Identifier expected but ')' found
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
-
-### s16_constructor_with_result
-@@ p.dpr
-program prg;
-type
-  TA = class
-    constructor Create: TA;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2025 Procedure cannot have a result type
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.Create'
-
-### s16_destructor_with_result
-@@ p.dpr
-program prg;
-type
-  TA = class
-    destructor Destroy: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2025 Procedure cannot have a result type
-== p.dpr(4) W1010 Method 'Destroy' hides virtual method of base type 'TObject'
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.Destroy'
-
-### s16_property_index_no_value
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function G(I: Integer): Integer;
-    property X: Integer index read G;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2026 Constant expression expected
-== p.dpr(6) E2029 Type expected but 'END' found
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.G'
-!! p.dpr(5) E2004
-!! p.dpr(5) E2029
-!! p.dpr(5) E2169
-
 ### s16_implements_no_name
 @@ p.dpr
 program prg;
@@ -2905,20 +2198,6 @@ type
 begin
 end.
 =~ p.dpr(7) E2029 Identifier expected but ';' found
-
-### s16_default_value_missing
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX default;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 Expression expected but ';' found
-!! p.dpr(5) E2132
 
 ### s16_stored_missing
 @@ p.dpr

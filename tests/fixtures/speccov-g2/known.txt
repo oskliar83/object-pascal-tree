@@ -98,22 +98,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
 !! M.dpr(4) H2077
 
-### c2_enum_empty rtl
-@@ M.dpr
-program M;
-type TE = ();
-begin
-end.
-=~ M.dpr(2) E2029 Identifier expected but ')' found
-
-### c2_enum_trailing_comma rtl
-@@ M.dpr
-program M;
-type TE = (a, b, );
-begin
-end.
-=~ M.dpr(2) E2029 Identifier expected but ')' found
-
 ### c2_enum_explicit_nonconst rtl
 @@ M.dpr
 program M;
@@ -207,16 +191,6 @@ type TE = (a, b, c, d); TS = c..b;
 begin
 end.
 =~ M.dpr(2) E2011 Low bound exceeds high bound
-
-### c2_enum_anon_param rtl
-@@ M.dpr
-program M;
-procedure P(E: (a, b));
-begin
-end;
-begin
-end.
-=~ M.dpr(2) E2029 Identifier expected but '(' found
 
 ### c2_enum_typed_const_array rtl
 @@ M.dpr
@@ -344,27 +318,6 @@ type TI = Integer; TD = TI(0)..TI(9);
 begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
-
-### c2_real_literal_forms rtl
-@@ M.dpr
-program M;
-var D: Double;
-begin
-  D := 1e10; D := 1E-10; D := 1.5e+3; D := .5; D := 5.; D := 1e;
-end.
-== M.dpr(4) E2029 Expression expected but '.' found
-=~ M.dpr(4) E2053 Syntax error in real number
-!! M.dpr(4) E2066
-
-### c2_real_literal_exp_bare rtl
-@@ M.dpr
-program M;
-var D: Double;
-begin
-  D := 1e;
-end.
-=~ M.dpr(4) E2053 Syntax error in real number
-!! M.dpr(4) E2066
 
 ### c2_real_succ rtl
 @@ M.dpr
@@ -665,7 +618,7 @@ end;
 begin
   P([1, 2]);
 end.
-=~ M.dpr(2) E2029 Identifier expected but 'SET' found
+== M.dpr(2) E2029 Identifier expected but 'SET' found
 =~ M.dpr(6) E2010 Incompatible types: 'Byte' and 'Set'
 
 ### c2_set_for_in_wrong_var rtl
@@ -785,18 +738,6 @@ begin
 end.
 =~ M.dpr(2) E2086 Type 'TI' is not yet completely defined
 
-### c2_alias_hint_dup rtl
-@@ M.dpr
-program M;
-type TD = Integer deprecated deprecated;
-var X: TD;
-begin
-  X := 1;
-end.
-=~ M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
-== M.dpr(3) W1000 Symbol 'TD' is deprecated
-!! M.dpr(5) H2077
-
 ### c2_alias_hint_distinct rtl
 @@ M.dpr
 program M;
@@ -805,9 +746,8 @@ var S: TD;
 begin
   S := 1;
 end.
-=~ M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+== M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
 !! M.dpr(3) W1000
-!! M.dpr(5) H2077
 
 ### c2_alias_hint_unknown rtl
 @@ M.dpr
@@ -815,8 +755,8 @@ program M;
 type TD = Integer deprecatedx;
 begin
 end.
-=~ M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
-== M.dpr(2) E2029 '=' expected but ';' found
+== M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
+=~ M.dpr(2) E2029 '=' expected but ';' found
 
 ### c2_alias_hint_var rtl
 @@ M.dpr
@@ -997,16 +937,6 @@ begin
 end.
 == M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
 =~ M.dpr(3) E2029 Type expected but 'BEGIN' found
-
-### c3_var_missing_semicolon rtl
-@@ M.dpr
-program M;
-var A: Integer
-    B: Integer;
-begin
-end.
-=~ M.dpr(3) E1030 Invalid compiler directive: 'B'
-!! M.dpr(3) E2029
 
 ### c3_var_type_not_type rtl
 @@ M.dpr
@@ -1500,23 +1430,6 @@ begin
 end.
 =~ M.dpr(2) E2029 Expression expected but ')' found
 
-### c3_const_typed_array_trailing_comma rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Integer = (1, 2, );
-begin
-end.
-=~ M.dpr(2) E2029 Expression expected but ')' found
-
-### c3_const_typed_array_missing_paren rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Integer = (1, 2;
-begin
-end.
-=~ M.dpr(2) E2029 ')' expected but ';' found
-== M.dpr(3) E2029 ';' expected but 'BEGIN' found
-
 ### c3_const_typed_array_string_long rtl
 @@ M.dpr
 program M;
@@ -1651,14 +1564,6 @@ begin
 end.
 =~ M.dpr(2) E2029 '.' expected but ';' found
 !! M.dpr(2) E2003
-
-### c3_const_hint_dup rtl
-@@ M.dpr
-program M;
-const K = 5 deprecated deprecated;
-begin
-end.
-=~ M.dpr(2) E1030 Invalid compiler directive: 'DEPRECATED'
 
 ### c3_rs_length rtl
 @@ M.dpr
@@ -4102,36 +4007,12 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 !! M.dpr(4) H2077
 
-### b_prog_semi2 rtl
-@@ M.dpr
-program M;;
-begin
-end.
-=~ M.dpr(1) E2029 Declaration expected but ';' found
-
 ### b_prog_semi2b rtl
 @@ M.dpr
 program M; ;
 uses SysUtils;
 begin
 end.
-=~ M.dpr(1) E2029 Declaration expected but ';' found
-!! M.dpr(2) E2029
-
-### b_inline_const_assign rtl
-@@ M.dpr
-program M;
-begin
-  const I := 5;
-end.
-=~ M.dpr(3) E2029 '=' expected but ':=' found
-!! M.dpr(3) H2077
-
-### b_inline_const_assign_typed rtl
-@@ M.dpr
-program M;
-begin
-  const J: Integer := 6;
-end.
-=~ M.dpr(3) E2029 '=' expected but ':=' found
-!! M.dpr(3) H2077
+== M.dpr(1) E2029 Declaration expected but ';' found
+!! M.dpr(2) E2613
+

@@ -79,6 +79,13 @@ const
 function PasMaxNesting: Integer;
 
 type
+  { Where a type is read, for the forms one position takes and another does
+    not (TPasParser.FTypeSlot): a declaration's type (a type's right side, a
+    variable's, a field's), a typed constant's, a distinct type's (`type
+    T`), a parameter's, a result's, a pointer's target, an array's element,
+    a property's. tsAny: none of them, or one with no narrower rule. }
+  TPasTypeSlot = (tsAny, tsDecl, tsConst, tsDistinct, tsParam, tsResult,
+    tsPointer, tsElem, tsProperty);
 
   TPasParser = record
   private
@@ -126,6 +133,11 @@ type
     // `reference to` type may be written (17.1.1). Read and cleared by
     // ParseTypeExpr on entry.
     FTypeDeclRhs: Boolean;
+    // The position the next type is read in (TPasTypeSlot): a parameter's
+    // and a result's type is a name, `string[N]` and the code-page form
+    // `AnsiString(CP)` stand in a few positions only (6.2.7, 7.1.2, 7.1.3,
+    // 10.1.1). Read and cleared by ParseTypeExpr on entry.
+    FTypeSlot: TPasTypeSlot;
     // Above zero while parsing the declared type of an inline var or const
     // (`var V: T` in a statement, `for var I: T`): a type argument there is a
     // type NAME only - dcc reads `var V: TG<set of Byte>` as an expression
@@ -142,9 +154,9 @@ type
     FStructDepth: Integer;
     // The member list being parsed, for the rules dcc applies to a class,
     // record or object body and not to an interface's or a routine's
-    // (11.1.2, 11.1.3, 15.3.1): 0 none (an interface, or no struct), 1 a
-    // class / record / object body, 2 a helper's. ParseMemberList sets it
-    // and restores it.
+    // (11.1.2, 11.1.3, 15.3.1): 0 none (no struct), 1 a class / record /
+    // object body, 2 a helper's, 3 an interface's (14.1.1). ParseMemberList
+    // sets it and restores it.
     FMemberBody: Integer;
     FStuckCount: Integer;
     // Watchdogs (see notes on ParseGuard):
@@ -213,6 +225,7 @@ type
     function CurText: string;
     procedure Next;
     function Expect(AKind: TPasTokenKind; const AWhat: string): Boolean;
+    function ExpectAfterExpr(AKind: TPasTokenKind; const AWhat: string): Boolean;
     function SkipStrayEnd: Boolean;
     { Consumes a generic-parameter/argument list's closing '>'. The lexer has
       no grammar context, so `T, TT >=` (no space before `=`, a `class(...)`
@@ -252,8 +265,14 @@ type
     // concatenates its own message keeps string temporaries to clear on
     // every call, error or not - and the callers are Expect, ParseFactor,
     // ParseBlockUntil.
+    procedure ErrorDirective(const ACode: string; AUpper: Boolean);
+    procedure ErrorSlotEnd(AVis: Integer; ASlot: TPasTypeSlot;
+      const AFound: string);
     procedure ErrorExpected(const AWhat: string);
     procedure ErrorFound(const AWhat: string);
+    procedure StraySemicolon(const AWhat: string);
+    function AtReported: Boolean;
+    function ExpectDeclEnd: Boolean;
     // Rare reports with a built text, kept out of the hot routines they
     // belong to for the same reason (ParseAttrGroups, ParseTypeExpr,
     // ParseRoutineBody).
@@ -350,6 +369,13 @@ type
     function ParseAttrGroups: Integer;
     procedure ParseHintsOpt(ANode: Integer);
     function ParseTypeExpr: Integer;
+    function SlotEndText(ASlot: TPasTypeSlot): string;
+    procedure CheckNamedType(ASlot: TPasTypeSlot);
+    procedure ReportShortStringAt(ASlot: TPasTypeSlot);
+    procedure ReportCallType(AParen: Integer; ASlot: TPasTypeSlot);
+    procedure CheckCodePage(AParen: Integer);
+    procedure ReportProcResult;
+    procedure CheckHeadDirectives(AStop: Integer);
     function FinishSubrange(ALo: Integer; AEqEnds: Boolean): Integer;
     function ParseEnumType: Integer;
     function ParseArrayType(AEqualEnds, AProcTail: Boolean): Integer;
@@ -361,6 +387,7 @@ type
       procedural type they are the declaration's (ParseHintsOpt). The first
       directive of the run, NIL_NODE when there is none. }
     function ParseDirectiveRun(AOwner: Integer; AHints: Boolean): Integer;
+    function BodyAfterSemicolon: Boolean;
     function ParseClassLike(AHeadKind: TPasTokenKind): Integer;
     procedure ParseMemberList(AOwner: Integer);
     // Does a diagnostic stand at or after the visible token ATok?
@@ -371,7 +398,7 @@ type
     function ParseGenericParamsOpt: Integer;
     function ParseParamList(AClose: TPasTokenKind): Integer;
     function ParseRoutine(AClassMethod, AAllowBody: Boolean): Integer;
-    function ParseRoutineDirectives(ARoutine: Integer): Boolean; // True=no body
+    function ParseRoutineDirectives(ARoutine: Integer; APlain: Boolean): Boolean; // True=no body
     function ParseRoutineBody(ANameVis: Integer): Integer;
     function ParseProperty(AClassProp: Boolean): Integer;
     function ParseTypeSection(AHeadless: Boolean = False): Integer;
@@ -895,6 +922,21 @@ begin
     ErrorExpected(AWhat);
 end;
 
+{ A statement's keyword after its expression - `then`, `of`, `to`, `do`:
+  missing before a literal, `nil`, `(` or a statement word dcc says `E2066
+  Missing operator or semicolon` (`if X = 1 begin`, `case X 1:`, `for X
+  := 1 10`), before a name or anything else `E2029 'THEN' expected` (05,
+  MissingSeparator's rule inside parentheses; dcc64 37.0, 2026-12-02). }
+function TPasParser.ExpectAfterExpr(AKind: TPasTokenKind;
+  const AWhat: string): Boolean;
+begin
+  Result := CurKind = AKind;
+  if Result then
+    Next
+  else
+    MissingSeparator(AWhat, NIL_NODE, True);
+end;
+
 // F8: an `end` where the module's `end.` belongs, with no `.` after it and
 // text behind it, is a stray one - an extra `end;` in a routine body, or a
 // construct broken above it. dcc stops there (`"." expected`); an editor's
@@ -1117,6 +1159,30 @@ begin
   end;
 end;
 
+{ E1030 `Invalid compiler directive: 'X'` (AUpper: the word upper-cased) or
+  E2070 `Unknown directive: 'x'` at the current token. }
+procedure TPasParser.ErrorDirective(const ACode: string; AUpper: Boolean);
+var
+  LText: string;
+begin
+  LText := CurText;
+  if ACode = 'E2070' then
+    ErrorCode(ACode, 'Unknown directive: ''' + LText + '''', NIL_NODE)
+  else
+  begin
+    if AUpper then
+      LText := UpperCase(LText);
+    ErrorCode(ACode, 'Invalid compiler directive: ''' + LText + '''', NIL_NODE);
+  end;
+end;
+
+{ The E2029 of a type slot's end - "';' expected, found "of"" - at AVis. }
+procedure TPasParser.ErrorSlotEnd(AVis: Integer; ASlot: TPasTypeSlot;
+  const AFound: string);
+begin
+  ErrorAt(AVis, SlotEndText(ASlot) + ' expected, found ' + AFound);
+end;
+
 procedure TPasParser.ErrorExpected(const AWhat: string);
 begin
   Error(AWhat + ' expected');
@@ -1125,6 +1191,72 @@ end;
 procedure TPasParser.ErrorFound(const AWhat: string);
 begin
   Error(AWhat + ' expected, found "' + CurText + '"');
+end;
+
+{ Spec 3.1.1 / 11.1: a declaration part and a structure's body hold no empty
+  declaration. A `;` where a declaration may stand - `program M; ;`,
+  `procedure P; ; begin`, `end;;`, `var X: Integer;;` - is `E2029
+  Declaration expected but ';' found`, one in a member list (`F: Integer;;`
+  in a class, record, interface or object body) `E2029 'END' expected but
+  ';' found`, at the `;` (dcc64 / dcc32 37.0, dcc32 35.0). dcc goes on after
+  it as if it were not there (a `uses` clause right after `interface ;` is
+  still the section's) and says a run of them on one line once. The token
+  is consumed; it belongs to no node. AWhat: 'declaration' or '"end"'. }
+procedure TPasParser.StraySemicolon(const AWhat: string);
+var
+  LMsg: string;
+  LIdx: Integer;
+  LSameLine: Boolean;
+begin
+  LMsg := AWhat + ' expected, found ";"';
+  LSameLine := (FDiagCount > 0) and (FDiags[FDiagCount - 1].Msg = LMsg) and
+    (FDiags[FDiagCount - 1].VisIndex < FPos);
+  if LSameLine then
+    for LIdx := FDiags[FDiagCount - 1].VisIndex + 1 to FPos do
+      if LineBreakBefore(LIdx) then
+      begin
+        LSameLine := False;
+        Break;
+      end;
+  // The `;` that ends a token already reported (`program 123;`) is that
+  // report's, not one of its own.
+  if not LSameLine and not ((FDiagCount > 0) and
+     (FDiags[FDiagCount - 1].VisIndex = FPos - 1)) then
+    Error(LMsg);
+  Next;
+end;
+
+{ After a type or a variable declaration and its hints dcc reads more hint
+  directives: a name where the `;` belongs - the next declaration with this
+  one's `;` missing - is `E1030 Invalid compiler directive: 'U'` at the
+  name (`T = Integer` newline `U = Byte;`, `X: Integer` newline `Y: Byte;`;
+  dcc64 37.0), a directive's too (`F: Integer stdcall;`); `absolute`, which
+  dcc knows after a variable only, is `E2029 ';' expected but identifier
+  'absolute' found` (a field's, a type's; dcc64 37.0, 2026-12-02). A
+  section word in a structure ends the list as before. }
+// Does a diagnostic stand at the current token already?
+function TPasParser.AtReported: Boolean;
+begin
+  Result := (FDiagCount > 0) and (FDiags[FDiagCount - 1].VisIndex = FPos);
+end;
+
+function TPasParser.ExpectDeclEnd: Boolean;
+begin
+  Result := CurKind = tkSemicolon;
+  if Result then
+    Next
+  else if (CurKind = tkIdentifier) and not IsVisibilityWord then
+  begin
+    // Not twice: the name may be reported already (an unfinished
+    // structure's next type, E2169 / E2070).
+    if AtReported then
+    else if IsWord('absolute') then
+      ErrorExpected('";"')
+    else
+      ErrorDirective('E1030', False);
+  end
+  else
+    ErrorExpected('";"');
 end;
 
 { TPasParser - expressions --------------------------------------------------- }
@@ -1587,9 +1719,12 @@ begin
         // (`const CI =` above it) - not consumed.
         if (PeekKind(1) = tkIdentifier) and not IsDirectiveWord(FPos + 1) then
         begin
+          // Kept, so the node is empty: see the case's else below.
           ErrorFound('expression');
+          LNode := FB.AddNode(nkError, NIL_NODE, FPos);
+          FB.SetLast(LNode, FPos - 1);
           FH := 1;
-          Exit(FB.AddNode(nkError, NIL_NODE, FPos));
+          Exit(LNode);
         end;
         LNode := FB.AddNode(nkAnonMethod, NIL_NODE, LStart);
         // Its height is the depth its body reaches below it: FPeak from
@@ -1633,8 +1768,12 @@ begin
     Result := FB.AddNode(nkError, NIL_NODE, LStart);
     FH := 1;
     // Progress, unless the token is the next construct's: see FACTOR_KEEPS.
+    // A token kept is not the error's either - `case ;`, `if else`: the
+    // node is empty there, and the arm after it is not anchored inside it.
     if not (CurKind in FACTOR_KEEPS) then
-      Next;
+      Next
+    else
+      FB.SetLast(Result, FPos - 1);
   end;
   finally
     LeaveGuard;
@@ -2035,10 +2174,13 @@ begin
         FB.Adopt(Result, ParseTypeRef);
       if FH > LH then
         LH := FH;
-      if CurKind = tkComma then
-        Next
-      else
+      if CurKind <> tkComma then
         Break;
+      Next;
+      // 16.3.1: a `,` is followed by a type - `TG<Integer, >` is `E2029
+      // Type expected but '>' found` at the `>` (dcc64 37.0).
+      if AtGenericClose then
+        ErrorFound('type');
     end;
   LeaveGuard;
   FH := LH;
@@ -2322,7 +2464,8 @@ begin
       // list. Breaking out here, as the list once did, ended the begin..end
       // and lost the rest of the routine (audit A1-04).
       if LAfterSemi then
-        Error('";" not allowed before "else"')
+        // 5.3.1: dcc64 37.0's E2153 at the `else`.
+        ErrorCode('E2153', '";" not allowed before "else"', NIL_NODE)
       else
         Error('"else" without an "if"');
       Next;
@@ -2426,7 +2569,7 @@ begin
     LNode := FB.AddNode(nkIfStmt, NIL_NODE, FPos);
     Next;
     FB.Adopt(LNode, ParseExpression);
-    Expect(tkThen, '"then"');
+    ExpectAfterExpr(tkThen, '"then"');
     FB.Adopt(LNode, ParseStatement);   // an empty one at `;` or `else`
     if CurKind <> tkElse then
       Break;
@@ -2465,7 +2608,17 @@ begin
   Inc(FSpine, PAS_STMT_WEIGHT);
   Next;
   FB.Adopt(LNode, ParseExpression);
-  Expect(tkOf, '"of"');
+  // 5.3.2: a case statement has an arm - `case K of end` and `case K of
+  // else ... end` are `E2029 Expression expected but 'END' found` at the
+  // word (dcc64 37.0).
+  if CurKind = tkOf then
+  begin
+    Next;
+    if CurKind in [tkEnd, tkElse] then
+      ErrorFound('expression');
+  end
+  else
+    ExpectAfterExpr(tkOf, '"of"');
   // An arm cannot start at a word that ends a statement list or starts a
   // section; and an arm that consumed nothing (a missing label before a
   // keyword the expression does not take, see FACTOR_KEEPS) ends the list
@@ -2575,10 +2728,10 @@ begin
       Next;
     end
     else
-      Expect(tkTo, '"to"');
+      ExpectAfterExpr(tkTo, '"to"');
     FB.Adopt(LNode, ParseExpression);
   end;
-  Expect(tkDo, '"do"');
+  ExpectAfterExpr(tkDo, '"do"');
   FB.Adopt(LNode, ParseStatement);
   FB.SetLast(LNode, FPos - 1);
   Result := LNode;
@@ -2586,7 +2739,7 @@ end;
 
 function TPasParser.ParseTryStmt: Integer;
 var
-  LNode, LBody, LPart, LOn, LElse: Integer;
+  LNode, LBody, LPart, LOn, LElse, LType: Integer;
 begin
   // 18.1 / 18.2: one of except/finally, never both. Below the statement
   // two tree levels open that are no recursion: the part (nkFinallyPart,
@@ -2630,7 +2783,21 @@ begin
           Next; // name
           Next; // ':'
         end;
-        FB.Adopt(LOn, ParseTypeRef);
+        // 18.1.2: the handler type is a type name - a keyword there
+        // (`on E: string`, `on E: file`, `on string do`) is `E2029
+        // Identifier expected but 'STRING' found` (dcc64 37.0, 2026-12-01).
+        if CurKind in [tkString, tkFile, tkArray, tkSet, tkRecord, tkCaret,
+           tkLParen, tkIntLiteral, tkPacked, tkProcedure, tkFunction] then
+        begin
+          ErrorFound('identifier');
+          // The type read for the recovery is no handler type: an nkError,
+          // so the analysis adds no E2021 of its own to dcc's one row.
+          LType := ParseTypeRef;
+          FB.SetKind(LType, nkError);
+          FB.Adopt(LOn, LType);
+        end
+        else
+          FB.Adopt(LOn, ParseTypeRef);
         Expect(tkDo, '"do"');
         FB.Adopt(LOn, ParseStatement);
         FB.SetLast(LOn, FPos - 1);
@@ -2749,6 +2916,11 @@ begin
       FProcTail := False;
     end;
   end;
+  // 3.1.3: an inline constant's value follows `=` - `const V := 1;` is
+  // `E2029 '=' expected but ':=' found` at the `:=`, the value read on
+  // (dcc64 37.0).
+  if AConst and (CurKind = tkAssign) then
+    ErrorFound('"="');
   if (CurKind = tkAssign) or (AConst and (CurKind = tkEqual)) then
   begin
     // The last child is the initializer (Aux 1): with one name and one child
@@ -2811,7 +2983,7 @@ begin
         LNode := FB.AddNode(nkWhileStmt, NIL_NODE, FPos);
         Next;
         FB.Adopt(LNode, ParseExpression);
-        Expect(tkDo, '"do"');
+        ExpectAfterExpr(tkDo, '"do"');
         FB.Adopt(LNode, ParseStatement);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
@@ -2843,7 +3015,7 @@ begin
           Next;
           FB.Adopt(LNode, ParseExpression);
         end;
-        Expect(tkDo, '"do"');
+        ExpectAfterExpr(tkDo, '"do"');
         FB.Adopt(LNode, ParseStatement);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
@@ -3006,7 +3178,13 @@ begin
   if CurKind = tkIdentifier then
     Next
   else
+  begin
+    // No name: the node takes no token (the next construct's, or the end
+    // of the file - `unit` alone), so a sibling after it is not anchored
+    // inside it.
     Error('name expected');
+    FB.SetLast(Result, FPos - 1);
+  end;
   while CurKind = tkDot do
   begin
     LNode := FB.AddNode(nkMember, NIL_NODE, FPos);
@@ -3340,8 +3518,12 @@ end;
 procedure TPasParser.ParseHintsOpt(ANode: Integer);
 var
   LHint: Integer;
-  LMessage: Boolean;
+  LMessage, LDeprecated: Boolean;
 begin
+  // 2.5.2: the other hints may repeat, `deprecated` stands once - a second
+  // one is `E1030 Invalid compiler directive: 'DEPRECATED'` at it (dcc64
+  // 37.0, 2026-12-02).
+  LDeprecated := False;
   // 2.5.2 hint directives after a declaration. Each hint is its own
   // nkDirective child (mirroring ParseRoutineDirectives), so the demo
   // highlighter's AST-precise BuildWeakKeywordSpans can color it - a hint
@@ -3351,6 +3533,9 @@ begin
   begin
     LHint := FB.AddNode(nkDirective, NIL_NODE, FPos);
     LMessage := IsWord('deprecated');
+    if LMessage and LDeprecated then
+      ErrorDirective('E1030', True);
+    LDeprecated := LDeprecated or LMessage;
     Next;
     // `deprecated 'use Y'`: the one hint with a message.
     if LMessage and (CurKind = tkStringLiteral) then
@@ -3376,6 +3561,111 @@ begin
   FDiags[FDiagCount - 1].Code := 'E2029';
 end;
 
+{ What dcc wants after a type in ASlot, in its E2029 text: a parameter's type
+  ends at `;`, `)` or a default's `=`, a typed constant's at its `=`, the
+  rest at `;` (dcc64 37.0). }
+function TPasParser.SlotEndText(ASlot: TPasTypeSlot): string;
+begin
+  case ASlot of
+    tsParam: Result := '";", ")" or "="';
+    tsConst: Result := '"="';
+  else
+    Result := '";"';
+  end;
+end;
+
+{ 6.2.7, 6.1.1, 10.1.1, 13.1.1: a parameter's type, a function's result, a
+  pointer's target and a property's type are a type NAME - `string` and `file` among them, and a
+  parameter's `array of T` / `array of const`. A type written in place there
+  is `E2029 Identifier expected but 'SET' found` at its first token (an
+  array, a set, an enumeration, a record, a pointer, a procedural type, a
+  subrange; `packed` a parameter's caller reports); a parameter's `array[0..1]
+  of` is `'OF' expected but '[' found`, its `file of` `';', ')' or '='
+  expected but 'OF' found`, a pointer's `';' expected but 'OF' found` (dcc64 37.0, 2026-12-02). Nothing is consumed: the
+  type is read as written. }
+procedure TPasParser.CheckNamedType(ASlot: TPasTypeSlot);
+begin
+  case CurKind of
+    tkIdentifier, tkString:
+      ;
+    tkFile:
+      if (ASlot in [tsParam, tsPointer]) and (PeekKind(1) = tkOf) then
+        ErrorSlotEnd(FPos + 1, ASlot, '"of"');
+    tkArray:
+      if ASlot <> tsParam then
+        ErrorFound('identifier')
+      else if PeekKind(1) = tkLBracket then
+        ErrorAt(FPos + 1, '"of" expected, found "["');
+    tkPacked:
+      if ASlot <> tsParam then
+        ErrorFound('identifier');
+  else
+    ErrorFound('identifier');
+  end;
+end;
+
+{ 7.1.3: `string[N]` is written as a declared type, a variable's, a field's,
+  a typed constant's, an element's or a type argument. A distinct `type
+  string[5]`, a parameter's type, a result's and a pointer's target read
+  `string` as the type and stop at the `[`: `E2029 ';' expected but '['
+  found` (a parameter's `';', ')' or '='`); a property's is `E2128 INDEX,
+  READ or WRITE clause expected, but '[' found` (dcc64 37.0). The cursor is
+  at `string`; the capacity is still read. }
+procedure TPasParser.ReportShortStringAt(ASlot: TPasTypeSlot);
+begin
+  if ASlot = tsProperty then
+  begin
+    ErrorAt(FPos + 1, 'INDEX, READ or WRITE clause expected, but ''['' found');
+    FDiags[FDiagCount - 1].Code := 'E2128';
+  end
+  else
+    ErrorSlotEnd(FPos + 1, ASlot, '"["');
+end;
+
+{ 7.1.2: a name with an argument list is no type - the code-page form
+  `AnsiString(CP)` exists in a distinct type only (`type AnsiString(1252)`).
+  As a declaration's, a field's, a typed constant's, a parameter's, a
+  result's, a pointer's or an element's type it is `E2029 ';' expected but
+  '(' found` at the `(` (a typed constant's `'='`, a parameter's `';', ')' or
+  '='`), as a property's `E2128 INDEX, READ or WRITE clause expected, but
+  '(' found` (dcc64 37.0, 2026-12-02). The call stays in the tree as written. }
+procedure TPasParser.ReportCallType(AParen: Integer; ASlot: TPasTypeSlot);
+begin
+  if ASlot = tsProperty then
+  begin
+    ErrorAt(AParen, 'INDEX, READ or WRITE clause expected, but ''('' found');
+    FDiags[FDiagCount - 1].Code := 'E2128';
+  end
+  else
+    ErrorSlotEnd(AParen, ASlot, '"("');
+end;
+
+{ 7.1.2: the code page of `type AnsiString(CP)` is a Word - 0..65535, 0
+  included; -1 and 65536 are `E1012 Constant expression violates subrange
+  bounds` (dcc64 37.0, 2026-12-02). Judged here for an integer literal,
+  signed or not, alone between the parentheses; any other expression is
+  left to what folds it. }
+procedure TPasParser.CheckCodePage(AParen: Integer);
+var
+  LTok: Integer;
+  LValue: Int64;
+begin
+  LTok := AParen + 1;
+  if (LTok < FLast) and (VisKind(LTok) in [tkMinus, tkPlus]) then
+    Inc(LTok);
+  if (LTok + 1 > FLast) or (VisKind(LTok) <> tkIntLiteral) or
+     (VisKind(LTok + 1) <> tkRParen) then
+    Exit;
+  LValue := StrToInt64Def(FSrc.VisibleText(LTok), 0);
+  if VisKind(LTok - 1) = tkMinus then
+    LValue := -LValue;
+  if (LValue < 0) or (LValue > 65535) then
+  begin
+    ErrorAt(AParen + 1, 'Constant expression violates subrange bounds');
+    FDiags[FDiagCount - 1].Code := 'E1012';
+  end;
+end;
+
 { Where a subrange's upper bound ends (2.2.5, dcc64 37.0 probed 2026-09-27):
   in the declared type of a var-section variable or a typed constant
   (FEqEndsBound) a top-level `=` ends the upper bound of the subrange that
@@ -3390,9 +3680,12 @@ end;
   compiles with no initializer, and `... of 0..31 = (3, 4);` is E2029. }
 function TPasParser.ParseTypeExpr: Integer;
 var
-  LNode, LExpr, LStart: Integer;
+  LNode, LExpr, LStart, LParen: Integer;
   LEqEnds, LProcTail, LNoPack, LRefOk: Boolean;
+  LSlot: TPasTypeSlot;
 begin
+  LSlot := FTypeSlot;
+  FTypeSlot := tsAny;
   if not EnterGuard then
     Exit(GuardSkip);
   // The flags are this type's alone: a nested type sees them only where it
@@ -3414,6 +3707,8 @@ begin
     Error('type expected');
     Exit(FB.AddNode(nkError, NIL_NODE, FPos));
   end;
+  if LSlot in [tsParam, tsResult, tsPointer, tsProperty] then
+    CheckNamedType(LSlot);
   case CurKind of
     tkPacked:
       begin
@@ -3468,6 +3763,7 @@ begin
       begin
         LNode := FB.AddNode(nkPointerType, NIL_NODE, FPos);
         Next;
+        FTypeSlot := tsPointer;
         FB.Adopt(LNode, ParseTypeExpr);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
@@ -3508,6 +3804,8 @@ begin
       begin
         if PeekKind(1) = tkLBracket then
         begin
+          if LSlot in [tsDistinct, tsParam, tsResult, tsPointer, tsProperty] then
+            ReportShortStringAt(LSlot);
           LNode := FB.AddNode(nkStringType, NIL_NODE, FPos);
           Next;
           Next;
@@ -3544,6 +3842,9 @@ begin
         // Type-context: generics always bind (16.3); may be a subrange lo.
         LStart := FPos;
         LExpr := ParseTypeRef;
+        LParen := -1;
+        if CurKind = tkLParen then
+          LParen := FPos;
         // Constant-expression continuations in ordinal positions:
         // array[Ord(reA)..Ord(reB)] - allow selector chains (calls etc.).
         if CurKind in [tkLParen, tkLBracket, tkCaret] then
@@ -3560,9 +3861,17 @@ begin
           FPos := LStart;
           FSplitEq := False;
           LExpr := ParseExpression;
+          LParen := -1;
         end;
         if CurKind = tkDotDot then
           Exit(FinishSubrange(LExpr, LEqEnds));
+        // A name with an argument list is no type but the code-page form of
+        // a distinct type (7.1.2): see ReportCallType.
+        if (LParen >= 0) and (LSlot in [tsDecl, tsConst, tsParam, tsResult,
+           tsPointer, tsElem, tsProperty]) then
+          ReportCallType(LParen, LSlot)
+        else if (LParen >= 0) and (LSlot = tsDistinct) then
+          CheckCodePage(LParen);
         Exit(LExpr);
       end;
   else
@@ -3602,6 +3911,11 @@ begin
   // 2.2.4: ( [attrs] name [= const], ... )
   Result := FB.AddNode(nkEnumType, NIL_NODE, FPos);
   Next; // (
+  // An enumerated type has an element, and a `,` is followed by one: `()`
+  // and `(a, b, )` are `E2029 Identifier expected but ')' found` at the `)`,
+  // which still closes the list (2.2.4; dcc64 37.0).
+  if CurKind = tkRParen then
+    ErrorFound('identifier');
   while not (CurKind in [tkRParen, tkEndOfFile]) do
   begin
     // `TRecno = Integer;` on its own line is the next declaration, not an
@@ -3625,10 +3939,11 @@ begin
     end
     else
     begin
-      // `(e1, )`, `(e1, [Tag])`: one E2029 at the `)`, which still closes
-      // the list (dcc64 37.0: `Identifier expected but ')' found` alone).
-      Error('enum element expected');
-      if CurKind <> tkRParen then
+      // `(e1, [Tag])`, `(a, , b)`: one E2029 at the token, which is
+      // consumed unless it closes the list or separates the next element
+      // (dcc64 37.0: `Identifier expected but ',' found` alone).
+      ErrorFound('identifier');
+      if not (CurKind in [tkRParen, tkComma]) then
         Next;
     end;
     if CurKind = tkEqual then
@@ -3638,10 +3953,11 @@ begin
     end;
     FB.SetLast(LValue, FPos - 1);
     FB.Adopt(Result, LValue);
-    if CurKind = tkComma then
-      Next
-    else
+    if CurKind <> tkComma then
       Break;
+    Next;
+    if CurKind = tkRParen then
+      ErrorFound('identifier');
   end;
   Expect(tkRParen, '")"');
   FB.SetLast(Result, FPos - 1);
@@ -3658,13 +3974,19 @@ begin
   if CurKind = tkLBracket then
   begin
     Next;
+    // 8.1.2: the brackets hold one index type or more, a `,` before each
+    // further one: `array[]` and `array[0..1, ]` are `E2029 Type expected
+    // but ']' found` at the `]` (dcc64 37.0).
+    if CurKind = tkRBracket then
+      ErrorFound('type');
     while not (CurKind in [tkRBracket, tkEndOfFile]) do
     begin
       FB.Adopt(Result, ParseTypeExpr);
-      if CurKind = tkComma then
-        Next
-      else
+      if CurKind <> tkComma then
         Break;
+      Next;
+      if CurKind = tkRBracket then
+        ErrorFound('type');
     end;
     Expect(tkRBracket, '"]"');
   end;
@@ -3678,6 +4000,7 @@ begin
   begin
     FEqEndsBound := AEqualEnds;
     FProcTail := AProcTail;
+    FTypeSlot := tsElem;
     FB.Adopt(Result, ParseTypeExpr);
   end;
   FB.SetLast(Result, FPos - 1);
@@ -3715,22 +4038,45 @@ end;
   of its entry in the other order (F29), so the tree keeps which was
   written. The last convention wins (`procedure stdcall; cdecl` is cdecl);
   the tree keeps every one. }
+procedure TPasParser.ReportProcResult;
+begin
+  ErrorAt(FPos, 'Procedure cannot have a result type');
+  FDiags[FDiagCount - 1].Code := 'E2025';
+end;
+
 function TPasParser.ParseProcTypeExpr(ARefTo, ATail: Boolean): Integer;
+var
+  LFunction: Boolean;
 begin
   Result := FB.AddNode(nkProcType, NIL_NODE, FPos);
   if ARefTo then
     FB.SetAux(Result, 2);
+  LFunction := CurKind = tkFunction;
   Next; // procedure/function
   if CurKind = tkLParen then
     FB.Adopt(Result, ParseParamList(tkRParen));
   if CurKind = tkColon then
   begin
+    if not LFunction then
+      ReportProcResult;
     Next;
+    FTypeSlot := tsResult;
     FB.Adopt(Result, ParseTypeExpr);
+  end
+  else if LFunction then
+  begin
+    // 6.6.1: a function type names its result (E2023, as a heading's).
+    ErrorAt(FPos, 'Function needs result type');
+    FDiags[FDiagCount - 1].Code := 'E2023';
   end;
   ParseDirectiveRun(Result, False);
   if (CurKind = tkOf) and (PeekKind(1) = tkObject) then
   begin
+    // 17.1.1: a `reference to` type is no method pointer - `of object`
+    // after it is `E2029 ';' expected but 'OF' found` (dcc64 37.0,
+    // 2026-12-02); read as written.
+    if ARefTo then
+      ErrorFound('";"');
     FB.SetAux(Result, 1);
     Next;
     Next;
@@ -3742,6 +4088,13 @@ begin
     Next; // ';'
     FB.SetAux(ParseDirectiveRun(Result, False), 1);
   end;
+  // 2.5.2 / 6.6.1: a procedural type takes no hint but `library` -
+  // `procedure deprecated`, `function: Integer platform`, `procedure of
+  // object experimental` are `E1030 Invalid compiler directive:
+  // 'DEPRECATED'` at the word (dcc64 37.0, 2026-11-29 and 2026-12-02); the
+  // hint is left to the declaration's run.
+  if (CurKind = tkIdentifier) and IsHintWord(FPos) then
+    ErrorDirective('E1030', True);
   FB.SetLast(Result, FPos - 1);
 end;
 
@@ -3760,6 +4113,15 @@ begin
     if Result = NIL_NODE then
       Result := LDir;
   end;
+end;
+
+{ At a `;` that ends a record's, an object's or an interface's head: True
+  when a body follows it - a field (`A: T` / `A, B: T`) or the `end` -
+  which dcc reads as the type's, the `;` alone in error. }
+function TPasParser.BodyAfterSemicolon: Boolean;
+begin
+  Result := (PeekKind(1) = tkEnd) or
+    ((PeekKind(1) = tkIdentifier) and (PeekKind(2) in [tkColon, tkComma]));
 end;
 
 function TPasParser.ParseClassLike(AHeadKind: TPasTokenKind): Integer;
@@ -3837,6 +4199,21 @@ begin
   // `class sealed;`, a complete class with no members of its own as
   // `class(TBase);` is (11.1.1; System.Messaging's `TMessageBase = class
   // abstract;`, dcc64 37.0, local/probe-park/sa4-classes fwd W7).
+  // A record or an object has no forward form: `record;` / `object;` is
+  // `E2029 'END' expected but ';' found` (dcc64 37.0), the type ended there
+  // - unless a body follows (BodyAfterSemicolon): dcc reads `record;` then
+  // fields and `end` as the record, one row (dcc64 37.0, 2026-12-02).
+  if (CurKind = tkSemicolon) and (LKind in [nkRecordType, nkObjectType]) and
+     not LIsHelper then
+  begin
+    ErrorFound('"end"');
+    if not BodyAfterSemicolon then
+    begin
+      FB.SetLast(Result, FPos - 1);
+      Exit;
+    end;
+    Next; // the stray ';'
+  end;
   if (CurKind = tkSemicolon) and not LIsHelper and
      not (LAbstract or LSealed) then
   begin
@@ -3850,14 +4227,30 @@ begin
     FB.SetLast(Result, FPos - 1);
     Exit;
   end;
+  // 12.1.1 / 14.1.1: the heritage list names one type or more, each
+  // followed by a `,` only when another one follows - `class()` and
+  // `class(TObject,)` are `E2029 Identifier expected but ')' found`; an
+  // interface and a helper name ONE ancestor - `interface(IA, IB)`,
+  // `class helper(TH0, TH1) for T` are `E2029 ')' expected but ',' found`
+  // (dcc64 37.0). Reported, the list read on. (An object's second entry
+  // is E2205, the analysis'.)
   if CurKind = tkLParen then
   begin
     Next;
+    if CurKind = tkRParen then
+      ErrorFound('identifier');
     while not (CurKind in [tkRParen, tkEndOfFile]) do
     begin
       FB.Adopt(Result, ParseTypeRef);
       if CurKind = tkComma then
-        Next
+      begin
+        if ((LKind = nkInterfaceType) or LIsHelper) and
+           (FB.ChildCount(Result) = 1) then
+          ErrorFound('")"');
+        Next;
+        if CurKind = tkRParen then
+          ErrorFound('identifier');
+      end
       else
         Break;
     end;
@@ -3872,11 +4265,29 @@ begin
       Error('"for" expected');
     FB.Adopt(Result, ParseTypeRef);
   end;
-  // Ancestor-only shorthand: TFoo = class(TBar);
+  // Ancestor-only shorthand: TFoo = class(TBar); - a class's only (11.1.1).
+  // A record, an object, an interface with an ancestor and a helper have no
+  // such form: `record;`, `object(TO);`, `interface(IA);`, `record helper
+  // for TR;` are `E2029 'END' expected but ';' found` (dcc64 37.0), the
+  // type ended at the `;`, as dcc ends it.
   if CurKind = tkSemicolon then
   begin
-    FB.SetLast(Result, FPos - 1);
-    Exit;
+    if (LKind <> nkClassType) or LIsHelper then
+    begin
+      ErrorFound('"end"');
+      if BodyAfterSemicolon then
+        Next // the stray ';', the body read on as dcc reads it
+      else
+      begin
+        FB.SetLast(Result, FPos - 1);
+        Exit;
+      end;
+    end
+    else
+    begin
+      FB.SetLast(Result, FPos - 1);
+      Exit;
+    end;
   end;
   // Interface GUID (14.1.1): ONE constant expression of a string or TGUID
   // type, in the first bracket after the head and the ancestor - dcc64 37.0
@@ -3905,7 +4316,10 @@ begin
     FB.SetLast(LGuid, FPos - 1);
   end;
   ParseMemberList(Result);
-  Expect(tkEnd, '"end"');
+  // A member list that stopped at a token it reported (the next type's
+  // head, E2169 / E2070) has said why the `end` is missing.
+  if (CurKind = tkEnd) or not AtReported then
+    Expect(tkEnd, '"end"');
   // Semi-documented alignment clause: `record ... end align 16;`
   // (System.SysUtils.pas). The operand is a constant expression.
   if IsWord('align') then
@@ -3958,7 +4372,7 @@ begin
   Inc(FStructDepth);
   LSavedBody := FMemberBody;
   case FB.Kind(AOwner) of
-    nkInterfaceType: FMemberBody := 0;
+    nkInterfaceType: FMemberBody := 3;
     nkHelperType: FMemberBody := 2;
   else
     FMemberBody := 1;
@@ -4019,9 +4433,17 @@ begin
       Continue;
     end;
 
+    // 14.1.1: an interface body holds methods and properties only - a
+    // `class` member, a constructor or destructor, a `var`, `const`,
+    // `resourcestring` or `type` section is `E2029 'END' expected but 'X'
+    // found` at its word (dcc64 37.0). Reported once, the member read as
+    // written. (A field is E2209, a visibility word E2210 - the analysis'.)
+    if (FMemberBody = 3) and (CurKind in [tkClass, tkConstructor,
+       tkDestructor, tkVar, tkConst, tkResourcestring, tkType]) then
+      ErrorFound('"end"');
     case CurKind of
       tkSemicolon:
-        Next;
+        StraySemicolon('"end"');
       tkLBracket:
         begin
           LNode := ParseAttrGroups;
@@ -4122,7 +4544,17 @@ begin
         // `end` yet (`TG = class` typed above `TRecno = Integer;`).
         if PeekKind(1) = tkEqual then
         begin
-          Error('"end" expected');
+          // dcc reads the name as what may follow there: after a method or
+          // a property of a class, record or object a field list - `E2169
+          // Field definition not allowed after methods or properties`; after
+          // an interface method one more directive (E2070, said already by
+          // ParseRoutineDirectives) - dcc64 37.0.
+          if LAfterMember and (FMemberBody = 1) then
+            ErrorCode('E2169',
+              'Field definition not allowed after methods or properties',
+              NIL_NODE)
+          else if not AtReported then
+            Error('"end" expected');
           Break;
         end
         else
@@ -4193,6 +4625,7 @@ begin
     // field of a list before the `end` or `)` too: `F: procedure; stdcall
     // end` (see ParseProcTypeExpr).
     FProcTail := True;
+    FTypeSlot := tsDecl;
     try
       FB.Adopt(LDecl, ParseTypeExpr);
     finally
@@ -4210,8 +4643,12 @@ begin
       // the name as a hint, 9.1.1). Reported, and the field kept - the run
       // used to end here silently and the caller read the name as a member
       // of its own (audit G12b). `Ident =` is the next type declaration
-      // after an unfinished record, not a field.
-      Error('";" expected');
+      // after an unfinished record, not a field. (ExpectDeclEnd's rule,
+      // `absolute` E2029 too.)
+      if IsWord('absolute') then
+        ErrorExpected('";"')
+      else
+        ErrorDirective('E1030', False);
       Continue;
     end
     else
@@ -4610,6 +5047,7 @@ begin
       // `packed` there is E2029 (probed, x-f3 P20).
       if CurKind = tkPacked then
         Error('identifier expected, found "packed"');
+      FTypeSlot := tsParam;
       FB.Adopt(LParam, ParseTypeExpr);
       if CurKind = tkEqual then
       begin
@@ -4631,10 +5069,13 @@ begin
     end;
     FB.SetLast(LParam, FPos - 1);
     FB.Adopt(Result, LParam);
-    if CurKind = tkSemicolon then
-      Next
-    else
+    if CurKind <> tkSemicolon then
       Break;
+    Next;
+    // 6.2: a `;` is followed by a parameter - `P(A: Integer;)` is `E2029
+    // Identifier expected but ')' found` at the bracket (dcc64 37.0).
+    if CurKind = AClose then
+      ErrorFound('identifier');
   end;
   Expect(AClose, 'closing bracket');
   finally
@@ -4909,7 +5350,8 @@ procedure TPasParser.ParseAsmBody(AAsm: Integer);
 var
   LAtStart, LDot, LHolding: Boolean;
   LWords, LHeld: TArray<Integer>;   // visible indexes of a name's words
-  LDepth: Integer;
+  LOut: TArray<Integer>;            // the names, in the order emitted
+  LDepth, LCount, LI, LAt, LN: Integer;
   LText: string;
 
   // A name: its first word, then each later word as the member of the
@@ -4929,7 +5371,10 @@ var
       FB.SetLast(LMember, AWords[LIdx]);
       LNode := LMember;
     end;
-    FB.Adopt(AAsm, LNode);
+    if LCount = Length(LOut) then
+      SetLength(LOut, LCount * 2 + 8);
+    LOut[LCount] := LNode;
+    Inc(LCount);
   end;
 
   procedure FlushChain;
@@ -4960,6 +5405,7 @@ begin
   LWords := nil;
   LHeld := nil;
   LDepth := 0;
+  LCount := 0;
   while not (CurKind in [tkEnd, tkEndOfFile]) do
   begin
     if LineBreakBefore(FPos) then
@@ -5055,6 +5501,23 @@ begin
   end;
   FlushChain;
   DropHeld;
+  // A held name is emitted after the names inside its group (`Ov.Add(Source
+  // := 1)` gives Source first): the children go in by their first token, as
+  // every node's do. Nearly sorted - an insertion sort is linear here.
+  for LI := 1 to LCount - 1 do
+  begin
+    LN := LOut[LI];
+    LAt := LI;
+    while (LAt > 0) and
+          (FB.FirstTokenOf(LOut[LAt - 1]) > FB.FirstTokenOf(LN)) do
+    begin
+      LOut[LAt] := LOut[LAt - 1];
+      Dec(LAt);
+    end;
+    LOut[LAt] := LN;
+  end;
+  for LI := 0 to LCount - 1 do
+    FB.Adopt(AAsm, LOut[LI]);
 end;
 
 function TPasParser.TokenStartsLine(AVisIndex: Integer): Boolean;
@@ -5216,21 +5679,165 @@ begin
     ((CurKind <> tkLBracket) and AtSectionBoundary);
 end;
 
-function TPasParser.ParseRoutineDirectives(ARoutine: Integer): Boolean;
+{ 6.5.1: before a heading's `;` only a CallDirective stands - a calling
+  convention, far, near, varargs, overload, export, assembler. A hint,
+  `inline`, `noreturn` or `unsafe` there is `E1030 Invalid compiler
+  directive: 'INLINE'`, `library` `E2029 ';' expected but 'LIBRARY'
+  found`, any other directive `E2070 Unknown directive: 'forward'`, at the
+  word (dcc64 37.0, 2026-12-02). Reported once; the run is read on as
+  before. The interface body's own check (ParseRoutineDirectives) stays. }
+procedure TPasParser.CheckHeadDirectives(AStop: Integer);
+var
+  LIdx: Integer;
+
+  // A CallDirective (6.5.1): one slice, the length first - Winapi's every
+  // `stdcall;` heading comes through here.
+  function CallDirectiveAt(AVis: Integer): Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
+  begin
+    Result := False;
+    if VisKind(AVis) <> tkIdentifier then
+      Exit;
+    FSrc.VisibleSlice(AVis, LText, LLen);
+    case LLen of
+      3: Result := SliceEqualsWord(LText, LLen, 'far');
+      4: Result := SliceEqualsWord(LText, LLen, 'near');
+      5: Result := SliceEqualsWord(LText, LLen, 'cdecl');
+      6: Result := SliceEqualsWord(LText, LLen, 'pascal') or
+           SliceEqualsWord(LText, LLen, 'winapi') or
+           SliceEqualsWord(LText, LLen, 'export');
+      7: Result := SliceEqualsWord(LText, LLen, 'stdcall') or
+           SliceEqualsWord(LText, LLen, 'varargs');
+      8: Result := SliceEqualsWord(LText, LLen, 'register') or
+           SliceEqualsWord(LText, LLen, 'safecall') or
+           SliceEqualsWord(LText, LLen, 'overload');
+      9: Result := SliceEqualsWord(LText, LLen, 'assembler');
+    end;
+  end;
+
+  procedure Report(AVis: Integer);
+  var
+    LText: string;
+  begin
+    LText := FSrc.VisibleText(AVis);
+    if VisKind(AVis) = tkLibrary then
+      ErrorAt(AVis, '";" expected, found "' + LText + '"')
+    else if IsHintWord(AVis) or (VisKind(AVis) = tkInline) or
+       IsWordAt(AVis, 'noreturn') or IsWordAt(AVis, 'unsafe') then
+    begin
+      ErrorAt(AVis, 'Invalid compiler directive: ''' + UpperCase(LText) + '''');
+      FDiags[FDiagCount - 1].Code := 'E1030';
+    end
+    else
+    begin
+      ErrorAt(AVis, 'Unknown directive: ''' + LText + '''');
+      FDiags[FDiagCount - 1].Code := 'E2070';
+    end;
+  end;
+
+begin
+  for LIdx := FPos to AStop - 1 do
+  begin
+    if CallDirectiveAt(LIdx) then
+      Continue;
+    Report(LIdx);
+    Exit;
+  end;
+end;
+
+function TPasParser.ParseRoutineDirectives(ARoutine: Integer;
+  APlain: Boolean): Boolean;
 var
   LDir, LValue: Integer;
   LIsExternal, LIsForward, LIsAbstract: Boolean;
-  LHaveName, LHaveIndex, LHaveDep, LHaveDelayed: Boolean;
+  LHaveName, LHaveIndex, LHaveDep, LHaveDelayed, LDeprecated: Boolean;
   LStage, LRank, LRejected: Integer;
+
+  // 14.1.1: what an interface method takes - a calling convention,
+  // `overload`, `dispid` and the hints (dcc64 37.0).
+  function IntfDirective: Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
+  begin
+    if CurKind = tkLibrary then
+      Exit(True);
+    Result := False;
+    if CurKind <> tkIdentifier then
+      Exit;
+    // One slice, the length first: this runs for every directive of every
+    // interface method (Winapi's COM interfaces).
+    FSrc.VisibleSlice(FPos, LText, LLen);
+    case LLen of
+      5: Result := SliceEqualsWord(LText, LLen, 'cdecl');
+      6: Result := SliceEqualsWord(LText, LLen, 'pascal') or
+           SliceEqualsWord(LText, LLen, 'winapi') or
+           SliceEqualsWord(LText, LLen, 'dispid') or
+           SliceEqualsWord(LText, LLen, 'unsafe');
+      7: Result := SliceEqualsWord(LText, LLen, 'stdcall');
+      8: Result := SliceEqualsWord(LText, LLen, 'register') or
+           SliceEqualsWord(LText, LLen, 'safecall') or
+           SliceEqualsWord(LText, LLen, 'overload') or
+           SliceEqualsWord(LText, LLen, 'platform') or
+           SliceEqualsWord(LText, LLen, 'noreturn');
+      10: Result := SliceEqualsWord(LText, LLen, 'deprecated');
+      12: Result := SliceEqualsWord(LText, LLen, 'experimental');
+    end;
+  end;
+
+  // 6.1.2: the directives a method has and a routine of no type has not.
+  function MethodDirective: Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
+  begin
+    Result := False;
+    if CurKind <> tkIdentifier then
+      Exit;
+    FSrc.VisibleSlice(FPos, LText, LLen);
+    case LLen of
+      5: Result := SliceEqualsWord(LText, LLen, 'final');
+      6: Result := SliceEqualsWord(LText, LLen, 'static') or
+           SliceEqualsWord(LText, LLen, 'dispid');
+      7: Result := SliceEqualsWord(LText, LLen, 'virtual') or
+           SliceEqualsWord(LText, LLen, 'dynamic') or
+           SliceEqualsWord(LText, LLen, 'message');
+      8: Result := SliceEqualsWord(LText, LLen, 'override') or
+           SliceEqualsWord(LText, LLen, 'abstract');
+      11: Result := SliceEqualsWord(LText, LLen, 'reintroduce');
+    end;
+  end;
+
 begin
   // 6.x: `; directive`* - returns True when the routine has no body.
   LIsExternal := False;
   LIsForward := False;
   LIsAbstract := False;
+  LDeprecated := False;
   LStage := 0;
   LRejected := -1;
   while IsDirectiveWord and not DirectiveNameStartsDecl do
   begin
+    // 14.1.1: any other directive of an interface method is `E2070 Unknown
+    // directive: 'virtual'`, `inline` is `E2029 'END' expected but 'INLINE'
+    // found`; 6.1.2: a method's directive on a routine of no type is the
+    // same E2070 (`procedure P; virtual;`). dcc64 37.0. Reported once, the
+    // word read as the directive it is.
+    // 2.5.2: a standalone routine's heading takes no `library` - `procedure
+    // F; library;` is `E2029 Declaration expected but 'LIBRARY' found`
+    // (dcc64 37.0, 2026-11-29); read on as the hint.
+    if APlain and (CurKind = tkLibrary) then
+      ErrorFound('declaration')
+    else if ((FMemberBody = 3) and not IntfDirective) or
+       (APlain and MethodDirective) then
+    begin
+      if CurKind = tkInline then
+        ErrorFound('"end"')
+      else
+        ErrorDirective('E2070', False);
+    end;
     // In a class, record, object or helper body dcc reads the directives in
     // one order (11.1.3): `reintroduce`, then `overload`, then one binding
     // word (virtual, dynamic, override, message), then the rest. A word of
@@ -5238,7 +5845,7 @@ begin
     // start of a field - E2169 (E2599 in a helper) at the word. Reported
     // once; the word stays a directive in the tree, and the checks of the
     // heading (TPasSemaProject.CheckClassDecls) skip it and what follows.
-    if (FMemberBody <> 0) and (LRejected < 0) then
+    if (FMemberBody in [1, 2]) and (LRejected < 0) then
     begin
       LRank := MemberDirectiveRank(FPos);
       if (LRank < 4) and (LRank <= LStage) then
@@ -5336,6 +5943,10 @@ begin
     end
     else if IsWord('deprecated') then
     begin
+      // 2.5.2: `deprecated` once (dcc64 37.0, 2026-12-02).
+      if LDeprecated then
+        ErrorDirective('E1030', True);
+      LDeprecated := True;
       Next;
       // F12: the message is an nkStrLit child, as a declaration hint's is.
       if CurKind = tkStringLiteral then
@@ -5376,16 +5987,37 @@ begin
       // followed directly by `procedure`/`begin`; user corpus, verified).
       Break;
   end;
+  // 14.1.1 / 11.2.1: after an interface method's `;` dcc reads any name as
+  // one more directive of it - a field's (`procedure P; F: Integer;`), a
+  // section word's (`private`, `strict`), the next type's (`IB =
+  // interface` under an interface with no `end`): `E2070 Unknown
+  // directive: 'F'` at the name; a directive's name with a `:` after it
+  // (`stdcall: Integer`) is `E2029 ';' expected but ':' found` (dcc64
+  // 37.0). Nothing is consumed: the member list reads on as before, its
+  // report at this token left out (ParseMemberList, CheckInterfaceBody).
+  if (FMemberBody = 3) and (FPos > 0) and (VisKind(FPos - 1) = tkSemicolon)
+     and (CurKind = tkIdentifier) then
+  begin
+    if not IsDirectiveWord then
+      ErrorDirective('E2070', False)
+    else if PeekKind(1) = tkColon then
+      ErrorAt(FPos + 1, '";" expected, found ":"');
+  end;
   Result := LIsExternal or LIsForward or LIsAbstract;
 end;
 
 function TPasParser.ParseRoutine(AClassMethod, AAllowBody: Boolean): Integer;
 var
-  LSeg, LGen, LRes, LProbe, LNameVis: Integer;
-  LIsOperator: Boolean;
+  LSeg, LGen, LRes, LProbe, LNameVis, LSemi: Integer;
+  LIsOperator, LPlain, LDotted, LNoResult, LNoBody, LIsProc: Boolean;
+  LDirStart, LIdx: Integer;
+  LExternal: Boolean;
 begin
   // 6.1: [class] procedure|function|constructor|destructor|operator
   Result := FB.AddNode(nkRoutine, NIL_NODE, FPos);
+  LNoResult := CurKind = tkFunction;
+  LIsProc := CurKind in [tkProcedure, tkConstructor, tkDestructor];
+  LDotted := False;
   if AClassMethod then
     FB.SetAux(Result, 1);
   LIsOperator := IsWord('operator');
@@ -5393,6 +6025,9 @@ begin
     MarkContextKeyword; // color 'operator' (lexed as an identifier)
   Next; // routine keyword (or 'operator' identifier)
   LNameVis := FPos;   // the "begin" expected message names it
+  // A routine of no type: not a member, not a method's implementation
+  // (dotted name, below) - 6.1.2's directives only.
+  LPlain := (FMemberBody = 0) and not AClassMethod;
   // Name: segments with optional generic params (impl headers, 16.3).
   // Operators may be named by reserved words: class operator In(...)
   // (FMX.Graphics.pas).
@@ -5424,6 +6059,8 @@ begin
     end;
     while CurKind = tkDot do
     begin
+      LPlain := False;
+      LDotted := True;
       Next;
       // Operator implementations may end in a reserved word:
       // class operator TFontStyleExt.In(...) (FMX.Graphics.pas).
@@ -5491,9 +6128,15 @@ begin
     FB.Adopt(Result, ParseParamList(tkRParen));
   if CurKind = tkColon then
   begin
+    // 6.1.1: `procedure P: Integer` is `E2025 Procedure cannot have a
+    // result type` at the `:` (dcc64 37.0, 2026-12-02); the type is read.
+    if LIsProc then
+      ReportProcResult;
     Next;
+    FTypeSlot := tsResult;
     LRes := ParseTypeExpr;
     FB.Adopt(Result, LRes);
+    LNoResult := False;
   end;
   // Directives before the header's `;`, children like the ones after it:
   // `function Foo(...): Bool stdcall;` (System.SysUtils.pas), `function
@@ -5505,14 +6148,39 @@ begin
     Inc(LProbe);
   if (LProbe > FPos) and (LProbe <= FLast) and
      (VisKind(LProbe) = tkSemicolon) then
+  begin
+    CheckHeadDirectives(LProbe);
     ParseDirectiveRun(Result, True);
+  end;
+  LSemi := FPos;
   Expect(tkSemicolon, '";"');
-  if not ParseRoutineDirectives(Result) then
-    if AAllowBody then
-    begin
-      FB.Adopt(Result, ParseRoutineBody(LNameVis));
-      Expect(tkSemicolon, '";"');
-    end;
+  LDirStart := FPos;
+  LNoBody := ParseRoutineDirectives(Result, LPlain);
+  // Only a function with no result type asks (a slice compare per token).
+  LExternal := False;
+  if LNoResult and not LDotted and LNoBody then
+    for LIdx := LDirStart to FPos - 1 do
+      if IsWordAt(LIdx, 'external') then
+        LExternal := True;
+  // 6.1.1: a function's heading names its result type, unless it
+  // completes an earlier declaration - a method's implementation (dotted),
+  // a body or an `external` heading in an implementation section
+  // (`function F; external 'x.dll';` under an interface `function F:
+  // Integer;` - the resolver's: it knows the declarations). A member's
+  // heading, an interface section's and a `forward` one complete nothing:
+  // `E2023 Function needs result type` at its `;` (dcc64 37.0,
+  // 2026-12-02).
+  if LNoResult and not LDotted and ((LNoBody and not LExternal) or
+     not AAllowBody or (FMemberBody > 0)) then
+  begin
+    ErrorAt(LSemi, 'Function needs result type');
+    FDiags[FDiagCount - 1].Code := 'E2023';
+  end;
+  if not LNoBody and AAllowBody then
+  begin
+    FB.Adopt(Result, ParseRoutineBody(LNameVis));
+    Expect(tkSemicolon, '";"');
+  end;
   FB.SetLast(Result, FPos - 1);
 end;
 
@@ -5570,8 +6238,65 @@ end;
 
 function TPasParser.ParseProperty(AClassProp: Boolean): Integer;
 var
-  LSpec: Integer;
-  LArgless: Boolean;
+  LSpec, LRank, LLastRank, LRWAt, LCur: Integer;
+  LArgless, LTyped, LOrderSaid, LNeedRW, LAdopt, LNoArg: Boolean;
+
+  // 13.1.1: a property declared with a type in a class, record, object or
+  // helper body needs `read` or `write`, after an `index` at most: the
+  // first other token is `E2128 READ or WRITE clause expected, but
+  // identifier 'stored' found` (`INDEX, READ or WRITE` with no `index`
+  // before it, at a `;`), said once (dcc64 37.0, 2026-12-02). A
+  // dispinterface's property takes readonly / dispid instead.
+  procedure NeedReadWrite;
+  var
+    LText: string;
+  begin
+    LNeedRW := False;
+    LRWAt := FPos;
+    if (CurKind = tkSemicolon) and (LLastRank = 0) then
+      LText := 'INDEX, READ or WRITE clause expected, but '
+    else
+      LText := 'READ or WRITE clause expected, but ';
+    if CurKind = tkIdentifier then
+      LText := LText + 'identifier ';
+    ErrorCode('E2128', LText + '''' + CurText + ''' found', NIL_NODE);
+  end;
+
+  // 13.1: the place of a specifier in the order dcc reads them - index,
+  // read, write, stored, default / nodefault, implements, readonly /
+  procedure NotATypeIdentifier;
+  begin
+    ErrorCode('E2005', '''' + UpperCase(Copy(CurText, 1, 1)) +
+      Copy(CurText, 2, MaxInt) + ''' is not a type identifier', NIL_NODE);
+  end;
+
+  // writeonly, dispid; 0 for a word that is none. ANoArg: nodefault,
+  // readonly, writeonly. One slice, the length first.
+  function SpecRank(AVisIndex: Integer; out ANoArg: Boolean): Integer;
+  var
+    LText: PChar;
+    LLen: Integer;
+  begin
+    Result := 0;
+    ANoArg := False;
+    if (AVisIndex > FLast) or (VisKind(AVisIndex) <> tkIdentifier) then
+      Exit;
+    FSrc.VisibleSlice(AVisIndex, LText, LLen);
+    case LLen of
+      4: if SliceEqualsWord(LText, LLen, 'read') then Result := 2;
+      5: if SliceEqualsWord(LText, LLen, 'index') then Result := 1
+         else if SliceEqualsWord(LText, LLen, 'write') then Result := 3;
+      6: if SliceEqualsWord(LText, LLen, 'stored') then Result := 4
+         else if SliceEqualsWord(LText, LLen, 'dispid') then Result := 8;
+      7: if SliceEqualsWord(LText, LLen, 'default') then Result := 5;
+      8: if SliceEqualsWord(LText, LLen, 'readonly') then Result := 7;
+      9: if SliceEqualsWord(LText, LLen, 'nodefault') then Result := 5
+         else if SliceEqualsWord(LText, LLen, 'writeonly') then Result := 7;
+      10: if SliceEqualsWord(LText, LLen, 'implements') then Result := 6;
+    end;
+    ANoArg := (Result = 7) or ((Result = 5) and (LLen = 9));
+  end;
+
 begin
   // 13.1: property Name[params]: T specifiers; [default;]
   Result := FB.AddNode(nkPropertyDecl, NIL_NODE, FPos);
@@ -5587,36 +6312,101 @@ begin
     Error('property name expected');
   if CurKind = tkLBracket then
     FB.Adopt(Result, ParseParamList(tkRBracket));
-  if CurKind = tkColon then
+  LTyped := CurKind = tkColon;
+  if LTyped then
   begin
     Next;
-    FB.Adopt(Result, ParseTypeExpr);
+    // `property X: read FX;`: no type before the specifier - `E2005 'Read'
+    // is not a type identifier` at the word, which is read as the
+    // specifier it is (13.1.1; dcc64 37.0, 2026-12-02).
+    if (IsWord('read') or IsWord('write')) and
+       (PeekKind(1) = tkIdentifier) then
+      NotATypeIdentifier
+    else
+    begin
+      FTypeSlot := tsProperty;
+      FB.Adopt(Result, ParseTypeExpr);
+    end;
   end;
   // Specifiers until ';' (13.1.x): read write index stored default
   // nodefault implements readonly writeonly dispid.
+  LLastRank := 0;
+  LRWAt := -1;
+  LOrderSaid := False;
+  LNeedRW := LTyped and (FMemberBody in [1, 2]);
   while not (CurKind in [tkSemicolon, tkEndOfFile]) do
   begin
+    LCur := SpecRank(FPos, LArgless);
+    // 13.1.1: a property with a type opens with a specifier - a hint first
+    // is `E2128 READ or WRITE clause expected, but identifier 'deprecated'
+    // found` at it (dcc64 37.0, 2026-12-02).
+    if LTyped and (LLastRank = 0) and IsHintWord(FPos) then
+    begin
+      LNeedRW := True;
+      NeedReadWrite;
+    end
+    else if LNeedRW and (not (LCur in [1, 2, 3]) or
+            ((LCur = 1) and (LLastRank = 1))) then
+    begin
+      // `index 1 index 2` is the E2128 at the second (dcc64 37.0,
+      // 2026-12-02). After `implements` in the E2128's place dcc takes a
+      // `read` / `write` with no order error (`implements IA read FA`
+      // is the E2128 and the analysis' E2261 alone).
+      if LCur = 6 then
+        LOrderSaid := True;
+      NeedReadWrite;
+    end
+    else if LCur in [2, 3] then
+      LNeedRW := False;
     // Only a specifier WORD opens a specifier. `r` half-typed before the next
     // member's `function GetP...` used to become a specifier whose expression
     // swallowed that member as an anonymous method.
-    // A hint directive sits BEFORE the property's semicolon - `property P:
-    // Integer read FP deprecated;` - the one place a hint is not after a `;`
-    // (dcc-probed 2026-09-17: `read FP; deprecated;` is an error). It ends
-    // the specifiers; ParseHintsOpt takes it and whatever hints follow.
-    if IsHintWord(FPos) then
+    // 13.1.1: a property takes no hint - `property P: Integer read FP
+    // deprecated;` is `E2029 ';' expected but identifier 'deprecated'
+    // found` at the hint (dcc64 37.0, 2026-12-02; the E2128 above when no
+    // specifier stands before it). It ends the specifiers; ParseHintsOpt
+    // takes it and whatever hints follow, for the recovery.
+    if (LCur = 0) and IsHintWord(FPos) then
     begin
+      if LLastRank > 0 then
+        ErrorFound('";"');
       ParseHintsOpt(Result);
       Break;
     end;
-    LArgless := IsWord('nodefault') or IsWord('readonly') or
-      IsWord('writeonly');
-    if LArgless or IsWord('read') or IsWord('write') or IsWord('index') or
-       IsWord('stored') or IsWord('default') or IsWord('implements') or
-       IsWord('dispid') then
+    if LCur > 0 then
     begin
+      // 13.1: the specifiers come in one order, each once - one out of it
+      // is `E2029 ';' expected but identifier 'read' found` at it, said
+      // once, the specifier read on (dcc64 37.0, 2026-12-02).
+      LRank := LCur;
+      // A class's, a record's or a helper's property takes no readonly /
+      // writeonly - a dispinterface's - `E2029 ';' expected but identifier
+      // 'readonly' found` (dcc64 37.0, 2026-12-02).
+      if ((LRank <= LLastRank) or ((LRank = 7) and (FMemberBody in [1, 2])))
+         and not LOrderSaid and (LRWAt <> FPos) then
+      begin
+        ErrorFound('";"');
+        LOrderSaid := True;
+      end;
+      // An `index` after read / write ends the property for dcc (its E2029
+      // above): its value is not the property's, which would ask for an
+      // indexed accessor (13.1.3) - an nkError keeps its text in the tree.
+      LAdopt := not ((LRank = 1) and (LLastRank > 1));
+      if LRank > LLastRank then
+        LLastRank := LRank;
       LSpec := FB.AddNode(nkPropSpec, NIL_NODE, FPos);
       Next;
-      if not LArgless and (CurKind <> tkSemicolon) then
+      // `index read G`: the value is missing - `E2026 Constant expression
+      // expected` at the next specifier, which is read on (13.1.3);
+      // `read G default;` `E2029 Expression expected but ';' found`
+      // (13.1, dcc64 37.0).
+      LCur := SpecRank(FPos, LNoArg);
+      if (LRank in [1, 8]) and (LCur > 0) then
+        ErrorCode('E2026', 'Constant expression expected', NIL_NODE)
+      else if (LRank = 5) and not LArgless and (CurKind = tkSemicolon) then
+        ErrorFound('expression');
+      if not LArgless and (CurKind <> tkSemicolon) and
+         ((LCur = 0) or not (LRank in [1, 8])) then
       begin
         FB.Adopt(LSpec, ParseExpression);
         // implements I1, I2 (14.4.1)
@@ -5627,6 +6417,8 @@ begin
         end;
       end;
       FB.SetLast(LSpec, FPos - 1);
+      if not LAdopt then
+        FB.SetKind(LSpec, nkError);
       FB.Adopt(Result, LSpec);
     end
     else
@@ -5639,6 +6431,8 @@ begin
       Break;
     end;
   end;
+  if LNeedRW and (CurKind = tkSemicolon) then
+    NeedReadWrite;
   Expect(tkSemicolon, '";"');
   // Trailing `default;` = default array property (13.1.4).
   if IsWord('default') and (PeekKind(1) = tkSemicolon) then
@@ -5649,6 +6443,23 @@ begin
     FB.SetLast(LSpec, FPos - 1);
     FB.Adopt(Result, LSpec);
   end;
+  // 13.1.1: no hint follows a property's `;` - dcc reads `deprecated`
+  // there as a field: `E2169 Field definition not allowed after methods or
+  // properties` in a class or a record body, E2599 in a helper, `E2209
+  // Field declarations not allowed in interface type` in an interface, at
+  // it (dcc64 37.0, 2026-12-02). The hints are read on.
+  if IsHintWord(FPos) and (FMemberBody in [1, 2, 3]) then
+  begin
+    if FMemberBody = 3 then
+      ErrorCode('E2209', 'Field declarations not allowed in interface type',
+        NIL_NODE)
+    else if FMemberBody = 2 then
+      ErrorCode('E2599', 'Field definition not allowed in helper type',
+        NIL_NODE)
+    else
+      ErrorCode('E2169',
+        'Field definition not allowed after methods or properties', NIL_NODE);
+  end;
   ParseHintsOpt(Result);
   if CurKind = tkSemicolon then
     Next;
@@ -5658,6 +6469,7 @@ end;
 function TPasParser.ParseConstInitializer(AHasType: Boolean): Integer;
 var
   LField: Integer;
+  LIsField, LComma: Boolean;
 
   function LooksLikeAggregate: Boolean;
   var
@@ -5720,7 +6532,8 @@ begin
     Next;
     while not (CurKind in [tkRParen, tkEndOfFile]) do
     begin
-      if (CurKind = tkIdentifier) and (PeekKind(1) = tkColon) then
+      LIsField := (CurKind = tkIdentifier) and (PeekKind(1) = tkColon);
+      if LIsField then
       begin
         LField := FB.AddNode(nkAggregateField, NIL_NODE, FPos);
         FB.Adopt(LField, FB.AddNode(nkIdent, NIL_NODE, FPos));
@@ -5735,10 +6548,19 @@ begin
         FB.Adopt(Result, ParseConstInitializer(True))
       else
         FB.Adopt(Result, ParseExpression);
-      if CurKind in [tkComma, tkSemicolon] then
-        Next
-      else
+      if not (CurKind in [tkComma, tkSemicolon]) then
         Break;
+      // 3.2.2: an array constant's elements are separated by `,`, a record
+      // constant's fields by `;` - the other one is `E2029 ')' expected but
+      // ';' found` at it (read on as the separator), and a `,` is followed
+      // by an element: `(1, 2, )` is `E2029 Expression expected but ')'
+      // found` at the `)`. A record's `(A: 1; B: 2;)` compiles (dcc64 37.0).
+      LComma := CurKind = tkComma;
+      if LComma = LIsField then
+        ErrorFound('")"');
+      Next;
+      if LComma and (CurKind = tkRParen) then
+        ErrorFound('expression');
     end;
     Expect(tkRParen, '")"');
     FB.SetLast(Result, FPos - 1);
@@ -5828,6 +6650,10 @@ begin
       // procedural type's (see ParseProcTypeExpr).
       FProcTail := True;
       FTypeDeclRhs := True;
+      if FB.AuxOf(LDecl) = 1 then
+        FTypeSlot := tsDistinct
+      else
+        FTypeSlot := tsDecl;
       try
         FB.Adopt(LDecl, ParseTypeExpr);
       finally
@@ -5835,10 +6661,20 @@ begin
         FTypeDeclRhs := False;
       end;
     end;
+    // 2.5.2: a type declaration whose right side ends in a type it names - a
+    // pointer's target, an array's element, `class of T`, `type T` - takes
+    // no hint: `P = ^Integer deprecated;` is `E2029 ';' expected but
+    // identifier 'deprecated' found` at the hint (`var P: ^Integer
+    // deprecated;`, `S = set of Byte deprecated;` compile; dcc64 37.0,
+    // 2026-12-02). The hints are read on.
+    if IsHintWord(FPos) and ((FB.AuxOf(LDecl) = 1) or
+       ((FB.LastChild(LDecl) <> NIL_NODE) and (FB.Kind(FB.LastChild(LDecl))
+       in [nkPointerType, nkArrayType, nkClassOf]))) then
+      ErrorFound('";"');
     ParseHintsOpt(LDecl);
     FB.SetLast(LDecl, FPos - 1);
     FB.Adopt(Result, LDecl);
-    if not Expect(tkSemicolon, '";"') then
+    if not ExpectDeclEnd then
       SkipToDeclHead;
     if IsVisibilityWord then
       Break;
@@ -5900,6 +6736,7 @@ begin
         FInitFollows := True;
         FEqEndsBound := True;
         FProcTail := True;
+        FTypeSlot := tsConst;
         try
           FB.Adopt(LDecl, ParseTypeExpr);
         finally
@@ -6006,6 +6843,7 @@ begin
     FInitFollows := True;
     FEqEndsBound := not (AClassVar or AInStruct);
     FProcTail := True;
+    FTypeSlot := tsDecl;
     try
       FB.Adopt(LDecl, ParseTypeExpr);
     finally
@@ -6038,7 +6876,7 @@ begin
     // compile (dcc64 37.0).
     if (AClassVar or AInStruct) and (CurKind = tkEnd) then
       Break;
-    if not Expect(tkSemicolon, '";"') then
+    if not ExpectDeclEnd then
       SkipToDeclHead;
   end;
   FB.SetLast(Result, FPos - 1);
@@ -6167,6 +7005,12 @@ begin
         begin
           LNode := FB.AddNode(nkLabelSec, NIL_NODE, FPos);
           Next;
+          // 5.6.4: one label or more, separated by `,`: `label A, ;` and
+          // `label ;` are `E2029 Identifier or number expected`, `label A
+          // B;` `',' or ';' expected but identifier found` at B, which is
+          // read on as the next label (dcc64 37.0).
+          if not (CurKind in [tkIdentifier, tkIntLiteral]) then
+            ErrorFound('identifier or number');
           while CurKind in [tkIdentifier, tkIntLiteral] do
           begin
             // 5.6.4: each identifier label DECLARES a name in the enclosing
@@ -6179,7 +7023,13 @@ begin
               FB.Adopt(LNode, FB.AddNode(nkIntLit, NIL_NODE, FPos));
             Next;
             if CurKind = tkComma then
+            begin
               Next;
+              if not (CurKind in [tkIdentifier, tkIntLiteral]) then
+                ErrorFound('identifier or number');
+            end
+            else if CurKind in [tkIdentifier, tkIntLiteral] then
+              ErrorFound('"," or ";"');
           end;
           Expect(tkSemicolon, '";"');
           FB.SetLast(LNode, FPos - 1);
@@ -6221,7 +7071,7 @@ begin
             FB.Adopt(AParent, LNode);
         end;
       tkSemicolon:
-        Next;
+        StraySemicolon('declaration');
       tkUses:
         begin
           // A second `uses`, or one after a declaration (1.2.1): dcc reports
@@ -6270,6 +7120,8 @@ procedure TPasParser.ParseProgramBody(ARoot: Integer);
 var
   LSec: Integer;
 begin
+  while CurKind = tkSemicolon do
+    StraySemicolon('declaration');
   if CurKind = tkUses then
     FB.Adopt(ARoot, ParseUsesClause);
   // A library may end with a bare `end.` - no main begin-block
@@ -6360,6 +7212,8 @@ begin
         // interface section
         LSec := LP.FB.AddNode(nkInterfaceSec, NIL_NODE, LP.FPos);
         LP.Expect(tkInterface, '"interface"');
+        while LP.CurKind = tkSemicolon do
+          LP.StraySemicolon('declaration');
         if LP.CurKind = tkUses then
           LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
         LP.ParseDeclSections(LSec, False, [tkImplementation]);
@@ -6378,6 +7232,8 @@ begin
         begin
           LSec := LP.FB.AddNode(nkImplementationSec, NIL_NODE, LP.FPos);
           LP.Expect(tkImplementation, '"implementation"');
+          while LP.CurKind = tkSemicolon do
+            LP.StraySemicolon('declaration');
           if LP.CurKind = tkUses then
             LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
           LP.FB.SetLast(LSec, LP.FPos - 1);
@@ -6388,6 +7244,8 @@ begin
           // implementation section
           LSec := LP.FB.AddNode(nkImplementationSec, NIL_NODE, LP.FPos);
           LP.Expect(tkImplementation, '"implementation"');
+          while LP.CurKind = tkSemicolon do
+            LP.StraySemicolon('declaration');
           if LP.CurKind = tkUses then
             LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
           repeat
@@ -6575,11 +7433,25 @@ class function TPasParser.ParseStatements(const ASource: TPasPreprocessed;
   out ADiags: TArray<TPasParseDiag>): TPasTree;
 var
   LParser: TPasParser;
-  LRoot: Integer;
+  LRoot, LRest: Integer;
 begin
   LParser := Start(ASource);
   LRoot := LParser.FB.AddNode(nkBlock, NIL_NODE, 0);
   LParser.ParseBlockUntil(LRoot, [tkEndOfFile]);
+  // The root spans the text, as ParseFile's does (F8): a list that stopped
+  // short - at a section word, `raise implementation E;` - leaves the rest
+  // to one nkError child, reported at its first token unless a diagnostic
+  // stands there already (`implementation try` had none).
+  if LParser.FPos < LParser.FLast then
+  begin
+    if (LParser.FDiagCount = 0) or
+       (LParser.FDiags[LParser.FDiagCount - 1].VisIndex <> LParser.FPos) then
+      LParser.ErrorFound('statement');
+    LRest := LParser.FB.AddNode(nkError, NIL_NODE, LParser.FPos);
+    LParser.FB.SetLast(LRest, LParser.FLast - 1);
+    LParser.FB.Adopt(LRoot, LRest);
+    LParser.FPos := LParser.FLast;
+  end;
   LParser.FB.SetLast(LRoot, LParser.FPos);
   Result := LParser.Finish(ADiags);
 end;
