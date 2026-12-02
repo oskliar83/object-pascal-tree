@@ -21897,3 +21897,364 @@ end;
 begin
 end.
 
+### cov2_attr_a1
+@@ p.dpr
+program prg;
+type
+  TGA<T> = class(TCustomAttribute) end;
+  TGI = TGA<Integer>;
+  [TGI] T1 = class end;
+begin
+end.
+== p.dpr(5) E2565 Cannot use parameterized or instantiated type as custom attribute
+
+### cov2_attr_a2
+@@ p.dpr
+program prg;
+type
+  TGA<T> = class(TCustomAttribute) end;
+  [TGA] T1 = class end;
+  [TGA<Integer>] T2 = class end;
+begin
+end.
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+
+### cov2_attr_a3
+@@ p.dpr
+program prg;
+type
+  TA = class(TCustomAttribute) end;
+  [] T1 = class end;
+  [TA,] T2 = class end;
+  [,] T3 = class end;
+  [TA,,TA] T4 = class end;
+begin
+end.
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(5) W1074 Unknown custom attribute
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute
+
+### cov2_attr_a4 all
+@@ p.dpr
+program prg;
+type
+  [System.Undeclared] T1 = class end;
+  [System.Classes] T2 = class end;
+begin
+end.
+== p.dpr(3) E2003 Undeclared identifier: 'Undeclared'
+== p.dpr(3) W1074 Unknown custom attribute: 'Undeclared'
+== p.dpr(4) E2003 Undeclared identifier: 'Classes'
+== p.dpr(4) W1074 Unknown custom attribute: 'Classes'
+
+### cov2_attr_a5 all
+@@ p.dpr
+program prg;
+type
+  TGA<T> = class(TCustomAttribute) end;
+  TGI = TGA<Integer>;
+  TGJ = TGI;
+  [TGJ] T1 = class end;
+  [TGI(1)] T2 = class end;
+begin
+end.
+== p.dpr(6) E2565 Cannot use parameterized or instantiated type as custom attribute
+== p.dpr(7) E2565 Cannot use parameterized or instantiated type as custom attribute
+
+### cov2_capres_c3
+@@ p.dpr
+program prg;
+type R = reference to procedure;
+function Q: Integer;
+var X: R;
+begin
+  X := procedure
+    begin
+      Writeln(
+        Result);
+    end;
+  Result := 0;
+end;
+begin
+end.
+== p.dpr(9) E2555 Cannot capture symbol 'Result'
+
+### cov2_capres_d1 all
+@@ p.dpr
+program prg;
+type R = reference to procedure;
+function Q: Integer;
+var X: R;
+begin
+  X := procedure begin Result := 1; Result := 2; end;
+  X := procedure begin Result := 3; end;
+  Result := 0;
+end;
+begin
+end.
+== p.dpr(6) E2555 Cannot capture symbol 'Result'
+== p.dpr(6) E2555 Cannot capture symbol 'Result'
+
+### cov2_capres_d3
+@@ p.dpr
+program prg;
+type R = reference to function: Integer;
+function Q: Integer;
+var X: R;
+begin
+  X := function: Integer begin Result := 1; end;
+  Result := 0;
+end;
+begin
+end.
+
+### cov2_capres_e1
+@@ p.dpr
+program prg;
+type R = reference to procedure;
+procedure Q(var V: Integer);
+var X: R;
+begin
+  X := procedure
+    begin
+      Writeln(
+        V);
+    end;
+end;
+begin
+end.
+== p.dpr(9) E2555 Cannot capture symbol 'V'
+
+### cov2_capres_e2
+@@ p.dpr
+program prg;
+type R = reference to procedure;
+function Q: Integer;
+var X: R;
+begin
+  X := procedure
+    begin
+      Writeln(
+        Result);
+      Result := 2;
+    end;
+  Result := 0;
+end;
+procedure Q2(var V: Integer);
+var X: R;
+begin
+  X := procedure begin V := 1; end;
+end;
+begin
+end.
+== p.dpr(9) E2555 Cannot capture symbol 'Result'
+== p.dpr(10) E2555 Cannot capture symbol 'Result'
+
+### cov2_highstr_h1
+@@ p.dpr
+program prg;
+type TS = string; TA = AnsiString; TU = type string;
+var I: Integer; S: string;
+begin
+  I := High(string);
+  I := High(AnsiString);
+  I := High(WideString);
+  I := High(UnicodeString);
+  I := High(RawByteString);
+  I := High(TS);
+  I := High(TA);
+  I := High(TU);
+  I := High(ShortString);
+  I := High(S);
+  I := Low(string);
+  I := High(System.string);
+  I := High(UTF8String);
+  Writeln(I);
+end.
+== p.dpr(5) E2198 High cannot be applied to a long string
+== p.dpr(6) E2198 High cannot be applied to a long string
+== p.dpr(7) E2198 High cannot be applied to a long string
+== p.dpr(8) E2198 High cannot be applied to a long string
+== p.dpr(9) E2198 High cannot be applied to a long string
+== p.dpr(10) E2198 High cannot be applied to a long string
+== p.dpr(11) E2198 High cannot be applied to a long string
+== p.dpr(12) E2198 High cannot be applied to a long string
+== p.dpr(16) E2198 High cannot be applied to a long string
+== p.dpr(17) E2198 High cannot be applied to a long string
+
+### cov2_highstr_h2
+@@ p.dpr
+program prg;
+const C = High(string);
+begin
+end.
+== p.dpr(2) E2198 High cannot be applied to a long string
+
+### cov2_disp_q1
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    procedure P;
+  end;
+  IDisp2 = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; overload; dispid 1;
+    procedure Q; safecall;
+    function R: Integer; dispid 2; virtual;
+  end;
+begin
+end.
+== p.dpr(4) E2229 A dispinterface type requires an interface identification
+== p.dpr(8) E2230 Methods of dispinterface types cannot specify directives
+== p.dpr(9) E2230 Methods of dispinterface types cannot specify directives
+== p.dpr(10) E2230 Methods of dispinterface types cannot specify directives
+
+### cov2_disp_q2 all
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function GetX: Integer;
+    procedure SetX(V: Integer);
+    property X: Integer read GetX;
+    property Y: Integer write SetX;
+    property Z: Integer readonly dispid 3;
+    property W: Integer
+      read GetX write SetX;
+  end;
+begin
+end.
+== p.dpr(7) E2231 'read' directive not allowed in dispinterface type
+== p.dpr(8) E2231 'write' directive not allowed in dispinterface type
+== p.dpr(11) E2231 'read' directive not allowed in dispinterface type
+
+### cov2_disp_q3 all
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface(IDispatch)
+  end;
+  IDisp2 =
+    dispinterface(IUnknown)
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+begin
+end.
+== p.dpr(3) E2228 A dispinterface type cannot have an ancestor interface
+== p.dpr(4) E2229 A dispinterface type requires an interface identification
+== p.dpr(6) E2228 A dispinterface type cannot have an ancestor interface
+
+### cov2_disp_q4 all
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1; deprecated;
+    procedure P2; deprecated;
+    property X: Integer readonly; default;
+  end;
+begin
+end.
+== p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
+== p.dpr(6) E2230 Methods of dispinterface types cannot specify directives
+== p.dpr(7) E2132 Default property must be an array property
+
+### cov2_disp_q5
+@@ p.dpr
+program prg;
+type
+  IDisp
+    =
+    dispinterface
+    procedure P;
+  end;
+begin
+end.
+== p.dpr(6) E2229 A dispinterface type requires an interface identification
+
+### cov2_capres_c4
+@@ p.dpr
+program prg;
+type
+  R = reference to procedure;
+  TC = class
+    F: Integer;
+    procedure M;
+  end;
+procedure TC.M;
+var X: R;
+begin
+  X := procedure begin F := 1; Self.F := 2; end;
+end;
+begin
+end.
+
+### c14_disp_no_guid
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    procedure P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2229 A dispinterface type requires an interface identification
+
+### c14_disp_other_directive
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; stdcall; dispid 1;
+  end;
+
+begin
+end.
+== p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
+
+### c14_disp_other_directive_after
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1; stdcall;
+  end;
+
+begin
+end.
+== p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
+
+### c14_disp_with_ancestor
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface(IDispatch)
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+
+begin
+end.
+== p.dpr(3) E2228 A dispinterface type cannot have an ancestor interface
+
+### c14_disp_property_read
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function GetX: Integer;
+    property X: Integer read GetX;
+  end;
+
+begin
+end.
+== p.dpr(6) E2231 'read' directive not allowed in dispinterface type

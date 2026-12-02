@@ -14633,6 +14633,22 @@ begin
       Continue;
     if XCatOf(LAttrX) <> tcClass then
       Continue;
+    // An alias of a generic's instance (`TGI = TGA<Integer>; [TGI]`, an
+    // alias of the alias too, arguments or not): E2565 at the name, the
+    // arguments not read (19.3.2; dcc64 37.0, 2026-12-02).
+    var LCanonX := CanonTypeX(LAttrX);
+    if (LKind = nkAttribute) and XValid(LCanonX) and
+       (LCanonX.Inst <> NIL_INST) then
+    begin
+      var LInst := InstanceRead(LCanonX.Inst);
+      if (LInst.UnitId = LCanonX.UnitId) and (LInst.Sym = LCanonX.Sym) then
+      begin
+        if not LM.HasDiagAt(LRef) then
+          EmitAt(LM, LRef, 'E2565', 'E2565 Cannot use parameterized or ' +
+            'instantiated type as custom attribute');
+        Continue;
+      end;
+    end;
     case XDescent(LAttrX, LCustomAttrX) of
       xdNo:
         EmitAt(LM, LRef, 'E2010', Format(SE2010_IncompatibleTypes,
@@ -16801,6 +16817,137 @@ var
     end;
   end;
 
+  { 14.1.2 (dcc64 37.0, 2026-12-02): a dispinterface names no ancestor
+    (E2228, at the list), carries a GUID (E2229, at the token after the
+    word and its list), gives a method no directive but `dispid` (E2230, one
+    per method, at the first other one) and a property no `read` / `write`
+    (E2231, one per property, naming the first). }
+  procedure CheckDispinterface(ADef: Integer);
+  var
+    LC, LHer, LD, LTok: Integer;
+    LGuid: Boolean;
+  begin
+    LHer := NIL_NODE;
+    LGuid := False;
+    LC := LM.Tree.Nodes[ADef].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      case KindOf(LC) of
+        nkIdent, nkMember, nkTypeArgs:
+          if (LGuid = False) and not (nfName in LM.Tree.Nodes[LC].Flags) then
+            LHer := LC;
+        nkGuid:
+          LGuid := True;
+        nkRoutine:
+          begin
+            LD := LM.Tree.Nodes[LC].FirstChild;
+            while LD <> NIL_NODE do
+            begin
+              if (KindOf(LD) = nkDirective) and
+                 not LM.Tree.NodeTextEquals(LD, 'dispid') then
+              begin
+                if not LM.HasDiagAt(LD) then
+                  EmitAt(LM, LD, 'E2230', 'E2230 Methods of dispinterface ' +
+                    'types cannot specify directives');
+                Break;
+              end;
+              LD := LM.Tree.Nodes[LD].NextSibling;
+            end;
+          end;
+        nkPropertyDecl:
+          begin
+            LD := LM.Tree.Nodes[LC].FirstChild;
+            while LD <> NIL_NODE do
+            begin
+              if KindOf(LD) = nkPropSpec then
+              begin
+                var LWord := LowerCase(LM.Tree.Source.VisibleText(
+                  LM.Tree.Nodes[LD].FirstToken));
+                if (LWord = 'read') or (LWord = 'write') then
+                begin
+                  EmitAt(LM, LD, 'E2231', Format('E2231 ''%s'' directive ' +
+                    'not allowed in dispinterface type', [LWord]));
+                  Break;
+                end;
+              end;
+              LD := LM.Tree.Nodes[LD].NextSibling;
+            end;
+          end;
+      end;
+      LC := LM.Tree.Nodes[LC].NextSibling;
+    end;
+    if LHer <> NIL_NODE then
+    begin
+      LC := LM.Tree.Nodes[ADef].FirstChild;
+      EmitAt(LM, LC, 'E2228', 'E2228 A dispinterface type cannot have an ' +
+        'ancestor interface');
+    end;
+    if not LGuid then
+    begin
+      if LHer <> NIL_NODE then
+        LTok := TokAfter(LHer, True)
+      else
+        LTok := LM.Tree.Nodes[ADef].FirstToken + 1;
+      if (LTok >= 0) and (LTok <= High(LM.Tree.Source.Visible)) then
+        EmitAtToken(LM, ADef, LTok, 'E2229', 'E2229 A dispinterface type ' +
+          'requires an interface identification');
+    end;
+  end;
+
+  { 4.11.4 (dcc64 37.0, 2026-12-02): `High` of a long-string TYPE - by any
+    name, an alias or a distinct `type string` too - is E2198; of a
+    ShortString or of a value it is not. At the call. }
+  procedure CheckHighString(ACall: Integer);
+  var
+    LCallee, LArg, LMid, LSym: Integer;
+    LX: TSemaXType;
+  begin
+    LCallee := LM.Tree.Nodes[ACall].FirstChild;
+    if (LCallee = NIL_NODE) or (KindOf(LCallee) <> nkIdent) or
+       not LM.Tree.NodeTextEquals(LCallee, 'High') or
+       not BoundSym(LCallee, LMid, LSym) or
+       not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
+      Exit;
+    LArg := LM.Tree.Nodes[LCallee].NextSibling;
+    if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
+       not (KindOf(LArg) in [nkIdent, nkMember]) then
+      Exit;
+    // A type's name: what the argument's last segment is bound to, or the
+    // word `string`.
+    var LName := LArg;
+    if KindOf(LName) = nkMember then
+      LName := LM.Tree.LastChild(LName);
+    if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) then
+      Exit;
+    if BoundSym(LName, LMid, LSym) then
+    begin
+      if not (FModels[LMid].Symbols[LSym].Kind in [skType,
+         skBuiltinType]) then
+        Exit;
+    end
+    else if not LM.Tree.NodeTextEquals(LName, 'string') then
+      Exit;
+    LX := ResolveTypeExpr(AId, LArg);
+    if not XValid(LX) then
+      Exit;
+    LX := CanonTypeX(LX);
+    if not XValid(LX) or (XCatOf(LX) <> tcString) then
+      Exit;
+    // ShortString and `string[N]` are the short ones; a code-page string
+    // (`type AnsiString(65001)`) is a long one.
+    if FModels[LX.UnitId].Symbols[LX.Sym].NameLower = 'shortstring' then
+      Exit;
+    var LDefM: TPasSemaModel;
+    var LDef := DefOf(LX, LDefM);
+    if (LDef <> NIL_NODE) and (LDefM.Tree.Nodes[LDef].Kind = nkStringType) and
+       (LDefM.Tree.Nodes[LDef].FirstChild <> NIL_NODE) and
+       LDefM.Tree.Source.VisibleTextEquals(LDefM.Tree.Nodes[LDef].FirstToken,
+         'string') then
+      Exit;
+    EmitAt(LM, ACall, 'E2198', 'E2198 High cannot be applied to a long ' +
+      'string');
+  end;
+
   { 6.3.3 (dcc64 37.0, 2026-12-02): an instance constructor named through
     Self - bare, or as `Self.Create` - in a method that is no constructor,
     or in a routine nested in a constructor or an anonymous method written
@@ -16964,6 +17111,8 @@ begin
           // A dispinterface's ancestor is E2228's.
           if LResolved and ((LM.Tree.Nodes[LNode].Aux and 1) = 0) then
             CheckHeritage(LNode);
+          if (LM.Tree.Nodes[LNode].Aux and 1) <> 0 then
+            CheckDispinterface(LNode);
         end;
       nkHelperType:
         if LResolved then
@@ -17037,7 +17186,10 @@ begin
           CheckSelfCtor(LNode);
       nkCall:
         if LResolved then
+        begin
           CheckNewDispose(LNode);
+          CheckHighString(LNode);
+        end;
       nkIntLit:
         if IntLitTooLarge(LNode) then
           EmitAt(LM, LNode, 'E2102', 'E2102 Integer constant too large');

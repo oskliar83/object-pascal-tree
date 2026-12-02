@@ -1219,44 +1219,6 @@ begin
 end.
 =~ p.dpr(9) E2232 Interface 'INoGuid' has no interface identification
 
-### c14_disp_no_guid
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2229 A dispinterface type requires an interface identification
-
-### c14_disp_other_directive
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    procedure P; stdcall; dispid 1;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
-
-### c14_disp_other_directive_after
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    procedure P; dispid 1; stdcall;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
-
 ### c14_disp_record_param
 @@ p.dpr
 program prg;
@@ -1284,18 +1246,6 @@ begin
 end.
 =~ p.dpr(5) E2176 Illegal type in OLE automation section: 'TObject'
 
-### c14_disp_with_ancestor
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface(IDispatch)
-    ['{11111111-2222-3333-4444-555555555555}']
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2228 A dispinterface type cannot have an ancestor interface
-
 ### c14_disp_inherited_members
 @@ p.dpr
 program prg;
@@ -1313,20 +1263,6 @@ end.
 == p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
 =~ p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
 !! p.dpr(9) E2033
-
-### c14_disp_property_read
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    function GetX: Integer;
-    property X: Integer read GetX;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2231 'read' directive not allowed in dispinterface type
 
 ### c14_impl_param_mode
 @@ p.dpr

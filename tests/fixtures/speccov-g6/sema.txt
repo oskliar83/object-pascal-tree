@@ -5827,7 +5827,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(6) E2555 Cannot capture symbol 'Result'
+== P.dpr(6) E2555 Cannot capture symbol 'Result'
 
 ### s1731_own_result
 @@ P.dpr
