@@ -383,6 +383,62 @@ begin
     Pos('opt.dpr(5) W1058', LRows) > 0);
 end;
 
+// The code page changed between two runs of one project (a host's settings
+// edit, then a module run): the second run judges a double-byte literal by
+// the new page, not by the verdict cached in the first. The rows must be a
+// fresh project's at that page. #$81#$40 is one character under 932 (U+3000,
+// W1061 into an AnsiChar), two under 1252 (no character at all).
+procedure TestCodePageChange;
+const
+  SRC = 'program cpc;'#13#10'var W: WideChar; A: AnsiChar;'#13#10'begin'#13#10 +
+    '  W := #$81#$40;'#13#10'  A := #$81#$40;'#13#10'end.'#13#10;
+var
+  LDir, LFile, L932, L1252, LRows: string;
+  LProj: TPasSemaProject;
+
+  function Fresh(ACodePage: Cardinal): string;
+  var
+    LFresh: TPasSemaProject;
+  begin
+    LFresh := Analyze([LDir], LFile, [roWarnings], [], nil, pfWin64,
+      ACodePage);
+    try
+      Result := string.Join('|', ProjectRows(LFresh, ''));
+    finally
+      LFresh.Free;
+    end;
+  end;
+
+  function Rerun(ACodePage: Cardinal; const AEdit: string): string;
+  begin
+    LProj.CodePage := ACodePage;
+    LProj.SetBuffer(LFile, SRC + AEdit, 0);
+    if not LProj.AnalyzeModuleOnly(LFile) then
+      Exit('refused');
+    Result := string.Join('|', ProjectRows(LProj, ''));
+  end;
+
+begin
+  LDir := FreshDir('cpc');
+  LFile := TPath.Combine(LDir, 'cpc.dpr');
+  TFile.WriteAllText(LFile, SRC, TEncoding.ANSI);
+  L932 := Fresh(932);
+  L1252 := Fresh(1252);
+  Ok('code page 932: the one character is a W1061 [' + L932 + ']',
+    Pos('W1061', L932) > 0);
+  Ok('code page 1252 gives other rows [' + L1252 + ']', L1252 <> L932);
+  LProj := Analyze([LDir], LFile, [roWarnings], [], nil, pfWin64, 1252);
+  try
+    LRows := Rerun(932, '// 1');
+    Ok('1252, then 932 on the same project: 932''s rows [' + LRows + ']',
+      LRows = L932);
+    LRows := Rerun(1252, '// 2');
+    Ok('and back to 1252: 1252''s rows [' + LRows + ']', LRows = L1252);
+  finally
+    LProj.Free;
+  end;
+end;
+
 begin
   GCounter.Init;
   GDir := TPath.Combine(TPath.GetTempPath, 'PasTreeStrConvSmoke_' +
@@ -395,6 +451,7 @@ begin
       Ok('the fixture holds the probes', Length(GProbes) >= 40);
       TestProbes;
       TestOption;
+      TestCodePageChange;
     except
       on E: Exception do
       begin

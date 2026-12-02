@@ -304,6 +304,10 @@ H2164 is reported at parity with dcc for the probed shapes
   the body is bound to nothing, every target stays used. A member named
   inside `High` / `Length` of an array or a string still reads its
   target.
+- `High` / `Length` of a field or an element of the variable whose bound
+  is a constant (`High(V[0])` of a static array of static arrays) still
+  counts as a use, where dcc says H2164 (spec 3.3.3); `Low` of any such
+  designator is no use, as there.
 - a variable whose name is written where the analysis bound nothing is not
   reported (an untyped `with`, an unresolved unit); nor is a unit variable
   of a unit with a `{$L}` directive, used or not.
@@ -918,8 +922,9 @@ dcc reports and PasTree does not, unless it says otherwise:
   array says no W1064 where the bytes but the last are text of the page yet
   dcc does (`ShortString('a'#$81'b')` under 932 / 950). A module run keeps no
   bytes of another unit's cast constant. dcc prints the W1062 of a wide constant for a
-  short string target twice (7.3.2); PasTree once, as for every row dcc
-  repeats.
+  short string target twice (7.3.2); PasTree once - one message said by two
+  conversion steps (spec 1.3.6). A repeat that counts a place or a class,
+  W1008's at the end of a type section (14.2.1), is kept as dcc prints it.
 - W1068's row for a `var` argument and for `Inc` stands at the token after
   the argument; dcc's line is the same, the state position was probed for
   the assignment alone.
@@ -1089,7 +1094,8 @@ these differences:
   bound name of a class written as a type name; a class reached through an
   expression PasTree does not type is silent.
 - *the number of rows.* dcc repeats H2509 once per enclosing type and W1029
-  five times under C++ output; PasTree reports a row once.
+  five times under C++ output; PasTree reports each once - narrower than
+  spec 1.3.6 for H2509, whose copies count the enclosing types.
 - *W1029's place* is the line after the file's last, as dcc counts it - a
   line no editor has; the diagnostic's node is the constructor's
   declaration.

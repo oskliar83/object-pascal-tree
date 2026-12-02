@@ -73,8 +73,8 @@ function PasBuiltinSignature(const ANameLower: string;
   the name otherwise; the caller therefore never needs to know which.
 
   dcc32 37.0-probed with a `record helper for Cardinal`: it applies to values
-  declared `Cardinal`, `LongWord` and `UInt32` alike, and is `E2671` on an
-  `Integer` - so this is identity, not assignment compatibility, and the five
+  declared `Cardinal`, `LongWord` and `UInt32` alike, and is `E2018` on an
+  `Integer` (dcc64 and dcc32) - so this is identity, not assignment compatibility, and the five
   groups below are exactly the ones a helper crosses. The same probe run for
   `Integer`/`LongInt`/`Int32`, `Char`/`WideChar` and `string`/`UnicodeString`;
   `Word` against the Integer helper is the negative that pins the boundary.
