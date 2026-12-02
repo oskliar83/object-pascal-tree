@@ -80593,3 +80593,225 @@ end.
 == p.dpr(3) E1030 Invalid compiler directive: 'WARNINGS'
 == p.dpr(6) E1030 Invalid compiler directive: 'WARNINGS'
 == p.dpr(7) W1054 w on still
+### fx2_w1008_classes rtl codes=W1008
+@@ fx2_w1008_classes.dpr
+program fx2_w1008_classes;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+  TC3 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC3.A: Integer; begin Result := 0; end;
+type
+  TC4 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+function TC4.A: Integer; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_classes.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(12) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(19) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(22) W1008 Integer and HRESULT interchanged
+### fx2_w1008_classes_dcc32 rtl codes=W1008
+@@ fx2_w1008_classes.dpr
+program fx2_w1008_classes;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+  TC3 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC3.A: Integer; begin Result := 0; end;
+type
+  TC4 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+  end;
+function TC4.A: Integer; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_classes.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(12) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(19) W1008 Integer and HRESULT interchanged
+== fx2_w1008_classes.dpr(22) W1008 Integer and HRESULT interchanged
+### fx2_w1008_two_methods rtl codes=W1008
+@@ fx2_w1008_two_methods.dpr
+program fx2_w1008_two_methods;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: Integer): Integer; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC1.B(X: Integer): Integer; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC2.B(X: HRESULT): HRESULT; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(11) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+### fx2_w1008_two_methods_dcc32 rtl codes=W1008
+@@ fx2_w1008_two_methods.dpr
+program fx2_w1008_two_methods;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: Integer): Integer; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC1.B(X: Integer): Integer; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC2.B(X: HRESULT): HRESULT; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(11) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_methods.dpr(15) W1008 Integer and HRESULT interchanged
+### fx2_w1008_places rtl codes=W1008
+@@ fx2_w1008_places.dpr
+program fx2_w1008_places;
+type
+  II = interface
+    function B(X, Y: HRESULT; const Z: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function B(X, Y: Integer; const Z: Integer): Integer; stdcall;
+  end;
+function TC1.B(X, Y: Integer; const Z: Integer): Integer; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+### fx2_w1008_places_dcc32 rtl codes=W1008
+@@ fx2_w1008_places.dpr
+program fx2_w1008_places;
+type
+  II = interface
+    function B(X, Y: HRESULT; const Z: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function B(X, Y: Integer; const Z: Integer): Integer; stdcall;
+  end;
+function TC1.B(X, Y: Integer; const Z: Integer): Integer; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(6) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+== fx2_w1008_places.dpr(9) W1008 Integer and HRESULT interchanged
+### fx2_w1008_two_classes rtl codes=W1008
+@@ fx2_w1008_two_classes.dpr
+program fx2_w1008_two_classes;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC1.B(X: HRESULT): HRESULT; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC2.B(X: HRESULT): HRESULT; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_two_classes.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(11) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged
+### fx2_w1008_two_classes_dcc32 rtl codes=W1008
+@@ fx2_w1008_two_classes.dpr
+program fx2_w1008_two_classes;
+type
+  II = interface
+    function A: HRESULT; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC1 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+  TC2 = class(TInterfacedObject, II)
+    function A: Integer; stdcall;
+    function B(X: HRESULT): HRESULT; stdcall;
+  end;
+function TC1.A: Integer; begin Result := 0; end;
+function TC1.B(X: HRESULT): HRESULT; begin Result := 0; end;
+function TC2.A: Integer; begin Result := 0; end;
+function TC2.B(X: HRESULT): HRESULT; begin Result := 0; end;
+begin
+end.
+== fx2_w1008_two_classes.dpr(7) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(11) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged
+== fx2_w1008_two_classes.dpr(15) W1008 Integer and HRESULT interchanged

@@ -550,10 +550,12 @@ tokens whose state decides 1.3.6 - each a dcc64 / dcc32 37.0 probe;
   not take (`FoldBool` / `FoldInt` / `FoldOrd`: literals, true constants,
   `not` / `and` / `or`, comparisons, `SizeOf` of a type or of a variable
   of a named type), a `for` over an empty constant range, an
-  `Initialize` / `Finalize` that needs none (the head variable of its
-  designator: `Finalize(R.A)`, `Finalize(AA[0])` - but a unit's or
-  program's own variable such a call names in a routine is used, as dcc
-  has it: spec 3.3.3) and a `with` target no
+  `Initialize` / `Finalize` that needs none (the variable at the root of its
+  designator - a field, an element, a `^`, a cast: `Finalize(R.A)`,
+  `Finalize(PInteger(P)^)` - is no use and is not read either, so no
+  W1036 at the call; `FinalDeleted`; but a unit's or program's own
+  variable such a call names in a routine is used, unless a `^` lies on
+  the path, as dcc has it: spec 3.3.3, 5.8.4) and a `with` target no
   name of the body goes through are no uses. Which target a bare name goes
   through is derived, not recorded (`WithReads`): the last target whose
   type has a member of that name (`FindMemberX`), a nested `with` first;
@@ -1246,8 +1248,12 @@ its rule; the probes that settled them are `tests/fixtures/tailwarn`
   for the hint directives: an interface method with an `Integer` or
   `HRESULT` place is compared with the class's methods of its name, in
   declaration order, place by place; the first that fits decides. Two
-  rows, at the class and at the token ending the outermost type section,
-  as dcc; one, at the class, for a generic class or one inside a generic
+  rows for each place interchanged (a parameter, the result), at the class
+  and at the token ending the outermost type section, as dcc - the end
+  token repeats them for every class of the section; the suites compare
+  rows as a set and cannot see a repeat, so the count was checked by hand
+  against dcc64 and dcc32 (kit: `pr.js` of the gap kits compares the rows
+  as a multiset; probes `fx2_w1008_*` of the warnbreadth fixture); one, at the class, for a generic class or one inside a generic
   type.
   The interchange beside an error (`E2291`: another place differs, the
   `safecall` / `stdcall` pair) is not reported.
