@@ -14759,3 +14759,28 @@ procedure TA.Auto; begin end;
 procedure TA.Pub; begin end;
 end.
 == UA.pas(5) W1000 Symbol 'AUTOMATED' is deprecated
+
+### r5_automated_object
+@@ p.dpr
+program p;
+type
+  TOb = object
+  automated
+    procedure P;
+  end;
+procedure TOb.P; begin end;
+begin
+end.
+== p.dpr(4) E2184 AUTOMATED section valid only in class types
+
+### r5_automated_interface
+@@ p.dpr
+program p;
+type
+  II = interface
+  automated
+    procedure P;
+  end;
+begin
+end.
+== p.dpr(4) E2210 'automated' directive not allowed in in interface type

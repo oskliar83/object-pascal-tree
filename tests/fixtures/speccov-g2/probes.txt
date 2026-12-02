@@ -10146,3 +10146,39 @@ var
 begin
 end.
 == M.dpr(3) H2164 Variable 'A' is declared but never used in 'M'
+
+### c3_r3_const_length rtl
+@@ M.dpr
+program M;
+var
+  A: array[0..3] of Byte;
+const
+  N = Length(A);
+begin
+  Writeln(N);
+end.
+== M.dpr(3) H2164 Variable 'A' is declared but never used in 'M'
+
+### c3_r3_var_type_length rtl
+@@ M.dpr
+program M;
+var
+  A: array[0..3] of Byte;
+  B: array[0..Length(A) - 1] of Byte;
+begin
+  B[0] := 1;
+  Writeln(B[0]);
+end.
+== M.dpr(3) H2164 Variable 'A' is declared but never used in 'M'
+
+### c3_r3_const_sizeof rtl
+@@ M.dpr
+program M;
+var
+  A: Integer;
+const
+  N = SizeOf(A);
+begin
+  Writeln(N);
+end.
+== M.dpr(3) H2164 Variable 'A' is declared but never used in 'M'

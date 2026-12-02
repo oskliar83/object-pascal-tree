@@ -1581,6 +1581,8 @@ type
       passes that resolve them skip them (dcc drops all but some). }
     procedure EmitE2003(AModel: TPasSemaModel; ANode: Integer;
       AId: Integer = -1; AStray: Boolean = False);
+    function AttrClassPrefix(AId: Integer; AModel: TPasSemaModel;
+      AName, ATail: Integer): Boolean;
     { A visible token as dcc quotes the one it found: `identifier 'X'` for a
       name, a word upper-cased, anything else as written - quoted. }
     function DccTokenText(AModel: TPasSemaModel; ATok: Integer): string;
@@ -11368,21 +11370,73 @@ begin
   end;
   if PointerTargetPlaceholder(AModel, ANode) then
     Exit;
+  var LTop := ANode;
+  while (AModel.Tree.Nodes[LTop].Parent <> NIL_NODE) and
+        (AModel.Tree.Nodes[AModel.Tree.Nodes[LTop].Parent].Kind = nkMember) do
+    LTop := AModel.Tree.Nodes[LTop].Parent;
+  var LInAttrName := (LTop <> ANode) and (LUp <> NIL_NODE) and
+    (AModel.Tree.Nodes[LUp].Kind = nkAttribute) and
+    (AModel.Tree.Nodes[LUp].FirstChild = LTop);
+  // The name's last segment after a CLASS: the compiler reads the class as
+  // the attribute and stops at the dot - `[TK.Undeclared]` over an attribute
+  // class is E2029 there, over another class E2010 for the class, and no
+  // E2003 (19.3.2; dcc64 / dcc32 37.0, cov-g7 r4_attr_*).
+  if LInAttrName and (AId >= 0) and
+     (AModel.Tree.Nodes[ANode].Parent = LTop) and
+     AttrClassPrefix(AId, AModel, LTop, ANode) then
+    Exit;
   EmitAt(AModel, ANode, 'E2003', Format(SE2003_UndeclaredIdentifier,
     [AModel.Tree.NodeText(ANode)]));
   // An attribute's name that a unit qualifier leads to nothing -
   // `[System.Undeclared]`, `[ThisUnit.Undeclared]` - is the E2003 and also
   // the W1074 naming that segment (19.3.4; dcc64 37.0, cov-g7
   // r_dotted_system_undeclared, r_dotted_thisunit).
-  var LTop := ANode;
-  while (AModel.Tree.Nodes[LTop].Parent <> NIL_NODE) and
-        (AModel.Tree.Nodes[AModel.Tree.Nodes[LTop].Parent].Kind = nkMember) do
-    LTop := AModel.Tree.Nodes[LTop].Parent;
-  if (LTop <> ANode) and (LUp <> NIL_NODE) and
-     (AModel.Tree.Nodes[LUp].Kind = nkAttribute) and
-     (AModel.Tree.Nodes[LUp].FirstChild = LTop) then
+  if LInAttrName then
     EmitUnknownAttr(AModel, LUp, Format(SW1074_UnknownCustomAttributeName,
       [AModel.Tree.NodeText(ANode)]));
+end;
+
+{ An attribute's dotted name AName (an nkMember), ATail its last segment: when
+  the part before ATail names a class, say what the compiler says of the class
+  read as the attribute - E2029 at the dot after an attribute class, E2010 for
+  any other class - and answer True (19.3.2; dcc64 / dcc32 37.0). }
+function TPasSemaProject.AttrClassPrefix(AId: Integer; AModel: TPasSemaModel;
+  AName, ATail: Integer): Boolean;
+var
+  LLeft, LSym, LMid: Integer;
+  LExt: TPasExtRef;
+  LX, LCA: TSemaXType;
+begin
+  Result := False;
+  LLeft := AModel.Tree.Nodes[AName].FirstChild;
+  if (LLeft = NIL_NODE) or (LLeft = ATail) then
+    Exit;
+  if AModel.Tree.Nodes[LLeft].Kind = nkMember then
+    LLeft := AModel.Tree.LastChild(LLeft);
+  if (LLeft = NIL_NODE) or (AModel.Tree.Nodes[LLeft].Kind <> nkIdent) then
+    Exit;
+  LSym := NIL_SYM;
+  LMid := AId;
+  if LLeft <= High(AModel.RefMap) then
+    LSym := AModel.RefMap[LLeft];
+  if (LSym = NIL_SYM) and AModel.ExtRefMap.TryGetValue(LLeft, LExt) then
+  begin
+    LMid := LExt.UnitId;
+    LSym := LExt.Sym;
+  end;
+  if (LSym = NIL_SYM) or (FModels[LMid].Symbols[LSym].Kind <> skType) then
+    Exit;
+  LX := CanonTypeX(XPlain(LMid, LSym));
+  LCA := ResolveCustomAttributeX(AId);
+  if not XValid(LX) or not XValid(LCA) or (XCatOf(LX) <> tcClass) then
+    Exit;
+  Result := True;
+  if XDescent(LX, LCA) = xdYes then
+    EmitAtToken(AModel, ATail, AModel.Tree.Nodes[ATail].FirstToken - 1, 'E2029',
+      'E2029 '','' or '']'' expected but ''.'' found')
+  else
+    EmitAt(AModel, AModel.Tree.Nodes[AName].FirstChild, 'E2010',
+      Format(SE2010_IncompatibleTypes, [XTypeText(LX), 'TCustomAttribute']));
 end;
 
 { An undeclared target of a pointer type `^T` or a class reference `class of
@@ -13964,6 +14018,18 @@ begin
     end;
     if not XValid(LCustomAttrX) then
       Continue;
+    // A class, a dot, more: the compiler reads the class as the attribute
+    // and stops at the dot, whatever follows - `[TOuter.TInner]` over a
+    // nested attribute class is E2010 for TOuter (AttrClassPrefix).
+    if (LKind = nkAttribute) and (LM.Tree.Nodes[LRef].Kind = nkMember) then
+    begin
+      var LTail := LM.Tree.LastChild(LRef);
+      if (LTail <> NIL_NODE) and (LM.Tree.Nodes[LTail].Kind = nkIdent) and
+         not LM.HasDiagAt(LTail) and
+         not LM.HasDiagAt(LM.Tree.Nodes[LRef].FirstChild) and
+         AttrClassPrefix(AId, LM, LRef, LTail) then
+        Continue;
+    end;
     LAttrX := ResolveTypeExpr(AId, LRef);
     if not XValid(LAttrX) then
       Continue;
@@ -14396,9 +14462,6 @@ var
     LExt: TPasExtRef;
   begin
     Result := LM.Tree.Nodes[AAttr].Aux = amaWeak;
-    if not Result and ((LM.Tree.Nodes[AAttr].FirstChild = NIL_NODE) or
-       (KindOf(LM.Tree.Nodes[AAttr].FirstChild) <> nkMember)) then
-      Exit;
     if not LM.AllUsesResolved or not PasAttrIsName(LM.Tree, AAttr) then
       Exit;
     LHead := AttrDecidingName(AId, AAttr);
@@ -14413,6 +14476,14 @@ var
     end;
     if (LSym = NIL_SYM) or (FModels[LKMid].Symbols[LSym].Kind <> skType) then
       Exit;
+    // An alias names the class it stands for: `type TW =
+    // System.WeakAttribute; [TW]` is the compiler's weak (dcc64 37.0).
+    var LX := CanonTypeX(XPlain(LKMid, LSym));
+    if XValid(LX) then
+    begin
+      LKMid := LX.UnitId;
+      LSym := LX.Sym;
+    end;
     Result := (FModels[LKMid].UnitNameLower = 'system') and
       SameText(FModels[LKMid].Symbols[LSym].Name, 'WeakAttribute');
   end;
@@ -16244,7 +16315,16 @@ var
     while LKid <> NIL_NODE do
     begin
       if (LT.Nodes[LKid].Kind = nkRoutine) and IsOperator(LKid) then
-        EmitAtToken(LM, LKid, LT.Nodes[LKid].FirstToken, 'E2123', SE2123);
+        EmitAtToken(LM, LKid, LT.Nodes[LKid].FirstToken, 'E2123', SE2123)
+      // An object takes no `published` and no `automated` section (11.2.1).
+      else if (LT.Nodes[LKid].Kind = nkVisibility) and
+         (LT.Nodes[AStruct].Kind = nkObjectType) then
+        case LT.Nodes[LKid].Aux of
+          4: EmitAtToken(LM, LKid, LT.Nodes[LKid].LastToken, 'E2184',
+               Format(SE2184, ['PUBLISHED']));
+          5: EmitAtToken(LM, LKid, LT.Nodes[LKid].LastToken, 'E2184',
+               Format(SE2184, ['AUTOMATED']));
+        end;
       LKid := LT.Nodes[LKid].NextSibling;
     end;
   end;

@@ -369,3 +369,124 @@ end.
 == p.dpr(7) W1074 Unknown custom attribute
 == p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
 == p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
+
+### r1_attr_plain_then_generic codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TA = class(TCustomAttribute) end;
+  TA<T> = class(TA) end;
+  TX = class
+    [TA]
+    F: Integer;
+  end;
+begin
+end.
+
+### r1_attr_generic_then_plain codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TA<T> = class(TCustomAttribute) end;
+  TA = class(TCustomAttribute) end;
+  TX = class
+    [TA]
+    F: Integer;
+  end;
+begin
+end.
+
+### r1_attr_generic_only codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TA<T> = class(TCustomAttribute) end;
+  TX = class
+    [TA]
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(5) W1074 Unknown custom attribute
+
+### r2_weak_alias_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TW = System.WeakAttribute;
+  TX = class
+    [TW]
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(6) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+
+### r2_weak_plain_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TX = class
+    [weak]
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(5) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+
+### r2_weak_alias_intf codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TW = System.WeakAttribute;
+  TX = class
+    [TW]
+    F: IInterface;
+  end;
+begin
+end.
+
+### r4_attr_class_dot_undeclared codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TK = class(TCustomAttribute) end;
+  TX = class
+    [TK.Undeclared]
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(5) E2029 ',' or ']' expected but '.' found
+
+### r4_attr_unit_dot_known codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+uses System.Classes;
+type
+  TX = class
+    [System.Classes.TComponent]
+    F: Integer;
+    [TComponent.Undeclared]
+    G: Integer;
+  end;
+begin
+end.
+== p.dpr(5) E2010 Incompatible types: 'TComponent' and 'TCustomAttribute'
+== p.dpr(7) E2010 Incompatible types: 'TComponent' and 'TCustomAttribute'
+
+### r4_attr_nested_class codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TOuter = class
+  public type
+    TInner = class(TCustomAttribute) end;
+  end;
+  TX = class
+    [TOuter.TInner]
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(8) E2010 Incompatible types: 'TOuter' and 'TCustomAttribute'
