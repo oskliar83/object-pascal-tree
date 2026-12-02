@@ -16646,6 +16646,280 @@ var
     end;
   end;
 
+  // The symbol the reference N is bound to, this unit's or another's.
+  function BoundSym(N: Integer; out AMid, ASym: Integer): Boolean;
+  var
+    LExt: TPasExtRef;
+  begin
+    AMid := AId;
+    ASym := NIL_SYM;
+    if N <= High(LM.RefMap) then
+      ASym := LM.RefMap[N];
+    if (ASym = NIL_SYM) and LM.ExtRefMap.TryGetValue(N, LExt) then
+    begin
+      AMid := LExt.UnitId;
+      ASym := LExt.Sym;
+    end;
+    Result := (ASym <> NIL_SYM) and (AMid >= 0) and (AMid < FModels.Count);
+  end;
+
+  { 1.2.1 (dcc64 37.0, 2026-12-02): a unit or a program whose `uses` names
+    the module itself, compared by name without case - F2092 at the item,
+    naming the module as its header spells it. }
+  procedure CheckSelfUse;
+  var
+    LHeader, LIdx: Integer;
+    LOwn: string;
+  begin
+    if LM.UnitNameLower = '' then
+      Exit;
+    LOwn := LM.UnitNameLower;
+    LHeader := LM.Tree.Nodes[0].FirstChild;
+    if (LHeader <> NIL_NODE) and
+       SameText(StringReplace(LM.Tree.NodeText(LHeader), ' ', '',
+         [rfReplaceAll]), LOwn) then
+      LOwn := StringReplace(LM.Tree.NodeText(LHeader), ' ', '',
+        [rfReplaceAll]);
+    for LIdx := 0 to High(LM.UsesList) do
+      if (LM.UsesList[LIdx].NameNode <> NIL_NODE) and
+         SameText(LM.UsesList[LIdx].NameFull, LOwn) then
+        EmitAt(LM, LM.UsesList[LIdx].NameNode, 'F2092', Format('F2092 ' +
+          'Program or unit ''%s'' recursively uses itself', [LOwn]));
+  end;
+
+  { B.5.1 (dcc64 37.0, 2026-12-02): an integer literal whose VALUE is past
+    High(UInt64), in any radix - leading zeros and `_` separators count for
+    nothing. An `&` literal is not judged. }
+  function IntLitTooLarge(N: Integer): Boolean;
+  var
+    LTxt: string;
+    LMax: Integer;
+  begin
+    Result := False;
+    LTxt := LM.Tree.NodeText(N);
+    if Pos('_', LTxt) > 0 then
+      LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
+    if LTxt = '' then
+      Exit;
+    case LTxt[1] of
+      '$':
+        LMax := 16;
+      '%':
+        LMax := 64;
+      '0'..'9':
+        LMax := 20;
+    else
+      Exit;
+    end;
+    if not CharInSet(LTxt[1], ['0'..'9']) then
+      Delete(LTxt, 1, 1);
+    while (Length(LTxt) > 1) and (LTxt[1] = '0') do
+      Delete(LTxt, 1, 1);
+    if Length(LTxt) <> LMax then
+      Exit(Length(LTxt) > LMax);
+    Result := (LMax = 20) and (LTxt > '18446744073709551615');
+  end;
+
+  { 11.5 (dcc64 37.0, 2026-12-02): the second argument of `New(P, X)`,
+    `P := New(PT, X)` and `Dispose(P, X)` over a pointer to an `object` type
+    names a constructor of it (E2079 otherwise) or a destructor (E2080); a
+    name that is no member of the object is E2601 / E2602. At the argument.
+    A pointer to a record or another type is left. }
+  procedure CheckNewDispose(ACall: Integer);
+  var
+    LCallee, LPtr, LArg, LName, LMid, LSym, LCtx: Integer;
+    LNew: Boolean;
+    LObjX: TSemaXType;
+    LDefM: TPasSemaModel;
+  begin
+    LCallee := LM.Tree.Nodes[ACall].FirstChild;
+    if (LCallee = NIL_NODE) or (KindOf(LCallee) <> nkIdent) then
+      Exit;
+    if LM.Tree.NodeTextEquals(LCallee, 'New') then
+      LNew := True
+    else if LM.Tree.NodeTextEquals(LCallee, 'Dispose') then
+      LNew := False
+    else
+      Exit;
+    if not BoundSym(LCallee, LMid, LSym) or
+       not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
+      Exit;
+    LPtr := LM.Tree.Nodes[LCallee].NextSibling;
+    if LPtr = NIL_NODE then
+      Exit;
+    LArg := LM.Tree.Nodes[LPtr].NextSibling;
+    if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) then
+      Exit;
+    LName := LArg;
+    if KindOf(LName) = nkCall then
+      LName := LM.Tree.Nodes[LName].FirstChild;
+    if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) then
+      Exit;
+    LObjX := WithTargetTypeX(AId, LPtr);
+    if not XValid(LObjX) then
+      Exit;
+    LObjX := PointeeX(CanonTypeX(LObjX));
+    if not XValid(LObjX) then
+      Exit;
+    LObjX := CanonTypeX(LObjX);
+    var LDef := DefOf(LObjX, LDefM);
+    if (LDef = NIL_NODE) or (LDefM.Tree.Nodes[LDef].Kind <> nkObjectType) then
+      Exit;
+    // Looked up in the object alone, never in the caller's scope (a global
+    // routine of the name takes no part).
+    if FindMemberX(AId, LObjX, LM.Tree.NodeNameLower(LName), LMid, LSym,
+      LCtx, 0, False, False, LM.Tree.Nodes[LName].FirstToken) then
+    begin
+      case FModels[LMid].Symbols[LSym].Kind of
+        skRoutine:
+          if LNew and
+             (FModels[LMid].RoutineHead(LSym) <> rhConstructor) then
+            EmitAt(LM, LName, 'E2079', 'E2079 Procedure NEW needs ' +
+              'constructor')
+          else if not LNew and
+             (FModels[LMid].RoutineHead(LSym) <> rhDestructor) then
+            EmitAt(LM, LName, 'E2080', 'E2080 Procedure DISPOSE needs ' +
+              'destructor');
+        skField:
+          if LNew then
+            EmitAt(LM, LName, 'E2079', 'E2079 Procedure NEW needs ' +
+              'constructor');
+      end;
+    end
+    else
+    begin
+      if LNew then
+        EmitAt(LM, LName, 'E2601', Format('E2601 Procedure NEW needs ' +
+          'constructor identifier of ''%s'', but undeclared identifier ' +
+          '''%s'' found', [DccTypeName(LObjX, True),
+          LM.Tree.NodeText(LName)]))
+      else
+        EmitAt(LM, LName, 'E2602', Format('E2602 Procedure DISPOSE needs ' +
+          'destructor identifier of ''%s'', but undeclared identifier ' +
+          '''%s'' found', [DccTypeName(LObjX, True),
+          LM.Tree.NodeText(LName)]));
+    end;
+  end;
+
+  { 6.3.3 (dcc64 37.0, 2026-12-02): an instance constructor named through
+    Self - bare, or as `Self.Create` - in a method that is no constructor,
+    or in a routine nested in a constructor or an anonymous method written
+    in one, is E2382. A class method's (a static one is E2382 too, not
+    judged), one under `with` and one after `inherited` are left. }
+  procedure CheckSelfCtor(N: Integer);
+  var
+    LMid, LSym, LCur, LTop, LRn: Integer;
+    LCross, LBody, LClassSide: Boolean;
+    LPar: Integer;
+  begin
+    if nfName in LM.Tree.Nodes[N].Flags then
+      Exit;
+    LPar := LM.Tree.Nodes[N].Parent;
+    if LPar = NIL_NODE then
+      Exit;
+    // `inherited Create()`: the call stands under the nkInherited.
+    if (KindOf(LPar) = nkCall) and (LM.Tree.Nodes[LPar].FirstChild = N) and
+       (LM.Tree.Nodes[LPar].Parent <> NIL_NODE) and
+       (KindOf(LM.Tree.Nodes[LPar].Parent) = nkInherited) then
+      Exit;
+    case KindOf(LPar) of
+      nkInherited:
+        Exit;
+      nkMember:
+        begin
+          var LLeft := LM.Tree.Nodes[LPar].FirstChild;
+          if (LM.Tree.LastChild(LPar) <> N) or (LLeft = NIL_NODE) or
+             (KindOf(LLeft) <> nkIdent) or
+             not LM.Tree.NodeTextEquals(LLeft, 'Self') then
+            Exit;
+          var LUp := LM.Tree.Nodes[LPar].Parent;
+          if (LUp <> NIL_NODE) and (KindOf(LUp) = nkMember) and
+             (LM.Tree.Nodes[LUp].FirstChild = LPar) then
+            Exit;   // `Self.Create.X`
+          // A member after a dot is bound by the later typing pass: look it
+          // up in Self's type, every overload of the name a constructor.
+          if not BoundSym(N, LMid, LSym) then
+          begin
+            var LSelfX := WithTargetTypeX(AId, LLeft);
+            var LCtx: Integer;
+            if not XValid(LSelfX) or not FindMemberX(AId, LSelfX,
+              LM.Tree.NodeNameLower(N), LMid, LSym, LCtx, 0, False, False,
+              LM.Tree.Nodes[N].FirstToken) then
+              Exit;
+            var LOv := LSym;
+            while LOv <> NIL_SYM do
+            begin
+              if (FModels[LMid].Symbols[LOv].Kind <> skRoutine) or
+                 (FModels[LMid].RoutineHead(LOv) <> rhConstructor) then
+                Exit;
+              LOv := FModels[LMid].Symbols[LOv].NextOverload;
+            end;
+          end;
+        end;
+    else
+      if not BoundSym(N, LMid, LSym) then
+        Exit;
+    end;
+    if (FModels[LMid].Symbols[LSym].Kind <> skRoutine) or
+       (FModels[LMid].RoutineHead(LSym) <> rhConstructor) then
+      Exit;
+    LRn := RoutineNodeOf(FModels[LMid], LSym);
+    if (LRn = NIL_NODE) or (FModels[LMid].Tree.Nodes[LRn].Aux = 1) then
+      Exit;
+    LCross := False;
+    LBody := False;
+    LTop := NIL_NODE;
+    LCur := LM.Tree.Nodes[N].Parent;
+    while LCur <> NIL_NODE do
+    begin
+      case KindOf(LCur) of
+        nkWithStmt, nkAsmStmt:
+          Exit;
+        nkBlock:
+          LBody := True;
+        // The innermost routine or literal holds N in its body, not its
+        // heading; any routine around that one is crossed.
+        nkAnonMethod:
+          begin
+            if not LBody then
+              Exit;
+            LCross := True;
+          end;
+        nkRoutine:
+          begin
+            if not LBody then
+              Exit;
+            if LTop <> NIL_NODE then
+              LCross := True;
+            LTop := LCur;
+          end;
+      end;
+      LCur := LM.Tree.Nodes[LCur].Parent;
+    end;
+    if LTop = NIL_NODE then
+      Exit;
+    // The outermost routine is a method's implementation.
+    var LNames := 0;
+    var LC := LM.Tree.Nodes[LTop].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      if (KindOf(LC) = nkIdent) and (nfName in LM.Tree.Nodes[LC].Flags) then
+        Inc(LNames);
+      LC := LM.Tree.Nodes[LC].NextSibling;
+    end;
+    if LNames < 2 then
+      Exit;
+    var LHead := RoutineHeadWord(LTop, LClassSide);
+    if LClassSide then
+      Exit;
+    if (LHead = 'constructor') and not LCross then
+      Exit;
+    if (LHead = 'procedure') or (LHead = 'function') or
+       (LHead = 'destructor') or (LHead = 'constructor') then
+      EmitAt(LM, N, 'E2382', 'E2382 Cannot call constructors using ' +
+        'instance variables');
+  end;
+
 var
   LNode: Integer;
 begin
@@ -16758,8 +17032,18 @@ begin
       nkExportsItem:
         if LResolved then
           CheckExportsItem(LNode);
+      nkIdent:
+        if LResolved then
+          CheckSelfCtor(LNode);
+      nkCall:
+        if LResolved then
+          CheckNewDispose(LNode);
+      nkIntLit:
+        if IntLitTooLarge(LNode) then
+          EmitAt(LM, LNode, 'E2102', 'E2102 Integer constant too large');
     end;
   CheckUsesCycle;
+  CheckSelfUse;
 end;
 
 { FIntfScc: Tarjan's components over the INTERFACE `uses` edges of every

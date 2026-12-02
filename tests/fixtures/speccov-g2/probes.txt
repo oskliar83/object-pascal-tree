@@ -10547,3 +10547,29 @@ begin
   const J: Integer := 6;
 end.
 == M.dpr(3) E2029 '=' expected but ':=' found
+
+### c2_int_uint64_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := 18446744073709551616;
+end.
+== M.dpr(4) E2102 Integer constant too large
+
+### c2_int_hex_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := $1FFFFFFFFFFFFFFFF;
+end.
+== M.dpr(4) E2102 Integer constant too large
+
+### c2_enum_explicit_over64 rtl
+@@ M.dpr
+program M;
+type TE = (a = $10000000000000000);
+begin
+end.
+== M.dpr(2) E2102 Integer constant too large

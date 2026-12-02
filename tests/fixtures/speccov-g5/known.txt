@@ -343,39 +343,6 @@ end.
 == p.dpr(7) E2169 Field definition not allowed after methods or properties
 == p.dpr(8) E2029 Type expected but 'END' found
 
-### c11_obj_new_not_ctor
-@@ p.dpr
-program prg;
-type
-  PO = ^TO1;
-  TO1 = object
-    procedure Init;
-  end;
-procedure TO1.Init; begin end;
-var P: PO;
-begin
-  New(P, Nope1);
-end.
-=~ p.dpr(10) E2601 Procedure NEW needs constructor identifier of 'TO1', but undeclared identifier 'Nope1' found
-
-### c11_obj_dispose_not_dtor
-@@ p.dpr
-program prg;
-type
-  PO = ^TO1;
-  TO1 = object
-    constructor Init;
-    procedure Done;
-  end;
-constructor TO1.Init; begin end;
-procedure TO1.Done; begin end;
-var P: PO;
-begin
-  New(P, Init);
-  Dispose(P, Done);
-end.
-=~ p.dpr(13) E2080 Procedure DISPOSE needs destructor
-
 ### c11_obj_new_record_ptr
 @@ p.dpr
 program prg;

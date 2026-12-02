@@ -390,8 +390,6 @@ const A = 18446744073709551615; B = $FFFFFFFFFFFFFFFF; C = 9223372036854775808;
 {$IF A = B}const M1 = 1;{$ENDIF}
 
 ### int-too-large
-known: semerr
-bug: 11-literal-range-errors
 visible: ?
 dcc: E2102
 ---

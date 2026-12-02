@@ -21510,3 +21510,390 @@ end.
 == p.dpr(6) E2140 Duplicate message method index
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.H1'
 == p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.H2'
+### cov2_selfctor_k1 all
+@@ p.dpr
+program prg;
+type TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; destructor Destroy; override; class procedure CM; end;
+constructor TC.Create; begin Create(1); end;
+constructor TC.Create(X: Integer);
+  procedure N; begin Create; end;
+begin
+  inherited Create;
+end;
+procedure TC.M; begin Self.Create; end;
+destructor TC.Destroy; begin Create; inherited; end;
+class procedure TC.CM; begin Create; Create(2); end;
+begin
+end.
+== p.dpr(5) E2382 Cannot call constructors using instance variables
+== p.dpr(9) E2382 Cannot call constructors using instance variables
+== p.dpr(10) E2382 Cannot call constructors using instance variables
+
+### cov2_selfctor_k2
+@@ p.dpr
+program prg;
+type TC = class constructor Create; procedure M; end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var O: TC;
+begin
+  O := TC.Create;
+  O.Create;
+end;
+begin
+end.
+
+### cov2_selfctor_k4
+@@ p.dpr
+program prg;
+type
+  TB = class constructor Create(A: Integer); end;
+  TC = class(TB) procedure M; end;
+constructor TB.Create(A: Integer); begin end;
+procedure TC.M;
+begin
+  Create(1);
+end;
+begin
+end.
+== p.dpr(8) E2382 Cannot call constructors using instance variables
+
+### cov2_selfctor_k5
+@@ p.dpr
+program prg;
+type
+  TC = class constructor Create; procedure M; end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var X: TObject;
+begin
+  X := Create;
+end;
+begin
+end.
+== p.dpr(8) E2382 Cannot call constructors using instance variables
+
+### cov2_selfctor_k6 all
+@@ p.dpr
+program prg;
+type
+  TR = record constructor Create(A: Integer); procedure M; end;
+constructor TR.Create(A: Integer); begin end;
+procedure TR.M;
+begin
+  Create(1);
+  Self.Create(2);
+end;
+begin
+end.
+== p.dpr(7) E2382 Cannot call constructors using instance variables
+== p.dpr(8) E2382 Cannot call constructors using instance variables
+
+### cov2_selfctor_k8
+@@ p.dpr
+program prg;
+uses System.SysUtils;
+type TC = class constructor Create; procedure M; end;
+constructor TC.Create;
+var P: TProc;
+begin
+  P := procedure begin Create; end;
+end;
+procedure TC.M;
+begin
+  inherited Create;
+end;
+begin
+end.
+== p.dpr(7) E2382 Cannot call constructors using instance variables
+
+### cov2_selfctor_k9
+@@ p.dpr
+program prg;
+type
+  TB = class constructor Create; end;
+  TC = class(TB) procedure M; procedure Create(X: Integer); overload; end;
+constructor TB.Create; begin end;
+procedure TC.Create(X: Integer); begin end;
+procedure TC.M;
+begin
+  Create(1);
+end;
+begin
+end.
+
+### cov2_bigint_i1 all
+@@ p.dpr
+program prg;
+var U: UInt64;
+begin
+  U := 18446744073709551616;
+  U := $10000000000000000;
+  U := $00000000000000000001;
+  U := 000000000000000000000000001;
+  U := %11111111111111111111111111111111111111111111111111111111111111111;
+  U := 18446744073709551615;
+  U := 1_8446744073709551616;
+end.
+== p.dpr(4) E2102 Integer constant too large
+== p.dpr(5) E2102 Integer constant too large
+== p.dpr(8) E2102 Integer constant too large
+== p.dpr(10) E2102 Integer constant too large
+
+### cov2_bigint_i2
+@@ p.dpr
+program prg;
+const C = 99999999999999999999 + 1;
+type TS = 0..99999999999999999999;
+begin
+end.
+== p.dpr(2) E2102 Integer constant too large
+== p.dpr(2) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(3) E2102 Integer constant too large
+== p.dpr(3) W1012 Constant expression violates subrange bounds
+== p.dpr(3) E2011 Low bound exceeds high bound
+
+### cov2_bigint_i3
+@@ p.dpr
+program prg;
+var D: Double;
+begin
+  D := 99999999999999999999.0;
+  D := 99999999999999999999e0;
+  D := -99999999999999999999;
+end.
+== p.dpr(6) E2102 Integer constant too large
+== p.dpr(6) E2099 Overflow in conversion or arithmetic operation
+
+### cov2_newdisp_o1 all
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    procedure Proc;
+    destructor Done;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.Proc; begin end;
+destructor TO1.Done; begin end;
+var P: PO;
+begin
+  New(P, Proc);
+  New(P, Done);
+  New(P, Init);
+  Dispose(P, Init);
+  Dispose(P, Proc);
+  Dispose(P, Nope);
+  Dispose(P, Done);
+  P := New(PO, Proc);
+end.
+== p.dpr(14) E2079 Procedure NEW needs constructor
+== p.dpr(15) E2079 Procedure NEW needs constructor
+== p.dpr(17) E2080 Procedure DISPOSE needs destructor
+== p.dpr(18) E2080 Procedure DISPOSE needs destructor
+== p.dpr(19) E2602 Procedure DISPOSE needs destructor identifier of 'TO1', but undeclared identifier 'Nope' found
+== p.dpr(21) E2079 Procedure NEW needs constructor
+
+### cov2_newdisp_o3
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    destructor Done;
+  end;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+procedure Init; begin end;
+var P: PO;
+begin
+  New(P, Init);
+  Dispose(P, Done);
+  P := New(PO, Init);
+  Dispose(P, Done);
+end.
+
+### cov2_newdisp_r2 all
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    destructor Done;
+    X: Integer;
+  end;
+  TO2 = object(TO1)
+  end;
+  PO2 = ^TO2;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var P: PO2;
+begin
+  New(P, Init);
+  New(P, X);
+  Dispose(P, Done);
+end.
+== p.dpr(7) E2169 Field definition not allowed after methods or properties
+== p.dpr(17) E2079 Procedure NEW needs constructor
+
+### cov2_newdisp_x1 all
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    procedure Proc;
+    destructor Done;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.Proc; begin end;
+destructor TO1.Done; begin end;
+var P: PO;
+begin
+  New(
+    P,
+    Proc
+    );
+  Dispose(
+    P,
+    Nope
+    );
+  New(
+    P,
+    Nope
+    );
+end.
+== p.dpr(16) E2079 Procedure NEW needs constructor
+== p.dpr(20) E2602 Procedure DISPOSE needs destructor identifier of 'TO1', but undeclared identifier 'Nope' found
+== p.dpr(24) E2601 Procedure NEW needs constructor identifier of 'TO1', but undeclared identifier 'Nope' found
+
+### cov2_selfuse_f2
+@@ p.dpr
+program pg;
+uses pg;
+begin
+end.
+== p.dpr(2) F2092 Program or unit 'pg' recursively uses itself
+
+### cov2_selfuse_f3
+@@ p.dpr
+program pg;
+uses a.b;
+begin
+end.
+@@ a.b.pas
+unit a.b;
+interface
+implementation
+uses a.b;
+end.
+== a.b.pas(4) F2092 Program or unit 'a.b' recursively uses itself
+
+### cov2_selfuse_f5
+@@ p.dpr
+program u;
+uses u in 'u.pas';
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+end.
+== p.dpr(2) F2092 Program or unit 'u' recursively uses itself
+
+### cov2_selfuse_f6
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses System.SysUtils, System.Classes,
+  u;
+implementation
+end.
+== u.pas(4) F2092 Program or unit 'u' recursively uses itself
+
+### cov2_selfuse_g1
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+uses u;
+end.
+== u.pas(4) F2092 Program or unit 'u' recursively uses itself
+
+### cov2_selfuse_g2
+@@ p.dpr
+program pg;
+uses a.b;
+begin
+end.
+@@ a.b.pas
+unit a.b;
+interface
+uses a.b;
+implementation
+end.
+== a.b.pas(3) F2092 Program or unit 'a.b' recursively uses itself
+
+### c11_obj_new_not_ctor
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    procedure Init;
+  end;
+procedure TO1.Init; begin end;
+var P: PO;
+begin
+  New(P, Nope1);
+end.
+== p.dpr(10) E2601 Procedure NEW needs constructor identifier of 'TO1', but undeclared identifier 'Nope1' found
+
+### c11_obj_dispose_not_dtor
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    procedure Done;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.Done; begin end;
+var P: PO;
+begin
+  New(P, Init);
+  Dispose(P, Done);
+end.
+== p.dpr(13) E2080 Procedure DISPOSE needs destructor
+### cov2_selfctor_k11
+@@ p.dpr
+program prg;
+type
+  TB = class constructor Create; end;
+  TC = class(TB) procedure M; end;
+constructor TB.Create; begin end;
+procedure TC.M;
+begin
+  inherited Create();
+  inherited Create;
+end;
+begin
+end.
+

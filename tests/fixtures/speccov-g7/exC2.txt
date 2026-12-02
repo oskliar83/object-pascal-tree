@@ -90,3 +90,33 @@ end.
 var G1: Integer;
 
 == a.inc(1) E2004 Identifier redeclared: 'G1'
+
+### n_f2092_self_use codes=F2092,F2063,E2003 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses u;
+implementation
+end.
+
+== u.pas(3) F2092 Program or unit 'u' recursively uses itself
+
+### n_f2092_impl_self_use codes=F2092,F2063,E2003 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+uses u;
+end.
+
+== u.pas(4) F2092 Program or unit 'u' recursively uses itself
