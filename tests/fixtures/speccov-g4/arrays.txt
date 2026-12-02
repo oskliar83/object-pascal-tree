@@ -3777,3 +3777,28 @@ const A: array[0..1] of Integer = (1, 2,);
 begin
 end.
 == a07h_typed_const_ok.dpr(2) E2029 Expression expected but ')' found
+
+### a01b_decl_errors
+@@ a01b_decl_errors.dpr
+program a01b_decl_errors;
+type T = array[3..1] of Integer;
+begin
+end.
+== a01b_decl_errors.dpr(2) E2011 Low bound exceeds high bound
+
+### a01k_decl_0
+@@ a01k_decl_0.dpr
+program a01k_decl_0;
+type T = array[0..-1] of Integer;
+var A: T;
+begin
+end.
+== a01k_decl_0.dpr(2) E2011 Low bound exceeds high bound
+
+### a01t_decl_bool
+@@ a01t_decl_bool.dpr
+program a01t_decl_bool;
+type T = array[False..True] of Integer; U = array[True..False] of Integer;
+begin
+end.
+== a01t_decl_bool.dpr(2) E2011 Low bound exceeds high bound

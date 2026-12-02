@@ -52,14 +52,6 @@ begin
 end.
 =~ a01_static_45.dpr(7) E1012 Constant expression violates subrange bounds
 
-### a01b_decl_errors
-@@ a01b_decl_errors.dpr
-program a01b_decl_errors;
-type T = array[3..1] of Integer;
-begin
-end.
-=~ a01b_decl_errors.dpr(2) E2011 Low bound exceeds high bound
-
 ### a01c_decl_real
 @@ a01c_decl_real.dpr
 program a01c_decl_real;
@@ -69,23 +61,6 @@ end.
 =~ a01c_decl_real.dpr(2) E2029 Type expected but real constant found
 =~ a01c_decl_real.dpr(2) E2029 '(' expected but ';' found
 =~ a01c_decl_real.dpr(3) E2066 Missing operator or semicolon
-
-### a01k_decl_0
-@@ a01k_decl_0.dpr
-program a01k_decl_0;
-type T = array[0..-1] of Integer;
-var A: T;
-begin
-end.
-=~ a01k_decl_0.dpr(2) E2011 Low bound exceeds high bound
-
-### a01t_decl_bool
-@@ a01t_decl_bool.dpr
-program a01t_decl_bool;
-type T = array[False..True] of Integer; U = array[True..False] of Integer;
-begin
-end.
-=~ a01t_decl_bool.dpr(2) E2011 Low bound exceeds high bound
 
 ### a01u_decl_inline_record
 @@ a01u_decl_inline_record.dpr
@@ -2163,15 +2138,6 @@ end.
 =~ p03_nil_51.dpr(4) E2064 Left side cannot be assigned to
 !! p03_nil_51.dpr(4) W1036
 
-### p03_nil_52
-@@ p03_nil_52.dpr
-program p03_nil_52;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  nil;
-end.
-=~ p03_nil_52.dpr(4) E2014 Statement expected, but expression of type 'Pointer' found
-
 ### p04_new_dispose_04
 @@ p04_new_dispose_04.dpr
 program p04_new_dispose_04;
@@ -3835,74 +3801,6 @@ begin
 end.
 =~ r05_methods_12.dpr(29) E2035 Not enough actual parameters
 
-### r05_methods_15
-@@ r05_methods_15.dpr
-program r05_methods_15;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  TR.SetX(1);
-end.
-=~ r05_methods_15.dpr(29) E2076 This form of method call only allowed for class methods or constructor
-
-### r05_methods_16
-@@ r05_methods_16.dpr
-program r05_methods_16;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  I := TR.GetX;
-end.
-=~ r05_methods_16.dpr(29) E2076 This form of method call only allowed for class methods or constructor
-
 ### r05_methods_26
 @@ r05_methods_26.dpr
 program r05_methods_26;
@@ -3936,40 +3834,6 @@ begin
   I := R.Idx;
 end.
 =~ r05_methods_26.dpr(29) E2029 '[' expected but ';' found
-
-### r05_methods_36
-@@ r05_methods_36.dpr
-program r05_methods_36;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  I := TR.Y;
-end.
-=~ r05_methods_36.dpr(29) E2233 Property 'Y' inaccessible here
 
 ### r05_methods_37
 @@ r05_methods_37.dpr

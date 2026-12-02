@@ -24,38 +24,6 @@ end.
 =~ M.dpr(4) E2102 Integer constant too large
 !! M.dpr(4) H2077
 
-### c2_bool_cond_set rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  if S then ;
-end.
-=~ M.dpr(4) E2012 Type of expression must be BOOLEAN
-
-### c2_bool_cond_array rtl
-@@ M.dpr
-program M;
-var A: array[0..1] of Boolean;
-begin
-  if A then ;
-end.
-=~ M.dpr(4) E2012 Type of expression must be BOOLEAN
-
-### c2_bool_cond_record_implicit_int rtl
-@@ M.dpr
-program M;
-type
-  TR = record
-    class operator Implicit(const A: TR): Integer;
-  end;
-class operator TR.Implicit(const A: TR): Integer; begin Result := 1; end;
-var R: TR;
-begin
-  if R then ;
-end.
-=~ M.dpr(9) E2012 Type of expression must be BOOLEAN
-
 ### c2_bool_overload_ambiguous rtl
 @@ M.dpr
 program M;
@@ -184,14 +152,6 @@ end.
 =~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
 !! M.dpr(5) W1036
 
-### c2_enum_subrange_reversed rtl
-@@ M.dpr
-program M;
-type TE = (a, b, c, d); TS = c..b;
-begin
-end.
-=~ M.dpr(2) E2011 Low bound exceeds high bound
-
 ### c2_enum_typed_const_array rtl
 @@ M.dpr
 program M;
@@ -211,14 +171,6 @@ const N: array[TE] of string = ('A', 'B', 'C');
 begin
 end.
 =~ M.dpr(3) E2072 Number of elements (3) differs from declaration (2)
-
-### c2_sub_reversed rtl
-@@ M.dpr
-program M;
-type TD = 5..1;
-begin
-end.
-=~ M.dpr(2) E2011 Low bound exceeds high bound
 
 ### c2_sub_real rtl
 @@ M.dpr
@@ -291,14 +243,6 @@ begin
 end.
 =~ M.dpr(2) W1012 Constant expression violates subrange bounds
 
-### c2_sub_bool rtl
-@@ M.dpr
-program M;
-type TB = False..True; TC = True..False;
-begin
-end.
-=~ M.dpr(2) E2011 Low bound exceeds high bound
-
 ### c2_sub_inc_overflow rtl
 @@ M.dpr
 program M;
@@ -369,15 +313,6 @@ var S: set of TObject;
 begin
 end.
 =~ M.dpr(2) E2001 Ordinal type required
-!! M.dpr(2) H2164
-
-### c2_set_of_subrange_reverse rtl
-@@ M.dpr
-program M;
-var S: set of 9..0;
-begin
-end.
-=~ M.dpr(2) E2011 Low bound exceeds high bound
 !! M.dpr(2) H2164
 
 ### c2_set_literal_wrong_type rtl
@@ -3346,20 +3281,6 @@ end.
 !! M.dpr(4) H2077
 !! M.dpr(4) W1036
 
-### c4_as_member rtl
-@@ M.dpr
-program M;
-type C = class F: Integer; end;
-var O: TObject; I: Integer;
-begin
-  I := (O as C).F;
-  I := O as C.F;
-end.
-=~ M.dpr(6) E2096 Method identifier expected
-!! M.dpr(5) H2077
-!! M.dpr(5) W1036
-!! M.dpr(6) H2077
-
 ### c4_as_lhs rtl
 @@ M.dpr
 program M;
@@ -3369,32 +3290,6 @@ begin
 end.
 =~ M.dpr(4) E2064 Left side cannot be assigned to
 !! M.dpr(4) W1036
-
-### c4_as_with_call rtl
-@@ M.dpr
-program M;
-type C = class procedure M; end;
-procedure C.M; begin end;
-var O: TObject;
-begin
-  (O as C).M;
-  O as C.M;
-end.
-=~ M.dpr(7) E2076 This form of method call only allowed for class methods or constructor
-!! M.dpr(6) W1036
-
-### c4_nameof_basic rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  Writeln(NameOf(I));
-  Writeln(NameOf(Writeln));
-  Writeln(NameOf(Integer));
-  Writeln(NameOf(TObject.ClassName));
-end.
-=~ M.dpr(7) E2372 Identifier expected
-!! M.dpr(2) H2164
 
 ### c4_nameof_expr rtl
 @@ M.dpr
@@ -3406,8 +3301,8 @@ begin
   Writeln(NameOf('a'));
 end.
 =~ M.dpr(4) E2029 ')' expected but '+' found
-!! M.dpr(2) H2164
-!! M.dpr(4) W1036
+!! M.dpr(5) E2372
+!! M.dpr(6) E2372
 
 ### c4_nameof_no_arg rtl
 @@ M.dpr
@@ -3439,20 +3334,9 @@ begin
   Writeln(NameOf(R.F));
   Writeln(NameOf(V.G));
 end.
-=~ M.dpr(5) E2372 Identifier expected
-=~ M.dpr(6) E2096 Method identifier expected
+== M.dpr(5) E2372 Identifier expected
+== M.dpr(6) E2096 Method identifier expected
 =~ M.dpr(7) E2003 Undeclared identifier: 'G'
-!! M.dpr(3) H2164
-
-### c4_nameof_call rtl
-@@ M.dpr
-program M;
-function F: Integer; begin Result := 1; end;
-begin
-  Writeln(NameOf(F));
-  Writeln(NameOf(F()));
-end.
-=~ M.dpr(5) E2372 Identifier expected
 
 ### c4_nameof_qualified rtl
 @@ M.dpr
@@ -3940,24 +3824,6 @@ end.
 == M.dpr(3) E2025 Procedure cannot have a result type
 =~ M.dpr(6) E2008 Incompatible types
 
-### c4_intr_typeinfo rtl
-@@ M.dpr
-program M;
-var P: Pointer; I: Integer;
-begin
-  P := TypeInfo(Integer); P := TypeInfo(TObject); P := TypeInfo(string);
-  P := TypeInfo(I);
-  P := TypeInfo(5);
-  P := TypeInfo(Pointer);
-end.
-=~ M.dpr(5) E2133 TYPEINFO standard function expects a type identifier
-=~ M.dpr(6) E2133 TYPEINFO standard function expects a type identifier
-!! M.dpr(2) H2164
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-!! M.dpr(7) H2077
-
 ### c4_intr_default rtl
 @@ M.dpr
 program M;
@@ -3969,11 +3835,10 @@ begin
   I := Default(5);
   I := Default(string);
 end.
-=~ M.dpr(5) E2537 DEFAULT standard function expects a type identifier
+== M.dpr(5) E2537 DEFAULT standard function expects a type identifier
 =~ M.dpr(6) E2029 '(' expected but ';' found
-=~ M.dpr(7) E2537 DEFAULT standard function expects a type identifier
+== M.dpr(7) E2537 DEFAULT standard function expects a type identifier
 == M.dpr(8) E2010 Incompatible types: 'Integer' and 'string'
-!! M.dpr(5) E2010
 
 ### c4_intr_concat_str rtl
 @@ M.dpr

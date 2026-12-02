@@ -664,7 +664,7 @@ begin
   Writeln(TFoo.ClassName);
   Writeln(TFoo.InheritsFrom(TObject));
 end.
-=~ P.dpr(8) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(8) E2076 This form of method call only allowed for class methods or constructor
 
 ### s1521_classref_of_interface
 @@ P.dpr

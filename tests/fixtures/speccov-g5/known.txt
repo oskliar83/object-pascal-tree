@@ -334,30 +334,6 @@ begin
 end.
 =~ p.dpr(12) E2007 Constant or type identifier expected
 
-### c11_ctor_via_type_instance_method
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M;
-  end;
-procedure TA.M; begin end;
-begin
-  TA.M;
-end.
-=~ p.dpr(8) E2076 This form of method call only allowed for class methods or constructor
-
-### c11_ctor_via_type_destroy
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-begin
-  TA.Destroy;
-end.
-=~ p.dpr(6) E2076 This form of method call only allowed for class methods or constructor
-
 ### c11_self_class_method_instance_member
 @@ p.dpr
 program prg;

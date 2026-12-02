@@ -5641,3 +5641,12 @@ type T = file Integer;
 begin
 end.
 == p07d_file_syntax.dpr(2) E1030 Invalid compiler directive: 'Integer'
+
+### p03_nil_52
+@@ p03_nil_52.dpr
+program p03_nil_52;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  nil;
+end.
+== p03_nil_52.dpr(4) E2014 Statement expected, but expression of type 'Pointer' found
