@@ -16021,3 +16021,235 @@ function F: Integer;
 implementation
 function F; external 'k.dll';
 end.
+
+; family 5: empty lists and a separator with nothing after it
+
+### f5_arr_empty
+@@ p.dpr
+program prog;
+var A: array[] of Integer;
+begin
+end.
+== p.dpr(2) E2029 Type expected but ']' found
+== p.dpr(2) E2100 Data type too large: exceeds 2 GB
+
+### f5_arr_trail
+@@ p.dpr
+program prog;
+var A: array[0..1, ] of Integer;
+begin
+end.
+== p.dpr(2) E2029 Type expected but ']' found
+== p.dpr(2) E2100 Data type too large: exceeds 2 GB
+
+### f5_const_trail
+@@ p.dpr
+program prog;
+const A: array[0..1] of Integer = (1, 2,);
+begin
+end.
+== p.dpr(2) E2029 Expression expected but ')' found
+
+### f5_enum_trail
+@@ p.dpr
+program prog;
+type E = (a, b, );
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ')' found
+
+### f5_enum_empty
+@@ p.dpr
+program prog;
+type E = ();
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ')' found
+
+### f5_targs_trail
+@@ p.dpr
+program prog;
+type TG<T, U> = record end; TX = TG<Integer, >;
+begin
+end.
+== p.dpr(2) E2029 Type expected but '>' found
+== p.dpr(3) E2029 ';' expected but 'BEGIN' found
+
+### f5_tparams_trail
+@@ p.dpr
+program prog;
+type TG<T, > = record end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but '>' found
+
+### f5_params_trail
+@@ p.dpr
+program prog;
+procedure P(A: Integer;); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ')' found
+
+### f5_params_empty_semi
+@@ p.dpr
+program prog;
+procedure P(;); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ';' found
+
+### f5_case_empty
+@@ p.dpr
+program prog;
+var K: Integer;
+begin
+  case K of
+  end;
+end.
+== p.dpr(5) E2029 Expression expected but 'END' found
+
+### f5_exit2
+@@ p.dpr
+program prog;
+function F: Integer; begin Exit(1, 2); end;
+begin
+end.
+== p.dpr(2) E2029 ')' expected but ',' found
+
+### f5_label_nocomma
+@@ p.dpr
+program prog;
+procedure P; label A B; begin end;
+begin
+end.
+== p.dpr(2) E2029 ',' or ';' expected but identifier 'B' found
+
+### f5_label_trail
+@@ p.dpr
+program prog;
+procedure P; label A, ; begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier or number expected but ';' found
+
+### f5_uses_trail
+@@ p.dpr
+program prog;
+uses SysUtils, ;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ';' found
+
+### f5_rec_const_trail
+@@ p.dpr
+program prog;
+type R = record A, B: Integer; end;
+const C: R = (A: 1; B: 2;);
+begin
+end.
+
+### f5_call_trail
+@@ p.dpr
+program prog;
+procedure Q(A, B: Integer); begin end;
+begin
+  Q(1, 2, );
+end.
+== p.dpr(4) E2034 Too many actual parameters
+
+### f5_var_trail
+@@ p.dpr
+program prog;
+var A, : Integer;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ':' found
+
+### f5_attr_trail
+@@ p.dpr
+program prog;
+type TA = class(TCustomAttribute) end; [TA, ] TB = class end;
+begin
+end.
+
+### f5_case_label_trail
+@@ p.dpr
+program prog;
+var K: Integer;
+begin
+  case K of 1, : ;
+  end;
+end.
+== p.dpr(4) E2029 Expression expected but ':' found
+== p.dpr(5) E2029 ',' or ':' expected but 'END' found
+
+### f5_with_trail
+@@ p.dpr
+program prog;
+var R: record A: Integer; end;
+begin
+  with R, do ;
+end.
+== p.dpr(4) E2029 Expression expected but 'DO' found
+== p.dpr(5) E2029 'DO' expected but 'END' found
+
+### f5_case_else_only
+@@ p.dpr
+program prog;
+var K: Integer;
+begin
+  case K of
+  else
+  end;
+end.
+== p.dpr(5) E2029 Expression expected but 'ELSE' found
+
+### f5_rec_empty
+@@ p.dpr
+program prog;
+type R = record A: Integer; end;
+const C: R = ();
+begin
+end.
+
+### f5_rec_comma
+@@ p.dpr
+program prog;
+type R = record A, B: Integer; end;
+const C: R = (A: 1, B: 2);
+begin
+end.
+== p.dpr(3) E2029 ')' expected but ',' found
+
+### f5_arr_semi
+@@ p.dpr
+program prog;
+const A: array[0..1] of Integer = (1; 2);
+begin
+end.
+== p.dpr(2) E2029 ')' expected but ';' found
+
+### f5_label_num
+@@ p.dpr
+program prog;
+procedure P; label 1 2; begin end;
+begin
+end.
+== p.dpr(2) E2029 ',' or ';' expected but number found
+
+### f5_enum_double
+@@ p.dpr
+program prog;
+type E = (a, , b);
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but ',' found
+
+### f5_arr_double
+@@ p.dpr
+program prog;
+var A: array[0..1, , 0..1] of Integer;
+begin
+end.
+== p.dpr(2) E2029 Type expected but ',' found

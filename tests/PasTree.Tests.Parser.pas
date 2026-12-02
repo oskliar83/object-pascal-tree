@@ -4689,7 +4689,7 @@ begin
     DiagListCase('2.2.4', 'SA A03: a group with no element after it',
       'program E2;'#13#10'type'#13#10'  TE = (e1, [Tag] );'#13#10 +
       'begin'#13#10'end.'#13#10,
-      '3:19 enum element expected; '),
+      '3:19 identifier expected, found ")"; '),
     // g6 M1 (6.2.7): a value parameter's names with no type after them are
     // one E2067; a name right after a name is read on as the next one.
     DiagListCase('6.2.7', 'SA M1: constref',

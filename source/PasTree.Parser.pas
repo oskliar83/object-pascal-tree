@@ -1565,10 +1565,13 @@ begin
         FB.Adopt(Result, ParseTypeArg)
       else
         FB.Adopt(Result, ParseTypeRef);
-      if CurKind = tkComma then
-        Next
-      else
+      if CurKind <> tkComma then
         Break;
+      Next;
+      // 16.3.1: a `,` is followed by a type - `TG<Integer, >` is `E2029
+      // Type expected but '>' found` at the `>` (dcc64 37.0).
+      if AtGenericClose then
+        ErrorFound('type');
     end;
   LeaveGuard;
   CloseGeneric('">"');
@@ -1974,7 +1977,17 @@ begin
   LNode := FB.AddNode(nkCaseStmt, NIL_NODE, FPos);
   Next;
   FB.Adopt(LNode, ParseExpression);
-  Expect(tkOf, '"of"');
+  // 5.3.2: a case statement has an arm - `case K of end` and `case K of
+  // else ... end` are `E2029 Expression expected but 'END' found` at the
+  // word (dcc64 37.0).
+  if CurKind = tkOf then
+  begin
+    Next;
+    if CurKind in [tkEnd, tkElse] then
+      ErrorFound('expression');
+  end
+  else
+    Expect(tkOf, '"of"');
   // An arm cannot start at a word that ends a statement list or starts a
   // section; and an arm that consumed nothing (a missing label before a
   // keyword the expression does not take, see FACTOR_KEEPS) ends the list
@@ -3189,6 +3202,11 @@ begin
   // 2.2.4: ( [attrs] name [= const], ... )
   Result := FB.AddNode(nkEnumType, NIL_NODE, FPos);
   Next; // (
+  // An enumerated type has an element, and a `,` is followed by one: `()`
+  // and `(a, b, )` are `E2029 Identifier expected but ')' found` at the `)`,
+  // which still closes the list (2.2.4; dcc64 37.0).
+  if CurKind = tkRParen then
+    ErrorFound('identifier');
   while not (CurKind in [tkRParen, tkEndOfFile]) do
   begin
     // `TRecno = Integer;` on its own line is the next declaration, not an
@@ -3212,10 +3230,11 @@ begin
     end
     else
     begin
-      // `(e1, )`, `(e1, [Tag])`: one E2029 at the `)`, which still closes
-      // the list (dcc64 37.0: `Identifier expected but ')' found` alone).
-      Error('enum element expected');
-      if CurKind <> tkRParen then
+      // `(e1, [Tag])`, `(a, , b)`: one E2029 at the token, which is
+      // consumed unless it closes the list or separates the next element
+      // (dcc64 37.0: `Identifier expected but ',' found` alone).
+      ErrorFound('identifier');
+      if not (CurKind in [tkRParen, tkComma]) then
         Next;
     end;
     if CurKind = tkEqual then
@@ -3225,10 +3244,11 @@ begin
     end;
     FB.SetLast(LValue, FPos - 1);
     FB.Adopt(Result, LValue);
-    if CurKind = tkComma then
-      Next
-    else
+    if CurKind <> tkComma then
       Break;
+    Next;
+    if CurKind = tkRParen then
+      ErrorFound('identifier');
   end;
   Expect(tkRParen, '")"');
   FB.SetLast(Result, FPos - 1);
@@ -3245,13 +3265,19 @@ begin
   if CurKind = tkLBracket then
   begin
     Next;
+    // 8.1.2: the brackets hold one index type or more, a `,` before each
+    // further one: `array[]` and `array[0..1, ]` are `E2029 Type expected
+    // but ']' found` at the `]` (dcc64 37.0).
+    if CurKind = tkRBracket then
+      ErrorFound('type');
     while not (CurKind in [tkRBracket, tkEndOfFile]) do
     begin
       FB.Adopt(Result, ParseTypeExpr);
-      if CurKind = tkComma then
-        Next
-      else
+      if CurKind <> tkComma then
         Break;
+      Next;
+      if CurKind = tkRBracket then
+        ErrorFound('type');
     end;
     Expect(tkRBracket, '"]"');
   end;
@@ -4243,10 +4269,13 @@ begin
     end;
     FB.SetLast(LParam, FPos - 1);
     FB.Adopt(Result, LParam);
-    if CurKind = tkSemicolon then
-      Next
-    else
+    if CurKind <> tkSemicolon then
       Break;
+    Next;
+    // 6.2: a `;` is followed by a parameter - `P(A: Integer;)` is `E2029
+    // Identifier expected but ')' found` at the bracket (dcc64 37.0).
+    if CurKind = AClose then
+      ErrorFound('identifier');
   end;
   Expect(AClose, 'closing bracket');
   finally
@@ -5385,6 +5414,7 @@ end;
 function TPasParser.ParseConstInitializer(AHasType: Boolean): Integer;
 var
   LField: Integer;
+  LIsField, LComma: Boolean;
 
   function LooksLikeAggregate: Boolean;
   var
@@ -5452,7 +5482,8 @@ begin
     Next;
     while not (CurKind in [tkRParen, tkEndOfFile]) do
     begin
-      if (CurKind = tkIdentifier) and (PeekKind(1) = tkColon) then
+      LIsField := (CurKind = tkIdentifier) and (PeekKind(1) = tkColon);
+      if LIsField then
       begin
         LField := FB.AddNode(nkAggregateField, NIL_NODE, FPos);
         FB.Adopt(LField, FB.AddNode(nkIdent, NIL_NODE, FPos));
@@ -5467,10 +5498,19 @@ begin
         FB.Adopt(Result, ParseConstInitializer(True))
       else
         FB.Adopt(Result, ParseExpression);
-      if CurKind in [tkComma, tkSemicolon] then
-        Next
-      else
+      if not (CurKind in [tkComma, tkSemicolon]) then
         Break;
+      // 3.2.2: an array constant's elements are separated by `,`, a record
+      // constant's fields by `;` - the other one is `E2029 ')' expected but
+      // ';' found` at it (read on as the separator), and a `,` is followed
+      // by an element: `(1, 2, )` is `E2029 Expression expected but ')'
+      // found` at the `)`. A record's `(A: 1; B: 2;)` compiles (dcc64 37.0).
+      LComma := CurKind = tkComma;
+      if LComma = LIsField then
+        ErrorFound('")"');
+      Next;
+      if LComma and (CurKind = tkRParen) then
+        ErrorFound('expression');
     end;
     Expect(tkRParen, '")"');
     FB.SetLast(Result, FPos - 1);
@@ -5905,6 +5945,12 @@ begin
         begin
           LNode := FB.AddNode(nkLabelSec, NIL_NODE, FPos);
           Next;
+          // 5.6.4: one label or more, separated by `,`: `label A, ;` and
+          // `label ;` are `E2029 Identifier or number expected`, `label A
+          // B;` `',' or ';' expected but identifier found` at B, which is
+          // read on as the next label (dcc64 37.0).
+          if not (CurKind in [tkIdentifier, tkIntLiteral]) then
+            ErrorFound('identifier or number');
           while CurKind in [tkIdentifier, tkIntLiteral] do
           begin
             // 5.6.4: each identifier label DECLARES a name in the enclosing
@@ -5917,7 +5963,13 @@ begin
               FB.Adopt(LNode, FB.AddNode(nkIntLit, NIL_NODE, FPos));
             Next;
             if CurKind = tkComma then
+            begin
               Next;
+              if not (CurKind in [tkIdentifier, tkIntLiteral]) then
+                ErrorFound('identifier or number');
+            end
+            else if CurKind in [tkIdentifier, tkIntLiteral] then
+              ErrorFound('"," or ";"');
           end;
           Expect(tkSemicolon, '";"');
           FB.SetLast(LNode, FPos - 1);
