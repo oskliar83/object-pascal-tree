@@ -1672,9 +1672,28 @@ type
       Runs with the hint-directive pass; nothing with hints off. }
     procedure CheckUnusedHints(AId: Integer);
     { DccErrorCut: what dcc leaves unsaid of one model once the unit holds
-      an error - a warning the settings raise is one (spec 1.3.6, "After an
-      error"). After the three checks above; see the implementation. }
-    procedure CutAfterError(AId: Integer);
+      an error - or, with APrior, once an earlier unit's compile did (spec
+      1.3.6, "After an error"). ALib: the analysis holds the library, so the
+      compiler's own errors count and not the raised warnings alone. ASim:
+      the compile order is known and AStop* is the `uses` entry that ends
+      this unit's compile (AStopLine 0: none), else the first `uses` entry of
+      a unit read from source past the error is taken for it. After the three
+      checks above; see the implementation. }
+    procedure CutAfterError(AId: Integer; ALib, APrior, ASim: Boolean;
+      AStopFile, AStopLine, AStopCol: Integer);
+    { DccErrorCut over the finished units AUnits: the compile order of the
+      program's closure, the units the first error keeps from compiling, and
+      CutAfterError of the rest - see the implementation. }
+    procedure CutUnits(const AUnits: TArray<Integer>);
+    { Does row AIdx of AModel count as an error for the compiler's own count
+      of them (ALib: the compiler's own errors too, else raised warnings
+      alone)? The number of a W / H / E row of dcc's numbering, else 0. }
+    function CutIsError(AModel: TPasSemaModel; AIdx: Integer;
+      ALib: Boolean): Boolean;
+    class function CutRowNumber(const ACode: string;
+      AAnyError: Boolean): Integer; static;
+    { Remove the rows of AModel that ADrop marks, keeping the typer's range. }
+    procedure CutDropRows(AModel: TPasSemaModel; const ADrop: TArray<Boolean>);
     { DccErrorCut: a live MESSAGE FATAL directive ends the whole compilation (spec
       1.3.6): what dcc has not compiled when it is met says nothing - the
       units after it in the compile order, the rest of the units that stand
@@ -22257,6 +22276,7 @@ var
   var
     LIdx, LFile, LLine, LCol: Integer;
     LSev, LSev2: TPasSeverity;
+    LDiag: TSemaDiag;
   begin
     if LHitN = 0 then
       Exit;
@@ -22282,8 +22302,19 @@ var
       if not RoomPastError(LHits[LIdx]) then
         Continue;
       if TokenLineCol(LM, LHits[LIdx].Tok, LFile, LLine, LCol) then
-        LM.AddDiag(MakeWarnDiag(LHits[LIdx].Code, LHits[LIdx].Msg, LSev,
-          LHits[LIdx].Node, LFile, LLine, LCol));
+      begin
+        LDiag := MakeWarnDiag(LHits[LIdx].Code, LHits[LIdx].Msg, LSev,
+          LHits[LIdx].Node, LFile, LLine, LCol);
+        // Said where a body ends (the `for` half of H2135 is read at its own
+        // token): DccErrorCut drops these from a unit compiled after an error.
+        LDiag.EndRow := (LHits[LIdx].Code = 'H2164') or
+          (LHits[LIdx].Code = 'H2077') or (LHits[LIdx].Code = 'W1035') or
+          (LHits[LIdx].Code = 'W1036') or (LHits[LIdx].Code = 'W1037') or
+          (LHits[LIdx].Code = 'H2443') or (LHits[LIdx].Code = 'H2445') or
+          ((LHits[LIdx].Code = 'H2135') and
+           (LHits[LIdx].StateTok <> LHits[LIdx].Tok));
+        LM.AddDiag(LDiag);
+      end;
     end;
     LHitN := 0;
   end;
@@ -28941,41 +28972,32 @@ end;
   - a row of the kind of the row said last (error, warning, hint), on its
     line and at most ten columns from it, is not said.
   The routine-end rows are CheckUnusedHints's (PastError, CutRaised): here
-  they only count as errors. The errors counted are the raised warnings
-  alone, and an error of another number is never dropped. The columns are the reported ones where dcc keeps its
-  own, and whether the compiler has built the unit a `uses` entry names
-  already is not known: both are as close as the rows allow. }
-procedure TPasSemaProject.CutAfterError(AId: Integer);
+  they only count as errors - and are dropped from a unit compiled after an
+  error (APrior), which judges no body. The errors counted are the raised
+  warnings alone while the analysis has no library (a probe analyzed
+  without the RTL holds E2003 rows dcc does not print, and they must not
+  silence the rows after them), else every error row of dcc's numbering.
+  The columns are the reported ones where dcc keeps its own (a W1010's has
+  no statable position, spec 1.3.6). }
+procedure TPasSemaProject.CutAfterError(AId: Integer; ALib, APrior,
+  ASim: Boolean; AStopFile, AStopLine, AStopCol: Integer);
 var
   LM: TPasSemaModel;
   LOrder: TArray<Integer>;
   LDrop: TArray<Boolean>;
-  LIdx, LAt, LOut, LLast, LNum: Integer;
+  LIdx, LAt, LLast, LNum: Integer;
   LStopFile, LStopLine, LStopCol: Integer;
   LSeen, LHave, LStopped, LAnyDrop, LRow, LErr: Boolean;
 
   // A hint's or a warning's row, raised or not: its number (0: no such row).
   function RowNumber(AIdx: Integer): Integer;
-  var
-    LCode: string;
   begin
-    LCode := LM.Diags[AIdx].Code;
-    Result := 0;
-    if (Length(LCode) <> 5) or not CharInSet(LCode[1], ['W', 'H', 'E']) then
-      Exit;
-    Result := StrToIntDef(Copy(LCode, 2, 4), 0);
-    if (LCode[1] = 'E') and ((Result < 1000) or (Result > 1999)) then
-      Result := 0;
+    Result := CutRowNumber(LM.Diags[AIdx].Code, False);
   end;
 
-  // The errors counted here are the raised warnings alone: an error of
-  // another number may be one of ours that dcc does not print (a probe
-  // analyzed without the RTL), and it must not silence the rows after it.
   function IsError(AIdx: Integer): Boolean;
   begin
-    Result := (LM.Diags[AIdx].Severity = svError) and
-      (LM.Diags[AIdx].Code <> '') and (LM.Diags[AIdx].Code[1] = 'E') and
-      (RowNumber(AIdx) <> 0);
+    Result := CutIsError(LM, AIdx, ALib);
   end;
 
   function Before(ALine, ACol, ALine2, ACol2: Integer): Boolean;
@@ -29031,14 +29053,14 @@ begin
   if (LM = nil) or LM.Light or LM.Demoted or (LM.Tree.Nodes = nil) or
      (LM.Tree.Source.Visible = nil) then
     Exit;
-  LSeen := False;
+  LSeen := APrior;
   for LIdx := 0 to LM.DiagCount - 1 do
     if IsError(LIdx) then
     begin
       LSeen := True;
       Break;
     end;
-  if not LSeen then
+  if not LSeen and not (ASim and (AStopLine > 0)) then
     Exit;
   SetLength(LOrder, LM.DiagCount);
   for LIdx := 0 to High(LOrder) do
@@ -29055,7 +29077,7 @@ begin
         Result := ALeft - ARight;
     end));
   SetLength(LDrop, LM.DiagCount);
-  LSeen := False;
+  LSeen := APrior;
   LHave := False;
   LStopped := False;
   LAnyDrop := False;
@@ -29063,6 +29085,12 @@ begin
   LStopFile := 0;
   LStopLine := 0;
   LStopCol := 0;
+  if ASim then
+  begin
+    LStopFile := AStopFile;
+    LStopLine := AStopLine;
+    LStopCol := AStopCol;
+  end;
   for LAt := 0 to High(LOrder) do
   begin
     LIdx := LOrder[LAt];
@@ -29081,6 +29109,13 @@ begin
         LDrop[LIdx] := True;
         LAnyDrop := True;
       end;
+      Continue;
+    end;
+    // After an earlier unit's error no body is judged at all.
+    if APrior and LM.Diags[LIdx].EndRow then
+    begin
+      LDrop[LIdx] := True;
+      LAnyDrop := True;
       Continue;
     end;
     // A routine-end row: judged where its body ends, not here.
@@ -29106,31 +29141,289 @@ begin
     if LErr and not LSeen then
     begin
       LSeen := True;
-      FindStop(LIdx);
+      if not ASim then
+        FindStop(LIdx);
     end;
   end;
-  if not LAnyDrop then
+  // A unit the compile leaves at a `uses` entry never reaches its end, where
+  // H2219 is decided (spec 1.3.6): none of its rows is said, whatever its
+  // place.
+  if LStopLine > 0 then
+    for LIdx := 0 to LM.DiagCount - 1 do
+      if RowNumber(LIdx) = 2219 then
+      begin
+        LDrop[LIdx] := True;
+        LAnyDrop := True;
+      end;
+  if LAnyDrop then
+    CutDropRows(LM, LDrop);
+end;
+
+class function TPasSemaProject.CutRowNumber(const ACode: string;
+  AAnyError: Boolean): Integer;
+begin
+  Result := 0;
+  if (Length(ACode) <> 5) or not CharInSet(ACode[1], ['W', 'H', 'E']) then
     Exit;
+  Result := StrToIntDef(Copy(ACode, 2, 4), 0);
+  // A raised warning is E1000 - E1999; another error's number is dropped
+  // only where the caller asks (a unit the compiler never reaches).
+  if (ACode[1] = 'E') and not AAnyError and
+     ((Result < 1000) or (Result > 1999)) then
+    Result := 0;
+end;
+
+function TPasSemaProject.CutIsError(AModel: TPasSemaModel; AIdx: Integer;
+  ALib: Boolean): Boolean;
+begin
+  Result := (AModel.Diags[AIdx].Severity = svError) and
+    (AModel.Diags[AIdx].Code <> '') and (AModel.Diags[AIdx].Code[1] = 'E') and
+    (CutRowNumber(AModel.Diags[AIdx].Code, ALib) <> 0);
+end;
+
+procedure TPasSemaProject.CutDropRows(AModel: TPasSemaModel;
+  const ADrop: TArray<Boolean>);
+var
+  LIdx, LOut, LFrom, LTo: Integer;
+begin
   LOut := 0;
   // The typer's own range of the rows (TyperDiagFrom..TyperDiagTo) moves
-  // with them; LStopFile and LStopLine are free to hold where it was.
-  LStopFile := LM.TyperDiagFrom;
-  LStopLine := LM.TyperDiagTo;
-  for LIdx := 0 to LM.DiagCount - 1 do
-    if LDrop[LIdx] then
+  // with them.
+  LFrom := AModel.TyperDiagFrom;
+  LTo := AModel.TyperDiagTo;
+  for LIdx := 0 to AModel.DiagCount - 1 do
+    if ADrop[LIdx] then
     begin
-      if LIdx < LStopFile then
-        Dec(LM.TyperDiagFrom);
-      if LIdx < LStopLine then
-        Dec(LM.TyperDiagTo);
+      if LIdx < LFrom then
+        Dec(AModel.TyperDiagFrom);
+      if LIdx < LTo then
+        Dec(AModel.TyperDiagTo);
     end
     else
     begin
       if LOut <> LIdx then
-        LM.Diags[LOut] := LM.Diags[LIdx];
+        AModel.Diags[LOut] := AModel.Diags[LIdx];
       Inc(LOut);
     end;
-  LM.TruncateDiags(LOut);
+  AModel.TruncateDiags(LOut);
+end;
+
+{ DccErrorCut across units (spec 1.3.6, "The next unit to compile ends the
+  compile", "A unit that failed ends the compile too"; dcc64 / dcc32 37.0,
+  2026-12-01). dcc compiles depth-first in the order of the `uses` entries -
+  a unit when its entry is first reached, one still being compiled not again
+  - and counts the errors of the whole compile. Walking the program's
+  closure so, over the units' finished rows:
+  - a unit entered once an error is counted (APrior) says its rows with no
+    routine-end one and no end pass;
+  - an entry reached with an error counted that names a unit not compiled
+    yet compiles it, and ends this unit's compile there: F2063, the rows from
+    that entry on are not said; a unit whose own compile ended with an error
+    does the same at its importer's entry - every unit on the way up stops
+    at the entry that led down;
+  - what the compile never reaches says nothing.
+  Needs the one program the closure hangs from; with none or several, every
+  unit goes by CutAfterError's own reading (the first `uses` entry of a unit
+  read from source past the error ends it). }
+procedure TPasSemaProject.CutUnits(const AUnits: TArray<Integer>);
+type
+  TCutEntry = record
+    UnitId, FileId, Line, Col: Integer;
+  end;
+var
+  LLib, LErrors, LAborted: Boolean;
+  LRoot, LRoots, LId: Integer;
+  LEntries: TArray<TArray<TCutEntry>>;
+  LEntryDone: TArray<Boolean>;
+  LErrFile, LErrLine, LErrCol, LStopFile, LStopLine, LStopCol: TArray<Integer>;
+  LErrDone, LPrior, LReach: TArray<Boolean>;
+  LState: TArray<Byte>;
+  LDrop: TArray<Boolean>;
+  LM: TPasSemaModel;
+
+  function Before(ALine, ACol, ALine2, ACol2: Integer): Boolean;
+  begin
+    Result := (ALine < ALine2) or ((ALine = ALine2) and (ACol < ACol2));
+  end;
+
+  // A unit the compiler builds from source: a full model, not a .dcu.
+  function FromSource(AUnit: Integer): Boolean;
+  var
+    LU: TPasSemaModel;
+  begin
+    Result := False;
+    if (AUnit < 0) or (AUnit >= FModels.Count) then
+      Exit;
+    LU := FModels[AUnit];
+    Result := (LU <> nil) and not LU.Light and
+      (Length(LU.Tree.Source.FileNames) > 0) and
+      not TPasSourceManager.IsDcuPath(LU.Tree.Source.FileNames[0]);
+  end;
+
+  // The `uses` entries of AUnit that name a unit read from source, in the
+  // order of the text.
+  function EntriesOf(AUnit: Integer): TArray<TCutEntry>;
+  var
+    LUse, LFile, LLine, LCol: Integer;
+    LE: TCutEntry;
+    LU: TPasSemaModel;
+  begin
+    if LEntryDone[AUnit] then
+      Exit(LEntries[AUnit]);
+    LEntryDone[AUnit] := True;
+    Result := nil;
+    LU := FModels[AUnit];
+    if (LU <> nil) and not LU.Light and not LU.Demoted and
+       (LU.Tree.Nodes <> nil) and (LU.Tree.Source.Visible <> nil) then
+      for LUse := 0 to High(LU.UsesList) do
+      begin
+        if not FromSource(LU.UsesList[LUse].UnitId) or
+           not TokenLineCol(LU,
+             LU.Tree.NodeLeftmostVis(LU.UsesList[LUse].NameNode), LFile,
+             LLine, LCol) then
+          Continue;
+        LE.UnitId := LU.UsesList[LUse].UnitId;
+        LE.FileId := LFile;
+        LE.Line := LLine;
+        LE.Col := LCol;
+        Result := Result + [LE];
+      end;
+    TArray.Sort<TCutEntry>(Result, TComparer<TCutEntry>.Construct(
+      function(const ALeft, ARight: TCutEntry): Integer
+      begin
+        Result := ALeft.FileId - ARight.FileId;
+        if Result = 0 then
+          Result := ALeft.Line - ARight.Line;
+        if Result = 0 then
+          Result := ALeft.Col - ARight.Col;
+      end));
+    LEntries[AUnit] := Result;
+  end;
+
+  // Where AUnit's first error stands (Line 0: none).
+  procedure FirstError(AUnit: Integer);
+  var
+    LIdx: Integer;
+  begin
+    if LErrDone[AUnit] then
+      Exit;
+    LErrDone[AUnit] := True;
+    LM := FModels[AUnit];
+    if LM = nil then
+      Exit;
+    for LIdx := 0 to LM.DiagCount - 1 do
+      if CutIsError(LM, LIdx, LLib) and (LM.Diags[LIdx].Line > 0) and
+         ((LErrLine[AUnit] = 0) or
+          Before(LM.Diags[LIdx].Line, LM.Diags[LIdx].Col, LErrLine[AUnit],
+            LErrCol[AUnit])) then
+      begin
+        LErrFile[AUnit] := LM.Diags[LIdx].FileId;
+        LErrLine[AUnit] := LM.Diags[LIdx].Line;
+        LErrCol[AUnit] := LM.Diags[LIdx].Col;
+      end;
+  end;
+
+  procedure Reach(AUnit: Integer);
+  var
+    LEntry: TCutEntry;
+  begin
+    LReach[AUnit] := True;
+    for LEntry in EntriesOf(AUnit) do
+      if not LReach[LEntry.UnitId] then
+        Reach(LEntry.UnitId);
+  end;
+
+  procedure Compile(AUnit: Integer);
+  var
+    LE: TArray<TCutEntry>;
+    LI: Integer;
+  begin
+    LState[AUnit] := 1;
+    LPrior[AUnit] := LErrors;
+    FirstError(AUnit);
+    LE := EntriesOf(AUnit);
+    for LI := 0 to High(LE) do
+    begin
+      if LState[LE[LI].UnitId] <> 0 then
+        Continue;
+      // This unit's own error before the entry is counted by then.
+      if not LErrors and (LErrLine[AUnit] > 0) and
+         (LErrFile[AUnit] = LE[LI].FileId) and
+         Before(LErrLine[AUnit], LErrCol[AUnit], LE[LI].Line, LE[LI].Col) then
+        LErrors := True;
+      Compile(LE[LI].UnitId);
+      if LErrors then
+      begin
+        LStopFile[AUnit] := LE[LI].FileId;
+        LStopLine[AUnit] := LE[LI].Line;
+        LStopCol[AUnit] := LE[LI].Col;
+        LAborted := True;
+        Break;
+      end;
+    end;
+    if not LAborted and (LErrLine[AUnit] > 0) then
+      LErrors := True;
+    LState[AUnit] := 2;
+  end;
+
+begin
+  if Length(AUnits) = 0 then
+    Exit;
+  LLib := EnsureSystemUnit >= 0;
+  // The one program the closure hangs from.
+  LRoot := -1;
+  LRoots := 0;
+  for LId := 0 to FModels.Count - 1 do
+  begin
+    LM := FModels[LId];
+    if (LM <> nil) and not LM.Light and (Length(LM.Tree.Nodes) > 0) and
+       (LM.Tree.Nodes[0].Kind in [nkProgram, nkLibrary]) then
+    begin
+      LRoot := LId;
+      Inc(LRoots);
+    end;
+  end;
+  if (LRoots = 1) and FromSource(LRoot) then
+  begin
+    SetLength(LEntries, FModels.Count);
+    SetLength(LEntryDone, FModels.Count);
+    SetLength(LErrFile, FModels.Count);
+    SetLength(LErrLine, FModels.Count);
+    SetLength(LErrCol, FModels.Count);
+    SetLength(LStopFile, FModels.Count);
+    SetLength(LStopLine, FModels.Count);
+    SetLength(LStopCol, FModels.Count);
+    SetLength(LErrDone, FModels.Count);
+    SetLength(LPrior, FModels.Count);
+    SetLength(LReach, FModels.Count);
+    SetLength(LState, FModels.Count);
+    LErrors := False;
+    LAborted := False;
+    Reach(LRoot);
+    Compile(LRoot);
+  end
+  else
+    LRoot := -1;
+  for LId in AUnits do
+  begin
+    LM := FModels[LId];
+    if (LM = nil) or LM.Light or LM.Demoted then
+      Continue;
+    if (LRoot < 0) or not LReach[LId] then
+      CutAfterError(LId, LLib, False, False, 0, 0, 0)
+    else if LState[LId] = 0 then
+    begin
+      // Never compiled: no row of it is said.
+      LDrop := nil;
+      SetLength(LDrop, LM.DiagCount);
+      for var LIdx := 0 to LM.DiagCount - 1 do
+        LDrop[LIdx] := CutRowNumber(LM.Diags[LIdx].Code, True) <> 0;
+      CutDropRows(LM, LDrop);
+    end
+    else
+      CutAfterError(LId, LLib, LPrior[LId], True, LStopFile[LId],
+        LStopLine[LId], LStopCol[LId]);
+  end;
 end;
 
 { DccErrorCut: what dcc leaves unsaid once a MESSAGE FATAL directive stops it (spec
@@ -53281,13 +53574,14 @@ end;
 procedure TPasSemaProject.RunHintUseOver(const AIds: TArray<Integer>;
   const ARedo: TArray<Integer>);
 var
-  LIds, LNext, LWanted: TArray<Integer>;
-  LAgain, LOnly, LNextOnly: TArray<Boolean>;
+  LIds, LNext, LWanted, LCutUnits: TArray<Integer>;
+  LAgain, LOnly, LNextOnly, LCutDone: TArray<Boolean>;
   LSlot: Integer;
 begin
   if (FReportOptions * [roWarnings, roHints] = []) or
      (Length(AIds) + Length(ARedo) = 0) then
     Exit;
+  SetLength(LCutDone, FModels.Count);
   if FHintTextWanted = nil then
   begin
     FHintTextWanted := TList<Integer>.Create;
@@ -53346,7 +53640,7 @@ begin
             LAgain[ASlot] := True;
           end
           else if FDccErrorCut then
-            CutAfterError(LIds[ASlot]);
+            LCutDone[LIds[ASlot]] := True;
         end,
         function(ASlot: Integer): Integer
         begin
@@ -53376,6 +53670,16 @@ begin
     LIds := LNext;
     LOnly := LNextOnly;
   until Length(LIds) = 0;
+  // DccErrorCut reads the compile order of the whole closure, so it runs
+  // once every unit's rows are final (CutUnits).
+  if FDccErrorCut then
+  begin
+    LCutUnits := nil;
+    for LSlot := 0 to High(LCutDone) do
+      if LCutDone[LSlot] then
+        LCutUnits := LCutUnits + [LSlot];
+    CutUnits(LCutUnits);
+  end;
   if FDccErrorCut then
     CutAfterFatal;
 end;

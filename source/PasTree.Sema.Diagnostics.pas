@@ -37,6 +37,10 @@ type
     // and is svError, its Code and Msg reading E1000 as dcc prints them. The
     // PP* and WLEX rows are labelled by DiagSeverityLabel as before.
     Severity: TPasSeverity;
+    // A routine-end row (W1035 - W1037, H2077, H2164, the `while` half of
+    // H2135, H2443 / H2445), said where a body ends: what DccErrorCut drops
+    // from a unit compiled after another's error (spec 1.3.6).
+    EndRow: Boolean;
   end;
 
 const
@@ -526,6 +530,7 @@ begin
   Result.Line := ALine;
   Result.Col := ACol;
   Result.Note := '';
+  Result.EndRow := False;
   if (ACode = 'PPIF') or (ACode = 'PPENC') then
     Result.Severity := svWarning
   else if (Length(ACode) > 1) and CharInSet(ACode[2], ['0'..'9']) then
