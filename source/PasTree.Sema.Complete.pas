@@ -4877,7 +4877,8 @@ begin
           LRef := ComplNilRef;
           if FIsProjectModel then
           begin
-            LRef.X := FProj.WithTargetTypeX(FProjMid, LTargets[LTi]);
+            LRef.X := FProj.WithScopeX(FProj.WithTargetTypeX(FProjMid,
+              LTargets[LTi]));
             // A target of no struct type opens nothing (5.7, E2018).
             if not FProj.WithOpensX(LRef.X) then
               Continue;

@@ -285,7 +285,7 @@ type
     function ParseClassLike(AHeadKind: TPasTokenKind): Integer;
     procedure ParseMemberList(AOwner: Integer);
     // Does a diagnostic stand at or after the visible token ATok?
-    function ErrorSince(ATok: Integer): Boolean;
+    function ErrorBetween(AFrom, ATo: Integer): Boolean;
     procedure ParseVariantPart(AOwner: Integer);
     procedure ParseFieldList(AOwner: Integer;
       const ATerminators: array of TPasTokenKind);
@@ -3280,14 +3280,17 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
-function TPasParser.ErrorSince(ATok: Integer): Boolean;
+{ A syntax error at a token AFrom..ATo - the placement rows themselves
+  excepted. }
+function TPasParser.ErrorBetween(AFrom, ATo: Integer): Boolean;
 var
   LIdx: Integer;
 begin
   for LIdx := FDiagCount - 1 downto 0 do
     // the field-placement rows themselves are no syntax error: dcc reports
     // each misplaced list of one type (spec 11.1.2)
-    if (FDiags[LIdx].VisIndex >= ATok) and (FDiags[LIdx].Code <> 'E2169') and
+    if (FDiags[LIdx].VisIndex >= AFrom) and (FDiags[LIdx].VisIndex <= ATo) and
+       (FDiags[LIdx].Code <> 'E2169') and
        (FDiags[LIdx].Code <> 'E2599') then
       Exit(True);
   Result := False;
@@ -3295,7 +3298,7 @@ end;
 
 procedure TPasParser.ParseMemberList(AOwner: Integer);
 var
-  LVis, LNode, LSavedBody: Integer;
+  LVis, LNode, LSavedBody, LBodyTok: Integer;
   LStrict, LIsThreadvar, LAfterMember: Boolean;
 
   // Slice-based: this test runs for EVERY member of every class body, and the
@@ -3327,6 +3330,7 @@ begin
   // list now is E2169 (11.1.2) - once, at its first name; a visibility
   // word or a `var` / `class var` starts a new field list.
   LAfterMember := False;
+  LBodyTok := FPos;   // the body's first token: the head ends before it
   try
   while not (CurKind in [tkEnd, tkEndOfFile]) do
   begin
@@ -3489,12 +3493,13 @@ begin
           // A field list in a helper is E2599 (15.3.1); after a method or a
           // property in a class, record or object body E2169 (11.1.2) - one
           // report at the list's first name, the fields read as written.
-          // Not once a syntax error stands in the type (from its first
-          // token): dcc leaves the declaration at that error (spec 5, "An
-          // error ends the construct"; `record helper for array of Integer
-          // end` is the E2029 alone, dcc64 37.0, cov-g6 58).
+          // Not once a syntax error stands in the type's HEAD (from its first
+          // token to the body's first): dcc leaves the declaration at that
+          // error (spec 5, "An error ends the construct"; `record helper
+          // for array of Integer end` is the E2029 alone, dcc64 37.0, cov-g6
+          // 58). An error in an earlier member does not count.
           if ((FMemberBody = 2) or (LAfterMember and (FMemberBody = 1))) and
-             ErrorSince(FB.FirstTokenOf(AOwner)) then
+             ErrorBetween(FB.FirstTokenOf(AOwner), LBodyTok) then
             // the field list is read, unreported
           else if FMemberBody = 2 then
             ErrorCode('E2599', 'Field definition not allowed in helper type',

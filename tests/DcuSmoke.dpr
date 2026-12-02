@@ -851,7 +851,8 @@ begin
     Ok(ATag + ': the compiled unit is in the closure', LMidFix >= 0);
     Ok(ATag + ': its model file is the .dcu',
       (LMidFix >= 0) and TPasSourceManager.IsDcuPath(GProj.ModelFile(LMidFix)));
-    Ok(ATag + ': the importer has no F1027', DiagCount(LMidUser, 'F1027') = 0);
+    Ok(ATag + ': the importer has no unit-not-found row',
+      (DiagCount(LMidUser, 'F2613') = 0) and (DiagCount(LMidUser, 'F1027') = 0));
     Ok(ATag + ': the importer has no E2003', DiagCount(LMidUser, 'E2003') = 0);
     Ok(ATag + ': default parameters satisfy the arity check',
       (DiagCount(LMidUser, 'E2034') = 0) and (DiagCount(LMidUser, 'E2035') = 0));

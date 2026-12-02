@@ -21287,9 +21287,10 @@ end;
 procedure TestCascadeCodes;
 const
   SYS = 'unit System;'#10'interface'#10'type'#10 +
-    '  TObject = class constructor Create; end;'#10 +
+    '  TObject = class constructor Create; procedure Free; end;'#10 +
     '  IInterface = interface end;'#10 +
     'implementation'#10'constructor TObject.Create; begin end;'#10 +
+    'procedure TObject.Free; begin end;'#10 +
     'end.'#10;
 var
   LDir: string;
@@ -21405,6 +21406,192 @@ begin
       if (LD.Line = 9) and LD.Msg.Contains('"end" expected') then
         LAt9 := True;
     Ok('class body: the open body ends at begin', LAt9);
+    // Both ways (dcc64 37.0, 2026-12-02): E2003 under an active helper,
+    // no E2075 in a method or its nested routine, no E2004 for a global or
+    // an outer routine's local declared after the use, the E2010 at `I`
+    // kept beside an E2003 of the next statement on its line.
+    LM := Run('CK',
+    'program CK;'#10 +                                                  // 1
+    'type'#10 +                                                         // 2
+    '  TH = record helper for Integer'#10 +                             // 3
+    '    function Tw: Integer;'#10 +                                    // 4
+    '  end;'#10 +                                                       // 5
+    '  TBase = class procedure M; virtual; end;'#10 +                   // 6
+    '  TDer = class(TBase)'#10 +                                        // 7
+    '    procedure M; override;'#10 +                                   // 8
+    '  end;'#10 +                                                       // 9
+    'function TH.Tw: Integer; begin Result := Self * 2; end;'#10 +      // 10
+    'procedure TBase.M; begin end;'#10 +                                // 11
+    'procedure TDer.M;'#10 +                                            // 12
+    '  procedure Nested; begin inherited M; end;'#10 +                  // 13
+    'begin'#10 +                                                        // 14
+    '  inherited;'#10 +                                                 // 15
+    '  Nested;'#10 +                                                    // 16
+    'end;'#10 +                                                         // 17
+    'procedure P1;'#10 +                                                // 18
+    'var I, J: Integer;'#10 +                                           // 19
+    'begin'#10 +                                                        // 20
+    '  J := I.Nope;'#10 +                                               // 21
+    'end;'#10 +                                                         // 22
+    'procedure P2;'#10 +                                                // 23
+    'begin'#10 +                                                        // 24
+    '  Y2 := 1;'#10 +                                                   // 25
+    'end;'#10 +                                                         // 26
+    'var Y2: Integer;'#10 +                                             // 27
+    'procedure Outer;'#10 +                                             // 28
+    '  procedure Inner; begin Z3 := 1; end;'#10 +                       // 29
+    'var Z3: Integer;'#10 +                                             // 30
+    'begin'#10 +                                                        // 31
+    '  Inner;'#10 +                                                     // 32
+    'end;'#10 +                                                         // 33
+    'var S: string; I: Integer;'#10 +                                   // 34
+    'begin'#10 +                                                        // 35
+    '  S := I;           Zork;'#10 +                                    // 36
+    'end.'#10);                                                         // 37
+    Ok('both ways: CK loaded', Assigned(LM));
+    if not Assigned(LM) then
+      Exit;
+    Expect('both ways', 'E2003', '21 25 29 36');
+    Expect('both ways', 'E2018', '');
+    Expect('both ways', 'E2075', '');
+    Expect('both ways', 'E2004', '');
+    Expect('both ways', 'E2010', '36');
+    // The with matrix (5.7): a function value is called, its result the
+    // target; a procedure type, a simple result: E2018 - one E2003 for the
+    // name Free in Bad.
+    LM := Run('CW',
+    'program CW;'#10 +                                                  // 1
+    'type'#10 +                                                         // 2
+    '  TR = record X: Integer; end;'#10 +                               // 3
+    '  TF0 = function: TObject;'#10 +                                   // 4
+    '  TFR = function: TR;'#10 +                                        // 5
+    '  TP0 = procedure;'#10 +                                           // 6
+    '  TM0 = function: TObject of object;'#10 +                         // 7
+    '  TRef0 = reference to function: TObject;'#10 +                    // 8
+    '  TFI = function: Integer;'#10 +                                   // 9
+    '  TRefP = reference to procedure;'#10 +                            // 10
+    '  TMP = procedure of object;'#10 +                                 // 11
+    'var'#10 +                                                          // 12
+    '  F0: TF0; FR: TFR; P0: TP0; M0: TM0; R0: TRef0; FI: TFI;'#10 +    // 13
+    '  RP: TRefP; MP: TMP;'#10 +                                        // 14
+    '  G0: function: TObject;'#10 +                                     // 15
+    '  GR: function: TR;'#10 +                                          // 16
+    '  GP: procedure;'#10 +                                             // 17
+    '  GM: function: TObject of object;'#10 +                           // 18
+    '  I: Integer;'#10 +                                                // 19
+    'procedure Ok;'#10 +                                                // 20
+    'begin'#10 +                                                        // 21
+    '  with F0 do Free;'#10 +                                           // 22
+    '  with G0 do Free;'#10 +                                           // 23
+    '  with FR do I := X;'#10 +                                         // 24
+    '  with GR do I := X;'#10 +                                         // 25
+    '  with M0 do Free;'#10 +                                           // 26
+    '  with GM do Free;'#10 +                                           // 27
+    '  with R0 do Free;'#10 +                                           // 28
+    'end;'#10 +                                                         // 29
+    'procedure Bad;'#10 +                                               // 30
+    'begin'#10 +                                                        // 31
+    '  with P0 do'#10 +                                                 // 32
+    '    Free;'#10 +                                                    // 33
+    '  with FI do'#10 +                                                 // 34
+    '    Free;'#10 +                                                    // 35
+    '  with RP do'#10 +                                                 // 36
+    '    Free;'#10 +                                                    // 37
+    '  with MP do'#10 +                                                 // 38
+    '    Free;'#10 +                                                    // 39
+    '  with GP do'#10 +                                                 // 40
+    '    Free;'#10 +                                                    // 41
+    'end;'#10 +                                                         // 42
+    'begin'#10 +                                                        // 43
+    'end.'#10);                                                         // 44
+    Ok('with matrix: CW loaded', Assigned(LM));
+    if not Assigned(LM) then
+      Exit;
+    Expect('with matrix', 'E2018', '32 34 36 38 40');
+    Expect('with matrix', 'E2003', '33');
+    // Off by default: no error symbol, no cut - the second use is an E2003
+    // of its own and nothing is E2004.
+    TFile.WriteAllText(TPath.Combine(LDir, 'CI.dpr'),
+    'program CI;'#10 +                                                  // 1
+    'procedure P;'#10 +                                                 // 2
+    'begin'#10 +                                                        // 3
+    '  Y := 1;'#10 +                                                    // 4
+    '  var Y:                 Integer;'#10 +                            // 5
+    'end;'#10 +                                                         // 6
+    'begin'#10 +                                                        // 7
+    'end.'#10);                                                         // 8
+    FreeAndNil(GProj);
+    GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'CI.dpr'));
+    LM := ModelByName('ci');
+    Ok('error symbol off by default: the E2003 alone [' +
+      DiagLinesOf(LM, 'E2003') + '/' + DiagLinesOf(LM, 'E2004') + ']',
+      Assigned(LM) and (DiagLinesOf(LM, 'E2003') = '4') and
+      (DiagLinesOf(LM, 'E2004') = ''));
+    // The incremental redo: the E2004 an E2003 caused goes with it.
+    LM := Run('CI',
+    'program CI;'#10 +                                                  // 1
+    'procedure P;'#10 +                                                 // 2
+    'begin'#10 +                                                        // 3
+    '  Y := 1;'#10 +                                                    // 4
+    '  var Y:                 Integer;'#10 +                            // 5
+    'end;'#10 +                                                         // 6
+    'begin'#10 +                                                        // 7
+    'end.'#10);                                                         // 8
+    Ok('error symbol: E2003 then E2004 [' + DiagLinesOf(LM, 'E2003') + '/' +
+      DiagLinesOf(LM, 'E2004') + ']', Assigned(LM) and
+      (DiagLinesOf(LM, 'E2003') = '4') and (DiagLinesOf(LM, 'E2004') = '5'));
+    GProj.SetBuffer(TPath.Combine(LDir, 'CI.dpr'),
+    'program CI;'#10 +                                                  // 1
+    'procedure P;'#10 +                                                 // 2
+    'begin'#10 +                                                        // 3
+    '  var Y:                 Integer;'#10 +                            // 4
+    '  Y := 1;'#10 +                                                    // 5
+    'end;'#10 +                                                         // 6
+    'begin'#10 +                                                        // 7
+    'end.'#10, 1);                                                         // 8
+    Ok('error symbol: the module run is taken',
+      GProj.AnalyzeModuleOnly(TPath.Combine(LDir, 'CI.dpr')));
+    LM := ModelByName('ci');
+    Ok('error symbol: the fixed E2003 takes its E2004 along [' +
+      IntToStr(Length(LM.Diags)) + ']', Assigned(LM) and
+      (Length(LM.Diags) = 0));
+    // And back: the module run enters the symbol again.
+    GProj.SetBuffer(TPath.Combine(LDir, 'CI.dpr'),
+    'program CI;'#10 +                                                  // 1
+    'procedure P;'#10 +                                                 // 2
+    'begin'#10 +                                                        // 3
+    '  Y := 1;'#10 +                                                    // 4
+    '  var Y:                 Integer;'#10 +                            // 5
+    'end;'#10 +                                                         // 6
+    'begin'#10 +                                                        // 7
+    'end.'#10, 2);                                                         // 8
+    Ok('error symbol: a module run says the E2004 again',
+      GProj.AnalyzeModuleOnly(TPath.Combine(LDir, 'CI.dpr')));
+    LM := ModelByName('ci');
+    Ok('error symbol: after the module run [' + DiagLinesOf(LM, 'E2003') +
+      '/' + DiagLinesOf(LM, 'E2004') + ']', Assigned(LM) and
+      (DiagLinesOf(LM, 'E2003') = '4') and (DiagLinesOf(LM, 'E2004') = '5'));
+    // The cuts keep their neighbours (dcc64 37.0, 2026-12-02): the field
+    // name of `(X 1)` is no E2003, the next constant's Nope2 is; the E2010
+    // of `(1, 2, 3)` goes with its E2029, the one of `A := S` stays.
+    LM := Run('CD',
+    'program CD;'#10 +                                                  // 1
+    'type TR = record X, Y: Integer; end;'#10 +                         // 2
+    'const'#10 +                                                        // 3
+    '  C1: TR = (X 1);'#10 +                                            // 4
+    '  C2: TR = (X: Nope2; Y: 1);'#10 +                                 // 5
+    'var A: Integer; S: string;'#10 +                                   // 6
+    'begin'#10 +                                                        // 7
+    '  A := Nope3;'#10 +                                                // 8
+    '  A := S;'#10 +                                                    // 9
+    '  A := (1, 2, 3);'#10 +                                            // 10
+    'end.'#10);                                                         // 11
+    Ok('cut neighbours: CD loaded', Assigned(LM));
+    if not Assigned(LM) then
+      Exit;
+    Expect('cut neighbours', 'E2003', '5 8');
+    Expect('cut neighbours', 'E2010', '9');
   finally
     FreeAndNil(GProj);
     if TDirectory.Exists(LDir) then

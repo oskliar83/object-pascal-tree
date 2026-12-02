@@ -3312,7 +3312,7 @@ end;
   Each row carries the FIRST import site and is double-clickable, which is the
   whole point: the name says WHAT is missing, and the jump says who asked for
   it. Without it a single-site entry like `System.Internal.HelperHlpr` is a
-  dead end - the F1027 rows only cover PROJECT files, and the unit that
+  dead end - the F2613 rows only cover PROJECT files, and the unit that
   imported it is usually a library unit that is never listed. }
 procedure TfrmMain.LogMissingUnits(AMissing: TDictionary<string,
   TPasMissingUnit>);
@@ -3365,7 +3365,7 @@ end;
 
   A bare .dpr/.dpk states no namespaces, and dcc has none built in, so without
   the fallback every legacy unqualified import in untouched RTL/VCL sources is
-  an F1027 -- `uses Windows, SysUtils, Classes, Graphics` in CtlPanel.pas was
+  an F2613 -- `uses Windows, SysUtils, Classes, Graphics` in CtlPanel.pas was
   four of them, and the IDE compiles that file without complaint. An EMPTY list
   from a .dproj counts as absent too: it means we failed to read the option, not
   that the project genuinely wants zero prefixes (a real project always has
@@ -4066,7 +4066,7 @@ begin
       [Length(LDbgPaths), LFromDProj, Length(ExtraSearchPaths),
        Length(LDbgDefines)]));
     // WHERE the -NS list came from. A wrong or missing prefix list shows up as
-    // F1027 on units that obviously exist, so the log must not leave it
+    // F2613 on units that obviously exist, so the log must not leave it
     // implicit.
     if Assigned(FDProj) and (Length(FDProj.Namespaces) > 0) then
       Log(Format('  unit scope names: %d from .dproj - %s',
@@ -5021,14 +5021,14 @@ begin
       // the compiler WOULD compile is missing here - so the unit count is an
       // under-count - and it also GATES E2003 for that unit, so the diagnostic
       // count is an under-count too. dcc treats an unresolvable uses as fatal
-      // (F1027), so on a project that really builds, a healthy run is zero.
+      // (F2613), so on a project that really builds, a healthy run is zero.
       // This is what distinguishes "the project got smaller" from "we resolved
       // less of it": without it, a run with too few search paths looks fast and
       // clean instead of incomplete.
       // A light unit's implementation `uses` is resolved to its file and
       // deliberately not loaded (UNIT_NOT_LOADED): only library bodies use
       // those units. Counted apart - as unresolved it read as a broken
-      // closure (848 "F1027" sites on the client, not one of them real).
+      // closure (848 "F2613" sites on the client, not one of them real).
       for LDIdx := 0 to High(LModel.UsesList) do
         if LModel.UsesList[LDIdx].UnitId = UNIT_NOT_LOADED then
         begin
@@ -5041,10 +5041,10 @@ begin
           Inc(LUnresUses);
           // Group by NAME: thousands of import sites are usually a handful of
           // libraries missing from the search path, and the name list says
-          // which. The per-site F1027 rows answer "where"; this answers "what"
+          // which. The per-site F2613 rows answer "where"; this answers "what"
           // - and keeps the FIRST site so the summary row can answer "where"
           // as well, for the (common) case where the importer is a library
-          // unit whose F1027 is never listed.
+          // unit whose F2613 is never listed.
           var LMiss: TPasMissingUnit;
           if not LMissing.TryGetValue(LModel.UsesList[LDIdx].NameFull, LMiss)
           then
@@ -5156,7 +5156,7 @@ begin
     Log(Format('  closure: INCOMPLETE - %d unresolved `uses` name(s) over %d ' +
       'distinct unit(s); %d of %d unit(s) have their E2003 suppressed. Unit ' +
       'and diagnostic counts are both under-counts; check the search paths ' +
-      'above. Each site is an F1027 in the list below.',
+      'above. Each site is an F2613 in the list below.',
       [LUnresUses, LMissing.Count, LUnitsGated, FSemaProject.ModelCount]));
     LogMissingUnits(LMissing);
   end;

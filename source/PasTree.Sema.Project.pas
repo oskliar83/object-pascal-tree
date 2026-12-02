@@ -2447,6 +2447,11 @@ type
       `^` too, and a simple type with a helper. A type of unknown category
       opens: nothing is refused on a guess. }
     function WithOpensX(const AX: TSemaXType): Boolean;
+    { The type a `with` target of type AX opens (5.7): a value of a
+      function type - plain, `of object` or `reference to` - is called and
+      its RESULT is the target (one with parameters too: dcc's E2035, then
+      the result's scope); anything else is AX itself. }
+    function WithScopeX(const AX: TSemaXType): TSemaXType;
     function InPlaceNoScopeTarget(AId, ANode: Integer): Boolean;
     { WithTargetTypeX for a designator in INITIALIZER position (3.1.3), with
       the refusals that keep an inferred declaration from being a guess.
@@ -11400,7 +11405,14 @@ begin
       Exit;
   end;
   // An ancestor named by its forward is the resolver's E2086 there, not
-  // undeclared (11.1.1).
+  // undeclared (11.1.1). Only a heritage name can carry one: the rows are
+  // searched for it alone.
+  var LHer := AModel.Tree.Nodes[ANode].Parent;
+  if (LHer <> NIL_NODE) and (AModel.Tree.Nodes[LHer].Kind = nkTypeArgs) and
+     (AModel.Tree.Nodes[LHer].FirstChild = ANode) then
+    LHer := AModel.Tree.Nodes[LHer].Parent;
+  if (LHer <> NIL_NODE) and (AModel.Tree.Nodes[LHer].Kind in [nkClassType,
+       nkInterfaceType, nkObjectType]) then
   for var LI := 0 to AModel.DiagCount - 1 do
     if (AModel.Diags[LI].DeclNode = ANode) and
        (AModel.Diags[LI].Code = 'E2086') then
@@ -11551,18 +11563,25 @@ var
     Result := (ALine < ALine2) or ((ALine = ALine2) and (ACol < ACol2));
   end;
 
-  // The span of ANode, from its leftmost token to the end of the line of its
-  // last one (a syntax error after the last token read is still its own).
+  // The span of ANode, from its leftmost token to the token after its last
+  // one: a syntax error there (`';' expected`) is still its own, a row of
+  // the next statement on the same line (`S := I; Zork;`) is not.
   function Span(ANode: Integer; out AFile, ALine1, ACol1, ALine2,
     ACol2: Integer): Boolean;
   var
-    LF2: Integer;
+    LF2, LLast: Integer;
   begin
+    LLast := AModel.Tree.Nodes[ANode].LastToken;
     Result := TokenLineCol(AModel, AModel.Tree.NodeLeftmostVis(ANode), AFile,
-      ALine1, ACol1) and TokenLineCol(AModel,
-      AModel.Tree.Nodes[ANode].LastToken, LF2, ALine2, ACol2) and
+      ALine1, ACol1) and TokenLineCol(AModel, LLast, LF2, ALine2, ACol2) and
       (LF2 = AFile);
-    ACol2 := MaxInt;
+    if not Result then
+      Exit;
+    if (LLast + 1 <= High(AModel.Tree.Source.Visible)) and
+       TokenLineCol(AModel, LLast + 1, LF2, ALine2, ACol2) and
+       (LF2 = AFile) then
+      Exit;
+    ACol2 := MaxInt;   // the file's last token: to the end of its line
   end;
 
   function IsErr(AIdx: Integer): Boolean;
@@ -37844,7 +37863,7 @@ var
           for var LIdx := High(LTargets) downto 0 do
           begin
             LTarget := LTargets[LIdx];
-            LTX := XAt(LTarget);
+            LTX := WithScopeX(XAt(LTarget));
             if XValid(LTX) and WithOpensX(LTX) and
                FindMemberX(AId, LTX, LKey, LFMid, LFSym,
                LFCtx, 0, False, False,
@@ -39840,7 +39859,7 @@ var
           LName := LowerCase(LM.Tree.NodeText(N));
         for LIdx := LFrom downto 0 do
         begin
-          LTX := GetX(LTargets[LIdx]);
+          LTX := WithScopeX(GetX(LTargets[LIdx]));
           if not XValid(LTX) then
             Exit;
           if WithOpensX(LTX) and FindVisibleMemberX(AId,
@@ -40554,7 +40573,7 @@ var
     LTarget := LM.Tree.Nodes[AWith].FirstChild;
     while (LTarget <> NIL_NODE) and (LTarget <> LBody) do
     begin
-      LTx := GetX(LTarget);
+      LTx := WithScopeX(GetX(LTarget));
       if (XValid(LTx) and not WithOpensX(LTx) and
           not Unreliable(AWith, LTarget, LTx)) or
          ((not XValid(LTx) or (XCatOf(LTx) = tcUnknown)) and
@@ -60347,12 +60366,30 @@ begin
     tcProc, tcVariant, tcFile]);
 end;
 
+{ `with F do Free` over `F: function: TObject` compiles: F is called, and
+  so for `of object` and `reference to` function types; a function result
+  of a simple type is E2018 as that type is, a procedure type E2018 itself
+  (dcc64 37.0, 2026-12-02, spec 5.7). }
+function TPasSemaProject.WithScopeX(const AX: TSemaXType): TSemaXType;
+var
+  LRes: TSemaXType;
+begin
+  Result := AX;
+  if not XValid(AX) or (XCatOf(CanonTypeX(AX)) <> tcProc) then
+    Exit;
+  LRes := ProcResultX(AX, True);
+  if XValid(LRes) then
+    Result := LRes;
+end;
+
 { 5.7: a with target that types as nothing but is a variable, a field or a
-  parameter whose type is a pointer or a procedural type written in place
+  parameter whose type is a pointer or a PROCEDURE type written in place
   (`PP: ^TRec`, `pr: procedure`) - such a type has no name the typer gives
   the variable (it types as nothing, or as an unknown category), and its
   category is still known: no scope opens (E2018,
-  dcc64 37.0, 2026-12-02, cov-g4 r01_simple_40, cov-g3 c571_proc_type). }
+  dcc64 37.0, 2026-12-02, cov-g4 r01_simple_40, cov-g3 c571_proc_type).
+  A FUNCTION type written so is called (WithScopeX): its result is the
+  target, which this test does not type - it stays an untyped target. }
 function TPasSemaProject.InPlaceNoScopeTarget(AId, ANode: Integer): Boolean;
 var
   LM, LD: TPasSemaModel;
@@ -60381,8 +60418,18 @@ begin
      not (LD.Symbols[LSym].Kind in [skVar, skField, skParam]) then
     Exit;
   LType := LD.Symbols[LSym].TypeNode;
-  Result := (LType >= 0) and (LType <= High(LD.Tree.Nodes)) and
-    (LD.Tree.Nodes[LType].Kind in [nkPointerType, nkProcType]);
+  if (LType < 0) or (LType > High(LD.Tree.Nodes)) then
+    Exit;
+  if LD.Tree.Nodes[LType].Kind = nkPointerType then
+    Exit(True);
+  if LD.Tree.Nodes[LType].Kind <> nkProcType then
+    Exit;
+  // A procedure: no child after the parameter list but directives.
+  var LChild := LD.Tree.Nodes[LType].FirstChild;
+  if (LChild <> NIL_NODE) and (LD.Tree.Nodes[LChild].Kind = nkParams) then
+    LChild := LD.Tree.Nodes[LChild].NextSibling;
+  Result := (LChild = NIL_NODE) or
+    (LD.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]);
 end;
 
 // True when ANode sits in the BODY of some enclosing `with`. An identifier
@@ -60493,7 +60540,7 @@ begin
       end;
       for LIdx := LCount - 1 downto 0 do
       begin
-        LX := WithTargetTypeX(AId, LTargets[LIdx], AProbe);
+        LX := WithScopeX(WithTargetTypeX(AId, LTargets[LIdx], AProbe));
         if (not XValid(LX) or (XCatOf(LX) = tcUnknown)) and
            InPlaceNoScopeTarget(AId, LTargets[LIdx]) then
           Continue   // E2018: no scope opens (5.7)
@@ -61705,7 +61752,7 @@ begin
     while not LForeign and (LTarget <> NIL_NODE) and
           (LM.Tree.Nodes[LTarget].NextSibling <> NIL_NODE) do
     begin
-      LX := CanonTypeX(WithTargetTypeX(AId, LTarget));
+      LX := CanonTypeX(WithScopeX(WithTargetTypeX(AId, LTarget)));
       // The type and its ancestors of this unit: a helper for any of them
       // adds members (15.3.3, one per type in the ancestry).
       for LHop := 1 to 32 do

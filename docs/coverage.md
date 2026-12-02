@@ -511,6 +511,20 @@ PasTree does not:
 
 ## 05-statements.md
 
+### 5 (introduction) An error ends the construct
+- what dcc leaves unsaid after an error is cut in two places. On the
+  DEFAULT output, within the construct that error ends only: a parser
+  `E2066` after a syntax or lexical row inside its own statement, `E2599`
+  / `E2169` after a syntax error in the type's HEAD (from its first token
+  to its body's first; an error in an earlier member does not count), a
+  second `read` / `write` accessor's `E2168` after an error in the same
+  property, and the E2003 a forward ancestor's `E2086` or an
+  `inherited` outside a method's `E2075` replaces at the same name. Under
+  `DccErrorCut` alone: an assignment's `E2010` beside another error of its
+  statement (to the token after its last), an E2003 at or after a syntax
+  error of its declaration, `E2291` after a resolution clause that did not
+  parse, and the error symbol (3.3.2).
+
 ### 5.4.1 Inline `if` expression
 - the branches are unified by the spec's rule in both typers, two classes
   in their nearest common ancestor at the project level (the intra-unit
@@ -565,6 +579,13 @@ is a row dcc says and PasTree does not, unless marked.
   without `overload` it is E2035.
 
 ### 5.7 The `with` statement
+- a value of a function type as the target is called and its result is
+  the scope (named types, `of object`, `reference to`); for a function
+  type written in place (`G: function: Integer`) the result is not typed,
+  so the target is an untyped one - no E2018 for a simple result, and
+  nothing reported in its body. A function type with parameters opens its
+  result's scope here; dcc's `E2035 Not enough actual parameters` at it is
+  not reported.
 - the write rule behind `with (R) do X := 1` (E2064, a write into a part of
   a value) is judged at an assignment's target only: a value passed to a
   `var` parameter (dcc: E2197) or to `Inc` / `Dec` (E2064) is not refused,
