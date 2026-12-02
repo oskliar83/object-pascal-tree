@@ -2278,3 +2278,209 @@ begin
 end.
 == v_str_var.dpr(20) W1057 Implicit string cast from 'ShortString' to 'string'
 == v_str_var.dpr(20) W1036 Variable 'I' might not have been initialized
+
+### v_float_var_casts rtl
+@@ v_float_var_casts.dpr
+program v_float_var_casts;
+var
+  D: Double; Cu: Currency; Cm: Comp; E: Extended;
+begin
+  Currency(D) := 5;
+  Double(Cu) := 5;
+  Comp(D) := 5;
+  Double(Cm) := 5;
+  Extended(D) := 5;
+  Double(E) := 5;
+  Comp(Cu) := 5;
+  Currency(Cm) := 5;
+  Double(D) := 5;
+end.
+== v_float_var_casts.dpr(5) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(6) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(7) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(8) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(11) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(12) E2064 Left side cannot be assigned to
+
+### v_float_var_cast_distinct rtl
+@@ v_float_var_cast_distinct.dpr
+program v_float_var_cast_distinct;
+type
+  TD = type Double;
+  TD2 = Double;
+var
+  D: Double; T: TD; T2: TD2;
+begin
+  TD(D) := 5;
+  Double(T) := 5;
+  TD2(D) := 5;
+  Double(T2) := 5;
+end.
+
+### v_unres_ancestor_intrinsics rtl
+@@ v_unres_ancestor_intrinsics.dpr
+program v_unres_ancestor_intrinsics;
+uses NoSuchUnitAnywhere;
+type
+  TMy = class(TNoSuchBase)
+    procedure Foo;
+  end;
+procedure TMy.Foo;
+var
+  B: Integer;
+begin
+  Read(B, 4);
+  Bounds := B;
+  Inc(Count);
+  P := @Handler;
+end;
+begin
+end.
+== v_unres_ancestor_intrinsics.dpr(2) F2613 Unit 'NoSuchUnitAnywhere' not found.
+
+### v_unres_later_unit rtl
+@@ v_unres_later_unit.dpr
+program v_unres_later_unit;
+uses System.SysUtils, NoSuchUnitAnywhere;
+const
+  K = 1;
+type
+  TA8 = array[0..7] of Byte;
+var
+  B: Integer; P: Pointer; S: string; A8: TA8; T: TextFile;
+begin
+  Inc(EmptyStr);
+  Inc(K);
+  Read(B, 4);
+  Readln(T, 5);
+  Str(B, PathDelim);
+  Byte(B) := 1;
+  P := Addr(K);
+  P := @K;
+  B := @B;
+  A8 := TA8(B);
+  B := Integer(S);
+  Write(T, 5);
+end.
+== v_unres_later_unit.dpr(2) F2613 Unit 'NoSuchUnitAnywhere' not found.
+
+### v_class_method_addr rtl
+@@ v_class_method_addr.dpr
+program v_class_method_addr;
+type
+  TC = class
+    procedure M;
+    class procedure CM;
+    class procedure SM; static;
+    class procedure CRun;
+    class procedure SRun; static;
+  end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+class procedure TC.SM; begin end;
+class procedure TC.CRun;
+var
+  P: Pointer;
+  procedure L;
+  begin
+    P := @CM;
+  end;
+begin
+  P := @CM;
+  P := @SM;
+  P := @TC.CM;
+  P := @Self.CM;
+  L;
+end;
+class procedure TC.SRun;
+var
+  P: Pointer;
+begin
+  P := @CM;
+  P := @SM;
+end;
+begin
+end.
+== v_class_method_addr.dpr(18) E2036 Variable required
+== v_class_method_addr.dpr(21) E2036 Variable required
+== v_class_method_addr.dpr(24) E2036 Variable required
+
+### v_record_static_addr rtl
+@@ v_record_static_addr.dpr
+program v_record_static_addr;
+type
+  TR = record
+    class procedure CM; static;
+    class procedure CRun; static;
+  end;
+class procedure TR.CM; begin end;
+class procedure TR.CRun;
+var
+  P: Pointer;
+begin
+  P := @CM;
+end;
+begin
+end.
+
+### v_write_w1036 rtl
+@@ v_write_w1036.dpr
+program v_write_w1036;
+procedure P;
+var I: Integer; F: file of Integer;
+begin
+  Write(F, I);
+end;
+procedure Q;
+var I: Integer; T: Text;
+begin
+  Write(T, I);
+end;
+procedure R;
+var I: Integer;
+begin
+  Writeln(I);
+end;
+begin
+  P; Q; R;
+end.
+== v_write_w1036.dpr(10) W1036 Variable 'I' might not have been initialized
+== v_write_w1036.dpr(15) W1036 Variable 'I' might not have been initialized
+
+### v_write_typed_var rtl
+@@ v_write_typed_var.dpr
+program v_write_typed_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, I);
+end.
+
+### v_write_typed_record rtl
+@@ v_write_typed_record.dpr
+program v_write_typed_record;
+type
+  TRec = record X: Integer; end;
+  TE = (ea, eb);
+var
+  FRec: file of TRec; FE: file of TE; R: TRec; E: TE;
+begin
+  R.X := 1; E := eb;
+  Write(FRec, R);
+  Write(FE, E);
+end.

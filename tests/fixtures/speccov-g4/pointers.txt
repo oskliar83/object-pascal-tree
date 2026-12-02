@@ -5960,3 +5960,13 @@ begin
 end.
 == p02_untyped_35.dpr(2) E2004 Identifier redeclared: 'Pr'
 == p02_untyped_35.dpr(5) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+
+### p07_files_30
+@@ p07_files_30.dpr
+program p07_files_30;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FR, R);
+end.
+== p07_files_30.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type

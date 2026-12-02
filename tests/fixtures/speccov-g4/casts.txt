@@ -4084,9 +4084,9 @@ begin
 end.
 == c_string_W.dpr(10) E2089 Invalid typecast
 
-### c_string_Bo rtl
-@@ c_string_Bo.dpr
-program c_string_Bo;
+### c_string_Bo_2 rtl
+@@ c_string_Bo_2.dpr
+program c_string_Bo_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4097,7 +4097,7 @@ var S: string; SA: AnsiString; SW: WideString; SS: ShortString; O: TObject; P: P
 begin
   vT := string(Bo);
 end.
-== c_string_Bo.dpr(10) E2089 Invalid typecast
+== c_string_Bo_2.dpr(10) E2089 Invalid typecast
 
 ### c_string_BB rtl
 @@ c_string_BB.dpr
@@ -4129,9 +4129,9 @@ begin
 end.
 == c_string_LB.dpr(10) E2089 Invalid typecast
 
-### c_string_E rtl
-@@ c_string_E.dpr
-program c_string_E;
+### c_string_E_2 rtl
+@@ c_string_E_2.dpr
+program c_string_E_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4142,11 +4142,11 @@ var S: string; SA: AnsiString; SW: WideString; SS: ShortString; O: TObject; P: P
 begin
   vT := string(E);
 end.
-== c_string_E.dpr(10) E2089 Invalid typecast
+== c_string_E_2.dpr(10) E2089 Invalid typecast
 
-### c_string_O rtl
-@@ c_string_O.dpr
-program c_string_O;
+### c_string_O_2 rtl
+@@ c_string_O_2.dpr
+program c_string_O_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4158,9 +4158,9 @@ begin
   vT := string(O);
 end.
 
-### c_string_P rtl
-@@ c_string_P.dpr
-program c_string_P;
+### c_string_P_2 rtl
+@@ c_string_P_2.dpr
+program c_string_P_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4172,9 +4172,9 @@ begin
   vT := string(P);
 end.
 
-### c_string_II rtl
-@@ c_string_II.dpr
-program c_string_II;
+### c_string_II_2 rtl
+@@ c_string_II_2.dpr
+program c_string_II_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4200,9 +4200,9 @@ begin
   vT := string(D);
 end.
 
-### c_string_R8 rtl
-@@ c_string_R8.dpr
-program c_string_R8;
+### c_string_R8_2 rtl
+@@ c_string_R8_2.dpr
+program c_string_R8_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4214,9 +4214,9 @@ begin
   vT := string(R8);
 end.
 
-### c_string_A8 rtl
-@@ c_string_A8.dpr
-program c_string_A8;
+### c_string_A8_2 rtl
+@@ c_string_A8_2.dpr
+program c_string_A8_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4228,9 +4228,9 @@ begin
   vT := string(A8);
 end.
 
-### c_string_SS rtl
-@@ c_string_SS.dpr
-program c_string_SS;
+### c_string_SS_2 rtl
+@@ c_string_SS_2.dpr
+program c_string_SS_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -4242,9 +4242,9 @@ begin
   vT := string(SS);
 end.
 
-### c_string_V rtl
-@@ c_string_V.dpr
-program c_string_V;
+### c_string_V_2 rtl
+@@ c_string_V_2.dpr
+program c_string_V_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5505,9 +5505,9 @@ begin
   vT := Double(W);
 end.
 
-### c_Double_P rtl
-@@ c_Double_P.dpr
-program c_Double_P;
+### c_Double_P_2 rtl
+@@ c_Double_P_2.dpr
+program c_Double_P_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5519,9 +5519,9 @@ begin
   vT := Double(P);
 end.
 
-### c_Double_O rtl
-@@ c_Double_O.dpr
-program c_Double_O;
+### c_Double_O_2 rtl
+@@ c_Double_O_2.dpr
+program c_Double_O_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5731,9 +5731,9 @@ begin
   vT := Word(R2);
 end.
 
-### c_Word_C rtl
-@@ c_Word_C.dpr
-program c_Word_C;
+### c_Word_C_2 rtl
+@@ c_Word_C_2.dpr
+program c_Word_C_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5759,9 +5759,9 @@ begin
   vT := Word(EW);
 end.
 
-### c_Word_SS rtl
-@@ c_Word_SS.dpr
-program c_Word_SS;
+### c_Word_SS_2 rtl
+@@ c_Word_SS_2.dpr
+program c_Word_SS_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5772,11 +5772,11 @@ var S: string; SA: AnsiString; SW: WideString; SS: ShortString; O: TObject; P: P
 begin
   vT := Word(SS);
 end.
-== c_Word_SS.dpr(10) E2089 Invalid typecast
+== c_Word_SS_2.dpr(10) E2089 Invalid typecast
 
-### c_Word_II rtl
-@@ c_Word_II.dpr
-program c_Word_II;
+### c_Word_II_2 rtl
+@@ c_Word_II_2.dpr
+program c_Word_II_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -5787,11 +5787,11 @@ var S: string; SA: AnsiString; SW: WideString; SS: ShortString; O: TObject; P: P
 begin
   vT := Word(II);
 end.
-== c_Word_II.dpr(10) E2089 Invalid typecast
+== c_Word_II_2.dpr(10) E2089 Invalid typecast
 
-### c_Word_V rtl
-@@ c_Word_V.dpr
-program c_Word_V;
+### c_Word_V_2 rtl
+@@ c_Word_V_2.dpr
+program c_Word_V_2;
 type TE = (ea, eb); TR4 = record X: Integer; end; TR8 = record X: Int64; end; TCls = class of TObject;
   TA8 = array[0..7] of Byte; TA256 = array[0..255] of Byte; TS8 = set of 0..7; TS64 = set of 0..63;
   TR24 = record A, B, C: Int64; end; TR2 = record X: Word; end; TEW = (w0, w1 = 1000);
@@ -6163,3 +6163,61 @@ begin
   vT := UInt64(D);
 end.
 == c_UInt64_D.dpr(10) E2089 Invalid typecast
+
+### c_align16_record_block rtl
+@@ c_align16_record_block.dpr
+program c_align16_record_block;
+type
+  [Align(16)]
+  TRA = record A: Integer; end;
+  TA16 = array[0..15] of Byte;
+var
+  R: TRA; A: TA16;
+begin
+  A := TA16(R);
+  R := TRA(A);
+  Writeln(SizeOf(TRA));
+end.
+
+### c_align8_record_int64 rtl
+@@ c_align8_record_int64.dpr
+program c_align8_record_int64;
+type
+  [Align(8)]
+  TR = record A: Integer; end;
+var
+  R: TR; I64: Int64;
+begin
+  I64 := Int64(R);
+  R := TR(I64);
+end.
+
+### c_align_field_block rtl
+@@ c_align_field_block.dpr
+program c_align_field_block;
+type
+  TR = record
+    [Align(8)] A: Integer;
+  end;
+  TA8 = array[0..7] of Byte;
+var
+  R: TR; A8: TA8;
+begin
+  A8 := TA8(R);
+end.
+
+### c_align_nested_block rtl
+@@ c_align_nested_block.dpr
+program c_align_nested_block;
+type
+  [Align(16)]
+  TRA = record A: Integer; end;
+  TOut = record X: TRA; end;
+  TAR = array[0..0] of TRA;
+  TA16 = array[0..15] of Byte;
+var
+  O: TOut; AR: TAR; A16: TA16;
+begin
+  A16 := TA16(O);
+  A16 := TA16(AR);
+end.

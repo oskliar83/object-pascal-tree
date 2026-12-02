@@ -2526,18 +2526,6 @@ begin
 end.
 == p07_files_29.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_29.dpr(5) E2010 Incompatible types: 'Integer' and 'TRec'
-!! p07_files_29.dpr(5) E2054
-
-### p07_files_30
-@@ p07_files_30.dpr
-program p07_files_30;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Write(FR, R);
-end.
-== p07_files_30.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-!! p07_files_30.dpr(5) E2054
 
 ### p07_files_31
 @@ p07_files_31.dpr
@@ -5539,31 +5527,6 @@ begin
 end.
 =~ s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
 
-### v_write_typed_var rtl
-@@ v_write_typed_var.dpr
-program v_write_typed_var;
-type
-  TE = (ea, eb);
-  TR = record X: Integer; procedure M; class procedure CS; static; end;
-  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
-  TCC = class of TC;
-  TProc = procedure;
-procedure TR.M; begin end;
-class procedure TR.CS; begin end;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
-var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
-  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
-  FI: file of Integer; FT: Text; FU: file;
-function F: Integer; begin Result := 1; end;
-procedure Q; begin end;
-procedure Use(X: Pointer); begin end;
-begin
-  Write(FI, I);
-end.
-!! v_write_typed_var.dpr(20) W1036 Variable 'I' might not have been initialized
-
 ### v_write_typed_mismatch rtl
 @@ v_write_typed_mismatch.dpr
 program v_write_typed_mismatch;
@@ -5588,3 +5551,94 @@ begin
   Write(FI, 1.5);
 end.
 =~ v_write_typed_mismatch.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c_align_record_int rtl
+@@ c_align_record_int.dpr
+program c_align_record_int;
+type
+  [Align(16)]
+  TRA = record A: Integer; end;
+  TA4 = array[0..3] of Byte;
+var
+  R: TRA; A4: TA4; I: Integer;
+begin
+  A4 := TA4(R);
+  I := Integer(R);
+  Integer(R) := 1;
+end.
+=~ c_align_record_int.dpr(9) E2089 Invalid typecast
+=~ c_align_record_int.dpr(10) E2089 Invalid typecast
+=~ c_align_record_int.dpr(11) E2089 Invalid typecast
+
+### c_realcompat_block rtl
+@@ c_realcompat_block.dpr
+program c_realcompat_block;
+{$REALCOMPATIBILITY ON}
+type
+  TA6 = array[0..5] of Byte;
+  TA8 = array[0..7] of Byte;
+var
+  R: Real; A6: TA6; A8: TA8;
+begin
+  A6 := TA6(R);
+  A8 := TA8(R);
+end.
+=~ c_realcompat_block.dpr(10) E2089 Invalid typecast
+
+### c_real_block rtl
+@@ c_real_block.dpr
+program c_real_block;
+type
+  TA6 = array[0..5] of Byte;
+var
+  R: Real; R48: Real48; A6: TA6;
+begin
+  A6 := TA6(R);
+  A6 := TA6(R48);
+  R48 := Real48(A6);
+end.
+=~ c_real_block.dpr(7) E2089 Invalid typecast
+
+### v_realcompat_var_cast rtl
+@@ v_realcompat_var_cast.dpr
+program v_realcompat_var_cast;
+{$REALCOMPATIBILITY ON}
+var
+  R: Real; R48: Real48; D: Double;
+begin
+  Real(R48) := 1.5;
+  Real48(R) := 2.5;
+  Double(R) := 1.5;
+  Real(D) := 1.5;
+end.
+=~ v_realcompat_var_cast.dpr(8) E2064 Left side cannot be assigned to
+=~ v_realcompat_var_cast.dpr(9) E2064 Left side cannot be assigned to
+
+### v_real_var_cast rtl
+@@ v_real_var_cast.dpr
+program v_real_var_cast;
+var
+  R: Real; R48: Real48; D: Double;
+begin
+  Real(R48) := 1.5;
+  Real48(R) := 2.5;
+  Double(R) := 1.5;
+  Real(D) := 1.5;
+end.
+=~ v_real_var_cast.dpr(5) E2064 Left side cannot be assigned to
+=~ v_real_var_cast.dpr(6) E2064 Left side cannot be assigned to
+
+### v_realcompat_position rtl
+@@ v_realcompat_position.dpr
+program v_realcompat_position;
+{$REALCOMPATIBILITY ON}
+var
+  R: Real;
+{$REALCOMPATIBILITY OFF}
+var
+  R2: Real;
+begin
+  Double(R) := 1;
+  Double(R2) := 1;
+end.
+=~ v_realcompat_position.dpr(9) E2064 Left side cannot be assigned to

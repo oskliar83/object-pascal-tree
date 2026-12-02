@@ -1420,3 +1420,61 @@ begin
   vPChar := [ea];
 end.
 == m_setE_PChar.dpr(9) E2010 Incompatible types: 'PWideChar' and 'Set'
+
+### a_addr_typed_t_plus rtl -$T+
+@@ a_addr_typed_t_plus.dpr
+program a_addr_typed_t_plus;
+type
+  TProcP = procedure;
+  TCls = class of TObject;
+var
+  I: Integer;
+  PI: PInteger;
+  PP: TProcP;
+  P: Pointer;
+  O: TObject;
+  C: TClass;
+  CC: TCls;
+begin
+  PI := @I;
+  P := @I;
+  PP := @I;
+  O := @I;
+  C := @I;
+  CC := @I;
+end.
+== a_addr_typed_t_plus.dpr(16) E2010 Incompatible types: 'TProcP' and 'Pointer'
+== a_addr_typed_t_plus.dpr(17) E2010 Incompatible types: 'TObject' and 'Pointer'
+
+### a_addr_typed_t_minus rtl
+@@ a_addr_typed_t_minus.dpr
+program a_addr_typed_t_minus;
+type
+  TProcP = procedure;
+var
+  I: Integer;
+  PP: TProcP;
+  O: TObject;
+  C: TClass;
+begin
+  PP := @I;
+  O := @I;
+  C := @I;
+end.
+
+### a_addr_to_unicodestring rtl
+@@ a_addr_to_unicodestring.dpr
+program a_addr_to_unicodestring;
+var
+  U: UnicodeString;
+  S: string;
+  W: WideString;
+  I: Integer;
+begin
+  U := @I;
+  S := @I;
+  W := @I;
+end.
+== a_addr_to_unicodestring.dpr(8) E2010 Incompatible types: 'string' and 'Pointer'
+== a_addr_to_unicodestring.dpr(9) E2010 Incompatible types: 'string' and 'Pointer'
+== a_addr_to_unicodestring.dpr(10) E2010 Incompatible types: 'WideString' and 'Pointer'

@@ -297,7 +297,10 @@ line lower, at the parser, and says so with the same number:
   initialized declaration, an argument or `Exit(X)`; an anonymous target
   type (`var P: procedure`), `@` of a routine or a procedural variable, a
   record with an `Implicit` or `Explicit` operator, and a set target of
-  `[...]` (its elements against the set's base) get no verdict there.
+  `[...]` (its elements against the set's base) get no verdict there, nor
+  does a target or an `@` operand whose binding is not sure (a `uses` unit
+  missing, the class's ancestry unknown). Under `{$T+}` an `@X` to a typed
+  pointer of another base is not judged here.
 
 ### 2.5.2 Hint directives (W1000-W1007)
 Reported at parity with dcc 37.0 over the probe set
@@ -533,11 +536,16 @@ unless it says otherwise:
   E2010 for both).
 
 ### 4.8 `@` of what is no variable (E2036)
-- a method reached through `with` (`with O do P := @M`) and a class method
-  named bare inside a class method (`@CM`) are not reported; the binding
-  must be sure (every `uses` resolved, the class's ancestry known).
+- a method reached through `with` (`with O do P := @M`) and an overloaded
+  method are not reported, nor a bare `@CM` inside a class method declared
+  `overload`; the binding must be sure (every `uses`
+  resolved, none by a guess at its leaf name, the class's ancestry known) -
+  of the operand and of `Addr`, `Read`, `Write`, `BlockWrite`, `Str`, `Inc`,
+  `Dec`, `Include` and `Exclude` alike.
 
-### 4.10 Value casts (E2089) and casts written to (E2064)
+### 4.10 Type casts
+
+Value casts (E2089) and casts written to (E2064):
 - E2089 beyond a real to an ordinal is judged for a cast of a VARIABLE, a
   field or a parameter declared with a named type (CheckCastKinds): a
   constant, an expression or a function's result as the operand, a type
@@ -547,12 +555,20 @@ unless it says otherwise:
 - a cast on the left of `:=` or in `Inc` is judged the same way
   (CastNoVariable): over two scalar types of a variable declared with a
   named type; a string, a record, an array or a set on either side is not
-  judged.
+  judged (dcc's E2089 for `Integer(R) := 1` of a record of another size is
+  not reported).
+- sizes are compared only where the layout is known whole: a type holding
+  `[Align(N)]` - on a record type, on a field, on an array type (which dcc
+  ignores) - and one holding `Real` (6 bytes under `{$REALCOMPATIBILITY
+  ON}`, which PasTree does not track) get no size verdict, nor does a cast
+  between `Real` and another real on the left of `:=`. Neither is
+  modelled by the layout walk itself: `SizeOf` of such a type, in a `$IF`
+  too, is the size without them.
+- a type or a variable whose binding is not sure (as 4.8) gets no verdict.
 
-### 4.10 Casts between pointers and whole numbers (W1076, W1077, W1048)
-
-Implemented with the option on, all three off by default. Rows dcc says and
-PasTree does not:
+Casts between pointers and whole numbers (W1076, W1077, W1048), implemented
+with the option on, all three off by default. Rows dcc says and PasTree does
+not:
 - an enumeration of a unit with no text (a `.dcu`) cast to or from a
   pointer for a 32-bit target: its size, which decides between W1076 and
   W1077, is its values' and `$Z`'s at its declaration.

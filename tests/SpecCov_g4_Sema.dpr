@@ -113,10 +113,11 @@ type
 
 const
   // The probes each fixture holds, at least (a fixture cut short fails).
-  FLOORS: array[0..4] of TFloor = (
+  FLOORS: array[0..6] of TFloor = (
     (Key: 'arrays.txt'; Value: 320), (Key: 'pointers.txt'; Value: 520),
     (Key: 'records.txt'; Value: 240), (Key: 'strings.txt'; Value: 400),
-    (Key: 'variables.txt'; Value: 90));
+    (Key: 'variables.txt'; Value: 95), (Key: 'casts.txt'; Value: 420),
+    (Key: 'assigns.txt'; Value: 100));
 
 var
   LFile: string;
