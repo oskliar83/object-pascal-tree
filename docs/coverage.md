@@ -308,8 +308,10 @@ H2164 is reported at parity with dcc for the probed shapes
   reported (an untyped `with`, an unresolved unit); nor is a unit variable
   of a unit with a `{$L}` directive, used or not.
 - after an error the cut-off (kept under `DccErrorCut` alone) follows
-  PasTree's own first error, not dcc's;
-  the routines of a program whose used unit failed are still reported.
+  PasTree's own first error, not dcc's, and the compile order of the one
+  program's closure as read from the source units' `uses` entries; W1010's
+  position after an error is not matched (`docs/hints-and-warnings.md`,
+  "After an error").
 - dcc32's limit of 31 variables is NOT kept, on purpose: for Win32 PasTree
   says H2164 of every unused variable, where the 32-bit compiler stops after
   the first 31 it numbers in a routine (and resumes at the 128th). Each such

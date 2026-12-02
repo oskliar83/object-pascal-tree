@@ -5854,6 +5854,231 @@ end.
 ## unit_err | -W^UNIT_DEPRECATED |  | 
 == p.dpr(2) E1006 Unit 'UH1' is deprecated
 == p.dpr(4) W1000 Symbol 'Old' is deprecated
+### CUT.err rtl
+@@ p.dpr
+program p;
+procedure Old1; deprecated; begin end;
+procedure Old2; deprecated; begin end;
+var B: Boolean; I: Integer; C: Cardinal; A: Integer;
+function F0: Integer; begin end;
+procedure T; begin A := U1; end;
+function F1: Integer; var V: Integer; begin Old1; end;
+begin
+  B:=I<C; B:=I<C;
+  B:=I<C;      B:=I<C;
+  Old1;B:=I<C;Old2;
+  Old1;   Old2;
+end.
+## d |  |  | 
+== p.dpr(5) W1035 Return value of function 'F0' might be undefined
+== p.dpr(7) W1000 Symbol 'Old1' is deprecated
+== p.dpr(9) W1023 Comparing signed and unsigned types - widened both operands
+== p.dpr(10) W1023 Comparing signed and unsigned types - widened both operands
+== p.dpr(10) W1023 Comparing signed and unsigned types - widened both operands
+== p.dpr(11) W1000 Symbol 'Old1' is deprecated
+== p.dpr(11) W1023 Comparing signed and unsigned types - widened both operands
+== p.dpr(12) W1000 Symbol 'Old1' is deprecated
+### CUT.fail rtl
+@@ p.dpr
+program p;
+uses UA, UB;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+implementation
+procedure Old; deprecated; begin end;
+function F0: Integer; begin end;
+procedure T; begin Old; Undeclared := 1; end;
+function F1: Integer; begin Old; end;
+end.
+@@ UB.pas
+unit UB;
+interface
+implementation
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+end.
+## d |  |  | 
+== UA.pas(5) W1035 Return value of function 'F0' might be undefined
+== UA.pas(6) W1000 Symbol 'Old' is deprecated
+== UA.pas(7) W1000 Symbol 'Old' is deprecated
+### CUT.failprog rtl
+@@ p.dpr
+program p;
+uses UA, UB;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+implementation
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+end.
+@@ UB.pas
+unit UB;
+interface
+implementation
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+procedure T; begin Undeclared := 1; end;
+end.
+## d |  |  | 
+== UA.pas(5) W1000 Symbol 'Old' is deprecated
+== UA.pas(5) W1035 Return value of function 'F' might be undefined
+== UB.pas(5) W1000 Symbol 'Old' is deprecated
+== UB.pas(5) W1035 Return value of function 'F' might be undefined
+### CUT.chain rtl
+@@ p.dpr
+program p;
+uses UB;
+begin
+end.
+@@ UB.pas
+unit UB;
+interface
+const K: Integer = Undeclared;
+implementation
+uses UC;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+end.
+@@ UC.pas
+unit UC;
+interface
+type TA1 = class private FX: Integer; public constructor Create; constructor CreateB; end;
+implementation
+uses UD;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+constructor TA1.Create; begin end;
+constructor TA1.CreateB; begin end;
+end.
+@@ UD.pas
+unit UD;
+interface
+implementation
+procedure Old; deprecated; begin end;
+function F: Integer; var V: Integer; begin Old; end;
+end.
+## d |  |  | 
+== UD.pas(5) W1000 Symbol 'Old' is deprecated
+### CUT.after rtl
+@@ p.dpr
+program p;
+uses UB;
+begin
+end.
+@@ UB.pas
+unit UB;
+interface
+const K: Integer = Undeclared;
+implementation
+uses UC;
+procedure Old; deprecated; begin end;
+procedure T; begin Old; end;
+end.
+@@ UC.pas
+unit UC;
+interface
+type
+  TA1 = class private FX: Integer; public constructor Create; constructor CreateB; end;
+implementation
+procedure Old; deprecated; begin end;
+function F: Integer; var V: Integer; begin Old; end;
+constructor TA1.Create; begin end;
+constructor TA1.CreateB; begin end;
+end.
+## d |  |  | 
+== UC.pas(7) W1000 Symbol 'Old' is deprecated
+== UC.pas(4) H2219 Private symbol 'FX' declared but never used
+### CUT.circ rtl
+@@ p.dpr
+program p;
+uses UA;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+implementation
+uses UB;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+end.
+@@ UB.pas
+unit UB;
+interface
+const K: Integer = Undeclared;
+implementation
+uses UA;
+procedure Old; deprecated; begin end;
+function F: Integer; begin Old; end;
+end.
+## d |  |  | 
+== UB.pas(7) W1000 Symbol 'Old' is deprecated
+### CUT.done rtl
+@@ p.dpr
+program p;
+uses UA, UB;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+implementation
+end.
+@@ UB.pas
+unit UB;
+interface
+const K: Integer = Undeclared;
+implementation
+uses UA;
+procedure Old; deprecated; begin end;
+procedure T; begin Old; end;
+function F: Integer; begin Old; end;
+end.
+## d |  |  | 
+== UB.pas(7) W1000 Symbol 'Old' is deprecated
+== UB.pas(8) W1000 Symbol 'Old' is deprecated
+### CUT.order rtl
+@@ p.dpr
+program p;
+uses UA, UB, UC;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+const K: Integer = Undeclared;
+implementation
+uses UC;
+procedure Old; deprecated; begin end;
+procedure T; begin Old; end;
+end.
+@@ UB.pas
+unit UB;
+interface
+uses UC;
+implementation
+procedure Old; deprecated; begin end;
+procedure T; begin Old; end;
+end.
+@@ UC.pas
+unit UC;
+interface
+implementation
+procedure Old; deprecated; begin end;
+procedure T; begin Old; end;
+end.
+## d |  |  | 
+== UC.pas(5) W1000 Symbol 'Old' is deprecated
 ### USE.program
 @@ p.dpr
 program p;

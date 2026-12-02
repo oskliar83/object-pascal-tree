@@ -171,10 +171,11 @@ keep a single-instance case beside the two-instance one (`W1035.1`).
 
 ### After an error
 
-A warning the settings raise to an error (`-W^NAME`, `{$WARN NAME ERROR}`,
-`{$WARNINGS ERROR}`, `DCC_<NAME>` = `error`) is an error for the compiler
-like any other, and after its first error dcc says less (spec 1.3.6, "After
-an error the compiler says less"):
+An error of the compiler's own (`E2003`, ...) and a warning the settings
+raise to an error (`-W^NAME`, `{$WARN NAME ERROR}`, `{$WARNINGS ERROR}`,
+`DCC_<NAME>` = `error`) are errors for the compiler alike, and after the
+first one dcc says less (spec 1.3.6, "After an error the compiler says
+less"):
 
 - no routine-end message (W1035 - W1037, H2077, H2164, the `while` half of
   H2135, H2443 / H2445) of a body that ends after it; the body one of whose
@@ -184,8 +185,11 @@ an error the compiler says less"):
 - no message beside the one said last: the same kind (error, warning,
   hint), the same line, at most ten columns away - the rows about a
   variable (W1036, W1037, H2164) have no column, so two of one line are one;
-- nothing past a `uses` entry that names a unit still to be compiled: the
-  compiler stops there with `F2063`.
+- nothing past a `uses` entry that names a unit not compiled yet: the
+  compiler compiles that unit (its rows with these rules applying from its
+  first line) and stops there with `F2063`; a unit that ended with an error
+  is `F2063` at its importer's entry in the same way, so the units after it
+  in the order of compiling, and the program, say nothing.
 
 **By default PasTree keeps none of this** (the ten rows a body past an
 error, "Departures from dcc", apart): every row is reported, and a
@@ -196,13 +200,33 @@ compiler would print after fixing the first row is the second.
 `TPasSemaProject.DccErrorCut` (the CLI's `-errorcut`, the harness's
 `-dcc:`) gives dcc's rows instead, for a comparison with a compiler's log:
 `CheckUnusedHints` (`PastError`, `CutRaised`) for the routine-end rows,
-`CutAfterError` for the rest - which counts the raised warnings alone, not
-PasTree's other errors: one of those may be an error dcc does not print,
-and it must not silence the rows after it. Two things are as close as the
-rows allow and no closer: the columns are the reported ones where dcc keeps a
-position of its own per message, and whether the compiler has built a
-unit already when a `uses` entry names it again is not tracked (every unit
-read from source counts as still to be compiled).
+`CutUnits` / `CutAfterError` for the rest. `CutUnits` walks the closure of
+the one program in dcc's order (depth-first over the `uses` entries as the
+text gives them, a unit still being compiled not again) and decides, per
+unit, whether it is compiled before the first error (as it stands), after it
+(`APrior`: no routine-end row, no end pass), at a `uses` entry that stops the
+compile (the rows from there on go), or never (no row at all); with no
+program or several, a unit is cut by itself and the first `uses` entry of a
+unit read from source past its error is the stop.
+
+Which errors count depends on the analysis: with the library (the System
+unit resolved - the CLI with a Studio, a fixture marked `rtl`) every error
+row of dcc's numbering does, `E2003` included; without it only the raised
+warnings do, because a probe analyzed without the RTL carries `E2003` rows
+dcc does not print (`PInteger` undeclared), and they would silence correct
+rows. With the library an error PasTree reports and dcc does not (a defect
+of PasTree's) still counts, and silences what follows it - the price of the
+switch being a comparison with dcc's log, where such a row is a difference
+to fix. The routine-end rows' own cut (`PastError`) has always read every
+`E` / `F` row of the unit, library or not.
+
+What still differs: the column of rule 3 is the reported one, which is
+dcc's for W1000 (the name) and W1023 (the `;` after the comparison) but not
+for W1009 / W1010, whose position no column of the text accounts for (spec
+1.3.6) - after an error dcc drops a W1010 beside a W1009 or a W1000 of its
+line at any distance, PasTree says it; and the order of compiling is read
+from the `uses` entries of source units alone (a `.dcu`, a package, a
+conditional `uses` branch the analysis did not take are not in it).
 
 ## Hint directives: W1000 - W1007
 
@@ -1098,10 +1122,10 @@ compiled one by one with their warning directives blanked:
   each with its own naming; it stays unimplemented.
 
 dcc says less after a unit's first error ("After an error"). PasTree does
-so only under `DccErrorCut`, by the errors PasTree itself reports and the
-warnings the settings raise, a unit at a time: a program whose used unit
-failed (`F2063`) is still judged, and so are the bodies of a unit compiled
-after another unit's error.
+so only under `DccErrorCut`, by the errors PasTree itself reports (with the
+library in the analysis) and the warnings the settings raise, over the
+compile order of the program's closure ("After an error"). Not matched: the
+W1009 / W1010 columns, and a closure with no program or with several.
 
 ## The breadth suite
 
