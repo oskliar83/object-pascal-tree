@@ -5131,3 +5131,173 @@ type TB = record() Y: Integer; end;
 begin
 end.
 == r06d_inherit.dpr(2) E2029 'END' expected but '(' found
+
+### r05_methods_37
+@@ r05_methods_37.dpr
+program r05_methods_37;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(R.Y);
+end.
+== r05_methods_37.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_38
+@@ r05_methods_38.dpr
+program r05_methods_38;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(R.XX);
+end.
+== r05_methods_38.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_39
+@@ r05_methods_39.dpr
+program r05_methods_39;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(R.RO);
+end.
+== r05_methods_39.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_40
+@@ r05_methods_40.dpr
+program r05_methods_40;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  Inc(R.Idx[1]);
+end.
+== r05_methods_40.dpr(29) E2064 Left side cannot be assigned to
+
+### r05_methods_49
+@@ r05_methods_49.dpr
+program r05_methods_49;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := @R.SetX;
+end.
+== r05_methods_49.dpr(29) E2036 Variable required

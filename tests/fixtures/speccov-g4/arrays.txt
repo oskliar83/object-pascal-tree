@@ -3777,3 +3777,73 @@ const A: array[0..1] of Integer = (1, 2,);
 begin
 end.
 == a07h_typed_const_ok.dpr(2) E2029 Expression expected but ')' found
+
+### a06_const_arrays_04
+@@ a06_const_arrays_04.dpr
+program a06_const_arrays_04;
+type TE = (x, y, z);
+const
+  CA: array[0..2] of Integer = (1, 2, 3);
+  CD: array[Boolean] of string = ('no', 'yes');
+  CE: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  CH: array[0..1] of string = ('a', 'b');
+  CJ: array[1..3] of Char = 'abc';
+  CK: array[0..2] of Char = ('a', 'b', 'c');
+  CN: array[0..0] of Integer = (1);
+  CP: array[TE] of Integer = (1, 2, 3);
+  CR: array[TE] of string = ('a', 'b', 'c');
+var I: Integer;
+begin
+  CA[0] := 1;
+end.
+== a06_const_arrays_04.dpr(15) E2064 Left side cannot be assigned to
+
+### a06_const_arrays_21
+@@ a06_const_arrays_21.dpr
+program a06_const_arrays_21;
+type TE = (x, y, z);
+const
+  CA: array[0..2] of Integer = (1, 2, 3);
+  CD: array[Boolean] of string = ('no', 'yes');
+  CE: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  CH: array[0..1] of string = ('a', 'b');
+  CJ: array[1..3] of Char = 'abc';
+  CK: array[0..2] of Char = ('a', 'b', 'c');
+  CN: array[0..0] of Integer = (1);
+  CP: array[TE] of Integer = (1, 2, 3);
+  CR: array[TE] of string = ('a', 'b', 'c');
+var I: Integer;
+begin
+  CP[x] := 2;
+end.
+== a06_const_arrays_21.dpr(15) E2064 Left side cannot be assigned to
+
+### a06_const_arrays_24
+@@ a06_const_arrays_24.dpr
+program a06_const_arrays_24;
+type TE = (x, y, z);
+const
+  CA: array[0..2] of Integer = (1, 2, 3);
+  CD: array[Boolean] of string = ('no', 'yes');
+  CE: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+  CH: array[0..1] of string = ('a', 'b');
+  CJ: array[1..3] of Char = 'abc';
+  CK: array[0..2] of Char = ('a', 'b', 'c');
+  CN: array[0..0] of Integer = (1);
+  CP: array[TE] of Integer = (1, 2, 3);
+  CR: array[TE] of string = ('a', 'b', 'c');
+var I: Integer;
+begin
+  Inc(CA[0]);
+end.
+== a06_const_arrays_24.dpr(15) E2064 Left side cannot be assigned to
+
+### a10_misc_stmts_21
+@@ a10_misc_stmts_21.dpr
+program a10_misc_stmts_21;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  Inc(D);
+end.
+== a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to

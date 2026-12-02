@@ -10547,3 +10547,227 @@ begin
   const J: Integer := 6;
 end.
 == M.dpr(3) E2029 '=' expected but ':=' found
+
+### c2_real_inc rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  Inc(D);
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_func_result rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+var I: Integer;
+begin
+  F := 5;
+  I := F;
+end.
+== M.dpr(5) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_literal rtl
+@@ M.dpr
+program M;
+begin
+  5 := 6;
+end.
+== M.dpr(3) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I + 1 := 6;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+begin
+  F() := 6;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c2_compat_assign_to_enum_member rtl
+@@ M.dpr
+program M;
+type TE = (a, b);
+begin
+  a := b;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c3_const_true_addr rtl
+@@ M.dpr
+program M;
+const A = 5;
+var P: PInteger;
+begin
+  P := @A;
+end.
+== M.dpr(5) E2036 Variable required
+
+### c3_const_typed_array rtl
+@@ M.dpr
+program M;
+const A: array[0..2] of Integer = (1, 2, 3); S: array[0..1] of string = ('a', 'b');
+var I: Integer;
+begin
+  I := A[1];
+  A[0] := 5;
+end.
+== M.dpr(6) E2064 Left side cannot be assigned to
+
+### c4_ptr_addr_of_const rtl
+@@ M.dpr
+program M;
+const K = 5;
+var P: Pointer;
+begin
+  P := @K;
+end.
+== M.dpr(5) E2036 Variable required
+
+### c4_ptr_addr_of_literal rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @5;
+end.
+== M.dpr(4) E2036 Variable required
+
+### c4_ptr_addr_of_expr rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  P := @(I + 1);
+end.
+== M.dpr(4) E2036 Variable required
+
+### c4_ptr_addr_of_string_lit rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @'abc';
+end.
+== M.dpr(4) E2036 Variable required
+
+### c4_ptr_addr_of_call rtl
+@@ M.dpr
+program M;
+function F: Integer; begin Result := 1; end;
+var P: Pointer;
+begin
+  P := @F;
+  P := @F();
+end.
+== M.dpr(6) E2036 Variable required
+
+### c4_ptr_addr_double rtl
+@@ M.dpr
+program M;
+var I: Integer; P: Pointer;
+begin
+  P := @@I;
+end.
+== M.dpr(4) E2036 Variable required
+
+### c4_ptr_addr_method rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin end;
+var P: Pointer; O: C;
+begin
+  P := @C.M;
+  P := @O.M;
+end.
+== M.dpr(7) E2036 Variable required
+
+### c4_cast_lhs rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; P: Pointer;
+begin
+  Integer(B) := 5;
+  Byte(I) := 5;
+  Pointer(I) := nil;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+== M.dpr(5) E2064 Left side cannot be assigned to
+== M.dpr(6) E2064 Left side cannot be assigned to
+
+### c4_cast_lhs_const rtl
+@@ M.dpr
+program M;
+var B: Byte;
+begin
+  Byte(5) := 1;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_cast_lhs_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Integer(I + 1) := 1;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_cast_lhs_cast_size_mismatch rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Int64(I) := 5;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_as_lhs rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  (O as TObject) := nil;
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+
+### c4_intr_inc_property rtl
+@@ M.dpr
+program M;
+type C = class FX: Integer; property X: Integer read FX write FX; end;
+var O: C;
+begin
+  O := C.Create; Inc(O.X); Inc(O.FX);
+end.
+== M.dpr(5) E2064 Left side cannot be assigned to
+
+### c4_intr_inc_readonly_property rtl
+@@ M.dpr
+program M;
+type C = class function G: Integer; property X: Integer read G; end;
+function C.G: Integer; begin Result := 1; end;
+var O: C;
+begin
+  O := C.Create; Inc(O.X);
+end.
+== M.dpr(6) E2064 Left side cannot be assigned to
+
+### c2_set_include_nonvar rtl
+@@ M.dpr
+program M;
+var S: set of Byte;
+begin
+  Include([1], 2);
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
