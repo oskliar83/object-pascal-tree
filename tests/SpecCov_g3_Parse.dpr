@@ -432,12 +432,18 @@ var
   LPre: TPasPreprocessed;
   LDiags: TArray<TPasParseDiag>;
   LOk: Boolean;
+  LBlocks, LCases: Integer;
 begin
+  // Under the depth limit (spec 1.4.1): a statement weighs PAS_STMT_WEIGHT
+  // levels of PasMaxNesting, a case twice that (its arm) - 152 blocks and 80
+  // cases in this suite's 1 MB process.
+  LBlocks := PasMaxNesting div PAS_STMT_WEIGHT - 40;
+  LCases := PasMaxNesting div (2 * PAS_STMT_WEIGHT) - 16;
   LText := '';
-  for LIdx := 1 to 400 do
+  for LIdx := 1 to LBlocks do
     LText := LText + 'begin ';
   LText := LText + 'X := 1; ';
-  for LIdx := 1 to 400 do
+  for LIdx := 1 to LBlocks do
     LText := LText + 'end; ';
   LOk := True;
   try
@@ -446,8 +452,9 @@ begin
   except
     LOk := False;
   end;
-  GCounter.Ok('400 nested begin-end blocks parse', LOk and (Length(LDiags) = 0));
-  // past the parser's recursion limit (512): a diagnostic, no raise
+  GCounter.Ok(Format('%d nested begin-end blocks parse', [LBlocks]),
+    LOk and (Length(LDiags) = 0));
+  // past the depth limit: a diagnostic, no raise
   LText := '';
   for LIdx := 1 to 700 do
     LText := LText + 'begin ';
@@ -489,10 +496,10 @@ begin
   GCounter.Ok('300 chained inline-if branches parse', LOk and (Length(LDiags) = 0));
   // nested case statements
   LText := '';
-  for LIdx := 1 to 300 do
+  for LIdx := 1 to LCases do
     LText := LText + 'case X of 1: ';
   LText := LText + 'Y := 1; ';
-  for LIdx := 1 to 300 do
+  for LIdx := 1 to LCases do
     LText := LText + 'end; ';
   LOk := True;
   try
@@ -501,7 +508,8 @@ begin
   except
     LOk := False;
   end;
-  GCounter.Ok('300 nested case statements parse', LOk and (Length(LDiags) = 0));
+  GCounter.Ok(Format('%d nested case statements parse', [LCases]),
+    LOk and (Length(LDiags) = 0));
   // a very long argument list and a very long parameter list
   LText := 'P(';
   for LIdx := 1 to 5000 do
