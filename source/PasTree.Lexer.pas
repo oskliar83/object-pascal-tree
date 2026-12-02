@@ -895,7 +895,7 @@ var
   LStart: Integer;
   LFlags: TPasTokenFlags;
   LIsReal, LBad: Boolean;
-  LProbe: Integer;
+  LProbe, LEnd: Integer;
 begin
   if AStart >= 0 then
     LStart := AStart
@@ -922,19 +922,41 @@ begin
   end;
   // Exponent: a digit first, then separators as anywhere else (`1e1_0`,
   // `2E-0_1`; dcc64 37.0, local/probe-b57 N1, N2). With no digit after the
-  // `e` and its sign - `1e`, `1e+`, `1e_1` - the `e` and the sign are the
-  // literal's still, and the literal is E2053 (B.5.1; dcc64 37.0,
-  // 2026-12-02); a separator run after them is read as the exponent.
+  // `e` and its sign - `1e`, `1e+`, `1e_1` - the literal is E2053 (B.5.1;
+  // dcc64 37.0, 2026-12-02) and takes no type of its own. A word the `e`
+  // begins is the literal's whole, a keyword too: `begin I := 2end.` leaves
+  // the block open, `I := 2else` then a statement on the next line is
+  // E2066. dcc reports no syntax error after it on its line
+  // (TPasSemaModel.AddParseDiags).
   LBad := False;
   if (CharAt(FPos) = 'e') or (CharAt(FPos) = 'E') then
   begin
     LProbe := FPos + 1;
     if (CharAt(LProbe) = '+') or (CharAt(LProbe) = '-') then
       Inc(LProbe);
-    LIsReal := True;
-    LBad := not IsDigit(CharAt(LProbe));
-    FPos := LProbe;
-    ScanDigitRun(10, LFlags);
+    if IsDigit(CharAt(LProbe)) then
+    begin
+      LIsReal := True;
+      FPos := LProbe;
+      ScanDigitRun(10, LFlags);
+    end
+    else
+    begin
+      LBad := True;
+      if (LProbe = FPos + 1) and IsIdentStart(CharAt(LProbe)) and
+         (CharAt(LProbe) <> '_') then
+      begin
+        LEnd := LProbe;
+        while (LEnd < FLen) and IsIdentChar(FBase[LEnd]) do
+          Inc(LEnd);
+        FPos := LEnd;
+      end
+      else
+      begin
+        FPos := LProbe;
+        ScanDigitRun(10, LFlags);
+      end;
+    end;
   end;
   if LIsReal then
     Emit(tkRealLiteral, LStart, LFlags)

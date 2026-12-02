@@ -191,6 +191,9 @@ type
     // concatenates its own message keeps string temporaries to clear on
     // every call, error or not - and the callers are Expect, ParseFactor,
     // ParseBlockUntil.
+    procedure ErrorDirective(const ACode: string; AUpper: Boolean);
+    procedure ErrorSlotEnd(AVis: Integer; ASlot: TPasTypeSlot;
+      const AFound: string);
     procedure ErrorExpected(const AWhat: string);
     procedure ErrorFound(const AWhat: string);
     procedure StraySemicolon(const AWhat: string);
@@ -306,6 +309,7 @@ type
       procedural type they are the declaration's (ParseHintsOpt). The first
       directive of the run, NIL_NODE when there is none. }
     function ParseDirectiveRun(AOwner: Integer; AHints: Boolean): Integer;
+    function BodyAfterSemicolon: Boolean;
     function ParseClassLike(AHeadKind: TPasTokenKind): Integer;
     procedure ParseMemberList(AOwner: Integer);
     procedure ParseVariantPart(AOwner: Integer);
@@ -788,6 +792,30 @@ begin
   end;
 end;
 
+{ E1030 `Invalid compiler directive: 'X'` (AUpper: the word upper-cased) or
+  E2070 `Unknown directive: 'x'` at the current token. }
+procedure TPasParser.ErrorDirective(const ACode: string; AUpper: Boolean);
+var
+  LText: string;
+begin
+  LText := CurText;
+  if ACode = 'E2070' then
+    ErrorCode(ACode, 'Unknown directive: ''' + LText + '''', NIL_NODE)
+  else
+  begin
+    if AUpper then
+      LText := UpperCase(LText);
+    ErrorCode(ACode, 'Invalid compiler directive: ''' + LText + '''', NIL_NODE);
+  end;
+end;
+
+{ The E2029 of a type slot's end - "';' expected, found "of"" - at AVis. }
+procedure TPasParser.ErrorSlotEnd(AVis: Integer; ASlot: TPasTypeSlot;
+  const AFound: string);
+begin
+  ErrorAt(AVis, SlotEndText(ASlot) + ' expected, found ' + AFound);
+end;
+
 procedure TPasParser.ErrorExpected(const AWhat: string);
 begin
   Error(AWhat + ' expected');
@@ -858,8 +886,7 @@ begin
     else if IsWord('absolute') then
       ErrorExpected('";"')
     else
-      ErrorCode('E1030', 'Invalid compiler directive: ''' + CurText +
-        '''', NIL_NODE);
+      ErrorDirective('E1030', False);
   end
   else
     ErrorExpected('";"');
@@ -2123,7 +2150,7 @@ end;
 
 function TPasParser.ParseTryStmt: Integer;
 var
-  LNode, LBody, LPart, LOn, LElse: Integer;
+  LNode, LBody, LPart, LOn, LElse, LType: Integer;
 begin
   // 18.1 / 18.2: one of except/finally, never both.
   LNode := FB.AddNode(nkTryStmt, NIL_NODE, FPos);
@@ -2163,7 +2190,21 @@ begin
           Next; // name
           Next; // ':'
         end;
-        FB.Adopt(LOn, ParseTypeRef);
+        // 18.1.2: the handler type is a type name - a keyword there
+        // (`on E: string`, `on E: file`, `on string do`) is `E2029
+        // Identifier expected but 'STRING' found` (dcc64 37.0, 2026-12-01).
+        if CurKind in [tkString, tkFile, tkArray, tkSet, tkRecord, tkCaret,
+           tkLParen, tkIntLiteral, tkPacked, tkProcedure, tkFunction] then
+        begin
+          ErrorFound('identifier');
+          // The type read for the recovery is no handler type: an nkError,
+          // so the analysis adds no E2021 of its own to dcc's one row.
+          LType := ParseTypeRef;
+          FB.SetKind(LType, nkError);
+          FB.Adopt(LOn, LType);
+        end
+        else
+          FB.Adopt(LOn, ParseTypeRef);
         Expect(tkDo, '"do"');
         FB.Adopt(LOn, ParseStatement);
         FB.SetLast(LOn, FPos - 1);
@@ -2856,8 +2897,7 @@ begin
     LHint := FB.AddNode(nkDirective, NIL_NODE, FPos);
     LMessage := IsWord('deprecated');
     if LMessage and LDeprecated then
-      ErrorCode('E1030', 'Invalid compiler directive: ''' +
-        UpperCase(CurText) + '''', NIL_NODE);
+      ErrorDirective('E1030', True);
     LDeprecated := LDeprecated or LMessage;
     Next;
     // `deprecated 'use Y'`: the one hint with a message.
@@ -2913,7 +2953,7 @@ begin
       ;
     tkFile:
       if (ASlot in [tsParam, tsPointer]) and (PeekKind(1) = tkOf) then
-        ErrorAt(FPos + 1, SlotEndText(ASlot) + ' expected, found "of"');
+        ErrorSlotEnd(FPos + 1, ASlot, '"of"');
     tkArray:
       if ASlot <> tsParam then
         ErrorFound('identifier')
@@ -2942,7 +2982,7 @@ begin
     FDiags[FDiagCount - 1].Code := 'E2128';
   end
   else
-    ErrorAt(FPos + 1, SlotEndText(ASlot) + ' expected, found "["');
+    ErrorSlotEnd(FPos + 1, ASlot, '"["');
 end;
 
 { 7.1.2: a name with an argument list is no type - the code-page form
@@ -2960,7 +3000,7 @@ begin
     FDiags[FDiagCount - 1].Code := 'E2128';
   end
   else
-    ErrorAt(AParen, SlotEndText(ASlot) + ' expected, found "("');
+    ErrorSlotEnd(AParen, ASlot, '"("');
 end;
 
 { 7.1.2: the code page of `type AnsiString(CP)` is a Word - 0..65535, 0
@@ -3410,6 +3450,13 @@ begin
     Next; // ';'
     FB.SetAux(ParseDirectiveRun(Result, False), 1);
   end;
+  // 2.5.2 / 6.6.1: a procedural type takes no hint but `library` -
+  // `procedure deprecated`, `function: Integer platform`, `procedure of
+  // object experimental` are `E1030 Invalid compiler directive:
+  // 'DEPRECATED'` at the word (dcc64 37.0, 2026-11-29 and 2026-12-02); the
+  // hint is left to the declaration's run.
+  if (CurKind = tkIdentifier) and IsHintWord(FPos) then
+    ErrorDirective('E1030', True);
   FB.SetLast(Result, FPos - 1);
 end;
 
@@ -3428,6 +3475,15 @@ begin
     if Result = NIL_NODE then
       Result := LDir;
   end;
+end;
+
+{ At a `;` that ends a record's, an object's or an interface's head: True
+  when a body follows it - a field (`A: T` / `A, B: T`) or the `end` -
+  which dcc reads as the type's, the `;` alone in error. }
+function TPasParser.BodyAfterSemicolon: Boolean;
+begin
+  Result := (PeekKind(1) = tkEnd) or
+    ((PeekKind(1) = tkIdentifier) and (PeekKind(2) in [tkColon, tkComma]));
 end;
 
 function TPasParser.ParseClassLike(AHeadKind: TPasTokenKind): Integer;
@@ -3497,13 +3553,19 @@ begin
   // `class(TBase);` is (11.1.1; System.Messaging's `TMessageBase = class
   // abstract;`, dcc64 37.0, local/probe-park/sa4-classes fwd W7).
   // A record or an object has no forward form: `record;` / `object;` is
-  // `E2029 'END' expected but ';' found` (dcc64 37.0), the type ended there.
+  // `E2029 'END' expected but ';' found` (dcc64 37.0), the type ended there
+  // - unless a body follows (BodyAfterSemicolon): dcc reads `record;` then
+  // fields and `end` as the record, one row (dcc64 37.0, 2026-12-02).
   if (CurKind = tkSemicolon) and (LKind in [nkRecordType, nkObjectType]) and
      not LIsHelper then
   begin
     ErrorFound('"end"');
-    FB.SetLast(Result, FPos - 1);
-    Exit;
+    if not BodyAfterSemicolon then
+    begin
+      FB.SetLast(Result, FPos - 1);
+      Exit;
+    end;
+    Next; // the stray ';'
   end;
   if (CurKind = tkSemicolon) and not LIsHelper and
      not (LAbstract or LSealed) then
@@ -3564,9 +3626,21 @@ begin
   if CurKind = tkSemicolon then
   begin
     if (LKind <> nkClassType) or LIsHelper then
+    begin
       ErrorFound('"end"');
-    FB.SetLast(Result, FPos - 1);
-    Exit;
+      if BodyAfterSemicolon then
+        Next // the stray ';', the body read on as dcc reads it
+      else
+      begin
+        FB.SetLast(Result, FPos - 1);
+        Exit;
+      end;
+    end
+    else
+    begin
+      FB.SetLast(Result, FPos - 1);
+      Exit;
+    end;
   end;
   // Interface GUID (14.1.1): ONE constant expression of a string or TGUID
   // type, in the first bracket after the head and the ancestor - dcc64 37.0
@@ -3878,8 +3952,7 @@ begin
       if IsWord('absolute') then
         ErrorExpected('";"')
       else
-        ErrorCode('E1030', 'Invalid compiler directive: ''' + CurText +
-          '''', NIL_NODE);
+        ErrorDirective('E1030', False);
       Continue;
     end
     else
@@ -4920,31 +4993,60 @@ end;
 procedure TPasParser.CheckHeadDirectives(AStop: Integer);
 var
   LIdx: Integer;
-  LText: string;
-begin
-  for LIdx := FPos to AStop - 1 do
+
+  // A CallDirective (6.5.1): one slice, the length first - Winapi's every
+  // `stdcall;` heading comes through here.
+  function CallDirectiveAt(AVis: Integer): Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
   begin
-    if IsWordAt(LIdx, 'cdecl') or IsWordAt(LIdx, 'stdcall') or
-       IsWordAt(LIdx, 'register') or IsWordAt(LIdx, 'pascal') or
-       IsWordAt(LIdx, 'safecall') or IsWordAt(LIdx, 'winapi') or
-       IsWordAt(LIdx, 'far') or IsWordAt(LIdx, 'near') or
-       IsWordAt(LIdx, 'varargs') or IsWordAt(LIdx, 'overload') or
-       IsWordAt(LIdx, 'export') or IsWordAt(LIdx, 'assembler') then
-      Continue;
-    LText := FSrc.VisibleText(LIdx);
-    if VisKind(LIdx) = tkLibrary then
-      ErrorAt(LIdx, '";" expected, found "' + LText + '"')
-    else if IsHintWord(LIdx) or (VisKind(LIdx) = tkInline) or
-       IsWordAt(LIdx, 'noreturn') or IsWordAt(LIdx, 'unsafe') then
+    Result := False;
+    if VisKind(AVis) <> tkIdentifier then
+      Exit;
+    FSrc.VisibleSlice(AVis, LText, LLen);
+    case LLen of
+      3: Result := SliceEqualsWord(LText, LLen, 'far');
+      4: Result := SliceEqualsWord(LText, LLen, 'near');
+      5: Result := SliceEqualsWord(LText, LLen, 'cdecl');
+      6: Result := SliceEqualsWord(LText, LLen, 'pascal') or
+           SliceEqualsWord(LText, LLen, 'winapi') or
+           SliceEqualsWord(LText, LLen, 'export');
+      7: Result := SliceEqualsWord(LText, LLen, 'stdcall') or
+           SliceEqualsWord(LText, LLen, 'varargs');
+      8: Result := SliceEqualsWord(LText, LLen, 'register') or
+           SliceEqualsWord(LText, LLen, 'safecall') or
+           SliceEqualsWord(LText, LLen, 'overload');
+      9: Result := SliceEqualsWord(LText, LLen, 'assembler');
+    end;
+  end;
+
+  procedure Report(AVis: Integer);
+  var
+    LText: string;
+  begin
+    LText := FSrc.VisibleText(AVis);
+    if VisKind(AVis) = tkLibrary then
+      ErrorAt(AVis, '";" expected, found "' + LText + '"')
+    else if IsHintWord(AVis) or (VisKind(AVis) = tkInline) or
+       IsWordAt(AVis, 'noreturn') or IsWordAt(AVis, 'unsafe') then
     begin
-      ErrorAt(LIdx, 'Invalid compiler directive: ''' + UpperCase(LText) + '''');
+      ErrorAt(AVis, 'Invalid compiler directive: ''' + UpperCase(LText) + '''');
       FDiags[FDiagCount - 1].Code := 'E1030';
     end
     else
     begin
-      ErrorAt(LIdx, 'Unknown directive: ''' + LText + '''');
+      ErrorAt(AVis, 'Unknown directive: ''' + LText + '''');
       FDiags[FDiagCount - 1].Code := 'E2070';
     end;
+  end;
+
+begin
+  for LIdx := FPos to AStop - 1 do
+  begin
+    if CallDirectiveAt(LIdx) then
+      Continue;
+    Report(LIdx);
     Exit;
   end;
 end;
@@ -4960,20 +5062,56 @@ var
   // 14.1.1: what an interface method takes - a calling convention,
   // `overload`, `dispid` and the hints (dcc64 37.0).
   function IntfDirective: Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
   begin
-    Result := IsWord('cdecl') or IsWord('stdcall') or IsWord('register') or
-      IsWord('pascal') or IsWord('safecall') or IsWord('winapi') or
-      IsWord('overload') or IsWord('dispid') or IsWord('deprecated') or
-      IsWord('platform') or IsWord('experimental') or
-      (CurKind = tkLibrary) or IsWord('unsafe') or IsWord('noreturn');
+    if CurKind = tkLibrary then
+      Exit(True);
+    Result := False;
+    if CurKind <> tkIdentifier then
+      Exit;
+    // One slice, the length first: this runs for every directive of every
+    // interface method (Winapi's COM interfaces).
+    FSrc.VisibleSlice(FPos, LText, LLen);
+    case LLen of
+      5: Result := SliceEqualsWord(LText, LLen, 'cdecl');
+      6: Result := SliceEqualsWord(LText, LLen, 'pascal') or
+           SliceEqualsWord(LText, LLen, 'winapi') or
+           SliceEqualsWord(LText, LLen, 'dispid') or
+           SliceEqualsWord(LText, LLen, 'unsafe');
+      7: Result := SliceEqualsWord(LText, LLen, 'stdcall');
+      8: Result := SliceEqualsWord(LText, LLen, 'register') or
+           SliceEqualsWord(LText, LLen, 'safecall') or
+           SliceEqualsWord(LText, LLen, 'overload') or
+           SliceEqualsWord(LText, LLen, 'platform') or
+           SliceEqualsWord(LText, LLen, 'noreturn');
+      10: Result := SliceEqualsWord(LText, LLen, 'deprecated');
+      12: Result := SliceEqualsWord(LText, LLen, 'experimental');
+    end;
   end;
 
   // 6.1.2: the directives a method has and a routine of no type has not.
   function MethodDirective: Boolean;
+  var
+    LText: PChar;
+    LLen: Integer;
   begin
-    Result := IsWord('virtual') or IsWord('dynamic') or IsWord('override') or
-      IsWord('abstract') or IsWord('final') or IsWord('reintroduce') or
-      IsWord('static') or IsWord('message') or IsWord('dispid');
+    Result := False;
+    if CurKind <> tkIdentifier then
+      Exit;
+    FSrc.VisibleSlice(FPos, LText, LLen);
+    case LLen of
+      5: Result := SliceEqualsWord(LText, LLen, 'final');
+      6: Result := SliceEqualsWord(LText, LLen, 'static') or
+           SliceEqualsWord(LText, LLen, 'dispid');
+      7: Result := SliceEqualsWord(LText, LLen, 'virtual') or
+           SliceEqualsWord(LText, LLen, 'dynamic') or
+           SliceEqualsWord(LText, LLen, 'message');
+      8: Result := SliceEqualsWord(LText, LLen, 'override') or
+           SliceEqualsWord(LText, LLen, 'abstract');
+      11: Result := SliceEqualsWord(LText, LLen, 'reintroduce');
+    end;
   end;
 
 begin
@@ -4991,14 +5129,18 @@ begin
     // found`; 6.1.2: a method's directive on a routine of no type is the
     // same E2070 (`procedure P; virtual;`). dcc64 37.0. Reported once, the
     // word read as the directive it is.
-    if ((FMemberBody = 3) and not IntfDirective) or
+    // 2.5.2: a standalone routine's heading takes no `library` - `procedure
+    // F; library;` is `E2029 Declaration expected but 'LIBRARY' found`
+    // (dcc64 37.0, 2026-11-29); read on as the hint.
+    if APlain and (CurKind = tkLibrary) then
+      ErrorFound('declaration')
+    else if ((FMemberBody = 3) and not IntfDirective) or
        (APlain and MethodDirective) then
     begin
       if CurKind = tkInline then
         ErrorFound('"end"')
       else
-        ErrorCode('E2070', 'Unknown directive: ''' + CurText + '''',
-          NIL_NODE);
+        ErrorDirective('E2070', False);
     end;
     // In a class, record, object or helper body dcc reads the directives in
     // one order (11.1.3): `reintroduce`, then `overload`, then one binding
@@ -5107,8 +5249,7 @@ begin
     begin
       // 2.5.2: `deprecated` once (dcc64 37.0, 2026-12-02).
       if LDeprecated then
-        ErrorCode('E1030', 'Invalid compiler directive: ''' +
-          UpperCase(CurText) + '''', NIL_NODE);
+        ErrorDirective('E1030', True);
       LDeprecated := True;
       Next;
       // F12: the message is an nkStrLit child, as a declaration hint's is.
@@ -5162,7 +5303,7 @@ begin
      and (CurKind = tkIdentifier) then
   begin
     if not IsDirectiveWord then
-      ErrorCode('E2070', 'Unknown directive: ''' + CurText + '''', NIL_NODE)
+      ErrorDirective('E2070', False)
     else if PeekKind(1) = tkColon then
       ErrorAt(FPos + 1, '";" expected, found ":"');
   end;
@@ -5319,10 +5460,12 @@ begin
   Expect(tkSemicolon, '";"');
   LDirStart := FPos;
   LNoBody := ParseRoutineDirectives(Result, LPlain);
+  // Only a function with no result type asks (a slice compare per token).
   LExternal := False;
-  for LIdx := LDirStart to FPos - 1 do
-    if IsWordAt(LIdx, 'external') then
-      LExternal := True;
+  if LNoResult and not LDotted and LNoBody then
+    for LIdx := LDirStart to FPos - 1 do
+      if IsWordAt(LIdx, 'external') then
+        LExternal := True;
   // 6.1.1: a function's heading names its result type, unless it
   // completes an earlier declaration - a method's implementation (dotted),
   // a body or an `external` heading in an implementation section
@@ -5404,9 +5547,8 @@ end;
 
 function TPasParser.ParseProperty(AClassProp: Boolean): Integer;
 var
-  LSpec, LRank, LLastRank: Integer;
-  LArgless, LTyped, LOrderSaid, LNeedRW: Boolean;
-  LText: string;
+  LSpec, LRank, LLastRank, LRWAt, LCur: Integer;
+  LArgless, LTyped, LOrderSaid, LNeedRW, LAdopt, LNoArg: Boolean;
 
   // 13.1.1: a property declared with a type in a class, record, object or
   // helper body needs `read` or `write`, after an `index` at most: the
@@ -5415,8 +5557,11 @@ var
   // before it, at a `;`), said once (dcc64 37.0, 2026-12-02). A
   // dispinterface's property takes readonly / dispid instead.
   procedure NeedReadWrite;
+  var
+    LText: string;
   begin
     LNeedRW := False;
+    LRWAt := FPos;
     if (CurKind = tkSemicolon) and (LLastRank = 0) then
       LText := 'INDEX, READ or WRITE clause expected, but '
     else
@@ -5428,29 +5573,37 @@ var
 
   // 13.1: the place of a specifier in the order dcc reads them - index,
   // read, write, stored, default / nodefault, implements, readonly /
-  // writeonly, dispid; 0 for a word that is none.
-  function SpecRank(AVisIndex: Integer): Integer;
+  procedure NotATypeIdentifier;
   begin
-    if IsWordAt(AVisIndex, 'index') then
-      Result := 1
-    else if IsWordAt(AVisIndex, 'read') then
-      Result := 2
-    else if IsWordAt(AVisIndex, 'write') then
-      Result := 3
-    else if IsWordAt(AVisIndex, 'stored') then
-      Result := 4
-    else if IsWordAt(AVisIndex, 'default') or
-            IsWordAt(AVisIndex, 'nodefault') then
-      Result := 5
-    else if IsWordAt(AVisIndex, 'implements') then
-      Result := 6
-    else if IsWordAt(AVisIndex, 'readonly') or
-            IsWordAt(AVisIndex, 'writeonly') then
-      Result := 7
-    else if IsWordAt(AVisIndex, 'dispid') then
-      Result := 8
-    else
-      Result := 0;
+    ErrorCode('E2005', '''' + UpperCase(Copy(CurText, 1, 1)) +
+      Copy(CurText, 2, MaxInt) + ''' is not a type identifier', NIL_NODE);
+  end;
+
+  // writeonly, dispid; 0 for a word that is none. ANoArg: nodefault,
+  // readonly, writeonly. One slice, the length first.
+  function SpecRank(AVisIndex: Integer; out ANoArg: Boolean): Integer;
+  var
+    LText: PChar;
+    LLen: Integer;
+  begin
+    Result := 0;
+    ANoArg := False;
+    if (AVisIndex > FLast) or (VisKind(AVisIndex) <> tkIdentifier) then
+      Exit;
+    FSrc.VisibleSlice(AVisIndex, LText, LLen);
+    case LLen of
+      4: if SliceEqualsWord(LText, LLen, 'read') then Result := 2;
+      5: if SliceEqualsWord(LText, LLen, 'index') then Result := 1
+         else if SliceEqualsWord(LText, LLen, 'write') then Result := 3;
+      6: if SliceEqualsWord(LText, LLen, 'stored') then Result := 4
+         else if SliceEqualsWord(LText, LLen, 'dispid') then Result := 8;
+      7: if SliceEqualsWord(LText, LLen, 'default') then Result := 5;
+      8: if SliceEqualsWord(LText, LLen, 'readonly') then Result := 7;
+      9: if SliceEqualsWord(LText, LLen, 'nodefault') then Result := 5
+         else if SliceEqualsWord(LText, LLen, 'writeonly') then Result := 7;
+      10: if SliceEqualsWord(LText, LLen, 'implements') then Result := 6;
+    end;
+    ANoArg := (Result = 7) or ((Result = 5) and (LLen = 9));
   end;
 
 begin
@@ -5477,8 +5630,7 @@ begin
     // specifier it is (13.1.1; dcc64 37.0, 2026-12-02).
     if (IsWord('read') or IsWord('write')) and
        (PeekKind(1) = tkIdentifier) then
-      ErrorCode('E2005', '''' + UpperCase(Copy(CurText, 1, 1)) +
-        Copy(CurText, 2, MaxInt) + ''' is not a type identifier', NIL_NODE)
+      NotATypeIdentifier
     else
     begin
       FTypeSlot := tsProperty;
@@ -5488,10 +5640,12 @@ begin
   // Specifiers until ';' (13.1.x): read write index stored default
   // nodefault implements readonly writeonly dispid.
   LLastRank := 0;
+  LRWAt := -1;
   LOrderSaid := False;
   LNeedRW := LTyped and (FMemberBody in [1, 2]);
   while not (CurKind in [tkSemicolon, tkEndOfFile]) do
   begin
+    LCur := SpecRank(FPos, LArgless);
     // 13.1.1: a property with a type opens with a specifier - a hint first
     // is `E2128 READ or WRITE clause expected, but identifier 'deprecated'
     // found` at it (dcc64 37.0, 2026-12-02).
@@ -5500,9 +5654,18 @@ begin
       LNeedRW := True;
       NeedReadWrite;
     end
-    else if LNeedRW and not (SpecRank(FPos) in [1, 2, 3]) then
-      NeedReadWrite
-    else if SpecRank(FPos) in [2, 3] then
+    else if LNeedRW and (not (LCur in [1, 2, 3]) or
+            ((LCur = 1) and (LLastRank = 1))) then
+    begin
+      // `index 1 index 2` is the E2128 at the second (dcc64 37.0,
+      // 2026-12-02). After `implements` in the E2128's place dcc takes a
+      // `read` / `write` with no order error (`implements IA read FA`
+      // is the E2128 and the analysis' E2261 alone).
+      if LCur = 6 then
+        LOrderSaid := True;
+      NeedReadWrite;
+    end
+    else if LCur in [2, 3] then
       LNeedRW := False;
     // Only a specifier WORD opens a specifier. `r` half-typed before the next
     // member's `function GetP...` used to become a specifier whose expression
@@ -5512,28 +5675,32 @@ begin
     // found` at the hint (dcc64 37.0, 2026-12-02; the E2128 above when no
     // specifier stands before it). It ends the specifiers; ParseHintsOpt
     // takes it and whatever hints follow, for the recovery.
-    if IsHintWord(FPos) then
+    if (LCur = 0) and IsHintWord(FPos) then
     begin
       if LLastRank > 0 then
         ErrorFound('";"');
       ParseHintsOpt(Result);
       Break;
     end;
-    LArgless := IsWord('nodefault') or IsWord('readonly') or
-      IsWord('writeonly');
-    if LArgless or IsWord('read') or IsWord('write') or IsWord('index') or
-       IsWord('stored') or IsWord('default') or IsWord('implements') or
-       IsWord('dispid') then
+    if LCur > 0 then
     begin
       // 13.1: the specifiers come in one order, each once - one out of it
       // is `E2029 ';' expected but identifier 'read' found` at it, said
       // once, the specifier read on (dcc64 37.0, 2026-12-02).
-      LRank := SpecRank(FPos);
-      if (LRank <= LLastRank) and not LOrderSaid then
+      LRank := LCur;
+      // A class's, a record's or a helper's property takes no readonly /
+      // writeonly - a dispinterface's - `E2029 ';' expected but identifier
+      // 'readonly' found` (dcc64 37.0, 2026-12-02).
+      if ((LRank <= LLastRank) or ((LRank = 7) and (FMemberBody in [1, 2])))
+         and not LOrderSaid and (LRWAt <> FPos) then
       begin
         ErrorFound('";"');
         LOrderSaid := True;
       end;
+      // An `index` after read / write ends the property for dcc (its E2029
+      // above): its value is not the property's, which would ask for an
+      // indexed accessor (13.1.3) - an nkError keeps its text in the tree.
+      LAdopt := not ((LRank = 1) and (LLastRank > 1));
       if LRank > LLastRank then
         LLastRank := LRank;
       LSpec := FB.AddNode(nkPropSpec, NIL_NODE, FPos);
@@ -5542,12 +5709,13 @@ begin
       // expected` at the next specifier, which is read on (13.1.3);
       // `read G default;` `E2029 Expression expected but ';' found`
       // (13.1, dcc64 37.0).
-      if (LRank in [1, 8]) and (SpecRank(FPos) > 0) then
+      LCur := SpecRank(FPos, LNoArg);
+      if (LRank in [1, 8]) and (LCur > 0) then
         ErrorCode('E2026', 'Constant expression expected', NIL_NODE)
       else if (LRank = 5) and not LArgless and (CurKind = tkSemicolon) then
         ErrorFound('expression');
       if not LArgless and (CurKind <> tkSemicolon) and
-         ((SpecRank(FPos) = 0) or not (LRank in [1, 8])) then
+         ((LCur = 0) or not (LRank in [1, 8])) then
       begin
         FB.Adopt(LSpec, ParseExpression);
         // implements I1, I2 (14.4.1)
@@ -5558,6 +5726,8 @@ begin
         end;
       end;
       FB.SetLast(LSpec, FPos - 1);
+      if not LAdopt then
+        FB.SetKind(LSpec, nkError);
       FB.Adopt(Result, LSpec);
     end
     else

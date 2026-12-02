@@ -17089,3 +17089,1582 @@ begin
   while X = 1 begin end;
 end.
 == p.dpr(4) E2066 Missing operator or semicolon
+
+; Review follow-up: bad exponent, record; body, property order, procedural hints, library, on-handler types (spec B.5.1, 11.1.1, 13.1, 2.5.2, 18.1.2)
+
+### r_cls_semi
+@@ p.dpr
+program p;
+type
+  TC = class;
+    A: Integer;
+  end;
+begin
+
+end.
+== p.dpr(4) E2029 '=' expected but ':' found
+== p.dpr(3) E2086 Type 'TC' is not yet completely defined
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### r_e_E
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2ELSE I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_div
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 6div 2;
+end.
+
+### r_e_else
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2else I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_end
+@@ p.dpr
+program p;
+function F: Integer; begin Result := 0end;
+begin
+
+end.
+== p.dpr(2) E2053 Syntax error in real number
+== p.dpr(5) E2018 Record, object or class type required
+== p.dpr(7) E2029 'END' expected but end of file found
+== p.dpr(7) E2029 ';' expected but end of file found
+
+### r_e_end2
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 0end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_eq
+@@ p.dpr
+program p;
+var B: Boolean;
+begin
+  B := 2=2;
+end.
+
+### r_e_frac
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1.5e;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_fracelse
+@@ p.dpr
+program p;
+var I: Integer; X: Double;
+begin
+  I := 1;
+  if I = 1 then X := 2.5else X := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_name
+@@ p.dpr
+program p;
+var X: Double; ex: Integer;
+begin
+  X := 2ex;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_semi
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_sep
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e_1;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_sign
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e+;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_signelse
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2e+else I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_signsep
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e+_1;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_xor
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2xor 3;
+end.
+
+### r_on_integer
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on E: Integer do ;
+  end;
+end.
+== p.dpr(6) E2021 Class type required
+
+### r_on_intf
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on E: IInterface do ;
+  end;
+end.
+== p.dpr(6) E2021 Class type required
+
+### r_on_record
+@@ p.dpr
+program p;
+uses System.SysUtils;
+type TR = record end;
+begin
+  try
+  except
+    on E: TR do ;
+  end;
+end.
+== p.dpr(7) E2021 Class type required
+
+### r_on_string
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on E: string do ;
+  end;
+end.
+== p.dpr(6) E2029 Identifier expected but 'STRING' found
+== p.dpr(7) E2029 'DO' expected but 'END' found
+
+### r_on_string_noname
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on string do ;
+  end;
+end.
+== p.dpr(6) E2029 Identifier expected but 'STRING' found
+== p.dpr(7) E2029 'DO' expected but 'END' found
+
+### r_pr_default_impl
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA default nil implements IA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_default_nodefault
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G default 1 nodefault;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'nodefault' found
+== p.dpr(11) E2029 Type expected but 'END' found
+
+### r_pr_default_read
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer default 1 read G;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2128 READ or WRITE clause expected, but identifier 'default' found
+== p.dpr(10) E2029 ',' or ':' expected but identifier 'G' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(12) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(12) E2003 Undeclared identifier: 'Result'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.G'
+
+### r_pr_default_stored
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G default 1 stored True;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'stored' found
+== p.dpr(10) E2029 ',' or ':' expected but ';' found
+== p.dpr(11) E2029 Type expected but 'END' found
+
+### r_pr_impl_read
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA implements IA read FA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2128 READ or WRITE clause expected, but identifier 'implements' found
+== p.dpr(10) E2261 Implements clause only allowed for readable property
+
+### r_pr_impl_stored
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA implements IA stored True;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ',' or ';' expected but identifier 'stored' found
+
+### r_pr_impl_write
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA implements IA write FA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ',' or ';' expected but identifier 'write' found
+
+### r_pr_index_index
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer index 1 index 2 read GI;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2128 READ or WRITE clause expected, but identifier 'index' found
+== p.dpr(10) E2026 Constant expression expected
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(14) E2037 Declaration of 'GI' differs from previous declaration
+== p.dpr(14) E2003 Undeclared identifier: 'Result'
+== p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TC.GI'
+
+### r_pr_nodefault_default
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G nodefault default 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'default' found
+
+### r_pr_read_index
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'index' found
+
+### r_pr_read_index_ok
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer index 1 read GI;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_read_index_rw
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read GI write SI index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2008 Incompatible types
+== p.dpr(10) E2029 ',' or ':' expected but number found
+
+### r_pr_read_read
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G read G;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'read' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(12) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(12) E2003 Undeclared identifier: 'Result'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.G'
+
+### r_pr_readonly
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G readonly;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'readonly' found
+== p.dpr(11) E2029 Type expected but 'END' found
+
+### r_pr_stored_impl
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA stored True implements IA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_stored_read
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer stored True read G;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2128 READ or WRITE clause expected, but identifier 'stored' found
+== p.dpr(10) E2029 ';' expected but identifier 'read' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(12) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(12) E2003 Undeclared identifier: 'Result'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.G'
+
+### r_pr_stored_write
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G stored True write S;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'write' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(13) E2037 Declaration of 'S' differs from previous declaration
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TC.S'
+
+### r_pr_write_index
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer write S index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'index' found
+
+### r_pr_write_read
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer write S read G;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'read' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(12) E2037 Declaration of 'G' differs from previous declaration
+== p.dpr(12) E2003 Undeclared identifier: 'Result'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TC.G'
+
+### r_pr_write_write
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G write S write S;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'write' found
+== p.dpr(11) E2029 Type expected but 'END' found
+== p.dpr(13) E2037 Declaration of 'S' differs from previous declaration
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TC.S'
+
+### r_pt_depr
+@@ p.dpr
+program p;
+type
+  TP = procedure deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_depr2
+@@ p.dpr
+program p;
+type
+  TP = procedure; deprecated;
+begin
+
+end.
+== p.dpr(3) E2029 '=' expected but ';' found
+
+### r_pt_fdepr
+@@ p.dpr
+program p;
+type
+  TF = function: Integer deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_obj_depr
+@@ p.dpr
+program p;
+type
+  TP = procedure of object deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_platform
+@@ p.dpr
+program p;
+type
+  TP = procedure platform;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'PLATFORM'
+
+### r_r_library
+@@ p.dpr
+program p;
+procedure R; library;
+begin end;
+begin
+
+end.
+== p.dpr(2) E2029 Declaration expected but 'LIBRARY' found
+
+### r_r_library2
+@@ p.dpr
+program p;
+procedure R; library; begin end;
+begin
+
+end.
+== p.dpr(2) E2029 Declaration expected but 'LIBRARY' found
+
+### r_r_libraryfwd
+@@ p.dpr
+program p;
+procedure R; library; forward;
+procedure R; begin end;
+begin
+
+end.
+== p.dpr(2) E2029 Declaration expected but 'LIBRARY' found
+== p.dpr(6) E2029 ';' expected but '.' found
+== p.dpr(8) E2029 Declaration expected but end of file found
+
+### r_rec_semi
+@@ p.dpr
+program p;
+type
+  TR = record;
+    A: Integer;
+  end;
+begin
+
+end.
+== p.dpr(3) E2029 'END' expected but ';' found
+
+### r_rec_semi2
+@@ p.dpr
+program p;
+type
+  TR = record;
+    A, B: Integer;
+    C: string;
+  end;
+var X: Integer;
+begin
+
+end.
+== p.dpr(3) E2029 'END' expected but ';' found
+
+### r2_s1
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2else;
+  I := 3;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r2_s10
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1e+ Zork;
+  I := Zork2;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork2'
+
+### r2_s11
+@@ p.dpr
+program p;
+const C = 1e;
+var I: Integer;
+begin
+  I := Zork;
+end.
+== p.dpr(2) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s12
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2do;
+  I := Zork;
+end.
+== p.dpr(4) E2029 'END' expected but 'DO' found
+
+### r2_s2
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2ex I := 3;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s3
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1e + 2;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s4
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  begin I := 2end; I := 3; end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r2_s5
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e;
+  X := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s6
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e Zork;
+  X := Zork2;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork2'
+
+### r2_s7
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  if I = 1 then I := 2else I := Zork;
+  I := Zork2;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(4) E2003 Undeclared identifier: 'Zork'
+== p.dpr(5) E2003 Undeclared identifier: 'Zork2'
+
+### r2_s8
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2ex;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s9
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  if I = 2else then ;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(8) E2029 Statement expected but end of file found
+
+### r3_t1
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(6) E2029 'END' expected but end of file found
+
+### r3_t2
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  try I := 2except I := Zork; end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(4) E2003 Undeclared identifier: 'Zork'
+
+### r3_t3
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  case I of 1: I := 2else I := Zork end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(4) E2003 Undeclared identifier: 'Zork'
+
+### r3_t4
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  begin I := 2end;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+== p.dpr(6) E2018 Record, object or class type required
+== p.dpr(8) E2029 'END' expected but end of file found
+
+### r3_t5
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  if I = 1 then I := 2else
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2066 Missing operator or semicolon
+
+### r3_t6
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2else;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r3_t7
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  begin I := 2end
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2018 Record, object or class type required
+== p.dpr(7) E2029 'END' expected but end of file found
+
+; Review follow-up, every dcc row
+
+### r_cls_semia all
+@@ p.dpr
+program p;
+type
+  TC = class;
+    A: Integer;
+  end;
+begin
+
+end.
+== p.dpr(4) E2029 '=' expected but ':' found
+== p.dpr(3) E2086 Type 'TC' is not yet completely defined
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### r_e_Ea all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2ELSE I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_diva all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 6div 2;
+end.
+
+### r_e_elsea all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2else I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_end2a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 0end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_eqa all
+@@ p.dpr
+program p;
+var B: Boolean;
+begin
+  B := 2=2;
+end.
+
+### r_e_fraca all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1.5e;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_fracelsea all
+@@ p.dpr
+program p;
+var I: Integer; X: Double;
+begin
+  I := 1;
+  if I = 1 then X := 2.5else X := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_namea all
+@@ p.dpr
+program p;
+var X: Double; ex: Integer;
+begin
+  X := 2ex;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_semia all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_sepa all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e_1;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_signa all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e+;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_signelsea all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1;
+  if I = 1 then I := 2e+else I := 3;
+end.
+== p.dpr(5) E2053 Syntax error in real number
+
+### r_e_signsepa all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e+_1;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r_e_xora all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2xor 3;
+end.
+
+### r_on_integera all
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on E: Integer do ;
+  end;
+end.
+== p.dpr(6) E2021 Class type required
+
+### r_on_intfa all
+@@ p.dpr
+program p;
+uses System.SysUtils;
+begin
+  try
+  except
+    on E: IInterface do ;
+  end;
+end.
+== p.dpr(6) E2021 Class type required
+
+### r_on_recorda all
+@@ p.dpr
+program p;
+uses System.SysUtils;
+type TR = record end;
+begin
+  try
+  except
+    on E: TR do ;
+  end;
+end.
+== p.dpr(7) E2021 Class type required
+
+### r_pr_default_impla all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA default nil implements IA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_impl_storeda all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA implements IA stored True;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ',' or ';' expected but identifier 'stored' found
+
+### r_pr_impl_writea all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA implements IA write FA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ',' or ';' expected but identifier 'write' found
+
+### r_pr_nodefault_defaulta all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G nodefault default 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'default' found
+
+### r_pr_read_indexa all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read G index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'index' found
+
+### r_pr_read_index_oka all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer index 1 read GI;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_read_index_rwa all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer read GI write SI index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2008 Incompatible types
+== p.dpr(10) E2029 ',' or ':' expected but number found
+
+### r_pr_stored_impla all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property A: IA read FA stored True implements IA;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+
+### r_pr_write_indexa all
+@@ p.dpr
+program p;
+type
+  IA = interface end;
+  TC = class(TInterfacedObject, IA)
+    FA: IA; FI: Integer;
+    function G: Integer;
+    procedure S(V: Integer);
+    function GI(I: Integer): Integer;
+    procedure SI(I: Integer; V: Integer);
+    property P: Integer write S index 1;
+  end;
+function TC.G: Integer; begin Result := 0 end;
+procedure TC.S(V: Integer); begin end;
+function TC.GI(I: Integer): Integer; begin Result := 0 end;
+procedure TC.SI(I: Integer; V: Integer); begin end;
+begin
+
+end.
+== p.dpr(10) E2029 ';' expected but identifier 'index' found
+
+### r_pt_depra all
+@@ p.dpr
+program p;
+type
+  TP = procedure deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_depr2a all
+@@ p.dpr
+program p;
+type
+  TP = procedure; deprecated;
+begin
+
+end.
+== p.dpr(3) E2029 '=' expected but ';' found
+
+### r_pt_fdepra all
+@@ p.dpr
+program p;
+type
+  TF = function: Integer deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_obj_depra all
+@@ p.dpr
+program p;
+type
+  TP = procedure of object deprecated;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### r_pt_platforma all
+@@ p.dpr
+program p;
+type
+  TP = procedure platform;
+begin
+
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'PLATFORM'
+
+### r_r_librarya all
+@@ p.dpr
+program p;
+procedure R; library;
+begin end;
+begin
+
+end.
+== p.dpr(2) E2029 Declaration expected but 'LIBRARY' found
+
+### r_r_library2a all
+@@ p.dpr
+program p;
+procedure R; library; begin end;
+begin
+
+end.
+== p.dpr(2) E2029 Declaration expected but 'LIBRARY' found
+
+### r_rec_semia all
+@@ p.dpr
+program p;
+type
+  TR = record;
+    A: Integer;
+  end;
+begin
+
+end.
+== p.dpr(3) E2029 'END' expected but ';' found
+
+### r_rec_semi2a all
+@@ p.dpr
+program p;
+type
+  TR = record;
+    A, B: Integer;
+    C: string;
+  end;
+var X: Integer;
+begin
+
+end.
+== p.dpr(3) E2029 'END' expected but ';' found
+
+### r2_s1a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2else;
+  I := 3;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r2_s10a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1e+ Zork;
+  I := Zork2;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork2'
+
+### r2_s11a all
+@@ p.dpr
+program p;
+const C = 1e;
+var I: Integer;
+begin
+  I := Zork;
+end.
+== p.dpr(2) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s2a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2ex I := 3;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s3a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 1e + 2;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s4a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  begin I := 2end; I := 3; end;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### r2_s5a all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e;
+  X := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r2_s6a all
+@@ p.dpr
+program p;
+var X: Double;
+begin
+  X := 1e Zork;
+  X := Zork2;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork2'
+
+### r2_s8a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2ex;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
+
+### r3_t6a all
+@@ p.dpr
+program p;
+var I: Integer;
+begin
+  I := 2else;
+  I := Zork;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+== p.dpr(5) E2003 Undeclared identifier: 'Zork'
