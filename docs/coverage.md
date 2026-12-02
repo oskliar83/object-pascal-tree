@@ -902,17 +902,22 @@ dcc reports and PasTree does not, unless it says otherwise:
   AnsiChar; overload ranking reads the type).
 - *1-byte constants under a multi-byte compiler code page* (7.3.2) are
   judged for a literal, a cast (`AnsiChar(#$81)`, `AnsiString(#$81'x')`), a
-  `+` of them and a true constant of the unit naming one. Not dcc's: a
-  cast constant declared in ANOTHER unit keeps no bytes (no W1057 / W1063 /
-  W1064 of them); `ShortString(#$81'x')` under a double-byte page, where
-  dcc says `W1057 from 'ShortString'` although the pair is a character;
-  `'' + #$81`, which dcc reads as a string of one character (PasTree: a
-  character - `'Char'` in a RawByteString's W1058, and a W1061 beside an
-  AnsiChar that dcc does not say); a lead byte that meets the next
-  operand's first byte across a `+` (`#$81 + 'xy'` under 950). A literal of
-  two escapes that a double-byte page reads as ONE character (`#$81#$81`
-  under 932) is still typed a string here: a false E2010 where a
-  character is expected, and no W1061 of that character.
+  `+` of them and a true constant of the unit naming one - or of ANOTHER unit
+  when it is a cast of a literal (a cast of a `+`, `KP = 'xy' + AnsiChar(#$81)`,
+  keeps no bytes there: no W1058 of it). A literal that a double-byte page
+  reads as one character is that WideChar; a cast of one character to a short
+  string is a ShortString value. Not dcc's: the names in an E2010 - dcc
+  says `'Char'` for a WideChar variable (PasTree `'WideChar'`) and
+  `'AnsiString'` for a literal of 1-byte characters that is no text of the
+  page (`W := #$81#$81` under 950, `#$E9#$EA` under 65001; PasTree
+  `'string'`);
+  a cast to a short string declared in ANOTHER unit (`K = ShortString('a')`)
+  is read as a folded constant; a cast of bytes to a short string into a Char
+  array says no W1064 where the bytes but the last are text of the page yet
+  dcc does (`ShortString('a'#$81'b')` under 932 / 950). A module run keeps no
+  bytes of another unit's cast constant. dcc prints the W1062 of a wide constant for a
+  short string target twice (7.3.2); PasTree once, as for every row dcc
+  repeats.
 - W1068's row for a `var` argument and for `Inc` stands at the token after
   the argument; dcc's line is the same, the state position was probed for
   the assignment alone.

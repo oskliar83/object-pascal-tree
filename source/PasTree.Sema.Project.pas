@@ -550,6 +550,9 @@ type
     FReportOptions: TPasReportOptions;
     FDccErrorCut: Boolean;
     FCodePage: Cardinal;
+    // 0: not asked yet, 1: the compiler code page is no double-byte one, 2:
+    // it is (DbcsOneCharLit; a benign race, the answer is the same).
+    FDbcsPage: Byte;
     // Lower-cased names of the virtual methods carrying a hint directive
     // (CollectHintVirtuals); nil until a run reports warnings.
     FHintVirtuals: TDictionary<string, Byte>;
@@ -2313,6 +2316,15 @@ type
       an overlay, which is no model of this project. '' when unreadable. }
     function LiteralTypeName(const ATree: TPasTree; ANode: Integer;
       ANegated: Boolean): string;
+    { Is the string literal ANode - escapes and quoted text of one-byte
+      characters, one of them `#$80`..`#$FF` - ONE character of a double-byte
+      compiler code page (`#$81#$40`, `#$81'x'` under 932)? dcc reads it as
+      that character, a WideChar constant (7.3.2): AChar is it. }
+    function DbcsOneCharLit(const ATree: TPasTree; ANode: Integer;
+      out AChar: string): Boolean;
+    // The same question without the character (a caller that holds no
+    // managed local).
+    function IsDbcsOneChar(const ATree: TPasTree; ANode: Integer): Boolean;
     // AX with plain alias links followed to the defining declaration (public
     // for the navigator's static-type comparisons; see the implementation).
     function CanonTypeX(const AX: TSemaXType): TSemaXType;
@@ -38136,6 +38148,34 @@ var
       LProbe.FX.TryAdd(N, XNil);
   end;
 
+  // Is ANode a `+` all of whose operands are string literals (down its left
+  // spine - no recursion along a chain)?
+  function PlusOfLiterals(ANode: Integer): Boolean;
+  var
+    LOp, LR: Integer;
+  begin
+    Result := False;
+    LOp := ANode;
+    while LOp <> NIL_NODE do
+    begin
+      if (LM.Tree.Nodes[LOp].Kind <> nkBinaryOp) or
+         (LM.Tree.Nodes[LOp].Aux < 0) or
+         (LM.Tree.Nodes[LOp].Aux > High(LM.Tree.Source.Visible)) or
+         (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LOp].Aux) <> tkPlus) or
+         (LM.Tree.Nodes[LOp].FirstChild = NIL_NODE) then
+        Exit;
+      LR := PeelParens(LM.Tree,
+        LM.Tree.Nodes[LM.Tree.Nodes[LOp].FirstChild].NextSibling);
+      if (LR = NIL_NODE) or
+         not (LM.Tree.Nodes[LR].Kind in [nkStrLit, nkCaretChar]) then
+        Exit;
+      LOp := PeelParens(LM.Tree, LM.Tree.Nodes[LOp].FirstChild);
+      if (LOp <> NIL_NODE) and
+         (LM.Tree.Nodes[LOp].Kind in [nkStrLit, nkCaretChar]) then
+        Exit(True);
+    end;
+  end;
+
   { How the value ASrc (its node, peeled) of type ASrcX goes to the target
     of type ADstX at the assignment AAssign (5.1.1, 2.6.1): the one
     conversion test (XConvX) - an assignment converts as a lone value
@@ -38266,7 +38306,13 @@ var
         // 'ab'`, a `case C of 'ab':` label: E2010 'Char' and 'string';
         // 2.2.3, 5.3.2, dcc64 37.0, local/probe-park/sa4-const T3).
         nkStrLit:
-          if (D <> tcChar) or (StrLitUnitsUpTo(LM.Tree, LCore, 0) < 2) then
+          if (D <> tcChar) or (StrLitUnitsUpTo(LM.Tree, LCore, 0) < 2) or
+             IsDbcsOneChar(LM.Tree, LCore) then
+            Exit;
+        // A `+` of literals is a string whatever its length: `W := '' + 'x'`
+        // is E2010 'Char' and 'string' (7.3.2, dcc64 / dcc32 37.0).
+        nkBinaryOp:
+          if (D <> tcChar) or (S <> tcString) or not PlusOfLiterals(LCore) then
             Exit;
       else
         Exit;
@@ -39901,6 +39947,9 @@ var
         // prints it. 0: none read. No string of its own - the record is
         // built for every value.
         RawLen: Integer;
+        // The value of a `+` of constants: a string whatever its length - dcc
+        // reads `'' + #$81` as a string of one character, no Char (7.3.2).
+        Sum: Boolean;
       end;
     var
       LStrWarn: Boolean;
@@ -39913,6 +39962,9 @@ var
       // ConstOutside's last E1012 for a `case` label: the label cut to the
       // selector's host lies INSIDE the subrange - no W1018 (5.3.2).
       LCaseCutIn: Boolean;
+      // The token whose settings StrEmit reads while an operator's rows are
+      // said (a `+` before `>` / `name <`, spec 1.3.6); -1: the row's token.
+      LStrState: Integer;
       LIntTypeMemo: TDictionary<TSemaXType, TPasIntOpnd>;
       // A `+` node's value (index into LStrVals), kept for the operator
       // above it: a chain is read once, bottom up.
@@ -40358,6 +40410,21 @@ var
       LVMid, LVNode: Integer;
       LT: ^TPasTree;   // no copy: the tree is a record of arrays
 
+      // The literal LVNode when a double-byte code page reads it as one
+      // character: AText takes that character. (Its own function: the managed
+      // local stays out of the frame entered for every literal.)
+      function DbcsLit: Boolean;
+      var
+        LChar: string;
+      begin
+        Result := DbcsOneCharLit(LT^, LVNode, LChar);
+        if Result then
+        begin
+          AText := AText + LChar;
+          AWide := True;
+        end;
+      end;
+
       // The `+` LVNode. Its strings are this routine's own: the caller's
       // frame, entered for every literal, holds no managed local.
       function Plus: Boolean;
@@ -40409,7 +40476,13 @@ var
       LT := @FModels[LVMid].Tree;
       case LT.Nodes[LVNode].Kind of
         nkStrLit, nkCaretChar:
-          Result := StrLitText(LT^, LVNode, AText, AHigh, AWide);
+          // A literal that a double-byte code page reads as one character
+          // is that character, a wide one (7.3.2).
+          if (LT.Nodes[LVNode].Kind = nkStrLit) and (FDbcsPage <> 1) and
+             DbcsLit then
+            Result := True
+          else
+            Result := StrLitText(LT^, LVNode, AText, AHigh, AWide);
         nkBinaryOp:
           if (ADepth < 16) and (LT.Nodes[LVNode].Aux >= 0) and
              (LT.Nodes[LVNode].Aux <= High(LT.Source.Visible)) and
@@ -40486,6 +40559,23 @@ var
         not PasAnsiBytesValid(LStrDefCP, ABytes);
     end;
 
+    // Is the constant AVal ONE character - a Char constant, or 1-byte bytes
+    // that UTF-8 reads as one? A cast of it to a short string is no constant
+    // (7.3.2: `ShortString('a')`, `ShortString(#$4E2D)`): the value of
+    // that type, with no row of its own.
+    function StrOneCharVal(const AVal: TStrVal): Boolean;
+    begin
+      Result := False;
+      if not AVal.IsConst or AVal.NoText then
+        Exit;
+      if not AVal.AnsiTyped then
+        Result := Length(AVal.Text) = 1
+      else if (Length(AVal.Text) >= 2) and (AVal.RawLen = 0) and
+              ((LStrDefCP = CPasUtf8CodePage) or PasLeadBytePage(LStrDefCP)) and
+              PasAnsiBytesValid(LStrDefCP, AVal.Text) then
+        Result := Length(PasDecodeAnsi(LStrDefCP, AVal.Text)) = 1;
+    end;
+
     // Was the call ACall bound among overloads with an argument the walk
     // did not type (a variable of an array type written in place), or with
     // a character constant typed by a cast (`AnsiChar('/')`, a constant
@@ -40542,6 +40632,7 @@ var
       if AL.IsConst and AR.IsConst then
       begin
         AVal.IsConst := True;
+        AVal.Sum := AConcat;
         AVal.NoText := AL.NoText or AR.NoText;
         AVal.Text := AL.Text + AR.Text;
         AVal.Wide := AL.Wide or AR.Wide;
@@ -40667,8 +40758,8 @@ var
                 AVal.Name := 'string';
               end;
               // Compared, the constant narrows to the AnsiChar.
-              if not AConcat and (Length(LC.Text) = 1) and
-                 not StrHolds(LC, LO.Cls, True) then
+              if not AConcat and (Length(LC.Text) = 1) and not LC.Sum and
+                 not LC.Named and not StrHolds(LC, LO.Cls, True) then
                 ALitMsg := Format(SW1061_NarrowingChar, [Ord(LC.Text[1])]);
             end;
           pskPAnsiChar:
@@ -40806,6 +40897,35 @@ var
       LAN: string;
       LTrue: Boolean;
       LVMid, LVNode: Integer;
+      // A cast constant of ANOTHER unit read by CastBytes: that unit and the
+      // cast's argument node there; -1: the argument is LArg of this tree.
+      LFMid, LFArg: Integer;
+
+      // The value of the literal AFArg of unit AFMid, as StrValueOf reads one.
+      function ForeignLit(AFMid, AFArg: Integer): TStrVal;
+      var
+        LText: string;
+        LH, LW: Boolean;
+      begin
+        Result := Default(TStrVal);
+        LText := '';
+        LH := False;
+        LW := False;
+        if StrLitText(FModels[AFMid].Tree, AFArg, LText, LH, LW) then
+        begin
+          Result.IsConst := True;
+          Result.Text := LText;
+          Result.AnsiTyped := LH and not LW;
+          Result.Wide := LW;
+        end;
+      end;
+
+      // The argument of a cast to a short string is one character: the cast
+      // is no constant (StrOneCharVal).
+      function ShortOneChar(AArg: Integer): Boolean;
+      begin
+        Result := StrOneCharVal(StrValueOf(AArg, ADepth + 1));
+      end;
 
       // A constant whose text is not read - a cast of a constant, a true
       // constant naming one (System's sLineBreak): its own conversions are
@@ -40848,7 +40968,10 @@ var
         LCP := StrClsX(LX, LAN).CodePage;
         if (LCP <> 0) and (LCP <> LStrDefCP) then
           Exit;
-        LInner := StrValueOf(LArg, ADepth + 1);
+        if LFMid >= 0 then
+          LInner := ForeignLit(LFMid, LFArg)
+        else
+          LInner := StrValueOf(LArg, ADepth + 1);
         if not LInner.IsConst or (LInner.NoText and (LInner.RawLen = 0)) then
           Exit;
         if LInner.RawLen > 0 then
@@ -40871,6 +40994,7 @@ var
 
     begin
       Result := Default(TStrVal);
+      LFMid := -1;
       if ADepth > 24 then
         Exit;
       LCore := PeelParens(LM.Tree, ANode);
@@ -40929,6 +41053,28 @@ var
                   Exit;
                 end;
               end;
+              // A cast declared in another unit: its argument is read there
+              // (a literal - what the cast of a literal keeps, CastBytes).
+              if (LVMid <> AId) and (LVNode <> NIL_NODE) and
+                 not FModels[LVMid].Demoted and
+                 (FModels[LVMid].Tree.Nodes[LVNode].Kind = nkCall) then
+              begin
+                LFArg := CallFirstArg(FModels[LVMid].Tree, LVNode);
+                if (LFArg <> NIL_NODE) and
+                   (FModels[LVMid].Tree.Nodes[LFArg].NextSibling = NIL_NODE) and
+                   (FModels[LVMid].Tree.Nodes[LFArg].Kind in
+                     [nkStrLit, nkCaretChar]) then
+                begin
+                  Opaque;
+                  if Result.AnsiTyped then
+                  begin
+                    LFMid := LVMid;
+                    CastBytes;
+                  end;
+                  Result.Named := True;
+                  Exit;
+                end;
+              end;
               Opaque;
               Result.Named := True;
               Exit;
@@ -40955,6 +41101,14 @@ var
                IsConstArgX(AId, LCore) then
             begin
               Opaque;
+              if Result.AnsiTyped and (StrClsX(LX, LAN).Kind = pskShort) and
+                 ShortOneChar(LArg) then
+              begin
+                Result := Default(TStrVal);
+                Result.Cls := StrClsX(LX, LAN);
+                Result.Name := LAN;
+                Exit;
+              end;
               if Result.AnsiTyped then
                 CastBytes;
               Exit;
@@ -41004,7 +41158,10 @@ var
 
     procedure StrEmit(ANode, ATok: Integer; const ACode, AMsg: string);
     begin
-      EmitWarnAtToken(LM, ANode, ATok, ATok, ACode, AMsg);
+      if LStrState >= 0 then
+        EmitWarnAtToken(LM, ANode, ATok, LStrState, ACode, AMsg)
+      else
+        EmitWarnAtToken(LM, ANode, ATok, ATok, ACode, AMsg);
     end;
 
     // The rows ASteps at ATok; AStmt / AGuard: the statement and the node
@@ -41079,7 +41236,7 @@ var
              (AVal.AnsiTyped and not AVal.ShortTyped and
               (Length(AVal.Text) > 1))) then
           begin
-            if Length(AVal.Text) = 1 then
+            if (Length(AVal.Text) = 1) and not AVal.Sum then
               LFrom := 'Char'
             else
               LFrom := 'string';
@@ -41094,7 +41251,7 @@ var
                   not (AVal.AnsiTyped and (Length(AVal.Text) = 1)) and
                   not StrHolds(AVal, ADst, False) then
           begin
-            if Length(AVal.Text) = 1 then
+            if (Length(AVal.Text) = 1) and not AVal.Sum then
               LFrom := 'Char'
             else
               LFrom := 'string';
@@ -41111,7 +41268,8 @@ var
                 [ACap]));
           end;
         pskAnsiChar:
-          if (Length(AVal.Text) = 1) and not StrHolds(AVal, ADst, True) then
+          if (Length(AVal.Text) = 1) and not AVal.Sum and not AVal.Named and
+             not StrHolds(AVal, ADst, True) then
             StrEmit(ANode, ATok, 'W1061', Format(SW1061_NarrowingChar,
               [Ord(AVal.Text[1])]));
         pskPAnsiChar, pskAnsiCharArr:
@@ -41197,10 +41355,15 @@ var
                  not LVal.Named then
                 StrEmit(ASrc, LTok, 'W1063', Format(
                   SW1063_WideningChar, [Ord(LBytes[1])]));
+            // A cast to a short string (`ShortString(#$E9)`) is silent beside
+            // anything but a string, and a Char array takes it silently while
+            // the bytes but the last are text of the code page (7.3.2).
             pskCharArr:
-              StrEmit(ASrc, LTok, 'W1064', SW1064_WideningString);
+              if (LVal.Name <> 'ShortString') or
+                 not PasAnsiBytesValid(LStrDefCP, Copy(LBytes, 1, Length(LBytes) - 1)) then
+                StrEmit(ASrc, LTok, 'W1064', SW1064_WideningString);
             pskAnsi:
-              if (LDst.CodePage <> 0) and (LDst.CodePage <> LStrDefCP) and
+              if (LVal.Name <> 'ShortString') and (LDst.CodePage <> 0) and (LDst.CodePage <> LStrDefCP) and
                  (LDst.CodePage <> CPasRawCodePage) and
                  (Length(LVal.Text) > 1) then
                 StrEmit(ASrc, LTok, 'W1057', Format(
@@ -41714,6 +41877,10 @@ var
       if (LLeft.Count > 0) or (LRight.Count > 0) or (LMsg <> '') then
         if not InUntypedWith(N) then
         begin
+          // A message raised when a `+` is reduced answers one token past a
+          // following `>` (spec 1.3.6, as the integer operators' rows do).
+          if LOp = tkPlus then
+            LStrState := PasStateTokAfterOperand(LM, LTok);
           if LMsg <> '' then
             StrEmit(N, LTok, Copy(LMsg, 1, 5), LMsg);
           // A Char array narrowed on the right is reported first.
@@ -41727,6 +41894,7 @@ var
           end;
           StrEmitSteps(N, LTok, LLeft, False, LLV.Name, '');
           StrEmitSteps(N, LTok, LRight, False, LRV.Name, '');
+          LStrState := -1;
         end;
       if (LOp = tkPlus) and not LStrMemo.TryGetValue(N, LIdx) then
       begin
@@ -41802,6 +41970,7 @@ var
       begin
         if (LDst.Kind in [pskAnsi, pskShort]) and
            (LDst.CodePage <> CPasUtf8CodePage) and
+           not ((LDst.Kind = pskShort) and StrOneCharVal(LVal)) and
            not StrHolds(LVal, LDst, False) then
           StrEmit(N, LTok, 'W1062', SW1062_NarrowingString)
         // A character constant cast to AnsiChar is narrowed by the cast
@@ -49356,6 +49525,7 @@ var
     LStrMemo := Default(TPasIntMap<Integer>);
     LStrVals := nil;
     LStrValCount := 0;
+    LStrState := -1;
     LStrClsMemo := nil;
     LStrRecMemo := nil;
     LStrClsVals := nil;
@@ -58257,6 +58427,53 @@ function TPasSemaProject.LiteralTypeName(const ATree: TPasTree; ANode: Integer;
   ANegated: Boolean): string;
 begin
   Result := PasLiteralTypeName(ATree, ANode, ANegated, FInfo.Is64Bit);
+  if (Result = 'string') and (FDbcsPage <> 1) and
+     (ATree.Nodes[ANode].Kind = nkStrLit) and IsDbcsOneChar(ATree, ANode) then
+    Result := 'char';
+end;
+
+function TPasSemaProject.IsDbcsOneChar(const ATree: TPasTree;
+  ANode: Integer): Boolean;
+var
+  LChar: string;
+begin
+  Result := (FDbcsPage <> 1) and DbcsOneCharLit(ATree, ANode, LChar);
+end;
+
+function TPasSemaProject.DbcsOneCharLit(const ATree: TPasTree; ANode: Integer;
+  out AChar: string): Boolean;
+var
+  LCP: Cardinal;
+  LText: string;
+  LHigh, LWide: Boolean;
+begin
+  Result := False;
+  AChar := '';
+  if FDbcsPage = 0 then
+  begin
+    LCP := FCodePage;
+    if LCP = 0 then
+      LCP := PasDefaultCodePage;
+    if PasLeadBytePage(LCP) then
+      FDbcsPage := 2
+    else
+      FDbcsPage := 1;
+  end;
+  if FDbcsPage <> 2 then
+    Exit;
+  LText := '';
+  LHigh := False;
+  LWide := False;
+  if not StrLitText(ATree, ANode, LText, LHigh, LWide) or LWide or
+     not LHigh or (Length(LText) < 2) then
+    Exit;
+  LCP := FCodePage;
+  if LCP = 0 then
+    LCP := PasDefaultCodePage;
+  if not PasAnsiBytesValid(LCP, LText) then
+    Exit;
+  AChar := PasDecodeAnsi(LCP, LText);
+  Result := Length(AChar) = 1;
 end;
 
 { The type of an INITIALIZER expression, read without the Phase-3c tables -
