@@ -501,6 +501,11 @@ begin
         ACode := 'E2029';
         AMsg := 'E2029 ''END'' expected but end of file found';
       end;
+    dcBadRealNumber:
+      begin
+        ACode := 'E2053';
+        AMsg := 'E2053 Syntax error in real number';
+      end;
     dcInconsistentIndentChars:
       begin
         ACode := 'E2657';

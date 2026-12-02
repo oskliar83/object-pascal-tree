@@ -894,7 +894,7 @@ procedure TPasLexer.LexNumber(AStart: Integer; AExtraFlags: TPasTokenFlags);
 var
   LStart: Integer;
   LFlags: TPasTokenFlags;
-  LIsReal: Boolean;
+  LIsReal, LBad: Boolean;
   LProbe: Integer;
 begin
   if AStart >= 0 then
@@ -920,24 +920,28 @@ begin
     Inc(FPos); // '.'
     ScanDigitRun(10, LFlags);
   end;
-  // Exponent: a digit first (`1e_1` is E2053), then separators as anywhere
-  // else (`1e1_0`, `2E-0_1`; dcc64 37.0, local/probe-b57 N1, N2).
+  // Exponent: a digit first, then separators as anywhere else (`1e1_0`,
+  // `2E-0_1`; dcc64 37.0, local/probe-b57 N1, N2). With no digit after the
+  // `e` and its sign - `1e`, `1e+`, `1e_1` - the `e` and the sign are the
+  // literal's still, and the literal is E2053 (B.5.1; dcc64 37.0,
+  // 2026-12-02); a separator run after them is read as the exponent.
+  LBad := False;
   if (CharAt(FPos) = 'e') or (CharAt(FPos) = 'E') then
   begin
     LProbe := FPos + 1;
     if (CharAt(LProbe) = '+') or (CharAt(LProbe) = '-') then
       Inc(LProbe);
-    if IsDigit(CharAt(LProbe)) then
-    begin
-      LIsReal := True;
-      FPos := LProbe;
-      ScanDigitRun(10, LFlags);
-    end;
+    LIsReal := True;
+    LBad := not IsDigit(CharAt(LProbe));
+    FPos := LProbe;
+    ScanDigitRun(10, LFlags);
   end;
   if LIsReal then
     Emit(tkRealLiteral, LStart, LFlags)
   else
     Emit(tkIntLiteral, LStart, LFlags);
+  if LBad then
+    Diag(dcBadRealNumber, LStart, FPos - LStart);
 end;
 
 procedure TPasLexer.LexHexNumber;

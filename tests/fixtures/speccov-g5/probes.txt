@@ -16984,3 +16984,108 @@ begin
 end.
 == p.dpr(5) E2169 Field definition not allowed after methods or properties
 == p.dpr(6) E2029 Type expected but 'END' found
+
+; Batch 5 items 2-3: real-number exponent, ; before else, a missing statement keyword (spec 05)
+
+### b5_exp1
+@@ p.dpr
+program prog;
+var X: Double;
+begin
+  X := 1e;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### b5_exp2
+@@ p.dpr
+program prog;
+var X: Double;
+begin
+  X := 1e+;
+end.
+== p.dpr(4) E2053 Syntax error in real number
+
+### b5_pct
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  X := %2;
+end.
+== p.dpr(4) E2066 Missing operator or semicolon
+
+### b5_semi_else
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  if X = 1 then X := 2; else X := 3;
+end.
+== p.dpr(4) E2153 ';' not allowed before 'ELSE'
+
+### b5_semi_else2
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  if X = 1 then begin X := 2; end; else X := 3;
+end.
+== p.dpr(4) E2153 ';' not allowed before 'ELSE'
+
+### b5_no_then
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  if X = 1 X := 2;
+end.
+== p.dpr(4) E2029 'THEN' expected but identifier 'X' found
+== p.dpr(7) E2029 Statement expected but end of file found
+
+### b5_no_do
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  while X = 1 X := 2;
+end.
+== p.dpr(4) E2029 'DO' expected but identifier 'X' found
+
+### b5_no_of
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  case X 1: ;
+  end;
+end.
+== p.dpr(4) E2066 Missing operator or semicolon
+== p.dpr(8) E2029 Expression expected but end of file found
+
+### b5_no_to
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  for X := 1 10 do ;
+end.
+== p.dpr(4) E2066 Missing operator or semicolon
+== p.dpr(5) E2029 Expression expected but 'END' found
+
+### b5_no_then_kw
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  if X = 1 begin end;
+end.
+== p.dpr(4) E2066 Missing operator or semicolon
+
+### b5_no_do_kw
+@@ p.dpr
+program prog;
+var X: Integer;
+begin
+  while X = 1 begin end;
+end.
+== p.dpr(4) E2066 Missing operator or semicolon

@@ -477,40 +477,30 @@ dcc: ok
 {$IF (1.5_ = 1.5) and (1.5_e1 = 15) and (1_.5 = 1.5)}const M1 = 1;{$ENDIF}
 
 ### real-exponent-needs-digit-e
-known: semerr
-bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2053
 ---
 const A = 1e;
 
 ### real-exponent-needs-digit-frac
-known: semerr
-bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2053
 ---
 const A = 1.5e;
 
 ### real-exponent-needs-digit-sign
-known: semerr
-bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2053
 ---
 const A = 1e+;
 
 ### real-exponent-separator-first
-known: semerr
-bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2053
 ---
 const A = 1e_1;
 
 ### real-exponent-separator-after-sign
-known: semerr
-bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2053
 ---

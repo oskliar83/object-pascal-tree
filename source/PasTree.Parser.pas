@@ -151,6 +151,7 @@ type
     function CurText: string;
     procedure Next;
     function Expect(AKind: TPasTokenKind; const AWhat: string): Boolean;
+    function ExpectAfterExpr(AKind: TPasTokenKind; const AWhat: string): Boolean;
     function SkipStrayEnd: Boolean;
     { Consumes a generic-parameter/argument list's closing '>'. The lexer has
       no grammar context, so `T, TT >=` (no space before `=`, a `class(...)`
@@ -577,6 +578,21 @@ begin
     Next
   else
     ErrorExpected(AWhat);
+end;
+
+{ A statement's keyword after its expression - `then`, `of`, `to`, `do`:
+  missing before a literal, `nil`, `(` or a statement word dcc says `E2066
+  Missing operator or semicolon` (`if X = 1 begin`, `case X 1:`, `for X
+  := 1 10`), before a name or anything else `E2029 'THEN' expected` (05,
+  MissingSeparator's rule inside parentheses; dcc64 37.0, 2026-12-02). }
+function TPasParser.ExpectAfterExpr(AKind: TPasTokenKind;
+  const AWhat: string): Boolean;
+begin
+  Result := CurKind = AKind;
+  if Result then
+    Next
+  else
+    MissingSeparator(AWhat, NIL_NODE, True);
 end;
 
 // F8: an `end` where the module's `end.` belongs, with no `.` after it and
@@ -1849,7 +1865,8 @@ begin
       // list. Breaking out here, as the list once did, ended the begin..end
       // and lost the rest of the routine (audit A1-04).
       if LAfterSemi then
-        Error('";" not allowed before "else"')
+        // 5.3.1: dcc64 37.0's E2153 at the `else`.
+        ErrorCode('E2153', '";" not allowed before "else"', NIL_NODE)
       else
         Error('"else" without an "if"');
       Next;
@@ -1943,7 +1960,7 @@ begin
     LNode := FB.AddNode(nkIfStmt, NIL_NODE, FPos);
     Next;
     FB.Adopt(LNode, ParseExpression);
-    Expect(tkThen, '"then"');
+    ExpectAfterExpr(tkThen, '"then"');
     FB.Adopt(LNode, ParseStatement);   // an empty one at `;` or `else`
     if CurKind <> tkElse then
       Break;
@@ -1988,7 +2005,7 @@ begin
       ErrorFound('expression');
   end
   else
-    Expect(tkOf, '"of"');
+    ExpectAfterExpr(tkOf, '"of"');
   // An arm cannot start at a word that ends a statement list or starts a
   // section; and an arm that consumed nothing (a missing label before a
   // keyword the expression does not take, see FACTOR_KEEPS) ends the list
@@ -2095,10 +2112,10 @@ begin
       Next;
     end
     else
-      Expect(tkTo, '"to"');
+      ExpectAfterExpr(tkTo, '"to"');
     FB.Adopt(LNode, ParseExpression);
   end;
-  Expect(tkDo, '"do"');
+  ExpectAfterExpr(tkDo, '"do"');
   FB.Adopt(LNode, ParseStatement);
   FB.SetLast(LNode, FPos - 1);
   Result := LNode;
@@ -2316,7 +2333,7 @@ begin
         LNode := FB.AddNode(nkWhileStmt, NIL_NODE, FPos);
         Next;
         FB.Adopt(LNode, ParseExpression);
-        Expect(tkDo, '"do"');
+        ExpectAfterExpr(tkDo, '"do"');
         FB.Adopt(LNode, ParseStatement);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
@@ -2346,7 +2363,7 @@ begin
           Next;
           FB.Adopt(LNode, ParseExpression);
         end;
-        Expect(tkDo, '"do"');
+        ExpectAfterExpr(tkDo, '"do"');
         FB.Adopt(LNode, ParseStatement);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
