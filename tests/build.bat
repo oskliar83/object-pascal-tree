@@ -1,6 +1,9 @@
 @echo off
 rem Build and run every smoke suite in this directory.
 rem
+rem   build.bat        the suites, without the slow spec coverage ones
+rem   build.bat full   everything (about 9 minutes more; see SUITES below)
+rem
 rem WHY THIS EXISTS. The suites were built by hand, with flags reconstructed
 rem from memory each time -- and three of them (UnitListSmoke, NavHistorySmoke,
 rem DemoSettingsSmoke) link units from ..\demo through relative `in` paths, so
@@ -41,7 +44,23 @@ set SUITES=ParserSmoke ResilienceSmoke StagedParseSmoke DProjSmoke SemaSmoke Sem
 rem The spec coverage suites (2026-12): one group of spec chapters each - g1
 rem 01 and B, g2 02-04, g3 05-06, g4 07-10, g5 11-14, g6 15-17, g7 18-20 and C.
 rem Expected rows are dcc 37.0's; the PasTree defects they found are left out.
-set SUITES=%SUITES% SpecCov_g1_Cond SpecCov_g1_Lex SpecCov_g1_Fuzz SpecCov_g2_Sema SpecCov_g2_Parser SpecCov_g2_Fuzz SpecCov_g2_SemaFuzz SpecCov_g2_Depth SpecCov_g3_Sema SpecCov_g3_Parse SpecCov_g4_Sema SpecCov_g4_Parser SpecCov_g5_Probes SpecCov_g5_Mutants SpecCov_g6_Sema SpecCov_g6_Fuzz SpecCov_g7_Diag SpecCov_g7_Parser
+rem The quick ones run always (about 30 s together). The slow ones - the big
+rem dcc probe sets, the fuzzers that go through the semantic pass, the huge
+rem inputs - take about 9 minutes and run only with `build.bat full` (also
+rem -full, /full, -testfull): run them before a release and after a change
+rem to the parser or the resolver.
+set SUITES=%SUITES% SpecCov_g1_Cond SpecCov_g1_Lex SpecCov_g2_Parser SpecCov_g2_Fuzz SpecCov_g3_Sema SpecCov_g3_Parse SpecCov_g4_Parser SpecCov_g5_Mutants SpecCov_g6_Fuzz SpecCov_g7_Parser
+set FULL=
+for %%A in (%*) do (
+  if /i "%%~A"=="full" set FULL=1
+  if /i "%%~A"=="-full" set FULL=1
+  if /i "%%~A"=="/full" set FULL=1
+  if /i "%%~A"=="-testfull" set FULL=1
+)
+if defined FULL (
+  set SUITES=!SUITES! SpecCov_g1_Fuzz SpecCov_g2_Sema SpecCov_g2_SemaFuzz SpecCov_g2_Depth SpecCov_g4_Sema SpecCov_g5_Probes SpecCov_g6_Sema SpecCov_g7_Diag
+  echo === full mode: the slow spec coverage suites included ===
+)
 set DCU32=%~dp0..\out\dcu\win32
 if not exist out mkdir out
 if not exist "%DCU32%" mkdir "%DCU32%"
