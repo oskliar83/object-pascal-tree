@@ -5106,6 +5106,160 @@ begin
       'var C: Integer;'#13#10'uses System.Types;'#13#10'end.'#13#10,
       '4:1 declaration expected, found "uses"; ' +
       '9:1 declaration expected, found "uses"; ')];
+  // Spec coverage batch 4, families 1-3 (dcc64 37.0, 2026-12-02): a stray `;`
+  // where a declaration or a member may stand is E2029 once per line; the short
+  // forms are a class's; the heritage list has no empty entry; an interface body
+  // takes methods and properties, its methods a convention, overload, dispid and
+  // the hints, and after a method's `;` any name is a directive (E2070); a
+  // routine of no type takes no method directive; a declaration's missing `;`
+  // before the next name is E1030.
+  Result := Result + [
+    DiagListCase('B.12', 'stray ; after the program heading, uses still read',
+      'program d1; ;'#13#10 + 'uses SysUtils;'#13#10 +
+      'begin end.'#13#10,
+      '1:13 declaration expected, found ";"; '),
+    DiagListCase('B.12', 'stray ; between a heading and its body',
+      'program d2;'#13#10 + 'procedure P; ; begin end;'#13#10 +
+      'begin end.'#13#10,
+      '2:14 declaration expected, found ";"; '),
+    DiagListCase('B.12', 'stray ; after a routine, a forward, a var, a type',
+      'program d3;'#13#10 + 'procedure P; begin end;;'#13#10 +
+      'procedure Q; forward;;'#13#10 +
+      'procedure Q; begin end;'#13#10 + 'var X: Integer;;'#13#10 +
+      'type T = Integer;;'#13#10 + 'begin end.'#13#10,
+      '2:24 declaration expected, found ";"; ' +
+      '3:22 declaration expected, found ";"; ' +
+      '5:16 declaration expected, found ";"; ' +
+      '6:18 declaration expected, found ";"; '),
+    DiagListCase('B.12', 'a run of stray ; on one line is one row',
+      'program d4;'#13#10 + 'procedure P; ; begin end;;'#13#10 +
+      'var X: Integer;;;'#13#10 + 'begin end.'#13#10,
+      '2:14 declaration expected, found ";"; ' +
+      '3:16 declaration expected, found ";"; '),
+    DiagListCase('B.12', 'stray ; in both sections of a unit, uses still read',
+      'unit U;'#13#10 + 'interface'#13#10 + ';'#13#10 +
+      'uses SysUtils;'#13#10 + 'implementation'#13#10 + ';'#13#10 +
+      'uses Classes;'#13#10 + 'end.'#13#10,
+      '3:1 declaration expected, found ";"; ' +
+      '6:1 declaration expected, found ";"; '),
+    DiagListCase('B.12', 'empty statements stay clean',
+      'program d5;'#13#10 + 'begin'#13#10 + '  ;;'#13#10 +
+      'end.'#13#10,
+      ''),
+    DiagListCase('B.12', 'stray ; in a class, record and interface body',
+      'program d6;'#13#10 + 'type'#13#10 + '  TA = class'#13#10 +
+      '    F: Integer;;'#13#10 + '    procedure M;;'#13#10 +
+      '  public;'#13#10 + '  end;'#13#10 + '  TR = record'#13#10 +
+      '    A: Integer;;'#13#10 + '  end;'#13#10 +
+      '  IX = interface'#13#10 + '    procedure M;;'#13#10 +
+      '  end;'#13#10 + 'begin end.'#13#10,
+      '4:16 "end" expected, found ";"; ' +
+      '5:17 "end" expected, found ";"; ' +
+      '6:9 "end" expected, found ";"; ' +
+      '9:16 "end" expected, found ";"; ' +
+      '12:17 "end" expected, found ";"; '),
+    DiagListCase('11.1.1', 'no short form for a record, object, helper, interface(IA)',
+      'program s1;'#13#10 + 'type'#13#10 +
+      '  IA = interface end;'#13#10 + '  IB = interface(IA);'#13#10 +
+      '  TO1 = object end;'#13#10 + '  TO2 = object(TO1);'#13#10 +
+      '  TO3 = object;'#13#10 + '  TR = record end;'#13#10 +
+      '  TR2 = record;'#13#10 + '  RH = record helper for TR;'#13#10 +
+      '  TC = class end;'#13#10 + '  CH = class helper for TC;'#13#10 +
+      'begin end.'#13#10,
+      '4:21 "end" expected, found ";"; ' +
+      '6:20 "end" expected, found ";"; ' +
+      '7:15 "end" expected, found ";"; ' +
+      '9:15 "end" expected, found ";"; ' +
+      '10:28 "end" expected, found ";"; ' +
+      '12:27 "end" expected, found ";"; '),
+    DiagListCase('11.1.1', 'the short forms of a class and the forwards stay clean',
+      'program s2;'#13#10 + 'type'#13#10 + '  IF1 = interface;'#13#10 +
+      '  DI = dispinterface;'#13#10 + '  TF = class;'#13#10 +
+      '  TE = class(TObject);'#13#10 + '  TA = class abstract;'#13#10 +
+      '  IF1 = interface end;'#13#10 +
+      '  DI = dispinterface end;'#13#10 + '  TF = class end;'#13#10 +
+      'begin end.'#13#10,
+      ''),
+    DiagListCase('12.1.1', 'an empty heritage entry',
+      'program h1;'#13#10 + 'type'#13#10 + '  TA = class()'#13#10 +
+      '  end;'#13#10 + '  TB = class(TObject,)'#13#10 +
+      '  end;'#13#10 + 'begin end.'#13#10,
+      '3:14 identifier expected, found ")"; ' +
+      '5:22 identifier expected, found ")"; '),
+    DiagListCase('14.1.1', 'one ancestor of an interface',
+      'program h2;'#13#10 + 'type'#13#10 +
+      '  IA = interface end;'#13#10 + '  IB = interface end;'#13#10 +
+      '  IC = interface(IA, IB) end;'#13#10 + 'begin end.'#13#10,
+      '5:20 ")" expected, found ","; '),
+    DiagListCase('14.1.1', 'what an interface body does not take',
+      'program i1;'#13#10 + 'type'#13#10 +
+      '  I1 = interface class procedure P; end;'#13#10 +
+      '  I2 = interface constructor Create; end;'#13#10 +
+      '  I3 = interface destructor Destroy; end;'#13#10 +
+      '  I4 = interface const K = 1; end;'#13#10 +
+      '  I5 = interface type T = Integer; end;'#13#10 +
+      '  I6 = interface var V: Integer; end;'#13#10 +
+      '  I7 = interface resourcestring S = ''a''; end;'#13#10 +
+      'begin end.'#13#10,
+      '3:18 "end" expected, found "class"; ' +
+      '4:18 "end" expected, found "constructor"; ' +
+      '5:18 "end" expected, found "destructor"; ' +
+      '6:18 "end" expected, found "const"; ' +
+      '7:18 "end" expected, found "type"; ' +
+      '8:18 "end" expected, found "var"; ' +
+      '9:18 "end" expected, found "resourcestring"; '),
+    DiagListCase('14.1.1', 'an interface method''s directives',
+      'program i2;'#13#10 + 'type'#13#10 +
+      '  I1 = interface procedure P; virtual; end;'#13#10 +
+      '  I2 = interface procedure P; override; end;'#13#10 +
+      '  I3 = interface procedure P; message 1; end;'#13#10 +
+      '  I4 = interface procedure P; inline; end;'#13#10 +
+      '  I5 = interface procedure P; stdcall; overload; dispid 1; deprecated; end;'#13#10 +
+      'begin end.'#13#10,
+      '3:31 E2070 Unknown directive: ''virtual''; ' +
+      '4:31 E2070 Unknown directive: ''override''; ' +
+      '5:31 E2070 Unknown directive: ''message''; ' +
+      '6:31 "end" expected, found "inline"; '),
+    DiagListCase('14.1.1', 'after an interface method''s ; a name is a directive',
+      'program i3;'#13#10 + 'type'#13#10 + '  IA = interface'#13#10 +
+      '    procedure P;'#13#10 + '    F: Integer;'#13#10 +
+      '  end;'#13#10 + '  IB = interface'#13#10 +
+      '    procedure P;'#13#10 + '  private'#13#10 +
+      '    procedure Q;'#13#10 + '  end;'#13#10 +
+      '  IC = interface'#13#10 + '    procedure M;'#13#10 +
+      '  ID = interface'#13#10 + '  end;'#13#10 +
+      '  IE = interface'#13#10 +
+      '    procedure P; stdcall: Integer;'#13#10 + '  end;'#13#10 +
+      'begin end.'#13#10,
+      '5:5 E2070 Unknown directive: ''F''; ' +
+      '9:3 E2070 Unknown directive: ''private''; ' +
+      '14:3 E2070 Unknown directive: ''ID''; ' +
+      '17:25 ";" expected, found ":"; '),
+    DiagListCase('6.1.1', 'a routine of no type takes no method directive',
+      'program r1;'#13#10 + 'procedure P1; virtual; begin end;'#13#10 +
+      'procedure P2; message 1; begin end;'#13#10 +
+      'procedure P3; static; begin end;'#13#10 +
+      'procedure P4; stdcall; overload; begin end;'#13#10 +
+      'type TA = class procedure M; virtual; end;'#13#10 +
+      'procedure TA.M; begin end;'#13#10 + 'begin end.'#13#10,
+      '2:15 E2070 Unknown directive: ''virtual''; ' +
+      '3:15 E2070 Unknown directive: ''message''; ' +
+      '4:15 E2070 Unknown directive: ''static''; '),
+    DiagListCase('11.1.2', 'a class with no end meets the next type',
+      'program c1;'#13#10 + 'type'#13#10 + '  TA = class'#13#10 +
+      '    procedure M;'#13#10 + '  TB = class'#13#10 +
+      '  end;'#13#10 + 'procedure TA.M; begin end;'#13#10 +
+      'begin end.'#13#10,
+      '5:3 E2169 Field definition not allowed after methods or properties; '),
+    DiagListCase('2.5.2', 'a declaration''s ; missing before the next name',
+      'program e1;'#13#10 + 'type'#13#10 + '  T = Integer'#13#10 +
+      '  U = Byte;'#13#10 + '  TR = record'#13#10 +
+      '    A: Integer'#13#10 + '    B: Integer;'#13#10 +
+      '  end;'#13#10 + 'var'#13#10 + '  X: Integer'#13#10 +
+      '  Y: Byte;'#13#10 + 'begin end.'#13#10,
+      '4:3 E1030 Invalid compiler directive: ''U''; ' +
+      '7:5 E1030 Invalid compiler directive: ''B''; ' +
+      '11:3 E1030 Invalid compiler directive: ''Y''; ')];
 end;
 
 

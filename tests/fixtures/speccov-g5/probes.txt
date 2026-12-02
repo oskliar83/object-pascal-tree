@@ -14685,3 +14685,637 @@ type
 
 begin
 end.
+
+; Batch 4 families 1-3 (dcc64 37.0, 2026-12-02): a stray semicolon, member lists, interface and plain-routine directives - the repros of local/cov-tests-2026-12 that now match.
+
+### g3_25_d1
+@@ p.dpr
+program d1; ;
+procedure P; begin end;
+begin end.
+== p.dpr(1) E2029 Declaration expected but ';' found
+
+### g3_25_d2
+@@ p.dpr
+program d2;
+procedure P; ; begin end;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d3
+@@ p.dpr
+program d3;
+procedure P; begin end; ;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d4
+@@ p.dpr
+program d4;
+function F(A: Integer): Integer; ; begin Result := A; end;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d5
+@@ p.dpr
+program d5;
+procedure P; begin end;;
+procedure Q; begin end;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d6
+@@ p.dpr
+program d6;
+var X: Integer;;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d7
+@@ p.dpr
+program d7;
+type T = Integer;;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g3_25_d8
+@@ p.dpr
+program d8;
+procedure P; forward;;
+procedure P; begin end;
+begin end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g2_02_program_double_semicolon
+@@ p.dpr
+program M;;
+begin
+end.
+== p.dpr(1) E2029 Declaration expected but ';' found
+
+### g2_12_routine_heading_extra_semicolon
+@@ p.dpr
+program M;
+procedure P; ;
+begin
+end;
+begin
+  P;
+end.
+== p.dpr(2) E2029 Declaration expected but ';' found
+
+### g4_P03_program
+@@ p.dpr
+program P2;;
+begin;;
+end.
+== p.dpr(1) E2029 Declaration expected but ';' found
+
+### g6_B01
+@@ p.dpr
+program A;
+type
+  TA = class
+    procedure I;
+  end;
+procedure TA.I; begin end;
+;
+procedure G; begin end;;
+procedure H;
+; begin end;
+begin
+end.
+== p.dpr(7) E2029 Declaration expected but ';' found
+
+### g4_P03_unit
+@@ p.dpr
+program p;
+uses U1;
+begin
+end.
+@@ U1.pas
+unit U1;
+interface
+type T = Integer;;
+const K = 1;;
+implementation
+procedure P; begin end;;
+end.
+== U1.pas(3) E2029 Declaration expected but ';' found
+
+### g6_B02
+@@ p.dpr
+program A;
+type
+  TRec = record ;
+begin
+end.
+== p.dpr(3) E2029 'END' expected but ';' found
+
+### g6_B03
+@@ p.dpr
+program A;
+type
+  TR = record end;
+  H = record helper for TR;
+begin
+end.
+== p.dpr(4) E2029 'END' expected but ';' found
+
+### g6_B04
+@@ p.dpr
+program A;
+type
+  IFoo = interface var end;
+  IBar = interface threadvar end;
+begin
+end.
+== p.dpr(3) E2029 'END' expected but 'VAR' found
+
+### g6_B08
+@@ p.dpr
+program A;
+type
+  IA = interface end;
+  IB = interface end;
+  TE = interface (IA, IB) end;
+begin
+end.
+== p.dpr(5) E2029 ')' expected but ',' found
+
+### g6_B09
+@@ p.dpr
+program A;
+type
+  TA = interface
+    class procedure St; static;
+  end;
+  TB = interface
+    class constructor Create;
+  end;
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'CLASS' found
+
+### g6_B10
+@@ p.dpr
+program A;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure V; private;
+  end;
+  TC = class
+    procedure W; private;
+  end;
+begin
+end.
+== p.dpr(5) E2029 'END' expected but ';' found
+
+### c11_vis_interface_strict_name
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+    strict: Integer;
+  end;
+
+begin
+end.
+== p.dpr(5) E2070 Unknown directive: 'strict'
+
+### c14_vis_iface_field_after_method
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(5) E2070 Unknown directive: 'F'
+
+### c11_vis_interface_after_method
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+  private
+    procedure Q;
+  end;
+
+begin
+end.
+== p.dpr(5) E2070 Unknown directive: 'private'
+== p.dpr(6) E2029 ';' expected but 'PROCEDURE' found
+
+### s16_interface_missing_end
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure M;
+  IB = interface
+  end;
+
+begin
+end.
+== p.dpr(5) E2070 Unknown directive: 'IB'
+
+### c12_virtual_in_unit_level
+@@ p.dpr
+program prg;
+procedure P; virtual;
+begin
+end;
+
+begin
+end.
+== p.dpr(2) E2070 Unknown directive: 'virtual'
+
+### c14_iface_abstract
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; abstract;
+  end;
+
+begin
+end.
+== p.dpr(4) E2070 Unknown directive: 'abstract'
+
+### c14_iface_virtual
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; virtual;
+  end;
+
+begin
+end.
+== p.dpr(4) E2070 Unknown directive: 'virtual'
+
+### s16_class_missing_end
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+  TB = class
+  end;
+procedure TA.M; begin end;
+
+begin
+end.
+== p.dpr(5) E2169 Field definition not allowed after methods or properties
+== p.dpr(7) E2003 Undeclared identifier: 'TA'
+== p.dpr(7) E2029 '.' expected but ';' found
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
+
+### s16_class_end_missing_semi
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end
+  TB = class
+  end;
+
+begin
+end.
+== p.dpr(5) E1030 Invalid compiler directive: 'TB'
+== p.dpr(6) E2029 '.' expected but ';' found
+
+### c12_heritage_empty_parens
+@@ p.dpr
+program prg;
+type
+  TA = class()
+  end;
+
+begin
+end.
+== p.dpr(3) E2029 Identifier expected but ')' found
+
+### c12_heritage_trailing_comma
+@@ p.dpr
+program prg;
+type
+  TA = class(TObject,)
+  end;
+
+begin
+end.
+== p.dpr(3) E2029 Identifier expected but ')' found
+== p.dpr(4) E2029 ',' or identifier expected but 'END' found
+
+### c14_iface_ancestor_two
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  IB = interface
+  end;
+  IC = interface(IA, IB)
+  end;
+
+begin
+end.
+== p.dpr(7) E2029 ')' expected but ',' found
+
+### c14_iface_class_procedure
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    class procedure P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'CLASS' found
+
+### c14_iface_const_section
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    const K = 1;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'CONST' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### c14_iface_ctor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    constructor Create;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'CONSTRUCTOR' found
+== p.dpr(4) E2003 Undeclared identifier: 'Create'
+
+### c14_iface_inline
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; inline;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'INLINE' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### c14_iface_type_section
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    type T = Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'TYPE' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### s16_semi_after_header
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+  end;
+procedure TA.M;; begin end;
+
+begin
+end.
+== p.dpr(6) E2029 Declaration expected but ';' found
+
+### s16_semi_class_between_fields
+@@ p.dpr
+program prg;
+type
+  TA = class
+    A: Integer;;
+    B: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but ';' found
+
+### s16_semi_class_body
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;;
+  end;
+procedure TA.M; begin end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but ';' found
+
+### s16_semi_impl_between_routines
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+    procedure N;
+  end;
+procedure TA.M; begin end;;
+procedure TA.N; begin end;
+
+begin
+end.
+== p.dpr(7) E2029 Declaration expected but ';' found
+
+### s16_semi_interface_body
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure M;;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but ';' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### s16_semi_message_directive
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H(var M: TMsg); message 5;;
+  end;
+procedure TA.H(var M: TMsg); begin end;
+
+begin
+end.
+== p.dpr(5) E2029 'END' expected but ';' found
+
+### s16_semi_visibility_after
+@@ p.dpr
+program prg;
+type
+  TA = class
+  public;
+    A: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but ';' found
+
+### z_extra_semi_before_begin
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure PP; ; begin end;
+begin
+end.
+== p.dpr(7) E2029 Declaration expected but ';' found
+
+### z_intf_class_member
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type IX = interface [TA] class procedure M; end;
+begin
+end.
+== p.dpr(7) E2029 'END' expected but 'CLASS' found
+
+### z_intf_var
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type IX = interface procedure M; var end;
+begin
+end.
+== p.dpr(7) E2029 'END' expected but 'VAR' found
+
+; Batch 4 family 2: a name where a declaration's ; belongs is E1030, absolute E2029 (dcc64 37.0, 2026-12-02)
+
+### f2_decl_end_field_std
+@@ p.dpr
+program prog;
+type C = class F: Integer stdcall; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'stdcall'
+
+### f2_decl_end_var_std
+@@ p.dpr
+program prog;
+var X: Integer stdcall;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'stdcall'
+== p.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### f2_decl_end_type_abs
+@@ p.dpr
+program prog;
+type T = Integer absolute;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'absolute' found
+
+### f2_decl_end_var_name
+@@ p.dpr
+program prog;
+var X: Integer Y: Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'Y'
+
+### f2_decl_end_field_name
+@@ p.dpr
+program prog;
+type C = class F: Integer G: Byte; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'G'
+
+### f2_decl_end_rec_abs
+@@ p.dpr
+program prog;
+type R = record F: Integer; G: Byte absolute F; end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'absolute' found
+== p.dpr(2) E2029 Type expected but 'END' found
+
+### f2_decl_end_field_read
+@@ p.dpr
+program prog;
+type C = class F: Integer read; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'read'
+
+### f2_decl_end_type_name
+@@ p.dpr
+program prog;
+type T = Integer U = Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'U'
+
+### f2_decl_end_field_name2
+@@ p.dpr
+program prog;
+type R = record F: Integer
+ G: Byte; end;
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'G'
+
+### f2_decl_end_field_message
+@@ p.dpr
+program prog;
+type C = class F: Integer message; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'message'
+
+### f2_decl_end_var_cdecl
+@@ p.dpr
+program prog;
+var X: Integer cdecl Y: Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'cdecl'

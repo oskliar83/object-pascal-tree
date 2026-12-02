@@ -2019,11 +2019,12 @@ var
           'names');
     end;
     // nfThreadvar (F9): on the var section of a struct body, exactly when
-    // `threadvar` stands right before its span.
+    // `threadvar` stands right before its span - an interface's too, where
+    // the section is E2029 and still read (14.1.1).
     if nfThreadvar in ATree.Nodes[ANode].Flags then
       if (Kind(ANode) <> nkVarSec) or (LParent = NIL_NODE) or
          not (Kind(LParent) in [nkClassType, nkRecordType,
-         nkObjectType, nkHelperType]) then
+         nkObjectType, nkHelperType, nkInterfaceType]) then
         Report(ccFlags, ANode, Site(ANode), '{n} carries nfThreadvar', [ANode])
       else if (LLo[ANode] = 0) or (TokKind(LLo[ANode] - 1) <> tkThreadvar) then
         AReport.Add(ccFlags, ANode, Site(ANode),

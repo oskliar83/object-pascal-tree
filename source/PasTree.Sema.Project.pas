@@ -14259,11 +14259,22 @@ var
   { 14.1.1 / 16.3: what an interface body may not hold. }
   procedure CheckInterfaceBody(ADef: Integer);
   var
-    LC: Integer;
+    LC, LPrev: Integer;
   begin
     LC := LM.Tree.Nodes[ADef].FirstChild;
+    LPrev := NIL_NODE;
     while LC <> NIL_NODE do
     begin
+      // Right after a method the word is read as one more directive of it:
+      // the parser's E2070 stands there (14.1.1), not these.
+      if (LPrev <> NIL_NODE) and (KindOf(LPrev) = nkRoutine) and
+         (KindOf(LC) in [nkVisibility, nkVarDecl]) then
+      begin
+        LPrev := LC;
+        LC := LM.Tree.Nodes[LC].NextSibling;
+        Continue;
+      end;
+      LPrev := LC;
       case KindOf(LC) of
         nkVisibility:
           EmitAt(LM, LC, 'E2210', Format('E2210 ''%s'' directive not ' +

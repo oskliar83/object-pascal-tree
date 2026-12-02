@@ -59,7 +59,7 @@ const
   // Findings filed under local/cov-tests-2026-12/g6/bugs (B02-B07): a text
   // whose tree the checker rejects for one of these is counted, not failed -
   // the day one is fixed its line is deleted and the suite holds it.
-  KNOWN: array[0..19] of record Needle, Bug: string end = (
+  KNOWN: array[0..10] of record Needle, Bug: string end = (
     (Needle: 'I6.aux: a program''s Aux'; Bug: 'B07'),
     (Needle: 'I2.order: empty InterfaceSec'; Bug: 'B07'),
     (Needle: 'I2.order: empty ImplementationSec'; Bug: 'B07'),
@@ -67,22 +67,13 @@ const
     (Needle: 'of AsmStmt)'; Bug: 'B07'),
     (Needle: 'owns `<asm>`'; Bug: 'B07'),
     (Needle: 'I3.orphan'; Bug: 'B07'),
-    (Needle: 'HelperType owns 0 token(s) of `end`'; Bug: 'B03'),
-    (Needle: 'RecordType owns 0 token(s) of `end`'; Bug: 'B02'),
-    (Needle: 'InterfaceType owns `var`'; Bug: 'B04'),
-    (Needle: 'InterfaceType owns `,`'; Bug: 'B08'),
-    (Needle: 'InterfaceType owns `class`'; Bug: 'B09'),
-    (Needle: 'HelperType owns `;`'; Bug: 'B10'),
-    (Needle: 'HelperType owns `,`'; Bug: 'B11'),
     (Needle: 'ObjectType owns `,`'; Bug: 'B11'),
-    (Needle: 'InterfaceSec owns `;`'; Bug: 'B11'),
-    (Needle: 'ImplementationSec owns `;`'; Bug: 'B11'),
     (Needle: 'RoutineBody owns `class`'; Bug: 'B11'),
     (Needle: 'InlineConst owns'; Bug: 'B05'),
     (Needle: 'RoutineBody owns `;` at its head'; Bug: 'B06'));
 
 var
-  GKnown: array[0..19] of Integer;
+  GKnown: array[0..10] of Integer;
   GCounter: TPasSuiteCounter;
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;
@@ -197,25 +188,6 @@ begin
     Result := Result + ALex[LIdx] + ' ';
 end;
 
-// Whether two `;` stand with nothing but blanks between them.
-function DoubleSemi(const AText: string): Boolean;
-var
-  LIdx: Integer;
-  LSeen: Boolean;
-begin
-  LSeen := False;
-  for LIdx := 1 to Length(AText) do
-    if AText[LIdx] = ';' then
-    begin
-      if LSeen then
-        Exit(True);
-      LSeen := True;
-    end
-    else if AText[LIdx] > ' ' then
-      LSeen := False;
-  Result := False;
-end;
-
 // One parse. AMustDiag: the text cannot be complete. Returns the failure.
 function ParseOne(const AText: string; AMustDiag: Boolean): string;
 var
@@ -234,10 +206,6 @@ begin
     LTree := TPasParser.ParseFile(LPre, LDiags);
     if AMustDiag and (Length(LDiags) = 0) then
       Exit('no diagnostic for a text that cannot be complete');
-    // A doubled `;` between declarations is the filed B01 (dcc: E2029, the
-    // parser says nothing): the tree of such a text is not judged.
-    if DoubleSemi(AText) then
-      Exit;
     LReport.Init;
     CheckTree(LTree, Length(LDiags) = 0, LReport);
     if LReport.Total > 0 then
@@ -251,8 +219,6 @@ begin
           Result := '';
           Break;
         end;
-      if (Result <> '') and (Pos('I6.flags: VarSec carries nfThreadvar', Result) > 0) then
-        Result := '';   // B04: a threadvar inside an interface body
       Exit;
     end;
   except
