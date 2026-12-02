@@ -2975,9 +2975,11 @@ type
       overload;
     function TypeSizeOf(AMid, ASym: Integer; out ABytes: Int64;
       out AMinimum: Boolean): Boolean; overload;
-    { TypeSizeOf for a cast check (GOracleCastSize): False also where a
-      layout input the walk does not model is in the type - `[Align(N)]`,
-      `Real` - so two sizes compared are dcc's. }
+    { A type's size for a cast check of the cross-type stage, on a worker:
+      TypeSizeOf's walk with no field written and no rehydration (a
+      demoted model: False), False also where a layout input the walk does
+      not model is in the type - `[Align(N)]`, `Real` - so two sizes
+      compared are dcc's. }
     function CastTypeSize(AMid, ASym: Integer; out ABytes: Int64): Boolean;
     { TObject.InstanceSize of a class type on the analyzed platform, by the
       rules OracleClassLayout records (dcc-probed). False for anything not a
@@ -3347,7 +3349,9 @@ threadvar
   // verdict rests on two sizes being EXACT: the layout inputs the walk does
   // not model refuse instead of being laid out as if absent - `[Align(N)]`
   // on a type or a field, and `Real`, which {$REALCOMPATIBILITY ON} makes
-  // the 6-byte Real48 where it is declared (spec 4.10).
+  // the 6-byte Real48 where it is declared (spec 4.10). A worker of the
+  // cross-type stage: a demoted model is unreadable (OracleReadable), and
+  // the walk writes no field of the project.
   GOracleCastSize: Boolean;
 
 const
@@ -5698,6 +5702,11 @@ begin
   Result := not FModels[AMid].Demoted;
   if Result then
     Exit;
+  // Asked by a cast check of the cross-type stage, on a worker
+  // (CastTypeSize): unreadable, whatever another thread set FOracleHydrate
+  // to - never a rehydration from there.
+  if GOracleCastSize then
+    Exit;
   // Asked by a check of the hintuse stage, on a worker: the model is noted
   // and the check abandoned (HintText raises), the driver rehydrates it and
   // runs the check again.
@@ -5823,18 +5832,53 @@ begin
   Result := True;
 end;
 
+{ Asked by checks of the cross-type stage, which runs a unit per worker
+  (RunCrossTypeOver): so it writes no field of the project - not
+  FOracleHydrate, not FOracleMinimum, which TypeSizeOf sets - and never
+  rehydrates. The mode is the thread's own (GOracleCastSize): a demoted
+  model the walk reaches is unreadable there (OracleReadable), the answer
+  "not known", no verdict - as MessageIdOf's fold in the same stage. A
+  generic declaration (a size that is a minimum) and a size that is no
+  whole number below 2 GB are refused, as HintTypeSize does. A builtin
+  needs no text: its table row answers in a demoted model too, so the
+  same type gets the same size in a full and a module run. }
 function TPasSemaProject.CastTypeSize(AMid, ASym: Integer;
   out ABytes: Int64): Boolean;
 var
+  LBytes: Double;
+  LAlign: Integer;
   LWas: Boolean;
 begin
+  Result := False;
+  ABytes := 0;
+  if (AMid < 0) or (AMid >= FModels.Count) or (FModels[AMid] = nil) or
+     (ASym < 0) or (ASym >= FModels[AMid].SymCount) or
+     not (FModels[AMid].Symbols[ASym].Kind in [skType, skBuiltinType]) or
+     (sfGeneric in FModels[AMid].Symbols[ASym].Flags) then
+    Exit;
+  // A reference - a class, an interface, a class reference, a pointer - is
+  // one pointer wide, read off the symbol: the same in a module run, where
+  // the unit declaring it (System's TObject, IInterface) has no text.
+  if FModels[AMid].Symbols[ASym].TypeCat in [tcClass, tcInterface, tcClassOf,
+     tcPointer] then
+  begin
+    ABytes := FInfo.PointerBytes;
+    Exit(True);
+  end;
   LWas := GOracleCastSize;
   GOracleCastSize := True;
   try
-    Result := TypeSizeOf(AMid, ASym, ABytes);
+    if ((FModels[AMid].Symbols[ASym].Kind <> skBuiltinType) and
+        not OracleReadable(AMid)) or
+       not OracleLayout(AMid, ASym, 0, nil, LBytes, LAlign) then
+      Exit;
   finally
     GOracleCastSize := LWas;
   end;
+  if (LBytes < 0) or (LBytes > MaxInt) or (Frac(LBytes) <> 0) then
+    Exit;
+  ABytes := Trunc(LBytes);
+  Result := True;
 end;
 
 { Does the attribute group AGroup hold `[Align(N)]`? Read by the
@@ -7413,7 +7457,11 @@ begin
           end;
         pskOpenMin:
           begin
-            // Nothing is known of it: the least it can take, said upward.
+            // Nothing is known of it: the least it can take, said upward -
+            // through a field of the project, which a cast check on a
+            // worker (GOracleCastSize) does not write: refused there.
+            if GOracleCastSize then
+              Exit(False);
             ABytes := 0;
             AAlign := 1;
             FOracleMinimum := True;
