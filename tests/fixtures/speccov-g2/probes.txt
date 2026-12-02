@@ -11377,3 +11377,60 @@ end.
 == M.dpr(9) E2015 Operator not applicable to this operand type
 == M.dpr(10) E2015 Operator not applicable to this operand type
 == M.dpr(11) E2015 Operator not applicable to this operand type
+
+### o8_pointer_to_reference rtl
+@@ M.dpr
+program M;
+type
+  TC = class class var K: Integer; end;
+  CC = class of TC;
+  PIU = ^IInterface;
+  PCl = ^TClass;
+  PCC = ^CC;
+procedure T(P1: PInterface; P2: PIU; P3: PCl; P4: PCC);
+begin
+  Writeln(P1._AddRef, P2._Release, P3.ClassName, P4.K);
+end;
+begin
+  T(nil, nil, nil, nil);
+end.
+
+### o8_declaring_unit_helpers rtl
+@@ M.dpr
+program M;
+uses A;
+procedure T;
+var LR: TR;
+begin
+  LR.F := 0;
+  Writeln(X.Hex, (X).Hex, Integer(X).Hex, (Integer(X)).Hex, TMyInt(X).Hex,
+    Integer(Integer(X)).Hex, R.F.Hex, LR.F.Hex, Integer(R.F).Hex,
+    Integer(LR.F).Hex, Arr[0].F.Hex, A.R.F.Hex, G.FX.Hex, P.F.Hex,
+    P^.F.Hex);
+  with R do
+    Writeln(F.Hex);
+end;
+begin
+  T;
+end.
+@@ A.pas
+unit A;
+interface
+uses B;
+type
+  TR = record F: Integer; end;
+  PR = ^TR;
+  TC = class FX: Integer; end;
+  TMyInt = Integer;
+var X: Integer; R: TR; Arr: array[0..1] of TR; P: PR;
+function G: TC;
+implementation
+function G: TC; begin Result := nil; end;
+end.
+@@ B.pas
+unit B;
+interface
+type TIntHelper = record helper for Integer function Hex: string; end;
+implementation
+function TIntHelper.Hex: string; begin Result := 'h'; end;
+end.

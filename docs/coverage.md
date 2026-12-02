@@ -433,6 +433,12 @@ H2164 is reported at parity with dcc for the probed shapes
 ## 04-expressions-operators.md
 
 ### 4.1.1 Which operand pairs an operator takes
+- the operand-class verdicts of 4.1.1, 4.1.2 and 12.4.1 (and CheckRelation's
+  scalar pairs) need every name of the operand bound surely: none is given in
+  a unit with a missing or last-segment-guessed `uses` entry (a unit later in
+  the clause may declare the name again, 3.3.2), nor over a bare name in a
+  method of a struct whose ancestry has no source (an inherited member would
+  bind it). An editor host with an incomplete search path is in that state.
 - judged by the class of each operand (CheckOpKinds); an operand of no
   class there is not judged: a record (CheckRecordOps' own), a Variant, a
   type name, a `reference to` value, a function value, a procedure taking
@@ -460,9 +466,12 @@ H2164 is reported at parity with dcc for the probed shapes
   judged (the default property's E2149), nor what such an index gives
   indexed again (`A[1][2]` over a default property of two parameters is
   dcc's E2035).
-- `X.Name` over a field or a global variable another unit declares is not
-  judged: that unit's helpers reach it (4.1.2), and which helpers it sees
-  is not computed here. The members of an active helper that are missing
+- `X.Name` over a name another unit declares - also through parentheses
+  and casts to its own type - is not judged: a field's or an unqualified
+  global's declaring unit's helpers reach it (4.1.2), and which helpers that
+  unit sees is not computed here. That leaves dcc's E2018 unsaid where the
+  reach does not hold (a unit-qualified global, a constant, a function
+  result of another unit). The members of an active helper that are missing
   (dcc's E2003) are not judged either.
 - after a refused `X.Name` in a call argument or a condition dcc reports
   nothing more of the body or loses the statement structure (4.1.2); the
@@ -1301,6 +1310,8 @@ these differences:
   `inherited` call, an operand typed by an overload choice or of a generic
   parameter's type, a right operand of a shape a syntax error left, a
   member read through a type name (`O as C.F` is dcc's E2096).
+- a procedure or method value taking parameters (`N is TObject` over a
+  TNotifyEvent: dcc's E2035) is not judged, nor is E2035 reported there.
 - a `reference to` value on the left (dcc's E2015) is not judged, nor an
   interface value beside a class reference type on the right (dcc's
   E2010 naming the two).

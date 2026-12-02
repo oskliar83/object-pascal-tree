@@ -3433,4 +3433,85 @@ begin
 end.
 == M.dpr(1) E2029 Declaration expected but ';' found
 !! M.dpr(2) E2613
+
+### o8_isas_method_value rtl
+@@ M.dpr
+program M;
+uses System.Classes;
+var N: TNotifyEvent; Z: Boolean;
+begin
+  Z := N is TObject;
+end.
+=~ M.dpr(5) E2035 Not enough actual parameters
+!! M.dpr(5) H2077
+
+
+### o8_missing_unit_shadow rtl
+@@ M.dpr
+program M;
+uses A, Missing;
+var Z: Boolean; P: Pointer; S: string;
+begin
+  Z := X = nil;
+  P := X^;
+  S := X.Name;
+  Z := X[1] = 0;
+  Z := X is TObject;
+  Z := R.F = nil;
+  Z := R.F^ = 0;
+  Writeln(Z, S, P <> nil);
+end.
+@@ A.pas
+unit A;
+interface
+type TRec = record F: Integer; end;
+var X: Integer; R: TRec;
+implementation
+end.
+=~ M.dpr(2) F2613 Unit 'Missing' not found.
+!! M.dpr(2) E2613
+
+### o8_missing_unit_in_impl rtl
+@@ M.dpr
+program M;
+uses A;
+begin
+  Foo;
+end.
+@@ A.pas
+unit A;
+interface
+procedure Foo;
+implementation
+uses Missing;
+var X: Integer;
+procedure Foo;
+begin
+  Writeln(X = nil, X.Name = '', X is TObject);
+end;
+end.
+=~ A.pas(5) F2613 Unit 'Missing' not found.
+!! A.pas(5) E2613
+
+### o8_missing_ancestor rtl
+@@ M.dpr
+program M;
+uses A;
+var Count: Integer;
+type TB = class(TBase) procedure Run; end;
+procedure TB.Run;
+begin
+  Writeln(Count.Name, Count^ = 0, Count = nil, Count[0] = 0, Count is TObject);
+end;
+begin
+end.
+@@ A.pas
+unit A;
+interface
+uses Missing;
+type TBase = class(TMissing) end;
+implementation
+end.
+=~ A.pas(3) F2613 Unit 'Missing' not found.
+!! A.pas(3) E2613
 
