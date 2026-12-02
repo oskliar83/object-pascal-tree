@@ -54,6 +54,11 @@ of less work, not a gap in following the language; its consequences are in
   at the position dcc reads it (spec 1.3.1's table: `$SCOPEDENUMS`, `$Z`,
   `$A`, `$T`, `$J`, `$P`, `$X`); `$H`, `$V`, `$B` and the code-generation
   switches change no name or type PasTree computes.
+- the argument of a directive that takes a number, a quoted text or an
+  identifier (`CODEALIGN`, `IMAGEBASE`, `DESCRIPTION`, `LIBSUFFIX`,
+  `EXTERNALSYM` ...) is not checked: dcc's E1030 / E2003 there are not
+  reported. The ON / OFF names, the word and number choices, the switch
+  letters and groups and `{$M}` are (spec 1.3.1).
 
 ### 1.3.2 Conditional compilation
 - the predefined sets (`PasTree.Platforms`) are the installed dcc 37.0
@@ -75,6 +80,14 @@ of less work, not a gap in following the language; its consequences are in
 - `High` / `Low` in a `$IF` of a true constant (its narrow type's bound,
   3.2.1: `High(CI) = 127` with `const CI = 5`), of `ShortString` and of a
   dynamic array stay a guess.
+- of a `$IF` expression's errors only E2029 (it does not parse) and E2012
+  (a value that is no Boolean, when no declared constant reached it) are
+  reported. A dereference (`{$IF C^}`, dcc's E2017) and `is`
+  (`{$IF C is TObject}`, E2015) report nothing; the branch is decided as
+  before.
+- `{$IFOPT}`'s digit forms (`{$IFOPT A8}`, `{$IFOPT D1}`, `{$IFOPT Z4}`)
+  compile, but which branch dcc takes for them follows no rule the probes
+  found (spec 1.3.2): they are never taken here.
 - CONSOLE follows the MAIN program only: `AnalyzeDirectory` has none, so
   there every unit and program sees CONSOLE exactly when the host's
   `ConsoleTarget` (-CC) is set, whatever a `.dpr` in the directory says; a

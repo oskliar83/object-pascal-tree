@@ -7855,7 +7855,10 @@ begin
             AValue.BoolBare := True
           else
           begin
-            AValue.BoolBare := not OracleFirstTypedConst(LMid, LSym);
+            // The position rule is the directive's own module's: a typed
+            // constant of another unit reads True, parenthesized too (1.3.8).
+            AValue.BoolBare := (LMid <> AId) or
+              not OracleFirstTypedConst(LMid, LSym);
             AValue.BoolParen := AValue.BoolBare;
           end;
         end;

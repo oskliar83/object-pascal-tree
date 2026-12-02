@@ -18581,6 +18581,59 @@ begin
   end;
 end;
 
+// A typed Boolean constant of ANOTHER unit in $IF (spec 1.3.8): it reads
+// True bare and parenthesized, whatever its position there - the "first
+// typed constant reads False" rule is the directive's own module's. A
+// variable of another unit reads True bare and False parenthesized, as a
+// local one (dcc64 37.0, 2026-12-02).
+procedure TestIfTypedConstOtherUnit;
+var
+  LDir: string;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_iftcu');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10'type'#10 +
+    '  Integer = -2147483648..2147483647;'#10 +
+    '  Boolean = (False, True);'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'UTc.pas'),
+    'unit UTc;'#10'interface'#10 +
+    'const TB: Boolean = True;'#10 +
+    'const TC: Boolean = False;'#10 +
+    'var V: Boolean;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'PTc.dpr'),
+    'program PTc;'#10 +                         // 1
+    'uses UTc;'#10 +                            // 2
+    '{$IF TB}const M1=1;{$IFEND}'#10 +          // 3
+    '{$IF (TB)}const M2=1;{$IFEND}'#10 +        // 4
+    '{$IF TC}const M3=1;{$IFEND}'#10 +          // 5
+    '{$IF (TC)}const M4=1;{$IFEND}'#10 +        // 6
+    '{$IF (V)}const M5=1;{$IFEND}'#10 +         // 7
+    '{$IF V}const M6=1;{$IFEND}'#10 +           // 8
+    'var X: Integer;'#10 +                      // 9
+    'begin'#10 +                                // 10
+    '  X := M1;'#10 +                           // 11
+    '  X := M2;'#10 +                           // 12
+    '  X := M3;'#10 +                           // 13
+    '  X := M4;'#10 +                           // 14
+    '  X := M5;'#10 +                           // 15
+    '  X := M6;'#10 +                           // 16
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'PTc.dpr'));
+    LM := ModelByName('ptc');
+    Ok('if typed const other unit: E2003 [' + DiagLinesOf(LM, 'E2003') + ']',
+      DiagLinesOf(LM, 'E2003') = '15');
+  finally
+    FreeAndNil(GProj);
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 // A write to a `const` parameter (spec 6.2.3): E2064 for the parameter
 // itself, a field of a record one at any depth (through `with` too), an
 // element of a static array one or of a `const` open array; a dynamic
@@ -28036,6 +28089,7 @@ begin
   TestAnonTypeArgs;
   TestInstanceIdentity;
   TestSa4ProgramRules;
+  TestIfTypedConstOtherUnit;
   TestSa5Exprs;
 
   if GCounter.Finish('SemaProjectSmoke') then

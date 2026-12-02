@@ -2540,8 +2540,17 @@ begin
       LWant := LArg[2] = '+';
       LTaken := LParent and (SwitchState(LSwitch) = LWant);
     end
-    // A long name, a blank before the sign, a digit, no sign: E1030 in live
-    // text (1.3.2; not read in a skipped region).
+    // The letter table's digit forms compile too - A and a digit, D 0 / 1 /
+    // 2, Z 1 / 2 / 4, YD, the rest unread - but which branch they take
+    // follows no rule the probes found (1.3.2): not taken here, as before.
+    else if (Length(LArg) >= 2) and
+            (((UpCase(LArg[1]) = 'A') and CharInSet(LArg[2], ['0'..'9'])) or
+             ((UpCase(LArg[1]) = 'D') and CharInSet(LArg[2], ['0'..'2'])) or
+             ((UpCase(LArg[1]) = 'Z') and CharInSet(LArg[2], ['1', '2', '4'])) or
+             ((UpCase(LArg[1]) = 'Y') and CharInSet(LArg[2], ['D', 'd']))) then
+      // compiles
+    // A long name, a blank before the sign, another digit, no sign: E1030 in
+    // live text (1.3.2; not read in a skipped region).
     else if LParent then
       DirError(AFileId, AToken, 'E1030 Invalid compiler directive: ''$IFOPT''');
     PushCond(AFileId, AToken, LParent, LTaken, False);
@@ -2763,7 +2772,7 @@ type
   // a number, a quoted text, an identifier, a clause list read elsewhere
   // ({$RTTI}: CheckRtti; the hints / warnings family: HandleWarnDirective).
   TDirArgForm = (dfAny, dfOnOff, dfOnOffAuto, dfAlign, dfMinEnum, dfAppType,
-    dfTextBlock, dfOptWord);
+    dfTextBlock, dfOptWord, dfDebugInfo);
   TDirFormRow = record
     Name: string;
     Form: TDirArgForm;
@@ -2800,7 +2809,7 @@ const
     (Name: 'ALLOWISOLATION'; Form: dfOnOff), (Name: 'ALLOWBIND'; Form: dfOnOff),
     (Name: 'HIGHENTROPYVA'; Form: dfOnOff),
     (Name: 'LARGEADDRESSAWARE'; Form: dfOnOff), (Name: 'NXCOMPAT'; Form: dfOnOff),
-    (Name: 'TSAWARE'; Form: dfOnOff), (Name: 'DEBUGINFO'; Form: dfOnOff),
+    (Name: 'TSAWARE'; Form: dfOnOff), (Name: 'DEBUGINFO'; Form: dfDebugInfo),
     (Name: 'INLINE'; Form: dfOnOffAuto), (Name: 'ALIGN'; Form: dfAlign),
     (Name: 'MINENUMSIZE'; Form: dfMinEnum), (Name: 'APPTYPE'; Form: dfAppType),
     (Name: 'TEXTBLOCK'; Form: dfTextBlock),
@@ -2845,7 +2854,8 @@ procedure TPasPreprocessor.CheckDirectiveForm(AFileId: Integer;
 var
   LPos, LN: Integer;
   LLetter, LNext: Char;
-  LName, LWord, LNum: string;
+  LName, LWord, LNum, LToken: string;
+  LHex: Integer;
 
   function At(AIdx: Integer): Char;
   begin
@@ -2871,9 +2881,30 @@ var
   var
     LAt, LEnd: Integer;
   begin
+    // Blanks and tabs: what stands on the next line is not read (1.3.1).
     LAt := AFrom;
-    while (LAt < ALen) and (AText[LAt] <= ' ') do
+    while (LAt < ALen) and ((AText[LAt] = ' ') or (AText[LAt] = #9)) do
       Inc(LAt);
+    LEnd := LAt;
+    while (LEnd < ALen) and CharInSet(AText[LEnd], ['A'..'Z', 'a'..'z',
+          '0'..'9']) do
+      Inc(LEnd);
+    SetString(LToken, AText + LAt, LEnd - LAt);
+    LToken := UpperCase(LToken);
+    LHex := -1;
+    if At(LAt) = '$' then
+    begin
+      LEnd := LAt + 1;
+      LHex := 0;
+      while (LEnd < ALen) and CharInSet(AText[LEnd], ['0'..'9', 'A'..'F',
+            'a'..'f']) and (LHex < $10000) do
+      begin
+        LHex := LHex * 16 + StrToInt('$' + AText[LEnd]);
+        Inc(LEnd);
+      end;
+      if LEnd = LAt + 1 then
+        LHex := -1;
+    end;
     LEnd := LAt;
     while (LEnd < ALen) and IsLetter(AText[LEnd]) do
       Inc(LEnd);
@@ -2886,30 +2917,50 @@ var
     LPos := LAt;
   end;
 
-  // `{$M min,max}`: two numbers, decimal or $hex.
+  // `{$M min[,max]}` (1.3.1): a number, decimal or $hex, of at least 1024;
+  // after a comma a second one no smaller; the rest is not read.
   function MPair(AFrom: Integer): Boolean;
   var
     LAt, LPart: Integer;
+    LValue, LMin: Int64;
+    LHexNum: Boolean;
   begin
     LAt := AFrom;
+    LMin := 0;
     for LPart := 0 to 1 do
     begin
       while (LAt < ALen) and (AText[LAt] <= ' ') do
         Inc(LAt);
-      if (LAt < ALen) and (AText[LAt] = '$') then
+      LHexNum := At(LAt) = '$';
+      if LHexNum then
         Inc(LAt);
-      if not CharInSet(At(LAt), ['0'..'9', 'A'..'F', 'a'..'f']) then
+      if not (CharInSet(At(LAt), ['0'..'9']) or
+              (LHexNum and CharInSet(At(LAt), ['A'..'F', 'a'..'f']))) then
         Exit(False);
-      while CharInSet(At(LAt), ['0'..'9', 'A'..'F', 'a'..'f']) do
-        Inc(LAt);
-      while (LAt < ALen) and (AText[LAt] <= ' ') do
-        Inc(LAt);
-      if LPart = 0 then
+      LValue := 0;
+      while CharInSet(At(LAt), ['0'..'9']) or
+            (LHexNum and CharInSet(At(LAt), ['A'..'F', 'a'..'f'])) do
       begin
-        if At(LAt) <> ',' then
-          Exit(False);
+        if LValue < $100000000 then
+          if LHexNum then
+            LValue := LValue * 16 + StrToInt('$' + At(LAt))
+          else
+            LValue := LValue * 10 + Ord(At(LAt)) - Ord('0');
         Inc(LAt);
       end;
+      if LPart = 0 then
+      begin
+        if LValue < 1024 then
+          Exit(False);
+        LMin := LValue;
+        while (LAt < ALen) and (AText[LAt] <= ' ') do
+          Inc(LAt);
+        if At(LAt) <> ',' then
+          Exit(True);
+        Inc(LAt);
+      end
+      else if LValue < LMin then
+        Exit(False);
     end;
     Result := True;
   end;
@@ -2949,7 +3000,11 @@ var
         LFound := (LWord = 'ON') or (LWord = 'OFF') or (LWord = 'AUTO');
       dfAlign:
         LFound := (LWord = 'ON') or (LWord = 'OFF') or (LNum = '1') or
-          (LNum = '2') or (LNum = '4') or (LNum = '8') or (LNum = '16');
+          (LNum = '2') or (LNum = '4') or (LNum = '8') or (LNum = '16') or
+          (LHex = 1) or (LHex = 2) or (LHex = 4) or (LHex = 8) or (LHex = 16);
+      dfDebugInfo:
+        LFound := (LWord = 'ON') or (LWord = 'OFF') or (LToken = '0') or
+          (LToken = '1') or (LToken = '2');
       dfMinEnum:
         LFound := (LNum = '1') or (LNum = '2') or (LNum = '4');
       dfAppType:
