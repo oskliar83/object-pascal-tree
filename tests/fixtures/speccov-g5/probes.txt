@@ -15345,3 +15345,679 @@ interface program p;
 begin
 end.
 == p.dpr(1) E2029 Declaration expected but 'INTERFACE' found
+
+; family 4: the type positions - string[N], AnsiString(CP), a parameter's and a result's named type, E2023 / E2025, reference to ... of object
+
+### f4_ac_result
+@@ p.dpr
+program prog;
+function F: AnsiString(1252); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+
+### f4_ac_const
+@@ p.dpr
+program prog;
+const C: AnsiString(1252) = 'a';
+begin
+end.
+== p.dpr(2) E2029 '=' expected but '(' found
+== p.dpr(2) E2008 Incompatible types
+
+### f4_ac_elem
+@@ p.dpr
+program prog;
+var A: array[0..1] of AnsiString(1252);
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+
+### f4_ac_proctype_res
+@@ p.dpr
+program prog;
+type TF = function: AnsiString(1252);
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+
+### f4_ac_ptr
+@@ p.dpr
+program prog;
+type P = ^AnsiString(1252);
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+
+### f4_ac_set
+@@ p.dpr
+program prog;
+type S = set of AnsiString(1252);
+begin
+end.
+== p.dpr(2) E2001 Ordinal type required
+
+### f4_ac_distinct0
+@@ p.dpr
+program prog;
+type T = type AnsiString(0);
+begin
+end.
+
+### f4_ac_distinct65536
+@@ p.dpr
+program prog;
+type T = type AnsiString(65536);
+begin
+end.
+== p.dpr(2) E1012 Constant expression violates subrange bounds
+
+### f4_ac_distinct_m1
+@@ p.dpr
+program prog;
+type T = type AnsiString(-1);
+begin
+end.
+== p.dpr(2) E1012 Constant expression violates subrange bounds
+
+### f4_ac_distinct65535
+@@ p.dpr
+program prog;
+type T = type AnsiString(65535);
+begin
+end.
+
+### f4_ac_distinct1
+@@ p.dpr
+program prog;
+type T = type AnsiString(1);
+begin
+end.
+
+### f4_ac_typeargs
+@@ p.dpr
+program prog;
+type TG<T> = record end; TX = TG<AnsiString(1252)>;
+begin
+end.
+== p.dpr(2) E2029 ',' or '>' expected but '(' found
+
+### f4_ac_field
+@@ p.dpr
+program prog;
+type R = record F: AnsiString(1252); end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+
+### f4_ss_proctype_res
+@@ p.dpr
+program prog;
+type TF = function: string[5];
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '[' found
+
+### f4_ss_elem
+@@ p.dpr
+program prog;
+var A: array[0..1] of string[5];
+begin
+end.
+
+### f4_ss_set
+@@ p.dpr
+program prog;
+type S = set of string[5];
+begin
+end.
+== p.dpr(2) E2001 Ordinal type required
+
+### f4_ss_const
+@@ p.dpr
+program prog;
+const C: string[5] = 'a';
+begin
+end.
+
+### f4_ss_method_res
+@@ p.dpr
+program prog;
+type C = class function F: string[5]; end;
+function C.F: string[5]; begin end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '[' found
+== p.dpr(3) E2029 ';' expected but '[' found
+
+### f4_ss_prop
+@@ p.dpr
+program prog;
+type C = class FS: string[3]; property S: string[3] read FS; end;
+begin
+end.
+== p.dpr(2) E2128 INDEX, READ or WRITE clause expected, but '[' found
+== p.dpr(2) E2010 Incompatible types: 'string' and 'ShortString'
+
+### f4_ss_meth_param
+@@ p.dpr
+program prog;
+type C = class procedure P(S: string[5]); end;
+procedure C.P(S: string[5]); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+== p.dpr(3) E2029 ';', ')' or '=' expected but '[' found
+
+### f4_ss_ptr_line2
+@@ p.dpr
+program prog;
+type
+  PS = ^string[10];
+  T = Integer;
+begin
+end.
+== p.dpr(3) E2029 ';' expected but '[' found
+
+### f4_ss_ptr_rec
+@@ p.dpr
+program prog;
+type PR = ^record end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'RECORD' found
+
+### f4_ss_typed_params
+@@ p.dpr
+program prog;
+procedure P(S: array[0..1] of Integer); begin end;
+begin
+end.
+== p.dpr(2) E2029 'OF' expected but '[' found
+
+### f4_ss_param_set
+@@ p.dpr
+program prog;
+procedure P(S: set of Byte); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'SET' found
+
+### f4_ss_param_enum
+@@ p.dpr
+program prog;
+procedure P(S: (a, b)); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but '(' found
+
+### f4_ss_param_rec
+@@ p.dpr
+program prog;
+procedure P(S: record end); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'RECORD' found
+== p.dpr(2) E2029 ';' expected but ')' found
+== p.dpr(2) E2029 '.' expected but ';' found
+
+### f4_ss_param_ptr
+@@ p.dpr
+program prog;
+procedure P(S: ^Integer); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but '^' found
+
+### f4_ss_param_proc
+@@ p.dpr
+program prog;
+procedure P(S: procedure); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'PROCEDURE' found
+
+### f4_ss_param_range
+@@ p.dpr
+program prog;
+procedure P(S: 1..2); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but number found
+
+### f4_ss_param_file
+@@ p.dpr
+program prog;
+procedure P(var S: file of Byte); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but 'OF' found
+
+### f4_ss_res_arr
+@@ p.dpr
+program prog;
+function F: array[0..1] of Integer; begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'ARRAY' found
+
+### f4_ss_res_set
+@@ p.dpr
+program prog;
+function F: set of Byte; begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'SET' found
+
+### f4_ss_res_ptr
+@@ p.dpr
+program prog;
+function F: ^Integer; begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but '^' found
+
+### f4_ss_res_range
+@@ p.dpr
+program prog;
+function F: 1..2; begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but number found
+
+### f4_ss_res_enum
+@@ p.dpr
+program prog;
+function F: (a, b); begin end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but '(' found
+
+### f4_fn_noresult
+@@ p.dpr
+program prog;
+function F; begin end;
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_fn_noresult_params
+@@ p.dpr
+program prog;
+function F(A: Integer); begin end;
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_fn_noresult_fwd
+@@ p.dpr
+program prog;
+function F; forward;
+function F: Integer; begin end;
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_fn_noresult_method
+@@ p.dpr
+program prog;
+type TA = class function F; end;
+function TA.F: Integer; begin end;
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_fn_noresult_impl
+@@ p.dpr
+program prog;
+type TA = class function F: Integer; end;
+function TA.F; begin Result := 1; end;
+begin
+end.
+
+### f4_fn_noresult_extern
+@@ p.dpr
+program prog;
+function F; external 'k.dll';
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_fn_noresult_proctype
+@@ p.dpr
+program prog;
+type TF = function;
+begin
+end.
+== p.dpr(2) E2023 Function needs result type
+
+### f4_ref_of_object
+@@ p.dpr
+program prog;
+type TR = reference to procedure of object;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but 'OF' found
+
+### f4_ref_of_object_f
+@@ p.dpr
+program prog;
+type TR = reference to function: Integer of object;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but 'OF' found
+
+### f4_pr_result
+@@ p.dpr
+program prog;
+procedure P: Integer; begin end;
+begin
+end.
+== p.dpr(2) E2025 Procedure cannot have a result type
+
+### f4_pr_proctype
+@@ p.dpr
+program prog;
+type TP = procedure: Integer;
+begin
+end.
+== p.dpr(2) E2025 Procedure cannot have a result type
+
+### f4_pr_method
+@@ p.dpr
+program prog;
+type C = class procedure M: Integer; end;
+procedure C.M; begin end;
+begin
+end.
+== p.dpr(2) E2025 Procedure cannot have a result type
+
+### f4_d_field_std
+@@ p.dpr
+program prog;
+type C = class F: Integer stdcall; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'stdcall'
+
+### f4_d_var_std
+@@ p.dpr
+program prog;
+var X: Integer stdcall;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'stdcall'
+== p.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### f4_d_type_abs
+@@ p.dpr
+program prog;
+type T = Integer absolute;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'absolute' found
+
+### f4_d_var_name
+@@ p.dpr
+program prog;
+var X: Integer Y: Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'Y'
+
+### f4_d_field_name
+@@ p.dpr
+program prog;
+type C = class F: Integer G: Byte; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'G'
+
+### f4_d_rec_abs
+@@ p.dpr
+program prog;
+type R = record F: Integer; G: Byte absolute F; end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but identifier 'absolute' found
+== p.dpr(2) E2029 Type expected but 'END' found
+
+### f4_d_field_read
+@@ p.dpr
+program prog;
+type C = class F: Integer read; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'read'
+
+### f4_d_type_name
+@@ p.dpr
+program prog;
+type T = Integer U = Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'U'
+
+### f4_d_field_name2
+@@ p.dpr
+program prog;
+type R = record F: Integer
+ G: Byte; end;
+begin
+end.
+== p.dpr(3) E1030 Invalid compiler directive: 'G'
+
+### f4_d_field_message
+@@ p.dpr
+program prog;
+type C = class F: Integer message; end;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'message'
+
+### f4_d_var_cdecl
+@@ p.dpr
+program prog;
+var X: Integer cdecl Y: Byte;
+begin
+end.
+== p.dpr(2) E1030 Invalid compiler directive: 'cdecl'
+
+### f4_px_ptr_file
+@@ p.dpr
+program prog;
+type P = ^file of Integer;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but 'OF' found
+
+### f4_px_prop_range
+@@ p.dpr
+program prog;
+type C = class FX: Byte; property X: 1..2 read FX; end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but number found
+== p.dpr(2) E2029 ',' or ':' expected but ';' found
+
+### f4_px_prop_set
+@@ p.dpr
+program prog;
+type C = class FX: Byte; property X: set of Byte read FX; end;
+begin
+end.
+== p.dpr(2) E2029 Identifier expected but 'SET' found
+
+### f4_px_prop_ac
+@@ p.dpr
+program prog;
+type C = class FX: Byte; property X: AnsiString(1252) read FX; end;
+begin
+end.
+== p.dpr(2) E2128 INDEX, READ or WRITE clause expected, but '(' found
+== p.dpr(2) E2010 Incompatible types: 'AnsiString' and 'Byte'
+
+### f4_px_fn_fwd_ok
+@@ p.dpr
+program prog;
+function F: Integer; forward;
+function F; begin Result := 1; end;
+begin
+end.
+
+### f4_pr_ctor
+@@ p.dpr
+program prog;
+type C = class constructor Create: C; end;
+constructor C.Create; begin end;
+begin
+end.
+== p.dpr(2) E2025 Procedure cannot have a result type
+
+### g4_s03_short_param
+@@ p.dpr
+program s03_short_param;
+procedure P(S: string[10]); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### g4_s03b_short_cparam
+@@ p.dpr
+program s03b_short_cparam;
+procedure P(const S: string[10]); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### g4_s03c_short_vparam
+@@ p.dpr
+program s03c_short_vparam;
+procedure P(var S: string[10]); begin end;
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### g4_s03d_proc_type_param
+@@ p.dpr
+program s03d_proc_type_param;
+type TP = procedure(S: string[10]);
+begin
+end.
+== p.dpr(2) E2029 ';', ')' or '=' expected but '[' found
+
+### g4_s04_short_result
+@@ p.dpr
+program s04_short_result;
+function F: string[10]; begin end;
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '[' found
+
+### g4_s05_short_ptr
+@@ p.dpr
+program s05_short_ptr;
+type PS = ^string[10];
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '[' found
+
+### g4_s09_short_distinct
+@@ p.dpr
+program s09_short_distinct;
+type T = type string[5];
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '[' found
+
+### g4_s21_codepage_02
+@@ p.dpr
+program s21_codepage_02;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  B := A;
+end.
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+
+### g4_s22b_codepage
+@@ p.dpr
+program s22b_codepage;
+type TX = AnsiString(0);
+var Y: AnsiString(65536);
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+
+### g4_s21_codepage_01
+@@ p.dpr
+program s21_codepage_01;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  A := B;
+end.
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+
+### g4_s21_codepage_03
+@@ p.dpr
+program s21_codepage_03;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  A := S;
+end.
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 ';' expected but '(' found
+
+### g4_s22_codepage_b
+@@ p.dpr
+program s22_codepage_b;
+var E: AnsiString(X);
+begin
+end.
+== p.dpr(2) E2029 ';' expected but '(' found
+== p.dpr(3) E2029 Type expected but 'BEGIN' found
+
+### g3_16_c611_no_result_type
+@@ p.dpr
+program c611_no_result_type;
+function F; begin end;
+begin end.
+== p.dpr(2) E2023 Function needs result type
+
+### g3_16_c611_no_result_type_with_params
+@@ p.dpr
+program c611_no_result_type_with_params;
+function F(A: Integer); begin end;
+begin end.
+== p.dpr(2) E2023 Function needs result type
+
+### g3_16_c611_proc_with_colon_type
+@@ p.dpr
+program c611_proc_with_colon_type;
+procedure P: Integer; begin end;
+begin end.
+== p.dpr(2) E2025 Procedure cannot have a result type
+
+; family 4: an external heading completes an interface declaration
+
+### f4_fn_noresult_extern_completes
+@@ p.dpr
+program prog;
+uses U1;
+begin
+end.
+@@ U1.pas
+unit U1;
+interface
+function F: Integer;
+implementation
+function F; external 'k.dll';
+end.

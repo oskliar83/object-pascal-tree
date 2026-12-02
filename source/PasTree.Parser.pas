@@ -45,6 +45,14 @@ type
     without its declarations being parsed. }
   TPasParseMode = (pmFull, pmInterface, pmInterfaceAndImplUses);
 
+  { Where a type is read, for the forms one position takes and another does
+    not (TPasParser.FTypeSlot): a declaration's type (a type's right side, a
+    variable's, a field's), a typed constant's, a distinct type's (`type
+    T`), a parameter's, a result's, a pointer's target, an array's element,
+    a property's. tsAny: none of them, or one with no narrower rule. }
+  TPasTypeSlot = (tsAny, tsDecl, tsConst, tsDistinct, tsParam, tsResult,
+    tsPointer, tsElem, tsProperty);
+
   TPasParser = record
   private
     FSrc: TPasPreprocessed;
@@ -91,6 +99,11 @@ type
     // `reference to` type may be written (17.1.1). Read and cleared by
     // ParseTypeExpr on entry.
     FTypeDeclRhs: Boolean;
+    // The position the next type is read in (TPasTypeSlot): a parameter's
+    // and a result's type is a name, `string[N]` and the code-page form
+    // `AnsiString(CP)` stand in a few positions only (6.2.7, 7.1.2, 7.1.3,
+    // 10.1.1). Read and cleared by ParseTypeExpr on entry.
+    FTypeSlot: TPasTypeSlot;
     // Above zero while parsing the declared type of an inline var or const
     // (`var V: T` in a statement, `for var I: T`): a type argument there is a
     // type NAME only - dcc reads `var V: TG<set of Byte>` as an expression
@@ -274,6 +287,12 @@ type
     function ParseAttrGroups: Integer;
     procedure ParseHintsOpt(ANode: Integer);
     function ParseTypeExpr: Integer;
+    function SlotEndText(ASlot: TPasTypeSlot): string;
+    procedure CheckNamedType(ASlot: TPasTypeSlot);
+    procedure ReportShortStringAt(ASlot: TPasTypeSlot);
+    procedure ReportCallType(AParen: Integer; ASlot: TPasTypeSlot);
+    procedure CheckCodePage(AParen: Integer);
+    procedure ReportProcResult;
     function FinishSubrange(ALo: Integer; AEqEnds: Boolean): Integer;
     function ParseEnumType: Integer;
     function ParseArrayType(AEqualEnds, AProcTail: Boolean): Integer;
@@ -2821,6 +2840,111 @@ begin
   FDiags[FDiagCount - 1].Code := 'E2029';
 end;
 
+{ What dcc wants after a type in ASlot, in its E2029 text: a parameter's type
+  ends at `;`, `)` or a default's `=`, a typed constant's at its `=`, the
+  rest at `;` (dcc64 37.0). }
+function TPasParser.SlotEndText(ASlot: TPasTypeSlot): string;
+begin
+  case ASlot of
+    tsParam: Result := '";", ")" or "="';
+    tsConst: Result := '"="';
+  else
+    Result := '";"';
+  end;
+end;
+
+{ 6.2.7, 6.1.1, 10.1.1, 13.1.1: a parameter's type, a function's result, a
+  pointer's target and a property's type are a type NAME - `string` and `file` among them, and a
+  parameter's `array of T` / `array of const`. A type written in place there
+  is `E2029 Identifier expected but 'SET' found` at its first token (an
+  array, a set, an enumeration, a record, a pointer, a procedural type, a
+  subrange; `packed` a parameter's caller reports); a parameter's `array[0..1]
+  of` is `'OF' expected but '[' found`, its `file of` `';', ')' or '='
+  expected but 'OF' found`, a pointer's `';' expected but 'OF' found` (dcc64 37.0, 2026-12-02). Nothing is consumed: the
+  type is read as written. }
+procedure TPasParser.CheckNamedType(ASlot: TPasTypeSlot);
+begin
+  case CurKind of
+    tkIdentifier, tkString:
+      ;
+    tkFile:
+      if (ASlot in [tsParam, tsPointer]) and (PeekKind(1) = tkOf) then
+        ErrorAt(FPos + 1, SlotEndText(ASlot) + ' expected, found "of"');
+    tkArray:
+      if ASlot <> tsParam then
+        ErrorFound('identifier')
+      else if PeekKind(1) = tkLBracket then
+        ErrorAt(FPos + 1, '"of" expected, found "["');
+    tkPacked:
+      if ASlot <> tsParam then
+        ErrorFound('identifier');
+  else
+    ErrorFound('identifier');
+  end;
+end;
+
+{ 7.1.3: `string[N]` is written as a declared type, a variable's, a field's,
+  a typed constant's, an element's or a type argument. A distinct `type
+  string[5]`, a parameter's type, a result's and a pointer's target read
+  `string` as the type and stop at the `[`: `E2029 ';' expected but '['
+  found` (a parameter's `';', ')' or '='`); a property's is `E2128 INDEX,
+  READ or WRITE clause expected, but '[' found` (dcc64 37.0). The cursor is
+  at `string`; the capacity is still read. }
+procedure TPasParser.ReportShortStringAt(ASlot: TPasTypeSlot);
+begin
+  if ASlot = tsProperty then
+  begin
+    ErrorAt(FPos + 1, 'INDEX, READ or WRITE clause expected, but ''['' found');
+    FDiags[FDiagCount - 1].Code := 'E2128';
+  end
+  else
+    ErrorAt(FPos + 1, SlotEndText(ASlot) + ' expected, found "["');
+end;
+
+{ 7.1.2: a name with an argument list is no type - the code-page form
+  `AnsiString(CP)` exists in a distinct type only (`type AnsiString(1252)`).
+  As a declaration's, a field's, a typed constant's, a parameter's, a
+  result's, a pointer's or an element's type it is `E2029 ';' expected but
+  '(' found` at the `(` (a typed constant's `'='`, a parameter's `';', ')' or
+  '='`), as a property's `E2128 INDEX, READ or WRITE clause expected, but
+  '(' found` (dcc64 37.0, 2026-12-02). The call stays in the tree as written. }
+procedure TPasParser.ReportCallType(AParen: Integer; ASlot: TPasTypeSlot);
+begin
+  if ASlot = tsProperty then
+  begin
+    ErrorAt(AParen, 'INDEX, READ or WRITE clause expected, but ''('' found');
+    FDiags[FDiagCount - 1].Code := 'E2128';
+  end
+  else
+    ErrorAt(AParen, SlotEndText(ASlot) + ' expected, found "("');
+end;
+
+{ 7.1.2: the code page of `type AnsiString(CP)` is a Word - 0..65535, 0
+  included; -1 and 65536 are `E1012 Constant expression violates subrange
+  bounds` (dcc64 37.0, 2026-12-02). Judged here for an integer literal,
+  signed or not, alone between the parentheses; any other expression is
+  left to what folds it. }
+procedure TPasParser.CheckCodePage(AParen: Integer);
+var
+  LTok: Integer;
+  LValue: Int64;
+begin
+  LTok := AParen + 1;
+  if (LTok < FLast) and (VisKind(LTok) in [tkMinus, tkPlus]) then
+    Inc(LTok);
+  if (LTok + 1 > FLast) or (VisKind(LTok) <> tkIntLiteral) or
+     (VisKind(LTok + 1) <> tkRParen) then
+    Exit;
+  LValue := StrToInt64Def(FSrc.VisibleText(LTok), 0);
+  if VisKind(LTok - 1) = tkMinus then
+    LValue := -LValue;
+  if (LValue < 0) or (LValue > 65535) then
+  begin
+    ErrorAt(AParen + 1, 'Constant expression violates subrange bounds');
+    FDiags[FDiagCount - 1].Code := 'E1012';
+  end;
+end;
+
 { Where a subrange's upper bound ends (2.2.5, dcc64 37.0 probed 2026-09-27):
   in the declared type of a var-section variable or a typed constant
   (FEqEndsBound) a top-level `=` ends the upper bound of the subrange that
@@ -2835,9 +2959,12 @@ end;
   compiles with no initializer, and `... of 0..31 = (3, 4);` is E2029. }
 function TPasParser.ParseTypeExpr: Integer;
 var
-  LNode, LExpr, LStart: Integer;
+  LNode, LExpr, LStart, LParen: Integer;
   LEqEnds, LProcTail, LDouble, LRefOk: Boolean;
+  LSlot: TPasTypeSlot;
 begin
+  LSlot := FTypeSlot;
+  FTypeSlot := tsAny;
   if not EnterGuard then
   begin
     Result := FB.AddNode(nkError, NIL_NODE, FPos);
@@ -2864,6 +2991,8 @@ begin
     Error('type expected');
     Exit(FB.AddNode(nkError, NIL_NODE, FPos));
   end;
+  if LSlot in [tsParam, tsResult, tsPointer, tsProperty] then
+    CheckNamedType(LSlot);
   case CurKind of
     tkPacked:
       begin
@@ -2912,6 +3041,7 @@ begin
       begin
         LNode := FB.AddNode(nkPointerType, NIL_NODE, FPos);
         Next;
+        FTypeSlot := tsPointer;
         FB.Adopt(LNode, ParseTypeExpr);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
@@ -2952,6 +3082,8 @@ begin
       begin
         if PeekKind(1) = tkLBracket then
         begin
+          if LSlot in [tsDistinct, tsParam, tsResult, tsPointer, tsProperty] then
+            ReportShortStringAt(LSlot);
           LNode := FB.AddNode(nkStringType, NIL_NODE, FPos);
           Next;
           Next;
@@ -2988,6 +3120,9 @@ begin
         // Type-context: generics always bind (16.3); may be a subrange lo.
         LStart := FPos;
         LExpr := ParseTypeRef;
+        LParen := -1;
+        if CurKind = tkLParen then
+          LParen := FPos;
         // Constant-expression continuations in ordinal positions:
         // array[Ord(reA)..Ord(reB)] - allow selector chains (calls etc.).
         if CurKind in [tkLParen, tkLBracket, tkCaret] then
@@ -3004,9 +3139,17 @@ begin
           FPos := LStart;
           FSplitEq := False;
           LExpr := ParseExpression;
+          LParen := -1;
         end;
         if CurKind = tkDotDot then
           Exit(FinishSubrange(LExpr, LEqEnds));
+        // A name with an argument list is no type but the code-page form of
+        // a distinct type (7.1.2): see ReportCallType.
+        if (LParen >= 0) and (LSlot in [tsDecl, tsConst, tsParam, tsResult,
+           tsPointer, tsElem, tsProperty]) then
+          ReportCallType(LParen, LSlot)
+        else if (LParen >= 0) and (LSlot = tsDistinct) then
+          CheckCodePage(LParen);
         Exit(LExpr);
       end;
   else
@@ -3122,6 +3265,7 @@ begin
   begin
     FEqEndsBound := AEqualEnds;
     FProcTail := AProcTail;
+    FTypeSlot := tsElem;
     FB.Adopt(Result, ParseTypeExpr);
   end;
   FB.SetLast(Result, FPos - 1);
@@ -3159,22 +3303,45 @@ end;
   of its entry in the other order (F29), so the tree keeps which was
   written. The last convention wins (`procedure stdcall; cdecl` is cdecl);
   the tree keeps every one. }
+procedure TPasParser.ReportProcResult;
+begin
+  ErrorAt(FPos, 'Procedure cannot have a result type');
+  FDiags[FDiagCount - 1].Code := 'E2025';
+end;
+
 function TPasParser.ParseProcTypeExpr(ARefTo, ATail: Boolean): Integer;
+var
+  LFunction: Boolean;
 begin
   Result := FB.AddNode(nkProcType, NIL_NODE, FPos);
   if ARefTo then
     FB.SetAux(Result, 2);
+  LFunction := CurKind = tkFunction;
   Next; // procedure/function
   if CurKind = tkLParen then
     FB.Adopt(Result, ParseParamList(tkRParen));
   if CurKind = tkColon then
   begin
+    if not LFunction then
+      ReportProcResult;
     Next;
+    FTypeSlot := tsResult;
     FB.Adopt(Result, ParseTypeExpr);
+  end
+  else if LFunction then
+  begin
+    // 6.6.1: a function type names its result (E2023, as a heading's).
+    ErrorAt(FPos, 'Function needs result type');
+    FDiags[FDiagCount - 1].Code := 'E2023';
   end;
   ParseDirectiveRun(Result, False);
   if (CurKind = tkOf) and (PeekKind(1) = tkObject) then
   begin
+    // 17.1.1: a `reference to` type is no method pointer - `of object`
+    // after it is `E2029 ';' expected but 'OF' found` (dcc64 37.0,
+    // 2026-12-02); read as written.
+    if ARefTo then
+      ErrorFound('";"');
     FB.SetAux(Result, 1);
     Next;
     Next;
@@ -3631,6 +3798,7 @@ begin
     // field of a list before the `end` or `)` too: `F: procedure; stdcall
     // end` (see ParseProcTypeExpr).
     FProcTail := True;
+    FTypeSlot := tsDecl;
     try
       FB.Adopt(LDecl, ParseTypeExpr);
     finally
@@ -4053,6 +4221,7 @@ begin
       // `packed` there is E2029 (probed, x-f3 P20).
       if CurKind = tkPacked then
         Error('identifier expected, found "packed"');
+      FTypeSlot := tsParam;
       FB.Adopt(LParam, ParseTypeExpr);
       if CurKind = tkEqual then
       begin
@@ -4897,11 +5066,16 @@ end;
 
 function TPasParser.ParseRoutine(AClassMethod, AAllowBody: Boolean): Integer;
 var
-  LSeg, LGen, LRes, LProbe, LNameVis: Integer;
-  LIsOperator, LPlain: Boolean;
+  LSeg, LGen, LRes, LProbe, LNameVis, LSemi: Integer;
+  LIsOperator, LPlain, LDotted, LNoResult, LNoBody, LIsProc: Boolean;
+  LDirStart, LIdx: Integer;
+  LExternal: Boolean;
 begin
   // 6.1: [class] procedure|function|constructor|destructor|operator
   Result := FB.AddNode(nkRoutine, NIL_NODE, FPos);
+  LNoResult := CurKind = tkFunction;
+  LIsProc := CurKind in [tkProcedure, tkConstructor, tkDestructor];
+  LDotted := False;
   if AClassMethod then
     FB.SetAux(Result, 1);
   LIsOperator := IsWord('operator');
@@ -4944,6 +5118,7 @@ begin
     while CurKind = tkDot do
     begin
       LPlain := False;
+      LDotted := True;
       Next;
       // Operator implementations may end in a reserved word:
       // class operator TFontStyleExt.In(...) (FMX.Graphics.pas).
@@ -5011,9 +5186,15 @@ begin
     FB.Adopt(Result, ParseParamList(tkRParen));
   if CurKind = tkColon then
   begin
+    // 6.1.1: `procedure P: Integer` is `E2025 Procedure cannot have a
+    // result type` at the `:` (dcc64 37.0, 2026-12-02); the type is read.
+    if LIsProc then
+      ReportProcResult;
     Next;
+    FTypeSlot := tsResult;
     LRes := ParseTypeExpr;
     FB.Adopt(Result, LRes);
+    LNoResult := False;
   end;
   // Directives before the header's `;`, children like the ones after it:
   // `function Foo(...): Bool stdcall;` (System.SysUtils.pas), `function
@@ -5026,13 +5207,33 @@ begin
   if (LProbe > FPos) and (LProbe <= FLast) and
      (VisKind(LProbe) = tkSemicolon) then
     ParseDirectiveRun(Result, True);
+  LSemi := FPos;
   Expect(tkSemicolon, '";"');
-  if not ParseRoutineDirectives(Result, LPlain) then
-    if AAllowBody then
-    begin
-      FB.Adopt(Result, ParseRoutineBody(LNameVis));
-      Expect(tkSemicolon, '";"');
-    end;
+  LDirStart := FPos;
+  LNoBody := ParseRoutineDirectives(Result, LPlain);
+  LExternal := False;
+  for LIdx := LDirStart to FPos - 1 do
+    if IsWordAt(LIdx, 'external') then
+      LExternal := True;
+  // 6.1.1: a function's heading names its result type, unless it
+  // completes an earlier declaration - a method's implementation (dotted),
+  // a body or an `external` heading in an implementation section
+  // (`function F; external 'x.dll';` under an interface `function F:
+  // Integer;` - the resolver's: it knows the declarations). A member's
+  // heading, an interface section's and a `forward` one complete nothing:
+  // `E2023 Function needs result type` at its `;` (dcc64 37.0,
+  // 2026-12-02).
+  if LNoResult and not LDotted and ((LNoBody and not LExternal) or
+     not AAllowBody or (FMemberBody > 0)) then
+  begin
+    ErrorAt(LSemi, 'Function needs result type');
+    FDiags[FDiagCount - 1].Code := 'E2023';
+  end;
+  if not LNoBody and AAllowBody then
+  begin
+    FB.Adopt(Result, ParseRoutineBody(LNameVis));
+    Expect(tkSemicolon, '";"');
+  end;
   FB.SetLast(Result, FPos - 1);
 end;
 
@@ -5115,6 +5316,7 @@ begin
   if CurKind = tkColon then
   begin
     Next;
+    FTypeSlot := tsProperty;
     FB.Adopt(Result, ParseTypeExpr);
   end;
   // Specifiers until ';' (13.1.x): read write index stored default
@@ -5358,6 +5560,10 @@ begin
       // procedural type's (see ParseProcTypeExpr).
       FProcTail := True;
       FTypeDeclRhs := True;
+      if FB.AuxOf(LDecl) = 1 then
+        FTypeSlot := tsDistinct
+      else
+        FTypeSlot := tsDecl;
       try
         FB.Adopt(LDecl, ParseTypeExpr);
       finally
@@ -5430,6 +5636,7 @@ begin
         FInitFollows := True;
         FEqEndsBound := True;
         FProcTail := True;
+        FTypeSlot := tsConst;
         try
           FB.Adopt(LDecl, ParseTypeExpr);
         finally
@@ -5536,6 +5743,7 @@ begin
     FInitFollows := True;
     FEqEndsBound := not (AClassVar or AInStruct);
     FProcTail := True;
+    FTypeSlot := tsDecl;
     try
       FB.Adopt(LDecl, ParseTypeExpr);
     finally

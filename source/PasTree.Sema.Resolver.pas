@@ -160,6 +160,8 @@ type
     // collect
     procedure MarkDeclName(ANode, ASym: Integer);
     procedure ReportRedeclared(ADeclNode: Integer);
+    function HasResultType(ARoutine: Integer): Boolean;
+    procedure ReportNoResultType(ANameNode: Integer);
     procedure ReportOpenForwards(ASection: Integer);
     { A parameter list's names, each nkParam declared into AScope, which is
       the list's own scope too (a climb from inside it lands there). }
@@ -1395,6 +1397,33 @@ begin
     Inc(LIdx, 3);
   end;
   FForwardCount := LKeep;
+end;
+
+{ Whether a routine heading writes a result type: a child that is none of
+  its names, generic parameters, parameter list, directives and body. }
+function TPasSemaResolver.HasResultType(ARoutine: Integer): Boolean;
+var
+  LKid: Integer;
+begin
+  LKid := FTree.Nodes[ARoutine].FirstChild;
+  while LKid <> NIL_NODE do
+  begin
+    if not (nfName in FTree.Nodes[LKid].Flags) and
+       not (FTree.Nodes[LKid].Kind in [nkParams, nkGenericParams, nkDirective,
+       nkRoutineBody, nkAttrGroup, nkAttribute]) then
+      Exit(True);
+    LKid := FTree.Nodes[LKid].NextSibling;
+  end;
+  Result := False;
+end;
+
+procedure TPasSemaResolver.ReportNoResultType(ANameNode: Integer);
+var
+  LFileId, LLine, LCol: Integer;
+begin
+  NodePos(ANameNode, LFileId, LLine, LCol);
+  FModel.AddDiag(MakeDiag('E2023', 'E2023 Function needs result type',
+    ANameNode, LFileId, LLine, LCol));
 end;
 
 procedure TPasSemaResolver.ReportRedeclared(ADeclNode: Integer);
@@ -3045,6 +3074,16 @@ begin
       if LIsForward then
         FModel.Symbols[LRoutineSym].Flags :=
           FModel.Symbols[LRoutineSym].Flags + [sfForward];
+      // 6.1.1: a function's heading names its result type; only a heading
+      // completing an earlier declaration (above) may leave it out. A body
+      // with none is `E2023 Function needs result type` at the heading
+      // (dcc64 37.0, 2026-12-02), and so is an `external` one; any other
+      // heading with no body the parser judges.
+      if not LIsForward and
+         (FTree.Source.VisibleKind(FTree.Nodes[ANode].FirstToken) = tkFunction)
+         and ((FindChildKind(ANode, nkRoutineBody) <> NIL_NODE) or
+         HasDirective(ANode, 'external')) and not HasResultType(ANode) then
+        ReportNoResultType(LNameNode);
     end;
   end;
 
