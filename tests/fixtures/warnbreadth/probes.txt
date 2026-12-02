@@ -80593,3 +80593,1281 @@ end.
 == p.dpr(3) E1030 Invalid compiler directive: 'WARNINGS'
 == p.dpr(6) E1030 Invalid compiler directive: 'WARNINGS'
 == p.dpr(7) W1054 w on still
+
+### t2_f1_order codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+{$MESSAGE 'b-impl'}
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== a.pas(6) H2164 Variable 'X' is declared but never used in 'PA'
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f1_order_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+{$MESSAGE 'b-impl'}
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== a.pas(6) H2164 Variable 'X' is declared but never used in 'PA'
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f2_impl_fatal codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE 'b-impl'}
+{$MESSAGE FATAL 'b-fatal'}
+procedure PB; var X: Integer; begin end;
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== a.pas(6) H2164 Variable 'X' is declared but never used in 'PA'
+== b.pas(3) H1054 b-intf
+== b.pas(5) H1054 b-impl
+== b.pas(6) F1054 b-fatal
+
+### t2_f2_impl_fatal_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE 'b-impl'}
+{$MESSAGE FATAL 'b-fatal'}
+procedure PB; var X: Integer; begin end;
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== a.pas(6) H2164 Variable 'X' is declared but never used in 'PA'
+== b.pas(3) H1054 b-intf
+== b.pas(5) H1054 b-impl
+== b.pas(6) F1054 b-fatal
+
+### t2_f3_nested codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+uses b;
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f3_nested_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+uses b;
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f4_impluses codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+{$MESSAGE 'p-after-uses'}
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f4_impluses_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+{$MESSAGE 'p-after-uses'}
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE 'a-impl'}
+procedure PA; var X: Integer; begin end;
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+{$MESSAGE 'c-impl'}
+procedure PC; var X: Integer; begin end;
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(3) H1054 b-intf
+== b.pas(4) F1054 b-fatal
+
+### t2_f5_prog_before codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+{$MESSAGE 'p-before'}
+uses a, b;
+{$MESSAGE 'p-after-uses'}
+procedure PP; var X: Integer; begin end;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE FATAL 'b-fatal'}
+end.
+== p.dpr(2) H1054 p-before
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== b.pas(3) H1054 b-intf
+== b.pas(5) F1054 b-fatal
+
+### t2_f5_prog_before_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+{$MESSAGE 'p-before'}
+uses a, b;
+{$MESSAGE 'p-after-uses'}
+procedure PP; var X: Integer; begin end;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE FATAL 'b-fatal'}
+end.
+== p.dpr(2) H1054 p-before
+== a.pas(3) H1054 a-intf
+== a.pas(5) H1054 a-impl
+== b.pas(3) H1054 b-intf
+== b.pas(5) F1054 b-fatal
+
+### t2_f6_second_use codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses b, a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+uses b;
+{$MESSAGE 'a-intf'}
+{$MESSAGE FATAL 'a-fatal'}
+implementation
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE 'b-impl'}
+procedure PB; var X: Integer; begin end;
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+end.
+== b.pas(3) H1054 b-intf
+== b.pas(5) H1054 b-impl
+== b.pas(6) H2164 Variable 'X' is declared but never used in 'PB'
+== a.pas(4) H1054 a-intf
+== a.pas(5) F1054 a-fatal
+
+### t2_f6_second_use_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses b, a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+uses b;
+{$MESSAGE 'a-intf'}
+{$MESSAGE FATAL 'a-fatal'}
+implementation
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE 'b-intf'}
+implementation
+{$MESSAGE 'b-impl'}
+procedure PB; var X: Integer; begin end;
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+end.
+== b.pas(3) H1054 b-intf
+== b.pas(5) H1054 b-impl
+== b.pas(6) H2164 Variable 'X' is declared but never used in 'PB'
+== a.pas(4) H1054 a-intf
+== a.pas(5) F1054 a-fatal
+
+### t2_f7_two_fatals codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE FATAL 'a-fatal'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(3) F1054 b-fatal
+
+### t2_f7_two_fatals_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, b;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE FATAL 'a-fatal'}
+end.
+@@ b.pas
+unit b;
+interface
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(3) F1054 b-fatal
+
+### t2_f8_cycle codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+uses a;
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(4) H1054 b-intf
+== b.pas(5) F1054 b-fatal
+
+### t2_f8_cycle_dcc32 codes=H1054,H2164,F1054
+@@ p.dpr
+program p;
+uses a, c;
+begin
+end.
+@@ a.pas
+unit a;
+interface
+{$MESSAGE 'a-intf'}
+implementation
+uses b;
+{$MESSAGE 'a-impl'}
+end.
+@@ b.pas
+unit b;
+interface
+uses a;
+{$MESSAGE 'b-intf'}
+{$MESSAGE FATAL 'b-fatal'}
+implementation
+end.
+@@ c.pas
+unit c;
+interface
+{$MESSAGE 'c-intf'}
+implementation
+end.
+== a.pas(3) H1054 a-intf
+== b.pas(4) H1054 b-intf
+== b.pas(5) F1054 b-fatal
+
+### t2_g1_open_end codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+text
+{$IFDEF X}
+more
+{$MESSAGE 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(5) E2280 Unterminated conditional directive
+
+### t2_g1_open_end_dcc32 codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+text
+{$IFDEF X}
+more
+{$MESSAGE 'x'}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(5) E2280 Unterminated conditional directive
+
+### t2_g2_open_two codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$IFDEF Y}
+more
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(5) E2280 Unterminated conditional directive
+== p.dpr(4) E2280 Unterminated conditional directive
+
+### t2_g2_open_two_dcc32 codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$IFDEF Y}
+more
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(5) E2280 Unterminated conditional directive
+== p.dpr(4) E2280 Unterminated conditional directive
+
+### t2_g3_open_before codes=W1011,E2280
+@@ p.dpr
+program p;
+{$IFDEF MSWINDOWS}
+begin
+end.
+more
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(2) E2280 Unterminated conditional directive
+
+### t2_g3_open_before_dcc32 codes=W1011,E2280
+@@ p.dpr
+program p;
+{$IFDEF MSWINDOWS}
+begin
+end.
+more
+== p.dpr(5) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(2) E2280 Unterminated conditional directive
+
+### t2_g4_open_in_include codes=W1011,E2280
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'after'}
+@@ wend.inc
+begin
+end.
+{$IFDEF X}
+more
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== wend.inc(3) E2280 Unterminated conditional directive
+
+### t2_g4_open_in_include_dcc32 codes=W1011,E2280
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'after'}
+@@ wend.inc
+begin
+end.
+{$IFDEF X}
+more
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== wend.inc(3) E2280 Unterminated conditional directive
+
+### t2_g5_ifdef_before_then_inc codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$I other.inc}
+@@ other.inc
+{$IFDEF Y}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) E2280 Unterminated conditional directive
+
+### t2_g5_ifdef_before_then_inc_dcc32 codes=W1011,E2280
+@@ p.dpr
+program p;
+begin
+end.
+{$IFDEF X}
+{$I other.inc}
+@@ other.inc
+{$IFDEF Y}
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) E2280 Unterminated conditional directive
+
+### t2_h1_unit_open codes=E2280
+@@ p.dpr
+program p;
+uses U;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$IFDEF X}
+implementation
+end.
+== u.pas(3) E2280 Unterminated conditional directive
+
+### t2_h1_unit_open_dcc32 codes=E2280
+@@ p.dpr
+program p;
+uses U;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$IFDEF X}
+implementation
+end.
+== u.pas(3) E2280 Unterminated conditional directive
+
+### t2_h2_unit_open_two codes=E2280
+@@ p.dpr
+program p;
+uses U;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$IFNDEF X}
+{$IFDEF Y}
+implementation
+{$ENDIF}
+{$IFDEF Z}
+end.
+== u.pas(7) E2280 Unterminated conditional directive
+== u.pas(3) E2280 Unterminated conditional directive
+
+### t2_h2_unit_open_two_dcc32 codes=E2280
+@@ p.dpr
+program p;
+uses U;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+{$IFNDEF X}
+{$IFDEF Y}
+implementation
+{$ENDIF}
+{$IFDEF Z}
+end.
+== u.pas(7) E2280 Unterminated conditional directive
+== u.pas(3) E2280 Unterminated conditional directive
+
+### t2_h3_dpr_open_live codes=E2280
+@@ p.dpr
+program p;
+{$IFNDEF X}
+{$IFNDEF Y}
+begin
+end.
+== p.dpr(3) E2280 Unterminated conditional directive
+== p.dpr(2) E2280 Unterminated conditional directive
+
+### t2_h3_dpr_open_live_dcc32 codes=E2280
+@@ p.dpr
+program p;
+{$IFNDEF X}
+{$IFNDEF Y}
+begin
+end.
+== p.dpr(3) E2280 Unterminated conditional directive
+== p.dpr(2) E2280 Unterminated conditional directive
+
+### t2_a1_maxint codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[MaxInt + 1]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a1_maxint_dcc32 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[MaxInt + 1]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a2_div0 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[1 div 0]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### t2_a2_div0_dcc32 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[1 div 0]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### t2_a3_call_div0 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[Zork(1 div 0)]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### t2_a3_call_div0_dcc32 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+[Zork(1 div 0)]
+type T = class end;
+begin
+end.
+== p.dpr(2) W1074 Unknown custom attribute
+
+### t2_a4_known_div0 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  TAAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0)]
+  T = class end;
+  [A(MaxInt + 1)]
+  U = class end;
+  [1 div 0]
+  V = class end;
+  [MaxInt + 1]
+  W = class end;
+constructor TAAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(10) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a4_known_div0_dcc32 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  TAAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0)]
+  T = class end;
+  [A(MaxInt + 1)]
+  U = class end;
+  [1 div 0]
+  V = class end;
+  [MaxInt + 1]
+  W = class end;
+constructor TAAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) W1074 Unknown custom attribute
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(10) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a5_known rtl codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0)]
+  T = class end;
+  [A(MaxInt + 1)]
+  U = class end;
+  [Zork(1 div 0)]
+  V = class end;
+  [1 div 0]
+  W = class end;
+  [MaxInt + 1]
+  X = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) E2098 Division by zero
+== p.dpr(6) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(10) W1074 Unknown custom attribute
+== p.dpr(12) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a5_known_dcc32 rtl codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0)]
+  T = class end;
+  [A(MaxInt + 1)]
+  U = class end;
+  [Zork(1 div 0)]
+  V = class end;
+  [1 div 0]
+  W = class end;
+  [MaxInt + 1]
+  X = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) E2098 Division by zero
+== p.dpr(6) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(8) W1074 Unknown custom attribute
+== p.dpr(10) W1074 Unknown custom attribute
+== p.dpr(12) W1074 Unknown custom attribute: 'MaxInt'
+
+### t2_a6_inline rtl codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TR = record
+    [A(1 div 0)] F: Integer;
+    [Zork(MaxInt + 1)] G: Integer;
+    [MaxInt + 1] H: Integer;
+  end;
+  [A(Low(Integer) - 1), Zork(5 mod 0)]
+  TC = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(5) E2098 Division by zero
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute: 'MaxInt'
+== p.dpr(9) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(9) W1074 Unknown custom attribute
+
+### t2_a6_inline_dcc32 rtl codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TR = record
+    [A(1 div 0)] F: Integer;
+    [Zork(MaxInt + 1)] G: Integer;
+    [MaxInt + 1] H: Integer;
+  end;
+  [A(Low(Integer) - 1), Zork(5 mod 0)]
+  TC = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(5) E2098 Division by zero
+== p.dpr(6) W1074 Unknown custom attribute
+== p.dpr(7) W1074 Unknown custom attribute: 'MaxInt'
+== p.dpr(9) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(9) W1074 Unknown custom attribute
+
+### t2_b1_known_ok rtl codes=W1074,E2098,E2099,E2003,E2010
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1)]
+  T = class end;
+  [A(1 + 1)]
+  U = class end;
+  [A(1 div 0)]
+  V = class end;
+  [A(MaxInt + 1)]
+  W = class end;
+  [A(Undecl)]
+  X = class end;
+  [A('s')]
+  Y = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(8) E2098 Division by zero
+== p.dpr(10) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(12) E2003 Undeclared identifier: 'Undecl'
+== p.dpr(14) E2010 Incompatible types: 'Integer' and 'Char'
+
+### t2_b1_known_ok_dcc32 rtl codes=W1074,E2098,E2099,E2003,E2010
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1)]
+  T = class end;
+  [A(1 + 1)]
+  U = class end;
+  [A(1 div 0)]
+  V = class end;
+  [A(MaxInt + 1)]
+  W = class end;
+  [A(Undecl)]
+  X = class end;
+  [A('s')]
+  Y = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(8) E2098 Division by zero
+== p.dpr(10) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(12) E2003 Undeclared identifier: 'Undecl'
+== p.dpr(14) E2010 Incompatible types: 'Integer' and 'Char'
+
+### t2_b2_vars codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0), A(2)]
+  V = class end;
+  [A(MaxInt + 1), A(2), A(3 mod 0)]
+  W = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) E2098 Division by zero
+== p.dpr(6) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(6) E2098 Division by zero
+
+### t2_b2_vars_dcc32 codes=W1074,E2098,E2099
+@@ p.dpr
+program p;
+type
+  AAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+  [A(1 div 0), A(2)]
+  V = class end;
+  [A(MaxInt + 1), A(2), A(3 mod 0)]
+  W = class end;
+constructor AAttribute.Create(I: Integer); begin end;
+begin
+end.
+== p.dpr(4) E2098 Division by zero
+== p.dpr(6) E2099 Overflow in conversion or arithmetic operation
+== p.dpr(6) E2098 Division by zero
+
+### t2_i1_tail_inc codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+bar {$MESSAGE 'three'}
+== tail.inc(1) H1054 one
+== tail.inc(2) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) H1054 prog-after
+
+### t2_i1_tail_inc_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+bar {$MESSAGE 'three'}
+== tail.inc(1) H1054 one
+== tail.inc(2) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) H1054 prog-after
+
+### t2_i2_tail_inc_nofirst codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+{$MESSAGE 'two'}
+{$I tail2.inc}
+{$MESSAGE 'three'}
+@@ tail2.inc
+{$MESSAGE 't2-one'}
+foo
+{$MESSAGE 't2-two'}
+== tail.inc(1) H1054 one
+== tail.inc(2) H1054 two
+== tail2.inc(1) H1054 t2-one
+== tail2.inc(2) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(4) H1054 three
+== p.dpr(4) H1054 prog-after
+
+### t2_i2_tail_inc_nofirst_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+{$MESSAGE 'two'}
+{$I tail2.inc}
+{$MESSAGE 'three'}
+@@ tail2.inc
+{$MESSAGE 't2-one'}
+foo
+{$MESSAGE 't2-two'}
+== tail.inc(1) H1054 one
+== tail.inc(2) H1054 two
+== tail2.inc(1) H1054 t2-one
+== tail2.inc(2) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(4) H1054 three
+== p.dpr(4) H1054 prog-after
+
+### t2_i3_text_in_wend codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'w1'}
+foo
+{$MESSAGE 'w2'}
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(1) H1054 one
+== tail.inc(3) H1054 two
+== p.dpr(4) H1054 prog-after
+
+### t2_i3_text_in_wend_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+{$MESSAGE 'w1'}
+foo
+{$MESSAGE 'w2'}
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(1) H1054 one
+== tail.inc(3) H1054 two
+== p.dpr(4) H1054 prog-after
+
+### t2_i4_tail_text_then_inc codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+foo
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+== p.dpr(3) W1011 Text after final 'END.' - ignored by compiler
+
+### t2_i4_tail_text_then_inc_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+foo
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+foo
+{$MESSAGE 'two'}
+== p.dpr(3) W1011 Text after final 'END.' - ignored by compiler
+
+### t2_j1_text_in_nested codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+{$I tail2.inc}
+{$MESSAGE 'three'}
+foo
+{$MESSAGE 'four'}
+{$I tail3.inc}
+@@ tail2.inc
+{$MESSAGE 't2-one'}
+@@ tail3.inc
+{$MESSAGE 't3-one'}
+== tail.inc(1) H1054 one
+== tail2.inc(1) H1054 t2-one
+== tail.inc(3) H1054 three
+== tail.inc(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) H1054 prog-after
+
+### t2_j1_text_in_nested_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+{$I tail2.inc}
+{$MESSAGE 'three'}
+foo
+{$MESSAGE 'four'}
+{$I tail3.inc}
+@@ tail2.inc
+{$MESSAGE 't2-one'}
+@@ tail3.inc
+{$MESSAGE 't3-one'}
+== tail.inc(1) H1054 one
+== tail2.inc(1) H1054 t2-one
+== tail.inc(3) H1054 three
+== tail.inc(4) W1011 Text after final 'END.' - ignored by compiler
+== p.dpr(4) H1054 prog-after
+
+### t2_j2_text_in_prog_then_includes codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'prog-one'}
+foo
+{$MESSAGE 'prog-two'}
+{$I tail.inc}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+== p.dpr(3) H1054 prog-one
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### t2_j2_text_in_prog_then_includes_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$MESSAGE 'prog-one'}
+foo
+{$MESSAGE 'prog-two'}
+{$I tail.inc}
+@@ wend.inc
+begin
+end.
+@@ tail.inc
+{$MESSAGE 'one'}
+== p.dpr(3) H1054 prog-one
+== p.dpr(4) W1011 Text after final 'END.' - ignored by compiler
+
+### t2_j3_cond_then_text_in_inc codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+{$IFDEF X}
+foo
+{$ENDIF}
+@@ tail.inc
+{$MESSAGE 'one'}
+bar
+{$MESSAGE 'two'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(1) H1054 one
+== tail.inc(3) H1054 two
+== p.dpr(4) H1054 prog-after
+
+### t2_j3_cond_then_text_in_inc_dcc32 codes=H1054,W1011
+@@ p.dpr
+program p;
+{$I wend.inc}
+{$I tail.inc}
+{$MESSAGE 'prog-after'}
+@@ wend.inc
+begin
+end.
+{$IFDEF X}
+foo
+{$ENDIF}
+@@ tail.inc
+{$MESSAGE 'one'}
+bar
+{$MESSAGE 'two'}
+== wend.inc(3) W1011 Text after final 'END.' - ignored by compiler
+== tail.inc(1) H1054 one
+== tail.inc(3) H1054 two
+== p.dpr(4) H1054 prog-after

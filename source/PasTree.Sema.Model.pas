@@ -4610,46 +4610,24 @@ var
   LVis: TPasVisibleToken;
   LDiag: TPasPPDiagnostic;
   // What dcc does not read after the final `end.` (spec 1.1.1): in the
-  // file LTailFile, from LTailFrom to LTailTo, and again past the first
-  // token after that (LTailText) - with every file included from there.
-  LTailState, LTailDot, LTailFile, LTailFrom, LTailTo, LTailText: Integer;
+  // file LTailFile, from LTailFrom to LTailTo; and in the file LTextFile (the
+  // one holding the first token of text behind the `end.`, wherever it
+  // stands - 1.1.1) everything past that token LTextStart - with every file
+  // included from there.
+  LTailState, LTailDot, LTailFile, LTailFrom, LTailTo, LTextFile,
+    LTextStart: Integer;
   LUnreadFile: TArray<Boolean>;
   LOpen: TArray<TPair<Integer, Integer>>;
   LMainRow, LTailPop: Boolean;
 
-  // Is the offset AStart of the file LTailFile, at or behind LTailFrom, in
-  // the text not read? Where the skipped text ends is asked for here, by
-  // the first directive that stands behind the `end.` - a scan of the
-  // file's tokens no other unit pays.
-  function InTail(AStart: Integer): Boolean;
-  var
-    LAt: Integer;
-    LTextTok: TPasToken;
-  begin
-    if LTailTo < 0 then
-    begin
-      LTailTo := Tree.Source.SkipAfterFinalEnd(LTailFile, LTailFrom);
-      LTailText := MaxInt;
-      for LAt := LTailDot + 1 to High(Tree.Source.Visible) - 1 do
-        if Tree.Source.Visible[LAt].FileId = LTailFile then
-        begin
-          LTextTok := Tree.Source.Files[LTailFile].Tokens[
-            Tree.Source.Visible[LAt].TokenIndex];
-          if LTextTok.Start >= LTailTo then
-          begin
-            LTailText := LTextTok.Start;
-            Break;
-          end;
-        end;
-    end;
-    Result := (AStart < LTailTo) or (AStart > LTailText);
-  end;
+  function Unread(AFile, AStart: Integer): Boolean; forward;
 
   procedure PrepareTail;
   var
-    LAt, LBy, LInc: Integer;
+    LAt, LBy, LInc, LPass, LVisFile, LRestFile: Integer;
+    LRestHas: Boolean;
     LDotVis: TPasVisibleToken;
-    LDotTok: TPasToken;
+    LDotTok, LTextTok: TPasToken;
   begin
     LTailState := 2;
     if (Length(Tree.Nodes) = 0) or (Length(Tree.Source.Visible) = 0) then
@@ -4663,25 +4641,44 @@ var
     LTailFile := LDotVis.FileId;
     LDotTok := Tree.Source.Files[LTailFile].Tokens[LDotVis.TokenIndex];
     LTailFrom := LDotTok.Start + LDotTok.Len;
-    LTailTo := -1;
+    LTailTo := Tree.Source.SkipAfterFinalEnd(LTailFile, LTailFrom);
+    LTextFile := -1;
+    LTextStart := MaxInt;
+    LRestHas := (TextAfterFinalEnd(LRestFile) >= 0) and (LRestFile = LTailFile);
     LTailState := 1;
-    // The files included from the text not read, and from those.
-    for LAt := 0 to High(Tree.Source.IncludeRefs) do
+    SetLength(LUnreadFile, Length(Tree.Source.Files));
+    // The files included from the text not read, and from those; the second
+    // pass after the first token of text is known.
+    for LPass := 0 to 1 do
     begin
-      LBy := Tree.Source.IncludeRefs[LAt].FileId;
-      LInc := Tree.Source.IncludeRefs[LAt].IncludedFileId;
-      if (LInc <= 0) or (LInc > High(Tree.Source.Files)) or (LBy < 0) or
-         (LBy > High(Tree.Source.Files)) then
-        Continue;
-      if ((LBy = LTailFile) and
-          (Tree.Source.IncludeRefs[LAt].Start >= LTailFrom) and
-          InTail(Tree.Source.IncludeRefs[LAt].Start)) or
-         ((LBy <= High(LUnreadFile)) and LUnreadFile[LBy]) then
+      for LAt := 0 to High(Tree.Source.IncludeRefs) do
       begin
-        if LUnreadFile = nil then
-          SetLength(LUnreadFile, Length(Tree.Source.Files));
-        LUnreadFile[LInc] := True;
+        LBy := Tree.Source.IncludeRefs[LAt].FileId;
+        LInc := Tree.Source.IncludeRefs[LAt].IncludedFileId;
+        if (LInc <= 0) or (LInc > High(Tree.Source.Files)) or (LBy < 0) or
+           (LBy > High(Tree.Source.Files)) then
+          Continue;
+        if Unread(LBy, Tree.Source.IncludeRefs[LAt].Start) then
+          LUnreadFile[LInc] := True;
       end;
+      if LPass = 0 then
+        for LAt := LTailDot + 1 to High(Tree.Source.Visible) - 1 do
+        begin
+          LVisFile := Tree.Source.Visible[LAt].FileId;
+          // The file holding the `end.` has an element of its own behind it
+          // (W1011 stands there): the first token it gives is the text, and
+          // the includers are read in full - not read for one of theirs.
+          if LRestHas and (LVisFile <> LTailFile) then
+            Continue;
+          LTextTok := Tree.Source.Files[LVisFile].Tokens[
+            Tree.Source.Visible[LAt].TokenIndex];
+          if not Unread(LVisFile, LTextTok.Start) then
+          begin
+            LTextFile := LVisFile;
+            LTextStart := LTextTok.Start;
+            Break;
+          end;
+        end;
     end;
   end;
 
@@ -4692,11 +4689,10 @@ var
       PrepareTail;
     if LTailState <> 1 then
       Exit(False);
-    if AFile = LTailFile then
-      Result := (AStart >= LTailFrom) and InTail(AStart)
-    else
-      Result := (AFile >= 0) and (AFile <= High(LUnreadFile)) and
-        LUnreadFile[AFile];
+    Result := ((AFile = LTailFile) and (AStart >= LTailFrom) and
+        (AStart < LTailTo)) or
+      ((AFile = LTextFile) and (AStart > LTextStart)) or
+      ((AFile >= 0) and (AFile <= High(LUnreadFile)) and LUnreadFile[AFile]);
   end;
 
 begin

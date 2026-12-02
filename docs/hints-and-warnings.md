@@ -1204,18 +1204,49 @@ in its fixture.
   `,` or `]` is not parsed, and behind a target word the state is read at
   the token after the `:`.
 
+What was left different there is closed in 0.247.0 (probes `t2_` in the
+same fixture; spec 1.1.1, 1.3.3, 1.3.6, 19.3.7):
+
+- **`{$MESSAGE FATAL}` in a used unit** ends the whole compilation, as in
+  dcc (`TPasSemaProject.CutAfterFatal`, under `DccErrorCut` alone - the
+  default analysis keeps every unit's rows, an editor goes on analyzing). The
+  compiler is depth first - the program's `uses` entries in turn, for each
+  unit its interface `uses`, its text, its implementation `uses`, the rest;
+  a unit already begun is not begun again - so after the fatal a unit not
+  begun says nothing, a unit waiting for the one that held the fatal says
+  what stands before the `uses` entry that led down, and a unit done
+  keeps its rows. Read from one root (a program, a library, a package) alone;
+  with several in the project nothing is cut. The rows dropped are the
+  hints, warnings, directive messages and errors of 1xxx numbers; the
+  analysis' own errors (E2003 and the like) stay, as they do behind a fatal
+  in the same unit. Run after the last round of the hint stage over every
+  model, so a module run that redoes some units cuts again the same way.
+- **`E2280`** stands at the directive that opened the conditional, one row
+  for each one still open, the inner first, in the unit's own file as behind
+  the final `end.` - not at the end of the file.
+- **The first token of text behind the final `end.`** ends the reading of
+  the file that holds it, whichever file that is
+  (`TPasSemaModel.AddParseDiags`: `LTextFile` / `LTextStart`): the rest of an
+  include that holds the text is not read, the files above it are read in
+  full. When the include with the `end.` has an element of its own behind it
+  (W1011 stands there) nothing in the files that follow is cut.
+- **A dropped attribute is not evaluated**: no E2098 / E2099 from the
+  expression walk over its nodes (a W1074 / W1025 row on the attribute marks
+  it; the walk skips the nodes by token range).
+
 What stays different there:
 
-- a `{$MESSAGE FATAL}` ends its own unit's rows; the units dcc would have
-  compiled after it are still judged;
-- behind the `end.` an include file supplies, the rest of a file the
-  includer opens there is read past its first token of text (dcc stops
-  reading it at that token);
-- `E2280` for a conditional left open behind the final `end.` stands at the
-  file's end, dcc's at the directive that opened it;
-- an expression in a dropped attribute is still folded: `[MaxInt + 1]` and
-  `[1 div 0]` are `E2099` / `E2098` beside the `W1074`, where dcc reads
-  nothing of them.
+- the typer's own rows over a dropped attribute's expression - `E2010` for
+  `[Zork('a' + 1)]`, `E2015` for `[Zork(5 shr 1.5)]` - are still said; dcc
+  reads nothing of them. They come from the typing pass, not the walk the
+  fix above skips;
+- an attribute dropped with W1074 and W1025 both off leaves no row to mark it,
+  so its E2098 / E2099 are still said;
+- after a `{$MESSAGE FATAL}` or an `E2280` (also fatal in dcc) the parser's
+  follow-up rows (`"." expected` after a conditional left open) are still
+  said - dcc stops;
+- a unit analyzed alone by a module run has no root to follow: its fatal
+  cuts that unit, not the ones dcc would have compiled after it.
 
 ## W1047, W1066, W1008
 

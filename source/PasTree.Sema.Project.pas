@@ -1675,6 +1675,12 @@ type
       an error - a warning the settings raise is one (spec 1.3.6, "After an
       error"). After the three checks above; see the implementation. }
     procedure CutAfterError(AId: Integer);
+    { DccErrorCut: a live MESSAGE FATAL directive ends the whole compilation (spec
+      1.3.6): what dcc has not compiled when it is met says nothing - the
+      units after it in the compile order, the rest of the units that stand
+      above it. After the last round of the hint stage; see the
+      implementation. }
+    procedure CutAfterFatal;
     { SizeOf of a type and the ordinal of a constant for the hintuse stage,
       which runs a unit per worker: TypeSizeOf / ConstOrdinalOf without the
       project's fields - see the implementation. }
@@ -29057,6 +29063,184 @@ begin
   LM.TruncateDiags(LOut);
 end;
 
+{ DccErrorCut: what dcc leaves unsaid once a MESSAGE FATAL directive stops it (spec
+  1.3.6, "MESSAGE FATAL in a used unit"; dcc64 / dcc32 37.0, 2026-12-01).
+  dcc compiles depth first: the program's `uses` entries in turn, and for each
+  unit its interface `uses`, then its text up to the implementation, then
+  the implementation's `uses`, then the rest - a unit already begun is not
+  begun again. The fatal ends all of it where it is met, so of every unit
+  - not begun: nothing is said;
+  - begun and waiting for the unit that held the fatal (the ones above it on
+    the way): what stands before the `uses` entry that led down is said, and
+    nothing at or after it;
+  - the one holding the fatal: cut where it stands (TPasSemaModel.FatalCut).
+  The rows dropped are the hints, warnings, directive messages and the
+  errors of 1xxx numbers, as in CutAfterError; an error of another number is
+  the analysis' and stays. Read from one root (a program or a library) alone:
+  with several in the project there is no one compilation to follow. }
+procedure TPasSemaProject.CutAfterFatal;
+var
+  LEntered, LSilent: TArray<Boolean>;
+  LCutFile, LCutLine, LCutCol: TArray<Integer>;
+  LRoot, LRoots, LId: Integer;
+
+  // A model the walk can read: its `uses` entries and its fatal are kept
+  // when a module run has demoted its text.
+  function Known(AId: Integer): Boolean;
+  begin
+    Result := (AId >= 0) and (AId < FModels.Count) and (FModels[AId] <> nil) and
+      not FModels[AId].Light and (FModels[AId].Tree.Nodes <> nil);
+  end;
+
+  // A model whose rows can be dropped: its text is there.
+  function Live(AId: Integer): Boolean;
+  begin
+    Result := Known(AId) and not FModels[AId].Demoted and
+      (FModels[AId].Tree.Source.Visible <> nil);
+  end;
+
+  // True when the fatal was met in AId or below it.
+  function Visit(AId: Integer): Boolean;
+  var
+    LM: TPasSemaModel;
+    LIdx, LChild, LVis, LFatalVis, LFile, LLine, LCol: Integer;
+  begin
+    LEntered[AId] := True;
+    LM := FModels[AId];
+    LFatalVis := MaxInt;
+    if LM.FatalCut > 0 then
+      LFatalVis := LM.FatalCut - 1;
+    for LIdx := 0 to High(LM.UsesList) do
+    begin
+      LChild := LM.UsesList[LIdx].UnitId;
+      if (LChild < 0) or (LChild >= FModels.Count) or LEntered[LChild] or
+         not Known(LChild) then
+        Continue;
+      LVis := LM.Tree.NodeLeftmostVis(LM.UsesList[LIdx].NameNode);
+      if LVis >= LFatalVis then
+        Break;   // the fatal stands before this entry
+      if Visit(LChild) then
+      begin
+        if TokenLineCol(LM, LVis, LFile, LLine, LCol) then
+        begin
+          LCutFile[AId] := LFile;
+          LCutLine[AId] := LLine;
+          LCutCol[AId] := LCol;
+        end;
+        Exit(True);
+      end;
+    end;
+    Result := LM.FatalCut > 0;
+  end;
+
+  // The units one can come to from AId, the fatal ignored.
+  procedure Reach(AId: Integer; var AReach: TArray<Boolean>);
+  var
+    LIdx, LChild: Integer;
+  begin
+    AReach[AId] := True;
+    for LIdx := 0 to High(FModels[AId].UsesList) do
+    begin
+      LChild := FModels[AId].UsesList[LIdx].UnitId;
+      if (LChild >= 0) and (LChild < FModels.Count) and
+         (FModels[LChild] <> nil) and not AReach[LChild] then
+        Reach(LChild, AReach);
+    end;
+  end;
+
+  // A row dcc says: a hint, a warning, a message, an error of a 1xxx number.
+  function SaysRow(const ADiag: TSemaDiag): Boolean;
+  var
+    LNum: Integer;
+  begin
+    Result := False;
+    if (Length(ADiag.Code) <> 5) or
+       not CharInSet(ADiag.Code[1], ['W', 'H', 'E', 'F']) then
+      Exit;
+    LNum := StrToIntDef(Copy(ADiag.Code, 2, 4), 0);
+    Result := CharInSet(ADiag.Code[1], ['W', 'H']) or
+      ((LNum >= 1000) and (LNum <= 1999));
+  end;
+
+  procedure Drop(AId: Integer; ACutAll: Boolean);
+  var
+    LM: TPasSemaModel;
+    LIdx, LOut, LFrom, LTo: Integer;
+    LGone, LAny: Boolean;
+  begin
+    LM := FModels[AId];
+    LOut := 0;
+    LAny := False;
+    LFrom := LM.TyperDiagFrom;
+    LTo := LM.TyperDiagTo;
+    for LIdx := 0 to LM.DiagCount - 1 do
+    begin
+      LGone := SaysRow(LM.Diags[LIdx]) and
+        (ACutAll or
+         ((LM.Diags[LIdx].FileId = LCutFile[AId]) and
+          ((LM.Diags[LIdx].Line > LCutLine[AId]) or
+           ((LM.Diags[LIdx].Line = LCutLine[AId]) and
+            (LM.Diags[LIdx].Col >= LCutCol[AId])))));
+      if LGone then
+      begin
+        LAny := True;
+        if LIdx < LFrom then
+          Dec(LM.TyperDiagFrom);
+        if LIdx < LTo then
+          Dec(LM.TyperDiagTo);
+      end
+      else
+      begin
+        if LOut <> LIdx then
+          LM.Diags[LOut] := LM.Diags[LIdx];
+        Inc(LOut);
+      end;
+    end;
+    if LAny then
+      LM.TruncateDiags(LOut);
+  end;
+
+var
+  LReach: TArray<Boolean>;
+  LAnyFatal: Boolean;
+begin
+  LAnyFatal := False;
+  LRoot := -1;
+  LRoots := 0;
+  for LId := 0 to FModels.Count - 1 do
+    if Known(LId) then
+    begin
+      if FModels[LId].FatalCut > 0 then
+        LAnyFatal := True;
+      if FModels[LId].Tree.Nodes[0].Kind in [nkProgram, nkLibrary, nkPackage] then
+      begin
+        Inc(LRoots);
+        LRoot := LId;
+      end;
+    end;
+  if not LAnyFatal or (LRoots <> 1) then
+    Exit;
+  SetLength(LEntered, FModels.Count);
+  SetLength(LReach, FModels.Count);
+  SetLength(LSilent, FModels.Count);
+  SetLength(LCutFile, FModels.Count);
+  SetLength(LCutLine, FModels.Count);
+  SetLength(LCutCol, FModels.Count);
+  for LId := 0 to FModels.Count - 1 do
+    LCutFile[LId] := -1;
+  if not Visit(LRoot) then
+    Exit;
+  Reach(LRoot, LReach);
+  for LId := 0 to FModels.Count - 1 do
+    if Live(LId) and (LId <> LRoot) then
+      if LReach[LId] and not LEntered[LId] then
+        Drop(LId, True)
+      else if LCutFile[LId] >= 0 then
+        Drop(LId, False);
+  if LCutFile[LRoot] >= 0 then
+    Drop(LRoot, False);
+end;
+
 { 14.1.1 (dcc64 37.0, 2026-11-13): AAttr stands in an interface's first
   bracket - its attribute group follows the head and the ancestor only, and
   no `]` closes a bracket before AAttr - where an item that is a true
@@ -49303,6 +49487,8 @@ var
 
   var
     N, LDst, LSrc: Integer;
+    LDropRanges: TArray<TPair<Integer, Integer>>;
+    LInDropped: Boolean;
   begin
     LCustomAttrRead := False;
     LCustomAttrX := XNil;
@@ -49360,8 +49546,35 @@ var
     LStrRecMemo := nil;
     LStrClsVals := nil;
     LStrClsCount := 0;
+    // The attributes dcc drops (W1074 / W1025): it reads nothing inside them
+    // (spec 19.3.7), so no check below runs over their nodes - `[MaxInt + 1]`
+    // is no E2099, `[Zork(1 div 0)]` no E2098. By token range: the walk asks
+    // every node, and most units drop none.
+    LDropRanges := nil;
+    for var LDiagIdx := 0 to LM.DiagCount - 1 do
+      if ((LM.Diags[LDiagIdx].Code = 'W1074') or
+          (LM.Diags[LDiagIdx].Code = 'W1025')) and
+         (LM.Diags[LDiagIdx].DeclNode >= 0) and
+         (LM.Diags[LDiagIdx].DeclNode <= High(LM.Tree.Nodes)) and
+         (LM.Tree.Nodes[LM.Diags[LDiagIdx].DeclNode].Kind = nkAttribute) then
+        LDropRanges := LDropRanges + [TPair<Integer, Integer>.Create(
+          LM.Tree.Nodes[LM.Diags[LDiagIdx].DeclNode].FirstToken,
+          LM.Tree.Nodes[LM.Diags[LDiagIdx].DeclNode].LastToken)];
     for N := 0 to High(LM.Tree.Nodes) do
     begin
+      if LDropRanges <> nil then
+      begin
+        LInDropped := False;
+        for var LRange in LDropRanges do
+          if (LM.Tree.Nodes[N].FirstToken >= LRange.Key) and
+             (LM.Tree.Nodes[N].LastToken <= LRange.Value) then
+          begin
+            LInDropped := True;
+            Break;
+          end;
+        if LInDropped then
+          Continue;
+      end;
       CheckConsts(N);
       case LM.Tree.Nodes[N].Kind of
         nkAssign:
@@ -53075,6 +53288,8 @@ begin
     LIds := LNext;
     LOnly := LNextOnly;
   until Length(LIds) = 0;
+  if FDccErrorCut then
+    CutAfterFatal;
 end;
 
 { 1.2.3 (dcc64 37.0): the deferred half of ReportMissingUnitMember, once the

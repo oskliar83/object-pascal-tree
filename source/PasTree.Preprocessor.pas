@@ -1979,13 +1979,13 @@ begin
 
   // An entry an include opened was diagnosed at that include's end. A run
   // that stopped at the implementation has no end to judge it by.
+  // dcc says one E2280 for each, at the directive that opened it, the inner
+  // first (spec 1.3.3).
   if not FStopped then
-  for LIdx := 0 to FCond.Count - 1 do
+  for LIdx := FCond.Count - 1 downto 0 do
     if FCond.List[LIdx].OpenFile = 0 then
-    begin
-      Diag(ppUnterminatedConditional, 0, Length(LStream.Source), 0);
-      Break;
-    end;
+      Diag(ppUnterminatedConditional, 0, FCond.List[LIdx].OpenStart,
+        FCond.List[LIdx].OpenLen);
 
   // A {$PUSHOPT} the unit leaves open (W1079, 1.3.4).
   if not FStopped and (FPushSites.Count > 0) then
