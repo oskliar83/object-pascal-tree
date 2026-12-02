@@ -11,7 +11,10 @@ program SpecCov_g5_Mutants;
   the mutant), the parser's loop guard (the `step budget` row) never trips,
   the tree checker's I1-I4 and I6 hold for the tree whatever it dropped, the
   lexer's roundtrip holds, and a text cut before its final `end.` is
-  never clean. The seeds themselves must parse clean.
+  never clean. The seeds themselves must parse clean. A tree checker
+  finding of a filed defect is counted against its exemption in
+  fixtures\speccov-g5\exempt-mutants.txt (SpecCovKit), and each exemption
+  must still be met.
 
   G5_FAILDIR, when set in the environment, receives the source of every
   failing mutant as <seed>_<n>.pas.
@@ -25,7 +28,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.StrUtils,
-  System.SyncObjs,
   System.Generics.Collections,
   PasTree.Types in '..\source\PasTree.Types.pas',
   PasTree.Lexer in '..\source\PasTree.Lexer.pas',
@@ -43,14 +45,14 @@ uses
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Builtins in '..\source\PasTree.Sema.Builtins.pas',
   PasTree.Sema.Resolver in '..\source\PasTree.Sema.Resolver.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 const
   STRAYS: array[0..24] of string = (';', ')', '(', 'end', 'begin', 'class',
     ':', ',', '[', ']', '.', '''', '{', '(*', '=', 'of', 'procedure',
     'private', 'property', 'interface', 'implements', 'virtual', 'strict',
     '<', '>');
-  HANG_SECONDS = 20;
 
 type
   TSeed = record
@@ -64,58 +66,15 @@ type
     Word: string;
   end;
 
-  TWatchdog = class(TThread)
-  protected
-    procedure Execute; override;
-  end;
-
 var
   GCounter: TPasSuiteCounter;
   GSM: TPasSourceManager;
   GDefines: TPasDefines;
   GPP: TPasPreprocessor;
   GSeeds: TArray<TSeed>;
-  GLock: TCriticalSection;
-  GCurName, GCurText: string;
-  GTick: Integer;
+  GExempt: TSpecExemptions;
   GFailDir: string;
-  GFailCount, GMutants, GKnownOrder, GKnownOrphan: Integer;
-
-procedure TWatchdog.Execute;
-var
-  LLast, LStill: Integer;
-  LName, LText: string;
-begin
-  LLast := -1;
-  LStill := 0;
-  while not Terminated do
-  begin
-    Sleep(1000);
-    if GTick = LLast then
-      Inc(LStill)
-    else
-      LStill := 0;
-    LLast := GTick;
-    if LStill >= HANG_SECONDS then
-    begin
-      GLock.Enter;
-      try
-        LName := GCurName;
-        LText := GCurText;
-      finally
-        GLock.Leave;
-      end;
-      Writeln('HANG: ', LName);
-      try
-        TFile.WriteAllText(TPath.Combine(IfThen(GFailDir <> '', GFailDir,
-          TPath.GetTempPath), 'hang_' + LName + '.pas'), LText);
-      except
-      end;
-      Writeln('=== SpecCov_g5_Mutants: hang ===');
-      ExitProcess(3);
-    end;
-  end;
-end;
+  GFailCount, GMutants: Integer;
 
 procedure LoadSeeds(const AFile: string);
 var
@@ -225,22 +184,8 @@ begin
   end;
 end;
 
-// Two shapes of the tree checker are known findings (local bug files, not
-// fixed here: this suite does not touch the sources): an unfinished head, and
-// a parameter whose `:` or name became `=`. They are counted, not failed; a
-// new shape of either class still fails.
 procedure Fail(const ASeed, AOp, AWhat, ASource: string);
 begin
-  if Pos('I2.order: empty InterfaceSec', AWhat) > 0 then
-  begin
-    Inc(GKnownOrder);
-    Exit;
-  end;
-  if Pos('I3.orphan: unreachable', AWhat) > 0 then
-  begin
-    Inc(GKnownOrphan);
-    Exit;
-  end;
   Inc(GFailCount);
   GCounter.Ok(Format('%s %s: %s', [ASeed, AOp, AWhat]), False);
   if GFailDir <> '' then
@@ -261,17 +206,10 @@ var
   LDiag: TPasParseDiag;
   LMismatch: Integer;
   LModel: TPasSemaModel;
-  LPhase: string;
+  LPhase, LBad, LLine: string;
 begin
   Inc(GMutants);
-  GLock.Enter;
-  try
-    GCurName := ASeed + ' ' + AOp;
-    GCurText := ASource;
-  finally
-    GLock.Leave;
-  end;
-  Inc(GTick);
+  SpecWatch(ASeed + ' ' + AOp, ASource);
   LPhase := 'lexer';
   try
     if not RoundtripHolds(ASource, LMismatch) then
@@ -291,9 +229,14 @@ begin
     LPhase := 'tree checker';
     LReport.Init;
     CheckTree(LTree, False, LReport);   // I5/I8 judge a parse dcc accepts: a mutant is not one
-    if LReport.Total > 0 then
-      Fail(ASeed, AOp, 'tree checker: ' + Copy(CheckReportText(LTree, LReport),
-        1, 200), ASource);
+    // a finding no exemption covers fails
+    LBad := '';
+    for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
+      TStringSplitOptions.ExcludeEmpty) do
+      if not GExempt.Match(LLine) then
+        LBad := LBad + LLine + ' ';
+    if LBad <> '' then
+      Fail(ASeed, AOp, 'tree checker: ' + Copy(LBad, 1, 200), ASource);
     LPhase := 'resolver';
     LModel := TPasSemaResolver.Analyze(LTree);
     LModel.Free;
@@ -380,31 +323,28 @@ begin
 end;
 
 var
-  LWatch: TWatchdog;
   LSeed: TSeed;
 begin
   GCounter.Init;
-  GLock := TCriticalSection.Create;
+  GExempt := TSpecExemptions.Create;
   GFailDir := GetEnvironmentVariable('G5_FAILDIR');
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN32']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
-  LWatch := TWatchdog.Create(False);
+  SpecWatchStart('SpecCov_g5_Mutants', 20);
   try
-    LoadSeeds(TPath.Combine(ExtractFilePath(ParamStr(0)),
-      '..\fixtures\speccov-g5\mutseeds.txt'));
-    GCounter.Ok('the fixture holds the seeds', Length(GSeeds) >= 10);
+    GExempt.Load(SpecFixture('speccov-g5\exempt-mutants.txt'));
+    LoadSeeds(SpecFixture('speccov-g5\mutseeds.txt'));
+    GCounter.Ok('the fixture holds the seeds', Length(GSeeds) >= 13);
     for LSeed in GSeeds do
       RunSeed(LSeed);
     GCounter.Ok(Format('%d mutants ran', [GMutants]), GMutants > 10000);
-    Writeln(Format('  known: %d unfinished heads (I2), %d orphan subtrees (I3)',
-      [GKnownOrder, GKnownOrphan]));
-    GCounter.Ok('the known shapes are still there (else delete the exemption)',
-      (GKnownOrder > 0) and (GKnownOrphan > 0));
-    LWatch.Terminate;
+    SpecWatchStop;
+    GExempt.Finish(GCounter);
     if GCounter.Finish('SpecCov_g5_Mutants') then
       ExitCode := 1;
   finally
+    GExempt.Free;
     GPP.Free;
     GDefines.Free;
     GSM.Free;

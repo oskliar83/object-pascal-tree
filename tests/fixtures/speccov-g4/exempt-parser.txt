@@ -1,0 +1,7 @@
+; Known defects SpecCov_g4_Parser meets in its mutants (format: SpecCovKit). A
+; tree checker finding containing <needle> counts against <key>; every key must
+; still be hit, so a fix deletes its line here.
+g4-01 | I5.own: *`;` | a stray `;` between declarations is accepted (dcc: E2029 Declaration expected)
+g4-02 | I2.order: empty InterfaceSec | the empty sections of a lone `unit`
+g4-03 | I2.order: empty ImplementationSec | the empty sections of a lone `unit`
+g4-04 | I3.orphan: unreachable IntLit | an IntLit left behind by `procedure(I:)` recovery

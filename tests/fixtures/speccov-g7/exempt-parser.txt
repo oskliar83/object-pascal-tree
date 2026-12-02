@@ -1,0 +1,8 @@
+; Known defects SpecCov_g7_Parser meets in its mutants (format: SpecCovKit): the
+; checker classes a recovery that does not report its error leaves broken. A
+; finding containing <needle> counts against <key>; every key must still be hit,
+; so a fix deletes its line here.
+g7-01 | : I2.order: | ordering after a recovery the parser does not report
+g7-02 | : I4.root: | root cover after a recovery the parser does not report
+g7-03 | : I5.own: | own tokens after a recovery the parser does not report
+g7-04 | : I6.aux: | Aux after a recovery the parser does not report

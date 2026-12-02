@@ -1,0 +1,3316 @@
+; g5: the probes of filed defects (left out of the regular fixture) with the rows dcc64 37.0 printed for them; read by SpecCov_g5_Probes.
+; `=~` is a row dcc prints that PasTree misses, `!!` a row PasTree gives that dcc
+; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
+; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
+; defect PasTree no longer shows.
+
+### pair_i_virtual_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); virtual; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_dynamic_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); dynamic; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_override_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); override; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_override_stdcall
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); override; stdcall;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
+
+### pair_i_message5_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); message 5; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_deprecated_deprecated
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); deprecated; deprecated;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### pair_c_virtual_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); virtual; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_dynamic_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); dynamic; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_override_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); override; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_override_stdcall
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); override; stdcall;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
+
+### pair_c_deprecated_deprecated
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); deprecated; deprecated;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+=~ p.dpr(8) E1030 Invalid compiler directive: 'DEPRECATED'
+
+### c11_fwd_twice
+@@ p.dpr
+program prg;
+type
+  TA = class;
+  TA = class;
+  TA = class
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2004 Identifier redeclared: 'TA'
+== p.dpr(3) E2086 Type 'TA' is not yet completely defined
+
+### c11_heritage_of_forward
+@@ p.dpr
+program prg;
+type
+  TFoo = class;
+  TBar = class(TFoo)
+  end;
+  TFoo = class
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2086 Type 'TFoo' is not yet completely defined
+!! p.dpr(4) E2003
+
+### c11_heritage_of_forward_empty
+@@ p.dpr
+program prg;
+type
+  TFoo = class;
+  TBar = class(TFoo);
+  TFoo = class
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2086 Type 'TFoo' is not yet completely defined
+!! p.dpr(4) E2003
+
+### c11_record_no_root
+@@ p.dpr
+program prg;
+type
+  TR = record
+    X: Integer;
+  end;
+var
+  R: TR;
+begin
+  R.ClassName;
+end.
+=~ p.dpr(9) E2003 Undeclared identifier: 'ClassName'
+
+### c11_header_alias
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure P;
+  end;
+  TA = TC;
+procedure TC.P; begin end;
+procedure TA.X; begin end;
+
+begin
+end.
+=~ p.dpr(8) E2003 Undeclared identifier: 'X'
+
+### c11_header_params_mismatch
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure P(A: Integer);
+  end;
+procedure TC.P(A: string); begin end;
+
+begin
+end.
+=~ p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
+
+### c11_header_nested_short
+@@ p.dpr
+program prg;
+type
+  TOu = class
+    type
+      TI = class
+        procedure IX;
+      end;
+  end;
+procedure TI.IX; begin end;
+
+begin
+end.
+=~ p.dpr(9) E2029 ';' expected but '.' found
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
+
+### c11_func_no_result_in_class
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function F;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2023 Function needs result type
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.F'
+
+### c11_method_no_body
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
+
+### c11_vis_strict_field_start
+@@ p.dpr
+program prg;
+type
+  TA = class
+    strict: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c11_vis_strict_after_public
+@@ p.dpr
+program prg;
+type
+  TA = class
+  public
+    strict: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2375 PRIVATE or PROTECTED expected
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c11_vis_strict_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    strict: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c11_vis_strict_object
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    strict: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c11_vis_object_published
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  published
+    F: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2184 PUBLISHED section valid only in class types
+
+### c11_vis_object_automated
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2184 AUTOMATED section valid only in class types
+
+### c11_vis_record_automated
+@@ p.dpr
+program prg;
+type
+  TR = record
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2169 Field definition not allowed after methods or properties
+== p.dpr(4) E2226 Compilation terminated; too many errors
+
+### c11_vis_record_automated_name
+@@ p.dpr
+program prg;
+type
+  TR = record
+    automated: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2169 Field definition not allowed after methods or properties
+== p.dpr(4) E2226 Compilation terminated; too many errors
+!! p.dpr(4) E2029
+
+### c11_vis_interface_after_method
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+  private
+    procedure Q;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2070 Unknown directive: 'private'
+== p.dpr(6) E2029 ';' expected but 'PROCEDURE' found
+!! p.dpr(5) E2210
+
+### c11_vis_interface_strict_name
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+    strict: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2070 Unknown directive: 'strict'
+!! p.dpr(5) E2209
+
+### c11_vis_class_automated_method
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    procedure P;
+    class procedure CP;
+  end;
+procedure TA.P; begin end;
+class procedure TA.CP; begin end;
+
+begin
+end.
+=~ p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+
+### c11_vis_class_automated_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+=~ p.dpr(5) E2175 Field definition not allowed in OLE automation section
+== p.dpr(5) H2219 Private symbol 'F' declared but never used
+
+### c11_vis_class_automated_twice
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    procedure P;
+  public
+    procedure Q;
+  automated
+    procedure R;
+  end;
+procedure TA.P; begin end;
+procedure TA.Q; begin end;
+procedure TA.R; begin end;
+
+begin
+end.
+=~ p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+=~ p.dpr(8) W1000 Symbol 'AUTOMATED' is deprecated
+
+### c11_nested_outer_instance_member
+@@ p.dpr
+program prg;
+type
+  TOuter = class
+    FX: Integer;
+    class var CV: Integer;
+    type
+      TIn = class
+        procedure M;
+      end;
+  end;
+procedure TOuter.TIn.M;
+begin
+  FX := 1;
+  CV := 2;
+end;
+
+begin
+end.
+=~ p.dpr(13) E2124 Instance member 'FX' inaccessible here
+
+### c11_member_hides_system_name
+@@ p.dpr
+program prg;
+type
+  TB = class
+    function GetText: string;
+    property Text: string read GetText;
+  end;
+  TD = class(TB)
+    procedure M;
+  end;
+function TB.GetText: string; begin Result := ''; end;
+procedure TD.M;
+var F: Text;
+begin
+end;
+
+begin
+end.
+=~ p.dpr(12) E2007 Constant or type identifier expected
+
+### c11_ctor_via_type_instance_method
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+  end;
+procedure TA.M; begin end;
+begin
+  TA.M;
+end.
+=~ p.dpr(8) E2076 This form of method call only allowed for class methods or constructor
+
+### c11_ctor_via_type_destroy
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+begin
+  TA.Destroy;
+end.
+=~ p.dpr(6) E2076 This form of method call only allowed for class methods or constructor
+
+### c11_self_class_method_instance_member
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    class procedure CM;
+  end;
+class procedure TA.CM;
+begin
+  FX := 1;
+end;
+
+begin
+end.
+=~ p.dpr(9) E2124 Instance member 'FX' inaccessible here
+
+### c11_self_static_method
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class procedure CS; static;
+  end;
+class procedure TA.CS;
+begin
+  Writeln(Self.ClassName);
+end;
+
+begin
+end.
+=~ p.dpr(8) E2003 Undeclared identifier: 'Self'
+== p.dpr(8) E2029 'END' expected but ')' found
+
+### c11_self_unit_level
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  Writeln(Self);
+end;
+
+begin
+end.
+=~ p.dpr(4) E2003 Undeclared identifier: 'Self'
+
+### c11_obj_no_root_classname
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    A: Integer;
+  end;
+var O: TO1;
+begin
+  Writeln(O.ClassName);
+end.
+=~ p.dpr(8) E2003 Undeclared identifier: 'ClassName'
+
+### c11_obj_no_root_free
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    A: Integer;
+  end;
+var O: TO1;
+begin
+  O.Free;
+end.
+=~ p.dpr(8) E2003 Undeclared identifier: 'Free'
+
+### c11_obj_variant_part
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    case Integer of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'CASE' found
+=~ p.dpr(4) E2029 ',' or ':' expected but 'OF' found
+== p.dpr(5) E2029 '..' expected but ':' found
+== p.dpr(5) E2029 ',' or ':' expected but ')' found
+== p.dpr(6) E2029 'END' expected but ')' found
+
+### c11_obj_override_word
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    procedure P; virtual;
+  end;
+  TO2 = object(TO1)
+    procedure P; override;
+  end;
+procedure TO1.P; begin end;
+procedure TO2.P; begin end;
+
+begin
+end.
+=~ p.dpr(7) E2037 Declaration of 'P' differs from previous declaration
+== p.dpr(7) E2169 Field definition not allowed after methods or properties
+== p.dpr(8) E2029 Type expected but 'END' found
+
+### c11_obj_new_not_ctor
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    procedure Init;
+  end;
+procedure TO1.Init; begin end;
+var P: PO;
+begin
+  New(P, Nope1);
+end.
+=~ p.dpr(10) E2601 Procedure NEW needs constructor identifier of 'TO1', but undeclared identifier 'Nope1' found
+
+### c11_obj_dispose_not_dtor
+@@ p.dpr
+program prg;
+type
+  PO = ^TO1;
+  TO1 = object
+    constructor Init;
+    procedure Done;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.Done; begin end;
+var P: PO;
+begin
+  New(P, Init);
+  Dispose(P, Done);
+end.
+=~ p.dpr(13) E2080 Procedure DISPOSE needs destructor
+
+### c11_obj_new_record_ptr
+@@ p.dpr
+program prg;
+type
+  PR = ^TRec;
+  TRec = record
+    A: Integer;
+  end;
+var P: PR;
+begin
+  New(P, Init);
+end.
+=~ p.dpr(9) E2601 Procedure NEW needs constructor identifier of 'TRec', but undeclared identifier 'Init' found
+
+### c11_obj_interface_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TO1 = object(IA)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2019 Object type required
+
+### c11_obj_class_ancestor
+@@ p.dpr
+program prg;
+type
+  TO1 = object(TObject)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2019 Object type required
+
+### c12_heritage_iface_as_ancestor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(IFoo)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2021 Class type required
+
+### c12_heritage_two_classes
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+  TB = class
+  end;
+  TC = class(TA, TB)
+  end;
+
+begin
+end.
+=~ p.dpr(7) E2205 Interface type required
+
+### c12_heritage_dup_iface
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(TInterfacedObject, IFoo, IFoo)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2208 Interface 'IFoo' already implemented by 'TA'
+
+### c12_heritage_non_class
+@@ p.dpr
+program prg;
+type
+  TA = class(Integer)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2021 Class type required
+
+### c12_heritage_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+  end;
+  TA = class(TR)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2021 Class type required
+
+### c12_heritage_self
+@@ p.dpr
+program prg;
+type
+  TA = class(TA)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2086 Type 'TA' is not yet completely defined
+
+### c12_heritage_iface_before_class
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TBase = class(TInterfacedObject)
+  end;
+  TA = class(IFoo, TBase)
+  end;
+
+begin
+end.
+=~ p.dpr(7) E2021 Class type required
+
+### c12_heritage_not_iface
+@@ p.dpr
+program prg;
+type
+  TBase = class
+  end;
+  TA = class(TObject, TBase)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2205 Interface type required
+
+### c12_heritage_empty_parens
+@@ p.dpr
+program prg;
+type
+  TA = class()
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2029 Identifier expected but ')' found
+
+### c12_heritage_trailing_comma
+@@ p.dpr
+program prg;
+type
+  TA = class(TObject,)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2029 Identifier expected but ')' found
+== p.dpr(4) E2029 ',' or identifier expected but 'END' found
+
+### c12_inherited_unit_routine
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  inherited;
+end;
+
+begin
+end.
+=~ p.dpr(4) E2075 This form of method call only allowed in methods of derived types
+
+### c12_inherited_unit_routine_named
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  inherited Foo;
+end;
+
+begin
+end.
+=~ p.dpr(4) E2075 This form of method call only allowed in methods of derived types
+!! p.dpr(4) E2003
+
+### c12_inherited_field
+@@ p.dpr
+program prg;
+type
+  TB = class
+    F: Integer;
+  end;
+  TD = class(TB)
+    procedure M;
+  end;
+procedure TD.M;
+begin
+  inherited F;
+end;
+
+begin
+end.
+=~ p.dpr(11) E2096 Method identifier expected
+
+### c12_inherited_too_many_args
+@@ p.dpr
+program prg;
+type
+  TB = class
+    procedure P(A: Integer);
+  end;
+  TD = class(TB)
+    procedure P(A: Integer);
+  end;
+procedure TB.P(A: Integer); begin end;
+procedure TD.P(A: Integer);
+begin
+  inherited P(A, 2);
+end;
+
+begin
+end.
+=~ p.dpr(12) E2034 Too many actual parameters
+
+### c12_inherited_in_program
+@@ p.dpr
+program prg;
+begin
+  inherited;
+end.
+=~ p.dpr(3) E2075 This form of method call only allowed in methods of derived types
+
+### c12_abstract_final
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure P; virtual; abstract; final;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
+
+### c12_sealed_derive
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA)
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2353 Cannot extend sealed class 'TA'
+
+### c12_sealed_abstract
+@@ p.dpr
+program prg;
+type
+  TA = class abstract sealed
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2383 ABSTRACT and SEALED cannot be used together
+== p.dpr(4) E2540 Cannot seal abstract type 'TA'
+!! p.dpr(4) E2029
+
+### c12_abstract_sealed_order
+@@ p.dpr
+program prg;
+type
+  TA = class sealed abstract
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2383 ABSTRACT and SEALED cannot be used together
+== p.dpr(4) E2540 Cannot seal abstract type 'TA'
+!! p.dpr(4) E2029
+
+### c12_final_virtual_ok
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure P; virtual; final;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
+
+### c12_final_override_ok
+@@ p.dpr
+program prg;
+type
+  TB = class
+    procedure P; virtual;
+  end;
+  TA = class(TB)
+    procedure P; override; final;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TB.P'
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.P'
+
+### c12_message_zero
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message 0;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_max_ok
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message $BFFF;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_too_big
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message $C000;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_negative
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message -1;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_dup
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H1(var M: TMsg); message 5;
+    procedure H2(var M: TMsg); message 5;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2140 Duplicate message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.H1'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.H2'
+
+### c12_message_const_expr
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+const
+  WM_X = 100;
+type
+  TA = class
+    procedure Handle(var M: TMsg); message WM_X + 1;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_nonconst
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+var
+  V: Integer;
+type
+  TA = class
+    procedure Handle(var M: TMsg); message V;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2026 Constant expression expected
+== p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_string
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message 'x';
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2010 Incompatible types: 'Char' and 'Integer'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_record
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TR = record
+    procedure Handle(var M: TMsg); message 5;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2379 Virtual methods not allowed in record types
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TR.Handle'
+
+### c12_is_non_class_right
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+var A: TA;
+begin
+  if A is Integer then;
+end.
+=~ p.dpr(7) E2015 Operator not applicable to this operand type
+
+### c12_is_non_object_left
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+var I: Integer;
+begin
+  if I is TA then;
+end.
+=~ p.dpr(7) E2015 Operator not applicable to this operand type
+
+### c12_is_value_right
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+var
+  A: TA;
+  X: TObject;
+begin
+  if A is X then;
+end.
+=~ p.dpr(9) E2015 Operator not applicable to this operand type
+
+### c12_is_nil_const
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+begin
+  if nil is TA then;
+end.
+=~ p.dpr(6) E2015 Operator not applicable to this operand type
+
+### c12_virtual_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; virtual;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2379 Virtual methods not allowed in record types
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_dynamic_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; dynamic;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2379 Virtual methods not allowed in record types
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_override_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; override;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E1025 Unsupported language feature: 'override'
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_virtual_in_unit_level
+@@ p.dpr
+program prg;
+procedure P; virtual;
+begin
+end;
+
+begin
+end.
+=~ p.dpr(2) E2070 Unknown directive: 'virtual'
+
+### c12_object_virtual_wrong_sig
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    constructor Init;
+    procedure P(A: Integer); virtual;
+  end;
+  TO2 = object(TO1)
+    procedure P(A: string); virtual;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.P(A: Integer); begin end;
+procedure TO2.P(A: string); begin end;
+
+begin
+end.
+=~ p.dpr(8) E2037 Declaration of 'P' differs from previous declaration
+
+### c13_prop_no_accessors
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2128 INDEX, READ or WRITE clause expected, but ';' found
+== p.dpr(5) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### c13_prop_stored_only
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P: Integer stored False;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2128 READ or WRITE clause expected, but identifier 'stored' found
+
+### c13_prop_untyped_new
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2147 Property 'P' does not exist in base class
+
+### c13_prop_unknown_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P: Integer read Nope;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2168 Field or method identifier expected
+!! p.dpr(4) E2003
+
+### c13_prop_unknown_writer
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property P: Integer read FX write Nope;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2168 Field or method identifier expected
+!! p.dpr(5) E2003
+
+### c13_prop_type_mismatch_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FB: Byte;
+    property P: Integer read FB;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2010 Incompatible types: 'Integer' and 'Byte'
+
+### c13_prop_setter_var
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure SetP(var V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(var V: Integer); begin end;
+
+begin
+end.
+=~ p.dpr(5) E2282 Property setters cannot take var parameters
+
+### c13_prop_setter_out
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure SetP(out V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(out V: Integer); begin end;
+
+begin
+end.
+=~ p.dpr(5) E2282 Property setters cannot take var parameters
+
+### c13_prop_setter_varprop_on
+@@ p.dpr
+program prg;
+{$VARPROPSETTER ON}
+type
+  TA = class
+    FX: Integer;
+    procedure SetP(var V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(var V: Integer); begin Inc(V); end;
+var A: TA;
+begin
+  A.P := 1;
+end.
+=~ p.dpr(12) E2036 Variable required
+
+### c13_prop_inc_dec
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX write FX;
+  end;
+var A: TA;
+begin
+  Inc(A.X);
+  A.X := A.X + 1;
+end.
+=~ p.dpr(9) E2064 Left side cannot be assigned to
+
+### c13_prop_hint_directive_after
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer read FP deprecated;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'deprecated' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_prop_hint_directive_before
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer deprecated read FP;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2128 READ or WRITE clause expected, but identifier 'deprecated' found
+== p.dpr(5) E2029 ',' or ':' expected but identifier 'read' found
+== p.dpr(6) E2029 Type expected but 'END' found
+!! p.dpr(5) E2029
+!! p.dpr(5) E2169
+
+### c13_prop_hint_directive_own_semicolon
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer read FP; deprecated;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2169 Field definition not allowed after methods or properties
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_prop_platform_library
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FP: Integer;
+    property P: Integer read FP; library;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 'END' expected but 'LIBRARY' found
+
+### c13_prop_redecl_type_change
+@@ p.dpr
+program prg;
+type
+  TB = class
+    FX: Integer;
+    property P: Integer read FX;
+  end;
+  TD = class(TB)
+    property P: string read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2010 Incompatible types: 'string' and 'Integer'
+
+### c13_prop_redecl_nonexistent
+@@ p.dpr
+program prg;
+type
+  TB = class
+  end;
+  TD = class(TB)
+    property Nope;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2147 Property 'Nope' does not exist in base class
+
+### c13_prop_redecl_over_method
+@@ p.dpr
+program prg;
+type
+  TB = class
+    procedure Nope;
+  end;
+  TD = class(TB)
+    property Nope;
+  end;
+procedure TB.Nope; begin end;
+
+begin
+end.
+=~ p.dpr(7) E2174 'Nope' not previously declared as a PROPERTY
+== p.dpr(8) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### c13_prop_dup_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property P: Integer read FX;
+    property P: Integer read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2004 Identifier redeclared: 'P'
+
+### c13_prop_inst_reads_class_var
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class var FX: Integer;
+    property X: Integer read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2356 Property accessor must be an instance field or method
+
+### c13_array_prop_param_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA(I: Integer): Integer;
+    property Items[I: Integer = 0]: Integer read GetA;
+  end;
+function TA.GetA(I: Integer): Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(5) E2008 Incompatible types
+
+### c13_array_prop_empty_brackets
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA: Integer;
+    property Items[]: Integer read GetA;
+  end;
+function TA.GetA: Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Identifier expected but ']' found
+=~ p.dpr(5) E2029 ';', ')' or '=' expected but identifier 'read' found
+== p.dpr(6) E2029 Identifier expected but 'END' found
+
+### c13_array_prop_default_value
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetA default 5;
+  end;
+function TA.GetA(I: Integer): Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(5) E2010 Incompatible types: 'Procedure' and 'Integer'
+
+### c13_index_after_read
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetV(I: Integer): Integer;
+    property V1: Integer read GetV index 1;
+  end;
+function TA.GetV(I: Integer): Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(5) E2008 Incompatible types
+
+### c13_default_two
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    function GetS(S: string): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+    property Names[S: string]: Integer read GetS; default;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+function TA.GetS(S: string): Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(7) E2131 Class already has a default property
+
+### c13_default_index_without
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI;
+  end;
+var A: TA;
+begin
+  Writeln(A[3]);
+end.
+=~ p.dpr(9) E2149 Class does not have a default property
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.GetI'
+
+### c13_default_missing_semicolon
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI default;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Expression expected but ';' found
+
+### c13_default_overloaded_one_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    function GetS(S: string): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+    property Items[S: string]: Integer read GetS;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+function TA.GetS(S: string): Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(7) E2004 Identifier redeclared: 'Items'
+
+### c13_default_multi_params
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetC(R, C: Integer): Integer;
+    property Cells[R, C: Integer]: Integer read GetC; default;
+  end;
+function TA.GetC(R, C: Integer): Integer; begin Result := 0; end;
+var A: TA;
+begin
+  Writeln(A[1, 2]);
+  Writeln(A[1][2]);
+end.
+=~ p.dpr(11) E2035 Not enough actual parameters
+
+### c13_default_class_ref
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+begin
+  Writeln(TA[1]);
+end.
+=~ p.dpr(9) E2233 Property 'Items' inaccessible here
+
+### c13_default_on_object
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+  end;
+function TO1.GetI(I: Integer): Integer; begin Result := I; end;
+var O: TO1;
+begin
+  Writeln(O[1]);
+end.
+=~ p.dpr(10) E2016 Array type required
+
+### c13_stream_stored_nonbool_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    FN: Integer;
+    property X: Integer read FX stored FN;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### c13_stream_stored_nonbool_function
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    function IsX: Integer;
+    property X: Integer read FX stored IsX;
+  end;
+function TA.IsX: Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(6) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### c13_stream_default_wrong_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default 'a';
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c13_stream_default_nodefault_both
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default 1 nodefault;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'nodefault' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_stored_after_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default 1 stored False;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
+=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_default_nodefault_stored
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX nodefault stored False;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
+=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_stored_stored
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX stored True stored False;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'stored' found
+=~ p.dpr(5) E2029 ',' or ':' expected but ';' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_default_nonconst
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2003 Undeclared identifier: 'FX'
+
+### c13_stream_default_variant
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Variant;
+    property X: Variant read FX default 0;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2026 Constant expression expected
+
+### c13_stream_default_out_of_range
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Byte;
+    property X: Byte read FX default 300;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E1012 Constant expression violates subrange bounds
+
+### c13_stream_default_range_set
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: set of 0..31;
+    property X: set of 0..31 read FX default [];
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Identifier expected but 'SET' found
+== p.dpr(5) E2005 'Read' is not a type identifier
+=~ p.dpr(5) E2029 ',' or ':' expected but '[' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_order_read_write_index
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetV(I: Integer): Integer;
+    procedure SetV(I, V: Integer);
+    property V1: Integer read GetV write SetV index 1;
+  end;
+function TA.GetV(I: Integer): Integer; begin Result := 0; end;
+procedure TA.SetV(I, V: Integer); begin end;
+
+begin
+end.
+=~ p.dpr(6) E2008 Incompatible types
+
+### c13_stream_write_before_read
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer write FX read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'read' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_read_twice
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'read' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_stream_write_twice
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX write FX write FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'write' found
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c13_published_object_type
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  published
+    F: TObject;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2184 PUBLISHED section valid only in class types
+
+### c13_event_call_wrong_args
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+  end;
+var A: TA;
+begin
+  A.OnClick;
+end.
+=~ p.dpr(10) E2035 Not enough actual parameters
+
+### c13_event_compare_nil
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+  end;
+var A: TA;
+begin
+  if A.OnClick = nil then;
+end.
+=~ p.dpr(10) E2035 Not enough actual parameters
+
+### c13_event_param_list_differs
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+    procedure Handler(X: Integer);
+  end;
+procedure TA.Handler(X: Integer); begin end;
+var A: TA;
+begin
+  A.OnClick := A.Handler;
+end.
+=~ p.dpr(12) E2010 Incompatible types: 'TObject' and 'Integer'
+
+### c13_event_function_value_no_call
+@@ p.dpr
+program prg;
+type
+  TQuery = function(Sender: TObject): Boolean of object;
+  TA = class
+    FQ: TQuery;
+    property OnQuery: TQuery read FQ write FQ;
+  end;
+var A: TA; B: Boolean;
+begin
+  B := A.OnQuery;
+end.
+=~ p.dpr(10) E2035 Not enough actual parameters
+
+### c14_iface_guid_bad_syntax
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    ['{not-a-guid}']
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2204 Improper GUID syntax
+
+### c14_iface_guid_int_const
+@@ p.dpr
+program prg;
+const
+  K = 5;
+type
+  IFoo = interface
+    [K]
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2010 Incompatible types: 'Integer' and 'AnsiString'
+
+### c14_iface_guid_comma_after
+@@ p.dpr
+program prg;
+const
+  S = '{11111111-2222-3333-4444-555555555555}';
+  S2 = '{11111111-2222-3333-4444-555555555556}';
+type
+  IFoo = interface
+    [S, S2]
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(7) E2029 ',' or ']' expected but ',' found
+== p.dpr(8) E2070 Unknown directive: 'P'
+== p.dpr(7) H2219 Private symbol 'S2' declared but never used
+
+### c14_iface_guid_empty_brackets
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    []
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 Expression expected but ']' found
+
+### c14_iface_class_procedure
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    class procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'CLASS' found
+
+### c14_iface_ctor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    constructor Create;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'CONSTRUCTOR' found
+== p.dpr(4) E2003 Undeclared identifier: 'Create'
+
+### c14_iface_const_section
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    const K = 1;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'CONST' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### c14_iface_type_section
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    type T = Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'TYPE' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### c14_iface_virtual
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; virtual;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2070 Unknown directive: 'virtual'
+
+### c14_iface_abstract
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; abstract;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2070 Unknown directive: 'abstract'
+
+### c14_iface_inline
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P; inline;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but 'INLINE' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### c14_iface_method_body
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P;
+  end;
+procedure IFoo.P; begin end;
+
+begin
+end.
+=~ p.dpr(6) E2004 Identifier redeclared: 'IFoo'
+
+### c14_iface_ancestor_class
+@@ p.dpr
+program prg;
+type
+  IFoo = interface(TObject)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2205 Interface type required
+
+### c14_iface_ancestor_two
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  IB = interface
+  end;
+  IC = interface(IA, IB)
+  end;
+
+begin
+end.
+=~ p.dpr(7) E2029 ')' expected but ',' found
+
+### c14_iface_ancestor_self
+@@ p.dpr
+program prg;
+type
+  IA = interface(IA)
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2086 Type 'IA' is not yet completely defined
+
+### c14_iface_ancestor_forward
+@@ p.dpr
+program prg;
+type
+  IA = interface;
+  IB = interface(IA)
+  end;
+  IA = interface
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2086 Type 'IA' is not yet completely defined
+!! p.dpr(4) E2003
+
+### c14_iface_no_guid_as
+@@ p.dpr
+program prg;
+type
+  INoGuid = interface
+  end;
+  TA = class(TInterfacedObject, INoGuid)
+  end;
+var
+  O: TObject;
+  I: INoGuid;
+begin
+  I := O as INoGuid;
+end.
+=~ p.dpr(11) E2015 Operator not applicable to this operand type
+
+### c14_iface_no_guid_supports
+@@ p.dpr
+program prg;
+uses SysUtils;
+type
+  INoGuid = interface
+  end;
+var
+  O: TObject;
+begin
+  if Supports(O, INoGuid) then;
+end.
+=~ p.dpr(9) E2232 Interface 'INoGuid' has no interface identification
+
+### c14_disp_no_guid
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    procedure P;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2229 A dispinterface type requires an interface identification
+
+### c14_disp_other_directive
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; stdcall; dispid 1;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
+
+### c14_disp_other_directive_after
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1; stdcall;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2230 Methods of dispinterface types cannot specify directives
+
+### c14_disp_record_param
+@@ p.dpr
+program prg;
+type
+  TRec = record A: Integer; end;
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P(R: TRec); dispid 1;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2176 Illegal type in OLE automation section: 'TRec'
+
+### c14_disp_class_result
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function P: TObject; dispid 1;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2176 Illegal type in OLE automation section: 'TObject'
+
+### c14_disp_class_implements
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  TA = class(TInterfacedObject, IDisp)
+  end;
+
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+=~ p.dpr(7) E2205 Interface type required
+!! p.dpr(7) E2291
+
+### c14_disp_iface_ancestor
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  IFoo = interface(IDisp)
+  end;
+
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+=~ p.dpr(7) E2205 Interface type required
+
+### c14_disp_with_ancestor
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface(IDispatch)
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+
+begin
+end.
+=~ p.dpr(3) E2228 A dispinterface type cannot have an ancestor interface
+
+### c14_disp_inherited_members
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure Bar; dispid 2;
+  end;
+var D: IDisp; N: Integer;
+begin
+  D.GetTypeInfoCount(N);
+  D._AddRef;
+  D.NoSuchMember;
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+=~ p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
+!! p.dpr(9) E2033
+
+### c14_disp_property_readonly_order
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    property X: Integer dispid 1 readonly;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 ';' expected but identifier 'readonly' found
+== p.dpr(6) E2029 Type expected but 'END' found
+== p.dpr(5) H2219 Private symbol 'readonly' declared but never used
+
+### c14_disp_property_read
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function GetX: Integer;
+    property X: Integer read GetX;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2231 'read' directive not allowed in dispinterface type
+
+### c14_impl_param_mode
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure B(const S: string);
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure B(S: string);
+  end;
+procedure TA.B(S: string); begin end;
+
+begin
+end.
+=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.B
+
+### c14_impl_calling_conv
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure S; stdcall;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure S;
+  end;
+procedure TA.S; begin end;
+
+begin
+end.
+=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.S
+
+### c14_impl_result_type
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A(X: Integer): Integer;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A(X: Integer): Int64;
+  end;
+function TA.A(X: Integer): Int64; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impl_proc_vs_func
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A: Integer;
+  end;
+function TA.A: Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impl_class_first_must_be_class
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TA = class(IA)
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2021 Class type required
+
+### c14_impl_cardinal_not_hresult
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A: HRESULT;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A: Cardinal;
+  end;
+function TA.A: Cardinal; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_res_no_target
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure IFoo.A = Nope;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2003 Undeclared identifier: 'Nope'
+!! p.dpr(7) E2003
+
+### c14_res_wrong_kind
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A: Integer;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A2: Integer;
+    procedure IFoo.A = A2;
+  end;
+function TA.A2: Integer; begin Result := 0; end;
+
+begin
+end.
+=~ p.dpr(8) E2211 Declaration of 'A' differs from declaration in interface 'IFoo'
+
+### c14_res_signature_mismatch_only
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A(X: Integer);
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure A2(X: string);
+    procedure IFoo.A = A2;
+  end;
+procedure TA.A2(X: string); begin end;
+
+begin
+end.
+=~ p.dpr(6) E2003 Undeclared identifier: 'A2'
+
+### c14_res_duplicate
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure A2;
+    procedure A3;
+    procedure IFoo.A = A2;
+    procedure IFoo.A = A3;
+  end;
+procedure TA.A2; begin end;
+procedure TA.A3; begin end;
+
+begin
+end.
+=~ p.dpr(10) E2004 Identifier redeclared: 'A'
+
+### c14_res_in_record
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TR = record
+    procedure A2;
+    procedure IFoo.A = A2;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2003 Undeclared identifier: 'IFoo'
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TR.A2'
+
+### c14_impls_wrong_type
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FI: Integer;
+    property I: Integer read FI implements IFoo;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2259 Implements clause only allowed for properties of class or interface type
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impls_class_not_implementing
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TImpl = class(TInterfacedObject)
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FD: TImpl;
+    property D: TImpl read FD implements IFoo;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impls_array_prop
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function GetI(N: Integer): IFoo;
+    property I[N: Integer]: IFoo read GetI implements IFoo;
+  end;
+function TA.GetI(N: Integer): IFoo; begin Result := nil; end;
+
+begin
+end.
+=~ p.dpr(8) E2259 Implements clause only allowed for properties of class or interface type
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impls_with_resolution
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FI: IFoo;
+    property I: IFoo read FI implements IFoo;
+    procedure A2;
+    procedure IFoo.A = A2;
+  end;
+procedure TA.A2; begin end;
+
+begin
+end.
+=~ p.dpr(11) E2264 Cannot have method resolutions for interface 'IFoo'
+== p.dpr(6) E2264 Cannot have method resolutions for interface 'IFoo'
+
+### c14_impls_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure A;
+  end;
+  IB = interface
+    procedure B;
+  end;
+  TA = class(TInterfacedObject, IA, IB)
+    FI: TObject;
+    property I: TObject read FI implements IA, IB;
+  end;
+
+begin
+end.
+=~ p.dpr(9) E2291 Missing implementation of interface method IB.B
+=~ p.dpr(9) E2291 Missing implementation of interface method IA.A
+
+### c14_impls_missing_iface
+@@ p.dpr
+program prg;
+type
+  TA = class(TInterfacedObject)
+    FI: TObject;
+    property I: TObject read FI implements;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Identifier expected but ';' found
+
+### c14_impls_not_iface
+@@ p.dpr
+program prg;
+type
+  TA = class(TInterfacedObject)
+    FI: TObject;
+    property I: TObject read FI implements TObject;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2205 Interface type required
+
+### c14_impls_record
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TR = record
+    FI: IFoo;
+    property I: IFoo read FI implements IFoo;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2258 Implements clause only allowed within class types
+
+### c14_as_iface_class_no_ifaces
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+  TPlain = class
+  end;
+var
+  A: TPlain;
+  I: IFoo;
+begin
+  I := A as IFoo;
+end.
+=~ p.dpr(12) E2015 Operator not applicable to this operand type
+
+### c14_as_non_interface_non_class
+@@ p.dpr
+program prg;
+var
+  I: IInterface;
+  N: Integer;
+begin
+  N := I as Integer;
+end.
+=~ p.dpr(6) E2015 Operator not applicable to this operand type
+
+### c14_iface_compare
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+var
+  A, B: IA;
+begin
+  if A = B then;
+  if A < B then;
+end.
+=~ p.dpr(9) E2008 Incompatible types
+
+### c14_iprop_field_accessor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2168 Field or method identifier expected
+!! p.dpr(5) E2003
+
+### c14_iprop_stored
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX stored False;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2207 'stored' clause not allowed in interface type
+
+### c14_iprop_index
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX(I: Integer): Integer;
+    property X: Integer index 1 read GetX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2207 'index' clause not allowed in interface type
+
+### c14_iprop_default_value
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX default 1;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2207 'default' clause not allowed in interface type
+
+### c14_iprop_untyped
+@@ p.dpr
+program prg;
+type
+  IBase = interface
+    function GetX: Integer;
+    property X: Integer read GetX;
+  end;
+  IDer = interface(IBase)
+    property X;
+  end;
+
+begin
+end.
+=~ p.dpr(8) E2206 Property overrides not allowed in interface type
+== p.dpr(9) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### c14_iprop_untyped_new
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    property X;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2147 Property 'X' does not exist in base class
+
+### c14_iprop_accessor_later
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    property X: Integer read GetX;
+    function GetX: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2168 Field or method identifier expected
+
+### c14_iprop_implements
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX implements IFoo;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2258 Implements clause only allowed within class types
+
+### c14_vis_iface_field_after_method
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure P;
+    F: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2070 Unknown directive: 'F'
+!! p.dpr(5) E2209
+
+### v15_published_automated_public_like
+@@ p.dpr
+program prg;
+uses UA;
+var A: TA;
+begin
+  A := TA.Create;
+  A.Auto;
+  A.Pub;
+end.
+@@ UA.pas
+unit UA;
+interface
+type
+  TA = class
+  automated
+    procedure Auto;
+  public
+    procedure Pub;
+  end;
+implementation
+procedure TA.Auto; begin end;
+procedure TA.Pub; begin end;
+end.
+=~ UA.pas(5) W1000 Symbol 'AUTOMATED' is deprecated
+
+### s16_semi_class_body
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;;
+  end;
+procedure TA.M; begin end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but ';' found
+
+### s16_semi_class_between_fields
+@@ p.dpr
+program prg;
+type
+  TA = class
+    A: Integer;;
+    B: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but ';' found
+
+### s16_semi_interface_body
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure M;;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but ';' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### s16_semi_after_type_decl
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;;
+  TB = class
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 Declaration expected but ';' found
+== p.dpr(6) E2029 '.' expected but ';' found
+!! p.dpr(5) E2029
+
+### s16_semi_impl_between_routines
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+    procedure N;
+  end;
+procedure TA.M; begin end;;
+procedure TA.N; begin end;
+
+begin
+end.
+=~ p.dpr(7) E2029 Declaration expected but ';' found
+
+### s16_semi_after_header
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+  end;
+procedure TA.M;; begin end;
+
+begin
+end.
+=~ p.dpr(6) E2029 Declaration expected but ';' found
+
+### s16_semi_property_double
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX;;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 'END' expected but ';' found
+
+### s16_semi_visibility_after
+@@ p.dpr
+program prg;
+type
+  TA = class
+  public;
+    A: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 'END' expected but ';' found
+
+### s16_semi_message_directive
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H(var M: TMsg); message 5;;
+  end;
+procedure TA.H(var M: TMsg); begin end;
+
+begin
+end.
+=~ p.dpr(5) E2029 'END' expected but ';' found
+
+### s16_class_end_missing_semi
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end
+  TB = class
+  end;
+
+begin
+end.
+=~ p.dpr(5) E1030 Invalid compiler directive: 'TB'
+== p.dpr(6) E2029 '.' expected but ';' found
+!! p.dpr(5) E2029
+
+### s16_class_missing_end
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M;
+  TB = class
+  end;
+procedure TA.M; begin end;
+
+begin
+end.
+=~ p.dpr(5) E2169 Field definition not allowed after methods or properties
+== p.dpr(7) E2003 Undeclared identifier: 'TA'
+== p.dpr(7) E2029 '.' expected but ';' found
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
+!! p.dpr(5) E2029
+
+### s16_interface_missing_end
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure M;
+  IB = interface
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2070 Unknown directive: 'IB'
+!! p.dpr(5) E2029
+
+### s16_property_missing_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2147 Property 'X' does not exist in base class
+
+### s16_property_colon_no_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: read FX;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2005 'Read' is not a type identifier
+== p.dpr(6) E2029 Type expected but 'END' found
+!! p.dpr(5) E2004
+!! p.dpr(5) E2029
+!! p.dpr(5) E2169
+
+### s16_param_list_empty_parens_ok
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M();
+    function F(): Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.F'
+
+### s16_param_semicolon_trailing
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure M(A: Integer;);
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2029 Identifier expected but ')' found
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
+
+### s16_strict_alone_end
+@@ p.dpr
+program prg;
+type
+  TA = class
+  strict
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2375 PRIVATE or PROTECTED expected
+== p.dpr(7) E2029 ';' expected but 'BEGIN' found
+!! p.dpr(5) E2029
+
+### s16_strict_then_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+  strict A: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+!! p.dpr(4) E2029
+
+### s16_class_class_class
+@@ p.dpr
+program prg;
+type
+  TA = class class
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2123 PROCEDURE, FUNCTION, PROPERTY, or VAR expected
+!! p.dpr(3) E2029
+
+### s16_constructor_with_result
+@@ p.dpr
+program prg;
+type
+  TA = class
+    constructor Create: TA;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2025 Procedure cannot have a result type
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.Create'
+
+### s16_destructor_with_result
+@@ p.dpr
+program prg;
+type
+  TA = class
+    destructor Destroy: Integer;
+  end;
+
+begin
+end.
+=~ p.dpr(4) E2025 Procedure cannot have a result type
+== p.dpr(4) W1010 Method 'Destroy' hides virtual method of base type 'TObject'
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.Destroy'
+
+### s16_property_index_no_value
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function G(I: Integer): Integer;
+    property X: Integer index read G;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2026 Constant expression expected
+== p.dpr(6) E2029 Type expected but 'END' found
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.G'
+!! p.dpr(5) E2004
+!! p.dpr(5) E2029
+!! p.dpr(5) E2169
+
+### s16_implements_no_name
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TA = class(TInterfacedObject, IA)
+    FI: IA;
+    property I: IA read FI implements;
+  end;
+
+begin
+end.
+=~ p.dpr(7) E2029 Identifier expected but ';' found
+
+### s16_resolution_missing_eq
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IA)
+    procedure A2;
+    procedure IA.A A2;
+  end;
+
+begin
+end.
+== p.dpr(8) E2029 '=' expected but identifier 'A2' found
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.A2'
+!! p.dpr(6) E2291
+
+### s16_default_value_missing
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Expression expected but ';' found
+!! p.dpr(5) E2132
+
+### s16_stored_missing
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX stored;
+  end;
+
+begin
+end.
+=~ p.dpr(5) E2029 Expression expected but ';' found
+
+### s16_read_missing_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2168 Field or method identifier expected
+
+### s16_write_missing_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX write;
+  end;
+
+begin
+end.
+=~ p.dpr(6) E2168 Field or method identifier expected

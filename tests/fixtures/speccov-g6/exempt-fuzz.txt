@@ -1,0 +1,19 @@
+; Known defects SpecCov_g6_Fuzz meets in its mutants (format: SpecCovKit). A
+; tree checker finding containing <needle> counts against <key>; every key must
+; still be hit, so a fix deletes its line here. The note names the g6 finding.
+g6-01 | I6.aux: a program's Aux | g6 finding B07
+g6-02 | I2.order: empty InterfaceSec | g6 finding B07
+g6-03 | I2.order: empty ImplementationSec | g6 finding B07
+g6-04 | child 5 of AsmStmt | g6 finding B07
+g6-05 | of AsmStmt) | g6 finding B07
+g6-06 | owns `<asm>` | g6 finding B07
+g6-07 | I3.orphan | g6 finding B07
+g6-08 | HelperType owns 0 token(s) of `end` | g6 finding B03
+g6-09 | RecordType owns 0 token(s) of `end` | g6 finding B02
+g6-10 | InterfaceType owns `var` | g6 finding B04
+g6-11 | InterfaceType owns `,` | g6 finding B08
+g6-19 | InlineConst owns | g6 finding B05
+g6-20 | RoutineBody owns `;` at its head | g6 finding B06
+g6-21 | I6.flags: VarSec carries nfThreadvar | g6 finding B04 (a threadvar inside an interface body)
+g6-22 | I5.own: Ident owns 0 token(s) of `<ident> | g6 finding B07 (a stray `asm` swallows the statements after it)
+g6-23 | I5.own: Member owns 0 token(s) of `.` | g6 finding B07 (a stray `asm` swallows the statements after it)

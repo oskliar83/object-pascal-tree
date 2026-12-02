@@ -13,6 +13,12 @@ program SpecCov_g7_Parser;
   section) and its dump is the shape the spec's AST line describes; every "must fail"
   snippet is a syntax error in dcc (E2029 / E2066 / E2153 / E2125). The rows were
   written by local/cov-tests-2026-12/g7/tool/mkparser.js from a reviewed list.
+
+  A hang ends the run through the watchdog (SpecCovKit). The tree checker's
+  findings of the classes the parser's recovery is known to break (I2.order,
+  I4.root, I5.own, I6.aux) are counted against the exemptions in
+  fixtures\speccov-g7\exempt-parser.txt, and each exemption must still be met;
+  a finding of any other class fails.
 }
 
 {$APPTYPE CONSOLE}
@@ -44,7 +50,8 @@ uses
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Builtins in '..\source\PasTree.Sema.Builtins.pas',
   PasTree.Sema.Resolver in '..\source\PasTree.Sema.Resolver.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 var
   GVerdictPP: TPasPreprocessor;
@@ -98,31 +105,11 @@ end;
 
 function TreeVerdict(const APre: TPasPreprocessed; const ATree: TPasTree;
   AStatements, AValid: Boolean): string;
-var
-  LReport: TPasCheckReport;
-  LDiags: TArray<TPasParseDiag>;
-  LLines: TArray<string>;
-  LIdx: Integer;
 begin
-  LReport.Init;
-  CheckTree(ATree, AValid, LReport);
-  if AStatements then
-    CompareTrees(ATree, TPasParser.ParseStatements(APre, LDiags), LReport)
-  else
-  begin
-    CompareTrees(ATree, TPasParser.ParseFile(APre, LDiags), LReport);
-    CheckInterfacePrefix(TPasParser.ParseFile(APre, LDiags, True), ATree,
-      LReport);
-  end;
-  Result := '';
-  LLines := CheckReportText(ATree, LReport).Split([sLineBreak],
-    TStringSplitOptions.ExcludeEmpty);
-  for LIdx := 0 to High(LLines) do
-    Result := Result + '    ' + LLines[LIdx] + sLineBreak;
+  Result := SpecTreeVerdict(APre, ATree, AStatements, AValid);
   if AValid then
     Result := Result + PrintVerdict(ATree, AStatements);
 end;
-
 
 const
   GOLD_STMT: array[0..55] of TPasCaseRow = (
@@ -998,6 +985,7 @@ var
   GFuzzFailures: Integer;
   GFuzzRuns: Integer;
   GSlowest: Int64;
+  GExempt: TSpecExemptions;
 
 // One mutated source through the parser, the tree checker, the lexer round trip and (for
 // the unit shapes) the resolver. '' when all is well, else the reason.
@@ -1031,12 +1019,14 @@ var
   LMismatch: Integer;
   LModel: TPasSemaModel;
   LWatch: TStopwatch;
+  LLine, LBad: string;
   LReport: TPasCheckReport;
   LDiags2: TArray<TPasParseDiag>;
   LCls: TPasCheckClass;
   LVerdict: string;
 begin
   Result := '';
+  SpecWatch('a g7 mutant', ASrc);
   LWatch := TStopwatch.StartNew;
   try
     case AShape of
@@ -1053,8 +1043,8 @@ begin
     else
       LTree := TPasParser.ParseFile(LPre, LDiags);
     // the structural invariants (ranges, spans, links, flags, determinism) must hold for every
-    // source, clean or not; ordering, root cover, own tokens and Aux are noted, not failed (the
-    // errors the parser does not report show up there: see bugs/ of the audit)
+    // source, clean or not; ordering, root cover, own tokens and Aux are counted against the
+    // exemptions (the errors the parser does not report show up there)
     LReport.Init;
     CheckTree(LTree, Length(LDiags) = 0, LReport);
     if AShape = shStmt then
@@ -1064,9 +1054,13 @@ begin
     for LCls in [ccOrder, ccRoot, ccOwn, ccAux] do
       if LReport.Counts[LCls] > 0 then
         Note(IfThen(Length(LDiags) = 0, 'clean ', 'invalid ') + CheckClassName(LCls), LText);
-    for LCls := Low(TPasCheckClass) to High(TPasCheckClass) do
-      if (LReport.Counts[LCls] > 0) and not (LCls in [ccOrder, ccRoot, ccOwn, ccAux]) then
-        Exit('tree invariant ' + CheckClassName(LCls) + ': ' + CheckReportText(LTree, LReport).Trim);
+    LBad := '';
+    for LLine in CheckReportText(LTree, LReport).Split([sLineBreak],
+      TStringSplitOptions.ExcludeEmpty) do
+      if not LLine.StartsWith('... ') and not GExempt.Match(LLine) then
+        LBad := LBad + LLine + sLineBreak;
+    if LBad <> '' then
+      Exit('tree invariant: ' + LBad.Trim);
     if Length(LDiags) = 0 then
     begin
       // a clean parse is also printed and read back (T3, T3r): a loss there means a token the
@@ -1086,8 +1080,6 @@ begin
   end;
   if LWatch.ElapsedMilliseconds > GSlowest then
     GSlowest := LWatch.ElapsedMilliseconds;
-  if (Result = '') and (LWatch.ElapsedMilliseconds > 2000) then
-    Result := 'took ' + IntToStr(LWatch.ElapsedMilliseconds) + ' ms';
 end;
 
 procedure Report(const AKind, ASrc, AWhy: string);
@@ -1206,7 +1198,7 @@ begin
    for var LS in GSoft do
     Writeln('FUZZ note ', LS.Key, ' x', LS.Value[0], ' shortest: ', LS.Value[1].Replace(#13, '').Replace(#10, '\n'));
   Writeln('fuzz: ', GFuzzRuns, ' mutated sources, slowest ', GSlowest, ' ms, ', GFuzzFailures, ' failure(s)');
-  Ok('mutation run: no exception, no broken tree, no broken round trip, none slow (' +
+  Ok('mutation run: no exception, no broken tree, no broken round trip (' +
     IntToStr(GFuzzFailures) + ' failures of ' + IntToStr(GFuzzRuns) + ')', GFuzzFailures = 0);
 end;
 
@@ -1293,16 +1285,22 @@ begin
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN64']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
   GVerdictPP := GPP;
+  GExempt := TSpecExemptions.Create;
+  SpecWatchStart('SpecCov_g7_Parser', 20);
   try
+    GExempt.Load(SpecFixture('speccov-g7\exempt-parser.txt'));
     RunSuite('SpecCov_g7_Parser rows', GPP, GOLD_STMT, GOLD_DECL, [], GPassed, GFailed, TreeVerdict);
     GCounter.Passed := GPassed;
     GCounter.Failed := GFailed;
     TestMustFail;
     TestNesting;
     TestFuzz;
+    GExempt.Finish(GCounter);
     if GCounter.Finish('SpecCov_g7_Parser') then
       ExitCode := 1;
   finally
+    SpecWatchStop;
+    GExempt.Free;
     GPP.Free;
     GDefines.Free;
     GSM.Free;

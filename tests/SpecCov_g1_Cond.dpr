@@ -39,7 +39,8 @@ uses
   PasTree.Sema.Diagnostics,
   PasTree.Sema.Model,
   PasTree.Sema.Project,
-  PasTree.TestKit;
+  PasTree.TestKit,
+  SpecCovKit;
 
 type
   TRow = record
@@ -187,7 +188,8 @@ begin
 end;
 
 // A row's assertion in one layer. A layer the row lists in `known:` is a
-// documented gap (docscoverage.md or a filed bug, localcov-tests-2026-12\n// g1ugs): it must still FAIL - when it starts to pass, the tag has to go.
+// documented gap (docs\coverage.md or a filed g1 bug): it must still FAIL -
+// when it starts to pass, the tag has to go.
 procedure Check(const ARow: TRow; const ALayer, AText: string; ACond: Boolean);
 begin
   if (' ' + ARow.Known + ' ').Contains(' ' + ALayer + ' ') then
@@ -254,10 +256,7 @@ var
   LName: string;
   LSet: TList<Integer>;
 begin
-  LDir := TPath.Combine(TPath.GetTempPath, 'pastree_speccov_g1_cond');
-  if TDirectory.Exists(LDir) then
-    TDirectory.Delete(LDir, True);
-  TDirectory.CreateDirectory(LDir);
+  LDir := SpecTempDir('g1cond');
   for LIdx := 0 to High(GRows) do
     if GRows[LIdx].Kind = '' then
     TFile.WriteAllText(TPath.Combine(LDir, Format('R%d.pas', [LIdx])),
@@ -356,9 +355,7 @@ var
   LCodes, LWant: TList<string>;
   LGot, LExp, LCode: string;
 begin
-  LRoot := TPath.Combine(TPath.GetTempPath, 'pastree_speccov_g1_struct');
-  if TDirectory.Exists(LRoot) then
-    TDirectory.Delete(LRoot, True);
+  LRoot := SpecTempDir('g1struct');
   for LIdx := 0 to High(GRows) do
   begin
     LRow := GRows[LIdx];
@@ -417,8 +414,7 @@ begin
       LWant.Free;
     end;
   end;
-  if TDirectory.Exists(LRoot) then
-    TDirectory.Delete(LRoot, True);
+  SpecRemoveDir(LRoot);
 end;
 
 var
@@ -427,11 +423,11 @@ var
   GPP: TPasPreprocessor;
 begin
   GCounter.Init;
-  LoadRows('fixtures\speccov-g1\cond.txt');
-  LoadRows('fixtures\speccov-g1\expr.txt');
-  LoadRows('fixtures\speccov-g1\lex.txt');
-  LoadRows('fixtures\speccov-g1\struct.txt');
-  LoadRows('fixtures\speccov-g1\dir.txt');
+  LoadRows(SpecFixture('speccov-g1\cond.txt'));
+  LoadRows(SpecFixture('speccov-g1\expr.txt'));
+  LoadRows(SpecFixture('speccov-g1\lex.txt'));
+  LoadRows(SpecFixture('speccov-g1\struct.txt'));
+  LoadRows(SpecFixture('speccov-g1\dir.txt'));
   GSM := TPasSourceManager.Create([]);
   GDefines := CreatePlatformDefines(pfWin64);
   GPP := TPasPreprocessor.Create(GSM, GDefines);

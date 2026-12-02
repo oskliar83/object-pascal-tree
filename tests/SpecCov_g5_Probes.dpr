@@ -7,7 +7,8 @@ program SpecCov_g5_Probes;
   each probe). A probe passes when a full analysis reports, for the codes it
   tracks, exactly the (file, line, code) rows dcc printed. Every error code
   is tracked; of the warnings and hints only the set in DEFAULT_CODES, or the
-  header word codes=A,B of a probe. Format as DeclWarnSmoke's fixture.
+  header word codes=A,B of a probe. Format and known rows: SpecCovKit;
+  known.txt holds the probes of filed defects.
 }
 
 {$APPTYPE CONSOLE}
@@ -30,7 +31,8 @@ uses
   PasTree.Sema.Diagnostics in '..\source\PasTree.Sema.Diagnostics.pas',
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 type
   TProbe = record
@@ -39,6 +41,7 @@ type
     Codes: string;                          // ' W1000 H2219 ' tracked beyond E
     Files: TArray<TPair<string, string>>;   // name, text; the first is the root
     Rows: TArray<string>;                   // `file(line) code`
+    Missed, Extra: TArray<string>;          // the known rows, keyed so
   end;
 
 const
@@ -53,80 +56,41 @@ var
 
 procedure LoadProbes(const AFile: string);
 var
-  LLine, LText, LFileName, LHead, LWord: string;
-  LCur: Integer;
-
-  procedure CloseFile;
+  LSpec: TArray<TSpecProbe>;
+  LIdx: Integer;
+  LCodes: string;
+begin
+  LSpec := nil;
+  SpecLoadProbes(AFile, LSpec);
+  for LIdx := 0 to High(LSpec) do
   begin
-    if (LCur >= 0) and (LFileName <> '') then
-      GProbes[LCur].Files := GProbes[LCur].Files +
-        [TPair<string, string>.Create(LFileName, LText)];
-    LFileName := '';
-    LText := '';
+    SetLength(GProbes, Length(GProbes) + 1);
+    with GProbes[High(GProbes)] do
+    begin
+      Name := LSpec[LIdx].Name;
+      All := LSpec[LIdx].HasWord('all');
+      LCodes := LSpec[LIdx].WordValue('codes');
+      if LCodes <> '' then
+        Codes := ' ' + LCodes.Replace(',', ' ') + ' '
+      else
+        Codes := DEFAULT_CODES;
+      Files := LSpec[LIdx].Files;
+      // every row dcc printed (known missed ones too), in dcc's order, not
+      // sorted: Expected takes the FIRST error dcc printed
+      Rows := nil;
+      for var LRow in LSpec[LIdx].Dcc do
+        Rows := Rows + [SpecRowKey(LRow)];
+      Missed := SpecKeys(LSpec[LIdx].Missed);
+      Extra := SpecKeys(LSpec[LIdx].Extra);
+    end;
   end;
-
-begin
-  LCur := -1;
-  LFileName := '';
-  LText := '';
-  for LLine in TFile.ReadAllText(AFile).Replace(#13#10, #10).Split([#10]) do
-  begin
-    if LLine.StartsWith('### ') then
-    begin
-      CloseFile;
-      SetLength(GProbes, Length(GProbes) + 1);
-      LCur := High(GProbes);
-      GProbes[LCur].Codes := DEFAULT_CODES;
-      LHead := Copy(LLine, 5, MaxInt).Trim;
-      GProbes[LCur].Name := LHead.Split([' '])[0];
-      for LWord in LHead.Split([' ']) do
-      begin
-        if LWord = 'all' then
-          GProbes[LCur].All := True;
-        if LWord.StartsWith('codes=') then
-          GProbes[LCur].Codes := ' ' + Copy(LWord, 7, MaxInt).Replace(',', ' ')
-            + ' ';
-      end;
-    end
-    else if LLine.StartsWith('@@ ') then
-    begin
-      CloseFile;
-      LFileName := Copy(LLine, 4, MaxInt).Trim;
-    end
-    else if LLine.StartsWith('== ') then
-    begin
-      CloseFile;
-      if LCur >= 0 then
-        GProbes[LCur].Rows := GProbes[LCur].Rows +
-          [string.Join(' ', Copy(LLine, 4, MaxInt).Split([' ']), 0, 2)];
-    end
-    else if LFileName <> '' then
-      LText := LText + LLine + #13#10;
-  end;
-  CloseFile;
-end;
-
-procedure WriteProbe(const AProbe: TProbe; const ADir: string);
-var
-  LPair: TPair<string, string>;
-begin
-  for LPair in AProbe.Files do
-    TFile.WriteAllText(TPath.Combine(ADir, LPair.Key), LPair.Value,
-      TEncoding.ANSI);
-end;
-
-function StudioRoot: string;
-begin
-  Result := ExcludeTrailingPathDelimiter(GetEnvironmentVariable('BDS'));
-  if Result = '' then
-    Result := 'C:\Program Files (x86)\Embarcadero\Studio\37.0';
 end;
 
 // The library the probes see: the Studio's win64 .dcu directory, as a host
 // reads it (System, SysUtils, Classes ... with no source).
 function LibDirs: TArray<string>;
 begin
-  Result := [StudioRoot + '\lib\win64\release'];
+  Result := [SpecStudioRoot + '\lib\win64\release'];
 end;
 
 function Tracked(const AProbe: TProbe; const ACode: string): Boolean;
@@ -267,31 +231,19 @@ begin
   TArray.Sort<string>(Result);
 end;
 
-function Diff(const A, B: TArray<string>): string;
-var
-  LRow: string;
-begin
-  Result := '';
-  for LRow in A do
-    if not TArray.Contains<string>(B, LRow) then
-      Result := Result + #13#10'      only dcc: ' + LRow;
-  for LRow in B do
-    if not TArray.Contains<string>(A, LRow) then
-      Result := Result + #13#10'      only pastree: ' + LRow;
-end;
-
 procedure TestProbes;
 var
   LProbe: TProbe;
   LDir, LDiff: string;
   LProj: TPasSemaProject;
-  LExp: TArray<string>;
+  LExp, LAct, LKept: TArray<string>;
 begin
   for LProbe in GProbes do
   begin
-    LDir := TPath.Combine(GDir, LProbe.Name);
-    TDirectory.CreateDirectory(LDir);
-    WriteProbe(LProbe, LDir);
+    LDir := SpecFreshDir(GDir, LProbe.Name);
+    for var LPair in LProbe.Files do
+      TFile.WriteAllText(TPath.Combine(LDir, LPair.Key), LPair.Value,
+        TEncoding.ANSI);
     GProbeDir := LDir;
     LProj := TPasSemaProject.Create(pfWin64, [LDir] + LibDirs, []);
     try
@@ -307,8 +259,16 @@ begin
               Writeln('  DBG ', LProj.ModelFile(LId), ' ',
                 LProj.Model(LId).Diags[LIdx].Line, ' ',
                 LProj.Model(LId).Diags[LIdx].Code);
+      // judged over every row dcc printed; a known missed row is then taken
+      // out of what PasTree must give (SpecDiff holds it to stay missed)
       LExp := Expected(LProbe);
-      LDiff := Diff(LExp, Reduce(LProbe, ProjectRows(LProj, LProbe), LExp));
+      LAct := Reduce(LProbe, ProjectRows(LProj, LProbe), LExp);
+      LKept := nil;
+      for var LRow in LExp do
+        if not TArray.Contains<string>(LProbe.Missed, LRow) then
+          LKept := LKept + [LRow];
+      LExp := LKept;
+      LDiff := SpecDiff(LExp, LAct, LProbe.Missed, LProbe.Extra);
       GCounter.Ok(Format('%s: dcc''s %d row(s)%s', [LProbe.Name,
         Length(LExp), LDiff]), LDiff = '');
     finally
@@ -319,14 +279,12 @@ end;
 
 begin
   GCounter.Init;
-  GDir := TPath.Combine(TPath.GetTempPath, 'PasTreeSpecCovG5_' +
-    IntToStr(TThread.CurrentThread.ThreadID));
+  GDir := SpecTempDir('g5probes');
   try
     try
-      TDirectory.CreateDirectory(GDir);
-      LoadProbes(TPath.Combine(ExtractFilePath(ParamStr(0)),
-        '..\fixtures\speccov-g5\probes.txt'));
-      GCounter.Ok('the fixture holds the probes', Length(GProbes) >= 1);
+      LoadProbes(SpecFixture('speccov-g5\probes.txt'));
+      GCounter.Ok('the fixture holds the probes', Length(GProbes) >= 860);
+      LoadProbes(SpecFixture('speccov-g5\known.txt'));
       TestProbes;
     except
       on E: Exception do
@@ -336,11 +294,7 @@ begin
       end;
     end;
   finally
-    if TDirectory.Exists(GDir) then
-      try
-        TDirectory.Delete(GDir, True);
-      except
-      end;
+    SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g5_Probes') then
     ExitCode := 1;

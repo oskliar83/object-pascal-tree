@@ -18,7 +18,10 @@ program SpecCov_g2_Fuzz;
     - a seed cut before its final `.` is no program: at least one diagnostic.
 
   The oracle is the seed (valid by dcc) and the rule that a cut program is
-  invalid - not PasTree's own output on the mutant.
+  invalid - not PasTree's own output on the mutant. A checker finding of a
+  filed defect is counted against its exemption in
+  fixtures\speccov-g2\exempt-fuzz.txt (SpecCovKit), and each exemption must
+  still be met.
 }
 
 {$APPTYPE CONSOLE}
@@ -41,7 +44,8 @@ uses
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',
   PasTree.Parser in '..\source\PasTree.Parser.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 type
   TTok = record
@@ -51,14 +55,12 @@ type
 const
   STRAYS: array[0..15] of string = (';', ')', '(', 'begin', 'end', ':=', '..',
     '[', ']', '^', '@', 'is', 'in', 'type', 'const', '.');
-  WATCHDOG_MS = 20000;
 
 var
   GCounter: TPasSuiteCounter;
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;
-  GCur: string;          // the mutant being parsed, for the watchdog
-  GTick: Cardinal;
+  GExempt: TSpecExemptions;
   GFails: Integer;
   GMutants: Integer;
 
@@ -130,22 +132,6 @@ begin
   end;
 end;
 
-procedure WatchdogProc;
-begin
-  while True do
-  begin
-    Sleep(500);
-    if GetTickCount - GTick > WATCHDOG_MS then
-    begin
-      Writeln('HANG (over ', WATCHDOG_MS, ' ms) on the mutant:');
-      Writeln(GCur);
-      Writeln('=== SpecCov_g2_Fuzz: HUNG ===');
-      Flush(Output);
-      ExitProcess(3);
-    end;
-  end;
-end;
-
 // '' when the mutant satisfies the invariants, else the failure.
 function Judge(const AText: string; ACut: Boolean): string;
 var
@@ -157,8 +143,7 @@ var
   LIdx: Integer;
 begin
   Result := '';
-  GCur := AText;
-  GTick := GetTickCount;
+  SpecWatch('a g2 mutant', AText);
   try
     LPre := GPP.ProcessText('mut.pas', AText);
     LTree := TPasParser.ParseFile(LPre, LDiags);
@@ -167,14 +152,7 @@ begin
     LLines := CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty);
     for LIdx := 0 to High(LLines) do
-      // Known finding (local bug 01): a stray token ahead of `program`. Not
-      // judged here, so the rest of the head mutants still are.
-      // local bugs 02 (`program M;;`), 03 (inline `const X := 1`) and 04 (`procedure ; begin`
-      // as an anonymous method) and 12 (`procedure P; ;`) likewise.
-      if (Pos('I6.aux: a program''s Aux', LLines[LIdx]) = 0) and
-         (Pos('Program owns 2 token(s) of `;`', LLines[LIdx]) = 0) and
-         (Pos('InlineConst owns', LLines[LIdx]) = 0) and
-         (Pos('RoutineBody owns `;`', LLines[LIdx]) = 0) then
+      if not GExempt.Match(LLines[LIdx]) then
         Result := Result + '    ' + LLines[LIdx] + sLineBreak;
     LReport.Init;
     LTree2 := TPasParser.ParseFile(LPre, LDiags2);
@@ -266,8 +244,8 @@ begin
   try
     LName := '';
     LBody := '';
-    for LLine in TFile.ReadAllText(TPath.Combine(ExtractFilePath(ParamStr(0)),
-      '..\fixtures\speccov-g2\fuzzseeds.txt')).Replace(#13#10, #10).Split([#10]) do
+    for LLine in TFile.ReadAllText(SpecFixture('speccov-g2\fuzzseeds.txt'))
+      .Replace(#13#10, #10).Split([#10]) do
       if LLine.StartsWith('### ') then
       begin
         Flush1;
@@ -276,7 +254,7 @@ begin
       else
         LBody := LBody + LLine + #13#10;
     Flush1;
-    GCounter.Ok('the fixture holds the seeds', LSeeds.Count >= 10);
+    GCounter.Ok('the fixture holds the seeds', LSeeds.Count >= 19);
     for LPair in LSeeds do
     begin
       // The seed itself parses clean and passes the checker.
@@ -297,11 +275,13 @@ begin
   GCounter.Init;
   GSM := TPasSourceManager.Create([]);
   GPP := TPasPreprocessor.Create(GSM, TPasDefines.Create(['MSWINDOWS', 'WIN64']));
-  GTick := GetTickCount;
-  TThread.CreateAnonymousThread(WatchdogProc).Start;
+  GExempt := TSpecExemptions.Create;
+  SpecWatchStart('SpecCov_g2_Fuzz', 20);
   try
     try
+      GExempt.Load(SpecFixture('speccov-g2\exempt-fuzz.txt'));
       LoadAndRun;
+      GExempt.Finish(GCounter);
     except
       on E: Exception do
       begin
@@ -310,6 +290,8 @@ begin
       end;
     end;
   finally
+    SpecWatchStop;
+    GExempt.Free;
     GPP.Free;
     GSM.Free;
   end;

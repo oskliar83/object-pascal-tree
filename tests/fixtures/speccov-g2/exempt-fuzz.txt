@@ -1,0 +1,7 @@
+; Known defects SpecCov_g2_Fuzz meets (format: SpecCovKit). A checker finding
+; containing <needle> counts against <key>; every key must still be hit, so a
+; fix deletes its line here.
+g2-01 | I6.aux: a program's Aux | a stray token ahead of `program` (g2 bug 01)
+g2-02 | Program owns 2 token(s) of `;` | `program M;;` (g2 bug 02)
+g2-03 | InlineConst owns | inline `const X := 1` (g2 bug 03)
+g2-04 | RoutineBody owns `;` | `procedure ; begin` as an anonymous method, `procedure P; ;` (g2 bugs 04, 12)

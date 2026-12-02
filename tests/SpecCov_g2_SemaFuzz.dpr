@@ -31,7 +31,8 @@ uses
   PasTree.Sema.Diagnostics in '..\source\PasTree.Sema.Diagnostics.pas',
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 type
   TTok = record
@@ -40,13 +41,10 @@ type
 
 const
   STRAYS: array[0..5] of string = (';', ')', 'begin', 'end', ':=', '..');
-  WATCHDOG_MS = 30000;
 
 var
   GCounter: TPasSuiteCounter;
   GDir, GFile: string;
-  GCur: string;
-  GTick: Cardinal;
   GFails, GMutants: Integer;
 
 function IsWord(C: Char): Boolean;
@@ -117,22 +115,6 @@ begin
   end;
 end;
 
-procedure WatchdogProc;
-begin
-  while True do
-  begin
-    Sleep(500);
-    if GetTickCount - GTick > WATCHDOG_MS then
-    begin
-      Writeln('HANG (over ', WATCHDOG_MS, ' ms) on the mutant:');
-      Writeln(GCur);
-      Writeln('=== SpecCov_g2_SemaFuzz: HUNG ===');
-      Flush(Output);
-      ExitProcess(3);
-    end;
-  end;
-end;
-
 // '' when the mutant satisfies the invariants, else the failure.
 function Judge(const AText: string; ACut: Boolean): string;
 var
@@ -142,8 +124,7 @@ var
   LSink: Integer;
 begin
   Result := '';
-  GCur := AText;
-  GTick := GetTickCount;
+  SpecWatch('a g2 mutant through the analysis', AText);
   LCount := 0;
   try
     TFile.WriteAllText(GFile, AText, TEncoding.ANSI);
@@ -255,8 +236,8 @@ begin
   try
     LName := '';
     LBody := '';
-    for LLine in TFile.ReadAllText(TPath.Combine(ExtractFilePath(ParamStr(0)),
-      '..\fixtures\speccov-g2\fuzzseeds.txt')).Replace(#13#10, #10).Split([#10]) do
+    for LLine in TFile.ReadAllText(SpecFixture('speccov-g2\fuzzseeds.txt'))
+      .Replace(#13#10, #10).Split([#10]) do
       if LLine.StartsWith('### ') then
       begin
         Flush1;
@@ -265,7 +246,7 @@ begin
       else
         LBody := LBody + LLine + #13#10;
     Flush1;
-    GCounter.Ok('the fixture holds the seeds', LSeeds.Count >= 10);
+    GCounter.Ok('the fixture holds the seeds', LSeeds.Count >= 19);
     for LPair in LSeeds do
     begin
       GCounter.Ok(LPair.Key + ': the seed analyzes', Judge(LPair.Value, False) = '');
@@ -282,14 +263,11 @@ end;
 
 begin
   GCounter.Init;
-  GDir := TPath.Combine(TPath.GetTempPath, 'PasTreeSpecCovG2Fuzz_' +
-    IntToStr(GetCurrentProcessId));
+  GDir := SpecTempDir('g2semafuzz');
   GFile := TPath.Combine(GDir, 'M.dpr');
-  GTick := GetTickCount;
-  TThread.CreateAnonymousThread(WatchdogProc).Start;
+  SpecWatchStart('SpecCov_g2_SemaFuzz', 30);
   try
     try
-      TDirectory.CreateDirectory(GDir);
       LoadAndRun;
     except
       on E: Exception do
@@ -299,11 +277,8 @@ begin
       end;
     end;
   finally
-    if TDirectory.Exists(GDir) then
-      try
-        TDirectory.Delete(GDir, True);
-      except
-      end;
+    SpecWatchStop;
+    SpecRemoveDir(GDir);
   end;
   if GCounter.Finish('SpecCov_g2_SemaFuzz') then
     ExitCode := 1;

@@ -17,7 +17,10 @@ program SpecCov_g4_Parser;
     neither raise nor hang, keep the lexer's full-fidelity round trip and
     leave a tree the checker accepts.
   The seeds are the valid probes of fixtures\speccov-g4 (dcc 37.0 compiled
-  them) and the declaration rows above.
+  them) and the declaration rows above. A hang ends the run through the
+  watchdog (SpecCovKit); a checker finding of a filed defect is counted
+  against its exemption in fixtures\speccov-g4\exempt-parser.txt, and each
+  exemption must still be met.
 }
 
 {$APPTYPE CONSOLE}
@@ -41,35 +44,20 @@ uses
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',
   PasTree.Parser in '..\source\PasTree.Parser.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 {$I SpecCov_g4_Rows.inc}
 
 var
-  GProgress: Integer;      // bumped after every parse; the watchdog reads it
-  GCurrent: string;        // the source being parsed
+  GExempt: TSpecExemptions;
   FailCap: Integer = 5;    // failing mutants shown per case; -v: all
 
-{ The checker's verdict on a tree: '' when it holds. }
+{ The checker's verdict on a tree, '' when it holds (RunSuite's callback). }
 function TreeVerdict(const APre: TPasPreprocessed; const ATree: TPasTree;
   AStatements, AValid: Boolean): string;
-var
-  LReport: TPasCheckReport;
-  LDiags: TArray<TPasParseDiag>;
-  LLines: TArray<string>;
-  LIdx: Integer;
 begin
-  LReport.Init;
-  CheckTree(ATree, AValid, LReport);
-  if AStatements then
-    CompareTrees(ATree, TPasParser.ParseStatements(APre, LDiags), LReport)
-  else
-    CompareTrees(ATree, TPasParser.ParseFile(APre, LDiags), LReport);
-  Result := '';
-  LLines := CheckReportText(ATree, LReport).Split([sLineBreak],
-    TStringSplitOptions.ExcludeEmpty);
-  for LIdx := 0 to High(LLines) do
-    Result := Result + '    ' + LLines[LIdx] + sLineBreak;
+  Result := SpecTreeVerdict(APre, ATree, AStatements, AValid, False);
 end;
 
 { Cut offsets after each token of ASource: a run of letters, digits and
@@ -105,24 +93,15 @@ begin
   SetLength(Result, LCount);
 end;
 
-{ True when every violation line of a verdict is one of the findings filed
-  from this suite's own mutants (local/cov-tests-2026-12/g4/bugs, 05, 06,
-  07): they are PasTree defects, kept out of the green run until fixed.
-    - I5.own on a `;` the table does not cover: a stray `;` between
-      declarations is accepted (dcc: E2029 Declaration expected);
-    - I2.order on the empty sections of a lone `unit`;
-    - I3.orphan on an IntLit left behind by `procedure(I:)` recovery. }
+{ True when every violation line of a verdict falls under an exemption. }
 function OnlyFiled(const AVerdict: string): Boolean;
 var
   LLine: string;
 begin
   Result := True;
   for LLine in AVerdict.Split([sLineBreak], TStringSplitOptions.ExcludeEmpty) do
-    if not (((Pos('I5.own: ', LLine) > 0) and (Pos('`;`', LLine) > 0)) or
-       (Pos('I2.order: empty InterfaceSec', LLine) > 0) or
-       (Pos('I2.order: empty ImplementationSec', LLine) > 0) or
-       (Pos('I3.orphan: unreachable IntLit', LLine) > 0)) then
-      Exit(False);
+    if not GExempt.Match(LLine) then
+      Result := False;
 end;
 
 { Parses AText as a file; AMsg is '' when nothing went wrong. ADiags is the
@@ -138,21 +117,20 @@ var
 begin
   AMsg := '';
   ADiags := -1;
-  GCurrent := AText;
+  SpecWatch('a g4 mutant', AText);
   try
     if ARoundtrip and not RoundtripHolds(AText, LMismatch) then
       AMsg := 'lexer round trip breaks at offset ' + IntToStr(LMismatch);
     LPre := APP.ProcessText('m.pas', AText);
     LTree := TPasParser.ParseFile(LPre, LDiags);
     ADiags := Length(LDiags);
-    LVerdict := TreeVerdict(LPre, LTree, False, ADiags = 0);
+    LVerdict := SpecTreeVerdict(LPre, LTree, False, ADiags = 0, False);
     if (LVerdict <> '') and not OnlyFiled(LVerdict) then
       AMsg := AMsg + LVerdict;
   except
     on E: Exception do
       AMsg := AMsg + 'raised ' + E.ClassName + ': ' + E.Message;
   end;
-  Inc(GProgress);
 end;
 
 { ---- seeds ---- }
@@ -182,8 +160,8 @@ var
 begin
   LCount := 0;
   LCur := '';
-  for LFile in TDirectory.GetFiles(TPath.Combine(ExtractFilePath(ParamStr(0)),
-    '..\fixtures\speccov-g4'), '*.txt') do
+  // known.txt holds filed defects: not a valid seed
+  for LFile in SpecProbeFiles('speccov-g4', False) do
   begin
     LHasRows := False;
     LIn := False;
@@ -193,7 +171,7 @@ begin
         Flush
       else if LLine.StartsWith('@@ ') then
         LIn := True
-      else if LLine.StartsWith('== ') then
+      else if LLine.StartsWith('== ') or LLine.StartsWith('=~ ') then
         LHasRows := True
       else if LIn then
         LCur := LCur + LLine + #13#10;
@@ -411,44 +389,16 @@ begin
   ];
 end;
 
-{ ---- the watchdog: a parse that stops answering fails the run with the
-  source it is stuck on instead of hanging the build. ---- }
-
-procedure StartWatchdog;
-begin
-  TThread.CreateAnonymousThread(
-    procedure
-    var
-      LLast, LStuck: Integer;
-    begin
-      LLast := -1;
-      LStuck := 0;
-      while True do
-      begin
-        Sleep(1000);
-        if GProgress = LLast then
-          Inc(LStuck)
-        else
-          LStuck := 0;
-        LLast := GProgress;
-        if LStuck >= 60 then
-        begin
-          Writeln('FAIL: the parser has not answered for 60 s on:');
-          Writeln(GCurrent);
-          Writeln('=== SpecCov_g4_Parser: aborted ===');
-          ExitProcess(2);
-        end;
-      end;
-    end).Start;
-end;
-
 var
   GSM: TPasSourceManager;
   GDefines: TPasDefines;
   GPP: TPasPreprocessor;
   GPassed, GFailed, LD: Integer;
   LM: string;
+  LCounter: TPasSuiteCounter;
 begin
+  GExempt := TSpecExemptions.Create;
+  GExempt.Load(SpecFixture('speccov-g4\exempt-parser.txt'));
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN64']);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
@@ -463,7 +413,7 @@ begin
     end;
     AddSeedsFromRows;
     AddSeedsFromFixtures;
-    StartWatchdog;
+    SpecWatchStart('SpecCov_g4_Parser', 60);
     RunSuite('SpecCov_g4_Parser', GPP, G4_STMT_CASES, G4_DECL_CASES,
       BuildBrokenCases(GPP) + [
         FuzzCase('every proper prefix of a unit is rejected', GPP, fkTruncate),
@@ -471,9 +421,15 @@ begin
         FuzzCase('doubling one token breaks nothing', GPP, fkDouble),
         FuzzCase('swapping two tokens breaks nothing', GPP, fkSwap)],
       GPassed, GFailed, TreeVerdict);
+    SpecWatchStop;
+    LCounter.Init;
+    GExempt.Finish(LCounter);
+    if LCounter.Finish('SpecCov_g4_Parser exemptions') then
+      Inc(GFailed);
     if GFailed > 0 then
       ExitCode := 1;
   finally
+    GExempt.Free;
     GPP.Free;
     GDefines.Free;
     GSM.Free;

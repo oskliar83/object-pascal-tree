@@ -44,7 +44,8 @@ uses
   PasTree.Ast in '..\source\PasTree.Ast.pas',
   PasTree.Ast.Check in '..\source\PasTree.Ast.Check.pas',
   PasTree.Parser in '..\source\PasTree.Parser.pas',
-  PasTree.TestKit in 'PasTree.TestKit.pas';
+  PasTree.TestKit in 'PasTree.TestKit.pas',
+  SpecCovKit in 'SpecCovKit.pas';
 
 type
   TRow = record
@@ -59,29 +60,11 @@ var
   GCounter: TPasSuiteCounter;
   GRows: TList<TRow>;
 
+// The checker's verdict (SpecCovKit), as RunStmtCase / RunDeclCase take it.
 function TreeVerdict(const APre: TPasPreprocessed; const ATree: TPasTree;
   AStatements, AValid: Boolean): string;
-var
-  LReport: TPasCheckReport;
-  LDiags: TArray<TPasParseDiag>;
-  LLines: TArray<string>;
-  LIdx: Integer;
 begin
-  LReport.Init;
-  CheckTree(ATree, AValid, LReport);
-  if AStatements then
-    CompareTrees(ATree, TPasParser.ParseStatements(APre, LDiags), LReport)
-  else
-  begin
-    CompareTrees(ATree, TPasParser.ParseFile(APre, LDiags), LReport);
-    CheckInterfacePrefix(TPasParser.ParseFile(APre, LDiags, True), ATree,
-      LReport);
-  end;
-  Result := '';
-  LLines := CheckReportText(ATree, LReport).Split([sLineBreak],
-    TStringSplitOptions.ExcludeEmpty);
-  for LIdx := 0 to High(LLines) do
-    Result := Result + '    ' + LLines[LIdx] + sLineBreak;
+  Result := SpecTreeVerdict(APre, ATree, AStatements, AValid);
 end;
 
 procedure LoadRows(const AFile: string);
@@ -254,9 +237,8 @@ begin
   GRows := TList<TRow>.Create;
   try
     try
-      LoadRows(TPath.Combine(ExtractFilePath(ParamStr(0)),
-        '..\fixtures\speccov-g2\parserrows.txt'));
-      GCounter.Ok('the fixture holds the rows', GRows.Count >= 100);
+      LoadRows(SpecFixture('speccov-g2\parserrows.txt'));
+      GCounter.Ok('the fixture holds the rows', GRows.Count >= 290);
       if GetEnvironmentVariable('SPECCOV_DUMP') <> '' then
         Dump(GetEnvironmentVariable('SPECCOV_DUMP'))
       else

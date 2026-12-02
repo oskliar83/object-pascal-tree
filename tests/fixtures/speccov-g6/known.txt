@@ -1,0 +1,121 @@
+; g6: the probes of filed defects (left out of the regular fixture) with the rows dcc64 37.0 printed for them; read by SpecCov_g6_Sema.
+; `=~` is a row dcc prints that PasTree misses, `!!` a row PasTree gives that dcc
+; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
+; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
+; defect PasTree no longer shows.
+
+### b01_stray_semicolon_between_declarations
+@@ A.dpr
+program A;
+type
+  TA = class
+    procedure I;
+  end;
+procedure TA.I; begin end;
+;
+procedure G; begin end;;
+procedure H;
+; begin end;
+begin
+end.
+=~ A.dpr(7) E2029 Declaration expected but ';' found
+=~ A.dpr(8) E2029 Declaration expected but ';' found
+=~ A.dpr(10) E2029 Declaration expected but ';' found
+
+### b02_record_without_end
+@@ A.dpr
+program A;
+type
+  TRec = record ;
+begin
+end.
+=~ A.dpr(3) E2029 'END' expected but ';' found
+=~ A.dpr(4) E2029 'END' expected but 'BEGIN' found
+
+### b03_helper_without_end
+@@ A.dpr
+program A;
+type
+  TR = record end;
+  H = record helper for TR;
+begin
+end.
+=~ A.dpr(4) E2029 'END' expected but ';' found
+=~ A.dpr(5) E2029 ';' expected but 'BEGIN' found
+
+### b04_interface_var_threadvar_accepted
+@@ A.dpr
+program A;
+type
+  IFoo = interface var end;
+  IBar = interface threadvar end;
+begin
+end.
+=~ A.dpr(3) E2029 'END' expected but 'VAR' found
+== A.dpr(4) E2029 Identifier expected but 'END' found
+
+### b05_inline_const_colon_equals
+@@ A.dpr
+program A;
+begin
+  const V := 1;
+  const Z: Integer := 3;
+end.
+=~ A.dpr(3) E2029 '=' expected but ':=' found
+=~ A.dpr(4) E2029 '=' expected but ':=' found
+
+### b06_anon_method_semicolon_before_body
+@@ A.dpr
+program A;
+type R = reference to procedure;
+var X: R;
+begin
+  X := procedure; begin end;
+end.
+=~ A.dpr(5) E2029 Declaration expected but ';' found
+
+### b08_interface_two_ancestors
+@@ A.dpr
+program A;
+type
+  IA = interface end;
+  IB = interface end;
+  TE = interface (IA, IB) end;
+begin
+end.
+=~ A.dpr(5) E2029 ')' expected but ',' found
+
+### b09_interface_class_method
+@@ A.dpr
+program A;
+type
+  TA = interface
+    class procedure St; static;
+  end;
+  TB = interface
+    class constructor Create;
+  end;
+begin
+end.
+=~ A.dpr(4) E2029 'END' expected but 'CLASS' found
+=~ A.dpr(4) E2070 Unknown directive: 'static'
+=~ A.dpr(7) E2029 'END' expected but 'CLASS' found
+=~ A.dpr(7) E2003 Undeclared identifier: 'Create'
+
+### b10_visibility_then_semicolon
+@@ A.dpr
+program A;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure V; private;
+  end;
+  TC = class
+    procedure W; private;
+  end;
+begin
+end.
+=~ A.dpr(5) E2029 'END' expected but ';' found
+=~ A.dpr(8) E2029 'END' expected but ';' found
+=~ A.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
+=~ A.dpr(8) E2065 Unsatisfied forward or external declaration: 'TC.W'

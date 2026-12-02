@@ -36,7 +36,8 @@ uses
   PasTree.Sema.Diagnostics,
   PasTree.Sema.Model,
   PasTree.Sema.Project,
-  PasTree.TestKit;
+  PasTree.TestKit,
+  SpecCovKit;
 
 const
   SEEDS: array[0..15] of string = (
@@ -278,8 +279,7 @@ var
   LNo: Integer;
 begin
   GCounter.Init;
-  GWorkDir := TPath.Combine(TPath.GetTempPath, 'pastree_speccov_g1_fuzz');
-  TDirectory.CreateDirectory(GWorkDir);
+  GWorkDir := SpecTempDir('g1fuzz');
   GSM := TPasSourceManager.Create([]);
   GDefines := CreatePlatformDefines(pfWin64);
   GPP := TPasPreprocessor.Create(GSM, GDefines);
@@ -291,7 +291,7 @@ begin
     GDefines.Free;
     GSM.Free;
   end;
-  TDirectory.Delete(GWorkDir, True);
+  SpecRemoveDir(GWorkDir);
   Writeln(Format('mutants: %d', [GMutants]));
   if GCounter.Finish('SpecCov_g1_Fuzz') then
     ExitCode := 1;

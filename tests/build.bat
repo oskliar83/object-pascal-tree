@@ -1,8 +1,12 @@
 @echo off
 rem Build and run every smoke suite in this directory.
 rem
-rem   build.bat        the suites, without the slow spec coverage ones
-rem   build.bat full   everything (about 9 minutes more; see SUITES below)
+rem   build.bat        builds every suite, runs all but the slow spec coverage ones
+rem   build.bat full   builds and runs everything (about 9 minutes more)
+rem
+rem Any other argument is an error: a mistyped `ful` would run the quick set
+rem and print `all suites passed`. Every suite is compiled in both modes, so
+rem a slow suite that no longer compiles fails the quick build too.
 rem
 rem WHY THIS EXISTS. The suites were built by hand, with flags reconstructed
 rem from memory each time -- and three of them (UnitListSmoke, NavHistorySmoke,
@@ -48,32 +52,40 @@ rem The quick ones run always (about 30 s together). The slow ones - the big
 rem dcc probe sets, the fuzzers that go through the semantic pass, the huge
 rem inputs - take about 9 minutes and run only with `build.bat full` (also
 rem -full, /full, -testfull): run them before a release and after a change
-rem to the parser or the resolver.
+rem to the parser or the resolver. They are compiled always.
 set SUITES=%SUITES% SpecCov_g1_Cond SpecCov_g1_Lex SpecCov_g2_Parser SpecCov_g2_Fuzz SpecCov_g3_Sema SpecCov_g3_Parse SpecCov_g4_Parser SpecCov_g5_Mutants SpecCov_g6_Fuzz SpecCov_g7_Parser
+set SLOW=SpecCov_g1_Fuzz SpecCov_g2_Sema SpecCov_g2_SemaFuzz SpecCov_g2_Depth SpecCov_g4_Sema SpecCov_g5_Probes SpecCov_g6_Sema SpecCov_g7_Diag
 set FULL=
 for %%A in (%*) do (
-  if /i "%%~A"=="full" set FULL=1
-  if /i "%%~A"=="-full" set FULL=1
-  if /i "%%~A"=="/full" set FULL=1
-  if /i "%%~A"=="-testfull" set FULL=1
+  set ARGOK=
+  if /i "%%~A"=="full" set ARGOK=1
+  if /i "%%~A"=="-full" set ARGOK=1
+  if /i "%%~A"=="/full" set ARGOK=1
+  if /i "%%~A"=="-testfull" set ARGOK=1
+  if not defined ARGOK (
+    set BADARG=%%~A
+    goto :badarg
+  )
+  set FULL=1
 )
+set RUN=%SUITES%
 if defined FULL (
-  set SUITES=!SUITES! SpecCov_g1_Fuzz SpecCov_g2_Sema SpecCov_g2_SemaFuzz SpecCov_g2_Depth SpecCov_g4_Sema SpecCov_g5_Probes SpecCov_g6_Sema SpecCov_g7_Diag
-  echo === full mode: the slow spec coverage suites included ===
+  set RUN=!SUITES! !SLOW!
+  echo === full mode: the slow spec coverage suites run too ===
 )
 set DCU32=%~dp0..\out\dcu\win32
 if not exist out mkdir out
 if not exist "%DCU32%" mkdir "%DCU32%"
 
-echo === building %SUITES: =% ===
-for %%T in (%SUITES%) do (
+echo === building ===
+for %%T in (%SUITES% %SLOW%) do (
   dcc32 -B -Q -$Q+ -$R+ -U"%BDS%\lib\win32\release;..\source;..\demo;." -Eout -N0"%DCU32%" "%%T.dpr"
   if errorlevel 1 goto :fail
 )
 
 echo === running ===
 set FAILED=
-for %%T in (%SUITES%) do (
+for %%T in (!RUN!) do (
   echo --- %%T
   "out\%%T.exe"
   rem Not `if errorlevel 1`: a crash exits NEGATIVE (an access violation is
@@ -88,6 +100,10 @@ if not "!FAILED!"=="" (
 )
 echo all suites passed
 exit /b 0
+
+:badarg
+echo unknown argument: !BADARG! - the only one is full
+exit /b 2
 
 :fail
 echo.
