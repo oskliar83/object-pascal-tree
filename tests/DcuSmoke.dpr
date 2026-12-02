@@ -851,7 +851,8 @@ begin
     Ok(ATag + ': the compiled unit is in the closure', LMidFix >= 0);
     Ok(ATag + ': its model file is the .dcu',
       (LMidFix >= 0) and TPasSourceManager.IsDcuPath(GProj.ModelFile(LMidFix)));
-    Ok(ATag + ': the importer has no F1027', DiagCount(LMidUser, 'F1027') = 0);
+    Ok(ATag + ': the importer has no unit-not-found row',
+      (DiagCount(LMidUser, 'F2613') = 0) and (DiagCount(LMidUser, 'F1027') = 0));
     Ok(ATag + ': the importer has no E2003', DiagCount(LMidUser, 'E2003') = 0);
     Ok(ATag + ': default parameters satisfy the arity check',
       (DiagCount(LMidUser, 'E2034') = 0) and (DiagCount(LMidUser, 'E2035') = 0));
@@ -1091,7 +1092,7 @@ begin
     Analyze(['DcpFix2']);
     LUser := MidByName('dcpuser');
     Ok(ATag + ': linked through requires, every unit resolves',
-      (LUser >= 0) and (DiagCount(LUser, 'F1027') = 0) and
+      (LUser >= 0) and (DiagCount(LUser, 'F2613') = 0) and
       (DiagCount(LUser, 'E2003') = 0));
     if (LUser >= 0) and (Length(GProj.Model(LUser).Diags) > 0) then
       Writeln('  (', GProj.Model(LUser).Diags[0].Msg, ')');
@@ -1105,13 +1106,13 @@ begin
       (Length(GProj.Model(MidByName('dcpunitb')).Diags) = 0));
     Analyze(['DcpFix']);
     LUser := MidByName('dcpuser');
-    Ok(ATag + ': a package not linked leaves its unit F1027',
-      (DiagCount(LUser, 'F1027') = 1) and
-      DiagText(LUser, 'F1027').Contains('DcpUnitC'));
+    Ok(ATag + ': a package not linked leaves its unit F2613',
+      (DiagCount(LUser, 'F2613') = 1) and
+      DiagText(LUser, 'F2613').Contains('DcpUnitC'));
     Analyze([]);
     LUser := MidByName('dcpuser');
     Ok(ATag + ': no package linked, no .dcp read (dcc: F2613)',
-      DiagCount(LUser, 'F1027') = 3);
+      DiagCount(LUser, 'F2613') = 3);
   finally
     FreeAndNil(GProj);
   end;

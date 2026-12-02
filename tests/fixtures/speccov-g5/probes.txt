@@ -14823,3 +14823,245 @@ type
 begin
 end.
 == p.dpr(4) E2184 PUBLISHED section valid only in class types
+
+### c11_heritage_of_forward
+@@ p.dpr
+program prg;
+type
+  TFoo = class;
+  TBar = class(TFoo)
+  end;
+  TFoo = class
+  end;
+
+begin
+end.
+== p.dpr(4) E2086 Type 'TFoo' is not yet completely defined
+
+### c11_heritage_of_forward_empty
+@@ p.dpr
+program prg;
+type
+  TFoo = class;
+  TBar = class(TFoo);
+  TFoo = class
+  end;
+
+begin
+end.
+== p.dpr(4) E2086 Type 'TFoo' is not yet completely defined
+
+### c11_vis_strict_field_start
+@@ p.dpr
+program prg;
+type
+  TA = class
+    strict: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c11_vis_strict_after_public
+@@ p.dpr
+program prg;
+type
+  TA = class
+  public
+    strict: Integer;
+  end;
+
+begin
+end.
+== p.dpr(5) E2375 PRIVATE or PROTECTED expected
+== p.dpr(6) E2029 Type expected but 'END' found
+
+### c11_vis_strict_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    strict: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c11_vis_strict_object
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    strict: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### c12_inherited_unit_routine
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  inherited;
+end;
+
+begin
+end.
+== p.dpr(4) E2075 This form of method call only allowed in methods of derived types
+
+### c12_inherited_unit_routine_named
+@@ p.dpr
+program prg;
+procedure P;
+begin
+  inherited Foo;
+end;
+
+begin
+end.
+== p.dpr(4) E2075 This form of method call only allowed in methods of derived types
+
+### c12_inherited_in_program
+@@ p.dpr
+program prg;
+begin
+  inherited;
+end.
+== p.dpr(3) E2075 This form of method call only allowed in methods of derived types
+
+### c12_sealed_abstract
+@@ p.dpr
+program prg;
+type
+  TA = class abstract sealed
+  end;
+
+begin
+end.
+== p.dpr(3) E2383 ABSTRACT and SEALED cannot be used together
+== p.dpr(4) E2540 Cannot seal abstract type 'TA'
+
+### c12_abstract_sealed_order
+@@ p.dpr
+program prg;
+type
+  TA = class sealed abstract
+  end;
+
+begin
+end.
+== p.dpr(3) E2383 ABSTRACT and SEALED cannot be used together
+== p.dpr(4) E2540 Cannot seal abstract type 'TA'
+
+### c13_prop_unknown_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P: Integer read Nope;
+  end;
+
+begin
+end.
+== p.dpr(4) E2168 Field or method identifier expected
+
+### c13_prop_unknown_writer
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property P: Integer read FX write Nope;
+  end;
+
+begin
+end.
+== p.dpr(5) E2168 Field or method identifier expected
+
+### c14_iface_ancestor_forward
+@@ p.dpr
+program prg;
+type
+  IA = interface;
+  IB = interface(IA)
+  end;
+  IA = interface
+  end;
+
+begin
+end.
+== p.dpr(4) E2086 Type 'IA' is not yet completely defined
+
+### c14_iprop_field_accessor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2168 Field or method identifier expected
+
+### s16_strict_alone_end
+@@ p.dpr
+program prg;
+type
+  TA = class
+  strict
+  end;
+
+begin
+end.
+== p.dpr(5) E2375 PRIVATE or PROTECTED expected
+== p.dpr(7) E2029 ';' expected but 'BEGIN' found
+
+### s16_strict_then_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+  strict A: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2375 PRIVATE or PROTECTED expected
+== p.dpr(5) E2029 Type expected but 'END' found
+
+### s16_class_class_class
+@@ p.dpr
+program prg;
+type
+  TA = class class
+  end;
+
+begin
+end.
+== p.dpr(4) E2123 PROCEDURE, FUNCTION, PROPERTY, or VAR expected
+
+### s16_resolution_missing_eq
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IA)
+    procedure A2;
+    procedure IA.A A2;
+  end;
+
+begin
+end.
+== p.dpr(8) E2029 '=' expected but identifier 'A2' found
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.A2'

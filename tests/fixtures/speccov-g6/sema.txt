@@ -906,7 +906,7 @@ type
   T = packed type of TObject;
 begin
 end.
-=~ P.dpr(3) E2006 PACKED not allowed here
+== P.dpr(3) E2006 PACKED not allowed here
 !! P.dpr(3) E2029
 
 ### s1522_typeof_typeof
@@ -1728,7 +1728,6 @@ type
 begin
 end.
 == P.dpr(3) E2029 Identifier expected but 'ARRAY' found
-!! P.dpr(3) E2599
 
 ### s1532_class_helper_for_record
 @@ P.dpr
@@ -1775,8 +1774,7 @@ begin
   U.Tw;
   I.Tw;
 end.
-=~ P.dpr(12) E2018 Record, object or class type required
-!! P.dpr(12) E2003
+== P.dpr(12) E2018 Record, object or class type required
 
 ### s1532_helper_int_names
 @@ P.dpr
@@ -1794,10 +1792,8 @@ begin
   D.Tw;
   E.Tw;
 end.
-=~ P.dpr(12) E2018 Record, object or class type required
-=~ P.dpr(13) E2018 Record, object or class type required
-!! P.dpr(12) E2003
-!! P.dpr(13) E2003
+== P.dpr(12) E2018 Record, object or class type required
+== P.dpr(13) E2018 Record, object or class type required
 
 ### s1532_helper_string_names
 @@ P.dpr
@@ -1814,10 +1810,8 @@ begin
   C.Tw;
   D.Tw;
 end.
-=~ P.dpr(11) E2018 Record, object or class type required
-=~ P.dpr(12) E2018 Record, object or class type required
-!! P.dpr(11) E2003
-!! P.dpr(12) E2003
+== P.dpr(11) E2018 Record, object or class type required
+== P.dpr(12) E2018 Record, object or class type required
 
 ### s1532_helper_distinct_type
 @@ P.dpr
@@ -2759,8 +2753,7 @@ type
   TFoo<U> = class end;
 begin
 end.
-=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
-!! P.dpr(4) E2004
+== P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
 
 ### s1612_arity_forward_completion
 @@ P.dpr
@@ -2786,7 +2779,7 @@ type
   TFoo<T> = class end;
 begin
 end.
-=~ P.dpr(4) E2037 Declaration of 'TFoo<T:class>' differs from previous declaration
+== P.dpr(4) E2037 Declaration of 'TFoo<T:class>' differs from previous declaration
 
 ### s1612_forward_constraint_added
 @@ P.dpr
@@ -2796,7 +2789,7 @@ type
   TFoo<T: class> = class end;
 begin
 end.
-=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
+== P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
 
 ### s1612_forward_param_name_differs
 @@ P.dpr
@@ -2806,7 +2799,7 @@ type
   TFoo<U> = class end;
 begin
 end.
-=~ P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
+== P.dpr(4) E2037 Declaration of 'TFoo<T>' differs from previous declaration
 
 ### s1612_forward_ok
 @@ P.dpr
@@ -3856,7 +3849,6 @@ end.
 =~ P.dpr(45) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 =~ P.dpr(49) E2010 Incompatible types: 'TArray<T>' and 'TArray<Integer>'
 =~ P.dpr(53) E2010 Incompatible types: 'T' and 'Integer'
-!! P.dpr(36) E2010
 
 ### s1651_inference_written_all_or_nothing
 @@ P.dpr
@@ -3929,8 +3921,7 @@ begin
   Z := Node.GetData.Site;
 end.
 =~ P.dpr(15) E2010 Incompatible types: 'Integer' and 'TItem'
-=~ P.dpr(17) E2018 Record, object or class type required
-!! P.dpr(17) E2003
+== P.dpr(17) E2018 Record, object or class type required
 
 ### s1651_derived_hides_generic
 @@ P.dpr

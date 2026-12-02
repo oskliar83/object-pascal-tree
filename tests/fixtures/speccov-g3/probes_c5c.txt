@@ -2871,3 +2871,16 @@ begin end.
 == c565_halt_zero_deadcode.dpr(12) H2164 Variable 'V' is declared but never used in 'c565_halt_zero_deadcode'
 == c565_halt_zero_deadcode.dpr(13) H2164 Variable 'AC' is declared but never used in 'c565_halt_zero_deadcode'
 == c565_halt_zero_deadcode.dpr(13) H2164 Variable 'WC' is declared but never used in 'c565_halt_zero_deadcode'
+
+### c564_goto_into_forin_block_var -H-
+@@ c564_goto_into_forin_block_var.dpr
+program c564_goto_into_forin_block_var;
+label L1;
+begin
+  goto L1;
+  begin
+    var X := 1;
+    L1: Writeln(X);
+  end;
+end.
+== c564_goto_into_forin_block_var.dpr(9) W1036 Variable 'X' might not have been initialized

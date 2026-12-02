@@ -3723,3 +3723,24 @@ begin
   A[SizeOf(Byte)] := 1;
 end.
 
+### a01_static_40
+@@ a01_static_40.dpr
+program a01_static_40;
+type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
+  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
+  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
+var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
+begin
+  A := (1, 2, 3);
+end.
+== a01_static_40.dpr(7) E2029 ')' expected but ',' found
+
+### a10_misc_stmts_22
+@@ a10_misc_stmts_22.dpr
+program a10_misc_stmts_22;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  A[0] += 1;
+end.
+== a10_misc_stmts_22.dpr(5) E2029 Expression expected but '=' found

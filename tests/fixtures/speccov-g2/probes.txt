@@ -10230,3 +10230,207 @@ const P: PInteger = @V;
 begin
 end.
 == M.dpr(2) H2164 Variable 'V' is declared but never used in 'M'
+
+### c2_real_literal_dot5 rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  D := .5;
+end.
+== M.dpr(4) E2029 Expression expected but '.' found
+
+### c3_inline_use_before_decl rtl
+@@ M.dpr
+program M;
+begin
+  Writeln(X);
+  var X := 1;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'X'
+== M.dpr(4) E2004 Identifier redeclared: 'X'
+
+### c3_inline_goto_over rtl
+@@ M.dpr
+program M;
+label L;
+begin
+  goto L;
+  var X := 1;
+  L: Writeln(X);
+end.
+== M.dpr(7) W1036 Variable 'X' might not have been initialized
+
+### c3_const_forward_ref rtl
+@@ M.dpr
+program M;
+const A = B + 1; B = 2;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'B'
+== M.dpr(2) E2004 Identifier redeclared: 'B'
+
+### c3_const_typed_record_no_colon rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+const C: R = (X 1);
+begin
+end.
+== M.dpr(3) E2029 ':' expected but number found
+
+### c3_rs_concat_int rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a' + 5;
+begin
+end.
+== M.dpr(2) E2008 Incompatible types
+
+### c3_scope_use_before_decl_type rtl
+@@ M.dpr
+program M;
+var X: T;
+type T = Integer;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'T'
+== M.dpr(3) E2004 Identifier redeclared: 'T'
+
+### c3_scope_intf_cannot_see_impl rtl
+@@ M.dpr
+unit M;
+interface
+var Pub: Integer = Priv;
+implementation
+const Priv = 5;
+end.
+== M.dpr(3) E2003 Undeclared identifier: 'Priv'
+== M.dpr(5) E2004 Identifier redeclared: 'Priv'
+
+### c4_prec_not_binds_tight rtl
+@@ M.dpr
+program M;
+var A, B: Boolean; I: Integer;
+begin
+  A := not B and A;
+  I := -I * 2;
+  I := - 2 ** 2;
+end.
+== M.dpr(6) E2029 Expression expected but '*' found
+
+### c4_arith_ptr_pointer_math_on rtl
+@@ M.dpr
+program M;
+{$POINTERMATH ON}
+var P: PInteger;
+begin
+  P := P + 1;
+  P[0] := 1;
+end.
+== M.dpr(6) W1036 Variable 'P' might not have been initialized
+
+### c4_rel_ne_alt rtl
+@@ M.dpr
+program M;
+var A, B: Integer; X: Boolean;
+begin
+  X := A >< B;
+  X := A =< B;
+  X := A => B;
+end.
+== M.dpr(4) E2029 Expression expected but '<' found
+== M.dpr(5) E2029 Expression expected but '<' found
+== M.dpr(6) E2029 Expression expected but '>' found
+
+### c4_rel_spaced_ops rtl
+@@ M.dpr
+program M;
+var A, B: Integer; X: Boolean;
+begin
+  X := A < > B;
+  X := A < = B;
+  X := A > = B;
+end.
+== M.dpr(4) E2029 Expression expected but '>' found
+== M.dpr(5) E2029 Expression expected but '=' found
+== M.dpr(6) E2029 Expression expected but '=' found
+
+### c4_str_concat_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  S := 'a' + I;
+  S := I + 'a';
+  S := 'a' + IntToStr(I);
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
+== M.dpr(6) E2003 Undeclared identifier: 'IntToStr'
+
+### c4_str_concat_bool rtl
+@@ M.dpr
+program M;
+var S: string; B: Boolean;
+begin
+  S := 'a' + B;
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_str_concat_real rtl
+@@ M.dpr
+program M;
+var S: string; D: Double;
+begin
+  S := 'a' + D;
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_str_concat_nil rtl
+@@ M.dpr
+program M;
+var S: string;
+begin
+  S := 'a' + nil;
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_str_concat_ptr rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer;
+begin
+  S := 'a' + P;
+end.
+== M.dpr(4) E2008 Incompatible types
+
+### c4_cast_anon_method rtl
+@@ M.dpr
+program M;
+var P: TProc; Q: Pointer;
+begin
+  Q := Pointer(P);
+  P := TProc(Q);
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'TProc'
+
+### c4_is_missing_lhs rtl
+@@ M.dpr
+program M;
+var B: Boolean;
+begin
+  B := is TObject;
+end.
+== M.dpr(4) E2029 Expression expected but 'IS' found
+
+### c4_write_empty_width rtl
+@@ M.dpr
+program M;
+var D: Double;
+begin
+  Writeln(D:);
+  Writeln(D::2);
+end.
+== M.dpr(4) E2029 Expression expected but ')' found
+== M.dpr(5) E2029 Expression expected but ':' found

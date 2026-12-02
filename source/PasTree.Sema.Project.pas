@@ -1577,11 +1577,14 @@ type
     function UnitNameOf(AId, ANode: Integer): Integer;
     function UnitNamedBy(AId: Integer; const AText: string): Integer;
     function UsesNamed(AM: TPasSemaModel; const AText: string): Integer;
+    function UnknownAccessor(AModel: TPasSemaModel; ANode: Integer): Boolean;
     { AStray: the caller is CheckRecordDecls' reading of a line after a
       variant part (9.1.3), which alone reports that line's labels - the
-      passes that resolve them skip them (dcc drops all but some). }
+      passes that resolve them skip them (dcc drops all but some).
+      AE2018: the member's qualifier has no members at all - the same
+      gates, the row `E2018 Record, object or class type required`. }
     procedure EmitE2003(AModel: TPasSemaModel; ANode: Integer;
-      AId: Integer = -1; AStray: Boolean = False);
+      AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False);
     function AttrClassPrefix(AId: Integer; AModel: TPasSemaModel;
       AName, ATail: Integer): Boolean;
     { A visible token as dcc quotes the one it found: `identifier 'X'` for a
@@ -1589,6 +1592,8 @@ type
     function DccTokenText(AModel: TPasSemaModel; ATok: Integer): string;
     function PointerTargetPlaceholder(AModel: TPasSemaModel;
       ANode: Integer): Boolean;
+    procedure EnterErrorSymbols(AModel: TPasSemaModel);
+    procedure CutCascadeRows(AModel: TPasSemaModel);
     function UnknownAncestryX(const AX: TSemaXType): Boolean;
     procedure EmitAt(AModel: TPasSemaModel; ANode: Integer;
       const ACode, AMsg: string; const ANote: string = '');
@@ -2453,6 +2458,12 @@ type
       `^` too, and a simple type with a helper. A type of unknown category
       opens: nothing is refused on a guess. }
     function WithOpensX(const AX: TSemaXType): Boolean;
+    { The type a `with` target of type AX opens (5.7): a value of a
+      function type - plain, `of object` or `reference to` - is called and
+      its RESULT is the target (one with parameters too: dcc's E2035, then
+      the result's scope); anything else is AX itself. }
+    function WithScopeX(const AX: TSemaXType): TSemaXType;
+    function InPlaceNoScopeTarget(AId, ANode: Integer): Boolean;
     { WithTargetTypeX for a designator in INITIALIZER position (3.1.3), with
       the refusals that keep an inferred declaration from being a guess.
       AFollowForeign as UntypedInitTypeX's. }
@@ -8955,7 +8966,14 @@ var
   LIdx: Integer;
 begin
   for LIdx := 0 to FModels.Count - 1 do
+  begin
+    if FDccErrorCut then
+    begin
+      CutCascadeRows(FModels[LIdx]);
+      EnterErrorSymbols(FModels[LIdx]);
+    end;
     FModels[LIdx].TrimDiags;
+  end;
 end;
 
 // Drop the body passes' work lists and their cached names - pass-lifetime
@@ -9748,8 +9766,8 @@ begin
           Format(SF1027_UnitAnalysisFailed, [LModel.UsesList[LIdx].NameFull,
             LoadFailureOf(LPath)]))
       else
-        EmitAt(LModel, LModel.UsesList[LIdx].NameNode, 'F1027',
-          Format(SF1027_UnitSourceNotFound, [LModel.UsesList[LIdx].NameFull]));
+        EmitAt(LModel, LModel.UsesList[LIdx].NameNode, 'F2613',
+          Format(SF2613_UnitNotFound, [LModel.UsesList[LIdx].NameFull]));
     end;
   end;
   // The by-name index UnitNameOf reads - see the field. TryAdd in ascending
@@ -11397,7 +11415,7 @@ begin
 end;
 
 procedure TPasSemaProject.EmitE2003(AModel: TPasSemaModel; ANode: Integer;
-  AId: Integer = -1; AStray: Boolean = False);
+  AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False);
 var
   LStruct, LAttr: Integer;
   LSilent: Boolean;
@@ -11467,6 +11485,37 @@ begin
   end;
   if PointerTargetPlaceholder(AModel, ANode) then
     Exit;
+  if UnknownAccessor(AModel, ANode) then
+    Exit;
+  // The name after an `inherited` outside any method: the E2075 of the
+  // word is the row (CheckFlowExits, 12.1.2).
+  begin
+    var LInhName := ANode;
+    var LInhUp := AModel.Tree.Nodes[LInhName].Parent;
+    while (LInhUp <> NIL_NODE) and (AModel.Tree.Nodes[LInhUp].Kind in [nkCall,
+           nkMember, nkIndex, nkTypeArgs]) and
+          (AModel.Tree.Nodes[LInhUp].FirstChild = LInhName) do
+    begin
+      LInhName := LInhUp;
+      LInhUp := AModel.Tree.Nodes[LInhName].Parent;
+    end;
+    if (LInhUp <> NIL_NODE) and (AModel.Tree.Nodes[LInhUp].Kind = nkInherited) and
+       PasInheritedOutsideMethod(AModel.Tree, LInhUp) then
+      Exit;
+  end;
+  // An ancestor named by its forward is the resolver's E2086 there, not
+  // undeclared (11.1.1). Only a heritage name can carry one: the rows are
+  // searched for it alone.
+  var LHer := AModel.Tree.Nodes[ANode].Parent;
+  if (LHer <> NIL_NODE) and (AModel.Tree.Nodes[LHer].Kind = nkTypeArgs) and
+     (AModel.Tree.Nodes[LHer].FirstChild = ANode) then
+    LHer := AModel.Tree.Nodes[LHer].Parent;
+  if (LHer <> NIL_NODE) and (AModel.Tree.Nodes[LHer].Kind in [nkClassType,
+       nkInterfaceType, nkObjectType]) then
+  for var LI := 0 to AModel.DiagCount - 1 do
+    if (AModel.Diags[LI].DeclNode = ANode) and
+       (AModel.Diags[LI].Code = 'E2086') then
+      Exit;
   var LTop := ANode;
   while (AModel.Tree.Nodes[LTop].Parent <> NIL_NODE) and
         (AModel.Tree.Nodes[AModel.Tree.Nodes[LTop].Parent].Kind = nkMember) do
@@ -11482,13 +11531,16 @@ begin
      (AModel.Tree.Nodes[ANode].Parent = LTop) and
      AttrClassPrefix(AId, AModel, LTop, ANode) then
     Exit;
-  EmitAt(AModel, ANode, 'E2003', Format(SE2003_UndeclaredIdentifier,
-    [AModel.Tree.NodeText(ANode)]));
+  if AE2018 then
+    EmitAt(AModel, ANode, 'E2018', SE2018_RecordObjectClassRequired)
+  else
+    EmitAt(AModel, ANode, 'E2003', Format(SE2003_UndeclaredIdentifier,
+      [AModel.Tree.NodeText(ANode)]));
   // An attribute's name that a unit qualifier leads to nothing -
   // `[System.Undeclared]`, `[ThisUnit.Undeclared]` - is the E2003 and also
   // the W1074 naming that segment (19.3.4; dcc64 37.0, cov-g7
   // r_dotted_system_undeclared, r_dotted_thisunit).
-  if LInAttrName then
+  if LInAttrName and not AE2018 then
     EmitUnknownAttr(AModel, LUp, Format(SW1074_UnknownCustomAttributeName,
       [AModel.Tree.NodeText(ANode)]));
 end;
@@ -11534,6 +11586,43 @@ begin
   else
     EmitAt(AModel, AModel.Tree.Nodes[AName].FirstChild, 'E2010',
       Format(SE2010_IncompatibleTypes, [XTypeText(LX), 'TCustomAttribute']));
+end;
+
+{ A property's `read` or `write` naming nothing (13.1.1, 14.5.2; dcc64
+  37.0, 2026-12-02, cov-g5 04): `E2168 Field or method identifier
+  expected` at the name, not E2003, and the property ends at its first
+  error - `read Nope write Nope2` is the one E2168. True when ANode is such
+  an accessor name, its row (or none) said. }
+function TPasSemaProject.UnknownAccessor(AModel: TPasSemaModel;
+  ANode: Integer): Boolean;
+var
+  LSpec, LProp, LF, LL, LC, LF2, LL2, LC2: Integer;
+begin
+  Result := False;
+  LSpec := AModel.Tree.Nodes[ANode].Parent;
+  if (LSpec = NIL_NODE) or (AModel.Tree.Nodes[LSpec].Kind <> nkPropSpec) or
+     (AModel.Tree.Nodes[LSpec].FirstChild <> ANode) or
+     not (AModel.Tree.NodeTextEquals(LSpec, 'read') or
+          AModel.Tree.NodeTextEquals(LSpec, 'write')) then
+    Exit;
+  LProp := AModel.Tree.Nodes[LSpec].Parent;
+  if (LProp = NIL_NODE) or
+     (AModel.Tree.Nodes[LProp].Kind <> nkPropertyDecl) then
+    Exit;
+  Result := True;
+  if not TokenLineCol(AModel, AModel.Tree.Nodes[LProp].FirstToken, LF, LL,
+     LC) or not TokenLineCol(AModel, AModel.Tree.Nodes[ANode].FirstToken,
+     LF2, LL2, LC2) then
+    Exit(False);
+  for var LI := 0 to AModel.DiagCount - 1 do
+    if (AModel.Diags[LI].Severity = svError) and
+       (AModel.Diags[LI].FileId = LF) and
+       ((AModel.Diags[LI].Line > LL) or
+        ((AModel.Diags[LI].Line = LL) and (AModel.Diags[LI].Col >= LC))) and
+       ((AModel.Diags[LI].Line < LL2) or
+        ((AModel.Diags[LI].Line = LL2) and (AModel.Diags[LI].Col <= LC2))) then
+      Exit;
+  EmitAt(AModel, ANode, 'E2168', 'E2168 Field or method identifier expected');
 end;
 
 { An undeclared target of a pointer type `^T` or a class reference `class of
@@ -11609,6 +11698,418 @@ begin
     Exit;
   EmitAt(AModel, LDecl, 'E2004', Format(SE2004_IdentifierRedeclared,
     [AModel.Tree.NodeText(LDecl)]));
+end;
+
+{ DccErrorCut: what dcc does not say once an error stands in the construct
+  it is reading (spec 5, "An error ends the construct"; dcc64 37.0,
+  2026-12-02, cov-g2 / g4 / g5 / g6). dcc reads a statement or a
+  declaration left to right and leaves it at its first error, so:
+  - an assignment's E2010 - decided once its value is read - is not said
+    when another error stands in the statement (`A := (1, 2, 3)` is the
+    E2029 alone, `I := CJ[0]` the E1012, `B := P + 1` the E2015, `S :=
+    TU.Max(1, 'a')` the E2532); an E2010 of a part of the value (an
+    argument) only when the other error stands before it;
+  - a name is not looked up at the token a syntax error stands at (`exports
+    ;`, `record helper P;`, `record operator Add(...)`), nor after that
+    error in the same type, constant, variable or routine declaration, nor
+    in a record constant's field position (`const C: R = (X 1)`: X is read
+    as a field name, `:` expected) - no E2003 there;
+  - a class whose method resolution clause did not parse is not checked
+    against its interfaces: no E2291. }
+procedure TPasSemaProject.CutCascadeRows(AModel: TPasSemaModel);
+var
+  LDrop: TArray<Boolean>;
+  LAny: Boolean;
+  LIdx, LOther, LNode, LUp, LStmt, LDecl, LF, L1, C1, L2, C2, LTok: Integer;
+
+  function Before(ALine, ACol, ALine2, ACol2: Integer): Boolean;
+  begin
+    Result := (ALine < ALine2) or ((ALine = ALine2) and (ACol < ACol2));
+  end;
+
+  // The span of ANode, from its leftmost token to the token after its last
+  // one: a syntax error there (`';' expected`) is still its own, a row of
+  // the next statement on the same line (`S := I; Zork;`) is not.
+  function Span(ANode: Integer; out AFile, ALine1, ACol1, ALine2,
+    ACol2: Integer): Boolean;
+  var
+    LF2, LLast: Integer;
+  begin
+    LLast := AModel.Tree.Nodes[ANode].LastToken;
+    Result := TokenLineCol(AModel, AModel.Tree.NodeLeftmostVis(ANode), AFile,
+      ALine1, ACol1) and TokenLineCol(AModel, LLast, LF2, ALine2, ACol2) and
+      (LF2 = AFile);
+    if not Result then
+      Exit;
+    if (LLast + 1 <= High(AModel.Tree.Source.Visible)) and
+       TokenLineCol(AModel, LLast + 1, LF2, ALine2, ACol2) and
+       (LF2 = AFile) then
+      Exit;
+    ACol2 := MaxInt;   // the file's last token: to the end of its line
+  end;
+
+  function IsErr(AIdx: Integer): Boolean;
+  begin
+    Result := (AModel.Diags[AIdx].Severity = svError) and
+      (Length(AModel.Diags[AIdx].Code) = 5) and
+      CharInSet(AModel.Diags[AIdx].Code[1], ['E', 'F']);
+  end;
+
+  // A syntax or lexical row (no node).
+  function IsSyntax(AIdx: Integer): Boolean;
+  begin
+    Result := IsErr(AIdx) and (AModel.Diags[AIdx].DeclNode = NIL_NODE);
+  end;
+
+  function Inside(AIdx, AFile, ALine1, ACol1, ALine2, ACol2: Integer): Boolean;
+  begin
+    Result := (AModel.Diags[AIdx].FileId = AFile) and
+      not Before(AModel.Diags[AIdx].Line, AModel.Diags[AIdx].Col, ALine1,
+        ACol1) and
+      not Before(ALine2, ACol2, AModel.Diags[AIdx].Line,
+        AModel.Diags[AIdx].Col);
+  end;
+
+  procedure Drop(AIdx: Integer);
+  begin
+    LDrop[AIdx] := True;
+    LAny := True;
+  end;
+
+  // Is ANode the assignment AStmt's value as a whole - the value child, or
+  // a node on its spine (a call's or a member access's head, a
+  // parenthesis), where the assignment's own E2010 anchors?
+  function OnValueSpine(AStmt, ANode: Integer): Boolean;
+  var
+    LV, LP: Integer;
+  begin
+    if ANode = AStmt then
+      Exit(True);
+    LV := AModel.Tree.Nodes[AStmt].FirstChild;
+    if LV = NIL_NODE then
+      Exit(False);
+    LV := AModel.Tree.Nodes[LV].NextSibling;
+    while (ANode <> NIL_NODE) and (ANode <> LV) do
+    begin
+      LP := AModel.Tree.Nodes[ANode].Parent;
+      if (LP = NIL_NODE) or not (AModel.Tree.Nodes[LP].Kind in [nkMember,
+           nkCall, nkParen, nkTypeArgs]) then
+        Exit(False);
+      if (AModel.Tree.Nodes[LP].Kind <> nkMember) and
+         (AModel.Tree.Nodes[LP].FirstChild <> ANode) then
+        Exit(False);
+      ANode := LP;
+    end;
+    Result := (LV <> NIL_NODE) and (ANode = LV);
+  end;
+
+begin
+  if (AModel = nil) or AModel.Light or AModel.Demoted or
+     (AModel.Tree.Nodes = nil) or (AModel.Tree.Source.Visible = nil) then
+    Exit;
+  LDrop := nil;
+  LAny := False;
+  for LIdx := 0 to AModel.DiagCount - 1 do
+    if (AModel.Diags[LIdx].Code = 'E2010') or
+       (AModel.Diags[LIdx].Code = 'E2003') or
+       (AModel.Diags[LIdx].Code = 'E2291') then
+    begin
+      LAny := True;
+      Break;
+    end;
+  if not LAny then
+    Exit;
+  LAny := False;
+  SetLength(LDrop, AModel.DiagCount);
+  for LIdx := 0 to AModel.DiagCount - 1 do
+  begin
+    LNode := AModel.Diags[LIdx].DeclNode;
+    if (LNode < 0) or (LNode > High(AModel.Tree.Nodes)) then
+      Continue;
+    if AModel.Diags[LIdx].Code = 'E2010' then
+    begin
+      // The innermost statement.
+      LStmt := LNode;
+      while (LStmt <> NIL_NODE) and not (AModel.Tree.Nodes[LStmt].Kind in
+            [nkAssign, nkExprStmt]) do
+        LStmt := AModel.Tree.Nodes[LStmt].Parent;
+      if (LStmt = NIL_NODE) or
+         not Span(LStmt, LF, L1, C1, L2, C2) then
+        Continue;
+      for LOther := 0 to AModel.DiagCount - 1 do
+        if (LOther <> LIdx) and IsErr(LOther) and
+           (AModel.Diags[LOther].Code <> 'E2010') and
+           Inside(LOther, LF, L1, C1, L2, C2) and
+           (((AModel.Tree.Nodes[LStmt].Kind = nkAssign) and
+             OnValueSpine(LStmt, LNode)) or
+            Before(AModel.Diags[LOther].Line, AModel.Diags[LOther].Col,
+              AModel.Diags[LIdx].Line, AModel.Diags[LIdx].Col)) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+    end
+    else if (AModel.Diags[LIdx].Code = 'E2003') and
+       (AModel.Tree.Nodes[LNode].Kind = nkIdent) then
+    begin
+      // At a syntax error's token, or after one in its declaration.
+      LDecl := LNode;
+      while (LDecl <> NIL_NODE) and not (AModel.Tree.Nodes[LDecl].Kind in
+            [nkTypeDecl, nkConstDecl, nkVarDecl, nkRoutine, nkExportsClause,
+             nkAssign, nkExprStmt, nkBlock]) do
+        LDecl := AModel.Tree.Nodes[LDecl].Parent;
+      if (LDecl <> NIL_NODE) and (AModel.Tree.Nodes[LDecl].Kind in [nkAssign,
+           nkExprStmt, nkBlock, nkRoutine]) then
+        LDecl := NIL_NODE;   // a statement or a body: the same token alone
+      L1 := 0;
+      if (LDecl <> NIL_NODE) and not Span(LDecl, LF, L1, C1, L2, C2) then
+        L1 := 0;
+      LTok := AModel.Tree.Nodes[LNode].FirstToken;
+      for LOther := 0 to AModel.DiagCount - 1 do
+      begin
+        if not IsSyntax(LOther) or
+           (AModel.Diags[LOther].FileId <> AModel.Diags[LIdx].FileId) then
+          Continue;
+        if (AModel.Diags[LOther].Line = AModel.Diags[LIdx].Line) and
+           (AModel.Diags[LOther].Col = AModel.Diags[LIdx].Col) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+        if (L1 > 0) and Inside(LOther, LF, L1, C1, L2, C2) and
+           Before(AModel.Diags[LOther].Line, AModel.Diags[LOther].Col,
+             AModel.Diags[LIdx].Line, AModel.Diags[LIdx].Col) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+        // A record constant's field position: `(X 1)`, `(A: 1; X 2)`.
+        if (LDecl <> NIL_NODE) and
+           (AModel.Tree.Nodes[LDecl].Kind = nkConstDecl) and
+           (LTok > 0) and (LTok < High(AModel.Tree.Source.Visible)) and
+           (AModel.Tree.Source.VisibleTextEquals(LTok - 1, '(') or
+            AModel.Tree.Source.VisibleTextEquals(LTok - 1, ';')) and
+           TokenLineCol(AModel, LTok + 1, LF, L2, C2) and
+           (LF = AModel.Diags[LOther].FileId) and
+           (L2 = AModel.Diags[LOther].Line) and
+           (C2 = AModel.Diags[LOther].Col) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+      end;
+    end
+    else if AModel.Diags[LIdx].Code = 'E2291' then
+    begin
+      LUp := LNode;
+      while (LUp <> NIL_NODE) and
+            (AModel.Tree.Nodes[LUp].Kind <> nkTypeDecl) do
+        LUp := AModel.Tree.Nodes[LUp].Parent;
+      if (LUp = NIL_NODE) or not Span(LUp, LF, L1, C1, L2, C2) then
+        Continue;
+      for LOther := 0 to AModel.DiagCount - 1 do
+        if IsSyntax(LOther) and Inside(LOther, LF, L1, C1, L2, C2) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+    end;
+  end;
+  if LAny then
+    CutDropRows(AModel, LDrop);
+end;
+
+{ DccErrorCut: an undeclared name is entered as an error symbol (spec 3.3.2,
+  dcc64 37.0, 2026-12-02). dcc enters the name an E2003 reports into the
+  scope of the routine the use stands in - or, outside a routine body, of
+  the program or unit (a unit's interface and implementation one scope) -
+  so a later use of it in that scope is no second E2003, and a later
+  declaration of it there is E2004: a local section's type after a variable
+  naming it, an inline `var` or `for var` anywhere later in the body (a
+  nested block's too), a constant after another naming it, an
+  implementation declaration of a name the interface used. A declaration
+  outside that scope is none: a global after the routine, an outer
+  routine's local after a nested routine that used it. Over the model's
+  finished rows: the first E2003 of each name and scope stays, the others
+  go, and the first declaration after it is the E2004. }
+procedure TPasSemaProject.EnterErrorSymbols(AModel: TPasSemaModel);
+
+  // The scope the name of ANode is entered into: the routine's or the
+  // module's (NIL_SCOPE: none of the two, nothing is entered).
+  function OwnerOf(AScope: Integer): Integer;
+  begin
+    Result := NIL_SCOPE;
+    while (AScope <> NIL_SCOPE) and (AScope >= 0) and
+          (AScope < AModel.Scopes.Count) do
+    begin
+      case AModel.Scopes[AScope].Kind of
+        sckBlock, sckWith:
+          AScope := AModel.Scopes[AScope].Parent;
+        sckRoutine, sckUnit:
+          Exit(AScope);
+        sckImplementation:
+          if AModel.InterfaceScope <> NIL_SCOPE then
+            Exit(AModel.InterfaceScope)
+          else
+            Exit(AScope);
+      else
+        Exit;
+      end;
+    end;
+  end;
+
+  function ScopeOfNode(AAt: Integer): Integer;
+  begin
+    Result := NIL_SCOPE;
+    while (AAt <> NIL_NODE) and (AAt <= High(AModel.NodeScope)) do
+    begin
+      Result := AModel.NodeScope[AAt];
+      if Result <> NIL_SCOPE then
+        Exit;
+      AAt := AModel.Tree.Nodes[AAt].Parent;
+    end;
+  end;
+
+  // Is the E2004 at the declaration ADecl said at most 10 columns after an
+  // error of its line (appendix C, errors close together)? dcc says it at
+  // the token after the name's `=` or `:` - the type or the value: `type
+  // A = B; B = Integer;` is the E2003 alone, `type A = B;   B = Integer;`
+  // both (3.3.2, dcc64 37.0, 2026-12-02).
+  function BesideError(ADecl: Integer): Boolean;
+  var
+    LAt, LEnd, LUp, LF, LL, LC: Integer;
+  begin
+    LAt := AModel.Tree.Nodes[ADecl].FirstToken;
+    LEnd := LAt + 3;
+    LUp := AModel.Tree.Nodes[ADecl].Parent;
+    if (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LUp].LastToken < LEnd) then
+      LEnd := AModel.Tree.Nodes[LUp].LastToken;
+    for var LK := LAt + 1 to LEnd - 1 do
+      if AModel.Tree.Source.VisibleTextEquals(LK, '=') or
+         AModel.Tree.Source.VisibleTextEquals(LK, ':') then
+      begin
+        LAt := LK + 1;
+        Break;
+      end;
+    Result := False;
+    if not TokenLineCol(AModel, LAt, LF, LL, LC) then
+      Exit;
+    for var LI := 0 to AModel.DiagCount - 1 do
+      if (AModel.Diags[LI].Severity = svError) and
+         (AModel.Diags[LI].FileId = LF) and (AModel.Diags[LI].Line = LL) and
+         (AModel.Diags[LI].Col <= LC) and (LC - AModel.Diags[LI].Col <= 10) then
+        Exit(True);
+  end;
+
+var
+  LIdx, LNode, LOwner, LTok, LScope, LSym, LDecl, LBest, LUp: Integer;
+  LAny: Boolean;
+  LFirst: TDictionary<string, Integer>;
+  LKey, LName: string;
+  LDrop: TArray<Boolean>;
+  LOrder: TArray<Integer>;
+begin
+  if (AModel = nil) or AModel.Light or AModel.Demoted or
+     (AModel.Tree.Nodes = nil) or (AModel.NodeScope = nil) then
+    Exit;
+  LAny := False;
+  for LIdx := 0 to AModel.DiagCount - 1 do
+    if AModel.Diags[LIdx].Code = 'E2003' then
+    begin
+      LAny := True;
+      Break;
+    end;
+  if not LAny then
+    Exit;
+  // The E2003 rows of a bare name, in the order of their tokens.
+  LOrder := nil;
+  for LIdx := 0 to AModel.DiagCount - 1 do
+  begin
+    LNode := AModel.Diags[LIdx].DeclNode;
+    if (AModel.Diags[LIdx].Code <> 'E2003') or (LNode < 0) or
+       (LNode > High(AModel.Tree.Nodes)) or
+       (AModel.Tree.Nodes[LNode].Kind <> nkIdent) then
+      Continue;
+    LUp := AModel.Tree.Nodes[LNode].Parent;
+    if (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LUp].Kind = nkMember) and
+       (AModel.Tree.Nodes[LUp].FirstChild <> LNode) then
+      Continue;   // a member after a dot: no name of a scope
+    LOrder := LOrder + [LIdx];
+  end;
+  if LOrder = nil then
+    Exit;
+  TArray.Sort<Integer>(LOrder, TComparer<Integer>.Construct(
+    function(const ALeft, ARight: Integer): Integer
+    begin
+      Result := AModel.Tree.Nodes[AModel.Diags[ALeft].DeclNode].FirstToken -
+        AModel.Tree.Nodes[AModel.Diags[ARight].DeclNode].FirstToken;
+    end));
+  SetLength(LDrop, AModel.DiagCount);
+  LAny := False;
+  LFirst := TDictionary<string, Integer>.Create;
+  try
+    for LIdx in LOrder do
+    begin
+      LNode := AModel.Diags[LIdx].DeclNode;
+      LOwner := OwnerOf(ScopeOfNode(LNode));
+      if LOwner = NIL_SCOPE then
+        Continue;
+      LName := LowerCase(AModel.Tree.NodeText(LNode));
+      LKey := IntToStr(LOwner) + ':' + LName;
+      if LFirst.ContainsKey(LKey) then
+      begin
+        LDrop[LIdx] := True;
+        LAny := True;
+        Continue;
+      end;
+      LFirst.Add(LKey, LIdx);
+      // Entered, and not printed when it stands at most 10 columns after
+      // the E2018 of a with target that opened no scope (5.7; appendix C,
+      // errors close together).
+      for var LOther := 0 to AModel.DiagCount - 1 do
+        if (AModel.Diags[LOther].Code = 'E2018') and
+           (AModel.Diags[LOther].FileId = AModel.Diags[LIdx].FileId) and
+           (AModel.Diags[LOther].Line = AModel.Diags[LIdx].Line) and
+           (AModel.Diags[LIdx].Col >= AModel.Diags[LOther].Col) and
+           (AModel.Diags[LIdx].Col - AModel.Diags[LOther].Col <= 10) then
+        begin
+          LDrop[LIdx] := True;
+          LAny := True;
+          Break;
+        end;
+      // The first declaration of the name after the use, in the scope or
+      // in a block scope inside it.
+      LTok := AModel.Tree.Nodes[LNode].FirstToken;
+      LBest := NIL_NODE;
+      for LScope := 0 to AModel.Scopes.Count - 1 do
+      begin
+        if not (AModel.Scopes[LScope].Kind in [sckBlock, sckRoutine, sckUnit,
+             sckImplementation]) or (OwnerOf(LScope) <> LOwner) then
+          Continue;
+        LSym := AModel.FindLocal(LScope, LName);
+        if LSym = NIL_SYM then
+          Continue;
+        LDecl := AModel.Symbols[LSym].DeclNode;
+        if (LDecl = NIL_NODE) or (LDecl > High(AModel.Tree.Nodes)) or
+           (AModel.Tree.Nodes[LDecl].FirstToken <= LTok) then
+          Continue;
+        if (LBest = NIL_NODE) or (AModel.Tree.Nodes[LDecl].FirstToken <
+             AModel.Tree.Nodes[LBest].FirstToken) then
+          LBest := LDecl;
+      end;
+      if (LBest <> NIL_NODE) and not AModel.HasDiagAt(LBest) and
+         not BesideError(LBest) then
+        EmitAt(AModel, LBest, 'E2004', Format(SE2004_IdentifierRedeclared,
+          [AModel.Tree.NodeText(LBest)]));
+    end;
+  finally
+    LFirst.Free;
+  end;
+  if LAny then
+  begin
+    SetLength(LDrop, AModel.DiagCount);
+    CutDropRows(AModel, LDrop);
+  end;
 end;
 
 class function TPasSemaProject.TokenLineCol(AModel: TPasSemaModel;
@@ -17068,7 +17569,20 @@ var
           if LAs <> NIL_SYM then
           begin
             LAm := FModels[LMid];
-            if (LMid = AId) and
+            // A name that is no member - a unit's variable, routine or
+            // constant - is E2168 too (`read G` of a global `G`; 13.1.1,
+            // dcc64 37.0, 2026-12-02). Not where the struct's ancestry is
+            // unknown: a member there may hide the name.
+            if (LAm.Symbols[LAs].Kind in [skVar, skRoutine, skConst]) and
+               (LAm.Symbols[LAs].Scope <> NIL_SCOPE) and
+               (LAm.Scopes[LAm.Symbols[LAs].Scope].Kind in [sckUnit,
+                sckImplementation]) and
+               not LM.HasDiagAt(LAcc) and
+               not UnknownAncestryX(XPlain(AId,
+                 LM.Scopes[LM.Symbols[LProp].Scope].StructSym)) then
+              EmitAt(LM, LAcc, 'E2168', 'E2168 Field or method ' +
+                'identifier expected')
+            else if (LMid = AId) and
                (LM.Symbols[LAs].Scope = LM.Symbols[LProp].Scope) and
                (LM.Symbols[LAs].DeclNode <> NIL_NODE) and
                (LM.Tree.Nodes[LM.Symbols[LAs].DeclNode].FirstToken >
@@ -26041,10 +26555,31 @@ var
     end;
 
     // The store of AIdx by ANode whose right side is AValue.
+    // A live store made in place (SelfStore) over a variable no way has
+    // assigned: dcc's W1036 is not at it but at the next read, and the
+    // store leaves the variable unassigned (`V := V + 1; Writeln(V);` and
+    // `Inc(V); Writeln(V);` report the Writeln; 5.8.4, dcc64 37.0,
+    // 2026-12-02, cov-g2 c4_arith_ptr_pointer_math_on).
+    function InPlaceUnset(ANode, AIdx: Integer; const AState: TFwd): Boolean;
+    var
+      LBit: TFlowSet;
+    begin
+      LBit := TFlowSet.Bit(AIdx);
+      Result := AState.Live and (AState.Init and LBit = 0) and
+        (AState.ForU and LBit = 0) and LVars[AIdx].Uninit and
+        not LVars[AIdx].IsResult and (LMark[ANode] and fmDead = 0) and
+        SelfStore(ANode, AIdx);
+    end;
+
     procedure FwdStore(ANode, AIdx, AValue, ATok: Integer; var AState: TFwd);
     begin
       if LMark[ANode] and fmDropped <> 0 then
         // nothing of it is code
+      else if InPlaceUnset(ANode, AIdx, AState) then
+      begin
+        FwdUses(AValue, ATok, AState, False, AIdx);
+        Exit;   // the variable stays as it was
+      end
       else if LMark[ANode] and fmDead <> 0 then
       begin
         if LMark[ANode] and fmSelf <> 0 then
@@ -26236,19 +26771,30 @@ var
               scIncDec:
                 begin
                   LIdx := VarAt(LB, frModify);
-                  if LMark[ANode] and fmDropped = 0 then
+                  if (LMark[ANode] and fmDropped = 0) and
+                     InPlaceUnset(ANode, LIdx, AState) then
                   begin
                     LC := Sib(LB);
                     if LC <> NIL_NODE then
-                      FwdUses(LC, LTok, AState, LMark[ANode] and fmHeld <> 0);
-                    // Its own read: of a finished loop's counter it leaves
-                    // the counter what it was.
-                    LBit := TFlowSet.Bit(LIdx);
-                    if AState.Live and (AState.Init and LBit = 0) then
-                      ReadVar(LIdx, LB, LTok, AState,
-                        LMark[ANode] and fmDead <> 0);
+                      FwdUses(LC, LTok, AState);
+                  end
+                  else
+                  begin
+                    if LMark[ANode] and fmDropped = 0 then
+                    begin
+                      LC := Sib(LB);
+                      if LC <> NIL_NODE then
+                        FwdUses(LC, LTok, AState,
+                          LMark[ANode] and fmHeld <> 0);
+                      // Its own read: of a finished loop's counter it leaves
+                      // the counter what it was.
+                      LBit := TFlowSet.Bit(LIdx);
+                      if AState.Live and (AState.Init and LBit = 0) then
+                        ReadVar(LIdx, LB, LTok, AState,
+                          LMark[ANode] and fmDead <> 0);
+                    end;
+                    AState.Init := AState.Init or (TFlowSet.Bit(LIdx));
                   end;
-                  AState.Init := AState.Init or (TFlowSet.Bit(LIdx));
                 end;
               scRead, scNew:
                 begin
@@ -26859,7 +27405,10 @@ var
           // by its Exits alone, whatever a Continue lets through.
           if not LEndsBody then
             LeaveBody(LState, LBodyEnd + 1);
-          if LHasLate and (AKind in [ckRoutine, ckAnon]) and
+          // A program's main block too: what a jump brings unassigned is
+          // said at its `end.` line (5.8.2; dcc64 37.0, 2026-12-02, cov-g2
+          // c3_inline_goto_over).
+          if LHasLate and (AKind in [ckRoutine, ckAnon, ckMain]) and
              (LBodyEnd >= 0) then
           begin
             // The second reading: a case over every value of an
@@ -35551,6 +36100,37 @@ var
   // .Create(...)` (FMX.ListView.Appearances, where that nested name is an
   // alias of `TArray<TDataMember>`) reads as a value qualifier without it,
   // and the dynamic-array pseudo-constructor then does not apply.
+  function IsTypeDesignator(N: Integer): Boolean; forward;
+
+  // The E2018 half of an unresolved member (see the member typing below).
+  function NoMemberQualifier(ABase, AName: Integer;
+    const ABX: TSemaXType): Boolean;
+  var
+    LC, LP: TSemaXType;
+    LHelp: TPasExtRef;
+  begin
+    LC := CanonTypeX(ABX);
+    case XCatOf(LC) of
+      tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcNil, tcEnum, tcSet,
+      tcArray, tcFile:
+        ;
+      tcPointer:
+        begin
+          LP := PointeeX(LC);
+          if XValid(LP) and not (XCatOf(CanonTypeX(LP)) in [tcInteger,
+             tcFloat, tcBoolean, tcChar, tcString, tcPointer, tcEnum,
+             tcSet, tcArray, tcFile]) then
+            Exit(False);
+        end;
+    else
+      Exit(False);
+    end;
+    if IsTypeDesignator(ABase) then
+      Exit(True);
+    Result := not ActiveHelperOf(AId, ABX, LHelp,
+      LM.Tree.Nodes[AName].FirstToken);
+  end;
+
   function IsTypeDesignator(N: Integer): Boolean;
   var
     LMid, LSym: Integer;
@@ -37670,7 +38250,7 @@ var
           for var LIdx := High(LTargets) downto 0 do
           begin
             LTarget := LTargets[LIdx];
-            LTX := XAt(LTarget);
+            LTX := WithScopeX(XAt(LTarget));
             if XValid(LTX) and WithOpensX(LTX) and
                FindMemberX(AId, LTX, LKey, LFMid, LFSym,
                LFCtx, 0, False, False,
@@ -38730,7 +39310,18 @@ var
             // be reporting our own inability to type the qualifier. Gated on
             // AllUsesResolved for the same reason bare-name E2003 is: a missing
             // unit can hide the declaration. See ReportUnresolvedMembers.
-            EmitE2003(LM, LName, AId);
+            // A qualifier whose type has no members at all - a simple type,
+            // an array, a set, a file, an untyped pointer or one to a simple
+            // type, nil - is E2018 instead, unless a helper is active for its
+            // type where the value is read: the helper's names are then the
+            // member set, and a name not among them is E2003 (`I.Tw` beside a
+            // helper for Cardinal alone, `D.Length` of a dynamic array, `nil
+            // .Foo`: E2018; `S.Foo` under SysUtils' string helper: E2003). A
+            // simple TYPE named as the qualifier is E2018 whatever its helper
+            // (`string.Foo`, `Integer.Foo`; spec 15.3.3, dcc64 37.0,
+            // 2026-12-02, cov-g4 / g6).
+            EmitE2003(LM, LName, AId, False,
+              NoMemberQualifier(LBase, LName, LBX));
         end;
 
       // `F(H < I1, I2 > (E))` (16.3.1): read as the generic call or cast, an
@@ -39342,7 +39933,8 @@ var
         LNext := LM.Tree.Nodes[LTarget].NextSibling;
         if LNext = NIL_NODE then
           Break;   // the body
-        if not XValid(GetX(LTarget)) then
+        if not XValid(GetX(LTarget)) and
+           not InPlaceNoScopeTarget(AId, LTarget) then
           Exit(True);
         LTarget := LNext;
       end;
@@ -39719,7 +40311,7 @@ var
           LName := LowerCase(LM.Tree.NodeText(N));
         for LIdx := LFrom downto 0 do
         begin
-          LTX := GetX(LTargets[LIdx]);
+          LTX := WithScopeX(GetX(LTargets[LIdx]));
           if not XValid(LTX) then
             Exit;
           if WithOpensX(LTX) and FindVisibleMemberX(AId,
@@ -40402,6 +40994,26 @@ var
   // E2018 at a with target of no struct type (5.7, WithOpensX). Judged on a
   // target this walk typed reliably, outside a with whose own target it
   // could not type.
+  // The `do` of AWith, where dcc reports its targets' E2018 (5.7): the
+  // token after the last target.
+  function WithDoTok(AWith: Integer): Integer;
+  var
+    LT, LBody: Integer;
+  begin
+    Result := LM.Tree.Nodes[AWith].FirstToken;
+    LBody := LM.Tree.WithBody(AWith);
+    LT := LM.Tree.Nodes[AWith].FirstChild;
+    while (LT <> NIL_NODE) and (LT <> LBody) do
+    begin
+      if LM.Tree.Nodes[LT].LastToken >= Result then
+        Result := LM.Tree.Nodes[LT].LastToken + 1;
+      LT := LM.Tree.Nodes[LT].NextSibling;
+    end;
+    if (Result > High(LM.Tree.Source.Visible)) or
+       not LM.Tree.Source.VisibleTextEquals(Result, 'do') then
+      Result := LM.Tree.Nodes[AWith].FirstToken;
+  end;
+
   procedure CheckWithTargets(AWith: Integer);
   var
     LTarget, LBody: Integer;
@@ -40413,10 +41025,13 @@ var
     LTarget := LM.Tree.Nodes[AWith].FirstChild;
     while (LTarget <> NIL_NODE) and (LTarget <> LBody) do
     begin
-      LTx := GetX(LTarget);
-      if XValid(LTx) and not WithOpensX(LTx) and
-         not Unreliable(AWith, LTarget, LTx) then
-        EmitAt(LM, LTarget, 'E2018', SE2018_RecordObjectClassRequired);
+      LTx := WithScopeX(GetX(LTarget));
+      if (XValid(LTx) and not WithOpensX(LTx) and
+          not Unreliable(AWith, LTarget, LTx)) or
+         ((not XValid(LTx) or (XCatOf(LTx) = tcUnknown)) and
+          InPlaceNoScopeTarget(AId, LTarget)) then
+        EmitAtToken(LM, LTarget, WithDoTok(AWith), 'E2018',
+          SE2018_RecordObjectClassRequired);
       LTarget := LM.Tree.Nodes[LTarget].NextSibling;
     end;
   end;
@@ -48154,7 +48769,7 @@ var
       MAX_ARGS = 32;
     var
       LRef, LArg, LN, LI, LTok, LLevelSym, LScope, LHead, LCand: Integer;
-      LMid, LSym, LCtx, LPDecl, LReq, LTot, LMaxTot, LMinReq, LFits: Integer;
+      LMid, LSym, LCtx, LPDecl, LReq, LTot, LMaxTot, LFits: Integer;
       LFile, LLine, LCol, LErrLine: Integer;
       LArgs: array[0..MAX_ARGS - 1] of Integer;
       LArgX: array[0..MAX_ARGS - 1] of TSemaXType;
@@ -48344,7 +48959,6 @@ var
       SetLength(LTots, Length(LCands));
       SetLength(LNames, Length(LCands));
       LMaxTot := -1;
-      LMinReq := MaxInt;
       LSingle := (Length(LCands) = 1) and not (sfOverloadDirective in
         FModels[LCands[0].UnitId].Symbols[LCands[0].Sym].Flags);
       LModes := nil;
@@ -48418,7 +49032,6 @@ var
         LTots[LI] := LTot;
         LNames[LI] := FModels[LMid].Symbols[LCand].Name + '(' + LName + ')';
         LMaxTot := Max(LMaxTot, LTot);
-        LMinReq := Min(LMinReq, LReq);
       end;
       // The `)` - or, with no parentheses, the token after the name.
       LTok := LM.Tree.Nodes[AAttr].LastToken;
@@ -48506,10 +49119,11 @@ var
           LM.CallTargetX.AddOrSetValue(AAttr, LCands[0]);
         if LFits = 0 then
         begin
+          // Too few for every candidate is the E2250 too (19.3.2 rule 3;
+          // `[TJoin]` with Create(I) joining Create(const S), dcc64 37.0,
+          // cov-g7 13).
           if LN > LMaxTot then
             EmitAt(LM, LArgs[LMaxTot], 'E2034', SE2034_TooManyActualParams)
-          else if LN < LMinReq then
-            EmitAtToken(LM, AAttr, LTok, 'E2035', SE2035_NotEnoughActualParams)
           else
             EmitAtToken(LM, AAttr, LTok, 'E2250', Format(SE2250_NoOverload,
               [FModels[LCands[0].UnitId].Symbols[LCands[0].Sym].Name]),
@@ -60203,6 +60817,72 @@ begin
     tcProc, tcVariant, tcFile]);
 end;
 
+{ `with F do Free` over `F: function: TObject` compiles: F is called, and
+  so for `of object` and `reference to` function types; a function result
+  of a simple type is E2018 as that type is, a procedure type E2018 itself
+  (dcc64 37.0, 2026-12-02, spec 5.7). }
+function TPasSemaProject.WithScopeX(const AX: TSemaXType): TSemaXType;
+var
+  LRes: TSemaXType;
+begin
+  Result := AX;
+  if not XValid(AX) or (XCatOf(CanonTypeX(AX)) <> tcProc) then
+    Exit;
+  LRes := ProcResultX(AX, True);
+  if XValid(LRes) then
+    Result := LRes;
+end;
+
+{ 5.7: a with target that types as nothing but is a variable, a field or a
+  parameter whose type is a pointer or a PROCEDURE type written in place
+  (`PP: ^TRec`, `pr: procedure`) - such a type has no name the typer gives
+  the variable (it types as nothing, or as an unknown category), and its
+  category is still known: no scope opens (E2018,
+  dcc64 37.0, 2026-12-02, cov-g4 r01_simple_40, cov-g3 c571_proc_type).
+  A FUNCTION type written so is called (WithScopeX): its result is the
+  target, which this test does not type - it stays an untyped target. }
+function TPasSemaProject.InPlaceNoScopeTarget(AId, ANode: Integer): Boolean;
+var
+  LM, LD: TPasSemaModel;
+  LCore, LSym, LType: Integer;
+  LExt: TPasExtRef;
+begin
+  Result := False;
+  if (AId < 0) or (AId >= FModels.Count) then
+    Exit;
+  LM := FModels[AId];
+  LCore := PeelParens(LM.Tree, ANode);
+  if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIdent) then
+    Exit;
+  LD := LM;
+  LSym := NIL_SYM;
+  if LCore <= High(LM.RefMap) then
+    LSym := LM.RefMap[LCore];
+  if (LSym = NIL_SYM) and LM.ExtRefMap.TryGetValue(LCore, LExt) and
+     (LExt.UnitId >= 0) and (LExt.UnitId < FModels.Count) and
+     (FModels[LExt.UnitId] <> nil) then
+  begin
+    LD := FModels[LExt.UnitId];
+    LSym := LExt.Sym;
+  end;
+  if (LSym = NIL_SYM) or (LSym < 0) or (LSym > High(LD.Symbols)) or
+     not (LD.Symbols[LSym].Kind in [skVar, skField, skParam]) then
+    Exit;
+  LType := LD.Symbols[LSym].TypeNode;
+  if (LType < 0) or (LType > High(LD.Tree.Nodes)) then
+    Exit;
+  if LD.Tree.Nodes[LType].Kind = nkPointerType then
+    Exit(True);
+  if LD.Tree.Nodes[LType].Kind <> nkProcType then
+    Exit;
+  // A procedure: no child after the parameter list but directives.
+  var LChild := LD.Tree.Nodes[LType].FirstChild;
+  if (LChild <> NIL_NODE) and (LD.Tree.Nodes[LChild].Kind = nkParams) then
+    LChild := LD.Tree.Nodes[LChild].NextSibling;
+  Result := (LChild = NIL_NODE) or
+    (LD.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]);
+end;
+
 // True when ANode sits in the BODY of some enclosing `with`. An identifier
 // inside a with's own TARGET expression is NOT in its scope (the target is
 // evaluated in the enclosing one), hence the last-child test.
@@ -60311,8 +60991,11 @@ begin
       end;
       for LIdx := LCount - 1 downto 0 do
       begin
-        LX := WithTargetTypeX(AId, LTargets[LIdx], AProbe);
-        if not XValid(LX) then
+        LX := WithScopeX(WithTargetTypeX(AId, LTargets[LIdx], AProbe));
+        if (not XValid(LX) or (XCatOf(LX) = tcUnknown)) and
+           InPlaceNoScopeTarget(AId, LTargets[LIdx]) then
+          Continue   // E2018: no scope opens (5.7)
+        else if not XValid(LX) then
           AUntyped := True
         else if not WithOpensX(LX) then
           Continue;   // E2018: no scope opens (5.7)
@@ -61520,7 +62203,7 @@ begin
     while not LForeign and (LTarget <> NIL_NODE) and
           (LM.Tree.Nodes[LTarget].NextSibling <> NIL_NODE) do
     begin
-      LX := CanonTypeX(WithTargetTypeX(AId, LTarget));
+      LX := CanonTypeX(WithScopeX(WithTargetTypeX(AId, LTarget)));
       // The type and its ancestors of this unit: a helper for any of them
       // adds members (15.3.3, one per type in the ancestry).
       for LHop := 1 to 32 do
@@ -62775,9 +63458,23 @@ begin
     LRedo := InlineWaiters(AIds);
   RunHintUseOver(AIds, LRedo);
   for LId in AIds do
+  begin
+    if FDccErrorCut then
+    begin
+      CutCascadeRows(FModels[LId]);
+      EnterErrorSymbols(FModels[LId]);
+    end;
     FModels[LId].TrimDiags;
+  end;
   for LId in LRedo do
+  begin
+    if FDccErrorCut then
+    begin
+      CutCascadeRows(FModels[LId]);
+      EnterErrorSymbols(FModels[LId]);
+    end;
     FModels[LId].TrimDiags;
+  end;
   ReleaseCrossWork;
   ReleaseUsesMemo;
   if LHintLap then

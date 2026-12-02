@@ -1233,7 +1233,12 @@ type
       5.1, dcc64 37.0, local/probe-park/sa2-stmt S28-S30, spec audit g6
       X07): `raise at P` with `at` undeclared is only the E2003, `G := Zork
       G` too. A parser E2066 (TPasParseDiag.Node, the construct it ends) goes
-      when an E2003 stands inside that construct before it. }
+      when an E2003 stands inside that construct before it - or any syntax
+      or lexical error (a row with no node: `X := A >< B`, `D := .5`, `S :=
+      #$G`): after its first error dcc skips the rest of the construct up
+      to the token that resumes it, so `if A >< B then G := 1 2` keeps the
+      E2066 of the statement nested after `then`; one at the E2066's own
+      token is the one report of that position (spec 5, dcc64 37.0). }
     procedure DropHiddenE2066;
     { dcc judges a call's argument at the token after it, so an argument
       error found there takes that token and the syntax error at it is not
@@ -4754,6 +4759,12 @@ begin
         Tree.Source.Files[LFile].Diagnostics[LIdx].Start, LLine, LCol);
       LexDiagText(Tree.Source.Files[LFile].Diagnostics[LIdx],
         Tree.Source.Files[LFile], LLine, LCode, LMsg);
+      // An unclosed comment or directive is reported where the file ends
+      // (B.2; dcc64 37.0, 2026-12-02, cov-g7 27), its message naming the
+      // line it opened on.
+      if LCode = 'E2057' then
+        Tree.Source.Files[LFile].OffsetToLineCol(
+          Length(Tree.Source.Files[LFile].Source), LLine, LCol);
       AddDiag(MakeDiag(LCode, LMsg, NIL_NODE, LFile, LLine, LCol));
     end;
   LTok := TextAfterFinalEnd(LFile);
@@ -5184,6 +5195,38 @@ procedure TPasSemaModel.DropHiddenE2066;
 var
   LIdx, LOther, LKept, LUp: Integer;
   LAny, LHidden: Boolean;
+
+  // Does the row ADiag (no node: a syntax or lexical one) stand at or after
+  // the first token of the construct ANode?
+  function InConstruct(ANode: Integer; const ADiag: TSemaDiag): Boolean;
+  var
+    LTok, LLine, LCol, LCh: Integer;
+    LVis: TPasVisibleToken;
+  begin
+    Result := False;
+    if (ANode < 0) or (ANode > High(Tree.Nodes)) then
+      Exit;
+    LTok := Tree.Nodes[ANode].FirstToken;
+    LCh := Tree.Nodes[ANode].FirstChild;
+    while (LCh >= 0) and (LCh <= High(Tree.Nodes)) do
+    begin
+      if (Tree.Nodes[LCh].FirstToken >= 0) and
+         (Tree.Nodes[LCh].FirstToken < LTok) then
+        LTok := Tree.Nodes[LCh].FirstToken;
+      LCh := Tree.Nodes[LCh].FirstChild;
+    end;
+    if (LTok < 0) or (LTok > High(Tree.Source.Visible)) then
+      Exit;
+    LVis := Tree.Source.Visible[LTok];
+    if LVis.FileId <> ADiag.FileId then
+      Exit;
+    Tree.Source.Files[LVis.FileId].OffsetToLineCol(
+      Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start, LLine,
+      LCol);
+    Result := (ADiag.Line > LLine) or
+      ((ADiag.Line = LLine) and (ADiag.Col >= LCol));
+  end;
+
 begin
   LAny := False;
   for LIdx := 0 to FDiagCount - 1 do
@@ -5200,7 +5243,18 @@ begin
     LHidden := False;
     if (Diags[LIdx].Code = 'E2066') and (Diags[LIdx].DeclNode <> NIL_NODE) then
       for LOther := 0 to FDiagCount - 1 do
-        if (Diags[LOther].Code = 'E2003') and
+        if (Diags[LOther].DeclNode = NIL_NODE) and
+           (Diags[LOther].Severity = svError) and
+           (Diags[LOther].FileId = Diags[LIdx].FileId) and
+           ((Diags[LOther].Line < Diags[LIdx].Line) or
+            ((Diags[LOther].Line = Diags[LIdx].Line) and
+             (Diags[LOther].Col <= Diags[LIdx].Col))) and
+           InConstruct(Diags[LIdx].DeclNode, Diags[LOther]) then
+        begin
+          LHidden := True;
+          Break;
+        end
+        else if (Diags[LOther].Code = 'E2003') and
            (Diags[LOther].DeclNode <> NIL_NODE) and
            (Diags[LOther].FileId = Diags[LIdx].FileId) and
            ((Diags[LOther].Line < Diags[LIdx].Line) or

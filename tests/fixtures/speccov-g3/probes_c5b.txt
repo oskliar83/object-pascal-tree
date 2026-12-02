@@ -3512,3 +3512,34 @@ begin
 end;
 begin end.
 == c554_repeat_end.dpr(25) E2029 'UNTIL' expected but 'END' found
+
+### c551_step -H- first
+@@ c551_step.dpr
+program c551_step;
+type
+  TE = (ea, eb, ec);
+  TRec = record F: Integer; end;
+  TOb = class
+    FI: Integer;
+    class var CV: Integer;
+    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+    class procedure CRun;
+  end;
+  TDyn = array of Integer;
+var
+  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
+  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
+  O: TOb; P: ^Integer; D: TDyn;
+const KT: Integer = 3;
+threadvar TV: Integer;
+procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
+begin
+end;
+class procedure TOb.CRun; begin end;
+procedure PV(var X: Integer); begin end;
+procedure Q; var L: Integer;
+begin
+  for L := 1 to 10 step 2 do ;
+end;
+begin end.
+== c551_step.dpr(25) E2029 'DO' expected but identifier 'step' found

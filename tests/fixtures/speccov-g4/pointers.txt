@@ -5613,3 +5613,23 @@ begin
 end.
 == p07h_file_syntax.dpr(2) E2003 Undeclared identifier: 'Foo'
 
+### p01_typed_118
+@@ p01_typed_118.dpr
+program p01_typed_118;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  with R do X := 1;
+end.
+== p01_typed_118.dpr(5) E2018 Record, object or class type required
+
+### p02_untyped_52
+@@ p02_untyped_52.dpr
+program p02_untyped_52;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := P + 1;
+end.
+== p02_untyped_52.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_52.dpr(5) E2015 Operator not applicable to this operand type

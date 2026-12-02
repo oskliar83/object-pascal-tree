@@ -4021,3 +4021,11 @@ begin
   I := CompareStr(S, S);
 end.
 
+### s19_str_lit_25
+@@ s19_str_lit_25.dpr
+program s19_str_lit_25;
+var S: string; C: Char;
+begin
+  S := #$G;
+end.
+== s19_str_lit_25.dpr(4) E2026 Constant expression expected

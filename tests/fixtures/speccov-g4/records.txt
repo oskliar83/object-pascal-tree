@@ -5052,3 +5052,45 @@ begin
 end.
 == r08n_managed_selfdecl.dpr(2) E2644 The parameter of Initialize operator must be a out parameter of the container type
 
+### r01_simple_40
+@@ r01_simple_40.dpr
+program r01_simple_40;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  with PP do X := 3;
+end.
+== r01_simple_40.dpr(5) E2018 Record, object or class type required
+
+### r02g_decl_errors
+@@ r02g_decl_errors.dpr
+program r02g_decl_errors;
+type T = record X, Y: Integer;
+begin
+end.
+== r02g_decl_errors.dpr(3) E2029 'END' expected but 'BEGIN' found
+
+### r02w_decl_ok
+@@ r02w_decl_ok.dpr
+program r02w_decl_ok;
+type T = record X: Integer; class var Y: Integer; class const C = 1; type TN = Byte; end;
+begin
+end.
+== r02w_decl_ok.dpr(2) E2123 PROCEDURE, FUNCTION, PROPERTY, or VAR expected
+
+### r06j_helper_errors
+@@ r06j_helper_errors.dpr
+program r06j_helper_errors;
+type TH = record helper P; end;
+begin
+end.
+== r06j_helper_errors.dpr(2) E2029 ',' or ':' expected but identifier 'P' found
+
+### r07e_op_errors
+@@ r07e_op_errors.dpr
+program r07e_op_errors;
+type TV = record operator Add(A, B: TV): TV; end;
+begin
+end.
+== r07e_op_errors.dpr(2) E2029 ',' or ':' expected but identifier 'Add' found
+== r07e_op_errors.dpr(2) E2029 ';' expected but ':' found

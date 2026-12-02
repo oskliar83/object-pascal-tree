@@ -1630,3 +1630,107 @@ begin
 end;
 begin end.
 == c571_with_in_loop_counter_member.dpr(34) E2081 Assignment to FOR-Loop variable 'I2'
+
+### c571_proc_type -H-
+@@ c571_proc_type.dpr
+program c571_proc_type;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q; var pr: procedure;
+begin
+  with pr do ;
+end;
+begin end.
+== c571_proc_type.dpr(34) E2018 Record, object or class type required
+
+### c571_pointer_target -H-
+@@ c571_pointer_target.dpr
+program c571_pointer_target;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with P do X := 1;
+end;
+begin end.
+== c571_pointer_target.dpr(34) E2018 Record, object or class type required
+
+### c571_nontarget_member_assign_target -H-
+@@ c571_nontarget_member_assign_target.dpr
+program c571_nontarget_member_assign_target;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with P do X := 1;
+end;
+begin end.
+== c571_nontarget_member_assign_target.dpr(6) E2018 Record, object or class type required
+
+### c571_nontarget_rhs_first -H-
+@@ c571_nontarget_rhs_first.dpr
+program c571_nontarget_rhs_first;
+type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
+var P: PRec; I: Integer; R: TRec;
+procedure Q;
+begin
+  with P do I := X;
+end;
+begin end.
+== c571_nontarget_rhs_first.dpr(6) E2018 Record, object or class type required

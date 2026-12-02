@@ -169,40 +169,6 @@ end;
 begin end.
 =~ c511_proc_to_int.dpr(27) E2010 Incompatible types: 'Procedure' and 'Integer'
 
-### c511_compound -H-
-@@ c511_compound.dpr
-program c511_compound;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  I += 1;
-end;
-begin end.
-== c511_compound.dpr(27) E2029 Expression expected but '=' found
-!! c511_compound.dpr(27) E2066
-
 ### c511_chain -H-
 @@ c511_chain.dpr
 program c511_chain;
@@ -664,41 +630,6 @@ end;
 begin end.
 =~ c512_nil_stmt.dpr(27) E2014 Statement expected, but expression of type 'Pointer' found
 
-### c521_inline_after_use -H-
-@@ c521_inline_after_use.dpr
-program c521_inline_after_use;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  Writeln(QQ);
-  var QQ := 1;
-end;
-begin end.
-== c521_inline_after_use.dpr(27) E2003 Undeclared identifier: 'QQ'
-=~ c521_inline_after_use.dpr(28) E2004 Identifier redeclared: 'QQ'
-
 ### c531_if_semicolon_else -H- first
 @@ c531_if_semicolon_else.dpr
 program c531_if_semicolon_else;
@@ -909,38 +840,6 @@ program X;
     if F then ;
   end.
 =~ c531_cond_record_noimplicit.dpr(5) E2012 Type of expression must be BOOLEAN
-
-### c551_step -H- first
-@@ c551_step.dpr
-program c551_step;
-type
-  TE = (ea, eb, ec);
-  TRec = record F: Integer; end;
-  TOb = class
-    FI: Integer;
-    class var CV: Integer;
-    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-    class procedure CRun;
-  end;
-  TDyn = array of Integer;
-var
-  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
-  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
-  O: TOb; P: ^Integer; D: TDyn;
-const KT: Integer = 3;
-threadvar TV: Integer;
-procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-begin
-end;
-class procedure TOb.CRun; begin end;
-procedure PV(var X: Integer); begin end;
-procedure Q; var L: Integer;
-begin
-  for L := 1 to 10 step 2 do ;
-end;
-begin end.
-=~ c551_step.dpr(25) E2029 'DO' expected but identifier 'step' found
-!! c551_step.dpr(25) E2003
 
 ### c552_in_pointer -H-
 @@ c552_in_pointer.dpr
@@ -1525,19 +1424,6 @@ begin
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
 
-### c564_goto_into_forin_block_var -H-
-@@ c564_goto_into_forin_block_var.dpr
-program c564_goto_into_forin_block_var;
-label L1;
-begin
-  goto L1;
-  begin
-    var X := 1;
-    L1: Writeln(X);
-  end;
-end.
-=~ c564_goto_into_forin_block_var.dpr(9) W1036 Variable 'X' might not have been initialized
-
 ### c564_goto_out_of_routine -H-
 @@ c564_goto_out_of_routine.dpr
 program c564_goto_out_of_routine;
@@ -1710,87 +1596,6 @@ begin end.
 == c571_string_member.dpr(34) E2018 Record, object or class type required
 =~ c571_string_member.dpr(34) E2029 '(' expected but ')' found
 
-### c571_proc_type -H-
-@@ c571_proc_type.dpr
-program c571_proc_type;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q; var pr: procedure;
-begin
-  with pr do ;
-end;
-begin end.
-=~ c571_proc_type.dpr(34) E2018 Record, object or class type required
-
-### c571_pointer_target -H-
-@@ c571_pointer_target.dpr
-program c571_pointer_target;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with P do X := 1;
-end;
-begin end.
-== c571_pointer_target.dpr(34) E2018 Record, object or class type required
-!! c571_pointer_target.dpr(34) E2003
-
 ### c564_goto_out_managed_typed -H- rtl
 @@ c564_goto_out_managed_typed.dpr
 program c564_goto_out_managed_typed;
@@ -1955,32 +1760,6 @@ begin
 end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c571_nontarget_member_assign_target -H-
-@@ c571_nontarget_member_assign_target.dpr
-program c571_nontarget_member_assign_target;
-type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
-var P: PRec; I: Integer; R: TRec;
-procedure Q;
-begin
-  with P do X := 1;
-end;
-begin end.
-== c571_nontarget_member_assign_target.dpr(6) E2018 Record, object or class type required
-!! c571_nontarget_member_assign_target.dpr(6) E2003
-
-### c571_nontarget_rhs_first -H-
-@@ c571_nontarget_rhs_first.dpr
-program c571_nontarget_rhs_first;
-type TRec = record X: Integer; Y: Integer; end; PRec = ^TRec;
-var P: PRec; I: Integer; R: TRec;
-procedure Q;
-begin
-  with P do I := X;
-end;
-begin end.
-== c571_nontarget_rhs_first.dpr(6) E2018 Record, object or class type required
-!! c571_nontarget_rhs_first.dpr(6) E2003
 
 ### c611_no_result_type -H-
 @@ c611_no_result_type.dpr
