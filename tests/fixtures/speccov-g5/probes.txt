@@ -15319,3 +15319,29 @@ var X: Integer cdecl Y: Byte;
 begin
 end.
 == p.dpr(2) E1030 Invalid compiler directive: 'cdecl'
+
+; Batch 4 family 7: text before the heading word is one E2029, the heading read on (dcc64 37.0, 2026-12-02)
+
+### f7_x_program
+@@ p.dpr
+X program p;
+var Z: Integer;
+begin
+  Z := 'a';
+end.
+== p.dpr(1) E2029 Declaration expected but identifier 'X' found
+== p.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### f7_semi_program
+@@ p.dpr
+; program p;
+begin
+end.
+== p.dpr(1) E2029 Declaration expected but ';' found
+
+### f7_intf_program
+@@ p.dpr
+interface program p;
+begin
+end.
+== p.dpr(1) E2029 Declaration expected but 'INTERFACE' found

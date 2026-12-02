@@ -79,7 +79,7 @@ var
   GCurName, GCurText: string;
   GTick: Integer;
   GFailDir: string;
-  GFailCount, GMutants, GKnownOrder, GKnownOrphan: Integer;
+  GFailCount, GMutants, GKnownOrphan: Integer;
 
 procedure TWatchdog.Execute;
 var
@@ -231,11 +231,6 @@ end;
 // new shape of either class still fails.
 procedure Fail(const ASeed, AOp, AWhat, ASource: string);
 begin
-  if Pos('I2.order: empty InterfaceSec', AWhat) > 0 then
-  begin
-    Inc(GKnownOrder);
-    Exit;
-  end;
   if Pos('I3.orphan: unreachable', AWhat) > 0 then
   begin
     Inc(GKnownOrphan);
@@ -397,10 +392,9 @@ begin
     for LSeed in GSeeds do
       RunSeed(LSeed);
     GCounter.Ok(Format('%d mutants ran', [GMutants]), GMutants > 10000);
-    Writeln(Format('  known: %d unfinished heads (I2), %d orphan subtrees (I3)',
-      [GKnownOrder, GKnownOrphan]));
-    GCounter.Ok('the known shapes are still there (else delete the exemption)',
-      (GKnownOrder > 0) and (GKnownOrphan > 0));
+    Writeln(Format('  known: %d orphan subtrees (I3)', [GKnownOrphan]));
+    GCounter.Ok('the known shape is still there (else delete the exemption)',
+      GKnownOrphan > 0);
     LWatch.Terminate;
     if GCounter.Finish('SpecCov_g5_Mutants') then
       ExitCode := 1;

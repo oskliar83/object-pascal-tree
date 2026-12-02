@@ -167,12 +167,10 @@ begin
     LLines := CheckReportText(LTree, LReport).Split([sLineBreak],
       TStringSplitOptions.ExcludeEmpty);
     for LIdx := 0 to High(LLines) do
-      // Known finding (local bug 01): a stray token ahead of `program`. Not
-      // judged here, so the rest of the head mutants still are.
-      // local bugs 03 (inline `const X := 1`) and 04 (`procedure ; begin`
-      // as an anonymous method) likewise.
-      if (Pos('I6.aux: a program''s Aux', LLines[LIdx]) = 0) and
-         (Pos('InlineConst owns', LLines[LIdx]) = 0) and
+      // Known findings (local bugs 03, inline `const X := 1`, and 04,
+      // `procedure ; begin` as an anonymous method): not judged here, so the
+      // rest of the head mutants still are.
+      if (Pos('InlineConst owns', LLines[LIdx]) = 0) and
          (Pos('RoutineBody owns `;`', LLines[LIdx]) = 0) then
         Result := Result + '    ' + LLines[LIdx] + sLineBreak;
     LReport.Init;

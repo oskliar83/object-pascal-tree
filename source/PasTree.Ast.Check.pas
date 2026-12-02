@@ -2031,10 +2031,14 @@ var
           'a var section is marked threadvar, and no `threadvar` stands ' +
           'before it');
     // A program is Aux PROGRAM_NO_HEADING exactly when no `program` word
-    // stands at its first token (1.1.1).
+    // stands right before its name, the first child (1.1.1) - at its first
+    // token, unless text before the word was skipped with a diagnostic
+    // (`; program P;`, `X program P;`: the root still starts at token 0).
     if (Kind(ANode) = nkProgram) and (LLo[ANode] >= 0) and
+       (ATree.Nodes[ANode].FirstChild <> NIL_NODE) and
        ((ATree.Nodes[ANode].Aux = PROGRAM_NO_HEADING) =
-        (TokKind(LLo[ANode]) = tkProgram)) then
+        ((LLo[ATree.Nodes[ANode].FirstChild] > 0) and
+         (TokKind(LLo[ATree.Nodes[ANode].FirstChild] - 1) = tkProgram))) then
       AReport.Add(ccAux, ANode, Site(ANode),
         'a program''s Aux disagrees with the `program` word at its head');
     // A resourcestring section is Aux 1 (3.2.3): its head word, when it has

@@ -59,10 +59,7 @@ const
   // Findings filed under local/cov-tests-2026-12/g6/bugs (B02-B07): a text
   // whose tree the checker rejects for one of these is counted, not failed -
   // the day one is fixed its line is deleted and the suite holds it.
-  KNOWN: array[0..10] of record Needle, Bug: string end = (
-    (Needle: 'I6.aux: a program''s Aux'; Bug: 'B07'),
-    (Needle: 'I2.order: empty InterfaceSec'; Bug: 'B07'),
-    (Needle: 'I2.order: empty ImplementationSec'; Bug: 'B07'),
+  KNOWN: array[0..7] of record Needle, Bug: string end = (
     (Needle: 'child 5 of AsmStmt'; Bug: 'B07'),
     (Needle: 'of AsmStmt)'; Bug: 'B07'),
     (Needle: 'owns `<asm>`'; Bug: 'B07'),
@@ -73,7 +70,7 @@ const
     (Needle: 'RoutineBody owns `;` at its head'; Bug: 'B06'));
 
 var
-  GKnown: array[0..10] of Integer;
+  GKnown: array[0..7] of Integer;
   GCounter: TPasSuiteCounter;
   GPP: TPasPreprocessor;
   GSM: TPasSourceManager;

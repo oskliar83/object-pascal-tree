@@ -1146,8 +1146,11 @@ begin
         // (`const CI =` above it) - not consumed.
         if (PeekKind(1) = tkIdentifier) and not IsDirectiveWord(FPos + 1) then
         begin
+          // Kept, so the node is empty: see the case's else below.
           ErrorFound('expression');
-          Exit(FB.AddNode(nkError, NIL_NODE, FPos));
+          LNode := FB.AddNode(nkError, NIL_NODE, FPos);
+          FB.SetLast(LNode, FPos - 1);
+          Exit(LNode);
         end;
         LNode := FB.AddNode(nkAnonMethod, NIL_NODE, LStart);
         Next;
@@ -1182,8 +1185,12 @@ begin
     ErrorFound('expression');
     Result := FB.AddNode(nkError, NIL_NODE, LStart);
     // Progress, unless the token is the next construct's: see FACTOR_KEEPS.
+    // A token kept is not the error's either - `case ;`, `if else`: the
+    // node is empty there, and the arm after it is not anchored inside it.
     if not (CurKind in FACTOR_KEEPS) then
-      Next;
+      Next
+    else
+      FB.SetLast(Result, FPos - 1);
   end;
   finally
     LeaveGuard;
@@ -2462,7 +2469,13 @@ begin
   if CurKind = tkIdentifier then
     Next
   else
+  begin
+    // No name: the node takes no token (the next construct's, or the end
+    // of the file - `unit` alone), so a sibling after it is not anchored
+    // inside it.
     Error('name expected');
+    FB.SetLast(Result, FPos - 1);
+  end;
   while CurKind = tkDot do
   begin
     LNode := FB.AddNode(nkMember, NIL_NODE, FPos);
@@ -4339,7 +4352,8 @@ procedure TPasParser.ParseAsmBody(AAsm: Integer);
 var
   LAtStart, LDot, LHolding: Boolean;
   LWords, LHeld: TArray<Integer>;   // visible indexes of a name's words
-  LDepth: Integer;
+  LOut: TArray<Integer>;            // the names, in the order emitted
+  LDepth, LCount, LI, LAt, LN: Integer;
   LText: string;
 
   // A name: its first word, then each later word as the member of the
@@ -4359,7 +4373,10 @@ var
       FB.SetLast(LMember, AWords[LIdx]);
       LNode := LMember;
     end;
-    FB.Adopt(AAsm, LNode);
+    if LCount = Length(LOut) then
+      SetLength(LOut, LCount * 2 + 8);
+    LOut[LCount] := LNode;
+    Inc(LCount);
   end;
 
   procedure FlushChain;
@@ -4390,6 +4407,7 @@ begin
   LWords := nil;
   LHeld := nil;
   LDepth := 0;
+  LCount := 0;
   while not (CurKind in [tkEnd, tkEndOfFile]) do
   begin
     if LineBreakBefore(FPos) then
@@ -4485,6 +4503,23 @@ begin
   end;
   FlushChain;
   DropHeld;
+  // A held name is emitted after the names inside its group (`Ov.Add(Source
+  // := 1)` gives Source first): the children go in by their first token, as
+  // every node's do. Nearly sorted - an insertion sort is linear here.
+  for LI := 1 to LCount - 1 do
+  begin
+    LN := LOut[LI];
+    LAt := LI;
+    while (LAt > 0) and
+          (FB.FirstTokenOf(LOut[LAt - 1]) > FB.FirstTokenOf(LN)) do
+    begin
+      LOut[LAt] := LOut[LAt - 1];
+      Dec(LAt);
+    end;
+    LOut[LAt] := LN;
+  end;
+  for LI := 0 to LCount - 1 do
+    FB.Adopt(AAsm, LOut[LI]);
 end;
 
 function TPasParser.TokenStartsLine(AVisIndex: Integer): Boolean;
@@ -6076,11 +6111,25 @@ class function TPasParser.ParseStatements(const ASource: TPasPreprocessed;
   out ADiags: TArray<TPasParseDiag>): TPasTree;
 var
   LParser: TPasParser;
-  LRoot: Integer;
+  LRoot, LRest: Integer;
 begin
   LParser := Start(ASource);
   LRoot := LParser.FB.AddNode(nkBlock, NIL_NODE, 0);
   LParser.ParseBlockUntil(LRoot, [tkEndOfFile]);
+  // The root spans the text, as ParseFile's does (F8): a list that stopped
+  // short - at a section word, `raise implementation E;` - leaves the rest
+  // to one nkError child, reported at its first token unless a diagnostic
+  // stands there already (`implementation try` had none).
+  if LParser.FPos < LParser.FLast then
+  begin
+    if (LParser.FDiagCount = 0) or
+       (LParser.FDiags[LParser.FDiagCount - 1].VisIndex <> LParser.FPos) then
+      LParser.ErrorFound('statement');
+    LRest := LParser.FB.AddNode(nkError, NIL_NODE, LParser.FPos);
+    LParser.FB.SetLast(LRest, LParser.FLast - 1);
+    LParser.FB.Adopt(LRoot, LRest);
+    LParser.FPos := LParser.FLast;
+  end;
   LParser.FB.SetLast(LRoot, LParser.FPos);
   Result := LParser.Finish(ADiags);
 end;

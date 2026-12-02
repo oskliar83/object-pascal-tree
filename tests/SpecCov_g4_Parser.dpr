@@ -108,7 +108,6 @@ end;
 { True when every violation line of a verdict is one of the findings filed
   from this suite's own mutants (local/cov-tests-2026-12/g4/bugs, 05, 06,
   07): they are PasTree defects, kept out of the green run until fixed.
-    - I2.order on the empty sections of a lone `unit`;
     - I3.orphan on an IntLit left behind by `procedure(I:)` recovery. }
 function OnlyFiled(const AVerdict: string): Boolean;
 var
@@ -116,9 +115,7 @@ var
 begin
   Result := True;
   for LLine in AVerdict.Split([sLineBreak], TStringSplitOptions.ExcludeEmpty) do
-    if not ((Pos('I2.order: empty InterfaceSec', LLine) > 0) or
-       (Pos('I2.order: empty ImplementationSec', LLine) > 0) or
-       (Pos('I3.orphan: unreachable IntLit', LLine) > 0)) then
+    if Pos('I3.orphan: unreachable IntLit', LLine) = 0 then
       Exit(False);
 end;
 

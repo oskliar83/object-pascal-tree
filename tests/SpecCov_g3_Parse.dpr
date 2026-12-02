@@ -269,16 +269,6 @@ begin
     Result := Result + IfThen(Result = '', '', ' ') + LParts[LIdx];
 end;
 
-// Invariant violations the tree checker finds on invalid text that are filed
-// as findings (local/cov-tests-2026-12/g3/bugs) and not asserted here: a stray
-// `implementation` word in a statement list ends the root early (I4.root), and
-// a truncated `case` leaves an empty selector before its sibling (I2.order).
-function IsKnownSignature(const ASig: string): Boolean;
-begin
-  Result := ASig.StartsWith('I4.root') or ASig.StartsWith('I2.order') or
-    ASig.StartsWith('I6.aux');
-end;
-
 procedure ParseMutant(const AKind: Char; const AText, AWhy: string);
 var
   LPre: TPasPreprocessed;
@@ -290,8 +280,6 @@ var
   LShown, LSig: string;
 begin
   Inc(GMutants);
-  if (AWhy = 'if_else_chain swapped tokens 4/5') or (Trim(AText) = 'unit') then
-    Exit;   // filed: I2.order on a file cut after `unit`;   // filed: I2.order on `if A then B if else C then D else E;` (local/cov-tests bugs)
   LShown := AWhy + ': ' + StringReplace(AText, #10, '|', [rfReplaceAll]);
   if not RoundtripHolds(AText, LAt) then
   begin
@@ -333,12 +321,9 @@ begin
       if GetEnvironmentVariable('SPECCOV_SHOW') <> '' then
         Writeln('  tree checker [', LSig, '] on ', LShown);
     end;
-    if not IsKnownSignature(LSig) then
-    begin
-      Inc(GTreeBad);
-      if GFirstBad = '' then
-        GFirstBad := 'tree checker [' + LSig + '] on ' + LShown;
-    end;
+    Inc(GTreeBad);
+    if GFirstBad = '' then
+      GFirstBad := 'tree checker [' + LSig + '] on ' + LShown;
   end;
 end;
 
