@@ -17134,7 +17134,15 @@ begin
     'class operator TRx.Add(const A, B: TRx): TRx; begin Result := A; end;'#10 + // 78
     'class operator TRx.Foo(const A, B: TRx): TRx; begin Result := A; end;'#10 + // 79 E2393
     'class operator TBad.Mul(const A, B: TBad): TBad; begin Result := A; end;'#10 + // 80 lost
-    'begin'#10 +                                                         // 81
+    'type TT = record'#10 +                                             // 81
+    '    class operator True(const A: TT): Boolean;'#10 +                // 82
+    '    class operator False(const A: TT): Boolean;'#10 +               // 83
+    '    class operator OnesComplement(const A: TT): TT;'#10 +           // 84
+    '    class operator Add(A: TT): TT;'#10 +                            // 85 E2517
+    '  end;'#10 +                                                        // 86
+    '  TU = record class operator False(A, B: TU): Boolean; end;'#10 +   // 87 E2517
+    'class operator TT.True(const A: TT): Boolean; begin Result := True; end;'#10 + // 88
+    'begin'#10 +                                                         // 89
     'end.'#10);
   GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
   try
@@ -17151,10 +17159,11 @@ begin
     Ok('recdecl: E2465 lines [' + DiagLinesOf(LM, 'E2465') + ']',
       DiagLinesOf(LM, 'E2465') = '27');
     Ok('recdecl: E2517 lines [' + DiagLinesOf(LM, 'E2517') + ']',
-      DiagLinesOf(LM, 'E2517') = '31 32');
+      DiagLinesOf(LM, 'E2517') = '31 32 85 87');
     Ok('recdecl: E2517 text',
       DiagHasText(LM, 'E2517', 'Operator ''Add'' must take 2 parameter(s)') and
-      DiagHasText(LM, 'E2517', 'Operator ''Negative'' must take 1 parameter(s)'));
+      DiagHasText(LM, 'E2517', 'Operator ''Negative'' must take 1 parameter(s)') and
+      DiagHasText(LM, 'E2517', 'Operator ''False'' must take 1 parameter(s)'));
     Ok('recdecl: E2644 lines [' + DiagLinesOf(LM, 'E2644') + ']',
       DiagLinesOf(LM, 'E2644') = '43');
     Ok('recdecl: E2645 lines [' + DiagLinesOf(LM, 'E2645') + ']',

@@ -30,6 +30,13 @@ const
   // (as in `program;`, a heading with no name, where Aux is not set).
   PROGRAM_NO_HEADING = 1;
 
+  // nkExceptPart.Aux (18.1.1): the part's last child is its `else` block -
+  // the block's first token is the word. Only the tree of `except else S
+  // end` needs it: an empty handler list before the `else` leaves one nkBlock
+  // child, the same shape as the catch-all `except S end`, and the two
+  // differ only by this mark (both catch everything).
+  EXCEPT_HAS_ELSE = 1;
+
   // nkAttribute.Aux (19.3.3): a handful of attribute names are COMPILER-
   // RECOGNIZED -- a real compiler matches them by the identity of the
   // resolved TCustomAttribute descendant, but the spec explicitly allows a
@@ -116,6 +123,7 @@ type
     nkLabeledStmt,    // label ident + statement
     nkTryStmt,        // 18.1/18.2: block + (nkExceptPart | nkFinallyPart)
     nkExceptPart,     // handlers (nkExceptOn...) or bare block; [else block]
+                      // Aux = EXCEPT_HAS_ELSE when the else block is there
     nkExceptOn,       // 18.1.2: [name], type, body
     nkFinallyPart,
     nkRaiseStmt,      // 18.3.1: [expr [at-expr]]
@@ -678,7 +686,8 @@ begin
      not (ATree.Nodes[LName].Kind in [nkIdent, nkMember, nkTypeArgs]) then
     Exit(False);
   if nfAttrTarget in ATree.Nodes[AAttr].Flags then
-    Exit(ATree.NodeTextEquals(AAttr, 'result'));
+    Exit(ATree.NodeTextEquals(AAttr, 'result') or
+      ATree.NodeTextEquals(AAttr, '&result'));
   // `Result` with no `:` after it (`[Result]`, `[Result.X]`) is E2029 and
   // dropped: the parser reads it as an expression.
   Result := not (ATree.NodeTextEquals(AAttr, 'result') or

@@ -711,7 +711,10 @@ begin
         end;
       nkExceptPart:
         begin
-          if T.Nodes[LParent].FirstChild = ANode then
+          // The else block is the last child; with no handler before it
+          // (`except else S end`) it is the first one too (18.1.1).
+          if (T.Nodes[LParent].FirstChild = ANode) and
+            (T.Nodes[LParent].Aux <> EXCEPT_HAS_ELSE) then
             LHead := ''
           else
             LHead := 'else';

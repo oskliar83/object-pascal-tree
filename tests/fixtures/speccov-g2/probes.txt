@@ -638,6 +638,19 @@ begin
 end.
 == M.dpr(5) E2010 Incompatible types: 'Cardinal' and 'Char'
 
+### c2_char_paren_literal rtl
+@@ M.dpr
+program M;
+var Ch: Char; B: Boolean;
+begin
+  Ch := ('x');
+  Ch := if B then 'a' else 'b';
+  Ch := if B then 'a' else Ch;
+end.
+== M.dpr(4) H2077 Value assigned to 'Ch' never used
+== M.dpr(5) H2077 Value assigned to 'Ch' never used
+== M.dpr(6) H2077 Value assigned to 'Ch' never used
+
 ### c2_char_string_assign rtl
 @@ M.dpr
 program M;
@@ -7140,6 +7153,15 @@ begin
 end.
 == M.dpr(6) H2077 Value assigned to 'X' never used
 
+### c4_as_chain rtl
+@@ M.dpr
+program M;
+var O: TObject;
+begin
+  O := O as TObject as TObject;
+end.
+== M.dpr(4) H2077 Value assigned to 'O' never used
+
 ### c4_prec_and_vs_rel_paren rtl
 @@ M.dpr
 program M;
@@ -10017,3 +10039,110 @@ begin
 end.
 == M.dpr(3) H2077 Value assigned to 'I' never used
 == M.dpr(4) H2077 Value assigned to 'J' never used
+
+### c3_abs_field_local_no_use rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+procedure Z;
+var
+  V: R;
+  B: Integer absolute V.X;
+begin
+end;
+begin
+end.
+== M.dpr(5) H2164 Variable 'V' is declared but never used in 'Z'
+
+### c3_abs_field_no_use rtl
+@@ M.dpr
+program M;
+type R = record X: Integer; end;
+var
+  V: R;
+  B: Integer absolute V.X;
+begin
+end.
+== M.dpr(4) H2164 Variable 'V' is declared but never used in 'M'
+
+### c3_abs_list_first_only rtl
+@@ M.dpr
+program M;
+var
+  A: Integer;
+  B,
+  C,
+  D: Integer absolute A;
+begin
+end.
+== M.dpr(5) H2164 Variable 'C' is declared but never used in 'M'
+== M.dpr(6) H2164 Variable 'D' is declared but never used in 'M'
+
+### c3_abs_list_first_only_local rtl
+@@ M.dpr
+program M;
+procedure Z;
+var
+  A: Integer;
+  B,
+  C: Integer absolute A;
+begin
+end;
+begin
+end.
+== M.dpr(6) H2164 Variable 'C' is declared but never used in 'Z'
+
+### c3_abs_whole_is_use rtl
+@@ M.dpr
+program M;
+var
+  A: Integer;
+  B: Integer absolute A;
+begin
+end.
+
+### c3_const_struct_addr_no_use rtl
+@@ M.dpr
+program M;
+type R = record P: PInteger; end;
+var
+  V, W: Integer;
+const
+  A: array[0..0] of PInteger = (@V);
+  Q: R = (P: @W);
+begin
+end.
+== M.dpr(4) H2164 Variable 'V' is declared but never used in 'M'
+== M.dpr(4) H2164 Variable 'W' is declared but never used in 'M'
+
+### c3_const_typed_addr_no_use rtl
+@@ M.dpr
+program M;
+var
+  V: Integer;
+const
+  P: PInteger = @V;
+begin
+end.
+== M.dpr(3) H2164 Variable 'V' is declared but never used in 'M'
+
+### c3_var_init_addr_cast_no_use rtl
+@@ M.dpr
+program M;
+var
+  V: Integer;
+  P: Pointer = @V;
+  Q: PByte = PByte(@V);
+begin
+end.
+== M.dpr(3) H2164 Variable 'V' is declared but never used in 'M'
+
+### c3_var_init_addr_no_use rtl
+@@ M.dpr
+program M;
+var
+  A: Integer;
+  P: PInteger = @A;
+begin
+end.
+== M.dpr(3) H2164 Variable 'A' is declared but never used in 'M'

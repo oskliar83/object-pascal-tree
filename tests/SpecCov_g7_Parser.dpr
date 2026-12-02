@@ -125,7 +125,7 @@ end;
 
 
 const
-  GOLD_STMT: array[0..55] of TPasCaseRow = (
+  GOLD_STMT: array[0..56] of TPasCaseRow = (
     (Section: '18.1.2'; Name: 'try A; except on E: EFoo do begin B; C; end; end';
      Source: 'try A; except on E: EFoo do begin B; C; end; end;';
      Expected: 'Block(TryStmt(Block(ExprStmt(Ident''A'')) ExceptPart(ExceptOn(Ident''E'' I' +
@@ -158,6 +158,10 @@ const
      Source: 'try A; except on E: EFoo do B; end;';
      Expected: 'Block(TryStmt(Block(ExprStmt(Ident''A'')) ExceptPart(ExceptOn(Ident''E'' I' +
       'dent''EFoo'' ExprStmt(Ident''B'')))))'; ExpectDiags: 0),
+    (Section: '18.1.1'; Name: 'try A; except else B; C; end;';
+     Source: 'try A; except else B; C; end;';
+     Expected: 'Block(TryStmt(Block(ExprStmt(Ident''A'')) ExceptPart(Block(ExprStmt(Iden' +
+      't''B'') ExprStmt(Ident''C'')))))'; ExpectDiags: 0),
     (Section: '18.1.1'; Name: 'try A; B; except C; D; end;';
      Source: 'try A; B; except C; D; end;';
      Expected: 'Block(TryStmt(Block(ExprStmt(Ident''A'') ExprStmt(Ident''B'')) ExceptPart(' +

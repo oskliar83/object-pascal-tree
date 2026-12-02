@@ -1279,6 +1279,8 @@ begin
       Result := (AAux = NIL_NODE) or (AAux = 1) or (AAux = 2);
     nkProgram:         // 1.1.1: no heading, see CheckAux
       Result := (AAux = NIL_NODE) or (AAux = PROGRAM_NO_HEADING);
+    nkExceptPart:      // 18.1.1: an else block, see CheckAux
+      Result := (AAux = NIL_NODE) or (AAux = EXCEPT_HAS_ELSE);
     nkTypeDecl, nkClassType, nkRecordType, nkObjectType, nkHelperType,
     nkClassOf, nkArrayType, nkRoutine, nkMethodResolution, nkPropertyDecl,
     nkVarDecl, nkVarSec, nkConstSec, nkForStmt, nkUsesClause, nkInlineVar,
@@ -1921,7 +1923,7 @@ var
   // I6 for one node.
   procedure CheckAux(ANode: Integer);
   var
-    LAux, LKids, LFirstKid, LSecondKid, LVis, LKid: Integer;
+    LAux, LKids, LFirstKid, LSecondKid, LVis, LKid, LLastKid: Integer;
     LOpKind: TPasTokenKind;
     LAbstract, LSealed, LExtParent, LFound: Boolean;
     LMode, LWant: TPasNodeFlags;
@@ -2036,6 +2038,17 @@ var
         (TokKind(LLo[ANode]) = tkProgram)) then
       AReport.Add(ccAux, ANode, Site(ANode),
         'a program''s Aux disagrees with the `program` word at its head');
+    // An except part is Aux EXCEPT_HAS_ELSE exactly when its last child is a
+    // block that starts at an `else` (18.1.1).
+    if Kind(ANode) = nkExceptPart then
+    begin
+      LLastKid := ATree.LastChild(ANode);
+      if (ATree.Nodes[ANode].Aux = EXCEPT_HAS_ELSE) <>
+         ((LLastKid <> NIL_NODE) and (Kind(LLastKid) = nkBlock) and
+          (LLo[LLastKid] >= 0) and (TokKind(LLo[LLastKid]) = tkElse)) then
+        AReport.Add(ccAux, ANode, Site(ANode),
+          'an except part''s Aux disagrees with an `else` block at its end');
+    end;
     // A resourcestring section is Aux 1 (3.2.3): its head word, when it has
     // one, says so too.
     if (Kind(ANode) = nkConstSec) and (LLo[ANode] >= 0) and

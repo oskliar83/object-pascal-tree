@@ -29405,3 +29405,15 @@ end.
 == p.dpr(8) W1057 Implicit string cast from 'AnsiString' to 'string'
 == p.dpr(9) W1057 Implicit string cast from 'AnsiString' to 'string'
 == p.dpr(10) W1057 Implicit string cast from 'AnsiString' to 'string'
+
+### s14_conv_ansi_two_pages rtl cp=1251
+@@ s14_conv_all_26.dpr
+program s14_conv_all_26;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  A1252 := AN;
+end.
+== s14_conv_all_26.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
+== s14_conv_all_26.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'T1252'

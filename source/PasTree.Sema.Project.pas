@@ -11370,6 +11370,19 @@ begin
     Exit;
   EmitAt(AModel, ANode, 'E2003', Format(SE2003_UndeclaredIdentifier,
     [AModel.Tree.NodeText(ANode)]));
+  // An attribute's name that a unit qualifier leads to nothing -
+  // `[System.Undeclared]`, `[ThisUnit.Undeclared]` - is the E2003 and also
+  // the W1074 naming that segment (19.3.4; dcc64 37.0, cov-g7
+  // r_dotted_system_undeclared, r_dotted_thisunit).
+  var LTop := ANode;
+  while (AModel.Tree.Nodes[LTop].Parent <> NIL_NODE) and
+        (AModel.Tree.Nodes[AModel.Tree.Nodes[LTop].Parent].Kind = nkMember) do
+    LTop := AModel.Tree.Nodes[LTop].Parent;
+  if (LTop <> ANode) and (LUp <> NIL_NODE) and
+     (AModel.Tree.Nodes[LUp].Kind = nkAttribute) and
+     (AModel.Tree.Nodes[LUp].FirstChild = LTop) then
+    EmitUnknownAttr(AModel, LUp, Format(SW1074_UnknownCustomAttributeName,
+      [AModel.Tree.NodeText(ANode)]));
 end;
 
 { An undeclared target of a pointer type `^T` or a class reference `class of
@@ -13935,6 +13948,18 @@ begin
               [FModels[LKMid].Symbols[LSym].Name]));
           Continue;
         end;
+        // A generic class (`TGA<T>`) is no attribute class, by its bare
+        // name or with type arguments: `[TGA]`, `[TGA<Integer>]` are W1074
+        // and dropped (19.3.2; dcc64 37.0, cov-g7 n_generic_bare,
+        // n_generic_instance).
+        if (LKind = nkAttribute) and (LSym <> NIL_SYM) and
+           (FModels[LKMid].Symbols[LSym].Kind = skType) and
+           (sfGeneric in FModels[LKMid].Symbols[LSym].Flags) then
+        begin
+          if not LM.HasDiagAt(LNode) and not UsesLeafGuessed(LM) then
+            EmitUnknownAttr(LM, LNode, SW1074_UnknownCustomAttribute);
+          Continue;
+        end;
       end;
     end;
     if not XValid(LCustomAttrX) then
@@ -14360,6 +14385,38 @@ var
     end;
   end;
 
+  { 19.3.3: the attribute is the compiler's `[weak]` - by the class its name
+    resolves to, System.WeakAttribute, not by its spelling: a program's own
+    WeakAttribute class is an ordinary attribute, and `[System.Weak]` is the
+    compiler's. A name that resolves to nothing known here (no System in the
+    analysis, a unit not found) falls back to the parser's spelling mark. }
+  function AttrIsWeak(AAttr: Integer): Boolean;
+  var
+    LHead, LSym, LKMid: Integer;
+    LExt: TPasExtRef;
+  begin
+    Result := LM.Tree.Nodes[AAttr].Aux = amaWeak;
+    if not Result and ((LM.Tree.Nodes[AAttr].FirstChild = NIL_NODE) or
+       (KindOf(LM.Tree.Nodes[AAttr].FirstChild) <> nkMember)) then
+      Exit;
+    if not LM.AllUsesResolved or not PasAttrIsName(LM.Tree, AAttr) then
+      Exit;
+    LHead := AttrDecidingName(AId, AAttr);
+    if LHead = NIL_NODE then
+      Exit;
+    LSym := LM.RefMap[LHead];
+    LKMid := AId;
+    if (LSym = NIL_SYM) and LM.ExtRefMap.TryGetValue(LHead, LExt) then
+    begin
+      LKMid := LExt.UnitId;
+      LSym := LExt.Sym;
+    end;
+    if (LSym = NIL_SYM) or (FModels[LKMid].Symbols[LSym].Kind <> skType) then
+      Exit;
+    Result := (FModels[LKMid].UnitNameLower = 'system') and
+      SameText(FModels[LKMid].Symbols[LSym].Name, 'WeakAttribute');
+  end;
+
   { 20.2.x (dcc64 37.0, spec audit g6 M4, MA): `[weak]` on a variable or
     field whose type is neither a class nor an interface. }
   procedure CheckWeak(ADecl: Integer; AWeak: Boolean);
@@ -14377,8 +14434,7 @@ var
         LA := LM.Tree.Nodes[LC].FirstChild;
         while LA <> NIL_NODE do
         begin
-          if (KindOf(LA) = nkAttribute) and
-             (LM.Tree.Nodes[LA].Aux = amaWeak) then
+          if (KindOf(LA) = nkAttribute) and AttrIsWeak(LA) then
             LWeak := True;
           LA := LM.Tree.Nodes[LA].NextSibling;
         end;
@@ -15303,8 +15359,8 @@ begin
           var LA := LM.Tree.Nodes[LNode].FirstChild;
           while LA <> NIL_NODE do
           begin
-            if (KindOf(LA) = nkAttribute) and
-               (LM.Tree.Nodes[LA].Aux = amaWeak) and (LNext <> NIL_NODE) and
+            if (KindOf(LA) = nkAttribute) and AttrIsWeak(LA) and
+               (LNext <> NIL_NODE) and
                (KindOf(LNext) = nkVarDecl) then
             begin
               CheckWeak(LNext, True);
@@ -15687,7 +15743,8 @@ var
     if (AName = 'implicit') or (AName = 'explicit') or
        (AName = 'negative') or (AName = 'positive') or (AName = 'inc') or
        (AName = 'dec') or (AName = 'logicalnot') or (AName = 'trunc') or
-       (AName = 'round') then
+       (AName = 'round') or (AName = 'true') or (AName = 'false') or
+       (AName = 'onescomplement') then
       Result := 1
     else if (AName = 'add') or (AName = 'subtract') or
        (AName = 'multiply') or (AName = 'divide') or
@@ -17964,6 +18021,42 @@ var
     end;
   end;
 
+  // W1002 for the `index` and `delayed` clauses of the external directive
+  // ADir: `index` stands right before its value, `delayed` outside every
+  // child's span.
+  procedure CheckExternalClauses(ADir: Integer);
+  var
+    LKid, LTok, LNext: Integer;
+  begin
+    LTok := LM.Tree.Nodes[ADir].FirstToken + 1;
+    LKid := LM.Tree.Nodes[ADir].FirstChild;
+    while LTok <= LM.Tree.Nodes[ADir].LastToken do
+    begin
+      if LKid <> NIL_NODE then
+        LNext := LM.Tree.Nodes[LKid].FirstToken
+      else
+        LNext := LM.Tree.Nodes[ADir].LastToken + 1;
+      if LTok < LNext then
+      begin
+        if (LKid <> NIL_NODE) and (LTok = LNext - 1) and
+           (nfExtIndex in LM.Tree.Nodes[LKid].Flags) and
+           LM.Tree.Source.VisibleTextEquals(LTok, 'index') then
+          AddHit(ADir, LTok, LTok, 0, 'W1002',
+            Format(SW1002_SymbolPlatform, ['INDEX']))
+        else if (nfDelayed in LM.Tree.Nodes[ADir].Flags) and
+           LM.Tree.Source.VisibleTextEquals(LTok, 'delayed') then
+          AddHit(ADir, LTok, LTok, 0, 'W1002',
+            Format(SW1002_SymbolPlatform, ['DELAYED']));
+        Inc(LTok);
+      end
+      else
+      begin
+        LTok := LM.Tree.Nodes[LKid].LastToken + 1;
+        LKid := LM.Tree.Nodes[LKid].NextSibling;
+      end;
+    end;
+  end;
+
   // One class, interface or object body.
   procedure CheckBody(ADef, ADecl, ASym: Integer);
   var
@@ -17980,8 +18073,18 @@ var
     begin
       case LM.Tree.Nodes[LKid].Kind of
         nkVisibility:
-          if (LPub = NIL_NODE) and (LM.Tree.Nodes[LKid].Aux = 4) then
-            LPub := LKid;
+          begin
+            if (LPub = NIL_NODE) and (LM.Tree.Nodes[LKid].Aux = 4) then
+              LPub := LKid;
+            // The legacy `automated` section is deprecated: W1000 at the
+            // word, once per section (11.2.1).
+            if LWarn and LIsClass and (LM.Tree.Nodes[LKid].Aux = 5) then
+            begin
+              LTok := LM.Tree.Nodes[LKid].LastToken;
+              AddHit(LKid, LTok, LTok, 0, 'W1000',
+                Format(SW1000_SymbolDeprecated, ['AUTOMATED']));
+            end;
+          end;
         nkRoutine:
           if LIsClass and not ClassCtorDtor(LM, LKid) then
           begin
@@ -18671,6 +18774,12 @@ begin
                InInterface(LDecl) and not InGeneric(LDecl) then
               CheckDuplicateCtors(LNode, LSym, LEofLine, LEndTok);
           end;
+        nkDirective:
+          // An `index` clause and `delayed` of an `external` directive are
+          // platform-specific: W1002 at the word, each time (6.7.1).
+          if LWarn and LM.Tree.Source.VisibleTextEquals(
+             LM.Tree.Nodes[LNode].FirstToken, 'external') then
+            CheckExternalClauses(LNode);
         nkGenericParams:
           if LHint then
             CheckTypeParams(LNode);
@@ -20520,14 +20629,20 @@ var
           if (KindOf(LUp) = nkRoutineBody) and
              (KindOf(LM.Tree.LastChild(LUp)) = nkAsmStmt) then
             Exit;
-          // `absolute`: after the type.
+          // `absolute`: after the type. Of a list of names the compiler
+          // takes the first alone as declared so: `B, C: Integer absolute
+          // A` is H2164 for C, never for B (3.3.3).
           LType := LM.Symbols[ASym].TypeNode;
           if (LType <> NIL_NODE) and
              TextHasWord(LM.Tree.Nodes[LType].LastToken + 1,
                LM.Tree.Nodes[LDecl].LastToken, 'absolute') then
-            Exit;
+          begin
+            if PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LDecl].FirstChild) =
+               LM.Symbols[ASym].DeclNode then
+              Exit;
+          end
           // An initialized variable of a unit or a program is data.
-          if (KindOf(LUp) <> nkRoutineBody) and (LType <> NIL_NODE) and
+          else if (KindOf(LUp) <> nkRoutineBody) and (LType <> NIL_NODE) and
              (LM.Tree.Nodes[LType].NextSibling <> NIL_NODE) then
             Exit;
           Result := True;
@@ -21982,8 +22097,48 @@ var
         ckFinal]);
     end;
 
+    // ANode stands in a declaration of a variable or a typed constant:
+    // True with AUse when it is so. A name in an initializer is no use
+    // (`P: PInteger = @V`, `(P: @W)` - data, not code); an `absolute`
+    // target is one when it is the whole variable, not `V.X` (3.3.3).
+    function InDecl(out AUse: Boolean): Boolean;
+    var
+      LKid, LUpK, LType: Integer;
+    begin
+      Result := False;
+      AUse := True;
+      LKid := ANode;
+      LUpK := LM.Tree.Nodes[LKid].Parent;
+      while (LUpK <> NIL_NODE) and not (LM.Tree.Nodes[LUpK].Kind in
+            [nkVarDecl, nkConstDecl]) do
+      begin
+        if LM.Tree.Nodes[LUpK].Kind in [nkRoutineBody, nkRoutine, nkBlock,
+           nkInlineVar, nkAnonMethod, nkVarSec, nkConstSec, nkTypeDecl] then
+          Exit;
+        LKid := LUpK;
+        LUpK := LM.Tree.Nodes[LKid].Parent;
+      end;
+      if LUpK = NIL_NODE then
+        Exit;
+      Result := True;
+      AUse := False;
+      if LM.Tree.Nodes[LUpK].Kind = nkVarDecl then
+      begin
+        LType := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LUpK].FirstChild);
+        while (LType <> NIL_NODE) and (LM.Tree.Nodes[LType].NextSibling <> LKid) do
+          LType := LM.Tree.Nodes[LType].NextSibling;
+        AUse := (LKid = ANode) and (LType <> NIL_NODE) and
+          TextHasWord(LM.Tree.Nodes[LType].LastToken + 1,
+            LM.Tree.Nodes[LKid].FirstToken - 1, 'absolute');
+      end;
+    end;
+
+  var
+    LDeclUse: Boolean;
   begin
     Result := True;
+    if InDecl(LDeclUse) then
+      Exit(LDeclUse);
     // Initialize / Finalize of the variable, a field or element of it, a
     // pointer in it reached by `^` or a cast, that needs none: the call is
     // deleted. The variable is no use; a program's or unit's own one in a
@@ -24063,6 +24218,40 @@ var
       LWord: string;
       LCat: TSemaTypeCat;
       LPlain: Boolean;
+
+      // `as` / `is` AOp whose right operand names a class type that the left
+      // operand's static class already is or descends from - an upcast, or
+      // no cast at all (`O as TObject` over a TObject).
+      function IsUpcast(AOp: Integer): Boolean;
+      var
+        LName, LTMid, LTSym, LLeft: Integer;
+        LLeftX, LRightX: TSemaXType;
+      begin
+        Result := False;
+        LLeft := Kid(AOp);
+        LName := Sib(LLeft);
+        while (LName <> NIL_NODE) and (KindOf(LName) = nkMember) do
+          LName := LM.Tree.LastChild(LName);
+        if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) or
+           not BoundAt(LName, LTMid, LTSym) or
+           (FModels[LTMid].Symbols[LTSym].Kind <> skType) or
+           (FModels[LTMid].Symbols[LTSym].TypeCat <> tcClass) then
+          Exit;
+        LRightX := CanonTypeX(XPlain(LTMid, LTSym));
+        if not LM.ExprTypeX.TryGetValue(LLeft, LLeftX) or
+           not XValid(LLeftX) then
+        begin
+          if (LLeft < 0) or (LLeft > High(LM.ExprType)) or
+             (LM.ExprType[LLeft] = NIL_SYM) then
+            Exit;
+          LLeftX := XPlain(AId, LM.ExprType[LLeft]);
+        end;
+        LLeftX := CanonTypeX(LLeftX);
+        Result := XValid(LLeftX) and XValid(LRightX) and
+          (XCatOf(LLeftX) = tcClass) and
+          (XDescent(LLeftX, LRightX) = xdYes);
+      end;
+
     begin
       Result := 0;
       if AExpr = NIL_NODE then
@@ -24075,8 +24264,11 @@ var
         LNode := LStk[LTop];
         LOne := 0;
         case LM.Tree.Nodes[LNode].Kind of
+          // An inline `if` is as its condition and branches are (`V := if
+          // B then 1 else 2` dead is removed whole, `if B then Random(2)
+          // else J` is not; dcc64 / dcc32 37.0, 2026-12-02).
           nkIntLit, nkRealLit, nkStrLit, nkNilLit, nkCaretChar, nkParen,
-          nkSetCtor, nkRange, nkDeref, nkUnaryOp, nkMember: ;
+          nkSetCtor, nkRange, nkDeref, nkUnaryOp, nkMember, nkInlineIf: ;
           nkIndex:
             if ((LNode <= High(LM.RefMap)) and
                 (LM.RefMap[LNode] <> NIL_SYM)) or
@@ -24086,11 +24278,16 @@ var
             begin
               LWord := LowerCase(LM.Tree.Source.VisibleText(
                 LM.Tree.Nodes[LNode].Aux));
-              if LWord = 'as' then
-                LOne := 1
-              else if LWord = 'is' then
+              // `as` / `is` over a left operand already of the class named
+              // on the right (or a descendant) are no call: `O as TObject`,
+              // `S as TCls`, `C is TObject` (dcc64 / dcc32 37.0,
+              // 2026-12-02). A downcast, or a class reference value on the
+              // right, is - `is` for the 32-bit compiler alone.
+              if (LWord = 'as') or (LWord = 'is') then
               begin
-                if FPlatform = pfWin32 then
+                if IsUpcast(LNode) then
+                  // a value
+                else if (LWord = 'as') or (FPlatform = pfWin32) then
                   LOne := 1;
               end
               else if (FPlatform = pfWin32) and ((LWord = '*') or
@@ -25355,11 +25552,43 @@ var
         LNoRetTok := ATok;
     end;
 
+    // W1037 for the counter AIdx read by ANode (NIL_NODE: Result read at the
+    // body's end, which stands outside every statement), the row at ATok.
+    procedure Say37(AIdx, ANode, ATok: Integer);
+    var
+      LFor, LUp: Integer;
+    begin
+      if (ANode = NIL_NODE) and (LForAt[AIdx] <= 0) then
+        Exit;
+      LReported37 := LReported37 or TFlowSet.Bit(AIdx);
+      // The row stands at the read while the read is inside the
+      // statement that holds the loop - its list, at any depth; once
+      // the flow has left that statement (the loop was a branch of an
+      // `if`, the body of another loop, a try block) at the `for`.
+      LFor := LForAt[AIdx];
+      if LFor > 0 then
+      begin
+        LUp := NIL_NODE;
+        if ANode <> NIL_NODE then
+        begin
+          LUp := ParentOf(ANode);
+          while (LUp <> NIL_NODE) and (LUp <> ParentOf(LFor)) and
+                (LUp <> LFRoot) do
+            LUp := ParentOf(LUp);
+        end;
+        if (ANode = NIL_NODE) or (LUp <> ParentOf(LFor)) then
+          ATok := LM.Tree.NodeLeftmostVis(LFor);
+      end;
+      if ANode = NIL_NODE then
+        ANode := LFor;
+      FlowHit('W1037', Format(SW1037_ForVarUndefined,
+        [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
+    end;
+
     procedure ReadVar(AIdx, ANode, ATok: Integer; const AState: TFwd;
       AHeld: Boolean);
     var
       LBit: TFlowSet;
-      LFor, LUp: Integer;
     begin
       if not AState.Live then
         Exit;
@@ -25389,26 +25618,8 @@ var
         end;
       end;
       if (AState.ForU and LBit <> 0) and not AHeld and not LLate and
-         (LReported37 and LBit = 0) and not LVars[AIdx].IsResult then
-      begin
-        LReported37 := LReported37 or LBit;
-        // The row stands at the read while the read is inside the
-        // statement that holds the loop - its list, at any depth; once
-        // the flow has left that statement (the loop was a branch of an
-        // `if`, the body of another loop, a try block) at the `for`.
-        LFor := LForAt[AIdx];
-        if LFor > 0 then
-        begin
-          LUp := ParentOf(ANode);
-          while (LUp <> NIL_NODE) and (LUp <> ParentOf(LFor)) and
-                (LUp <> LFRoot) do
-            LUp := ParentOf(LUp);
-          if LUp <> ParentOf(LFor) then
-            ATok := LM.Tree.NodeLeftmostVis(LFor);
-        end;
-        FlowHit('W1037', Format(SW1037_ForVarUndefined,
-          [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
-      end;
+         (LReported37 and LBit = 0) then
+        Say37(AIdx, ANode, ATok);
     end;
 
     // The reads of an expression, in the order written.
@@ -25453,8 +25664,20 @@ var
     end;
 
     // The body is left here: by its end or an Exit.
-    procedure LeaveBody(const AState: TFwd; ATok: Integer);
+    // AExit: the Exit that leaves, NIL_NODE for the body's end.
+    procedure LeaveBody(const AState: TFwd; ATok: Integer;
+      AExit: Integer = NIL_NODE);
     begin
+      // Leaving reads Result: a for loop's counter it is undefined on some
+      // way here is W1037 (5.8.6) - at the Exit, or at the `for` line.
+      if AState.Live and (AState.ForU and LResBit <> 0) and not LLate and
+         (LReported37 and LResBit = 0) then
+        for var LR := 0 to LVarN - 1 do
+          if LVars[LR].IsResult then
+          begin
+            Say37(LR, AExit, ATok);
+            Break;
+          end;
       if not AState.Live or (LResBit = 0) or
          (AState.Init and LResBit <> 0) then
         Exit;
@@ -25757,16 +25980,17 @@ var
                   begin
                     FwdUses(LB, LM.Tree.NodeLeftmostVis(LB), AState);
                     AState.Init := AState.Init or LResBit;
+                    AState.ForU := AState.ForU and not LResBit;
                   end;
                   // What follows it in the same list dcc reads on: at its own
                   // line (1), or - under a `while` - in the second reading,
                   // where the Exit itself is first met too (2).
                   case ExitMode(ANode, LLoop <> nil) of
                     1:
-                      LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
+                      LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode), ANode);
                     2:
                       if LLate then
-                        LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode))
+                        LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode), ANode)
                       else
                       begin
                         LHasLate := True;
@@ -25785,7 +26009,7 @@ var
                         Kill(AState);
                       end;
                   else
-                    LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode));
+                    LeaveBody(AState, LM.Tree.NodeLeftmostVis(ANode), ANode);
                     Kill(AState);
                   end;
                 end;
@@ -37556,6 +37780,53 @@ var
   var
     LName, LSym: Integer;
     LX0: TSemaXType;
+
+    // Is ANode an integer constant dcc folds - a literal, a true constant,
+    // a cast of a type over one, Low / High / SizeOf of a type, and the
+    // operators over them? Read from the tree and the bindings alone:
+    // IsConstArgX asks facts this walk is still building.
+    function ConstIntInit(ANode, ADepth: Integer): Boolean;
+    var
+      LKid, LMid, LCSym: Integer;
+    begin
+      Result := False;
+      if (ANode = NIL_NODE) or (ADepth > 16) then
+        Exit;
+      case LM.Tree.Nodes[ANode].Kind of
+        nkIntLit:
+          Result := True;
+        nkParen, nkUnaryOp:
+          Result := ConstIntInit(LM.Tree.Nodes[ANode].FirstChild, ADepth + 1);
+        nkBinaryOp:
+          begin
+            LKid := LM.Tree.Nodes[ANode].FirstChild;
+            Result := (LKid <> NIL_NODE) and ConstIntInit(LKid, ADepth + 1) and
+              ConstIntInit(LM.Tree.Nodes[LKid].NextSibling, ADepth + 1);
+          end;
+        nkIdent, nkMember:
+          Result := TargetSym(ANode, LMid, LCSym) and
+            (FModels[LMid].Symbols[LCSym].Kind = skConst) and
+            (FModels[LMid].Symbols[LCSym].TypeNode = NIL_NODE);
+        nkCall:
+          begin
+            LKid := LM.Tree.Nodes[ANode].FirstChild;
+            if (LKid = NIL_NODE) or (LM.Tree.Nodes[LKid].NextSibling = NIL_NODE) or
+               (LM.Tree.Nodes[LM.Tree.Nodes[LKid].NextSibling].NextSibling <>
+                NIL_NODE) then
+              Exit;
+            if LM.Tree.NodeTextEquals(LKid, 'low') or
+               LM.Tree.NodeTextEquals(LKid, 'high') or
+               LM.Tree.NodeTextEquals(LKid, 'sizeof') then
+              Result := TargetSym(LM.Tree.Nodes[LKid].NextSibling, LMid, LCSym) and
+                (FModels[LMid].Symbols[LCSym].Kind in [skType, skBuiltinType])
+            else
+              Result := TargetSym(LKid, LMid, LCSym) and
+                (FModels[LMid].Symbols[LCSym].Kind in [skType, skBuiltinType]) and
+                ConstIntInit(LM.Tree.Nodes[LKid].NextSibling, ADepth + 1);
+          end;
+      end;
+    end;
+
   begin
     LX0 := XNil;
     LName := LM.Tree.Nodes[ADecl].FirstChild;
@@ -37577,6 +37848,24 @@ var
         if (ATo = NIL_NODE) and (ParConvKindX(CanonTypeX(LX0)) = cnkChar) and
            (CharBoundKindX(AId, AInit, 0) = 1) then
           LX0 := BuiltinX(AId, 'ansichar');
+        // A constant of an integer type narrower than Integer infers an
+        // Integer, as a literal does: `var A := Byte(5)`, `var A := Low(Byte)`,
+        // `var A := TSub(5)` and `var A := KB` over `const KB = Byte(5)` are
+        // Integers (`A := 300` compiles); Cardinal, Int64 and UInt64 stay,
+        // and a cast of a variable (`Byte(X)`) keeps its type (3.1.3; dcc64
+        // 37.0, 2026-12-02).
+        if (ATo = NIL_NODE) and (XCatOf(LX0) = tcInteger) and
+           ConstIntInit(AInit, 0) then
+        begin
+          var LBase := StorageBaseX(LX0);
+          if XValid(LBase) then
+          begin
+            var LBaseName := FModels[LBase.UnitId].Symbols[LBase.Sym].NameLower;
+            if (LBaseName = 'byte') or (LBaseName = 'shortint') or
+               (LBaseName = 'word') or (LBaseName = 'smallint') then
+              LX0 := BuiltinX(AId, 'integer');
+          end;
+        end;
         if ATo <> NIL_NODE then
           LX0 := ForCounterTypeX(AId, AInit, ATo, LX0, InferInitX(ATo));
       end;

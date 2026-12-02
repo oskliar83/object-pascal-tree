@@ -1,0 +1,249 @@
+### c531_cond_record_optrue -H-
+@@ c531_cond_record_optrue.dpr
+program X;
+  type TFlag = record V: Boolean; class operator True(A: TFlag): Boolean; end;
+  class operator TFlag.True(A: TFlag): Boolean; begin Result := A.V; end;
+  var F: TFlag;
+  begin
+    if F then ;
+  end.
+
+### c541_classes_ok rtl -H-
+@@ c541_classes_ok.dpr
+program c541_classes_ok;
+uses System.SysUtils;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var O2: TObject;
+begin
+  O2 := if BO then O else O2;
+end;
+begin end.
+
+### c313_inline_const_cast -H-
+@@ M.dpr
+program M;
+const KB = Byte(5);
+var X: Byte;
+procedure Q;
+begin
+  var A := Byte(5);
+  A := 300;
+  var G := KB;
+  G := 70000;
+  var T := Low(Byte);
+  T := -1;
+  var W := Word(5) + 1;
+  W := 100000;
+  var C := Cardinal(5);
+  C := -1;
+  Writeln(A, G, T, W, C);
+end;
+procedure R;
+begin
+  var F := Byte(X);
+  F := 300;
+  Writeln(F);
+end;
+begin
+  Q;
+  R;
+end.
+== M.dpr(15) E1012 Constant expression violates subrange bounds
+== M.dpr(21) E1012 Constant expression violates subrange bounds
+
+### c564_goto_out_class rtl -H-
+@@ c564_goto_out_class.dpr
+program c564_goto_out_class;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: TObject;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+
+### c556_result_counter_branch -H-
+@@ c556_result_counter_branch.dpr
+program c556_result_counter_branch;
+var C: Boolean;
+function Q: Integer;
+begin
+  if C then
+    for Result := 1 to 2 do
+      ;
+  Result := Result;
+end;
+begin C := True; Q; end.
+== c556_result_counter_branch.dpr(6) W1037 FOR-Loop variable 'Result' may be undefined after loop
+== c556_result_counter_branch.dpr(8) W1035 Return value of function 'Q' might be undefined
+
+### c556_result_counter_end -H-
+@@ c556_result_counter_end.dpr
+program c556_result_counter_end;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+end;
+begin C := True; Q; end.
+== c556_result_counter_end.dpr(5) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_exit -H-
+@@ c556_result_counter_exit.dpr
+program c556_result_counter_exit;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+  Exit;
+end;
+begin C := True; Q; end.
+== c556_result_counter_exit.dpr(7) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_exit_in_body -H-
+@@ c556_result_counter_exit_in_body.dpr
+program c556_result_counter_exit_in_body;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    if C then
+      Exit;
+end;
+begin C := True; Q; end.
+== c556_result_counter_exit_in_body.dpr(5) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_if_else -H-
+@@ c556_result_counter_if_else.dpr
+program c556_result_counter_if_else;
+var C: Boolean;
+function Q: Integer;
+begin
+  if C then
+    for Result := 1 to 2 do
+  else
+    Result := 0;
+end;
+begin C := True; Q; end.
+== c556_result_counter_if_else.dpr(6) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_later_store -H-
+@@ c556_result_counter_later_store.dpr
+program c556_result_counter_later_store;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+  if C then
+    Result := 1;
+end;
+begin C := True; Q; end.
+== c556_result_counter_later_store.dpr(5) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_read -H-
+@@ c556_result_counter_read.dpr
+program c556_result_counter_read;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+  Writeln(Result);
+end;
+begin C := True; Q; end.
+== c556_result_counter_read.dpr(7) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c556_result_counter_try -H-
+@@ c556_result_counter_try.dpr
+program c556_result_counter_try;
+var C: Boolean;
+function Q: Integer;
+begin
+  try
+    for Result := 1 to 2 do
+      ;
+  finally
+  end;
+end;
+begin C := True; Q; end.
+== c556_result_counter_try.dpr(6) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c67_external_basic -H-
+@@ c67_external_basic.dpr
+program c67_external_basic;
+procedure A; external 'kernel32.dll' name 'Sleep';
+function B(X: Integer): Integer; stdcall; external 'user32.dll' name 'MessageBeep';
+procedure C; external 'k.dll' index 5;
+begin end.
+== c67_external_basic.dpr(4) W1002 Symbol 'INDEX' is specific to a platform
+
+### c67_external_delayed -H-
+@@ c67_external_delayed.dpr
+program c67_external_delayed;
+procedure X; external 'a.dll' delayed;
+begin end.
+== c67_external_delayed.dpr(2) W1002 Symbol 'DELAYED' is specific to a platform
+
+### c67_external_index_delayed_lines -H-
+@@ c67_external_index_delayed_lines.dpr
+program c67_external_index_delayed_lines;
+procedure X; external
+  'a.dll'
+  index
+    1
+  delayed;
+procedure Y; external 'a.dll' name 'Y';
+{$WARN SYMBOL_PLATFORM OFF}
+procedure Z; external 'a.dll' index 2;
+{$WARN SYMBOL_PLATFORM ON}
+begin end.
+== c67_external_index_delayed_lines.dpr(4) W1002 Symbol 'INDEX' is specific to a platform
+== c67_external_index_delayed_lines.dpr(6) W1002 Symbol 'DELAYED' is specific to a platform
+
+### c556_result_counter_exit_value_branch -H-
+@@ c556_result_counter_exit_value_branch.dpr
+program c556_result_counter_exit_value_branch;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+  if C then
+    Exit(5);
+  Result := 1;
+end;
+begin C := True; Q; end.
+
+### c556_result_counter_exit_value -H-
+@@ c556_result_counter_exit_value.dpr
+program c556_result_counter_exit_value;
+var C: Boolean;
+function Q: Integer;
+begin
+  for Result := 1 to 2 do
+    ;
+  Exit(5);
+end;
+begin C := True; Q; end.
