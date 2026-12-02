@@ -504,20 +504,6 @@ end.
 =~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TB.P'
 == p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.P'
 
-### c12_message_zero
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message 0;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2139 Illegal message method index
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
 ### c12_message_max_ok
 @@ p.dpr
 program prg;
@@ -530,50 +516,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c12_message_too_big
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message $C000;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2139 Illegal message method index
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c12_message_negative
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message -1;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2139 Illegal message method index
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c12_message_dup
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure H1(var M: TMsg); message 5;
-    procedure H2(var M: TMsg); message 5;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2140 Duplicate message method index
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.H1'
-== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.H2'
 
 ### c12_message_const_expr
 @@ p.dpr

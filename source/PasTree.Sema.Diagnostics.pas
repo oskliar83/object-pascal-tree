@@ -307,6 +307,8 @@ const
   SE2192_ConstOpenArrayArg =
     'E2192 Constants cannot be used as open array arguments';
   // Default parameter values (6.2.5); the parameter's name.
+  SE2237_DefaultNotAllowed =
+    'E2237 Parameter ''%s'' not allowed here due to default value';
   SE2238_DefaultRequired = 'E2238 Default value required for ''%s''';
   SE2239_DefaultByValue =
     'E2239 Default parameter ''%s'' must be by-value or const';

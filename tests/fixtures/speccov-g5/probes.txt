@@ -21074,3 +21074,439 @@ end.
 == p.dpr(4) E2474 Record type required
 == p.dpr(5) E2021 Class type required
 
+### cov2_weak_w1 all
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  TP = procedure;
+  TM = procedure of object;
+  T1 = class
+    [weak] A: TRef;
+    [weak] B: TP;
+    [weak] C: TM;
+    [weak] D: (a1, a2);
+    [weak] E: set of Byte;
+    [weak] F: array of TObject;
+    [weak] G: ^Integer;
+    [weak] H: Pointer;
+    [weak] I: TClass;
+  end;
+begin
+end.
+== p.dpr(8) E2584 Weak attribute only allowed on fields and variables of type class or interface: B
+== p.dpr(9) E2584 Weak attribute only allowed on fields and variables of type class or interface: C
+== p.dpr(10) E2584 Weak attribute only allowed on fields and variables of type class or interface: D
+== p.dpr(11) E2584 Weak attribute only allowed on fields and variables of type class or interface: E
+== p.dpr(12) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(13) E2584 Weak attribute only allowed on fields and variables of type class or interface: G
+== p.dpr(14) E2584 Weak attribute only allowed on fields and variables of type class or interface: H
+== p.dpr(15) E2584 Weak attribute only allowed on fields and variables of type class or interface: I
+
+### cov2_weak_w2
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] D: (a1, a2);
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: D
+
+### cov2_weak_w3
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] H: Pointer;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: H
+
+### cov2_weak_w4
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] I: TClass;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: I
+
+### cov2_weak_w8
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] A: Variant;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: A
+
+### cov2_weak_d5
+@@ p.dpr
+program prg;
+procedure P(A, B, C: Integer = 0); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'C' not allowed here due to default value
+
+### cov2_weak_w9
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] FA, FB: Integer;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: FA
+
+### cov2_weak_sr all
+@@ p.dpr
+program prg;
+type
+  T1 = class
+    [weak] S: 1..5;
+    [weak] A: array[0..1] of TObject;
+    [weak] R: record X: Integer; end;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: S
+== p.dpr(5) E2584 Weak attribute only allowed on fields and variables of type class or interface: A
+== p.dpr(6) E2584 Weak attribute only allowed on fields and variables of type class or interface: R
+
+### cov2_dflt_e9948
+@@ p.dpr
+program prg;
+procedure P(var A, B: Integer = 0); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+
+### cov2_dflt_e13777
+@@ p.dpr
+program prg;
+procedure P(A, B: Variant = 0); begin end;
+begin
+end.
+== p.dpr(2) E2268 Parameters of this type cannot have default values
+
+### cov2_dflt_e2540
+@@ p.dpr
+program prg;
+procedure P(A, B: Integer = 0; C: Integer); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+
+### cov2_dflt_e11880
+@@ p.dpr
+program prg;
+procedure P(const A, B = nil); begin end;
+begin
+end.
+== p.dpr(2) E2268 Parameters of this type cannot have default values
+
+### cov2_dflt_e21584
+@@ p.dpr
+program prg;
+procedure P(A, B: array of Integer = nil); begin end;
+begin
+end.
+== p.dpr(2) E2268 Parameters of this type cannot have default values
+
+### cov2_dflt_e19174
+@@ p.dpr
+program prg;
+procedure P(A, B: Byte = 300); begin end;
+begin
+end.
+== p.dpr(2) E1012 Constant expression violates subrange bounds
+
+### cov2_dflt_e25635 all
+@@ p.dpr
+program prg;
+procedure P(A, B: Integer = 0; D, E: Integer = 1); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(2) E2237 Parameter 'E' not allowed here due to default value
+
+### cov2_dflt_et all
+@@ p.dpr
+program prg;
+type TP = procedure(A, B: Integer = 0);
+  TC = class procedure M(A, B: Integer = 0); end;
+procedure TC.M(A, B: Integer); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(3) E2237 Parameter 'B' not allowed here due to default value
+
+### cov2_dflt_e19108
+@@ p.dpr
+program prg;
+procedure P(A, B: TArray<Integer> = [1]); begin end;
+begin
+end.
+== p.dpr(2) E2026 Constant expression expected
+
+### cov2_dflt_e26405
+@@ p.dpr
+program prg;
+procedure P(A, B: TArray<Integer> = nil); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+
+### cov2_dflt_e15120 all
+@@ p.dpr
+program prg;
+procedure P(X: Integer = 1; A, B: Integer = 0; C: Integer); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(2) E2238 Default value required for 'C'
+
+### cov2_dflt_e17470 all
+@@ p.dpr
+program prg;
+procedure P(A, B: Integer = 0; C: Integer = 1; D: Integer); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(2) E2238 Default value required for 'D'
+
+### cov2_dflt_e6845
+@@ p.dpr
+program prg;
+procedure P(out A, B: Integer = 0); begin end;
+begin
+end.
+== p.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+
+### cov2_msg_m1 all
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H1(var M: TMsg); message 0;
+    procedure H2(var M: TMsg); message $C000;
+    procedure H3(var M: TMsg); message 2 + 3;
+    procedure H4(var M: TMsg); message 5;
+    procedure H5(var M: TMsg); message 5;
+    procedure H6(var M: TMsg); message
+      5;
+  end;
+  TB = class(TA)
+    procedure H7(var M: TMsg); message 5;
+  end;
+procedure TA.H1(var M: TMsg); begin end;
+procedure TA.H2(var M: TMsg); begin end;
+procedure TA.H3(var M: TMsg); begin end;
+procedure TA.H4(var M: TMsg); begin end;
+procedure TA.H5(var M: TMsg); begin end;
+procedure TA.H6(var M: TMsg); begin end;
+procedure TB.H7(var M: TMsg); begin end;
+begin
+end.
+== p.dpr(5) E2139 Illegal message method index
+== p.dpr(6) E2139 Illegal message method index
+== p.dpr(8) E2140 Duplicate message method index
+== p.dpr(9) E2140 Duplicate message method index
+== p.dpr(11) E2140 Duplicate message method index
+
+### cov2_cctor_n3
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class constructor C; dynamic;
+  end;
+class constructor TA.C; begin end;
+begin
+end.
+== p.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
+
+### cov2_cctor_n4
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class constructor C; override;
+  end;
+class constructor TA.C; begin end;
+begin
+end.
+== p.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
+
+### cov2_cctor_n6
+@@ p.dpr
+program prg;
+type
+  TR = record
+    class constructor C; virtual;
+  end;
+class constructor TR.C; begin end;
+begin
+end.
+== p.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
+
+### cov2_pos_q1
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class constructor
+      C;
+      virtual;
+  end;
+class constructor TA.C; begin end;
+begin
+end.
+== p.dpr(6) E2534 Class constructor must not be virtual, dynamic nor message
+
+### cov2_pos_q2
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H1(var M: TMsg); message
+      2
+      +
+      3;
+    procedure H2(var M: TMsg); message
+      0
+      +
+      0;
+  end;
+procedure TA.H1(var M: TMsg); begin end;
+procedure TA.H2(var M: TMsg); begin end;
+begin
+end.
+== p.dpr(12) E2139 Illegal message method index
+
+### cov2_static_s1
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class destructor D; static;
+  end;
+class destructor TA.D; begin end;
+begin
+end.
+
+### cov2_static_s2
+@@ p.dpr
+program prg;
+type
+  TA = class
+    constructor C; static;
+  end;
+constructor TA.C; begin end;
+begin
+end.
+== p.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+== p.dpr(6) E2037 Declaration of 'C' differs from previous declaration
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.C'
+
+### cov2_static_s3
+@@ p.dpr
+program prg;
+type
+  TR = record
+    class constructor C; static;
+  end;
+class constructor TR.C; begin end;
+begin
+end.
+== p.dpr(4) E2376 STATIC can only be used on non-virtual class methods
+
+### cov2_cctor_n1
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class destructor D; dynamic;
+  end;
+class destructor TA.D; begin end;
+begin
+end.
+
+### cov2_cctor_n2
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class destructor D; virtual;
+  end;
+class destructor TA.D; begin end;
+begin
+end.
+
+### c12_message_zero
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message 0;
+  end;
+
+begin
+end.
+== p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_too_big
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message $C000;
+  end;
+
+begin
+end.
+== p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_negative
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure Handle(var M: TMsg); message -1;
+  end;
+
+begin
+end.
+== p.dpr(5) E2139 Illegal message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c12_message_dup
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TA = class
+    procedure H1(var M: TMsg); message 5;
+    procedure H2(var M: TMsg); message 5;
+  end;
+
+begin
+end.
+== p.dpr(6) E2140 Duplicate message method index
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.H1'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.H2'

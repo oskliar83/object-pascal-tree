@@ -565,7 +565,7 @@ type
 class constructor TA.Create; begin end;
 begin
 end.
-=~ P.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
+== P.dpr(4) E2534 Class constructor must not be virtual, dynamic nor message
 
 ### s1515_class_ctor_record
 @@ P.dpr

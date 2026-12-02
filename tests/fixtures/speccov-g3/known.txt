@@ -1740,20 +1740,6 @@ end;
 begin end.
 =~ c622_pointer_vs_typed.dpr(26) E2033 Types of actual and formal var parameters must be identical: Pointer and Pointer
 
-### c625_default_two_names -H-
-@@ c625_default_two_names.dpr
-program c625_default_two_names;
-procedure P(A, B: Integer = 0); begin end;
-begin end.
-=~ c625_default_two_names.dpr(2) E2237 Parameter 'B' not allowed here due to default value
-
-### c625_default_two_names_const -H-
-@@ c625_default_two_names_const.dpr
-program c625_default_two_names_const;
-procedure P(const A, B: Integer = 0); begin end;
-begin end.
-=~ c625_default_two_names_const.dpr(2) E2237 Parameter 'B' not allowed here due to default value
-
 ### c625_default_pchar_string -H-
 @@ c625_default_pchar_string.dpr
 program c625_default_pchar_string;

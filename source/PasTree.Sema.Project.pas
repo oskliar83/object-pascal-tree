@@ -15166,7 +15166,36 @@ var
       SameText(FModels[LKMid].Symbols[LSym].Name, 'WeakAttribute');
   end;
 
-  { 20.2.x (dcc64 37.0, spec audit g6 M4, MA): `[weak]` on a variable or
+  // A type parameter of a type's own list with no constraint at all.
+  function UnconstrainedTypeParam(const AX: TSemaXType): Boolean;
+  var
+    LPM: TPasSemaModel;
+    LGroup, LC: Integer;
+  begin
+    Result := False;
+    LPM := FModels[AX.UnitId];
+    if LPM.Symbols[AX.Sym].DeclNode = NIL_NODE then
+      Exit;
+    LGroup := LPM.Tree.Nodes[LPM.Symbols[AX.Sym].DeclNode].Parent;
+    if (LGroup = NIL_NODE) or
+       (LPM.Tree.Nodes[LGroup].Kind <> nkGenericParam) then
+      Exit;
+    LC := LPM.Tree.Nodes[LGroup].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      if LPM.Tree.Nodes[LC].Kind = nkConstraint then
+        Exit;
+      LC := LPM.Tree.Nodes[LC].NextSibling;
+    end;
+    LC := LPM.Tree.Nodes[LGroup].Parent;
+    while (LC <> NIL_NODE) and
+          not (LPM.Tree.Nodes[LC].Kind in [nkTypeDecl, nkRoutine,
+            nkAnonMethod]) do
+      LC := LPM.Tree.Nodes[LC].Parent;
+    Result := (LC <> NIL_NODE) and (LPM.Tree.Nodes[LC].Kind = nkTypeDecl);
+  end;
+
+  { 20.6.1 (dcc64 37.0, spec audit g6 M4, MA): `[weak]` on a variable or
     field whose type is neither a class nor an interface. }
   procedure CheckWeak(ADecl: Integer; AWeak: Boolean);
   var
@@ -15193,17 +15222,54 @@ var
     if not LWeak or not FieldDeclShape(LM.Tree, ADecl, LCount, LType) or
        (LType = NIL_NODE) then
       Exit;
-    LX := TypeAt(LType);
-    if not XValid(LX) or
-       (XCatOf(LX) in [tcClass, tcInterface, tcProc, tcUnknown]) then
-      Exit;
+    // 20.6.1: a type written in place - an enumeration, a set, a pointer, a
+    // subrange, an array, a record - is no class or interface; a procedural type
+    // written in place is E2584 too, but dcc's row stands on the next line,
+    // so it is left. A type parameter is judged by its constraint: an
+    // unconstrained one of a type's own list is E2584, a constrained one is
+    // left (dcc64 37.0).
+    case KindOf(LType) of
+      nkEnumType, nkSetType, nkPointerType, nkSubrange, nkArrayType,
+      nkRecordType: ;
+      nkProcType:
+        Exit;
+    else
+      LX := ResolveTypeExpr(AId, LType);
+      if XValid(LX) and
+         (FModels[LX.UnitId].Symbols[LX.Sym].Kind = skGenericParam) then
+      begin
+        if not UnconstrainedTypeParam(LX) then
+          Exit;
+      end
+      else
+      begin
+        LX := TypeAt(LType);
+        if not XValid(LX) or
+           (XCatOf(LX) in [tcClass, tcInterface, tcUnknown]) then
+          Exit;
+        // A procedural type other than `reference to` (an interface).
+        if XCatOf(LX) = tcProc then
+        begin
+          var LDefM: TPasSemaModel;
+          var LDef := DefOf(LX, LDefM);
+          if (LDef = NIL_NODE) or
+             (LDefM.Tree.Nodes[LDef].Kind <> nkProcType) or
+             (LDefM.Tree.Nodes[LDef].Aux = 2) then
+            Exit;
+        end;
+      end;
+    end;
+    // Only the first name of a list is checked (20.6.1).
     LC := LM.Tree.Nodes[ADecl].FirstChild;
     while LC <> NIL_NODE do
     begin
       if (KindOf(LC) = nkIdent) and (nfName in LM.Tree.Nodes[LC].Flags) then
+      begin
         EmitAt(LM, LC, 'E2584', Format('E2584 Weak attribute only allowed ' +
           'on fields and variables of type class or interface: %s',
           [LM.Tree.NodeText(LC)]));
+        Break;
+      end;
       LC := LM.Tree.Nodes[LC].NextSibling;
     end;
   end;
@@ -15572,7 +15638,8 @@ var
   { 15.1.5 (dcc64 37.0, 2026-12-02): a class or record declares at most one
     class constructor and one class destructor - each later one is E2359 at
     its name, naming the one before it - and neither takes a parameter
-    (E2360, at the first one; `()` is none). Declarations only. }
+    (E2360, at the first one; `()` is none); a class constructor is not
+    virtual (E2534). Declarations only. }
   procedure CheckClassCtors(ADef: Integer);
   var
     LKid, LCtor, LDtor, LName, LParams, LSym: Integer;
@@ -15589,6 +15656,23 @@ var
       begin
         LHead := RoutineHeadWord(LKid, LClassSide);
         LName := RoutineName(LKid);
+        // `static` on a constructor, a class one or not, is E2376 at it (a
+        // class destructor takes it).
+        if LHead = 'constructor' then
+        begin
+          var LSt := LM.Tree.Nodes[LKid].FirstChild;
+          while LSt <> NIL_NODE do
+          begin
+            if (KindOf(LSt) = nkDirective) and
+               LM.Tree.NodeTextEquals(LSt, 'static') then
+            begin
+              EmitAt(LM, LSt, 'E2376', 'E2376 STATIC can only be used on ' +
+                'non-virtual class methods');
+              Break;
+            end;
+            LSt := LM.Tree.Nodes[LSt].NextSibling;
+          end;
+        end;
         if LClassSide and (LName <> NIL_NODE) and
            ((LHead = 'constructor') or (LHead = 'destructor')) then
         begin
@@ -15611,6 +15695,25 @@ var
           end;
           if LHead = 'constructor' then
           begin
+            // `virtual`, `dynamic` or `override` on a class constructor (a
+            // class destructor takes them; `message` is a dcc internal
+            // error): E2534 at the first such directive.
+            var LDir := LM.Tree.Nodes[LKid].FirstChild;
+            while LDir <> NIL_NODE do
+            begin
+              if KindOf(LDir) = nkDirective then
+              begin
+                var LWord := LowerCase(LM.Tree.NodeText(LDir));
+                if (LWord = 'virtual') or (LWord = 'dynamic') or
+                   (LWord = 'override') then
+                begin
+                  EmitAt(LM, LDir, 'E2534', 'E2534 Class constructor must ' +
+                    'not be virtual, dynamic nor message');
+                  Break;
+                end;
+              end;
+              LDir := LM.Tree.Nodes[LDir].NextSibling;
+            end;
             if LCtor <> NIL_NODE then
               EmitAt(LM, LName, 'E2359', Format('E2359 Multiple class ' +
                 'constructors in class %s:  %s and %s', [LOwner,
@@ -15628,6 +15731,64 @@ var
         end;
       end;
       LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+  end;
+
+  { 12.3.1 (dcc64 37.0, 2026-12-02): a `message` id is in 1 .. $BFFF -
+    E2139 outside it - and one class repeats none: each later method with an
+    id an earlier one of the class has is E2140, a descendant's is not. Both
+    at the id's last token; an id the evaluator cannot read is skipped. }
+  procedure CheckMessageIds(ADef: Integer);
+  var
+    LKid, LDir, LExpr: Integer;
+    LVal: TPasCondValue;
+    LCtx: TPasCondContext;
+    LSeen: TList<Int64>;
+  begin
+    LSeen := nil;
+    try
+      LKid := LM.Tree.Nodes[ADef].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        if KindOf(LKid) = nkRoutine then
+        begin
+          LDir := LM.Tree.Nodes[LKid].FirstChild;
+          while LDir <> NIL_NODE do
+          begin
+            if (KindOf(LDir) = nkDirective) and
+               LM.Tree.NodeTextEquals(LDir, 'message') then
+            begin
+              LExpr := LM.Tree.Nodes[LDir].FirstChild;
+              if LExpr <> NIL_NODE then
+              begin
+                LCtx := OracleCondCtx(AId, 0);
+                LVal := EvalCondNode(LM.Tree, LExpr, LCtx);
+                if not LVal.Guessed and LVal.IsInt then
+                begin
+                  if (LVal.Int < 1) or (LVal.Int > $BFFF) then
+                    EmitAtToken(LM, LExpr, LM.Tree.Nodes[LExpr].LastToken,
+                      'E2139', 'E2139 Illegal message method index')
+                  else
+                  begin
+                    if LSeen = nil then
+                      LSeen := TList<Int64>.Create;
+                    if LSeen.Contains(LVal.Int) then
+                      EmitAtToken(LM, LExpr, LM.Tree.Nodes[LExpr].LastToken,
+                        'E2140', 'E2140 Duplicate message method index')
+                    else
+                      LSeen.Add(LVal.Int);
+                  end;
+                end;
+              end;
+              Break;
+            end;
+            LDir := LM.Tree.Nodes[LDir].NextSibling;
+          end;
+        end;
+        LKid := LM.Tree.Nodes[LKid].NextSibling;
+      end;
+    finally
+      LSeen.Free;
     end;
   end;
 
@@ -16559,6 +16720,7 @@ begin
           CheckClassCtors(LNode);
           if LResolved then
           begin
+            CheckMessageIds(LNode);
             CheckHeritage(LNode);
             CheckClassInterfaces(LNode);
           end;
@@ -17983,7 +18145,9 @@ var
          (LMode = 0) or (LMode = 1) or (LMode = 3) then
         EmitAt(LM, LName, 'E2138', 'E2138 Invalid message parameter list');
     end;
-    if mdOverride in LDirs then
+    // A class constructor's `override` is E2534 (15.1.5, CheckDeclRules).
+    if (mdOverride in LDirs) and
+       not (LIsClass and (LHead = rhConstructor)) then
       CheckOverride(AClassSym, ARoutine, LName, LSym);
   end;
 
@@ -48691,6 +48855,63 @@ var
           (LM.Tree.Source.VisibleKind(LTok) = tkEqual);
       end;
 
+      // A default value certainly of a kind parameter type AX takes - so the
+      // value raises no error of its own ahead of E2237 (6.2.5: dcc reports
+      // E2010 / E2026 / E1012 for the value first, and alone).
+      function DefaultFits(const AX: TSemaXType; ADflt: Integer): Boolean;
+      var
+        LDX: TSemaXType;
+        LPC, LDC: TSemaTypeCat;
+      begin
+        Result := False;
+        if not XValid(AX) or OpenX(AX) then
+          Exit;
+        LPC := XCatOf(AX);
+        if LM.Tree.Nodes[PeelParens(LM.Tree, ADflt)].Kind = nkNilLit then
+          Exit((LPC in [tcPointer, tcClass, tcInterface, tcClassOf]) or
+            (LPC = tcArray) and IsDynArrayTypeX(AX));
+        LDX := GetX(ADflt);
+        if not XValid(LDX) then
+          Exit;
+        LDC := XCatOf(LDX);
+        case LPC of
+          tcInteger, tcBoolean, tcString:
+            Result := LDC = LPC;
+          tcFloat:
+            Result := LDC in [tcInteger, tcFloat];
+        end;
+      end;
+
+      // The last name of the parameter group AParam.
+      function LastName(AParam: Integer; out ACount: Integer): Integer;
+      var
+        LC: Integer;
+      begin
+        Result := NIL_NODE;
+        ACount := 0;
+        LC := LM.Tree.Nodes[AParam].FirstChild;
+        while LC <> NIL_NODE do
+        begin
+          if nfName in LM.Tree.Nodes[LC].Flags then
+          begin
+            Result := LC;
+            Inc(ACount);
+          end;
+          LC := LM.Tree.Nodes[LC].NextSibling;
+        end;
+      end;
+
+      // 6.2.5: a default on a list of names is E2237 at the last one.
+      procedure EmitE2237(AParam: Integer);
+      var
+        LCount: Integer;
+        LLast: Integer;
+      begin
+        LLast := LastName(AParam, LCount);
+        EmitAt(LM, LLast, 'E2237', Format(SE2237_DefaultNotAllowed,
+          [LM.Tree.NodeText(LLast)]));
+      end;
+
     begin
       LSeen := False;
       LParam := LM.Tree.Nodes[N].FirstChild;
@@ -48772,8 +48993,16 @@ var
               LSeen := True;
             end
             else if LByRef then
-              EmitAt(LM, LName, 'E2239', Format(SE2239_DefaultByValue,
-                [LM.Tree.NodeText(LName)]))
+            begin
+              // E2237 before the mode (6.2.5).
+              var LNames: Integer;
+              LastName(LParam, LNames);
+              if LNames = 1 then
+                EmitAt(LM, LName, 'E2239', Format(SE2239_DefaultByValue,
+                  [LM.Tree.NodeText(LName)]))
+              else if DefaultFits(LX, LDflt) then
+                EmitE2237(LParam);
+            end
             else
             begin
               // nil and an empty `[]` are a dynamic array's defaults; a
@@ -48792,7 +49021,20 @@ var
               else if XValid(LX) and XValid(GetX(LDflt)) and
                       ConstOutsideConv(LParam, LDflt,
                         ResolveTypeExprNested(AId, LType)) then
-                EmitAt(LM, LDflt, 'E1012', SE1012_ConstViolatesBounds);
+                EmitAt(LM, LDflt, 'E1012', SE1012_ConstViolatesBounds)
+              // A list of names: E2237, and no default for E2238 (6.2.5).
+              else
+              begin
+                var LNames: Integer;
+                LastName(LParam, LNames);
+                if LNames > 1 then
+                begin
+                  if DefaultFits(LX, LDflt) then
+                    EmitE2237(LParam);
+                  LParam := LM.Tree.Nodes[LParam].NextSibling;
+                  Continue;
+                end;
+              end;
               LSeen := True;
             end;
           end;
