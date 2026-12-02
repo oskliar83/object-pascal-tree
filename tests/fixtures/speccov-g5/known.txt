@@ -2036,20 +2036,6 @@ begin
 end.
 =~ p.dpr(6) E2015 Operator not applicable to this operand type
 
-### c14_iface_compare
-@@ p.dpr
-program prg;
-type
-  IA = interface
-  end;
-var
-  A, B: IA;
-begin
-  if A = B then;
-  if A < B then;
-end.
-=~ p.dpr(9) E2008 Incompatible types
-
 ### c14_iprop_stored
 @@ p.dpr
 program prg;

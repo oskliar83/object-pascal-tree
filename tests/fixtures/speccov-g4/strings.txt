@@ -4117,3 +4117,21 @@ begin
 end.
 == s22b_codepage.dpr(2) E2029 ';' expected but '(' found
 == s22b_codepage.dpr(3) E2029 ';' expected but '(' found
+
+### s15_str_ops_10
+@@ s15_str_ops_10.dpr
+program s15_str_ops_10;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S in T;
+end.
+== s15_str_ops_10.dpr(4) E2015 Operator not applicable to this operand type
+
+### s15_str_ops_31
+@@ s15_str_ops_31.dpr
+program s15_str_ops_31;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := 'a' < 1;
+end.
+== s15_str_ops_31.dpr(4) E2008 Incompatible types

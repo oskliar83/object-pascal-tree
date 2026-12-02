@@ -45916,8 +45916,8 @@ var
     // (`D + S`, `S + S2`), two different dynamic array types E2010 naming
     // both as written (`TArray<Integer>` and `TArray<string>`, and a
     // `TIA = array of Integer` against `TArray<Integer>`; an alias is the
-    // same type), a dynamic array with a scalar operand E2008 (`D + 1`,
-    // `DS + 'a'`, `D + nil`). A `[...]` operand takes the array's type and
+    // same type); a dynamic array with a scalar operand (`D + 1`, `DS +
+    // 'a'`, `D + nil`) is CheckOpKinds'. A `[...]` operand takes the array's type and
     // is not judged here. dcc64 37.0, 2026-11-21 (spec audit g3 ArrOps;
     // local/probe-park/sa4-types AO1).
     procedure CheckArrayPlus(N: Integer);
@@ -46000,12 +46000,9 @@ var
            (XConvX(LRX, LLX) <> TSemaConv.scNone) then
           Exit;
         ReportTypes(LTok, LLX, LRX);
-      end
-      else if (LDynL and (XCatOf(LRc) in [tcInteger, tcFloat, tcBoolean,
-                tcChar, tcString, tcNil, tcEnum])) or
-              (LDynR and (XCatOf(LLc) in [tcInteger, tcFloat, tcBoolean,
-                tcChar, tcString, tcNil, tcEnum])) then
-        EmitAtToken(LM, N, LTok, 'E2008', SE2008_IncompatibleTypes);
+      end;
+      // A dynamic array beside a scalar is CheckOpKinds' (4.1.1): E2008,
+      // and E2010 beside a long string.
     end;
 
     // Is model AMid read from a .dcu (its text generated, not written)?
@@ -46262,6 +46259,27 @@ var
       if InUntypedWith(N) or Unreliable(N, LL, LLX) or
          (not LUnary and Unreliable(N, LR, LRX)) then
         Exit;
+      // Beside a long string it is the string's E2010, the string named
+      // first (`S + R`, `R and S`; 4.1.1, dcc64 37.0, 2026-12-02).
+      // A ShortString beside it gives no verdict; a one-character literal is
+      // a Char, which keeps the E2015.
+      if not LUnary and (LOp <> tkIn) then   // `in` is E2015 (`S in R`)
+      begin
+        if (XCatOf(LLc) = tcString) and not IsCharLiteralExpr(LM.Tree, LL) then
+        begin
+          if ParConvKindX(LLc) <> cnkShortString then
+            EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
+              [XTypeText(LLX), ValueText(LR, LRX)]));
+          Exit;
+        end;
+        if (XCatOf(LRc) = tcString) and not IsCharLiteralExpr(LM.Tree, LR) then
+        begin
+          if ParConvKindX(LRc) <> cnkShortString then
+            EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
+              [XTypeText(LRX), ValueText(LL, LLX)]));
+          Exit;
+        end;
+      end;
       EmitAtToken(LM, N, LTok, 'E2015', SE2015_OperatorNotApplicable);
     end;
 
@@ -46366,6 +46384,424 @@ var
       CheckIsAs(N);
       CheckRecordOps(N);
       CheckVariantOps(N);
+    end;
+
+    { 4.1.1: which operand pairs an operator takes, by the CLASS of each
+      operand, and the code dcc gives a pair it refuses - one rule fitted to
+      a matrix of 52 operands under the 18 binary operators and 3 unary
+      ones (dcc64 37.0, 2026-12-02; local/cov2 mx.js, 42,045 judged cells,
+      none disagreeing):
+      - a long string beside an operand that is no text (no character, no
+        string, no character pointer) is E2010 naming the string's type
+        first, under every operator;
+      - else an object on either side is E2015, but for `=` / `<>` against
+        nil (and the pairs of references judged elsewhere);
+      - else a pointer or nil: beside an integer E2015 under `+` (nil), `-`
+        (nil) and the six comparisons; under `+` beside anything else E2008,
+        under `-` E2015; compared with anything else E2008; under the other
+        operators E2015;
+      - else the pair the operator takes (numbers, integers, Booleans,
+        text) compiles, and any other is E2008 under `+` and the six
+        comparisons, E2015 under the rest; two static arrays compared are
+        E2015, as are two dynamic arrays ordered;
+      - `in` with no set on the right is E2015 whatever the left; with a
+        set on the right, a left operand of no ordinal type is E2015;
+      - unary `-` and `+` take numbers, `not` integers and Booleans: any
+        other operand is E2015.
+      A pair one of whose operands is of no class here - a record, a
+      Variant, a ShortString, a type name, a `reference to` value, a
+      function value (it may be called), a character pointer of one's own,
+      an operand not typed or typed by an overload choice - has no verdict;
+      so have the pairs whose answer depends on the two types (two sets,
+      two enumerations, two classes, an ordinal and a set under `in`) and
+      the ones another check owns (the unit typer's scalar pairs,
+      CheckRelation's, CheckPointerOps', CheckCompare's, CheckArrayPlus').
+      At the operator. }
+    procedure CheckOpKinds(N: Integer);
+    const
+      ocNone = 0; ocInt = 1; ocReal = 2; ocBool = 3; ocChr = 4; ocLStr = 5;
+      ocEnum = 6; ocSet = 7; ocCtor = 8; ocPtr = 9; ocPCh = 10; ocNil = 11;
+      ocObj = 12; ocCRef = 13; ocIntf = 14; ocDyn = 15; ocSArr = 16;
+      ocProc = 17;
+      SProcText = 'procedure, untyped pointer or untyped parameter';
+    var
+      LL, LR, LTok, LA, LB, LUp: Integer;
+      LOp: TPasTokenKind;
+      LUnary: Boolean;
+      LVerdict: Char;
+
+      // The class of operand ANode (ocNone: no verdict over it).
+      function OpClass(ANode: Integer): Integer;
+      var
+        LCore, LMid, LSym: Integer;
+        LX, LC, LP: TSemaXType;
+        LSig: TPasProcSig;
+      begin
+        Result := ocNone;
+        LCore := PeelParens(LM.Tree, ANode);
+        if LCore = NIL_NODE then
+          Exit;
+        if LM.Tree.Nodes[LCore].Kind = nkSetCtor then
+          Exit(ocCtor);
+        if IsCharLiteralExpr(LM.Tree, LCore) then
+          Exit(ocChr);
+        // `Self` of a class method is a class reference, which the typing
+        // may read as the instance (`AView.ClassType = Self`): not judged.
+        if (LM.Tree.Nodes[LCore].Kind = nkIdent) and
+           (LM.Tree.NodeNameLower(LCore) = 'self') then
+          Exit;
+        // A type name is no value (`TFoo + 1`): another rule's.
+        if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkTypeArgs]) and
+           TargetSym(LCore, LMid, LSym) and
+           (FModels[LMid].Symbols[LSym].Kind in [skType, skBuiltinType]) then
+          Exit;
+        LX := GetX(ANode);
+        if not XValid(LX) then
+          LX := InlineTypeX(ANode);
+        if not XValid(LX) or Unreliable(N, ANode, LX) then
+          Exit;
+        LC := CanonTypeX(LX);
+        if not XValid(LC) or OpenX(LC) then
+          Exit;
+        case XCatOf(LC) of
+          tcInteger:
+            Result := ocInt;
+          tcFloat:
+            Result := ocReal;
+          tcBoolean:
+            Result := ocBool;
+          tcChar:
+            Result := ocChr;
+          tcString:
+            if ParConvKindX(LC) <> cnkShortString then
+              Result := ocLStr;
+          tcPointer:
+            if ParConvKindX(LC) in [cnkPChar, cnkPAnsiChar] then
+              Result := ocPCh
+            else
+            begin
+              // A pointer to a character of one's own (`^Char`): not
+              // probed.
+              LP := PointeeX(LC);
+              if not XValid(LP) or (XCatOf(CanonTypeX(LP)) <> tcChar) then
+                Result := ocPtr;
+            end;
+          tcNil:
+            Result := ocNil;
+          tcEnum:
+            Result := ocEnum;
+          tcSet:
+            Result := ocSet;
+          tcClass:
+            Result := ocObj;
+          tcClassOf:
+            Result := ocCRef;
+          tcInterface:
+            if IntfDeclX(LC) then
+              Result := ocIntf;
+          tcArray:
+            if IsDynArrayTypeX(LC) then
+              Result := ocDyn
+            else if NonCharStaticArray(LC) then
+              Result := ocSArr;
+          tcProc:
+            // One taking parameters is read as a call missing them (`A.OnClick
+            // = nil` is E2035): not probed.
+            if ProcTypeSigX(LC, LSig) and not LSig.IsFunc and
+               (LSig.Kind in [pkPlain, pkMethod]) and (LSig.Params = nil) then
+              Result := ocProc;
+        end;
+      end;
+
+      // The verdict of 4.1.1 over the classes A (left) and B (right):
+      // '.' taken, '8' E2008, '5' E2015, '0' E2010 (a string's), '?' none.
+      function Verdict(A, B: Integer): Char;
+      const
+        CText = [ocChr, ocLStr, ocPCh];
+        CPtr = [ocPtr, ocPCh, ocNil];
+        CNum = [ocInt, ocReal];
+        CScalar = [ocInt, ocReal, ocBool, ocChr, ocLStr];
+      var
+        LX, LO: Integer;
+        LRel, LOrd, LTaken: Boolean;
+      begin
+        Result := '?';
+        if (A = ocNone) or (B = ocNone) then
+          Exit;
+        LRel := LOp in [tkEqual, tkNotEqual, tkLess, tkGreater, tkLessEqual,
+          tkGreaterEqual];
+        LOrd := LOp in [tkLess, tkGreater, tkLessEqual, tkGreaterEqual];
+        if LOp = tkIn then
+        begin
+          if not (B in [ocSet, ocCtor]) then
+            Exit('5');
+          // An ordinal against a set: the element's own E2010 (not here). A
+          // procedure: E2015 under `var Z :=`, E2010 under `Z :=` (it is
+          // read as a call there) - no verdict.
+          if A in [ocInt, ocEnum, ocBool, ocChr, ocCtor, ocProc] then
+            Exit;
+          Exit('5');
+        end;
+        // The unit typer's scalar pairs (4.2: E2008 / E2015 / E2010), and
+        // CheckRelation's comparisons of a string, of a Char with an integer.
+        if (A in CScalar) and (B in CScalar) then
+          Exit;
+        if LRel and (((A = ocLStr) and (B = ocEnum)) or
+                     ((B = ocLStr) and (A = ocEnum))) then
+          Exit;
+        if (LOp = tkPlus) and (((A = ocChr) and (B in [ocPtr, ocNil])) or
+                               ((B = ocChr) and (A in [ocPtr, ocNil]))) then
+          Exit;
+        // A long string beside anything but text.
+        if (A = ocLStr) or (B = ocLStr) then
+        begin
+          if A = ocLStr then
+            LO := B
+          else
+            LO := A;
+          if LO in CText then
+            Exit;
+          Exit('0');
+        end;
+        if (A = ocObj) or (B = ocObj) then
+        begin
+          if LRel and not LOrd then
+          begin
+            // Two objects, an object and a pointer: their relation's.
+            if (A = ocNil) or (B = ocNil) then
+              Exit('.');
+            if (A in [ocObj, ocPtr, ocPCh]) and (B in [ocObj, ocPtr, ocPCh])
+            then
+              Exit;
+          end;
+          Exit('5');
+        end;
+        if (A in CPtr) or (B in CPtr) then
+        begin
+          if A in CPtr then
+          begin
+            LX := A;
+            LO := B;
+          end
+          else
+          begin
+            LX := B;
+            LO := A;
+          end;
+          // Two pointers, a pointer and an integer under `+` / `-`:
+          // CheckPointerOps'.
+          if LOp = tkPlus then
+          begin
+            if LO in CPtr then
+              Exit;
+            if LO = ocInt then
+            begin
+              if LX = ocNil then
+                Exit('5');
+              Exit;
+            end;
+            if (LO = ocChr) and (LX = ocPCh) then
+              Exit('.');
+            Exit('8');
+          end;
+          if LOp = tkMinus then
+          begin
+            if LO in CPtr then
+              Exit;
+            if (LO = ocInt) and (LX <> ocNil) then
+              Exit;
+            Exit('5');
+          end;
+          if LRel then
+          begin
+            if LO = ocInt then
+              Exit('5');
+            if LO in CPtr then
+              Exit;
+            if (LO = ocChr) and (LX = ocPCh) then
+              Exit('.');
+            if LO in [ocCRef, ocIntf, ocDyn] then
+            begin
+              if LOrd then
+                Exit('8');
+              Exit;   // the reference's relation (not here)
+            end;
+            Exit('8');
+          end;
+          Exit('5');
+        end;
+        // The rest: numbers, Booleans, characters, enumerations, sets,
+        // class references, interfaces, arrays, procedures. Pairs of one
+        // class whose answer depends on the two types are not judged.
+        if A = B then
+        begin
+          if A in [ocEnum, ocSet, ocCtor, ocCRef, ocIntf, ocDyn, ocSArr,
+             ocProc] then
+          begin
+            if LRel then
+            begin
+              if (A in [ocSet, ocCRef, ocIntf]) and LOrd then
+              begin
+                // `<` / `>` of two sets: CheckRelation's.
+                if (A = ocSet) and (LOp in [tkLess, tkGreater]) then
+                  Exit;
+                if A <> ocSet then
+                  Exit('8');
+                Exit;
+              end;
+              if (A = ocDyn) and LOrd then
+                Exit('5');
+              if (A = ocSArr) and LOrd then
+                Exit('5');
+              Exit;
+            end;
+            if (LOp = tkPlus) and (A in [ocSet, ocCtor, ocDyn, ocSArr]) then
+              Exit;
+            if (LOp in [tkMinus, tkStar]) and (A in [ocSet, ocCtor]) then
+              Exit;
+          end;
+        end;
+        if ((A = ocSet) and (B = ocCtor)) or ((A = ocCtor) and (B = ocSet))
+        then
+        begin
+          if LOp in [tkLess, tkGreater] then
+            Exit('8');
+          if (LOp in [tkPlus, tkMinus, tkStar]) or LRel then
+            Exit;
+        end;
+        if ((A = ocDyn) and (B = ocCtor)) or ((A = ocCtor) and (B = ocDyn))
+        then
+        begin
+          if LOp = tkPlus then
+            Exit;
+          if LRel then
+            Exit('8');
+        end;
+        // The static arrays CheckArrayPlus judges.
+        if (LOp = tkPlus) and (A in [ocDyn, ocSArr]) and (B in [ocDyn, ocSArr])
+        then
+          Exit;
+        // Procedures compared: the answer depends on where the value goes
+        // (`Z := Q = Q2` E2015, `var Z := Q = Q2` E2008).
+        if LRel and ((A = ocProc) or (B = ocProc)) then
+          Exit;
+        case LOp of
+          tkPlus, tkMinus, tkStar, tkSlash:
+            LTaken := (A in CNum) and (B in CNum);
+          tkDiv, tkMod, tkShl, tkShr:
+            LTaken := (A = ocInt) and (B = ocInt);
+          tkAnd, tkOr, tkXor:
+            LTaken := ((A = ocInt) and (B = ocInt)) or
+              ((A = ocBool) and (B = ocBool));
+        else
+          LTaken := LRel and (((A in CNum) and (B in CNum)) or
+            ((A = B) and (A in [ocBool, ocChr])));
+        end;
+        if LTaken then
+          Exit('.');
+        if LRel then
+        begin
+          if ((A = ocDyn) and (B in [ocProc, ocSArr])) or
+             ((B = ocDyn) and (A in [ocProc, ocSArr])) then
+            Exit;
+          Exit('8');
+        end;
+        if LOp = tkPlus then
+          Exit('8');
+        Result := '5';
+      end;
+
+      // E2010 naming the long string first and the other operand after it.
+      procedure ReportString;
+      var
+        LStrN, LOthN, LOthC: Integer;
+        LOthText: string;
+      begin
+        if LA = ocLStr then
+        begin
+          LStrN := LL;
+          LOthN := LR;
+          LOthC := LB;
+        end
+        else
+        begin
+          LStrN := LR;
+          LOthN := LL;
+          LOthC := LA;
+        end;
+        case LOthC of
+          ocCtor:
+            LOthText := 'Set';
+          ocProc:
+            LOthText := SProcText;
+          ocNil:
+            LOthText := 'Pointer';
+        else
+          LOthText := ValueText(LOthN, GetX(LOthN));
+        end;
+        EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
+          [XTypeText(GetX(LStrN)), LOthText]));
+      end;
+
+    begin
+      LTok := LM.Tree.Nodes[N].Aux;
+      if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) then
+        Exit;
+      LOp := LM.Tree.Source.VisibleKind(LTok);
+      LUnary := LM.Tree.Nodes[N].Kind = nkUnaryOp;
+      if LUnary then
+      begin
+        if not (LOp in [tkMinus, tkPlus, tkNot]) then
+          Exit;
+      end
+      else if not (LOp in [tkPlus, tkMinus, tkStar, tkSlash, tkDiv, tkMod,
+         tkShl, tkShr, tkAnd, tkOr, tkXor, tkEqual, tkNotEqual, tkLess,
+         tkLessEqual, tkGreater, tkGreaterEqual, tkIn]) then
+        Exit;
+      LL := LM.Tree.Nodes[N].FirstChild;
+      if LL = NIL_NODE then
+        Exit;
+      LA := OpClass(LL);
+      if LA = ocNone then
+        Exit;
+      if LUnary then
+      begin
+        // The unit typer's scalars (4.2); a number takes `-` / `+`, an
+        // integer or a Boolean `not`.
+        if LA in [ocInt, ocReal, ocBool, ocChr, ocLStr] then
+          Exit;
+        LVerdict := '5';
+      end
+      else
+      begin
+        LR := LM.Tree.Nodes[LL].NextSibling;
+        if LR = NIL_NODE then
+          Exit;
+        LB := OpClass(LR);
+        LVerdict := Verdict(LA, LB);
+      end;
+      if not CharInSet(LVerdict, ['0', '5', '8']) then
+        Exit;
+      if InUntypedWith(N) or LM.HasDiagAt(N) then
+        Exit;
+      // An attribute's arguments are dcc's own reading (`[TA(1) + 1]` is
+      // not read; SilentAttributeRef), and in an enumeration's own value
+      // list its values are ordinals (`B = (A + 1)`, 2.4.1).
+      LUp := LM.Tree.Nodes[N].Parent;
+      while (LUp <> NIL_NODE) and
+            not (LM.Tree.Nodes[LUp].Kind in [nkAttribute, nkEnumType,
+              nkEnumValue, nkBlock]) do
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind <> nkBlock) then
+        Exit;
+      case LVerdict of
+        '5':
+          EmitAtToken(LM, N, LTok, 'E2015', SE2015_OperatorNotApplicable);
+        '8':
+          EmitAtToken(LM, N, LTok, 'E2008', SE2008_IncompatibleTypes);
+        '0':
+          ReportString;
+      end;
     end;
 
     // Where a file type may not stand (10.2.1), in one pass over the
@@ -49645,8 +50081,10 @@ var
 
       // 4.5, 4.6: a relation between a string and a number, a Boolean or an
       // enumeration is E2010 with the string's type first (`I = S`: 'string'
-      // and 'Integer'), a Char with an integer E2008, and `<` / `>` of two
-      // sets E2008 (dcc64 37.0, local/probe-park/sa4-const P2, G3).
+      // and 'Integer'), two scalars of different kinds that are not two
+      // numbers E2008 (a Char with an integer or a real, a Boolean with
+      // either), and `<` / `>` of two sets E2008 (dcc64 37.0, local/
+      // probe-park/sa4-const P2, G3; 4.1.1, local/cov2 2026-12-02).
       procedure CheckRelation;
 
         // E2010 of the string typed AStrX beside the value AOther. Out of
@@ -49688,6 +50126,22 @@ var
         LRc := CanonTypeX(LRX);
         LCl := XCatOf(LLc);
         LCr := XCatOf(LRc);
+        // A one-character literal is a Char (`1 = 'a'` E2008; 4.1.1).
+        if (LCl = tcString) and IsCharLiteralExpr(LM.Tree, LL) then
+          LCl := tcChar;
+        if (LCr = tcString) and IsCharLiteralExpr(LM.Tree, LR) then
+          LCr := tcChar;
+        // A ShortString beside a number, a Boolean or an enumeration is
+        // E2008, not a long string's E2010 (`I = SS`, `SS < E`; 4.1.1).
+        if ((LCl = tcString) and (ParConvKindX(LLc) = cnkShortString) and
+            (LCr in [tcInteger, tcFloat, tcBoolean, tcEnum])) or
+           ((LCr = tcString) and (ParConvKindX(LRc) = cnkShortString) and
+            (LCl in [tcInteger, tcFloat, tcBoolean, tcEnum])) then
+        begin
+          EmitAtToken(LM, N, LM.Tree.Nodes[N].Aux, 'E2008',
+            SE2008_IncompatibleTypes);
+          Exit;
+        end;
         if (LCl = tcSet) and (LCr = tcSet) then
         begin
           if LOp in [tkLess, tkGreater] then
@@ -49700,8 +50154,14 @@ var
         else if (LCr = tcString) and
                 (LCl in [tcInteger, tcFloat, tcBoolean, tcEnum]) then
           ReportBesideString(LRX, LL, LLX)
-        else if ((LCl = tcChar) and (LCr = tcInteger)) or
-                ((LCl = tcInteger) and (LCr = tcChar)) then
+        else if (LCl in [tcInteger, tcFloat, tcBoolean, tcChar]) and
+                (LCr in [tcInteger, tcFloat, tcBoolean, tcChar]) and
+                (LCl <> LCr) and
+                not ((LCl in [tcInteger, tcFloat]) and
+                     (LCr in [tcInteger, tcFloat])) then
+          // Two scalars of different kinds, not two numbers: a Char with an
+          // integer, a Boolean with a number or a Char, a Char with a real
+          // (4.1.1).
           EmitAtToken(LM, N, LM.Tree.Nodes[N].Aux, 'E2008',
             SE2008_IncompatibleTypes);
       end;
@@ -50928,7 +51388,7 @@ var
       end;
 
       // 4.2: a constant zero divisor of `div` / `mod` is E2098, whatever
-      // the dividend (`I div 0`, `KB mod (KB - 5)`); then E2099 from an
+      // the dividend but a Variant (`I div 0`, `KB mod (KB - 5)`); then E2099 from an
       // outermost integer constant operator.
       procedure CheckFold;
       var
@@ -50942,8 +51402,18 @@ var
           LRight := LM.Tree.Nodes[N].FirstChild;
           if LRight <> NIL_NODE then
             LRight := LM.Tree.Nodes[LRight].NextSibling;
+          // Of an integer divisor: an enumeration's first value folds to 0
+          // too, and `V div e0` of a Variant compiles; and not of a Variant
+          // dividend - `V div 0` compiles, the Variant's operator divides
+          // at run time (4.2, 2026-12-02).
           if (LRight <> NIL_NODE) and Fold(LRight, LV) and (LV = 0) and
-             ConstAt(LRight) and not InUntypedWith(N) then
+             ConstAt(LRight) and not InUntypedWith(N) and
+             (not XValid(GetX(LRight)) or
+              (XCatOf(CanonTypeX(GetX(LRight))) in [tcInteger, tcUnknown])) and
+             not (XValid(GetX(LM.Tree.Nodes[N].FirstChild)) and
+                  (XCatOf(CanonTypeX(GetX(LM.Tree.Nodes[N].FirstChild))) =
+                   tcVariant))
+          then
             EmitAt(LM, LRight, 'E2098', SE2098_DivisionByZero);
         end;
         LUp := LM.Tree.Nodes[N].Parent;
@@ -51221,6 +51691,7 @@ var
           begin
             CheckCompare(N);
             CheckOperands(N);
+            CheckOpKinds(N);
             if LStrWarn then
             begin
               StrCheckOp(N);
@@ -51228,7 +51699,10 @@ var
             end;
           end;
         nkUnaryOp:
-          CheckRecordOps(N);
+          begin
+            CheckRecordOps(N);
+            CheckOpKinds(N);
+          end;
         nkCall:
           begin
             CheckVarArgs(N);

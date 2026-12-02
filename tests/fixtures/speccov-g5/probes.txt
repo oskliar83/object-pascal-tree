@@ -19366,3 +19366,17 @@ end.
 == p.dpr(5) E2005 'Read' is not a type identifier
 == p.dpr(5) E2029 ',' or ':' expected but '[' found
 == p.dpr(6) E2029 Type expected but 'END' found
+
+### c14_iface_compare
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+var
+  A, B: IA;
+begin
+  if A = B then;
+  if A < B then;
+end.
+== p.dpr(9) E2008 Incompatible types

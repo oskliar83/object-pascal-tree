@@ -432,6 +432,25 @@ H2164 is reported at parity with dcc for the probed shapes
 
 ## 04-expressions-operators.md
 
+### 4.1.1 Which operand pairs an operator takes
+- judged by the class of each operand (CheckOpKinds); an operand of no
+  class there is not judged: a record (CheckRecordOps' own), a Variant, a
+  type name, a `reference to` value, a function value, a procedure taking
+  parameters, `Self`, a pointer to a character type of one's own, an
+  operand typed by an overload choice or of a generic parameter's type.
+- a variable whose set or enumeration type is written in place (`var S:
+  set of Byte`, `E: (e0, e1)`) has no type here, so no operator over it is
+  judged (`S + 1`, `A < B` of two such sets: dcc's E2008).
+- the pairs whose code depends on the two types are not judged: two sets
+  of different bases, two enumerations, two unrelated classes or
+  interfaces, a typed pointer beside an object, an ordinal beside a set of
+  another base under `in` (dcc's E2010 naming the element and the base);
+  nor a procedure compared (its code depends on where the value goes), two
+  `[...]` under `*` / `-` (E2015), nor a ShortString beside anything but
+  a number, a Boolean or an enumeration.
+- inside an attribute's arguments and an enumeration's own value list no
+  operator is judged.
+
 ### 4.2.1 Result type of an operator expression
 - one rule table (OperatorAnswer in PasTree.Sema.Types) serves both typers:
   the intra-unit one inside a body, OperatorResultX at the project level for
