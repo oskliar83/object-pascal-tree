@@ -335,7 +335,7 @@ function BuildPreprocessorCases(APP: TPasPreprocessor): TPasCustomCases;
           'if-unreadable', 'if-guessed', 'unsupported-insertion',
           'popopt-without-pushopt', 'cross-include-conditional',
           'wrong-conditional-end', 'rtti-invalid', 'rtti-undeclared',
-          'rtti-set-expected', 'rtti-before-header');
+          'rtti-set-expected', 'rtti-before-header', 'directive-error');
       var
         LDir: string;
         LSM: TPasSourceManager;

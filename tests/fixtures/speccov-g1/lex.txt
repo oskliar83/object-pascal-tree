@@ -94,19 +94,17 @@ dcc: ok
 const M1 = 1;
 
 ### cm-dollar-then-space-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$ R+}
 const A = 1;
 
 ### cm-empty-directive-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$}
 const A = 1;
@@ -119,10 +117,9 @@ dcc: ok
 {$IFOPT R+}{$IFOPT Q+}const M1 = 1;{$ENDIF}{$ENDIF}
 
 ### cm-unknown-directive-e1030
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$NOSUCHDIRECTIVE}
 const A = 1;
@@ -860,19 +857,17 @@ const S =
 {$IF Length(S) = 7}const M1 = 1;{$ENDIF}
 
 ### ml-textblock-bogus
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$TEXTBLOCK BOGUS}
 const A = 1;
 
 ### ml-textblock-none
-known: semerr
-bug: 10-directive-errors-e1030
 visible: ?
 dcc: E1030
+diag: ppDirectiveError
 ---
 {$TEXTBLOCK}
 const A = 1;

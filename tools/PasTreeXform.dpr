@@ -4531,7 +4531,8 @@ const
     'include-cycle', 'include-too-deep', 'if-unreadable', 'if-guessed',
     'unsupported-insertion', 'popopt-without-pushopt',
     'cross-include-conditional', 'wrong-conditional-end', 'rtti-invalid',
-    'rtti-undeclared', 'rtti-set-expected', 'rtti-before-header');
+    'rtti-undeclared', 'rtti-set-expected', 'rtti-before-header',
+    'directive-error');
 
 { -oracle: does the project's analysis preprocess this unit differently from
   a bare preprocessor? Only where a $IF asked what a bare one cannot answer -

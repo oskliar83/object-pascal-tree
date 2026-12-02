@@ -145,6 +145,11 @@ type
     // segment. Filled by EvalCondText (and CollectCondSpans) alongside
     // DefinedSpans.
     NameSpans: TArray<TPasCondSpan>;
+    // The row dcc reports for the expression, '' for none (CondErrorRow).
+    ErrorRow: string;
+    // A symbol answer reached the value: its kind is the oracle's reading,
+    // which no E2012 is built on.
+    Answered: Boolean;
   end;
 
 { Evaluates the expression rooted at ANode. Never raises; anything it cannot
@@ -165,6 +170,13 @@ function EvalCondText(const AExpr: string; var ACtx: TPasCondContext;
   evaluated and whose names a hover still reads. }
 procedure CollectCondSpans(const AExpr: string;
   out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>);
+
+{ CollectCondSpans, and the row dcc reports for an expression it does not
+  take a branch on - in a skipped region or after a taken branch dcc still
+  reads it (1.3.2): AErrorRow as TPasCondContext.ErrorRow, from the text
+  alone (no defines, no symbol answers - only a clean value can be E2012). }
+procedure CheckCondText(const AExpr: string;
+  out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>; out AErrorRow: string);
 
 { The branch verdict. }
 function CondAsBool(const AValue: TPasCondValue): Boolean;
@@ -1368,7 +1380,10 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     if Assigned(ACtx.OnSymbol) then
     begin
       if ACtx.OnSymbol(AQuery, AName, ACtx.DirPos, LAns) then
+      begin
+        ACtx.Answered := True;
         Exit(CondOfSymbolValue(LAns));
+      end;
       // A Boolean variable or typed constant: determined, see BoolSym.
       if LAns.BoolSym and (AQuery = sqConstValue) then
         Exit(MkBoolSym(LAns.BoolBare, LAns.BoolParen));
@@ -2146,6 +2161,27 @@ begin
   end;
 end;
 
+// The row dcc reports for an $IF expression (1.3.2, 1.3.7, 1.3.8): a text
+// that does not parse is E2029 in the parser's words - but at its end, a
+// trailing operator, which dcc reports as E2015 at the token after the
+// directive (not reproduced); a clean value that is no Boolean is E2012. A
+// guessed, aborted or symbol-dependent value reports nothing.
+function CondErrorRow(const ATree: TPasTree;
+  const ADiags: TArray<TPasParseDiag>; const AValue: TPasCondValue): string;
+begin
+  Result := '';
+  if Length(ADiags) > 0 then
+  begin
+    if ADiags[0].VisIndex >= High(ATree.Source.Visible) then
+      Exit;
+    if ADiags[0].Code <> '' then
+      Exit(ADiags[0].Code + ' ' + ADiags[0].Msg);
+    Exit('E2029 ' + ADiags[0].Msg);
+  end;
+  if CondIsClean(AValue) and (AValue.Kind <> cvBool) then
+    Result := 'E2012 Type of expression must be BOOLEAN';
+end;
+
 function EvalCondText(const AExpr: string; var ACtx: TPasCondContext;
   out ABadExpr: Boolean): TPasCondValue;
 var
@@ -2160,6 +2196,9 @@ begin
   ACtx.NameSpans := nil;
   CollectNameSpans(LTree, LRoot, ACtx.NameSpans);
   Result := EvalCondNode(LTree, LRoot, ACtx);
+  ACtx.ErrorRow := CondErrorRow(LTree, LDiags, Result);
+  if ACtx.Answered and (Copy(ACtx.ErrorRow, 1, 5) = 'E2012') then
+    ACtx.ErrorRow := '';
   if ABadExpr then
     Result := MkBool(False);
 end;
@@ -2176,6 +2215,31 @@ begin
   CollectDefinedSpans(LTree, LRoot, ADefinedSpans);
   ANameSpans := nil;
   CollectNameSpans(LTree, LRoot, ANameSpans);
+end;
+
+procedure CheckCondText(const AExpr: string;
+  out ADefinedSpans, ANameSpans: TArray<TPasCondSpan>; out AErrorRow: string);
+var
+  LTree: TPasTree;
+  LRoot: Integer;
+  LDiags: TArray<TPasParseDiag>;
+  LCtx: TPasCondContext;
+  LValue: TPasCondValue;
+begin
+  LTree := TPasParser.ParseExpressionText(AExpr, LRoot, LDiags);
+  ADefinedSpans := nil;
+  CollectDefinedSpans(LTree, LRoot, ADefinedSpans);
+  ANameSpans := nil;
+  CollectNameSpans(LTree, LRoot, ANameSpans);
+  LValue := Default(TPasCondValue);
+  if Length(LDiags) = 0 then
+  begin
+    LCtx := Default(TPasCondContext);
+    LValue := EvalCondNode(LTree, LRoot, LCtx);
+  end
+  else
+    LValue.Guessed := True;
+  AErrorRow := CondErrorRow(LTree, LDiags, LValue);
 end;
 
 end.
