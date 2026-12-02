@@ -303,7 +303,7 @@ const M1=1;
 ### err-unterminated-nested-one-open
 visible: 1
 dcc: E2280
-diag: ppUnterminatedConditional
+diag: ppUnterminatedConditional ppUnterminatedConditional
 ---
 {$IF True}
 const M1=1;
