@@ -3731,38 +3731,6 @@ end.
 == r02y_decl_errors.dpr(3) E2037 Declaration of 'X' differs from previous declaration
 =~ r02y_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.X'
 
-### r03c_packed_errors
-@@ r03c_packed_errors.dpr
-program r03c_packed_errors;
-type T = packed Integer;
-begin
-end.
-!! r03c_packed_errors.dpr(2) E2029
-
-### r03d_packed_errors
-@@ r03d_packed_errors.dpr
-program r03d_packed_errors;
-type T = packed packed record X: Integer; end;
-begin
-end.
-!! r03d_packed_errors.dpr(2) E2029
-
-### r03e_packed_errors
-@@ r03e_packed_errors.dpr
-program r03e_packed_errors;
-type T = packed;
-begin
-end.
-!! r03e_packed_errors.dpr(2) E2029
-
-### r03g_packed_errors
-@@ r03g_packed_errors.dpr
-program r03g_packed_errors;
-type T = packed interface end;
-begin
-end.
-!! r03g_packed_errors.dpr(2) E2029
-
 ### r04_variant_06
 @@ r04_variant_06.dpr
 program r04_variant_06;

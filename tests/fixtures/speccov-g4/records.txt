@@ -904,6 +904,38 @@ begin
   I := SizeOf(T);
 end.
 
+### r03c_packed_errors
+@@ r03c_packed_errors.dpr
+program r03c_packed_errors;
+type T = packed Integer;
+begin
+end.
+== r03c_packed_errors.dpr(2) E2006 PACKED not allowed here
+
+### r03d_packed_errors
+@@ r03d_packed_errors.dpr
+program r03d_packed_errors;
+type T = packed packed record X: Integer; end;
+begin
+end.
+== r03d_packed_errors.dpr(2) E2006 PACKED not allowed here
+
+### r03e_packed_errors
+@@ r03e_packed_errors.dpr
+program r03e_packed_errors;
+type T = packed;
+begin
+end.
+== r03e_packed_errors.dpr(2) E2006 PACKED not allowed here
+
+### r03g_packed_errors
+@@ r03g_packed_errors.dpr
+program r03g_packed_errors;
+type T = packed interface end;
+begin
+end.
+== r03g_packed_errors.dpr(2) E2006 PACKED not allowed here
+
 ### r04_variant_01
 @@ r04_variant_01.dpr
 program r04_variant_01;

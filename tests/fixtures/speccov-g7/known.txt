@@ -149,58 +149,6 @@ end.
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
 == p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
 
-### n_generic_instance codes=W1074,E2565,E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type [TGA<Integer>] T1 = class end;
-begin
-end.
-
-=~ p.dpr(18) W1074 Unknown custom attribute
-== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
-
-### n_generic_bare codes=W1074,E2565,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type [TGA] T1 = class end;
-begin
-end.
-
-=~ p.dpr(18) W1074 Unknown custom attribute
-== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
-
 ### n_generic_alias codes=W1074,E2565,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -252,84 +200,6 @@ end.
 
 =~ p.dpr(18) E2029 ',' or ']' expected but '<' found
 
-### m_weak_qualified_int codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type T1 = class [System.Weak] FI: Integer; end;
-begin
-end.
-
-=~ p.dpr(18) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
-
-### m_weak_own_class codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type WeakAttribute = class(TCustomAttribute) end;
-  T1 = class [weak] FI: Integer; end;
-begin
-end.
-
-== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
-!! p.dpr(19) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
-
-### m_weak_own_class_qualified codes=E2584,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type WeakAttribute = class(TCustomAttribute) end;
-  T1 = class [System.Weak] FI: Integer; end;
-begin
-end.
-
-=~ p.dpr(19) E2584 Weak attribute only allowed on fields and variables of type class or interface: FI
-
 ### r_integer codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -354,58 +224,6 @@ begin
 end.
 
 =~ p.dpr(18) E2010 Incompatible types: 'Integer' and 'TCustomAttribute'
-
-### r_dotted_system_undeclared codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type [System.Undeclared] T1 = class end;
-begin
-end.
-
-== p.dpr(18) E2003 Undeclared identifier: 'Undeclared'
-=~ p.dpr(18) W1074 Unknown custom attribute: 'Undeclared'
-
-### r_dotted_thisunit codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-type [pg.Undeclared] T1 = class end;
-begin
-end.
-
-== p.dpr(18) E2003 Undeclared identifier: 'Undeclared'
-=~ p.dpr(18) W1074 Unknown custom attribute: 'Undeclared'
 
 ### r_arg_own_const_below codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
@@ -434,32 +252,6 @@ begin
 end.
 
 =~ p.dpr(19) E2003 Undeclared identifier: 'KO'
-
-### r_result_amp_colon codes=E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TagAttribute = class(TCustomAttribute)
-    constructor Create(I: Integer); overload;
-    constructor Create; overload;
-  end;
-  TOne = class(TCustomAttribute)
-    constructor Create(const S: string);
-  end;
-  TGA<T> = class(TCustomAttribute) end;
-constructor TagAttribute.Create(I: Integer); begin end;
-constructor TagAttribute.Create; begin end;
-constructor TOne.Create(const S: string); begin end;
-const CK = 1;
-var GV: Integer;
-[&Result: TA] function FF: Integer; begin Result := 1; end;
-begin
-end.
-
-== p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
-!! p.dpr(18) W1074 Unknown custom attribute
 
 ### c_range_byte codes=E1012,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
@@ -1604,77 +1396,6 @@ end.
 =~ p.dpr(64) E2035 Not enough actual parameters
 !! p.dpr(64) (syntax)
 
-### t_dot codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TEnum = (eA, eB);
-  TSetT = set of TEnum;
-  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
-  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
-  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
-  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
-  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
-  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
-  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
-  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
-  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
-  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
-  TUn = class(TCustomAttribute) constructor Create(const U); end;
-  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
-  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
-  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
-  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
-  THide = class(TBaseA) constructor Create(I: Integer); end;
-  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
-  TNoCtor = class(TCustomAttribute) end;
-  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
-  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
-  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
-  TNo = class(TCustomAttribute) constructor Create; end;
-  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
-constructor TI1.Create(I: Integer); begin end;
-constructor TS1.Create(const S: string); begin end;
-constructor TIS.Create(A: Integer; const B: string); begin end;
-constructor TDbl.Create(D: Double); begin end;
-constructor TEn.Create(E: TEnum); begin end;
-constructor TB1.Create(B: Byte); begin end;
-constructor TArr.Create(A: array of Integer); begin end;
-constructor TArc.Create(A: array of const); begin end;
-constructor TVar.Create(var V: Integer); begin end;
-constructor TOut.Create(out V: Integer); begin end;
-constructor TUn.Create(const U); begin end;
-constructor TClsRef.Create(C: TClass); begin end;
-constructor TSet.Create(S: TSetT); begin end;
-constructor TPc.Create(P: PChar); begin end;
-constructor TVa.Create(V: Variant); begin end;
-constructor TOvl.Create(I: Integer); begin end;
-constructor TOvl.Create(const S: string); begin end;
-constructor TBaseA.Create(const S: string); begin end;
-constructor THide.Create(I: Integer); begin end;
-constructor TJoin.Create(I: Integer); begin end;
-constructor TMk.Make(const S: string); begin end;
-class constructor TCC.Create; begin end;
-constructor TCC.Create(I: Integer); begin end;
-constructor TPtr.Create(P: Pointer); begin end;
-constructor TNo.Create; begin end;
-constructor TTwo.Create(A, B: Integer); begin end;
-type TRec = record const K = 5; class function F: Integer; static; end;
-class function TRec.F: Integer; begin Result := 1; end;
-const CI = 5; CS = 'abc'; CR = 1.5;
-const TypedC: Integer = 5;
-var GV: Integer; GE: TEnum; GS: string;
-function SomeFunc: Integer; begin Result := 1; end;
-type [TNoCtor.ClassName] T1 = class end;
-begin
-end.
-
-=~ p.dpr(64) E2029 ',' or ']' expected but '.' found
-
 ### t_int_plus codes=E2010,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -1817,154 +1538,6 @@ end.
 
 =~ p.dpr(64) E2034 Too many actual parameters
 
-### e_empty codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TEnum = (eA, eB);
-  TSetT = set of TEnum;
-  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
-  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
-  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
-  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
-  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
-  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
-  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
-  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
-  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
-  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
-  TUn = class(TCustomAttribute) constructor Create(const U); end;
-  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
-  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
-  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
-  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
-  THide = class(TBaseA) constructor Create(I: Integer); end;
-  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
-  TNoCtor = class(TCustomAttribute) end;
-  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
-  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
-  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
-  TNo = class(TCustomAttribute) constructor Create; end;
-  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
-constructor TI1.Create(I: Integer); begin end;
-constructor TS1.Create(const S: string); begin end;
-constructor TIS.Create(A: Integer; const B: string); begin end;
-constructor TDbl.Create(D: Double); begin end;
-constructor TEn.Create(E: TEnum); begin end;
-constructor TB1.Create(B: Byte); begin end;
-constructor TArr.Create(A: array of Integer); begin end;
-constructor TArc.Create(A: array of const); begin end;
-constructor TVar.Create(var V: Integer); begin end;
-constructor TOut.Create(out V: Integer); begin end;
-constructor TUn.Create(const U); begin end;
-constructor TClsRef.Create(C: TClass); begin end;
-constructor TSet.Create(S: TSetT); begin end;
-constructor TPc.Create(P: PChar); begin end;
-constructor TVa.Create(V: Variant); begin end;
-constructor TOvl.Create(I: Integer); begin end;
-constructor TOvl.Create(const S: string); begin end;
-constructor TBaseA.Create(const S: string); begin end;
-constructor THide.Create(I: Integer); begin end;
-constructor TJoin.Create(I: Integer); begin end;
-constructor TMk.Make(const S: string); begin end;
-class constructor TCC.Create; begin end;
-constructor TCC.Create(I: Integer); begin end;
-constructor TPtr.Create(P: Pointer); begin end;
-constructor TNo.Create; begin end;
-constructor TTwo.Create(A, B: Integer); begin end;
-type TRec = record const K = 5; class function F: Integer; static; end;
-class function TRec.F: Integer; begin Result := 1; end;
-const CI = 5; CS = 'abc'; CR = 1.5;
-const TypedC: Integer = 5;
-var GV: Integer; GE: TEnum; GS: string;
-function SomeFunc: Integer; begin Result := 1; end;
-type [] T1 = class end;
-begin
-end.
-
-=~ p.dpr(64) W1074 Unknown custom attribute
-== p.dpr(62) H2164 Variable 'GV' is declared but never used in 'pg'
-== p.dpr(62) H2164 Variable 'GE' is declared but never used in 'pg'
-== p.dpr(62) H2164 Variable 'GS' is declared but never used in 'pg'
-
-### e_trailing_comma codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TEnum = (eA, eB);
-  TSetT = set of TEnum;
-  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
-  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
-  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
-  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
-  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
-  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
-  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
-  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
-  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
-  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
-  TUn = class(TCustomAttribute) constructor Create(const U); end;
-  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
-  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
-  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
-  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
-  THide = class(TBaseA) constructor Create(I: Integer); end;
-  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
-  TNoCtor = class(TCustomAttribute) end;
-  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
-  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
-  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
-  TNo = class(TCustomAttribute) constructor Create; end;
-  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
-constructor TI1.Create(I: Integer); begin end;
-constructor TS1.Create(const S: string); begin end;
-constructor TIS.Create(A: Integer; const B: string); begin end;
-constructor TDbl.Create(D: Double); begin end;
-constructor TEn.Create(E: TEnum); begin end;
-constructor TB1.Create(B: Byte); begin end;
-constructor TArr.Create(A: array of Integer); begin end;
-constructor TArc.Create(A: array of const); begin end;
-constructor TVar.Create(var V: Integer); begin end;
-constructor TOut.Create(out V: Integer); begin end;
-constructor TUn.Create(const U); begin end;
-constructor TClsRef.Create(C: TClass); begin end;
-constructor TSet.Create(S: TSetT); begin end;
-constructor TPc.Create(P: PChar); begin end;
-constructor TVa.Create(V: Variant); begin end;
-constructor TOvl.Create(I: Integer); begin end;
-constructor TOvl.Create(const S: string); begin end;
-constructor TBaseA.Create(const S: string); begin end;
-constructor THide.Create(I: Integer); begin end;
-constructor TJoin.Create(I: Integer); begin end;
-constructor TMk.Make(const S: string); begin end;
-class constructor TCC.Create; begin end;
-constructor TCC.Create(I: Integer); begin end;
-constructor TPtr.Create(P: Pointer); begin end;
-constructor TNo.Create; begin end;
-constructor TTwo.Create(A, B: Integer); begin end;
-type TRec = record const K = 5; class function F: Integer; static; end;
-class function TRec.F: Integer; begin Result := 1; end;
-const CI = 5; CS = 'abc'; CR = 1.5;
-const TypedC: Integer = 5;
-var GV: Integer; GE: TEnum; GS: string;
-function SomeFunc: Integer; begin Result := 1; end;
-type [TA,] T1 = class end;
-begin
-end.
-
-=~ p.dpr(64) W1074 Unknown custom attribute
-== p.dpr(62) H2164 Variable 'GV' is declared but never used in 'pg'
-== p.dpr(62) H2164 Variable 'GE' is declared but never used in 'pg'
-== p.dpr(62) H2164 Variable 'GS' is declared but never used in 'pg'
-
 ### a_dangling_intf_end codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -2028,17 +1601,6 @@ end.
 
 =~ p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
 
-### d_unbalanced codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$RTTI FIELDS([vcPublic}
-begin
-end.
-
-=~ p.dpr(3) E2029 ']' expected but identifier '}' found
-!! p.dpr(3) E1030 Invalid compiler directive: 'RTTI'
-
 ### d_two_undeclared codes=E2003,E2572,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -2060,56 +1622,6 @@ end.
 
 =~ p.dpr(3) E2003 Undeclared identifier: 'NoSuchConst'
 =~ p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
-
-### d_empty_parens codes=E1030,E2003,E2572,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$RTTI FIELDS()}
-begin
-end.
-
-=~ p.dpr(3) E2029 Expression expected but ')' found
-
-### m_typeinfo_invalid codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$TYPEINFO}
-begin
-end.
-
-=~ p.dpr(3) E1030 Invalid compiler directive: 'TYPEINFO'
-
-### m_typeinfo_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$TYPEINFO MAYBE}
-begin
-end.
-
-=~ p.dpr(3) E1030 Invalid compiler directive: 'TYPEINFO'
-
-### m_m_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$M *}
-begin
-end.
-
-=~ p.dpr(3) E1030 Invalid compiler directive: '$M'
-
-### m_m_noarg codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-const KV = [vcPublic, vcPrivate];
-{$M}
-begin
-end.
-
-=~ p.dpr(3) E1030 Invalid compiler directive: '$M'
 
 ### ti_flag codes=E2134,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2133,E2005,E2065 rtl
 @@ p.dpr
@@ -2273,55 +1785,6 @@ begin
 end.
 
 =~ p.dpr(19) E2134 Type 'TFlag' has no type info
-
-### w_weaklink_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TColor = (Red, Green);
-  TFlag = (fA = 1, fB = 3);
-  TSub = 1..3;
-  TSet = set of TColor;
-  TRec = record X: Integer; end;
-  TStat = array[0..1] of Integer;
-  TProcT = procedure;
-  PInt = ^Integer;
-  TDyn = array of Integer;
-  TCls = class end;
-  TClsRef = class of TCls;
-  IIntf = interface end;
-  TFlagSet = set of TFlag;
-var PV: Pointer;
-{$WeakLinkRTTI MAYBE}
-begin
-end.
-
-=~ p.dpr(17) E1030 Invalid compiler directive: 'WeakLinkRTTI'
-
-### w_strong_bad codes=E1030,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TColor = (Red, Green);
-  TFlag = (fA = 1, fB = 3);
-  TSub = 1..3;
-  TSet = set of TColor;
-  TRec = record X: Integer; end;
-  TStat = array[0..1] of Integer;
-  TProcT = procedure;
-  PInt = ^Integer;
-  TDyn = array of Integer;
-  TCls = class end;
-  TClsRef = class of TCls;
-  IIntf = interface end;
-  TFlagSet = set of TFlag;
-var PV: Pointer;
-{$StrongLinkTypes}
-begin
-end.
-
-
-=~ p.dpr(17) E1030 Invalid compiler directive: 'StrongLinkTypes'
 
 ### z_type_attr_semi codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
@@ -2512,22 +1975,6 @@ begin
 end.
 
 =~ p.dpr(7) E2029 'END' expected but 'VAR' found
-
-### z_attr_group_nonempty_empty_between codes=W1074,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-type [TA] [] [TB] T1 = class end;
-begin
-end.
-
-=~ p.dpr(7) W1074 Unknown custom attribute
-== p.dpr(6) H2164 Variable 'G' is declared but never used in 'pg'
-== p.dpr(6) H2164 Variable 'I' is declared but never used in 'pg'
 
 ### z_attr_colon_align codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr

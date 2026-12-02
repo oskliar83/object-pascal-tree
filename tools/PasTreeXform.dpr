@@ -2907,7 +2907,8 @@ begin
           nkTryStmt: Result := 'try';
           nkFinallyPart: Result := 'finally';
           nkExceptPart:
-            if GTree.Nodes[GTree.Nodes[LUp].FirstChild].Kind = nkExceptOn then
+            if (GTree.Nodes[GTree.Nodes[LUp].FirstChild].Kind = nkExceptOn) or
+              (GTree.Nodes[LUp].Aux = EXCEPT_HAS_ELSE) then
               Result := 'except-else'
             else
               Result := 'except';

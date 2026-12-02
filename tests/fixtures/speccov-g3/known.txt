@@ -910,48 +910,6 @@ program X;
   end.
 =~ c531_cond_record_noimplicit.dpr(5) E2012 Type of expression must be BOOLEAN
 
-### c531_cond_record_optrue -H-
-@@ c531_cond_record_optrue.dpr
-program X;
-  type TFlag = record V: Boolean; class operator True(A: TFlag): Boolean; end;
-  class operator TFlag.True(A: TFlag): Boolean; begin Result := A.V; end;
-  var F: TFlag;
-  begin
-    if F then ;
-  end.
-!! c531_cond_record_optrue.dpr(2) E2393
-
-### c551_result_counter -H-
-@@ c551_result_counter.dpr
-program c551_result_counter;
-type
-  TE = (ea, eb, ec);
-  TRec = record F: Integer; end;
-  TOb = class
-    FI: Integer;
-    class var CV: Integer;
-    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-    class procedure CRun;
-  end;
-  TDyn = array of Integer;
-var
-  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
-  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
-  O: TOb; P: ^Integer; D: TDyn;
-const KT: Integer = 3;
-threadvar TV: Integer;
-procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-begin
-end;
-class procedure TOb.CRun; begin end;
-procedure PV(var X: Integer); begin end;
-function Q: Integer;
-begin
-  for Result := 1 to 2 do ;
-end;
-begin end.
-=~ c551_result_counter.dpr(25) W1037 FOR-Loop variable 'Result' may be undefined after loop
-
 ### c551_step -H- first
 @@ c551_step.dpr
 program c551_step;
@@ -1394,33 +1352,6 @@ end;
 begin end.
 =~ c541_no_then.dpr(20) E2066 Missing operator or semicolon
 !! c541_no_then.dpr(20) E2029
-
-### c541_classes_ok -H- rtl
-@@ c541_classes_ok.dpr
-program c541_classes_ok;
-uses System.SysUtils;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q; var O2: TObject;
-begin
-  O2 := if BO then O else O2;
-end;
-begin end.
-!! c541_classes_ok.dpr(21) W1036
 
 ### c541_set_array_target -H- rtl
 @@ c541_set_array_target.dpr
@@ -2467,15 +2398,6 @@ type T = reference to procedure of object;
 begin end.
 =~ c66_ref_to_of_object.dpr(2) E2029 ';' expected but 'OF' found
 
-### c67_external_basic -H-
-@@ c67_external_basic.dpr
-program c67_external_basic;
-procedure A; external 'kernel32.dll' name 'Sleep';
-function B(X: Integer): Integer; stdcall; external 'user32.dll' name 'MessageBeep';
-procedure C; external 'k.dll' index 5;
-begin end.
-=~ c67_external_basic.dpr(4) W1002 Symbol 'INDEX' is specific to a platform
-
 ### c67_external_no_library -H-
 @@ c67_external_no_library.dpr
 program c67_external_no_library;
@@ -2504,7 +2426,7 @@ program c67_external_repeat_index;
 procedure X; external 'a.dll' index 1 index 2;
 begin end.
 =~ c67_external_repeat_index.dpr(2) E1030 Invalid compiler directive: 'EXTERNAL'
-=~ c67_external_repeat_index.dpr(2) W1002 Symbol 'INDEX' is specific to a platform
+== c67_external_repeat_index.dpr(2) W1002 Symbol 'INDEX' is specific to a platform
 !! c67_external_repeat_index.dpr(2) E2029
 
 ### c67_external_with_body -H-
@@ -2515,13 +2437,6 @@ begin end.
 == c67_external_with_body.dpr(2) E2029 '.' expected but ';' found
 !! c67_external_with_body.dpr(3) E2029
 !! c67_external_with_body.dpr(4) E2029
-
-### c67_external_delayed -H-
-@@ c67_external_delayed.dpr
-program c67_external_delayed;
-procedure X; external 'a.dll' delayed;
-begin end.
-=~ c67_external_delayed.dpr(2) W1002 Symbol 'DELAYED' is specific to a platform
 
 ### c67_external_dependency -H-
 @@ c67_external_dependency.dpr

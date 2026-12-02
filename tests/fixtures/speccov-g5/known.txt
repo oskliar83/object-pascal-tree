@@ -379,32 +379,6 @@ end.
 =~ p.dpr(4) E2375 PRIVATE or PROTECTED expected
 == p.dpr(5) E2029 Type expected but 'END' found
 
-### c11_vis_object_published
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-  published
-    F: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2184 PUBLISHED section valid only in class types
-
-### c11_vis_object_automated
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-  automated
-    F: Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2184 AUTOMATED section valid only in class types
-
 ### c11_vis_record_automated
 @@ p.dpr
 program prg;
@@ -463,22 +437,6 @@ end.
 =~ p.dpr(5) E2070 Unknown directive: 'strict'
 !! p.dpr(5) E2209
 
-### c11_vis_class_automated_method
-@@ p.dpr
-program prg;
-type
-  TA = class
-  automated
-    procedure P;
-    class procedure CP;
-  end;
-procedure TA.P; begin end;
-class procedure TA.CP; begin end;
-
-begin
-end.
-=~ p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
-
 ### c11_vis_class_automated_field
 @@ p.dpr
 program prg;
@@ -493,27 +451,6 @@ end.
 == p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
 =~ p.dpr(5) E2175 Field definition not allowed in OLE automation section
 == p.dpr(5) H2219 Private symbol 'F' declared but never used
-
-### c11_vis_class_automated_twice
-@@ p.dpr
-program prg;
-type
-  TA = class
-  automated
-    procedure P;
-  public
-    procedure Q;
-  automated
-    procedure R;
-  end;
-procedure TA.P; begin end;
-procedure TA.Q; begin end;
-procedure TA.R; begin end;
-
-begin
-end.
-=~ p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
-=~ p.dpr(8) W1000 Symbol 'AUTOMATED' is deprecated
 
 ### c11_nested_outer_instance_member
 @@ p.dpr
@@ -1938,19 +1875,6 @@ end.
 =~ p.dpr(5) E2029 ';' expected but identifier 'write' found
 == p.dpr(6) E2029 Type expected but 'END' found
 
-### c13_published_object_type
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-  published
-    F: TObject;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2184 PUBLISHED section valid only in class types
-
 ### c13_event_call_wrong_args
 @@ p.dpr
 program prg;
@@ -2890,32 +2814,6 @@ begin
 end.
 =~ p.dpr(5) E2070 Unknown directive: 'F'
 !! p.dpr(5) E2209
-
-### v15_published_automated_public_like
-@@ p.dpr
-program prg;
-uses UA;
-var A: TA;
-begin
-  A := TA.Create;
-  A.Auto;
-  A.Pub;
-end.
-@@ UA.pas
-unit UA;
-interface
-type
-  TA = class
-  automated
-    procedure Auto;
-  public
-    procedure Pub;
-  end;
-implementation
-procedure TA.Auto; begin end;
-procedure TA.Pub; begin end;
-end.
-=~ UA.pas(5) W1000 Symbol 'AUTOMATED' is deprecated
 
 ### s16_semi_class_body
 @@ p.dpr

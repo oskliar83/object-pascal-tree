@@ -14685,3 +14685,141 @@ type
 
 begin
 end.
+
+### c11_vis_class_automated_empty
+@@ p.dpr
+program prg;
+type
+  TB = class
+  automated
+  end;
+begin
+end.
+== p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+
+### c11_vis_class_automated_method
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    procedure P;
+    class procedure CP;
+  end;
+procedure TA.P; begin end;
+class procedure TA.CP; begin end;
+
+begin
+end.
+== p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+
+### c11_vis_class_automated_twice
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    procedure P;
+  public
+    procedure Q;
+  automated
+    procedure R;
+  end;
+procedure TA.P; begin end;
+procedure TA.Q; begin end;
+procedure TA.R; begin end;
+
+begin
+end.
+== p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+== p.dpr(8) W1000 Symbol 'AUTOMATED' is deprecated
+
+### v15_published_automated_public_like
+@@ p.dpr
+program prg;
+uses UA;
+var A: TA;
+begin
+  A := TA.Create;
+  A.Auto;
+  A.Pub;
+end.
+@@ UA.pas
+unit UA;
+interface
+type
+  TA = class
+  automated
+    procedure Auto;
+  public
+    procedure Pub;
+  end;
+implementation
+procedure TA.Auto; begin end;
+procedure TA.Pub; begin end;
+end.
+== UA.pas(5) W1000 Symbol 'AUTOMATED' is deprecated
+
+### r5_automated_object
+@@ p.dpr
+program p;
+type
+  TOb = object
+  automated
+    procedure P;
+  end;
+procedure TOb.P; begin end;
+begin
+end.
+== p.dpr(4) E2184 AUTOMATED section valid only in class types
+
+### r5_automated_interface
+@@ p.dpr
+program p;
+type
+  II = interface
+  automated
+    procedure P;
+  end;
+begin
+end.
+== p.dpr(4) E2210 'automated' directive not allowed in in interface type
+
+### c11_vis_object_published
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  published
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2184 PUBLISHED section valid only in class types
+
+### c11_vis_object_automated
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2184 AUTOMATED section valid only in class types
+
+### c13_published_object_type
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+  published
+    F: TObject;
+  end;
+
+begin
+end.
+== p.dpr(4) E2184 PUBLISHED section valid only in class types

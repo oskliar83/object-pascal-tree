@@ -268,6 +268,7 @@ type
     function ParseProgramParams(ALibrary: Boolean): Integer;
     function AttrIsName: Boolean;
     function GuidNameAhead: Boolean;
+    procedure AddEmptyAttr(AGroup: Integer);
     function ParseAttrGroups: Integer;
     procedure ParseHintsOpt(ANode: Integer);
     function ParseTypeExpr: Integer;
@@ -2066,6 +2067,7 @@ begin
         ParseBlockUntil(LElse, [tkEnd]);
         FB.SetLast(LElse, FPos - 1);
         FB.Adopt(LPart, LElse);
+        FB.SetAux(LPart, EXCEPT_HAS_ELSE);
       end
       else if CurKind in [tkFinally, tkExcept, tkUntil] then
       begin
@@ -2591,6 +2593,17 @@ begin
     Result := PasAttrMagicAux('');
 end;
 
+// An empty attribute item of group AGroup, anchored at the cursor's `]`.
+procedure TPasParser.AddEmptyAttr(AGroup: Integer);
+var
+  LAttr: Integer;
+begin
+  LAttr := FB.AddNode(nkAttribute, NIL_NODE, FPos);
+  FB.SetLast(LAttr, FPos - 1);
+  FB.SetAux(LAttr, amaNone);
+  FB.Adopt(AGroup, LAttr);
+end;
+
 function TPasParser.ParseAttrGroups: Integer;
 var
   LAttr, LMagic, LDepth: Integer;
@@ -2603,6 +2616,11 @@ begin
   while CurKind = tkLBracket do
   begin
     Next;
+    // An empty item - `[]`, the last of `[TA,]` - is dropped with its W1074
+    // as any other (19.3.7): an attribute with no child and no token, at the
+    // `]` (dcc64 37.0, cov-g7 e_empty, e_trailing_comma).
+    if CurKind = tkRBracket then
+      AddEmptyAttr(Result);
     while not (CurKind in [tkRBracket, tkEndOfFile]) do
     begin
       LAttr := FB.AddNode(nkAttribute, NIL_NODE, FPos);
@@ -2690,7 +2708,11 @@ begin
       FB.SetLast(LAttr, FPos - 1);
       FB.Adopt(Result, LAttr);
       if CurKind = tkComma then
-        Next
+      begin
+        Next;
+        if CurKind = tkRBracket then
+          AddEmptyAttr(Result);
+      end
       else
         Break;
     end;
@@ -2753,7 +2775,7 @@ end;
 function TPasParser.ParseTypeExpr: Integer;
 var
   LNode, LExpr, LStart: Integer;
-  LEqEnds, LProcTail, LDouble, LRefOk: Boolean;
+  LEqEnds, LProcTail, LNoPack, LRefOk: Boolean;
 begin
   if not EnterGuard then
   begin
@@ -2789,16 +2811,22 @@ begin
         // it was written. dcc64 37.0 takes it before a record, an array, a
         // set, a file, a class (a forward one and `class of` too) and an
         // object; before anything else, and before a second `packed`, it
-        // is E2006.
+        // is E2006, at the token after the word - dcc's one row there
+        // (`packed Integer`, `packed;`, `packed packed record`).
         Next;
-        LDouble := CurKind = tkPacked;
+        LNoPack := not (CurKind in [tkRecord, tkArray, tkSet, tkFile,
+          tkClass, tkObject]);
+        if LNoPack then
+        begin
+          ErrorCode('E2006', 'PACKED not allowed here', NIL_NODE);
+          if CurKind in [tkSemicolon, tkEndOfFile] then
+            Exit(FB.AddNode(nkMissing, NIL_NODE, FPos));
+        end;
         FProcTail := LProcTail;
         LNode := ParseTypeExpr;   // FEqEndsBound stays off under `packed` - see above
-        if not LDouble and (FB.Kind(LNode) in [nkRecordType, nkArrayType,
+        if not LNoPack and (FB.Kind(LNode) in [nkRecordType, nkArrayType,
            nkSetType, nkFileType, nkClassType, nkObjectType, nkClassOf]) then
-          FB.AddFlag(LNode, nfPacked)
-        else if FB.Kind(LNode) <> nkError then
-          Error('PACKED not allowed here');
+          FB.AddFlag(LNode, nfPacked);
         Exit(LNode);
       end;
     tkArray:
