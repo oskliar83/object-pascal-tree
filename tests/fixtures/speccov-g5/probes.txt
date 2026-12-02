@@ -19366,3 +19366,1711 @@ end.
 == p.dpr(5) E2005 'Read' is not a type identifier
 == p.dpr(5) E2029 ',' or ':' expected but '[' found
 == p.dpr(6) E2029 Type expected but 'END' found
+
+### pair_i_virtual_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); virtual; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_dynamic_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); dynamic; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_override_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); override; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_i_message5_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); message 5; inline;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_virtual_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); virtual; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_dynamic_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); dynamic; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### pair_c_override_inline
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); override; inline;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
+
+### c12_heritage_iface_as_ancestor
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(IFoo)
+  end;
+
+begin
+end.
+== p.dpr(5) E2021 Class type required
+
+### c12_heritage_two_classes
+@@ p.dpr
+program prg;
+type
+  TA = class
+  end;
+  TB = class
+  end;
+  TC = class(TA, TB)
+  end;
+
+begin
+end.
+== p.dpr(7) E2205 Interface type required
+
+### c12_heritage_dup_iface
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(TInterfacedObject, IFoo, IFoo)
+  end;
+
+begin
+end.
+== p.dpr(5) E2208 Interface 'IFoo' already implemented by 'TA'
+
+### c12_heritage_non_class
+@@ p.dpr
+program prg;
+type
+  TA = class(Integer)
+  end;
+
+begin
+end.
+== p.dpr(3) E2021 Class type required
+
+### c12_heritage_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+  end;
+  TA = class(TR)
+  end;
+
+begin
+end.
+== p.dpr(5) E2021 Class type required
+
+### c12_heritage_iface_before_class
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TBase = class(TInterfacedObject)
+  end;
+  TA = class(IFoo, TBase)
+  end;
+
+begin
+end.
+== p.dpr(7) E2021 Class type required
+
+### c12_heritage_not_iface
+@@ p.dpr
+program prg;
+type
+  TBase = class
+  end;
+  TA = class(TObject, TBase)
+  end;
+
+begin
+end.
+== p.dpr(5) E2205 Interface type required
+
+### c12_sealed_derive
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA)
+  end;
+
+begin
+end.
+== p.dpr(6) E2353 Cannot extend sealed class 'TA'
+
+### c14_iface_ancestor_class
+@@ p.dpr
+program prg;
+type
+  IFoo = interface(TObject)
+  end;
+
+begin
+end.
+== p.dpr(3) E2205 Interface type required
+
+### c14_disp_class_implements
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  TA = class(TInterfacedObject, IDisp)
+  end;
+
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) E2205 Interface type required
+
+### c14_disp_iface_ancestor
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  IFoo = interface(IDisp)
+  end;
+
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) E2205 Interface type required
+
+### c14_impl_class_first_must_be_class
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TA = class(IA)
+  end;
+
+begin
+end.
+== p.dpr(5) E2021 Class type required
+
+### c14_impls_not_iface
+@@ p.dpr
+program prg;
+type
+  TA = class(TInterfacedObject)
+    FI: TObject;
+    property I: TObject read FI implements TObject;
+  end;
+
+begin
+end.
+== p.dpr(5) E2205 Interface type required
+### cov2_her_pos1 all
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(
+    TObject,
+    IFoo,
+    Integer)
+  end;
+begin
+end.
+== p.dpr(8) E2205 Interface type required
+== p.dpr(5) E2291 Missing implementation of interface method IInterface.QueryInterface
+== p.dpr(5) E2291 Missing implementation of interface method IInterface._AddRef
+== p.dpr(5) E2291 Missing implementation of interface method IInterface._Release
+
+### cov2_her_pos2
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(
+    IFoo)
+  end;
+begin
+end.
+== p.dpr(6) E2021 Class type required
+
+### cov2_her_pos3
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+  end;
+  TA = class(TInterfacedObject,
+    IFoo,
+    IFoo)
+    procedure X;
+  end;
+procedure TA.X; begin end;
+begin
+end.
+== p.dpr(7) E2208 Interface 'IFoo' already implemented by 'TA'
+
+### cov2_sealed_pos
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA)
+    F: Integer;
+    procedure X;
+  end;
+procedure TB.X; begin end;
+begin
+end.
+== p.dpr(6) E2353 Cannot extend sealed class 'TA'
+
+### cov2_sealed_fwd
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class;
+  TB = class(TA)
+  end;
+begin
+end.
+== p.dpr(7) E2353 Cannot extend sealed class 'TA'
+
+### cov2_sealed_unit
+@@ p.dpr
+program prg;
+uses u;
+type
+  TB = class(TA)
+  end;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TA = class sealed
+  end;
+implementation
+end.
+== p.dpr(5) E2353 Cannot extend sealed class 'TA'
+
+### cov2_her_generic
+@@ p.dpr
+program prg;
+type
+  TG<T> = class(T)
+  end;
+begin
+end.
+== p.dpr(3) E2021 Class type required
+
+### cov2_her_generic2
+@@ p.dpr
+program prg;
+type
+  TG<T: class> = class(T)
+  end;
+begin
+end.
+== p.dpr(3) E2021 Class type required
+
+### cov2_her_generic3
+@@ p.dpr
+program prg;
+type
+  IFoo = interface end;
+  TG<T: IFoo> = class(TInterfacedObject, T)
+  end;
+begin
+end.
+== p.dpr(4) E2205 Interface type required
+
+### cov2_her_alias
+@@ p.dpr
+program prg;
+type
+  TI = Integer;
+  TA = class(TI)
+  end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_her_classref
+@@ p.dpr
+program prg;
+type
+  TC = class of TObject;
+  TA = class(TC)
+  end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_her_iface_dup_inherit
+@@ p.dpr
+program prg;
+type
+  IFoo = interface end;
+  TB = class(TInterfacedObject, IFoo) end;
+  TA = class(TB, IFoo)
+  end;
+begin
+end.
+
+### cov2_her_iface_dup_alias
+@@ p.dpr
+program prg;
+type
+  IFoo = interface end;
+  IBar = IFoo;
+  TA = class(TInterfacedObject, IFoo, IBar)
+  end;
+begin
+end.
+== p.dpr(5) E2208 Interface 'IFoo' already implemented by 'TA'
+
+### cov2_her_iface_dup_typed
+@@ p.dpr
+program prg;
+type
+  IFoo = interface end;
+  IBar = type IFoo;
+  TA = class(TInterfacedObject, IFoo, IBar)
+  end;
+begin
+end.
+
+### cov2_her_iface_dup_generic
+@@ p.dpr
+program prg;
+type
+  IG<T> = interface end;
+  TA = class(TInterfacedObject, IG<Integer>, IG<Integer>)
+  end;
+  TB = class(TInterfacedObject, IG<Integer>, IG<string>)
+  end;
+begin
+end.
+== p.dpr(4) E2208 Interface 'IG<Integer>' already implemented by 'TA'
+
+### cov2_her_intf_record
+@@ p.dpr
+program prg;
+type
+  TR = record end;
+  IFoo = interface(TR)
+  end;
+begin
+end.
+== p.dpr(4) E2205 Interface type required
+
+### cov2_her_intf_int
+@@ p.dpr
+program prg;
+type
+  IFoo = interface(Integer)
+  end;
+begin
+end.
+== p.dpr(3) E2205 Interface type required
+
+### cov2_her_second_record
+@@ p.dpr
+program prg;
+type
+  TR = record end;
+  TA = class(TObject, TR)
+  end;
+begin
+end.
+== p.dpr(4) E2205 Interface type required
+
+### cov2_her_second_int
+@@ p.dpr
+program prg;
+type
+  TA = class(TObject, Integer)
+  end;
+begin
+end.
+== p.dpr(3) E2205 Interface type required
+
+### cov2_sealed_generic
+@@ p.dpr
+program prg;
+type
+  TA<T> = class sealed
+  end;
+  TB = class(TA<Integer>)
+  end;
+begin
+end.
+== p.dpr(6) E2353 Cannot extend sealed class 'TA`1'
+
+### cov2_sealed_alias
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TAA = TA;
+  TB = class(TAA)
+  end;
+begin
+end.
+== p.dpr(7) E2353 Cannot extend sealed class 'TA'
+
+### cov2_sealed_abs_both
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class sealed(TA)
+  end;
+begin
+end.
+== p.dpr(6) E2353 Cannot extend sealed class 'TA'
+
+### cov2_impl_not_iface_pos
+@@ p.dpr
+program prg;
+type
+  TA = class(TInterfacedObject)
+    FI: TObject;
+    property I: TObject
+      read FI
+      implements TObject;
+  end;
+begin
+end.
+== p.dpr(7) E2205 Interface type required
+
+### cov2_s1
+@@ p.dpr
+program prg;
+type
+  IFoo = interface end;
+  TA = class sealed(TInterfacedObject)
+  end;
+  TB = class(TA,
+    IFoo
+    )
+
+    end;
+begin
+end.
+== p.dpr(10) E2353 Cannot extend sealed class 'TA'
+
+### cov2_s2
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA) end;
+begin
+end.
+== p.dpr(5) E2353 Cannot extend sealed class 'TA'
+
+### cov2_s3
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA)
+    // c
+    ;
+begin
+end.
+== p.dpr(7) E2353 Cannot extend sealed class 'TA'
+
+### cov2_s4
+@@ p.dpr
+program prg;
+type
+  TA = class sealed
+  end;
+  TB = class(TA);
+begin
+end.
+== p.dpr(5) E2353 Cannot extend sealed class 'TA'
+
+### cov2_g4
+@@ p.dpr
+program prg;
+type
+  TS<T> = Integer;
+  TQ = Byte;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+
+### cov2_g5
+@@ p.dpr
+program prg;
+type
+  TS<T> =
+    Integer;
+  TQ = Byte;
+begin
+end.
+== p.dpr(4) E2508 Type parameters not allowed on this type
+
+### cov2_d1 all
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  TA = class(TObject, IDisp, IInterface)
+  end;
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) E2205 Interface type required
+== p.dpr(7) E2291 Missing implementation of interface method IInterface.QueryInterface
+== p.dpr(7) E2291 Missing implementation of interface method IInterface._AddRef
+== p.dpr(7) E2291 Missing implementation of interface method IInterface._Release
+
+### cov2_d2
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P; dispid 1;
+  end;
+  TA = class(IDisp)
+  end;
+begin
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(7) E2021 Class type required
+
+### cov2_n1
+@@ p.dpr
+program prg;
+type
+  TA = class
+  type
+    TN = class sealed end;
+  end;
+  TB = class(TA.TN)
+  end;
+begin
+end.
+== p.dpr(8) E2353 Cannot extend sealed class 'TA.TN'
+
+### cov2_h1
+@@ p.dpr
+program prg;
+type
+  H1 = class helper for Integer end;
+begin
+end.
+== p.dpr(3) E2021 Class type required
+
+### cov2_h2
+@@ p.dpr
+program prg;
+type
+  TObj = object end;
+  H1 = class helper for TObj end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_h3
+@@ p.dpr
+program prg;
+type
+  H1 = record helper for Pointer end;
+  TP = ^Integer;
+  H2 = record helper for TP end;
+  TD = array of Integer;
+  H3 = record helper for TD end;
+  TS = set of Byte;
+  H4 = record helper for TS end;
+  TE = (a, b);
+  H5 = record helper for TE end;
+  TSub = 1..3;
+  H6 = record helper for TSub end;
+  H7 = record helper for Variant end;
+  H8 = record helper for ShortString end;
+  H9 = record helper for Double end;
+  TF = file of Integer;
+  H10 = record helper for TextFile end;
+begin
+end.
+
+### cov2_h4
+@@ p.dpr
+program prg;
+type
+  TF = file of Integer;
+  H10 = record helper for TF end;
+begin
+end.
+
+### cov2_h5
+@@ p.dpr
+program prg;
+type
+  H10 = record helper for TextFile end;
+begin
+end.
+
+### cov2_h6
+@@ p.dpr
+program prg;
+type
+  TStat = array[0..3] of Integer;
+  H1 = class helper for TStat end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_h8
+@@ p.dpr
+program prg;
+type
+  TA = class end;
+  H1 = class helper for TA
+    procedure X;
+  end;
+  H2 = record helper for TA
+    procedure X;
+  end;
+procedure H1.X; begin end;
+procedure H2.X; begin end;
+begin
+end.
+== p.dpr(8) E2474 Record type required
+
+### cov2_h10
+@@ p.dpr
+program prg;
+type
+  TCls = class end;
+  H1 = record helper for TCls
+  end;
+begin
+end.
+== p.dpr(5) E2474 Record type required
+
+### cov2_h11
+@@ p.dpr
+program prg;
+type
+  TG<T> = record end;
+  H1 = record helper for TG<Integer> end;
+  TC<T> = class end;
+  H2 = class helper for TC<Integer> end;
+  H3 = record helper for TC<Integer> end;
+begin
+end.
+== p.dpr(7) E2474 Record type required
+
+### cov2_h12
+@@ p.dpr
+program prg;
+type
+  H1 = record helper for TObject end;
+begin
+end.
+== p.dpr(3) E2474 Record type required
+
+### cov2_h13
+@@ p.dpr
+program prg;
+type
+  TA = class;
+  H1 = record helper for TA end;
+  TA = class end;
+begin
+end.
+== p.dpr(4) E2474 Record type required
+
+### cov2_h14
+@@ p.dpr
+program prg;
+type
+  H1 = record helper for IInterface end;
+begin
+end.
+== p.dpr(3) E2474 Record type required
+
+### cov2_h15
+@@ p.dpr
+program prg;
+type
+  H1 = record helper for PChar end;
+  H2 = record helper for string end;
+  H3 = record helper for Char end;
+  H4 = record helper for Boolean end;
+  H5 = record helper for Int64 end;
+  H6 = record helper for Extended end;
+  H7 = record helper for Comp end;
+  H8 = record helper for Currency end;
+  H9 = record helper for OleVariant end;
+  H10 = record helper for TGUID end;
+  H11 = record helper for TBytes end;
+  H12 = record helper for TArray<Integer> end;
+begin
+end.
+== p.dpr(13) E2003 Undeclared identifier: 'TBytes'
+
+### cov2_h16
+@@ p.dpr
+program prg;
+type
+  TM = procedure of object;
+  H1 = record helper for TM end;
+begin
+end.
+== p.dpr(4) E2474 Record type required
+
+### cov2_h17 all
+@@ p.dpr
+program prg;
+type
+  TA = class end;
+  H1 = class helper for TA
+  end;
+  H2 = record helper for H1
+  end;
+  H3 = class helper for H1
+  end;
+begin
+end.
+== p.dpr(7) E2474 Record type required
+== p.dpr(9) E2021 Class type required
+
+### cov2_c2
+@@ p.dpr
+program prg;
+type
+  TA = class end;
+  TAA = TA;
+  TM = class of TAA;
+  TB = type TA;
+  TM2 = class of TB;
+begin
+end.
+
+### cov2_c3
+@@ p.dpr
+program prg;
+type
+  TM = class of Integer;
+begin
+end.
+== p.dpr(3) E2021 Class type required
+
+### cov2_c4
+@@ p.dpr
+program prg;
+type
+  TR = record end;
+  TM = class of
+    TR;
+begin
+end.
+== p.dpr(5) E2021 Class type required
+
+### cov2_c5
+@@ p.dpr
+program prg;
+type
+  TC = class of TObject;
+  TM = class of TC;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_c6
+@@ p.dpr
+program prg;
+type
+  TG<T: class> = class
+  type TM = class of T;
+  end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_c8
+@@ p.dpr
+program prg;
+type
+  TA = class;
+  TM = class of TA;
+  TA = class end;
+begin
+end.
+
+### cov2_c9
+@@ p.dpr
+program prg;
+type
+  TObj = object end;
+  TM = class of TObj;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_c10
+@@ p.dpr
+program prg;
+type
+  TG<T> = class end;
+  TGI = TG<Integer>;
+  TX = class(TGI) end;
+  H = class helper for TGI end;
+begin
+end.
+
+### cov2_c13
+@@ p.dpr
+program prg;
+type
+  TG<T> = class end;
+  TGI = TG<Integer>;
+  TGJ = TGI;
+  TM = class of TGJ;
+begin
+end.
+== p.dpr(6) E2021 Class type required
+
+### cov2_c14
+@@ p.dpr
+program prg;
+uses System.Generics.Collections;
+type
+  TL = TList<Integer>;
+  TM = class of TL;
+begin
+end.
+== p.dpr(5) E2021 Class type required
+
+### cov2_r1
+@@ p.dpr
+program prg;
+procedure
+  PP
+  <T>
+  ;
+begin
+end;
+begin
+end.
+== p.dpr(4) E2530 Type parameters not allowed on global procedure or function
+
+### cov2_r2 all
+@@ p.dpr
+program prg;
+type
+  TC = class
+    constructor Create<T>(A: T);
+    destructor Destroy<T>; override;
+    class constructor CC<T>;
+    class destructor CD<T>;
+  end;
+constructor TC.Create<T>(A: T); begin end;
+destructor TC.Destroy<T>; begin end;
+class constructor TC.CC<T>; begin end;
+class destructor TC.CD<T>; begin end;
+begin
+end.
+== p.dpr(4) E2528 Type parameters not allowed on this method
+== p.dpr(5) E2528 Type parameters not allowed on this method
+== p.dpr(6) E2528 Type parameters not allowed on this method
+== p.dpr(7) E2528 Type parameters not allowed on this method
+== p.dpr(11) E2528 Type parameters not allowed on this method
+== p.dpr(12) E2528 Type parameters not allowed on this method
+
+### cov2_r3 all
+@@ p.dpr
+program prg;
+procedure Outer;
+  procedure Inner<T>(A: T); begin end;
+  function F2<T>: Integer; begin Result := 0; end;
+begin
+end;
+begin
+end.
+== p.dpr(3) E2528 Type parameters not allowed on this method
+== p.dpr(4) E2528 Type parameters not allowed on this method
+
+### cov2_r4
+@@ p.dpr
+program prg;
+type
+  TR = record
+    class operator Implicit<T>(A: T): TR;
+  end;
+class operator TR.Implicit<T>(A: T): TR; begin end;
+begin
+end.
+== p.dpr(4) E2529 Type parameters not allowed on operator
+== p.dpr(6) E2393 Invalid operator declaration
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
+
+### cov2_r5 all
+@@ u.pas
+unit u;
+interface
+procedure PP<T>(A: T);
+implementation
+procedure PP<T>(A: T); begin end;
+end.
+== u.pas(3) E2530 Type parameters not allowed on global procedure or function
+== u.pas(5) E2530 Type parameters not allowed on global procedure or function
+
+### cov2_r6
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M<T>(A: T);
+    class procedure S<T>;
+    function F<T>: T;
+  end;
+procedure TC.M<T>(A: T); begin end;
+class procedure TC.S<T>; begin end;
+function TC.F<T>: T; begin Result := Default(T); end;
+procedure Outer;
+  procedure Inner;
+  begin
+  end;
+begin
+end;
+begin
+end.
+
+### cov2_g1
+@@ p.dpr
+program prg;
+type
+  TP
+  <T>
+  =
+  ^T;
+begin
+end.
+== p.dpr(6) E2508 Type parameters not allowed on this type
+
+### cov2_g2
+@@ p.dpr
+program prg;
+type
+  TA<T> = array of T;
+  TB<T> = array[0..2] of T;
+  TC<T> = procedure(A: T);
+  TD<T> = function: T of object;
+  TE<T> = reference to procedure(A: T);
+begin
+end.
+
+### cov2_g3
+@@ p.dpr
+program prg;
+type
+  TS<T> = string;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+
+### cov2_g6
+@@ p.dpr
+program prg;
+type
+  TS<T> = TObject;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+
+### cov2_g7
+@@ p.dpr
+program prg;
+type
+  TR = record
+  type
+    TP<T> = ^T;
+  end;
+begin
+end.
+== p.dpr(5) E2508 Type parameters not allowed on this type
+
+### cov2_g8
+@@ p.dpr
+program prg;
+procedure X;
+type
+  TP<T> = ^T;
+begin
+end;
+begin
+end.
+== p.dpr(4) E2594 Parameterized type can not be declared in procedure local scope
+
+### cov2_g9
+@@ p.dpr
+program prg;
+type
+  TS<T> = string[10];
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+
+### cov2_g10
+@@ p.dpr
+program prg;
+type
+  TE<T> = (a,
+    b,
+    c);
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+== p.dpr(5) E2029 Declaration expected but ';' found
+
+### cov2_g11
+@@ p.dpr
+program prg;
+type
+  TE<T> = set
+    of
+    Byte;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+== p.dpr(5) E2029 Declaration expected but ';' found
+
+### cov2_g12
+@@ p.dpr
+program prg;
+type
+  TE<T> = 1
+    ..
+    5;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+== p.dpr(5) E2029 Declaration expected but ';' found
+
+### cov2_g13
+@@ p.dpr
+program prg;
+type
+  TO2<T> = object
+    F: Integer;
+  end;
+begin
+end.
+== p.dpr(3) E2508 Type parameters not allowed on this type
+== p.dpr(4) E2029 Declaration expected but ';' found
+== p.dpr(5) E2029 '.' expected but ';' found
+
+### cov2_g14
+@@ p.dpr
+program prg;
+type
+  TFoo = class end;
+  TH<T> = class helper
+    for TFoo
+  end;
+begin
+end.
+== p.dpr(4) E2508 Type parameters not allowed on this type
+== p.dpr(6) E2029 Declaration expected but ';' found
+
+### cov2_r7
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M;
+  end;
+procedure TC.M;
+  procedure Inner<T>; begin end;
+begin
+end;
+begin
+end.
+== p.dpr(7) E2528 Type parameters not allowed on this method
+
+### cov2_r8
+@@ p.dpr
+program prg;
+type
+  TP = procedure<T>;
+begin
+end.
+== p.dpr(3) E2029 ';' expected but '<' found
+
+### cov2_r9
+@@ p.dpr
+program prg;
+type
+  TC = class
+    constructor Create<T>;
+  end;
+constructor TC.Create; begin end;
+begin
+end.
+== p.dpr(4) E2528 Type parameters not allowed on this method
+
+### cov2_r11
+@@ p.dpr
+program prg;
+type
+  TI = interface
+    procedure M<T>;
+  end;
+  TR = record
+    procedure M<T>;
+  end;
+procedure TR.M<T>; begin end;
+begin
+end.
+== p.dpr(4) E2535 Interface methods must not have parameterized methods
+
+### cov2_r12 all
+@@ p.dpr
+program prg;
+procedure PP<T>; forward;
+procedure PP<T>; begin end;
+begin
+end.
+== p.dpr(2) E2530 Type parameters not allowed on global procedure or function
+== p.dpr(3) E2530 Type parameters not allowed on global procedure or function
+
+### cov2_r13
+@@ p.dpr
+program prg;
+procedure PP<T>; external 'x.dll';
+begin
+end.
+== p.dpr(2) E2530 Type parameters not allowed on global procedure or function
+
+### cov2_l1
+@@ p.dpr
+program prg;
+procedure X;
+type
+  TP
+  <T>
+  =
+  class
+  end;
+begin
+end;
+begin
+end.
+== p.dpr(4) E2594 Parameterized type can not be declared in procedure local scope
+== p.dpr(8) E2059 Local class, interface or object types not allowed
+
+### cov2_l2 all
+@@ p.dpr
+program prg;
+procedure X;
+type
+  TP<T> = record end;
+  TQ<T> = array of T;
+begin
+end;
+begin
+end.
+== p.dpr(4) E2594 Parameterized type can not be declared in procedure local scope
+== p.dpr(5) E2594 Parameterized type can not be declared in procedure local scope
+
+### cov2_l3
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M;
+  end;
+procedure TC.M;
+type
+  TP<T> = record end;
+begin
+end;
+begin
+end.
+== p.dpr(8) E2594 Parameterized type can not be declared in procedure local scope
+
+### cov2_i1
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M;
+      virtual;
+      inline;
+    procedure N;
+  end;
+procedure TC.M; begin end;
+procedure TC.N; begin end;
+begin
+end.
+== p.dpr(4) E2425 Inline methods must not be virtual nor dynamic
+
+### cov2_i3
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M; virtual;
+  end;
+procedure TC.M; inline; begin end;
+begin
+end.
+== p.dpr(6) E1030 Invalid compiler directive: 'INLINE'
+
+### cov2_i4
+@@ p.dpr
+program prg;
+procedure P(
+  A: array of Integer;
+  B: Integer);
+  inline;
+begin end;
+begin
+end.
+== p.dpr(5) E2439 Inline function must not have open array argument
+
+### cov2_i5 all
+@@ p.dpr
+program prg;
+procedure P(A: array of const); inline;
+begin end;
+procedure Q(A: TArray<Integer>; const B: array of string); inline;
+begin end;
+begin
+end.
+== p.dpr(2) E2439 Inline function must not have open array argument
+== p.dpr(4) E2439 Inline function must not have open array argument
+
+### cov2_i6 all
+@@ p.dpr
+program prg;
+type
+  TC = class
+    constructor Create;
+      inline;
+    destructor Destroy; override; inline;
+    class constructor CC; inline;
+  end;
+constructor TC.Create; begin end;
+destructor TC.Destroy; begin end;
+class constructor TC.CC; begin end;
+begin
+end.
+== p.dpr(4) E2442 Inline directive not allowed in constructor or destructor
+== p.dpr(6) E2425 Inline methods must not be virtual nor dynamic
+== p.dpr(7) E2442 Inline directive not allowed in constructor or destructor
+
+### cov2_i7
+@@ p.dpr
+program prg;
+type
+  TC = class
+    constructor Create;
+  end;
+constructor TC.Create; inline; begin end;
+begin
+end.
+== p.dpr(6) E1030 Invalid compiler directive: 'INLINE'
+
+### cov2_i8
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M(A: array of Integer); inline;
+  end;
+procedure TC.M(A: array of Integer); begin end;
+begin
+end.
+== p.dpr(4) E2439 Inline function must not have open array argument
+
+### cov2_i10
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; inline;
+    class operator Add(const A, B: TR): TR; inline;
+  end;
+  TC = class
+    class procedure S; static; inline;
+    procedure D; dynamic;
+  end;
+procedure TR.M; begin end;
+class operator TR.Add(const A, B: TR): TR; begin end;
+class procedure TC.S; begin end;
+procedure TC.D; begin end;
+begin
+end.
+
+### cov2_i11
+@@ p.dpr
+program prg;
+procedure P(A: array of Integer); forward; inline;
+procedure P(A: array of Integer); begin end;
+begin
+end.
+== p.dpr(2) E2439 Inline function must not have open array argument
+
+### cov2_i12
+@@ p.dpr
+program prg;
+procedure P(A: array of Integer); forward;
+procedure P(A: array of Integer); inline; begin end;
+begin
+end.
+== p.dpr(3) E2439 Inline function must not have open array argument
+
+### cov2_i13
+@@ p.dpr
+program prg;
+procedure Outer;
+  procedure P(A: array of Integer); inline; begin end;
+begin end;
+var F: function(A: array of Integer): Integer;
+begin
+end.
+== p.dpr(3) E2439 Inline function must not have open array argument
+
+### cov2_cc1 all
+@@ p.dpr
+program prg;
+type
+  TC = class
+    class constructor A;
+    class constructor
+      B;
+    class constructor C;
+  end;
+class constructor TC.A; begin end;
+class constructor TC.B; begin end;
+class constructor TC.C; begin end;
+begin
+end.
+== p.dpr(6) E2359 Multiple class constructors in class TC:  A and B
+== p.dpr(7) E2359 Multiple class constructors in class TC:  B and C
+
+### cov2_cc2
+@@ p.dpr
+program prg;
+type
+  TR = record
+    class constructor A;
+    class constructor B;
+  end;
+class constructor TR.A; begin end;
+class constructor TR.B; begin end;
+begin
+end.
+== p.dpr(5) E2359 Multiple class constructors in class TR:  A and B
+
+### cov2_cc3
+@@ p.dpr
+program prg;
+type
+  TC = class
+    class constructor Create(
+      A: Integer);
+  end;
+class constructor TC.Create(A: Integer); begin end;
+begin
+end.
+== p.dpr(5) E2360 Class constructors cannot have parameters
+
+### cov2_cc4
+@@ p.dpr
+program prg;
+type
+  TC = class
+    class constructor Create();
+    class destructor Destroy();
+  end;
+class constructor TC.Create(); begin end;
+class destructor TC.Destroy; begin end;
+begin
+end.
+
+### cov2_cc6
+@@ p.dpr
+program prg;
+type
+  TB = class
+    class constructor Create;
+  end;
+  TC = class(TB)
+    class constructor Create;
+  end;
+class constructor TB.Create; begin end;
+class constructor TC.Create; begin end;
+begin
+end.
+
+### cov2_cc7
+@@ p.dpr
+program prg;
+type
+  TC = class
+    class constructor A;
+  public
+    class constructor B;
+  end;
+class constructor TC.A; begin end;
+class constructor TC.B; begin end;
+begin
+end.
+== p.dpr(6) E2359 Multiple class constructors in class TC:  A and B
+
+### cov2_cc8
+@@ p.dpr
+program prg;
+type
+  TC = class
+    class constructor A;
+    class destructor D;
+    constructor Create;
+    class constructor A2; overload;
+  end;
+class constructor TC.A; begin end;
+class destructor TC.D; begin end;
+constructor TC.Create; begin end;
+class constructor TC.A2; begin end;
+begin
+end.
+== p.dpr(7) E2359 Multiple class constructors in class TC:  A and A2
+
+### cov2_cc9
+@@ p.dpr
+program prg;
+type
+  TC = class
+  type
+    TIn = class
+      class constructor A;
+      class constructor B;
+    end;
+  end;
+class constructor TC.TIn.A; begin end;
+class constructor TC.TIn.B; begin end;
+begin
+end.
+== p.dpr(7) E2359 Multiple class constructors in class TC.TIn:  A and B
+
+### cov2_m1
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure M; inline;
+  end;
+procedure TC.M;
+  inline;
+begin end;
+begin
+end.
+== p.dpr(7) E1030 Invalid compiler directive: 'INLINE'
+
+### cov2_m2
+@@ p.dpr
+program prg;
+type
+  TR = record
+    class function F: Integer; static;
+  end;
+class function TR.F: Integer; inline; begin Result := 0; end;
+begin
+end.
+== p.dpr(6) E1030 Invalid compiler directive: 'INLINE'
+
+### cov2_ref_r1
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  IFoo = interface(TRef)
+  end;
+begin
+end.
+
+### cov2_ref_r2
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  TA = class(TRef)
+  end;
+begin
+end.
+== p.dpr(4) E2021 Class type required
+
+### cov2_ref_r3
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  TA = class(TInterfacedObject, TRef, TRef)
+    procedure Invoke;
+  end;
+procedure TA.Invoke; begin end;
+begin
+end.
+== p.dpr(4) E2208 Interface 'TRef' already implemented by 'TA'
+
+### cov2_ref_r4
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  TA = class(TInterfacedObject, TRef)
+    FR: TRef;
+    property R: TRef read FR implements TRef;
+  end;
+begin
+end.
+
+### cov2_ref_r5
+@@ p.dpr
+program prg;
+type
+  TP = procedure;
+  TA = class(TInterfacedObject, TP)
+  end;
+begin
+end.
+== p.dpr(4) E2205 Interface type required
+
+### cov2_ref_r6 all
+@@ p.dpr
+program prg;
+type
+  TRef = reference to procedure;
+  H = record helper for TRef end;
+  TM = class of TRef;
+begin
+end.
+== p.dpr(4) E2474 Record type required
+== p.dpr(5) E2021 Class type required
+

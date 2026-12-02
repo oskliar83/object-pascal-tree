@@ -502,8 +502,8 @@ class constructor TOk.Init; begin end;
 class destructor TOk.Done; begin end;
 begin
 end.
-=~ P.dpr(5) E2359 Multiple class constructors in class TTestClass:  Create and Foo
-=~ P.dpr(7) E2359 Multiple class destructors in class TTestClass:  Destroy and Bar
+== P.dpr(5) E2359 Multiple class constructors in class TTestClass:  Create and Foo
+== P.dpr(7) E2359 Multiple class destructors in class TTestClass:  Destroy and Bar
 
 ### s1515_class_ctor_names
 @@ P.dpr
@@ -541,7 +541,7 @@ type
 class constructor TA.Create(A: Integer); begin end;
 begin
 end.
-=~ P.dpr(4) E2360 Class constructors cannot have parameters
+== P.dpr(4) E2360 Class constructors cannot have parameters
 
 ### s1515_class_dtor_params
 @@ P.dpr
@@ -553,7 +553,7 @@ type
 class destructor TA.Destroy(A: Integer); begin end;
 begin
 end.
-=~ P.dpr(4) E2360 Class destructors cannot have parameters
+== P.dpr(4) E2360 Class destructors cannot have parameters
 
 ### s1515_class_ctor_virtual
 @@ P.dpr
@@ -674,7 +674,7 @@ type
   TC = class of IFoo;
 begin
 end.
-=~ P.dpr(4) E2021 Class type required
+== P.dpr(4) E2021 Class type required
 
 ### s1521_classref_of_generic_instance
 @@ P.dpr
@@ -695,7 +695,7 @@ type
   TMeta2 = class of TGI;
 begin
 end.
-=~ P.dpr(5) E2021 Class type required
+== P.dpr(5) E2021 Class type required
 
 ### s1521_classref_of_derived_instance
 @@ P.dpr
@@ -1302,7 +1302,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2508 Type parameters not allowed on this type
+== P.dpr(4) E2508 Type parameters not allowed on this type
 =~ P.dpr(5) E2029 Declaration expected but ';' found
 
 ### s1531_helper_generic_record_helper
@@ -1313,7 +1313,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 =~ P.dpr(4) E2029 Declaration expected but ';' found
 
 ### s1531_helper_in_generic
@@ -1521,7 +1521,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2021 Class type required
+== P.dpr(5) E2021 Class type required
 
 ### s1531_helper_for_record_class_helper
 @@ P.dpr
@@ -1532,7 +1532,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2021 Class type required
+== P.dpr(5) E2021 Class type required
 
 ### s1531_helper_for_interface
 @@ P.dpr
@@ -1545,8 +1545,8 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2021 Class type required
-=~ P.dpr(7) E2474 Record type required
+== P.dpr(5) E2021 Class type required
+== P.dpr(7) E2474 Record type required
 
 ### s1531_helper_inherited
 @@ P.dpr
@@ -1657,7 +1657,7 @@ type
   H1 = record helper for TCls end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_interface_bad
 @@ P.dpr
@@ -1667,7 +1667,7 @@ type
   H1 = record helper for IIf end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_classref_bad
 @@ P.dpr
@@ -1678,7 +1678,7 @@ type
   H1 = record helper for TCR end;
 begin
 end.
-=~ P.dpr(5) E2474 Record type required
+== P.dpr(5) E2474 Record type required
 
 ### s1532_helper_target_proc_bad
 @@ P.dpr
@@ -1688,7 +1688,7 @@ type
   H1 = record helper for TPr end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_reference_bad
 @@ P.dpr
@@ -1698,7 +1698,7 @@ type
   H1 = record helper for TRf end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_object_bad
 @@ P.dpr
@@ -1708,7 +1708,7 @@ type
   H1 = record helper for TObj end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_static_array_bad
 @@ P.dpr
@@ -1718,7 +1718,7 @@ type
   H1 = record helper for TStat end;
 begin
 end.
-=~ P.dpr(4) E2474 Record type required
+== P.dpr(4) E2474 Record type required
 
 ### s1532_helper_target_inline_array
 @@ P.dpr
@@ -1737,7 +1737,7 @@ type
   H1 = class helper for TR end;
 begin
 end.
-=~ P.dpr(4) E2021 Class type required
+== P.dpr(4) E2021 Class type required
 
 ### s1532_class_helper_for_interface
 @@ P.dpr
@@ -1747,7 +1747,7 @@ type
   H1 = class helper for IIf end;
 begin
 end.
-=~ P.dpr(4) E2021 Class type required
+== P.dpr(4) E2021 Class type required
 
 ### s1532_class_helper_for_classref
 @@ P.dpr
@@ -1757,7 +1757,7 @@ type
   H1 = class helper for TCR end;
 begin
 end.
-=~ P.dpr(4) E2021 Class type required
+== P.dpr(4) E2021 Class type required
 
 ### s1532_helper_names_one_type
 @@ P.dpr
@@ -2482,7 +2482,7 @@ type
   TP<T> = ^T;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_decl_set
 @@ P.dpr
@@ -2491,7 +2491,7 @@ type
   TS<T> = set of Byte;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 =~ P.dpr(3) E2029 Declaration expected but ';' found
 
 ### s1611_generic_decl_enum
@@ -2501,7 +2501,7 @@ type
   TE<T> = (a, b);
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_decl_subrange
 @@ P.dpr
@@ -2510,7 +2510,7 @@ type
   TR<T> = 1..5;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_decl_file
 @@ P.dpr
@@ -2519,7 +2519,7 @@ type
   TF<T> = file of Integer;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 =~ P.dpr(3) E2029 Declaration expected but ';' found
 
 ### s1611_generic_decl_classref
@@ -2529,7 +2529,7 @@ type
   TCr<T: class> = class of T;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_decl_distinct
 @@ P.dpr
@@ -2538,7 +2538,7 @@ type
   TD<T> = type Integer;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 =~ P.dpr(3) E2029 Declaration expected but ';' found
 
 ### s1611_generic_decl_alias
@@ -2549,7 +2549,7 @@ type
   TAl<T> = TList<T>;
 begin
 end.
-=~ P.dpr(4) E2508 Type parameters not allowed on this type
+== P.dpr(4) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_decl_object
 @@ P.dpr
@@ -2558,7 +2558,7 @@ type
   TOb<T> = object end;
 begin
 end.
-=~ P.dpr(3) E2508 Type parameters not allowed on this type
+== P.dpr(3) E2508 Type parameters not allowed on this type
 
 ### s1611_generic_group_commas
 @@ P.dpr
@@ -2914,7 +2914,7 @@ program P;
 function Max<T>(const A, B: T): T; begin Result := A; end;
 begin
 end.
-=~ P.dpr(2) E2530 Type parameters not allowed on global procedure or function
+== P.dpr(2) E2530 Type parameters not allowed on global procedure or function
 =~ P.dpr(2) E2003 Undeclared identifier: 'T'
 
 ### s1621_generic_nested_routine
@@ -2926,7 +2926,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(3) E2528 Type parameters not allowed on this method
+== P.dpr(3) E2528 Type parameters not allowed on this method
 
 ### s1621_generic_constructor
 @@ P.dpr
@@ -2938,7 +2938,7 @@ type
 constructor TC.Create<T>(A: T); begin end;
 begin
 end.
-=~ P.dpr(4) E2528 Type parameters not allowed on this method
+== P.dpr(4) E2528 Type parameters not allowed on this method
 
 ### s1621_generic_destructor
 @@ P.dpr
@@ -2950,7 +2950,7 @@ type
 destructor TC.Destroy<T>; begin end;
 begin
 end.
-=~ P.dpr(4) E2528 Type parameters not allowed on this method
+== P.dpr(4) E2528 Type parameters not allowed on this method
 
 ### s1621_generic_class_constructor
 @@ P.dpr
@@ -2962,8 +2962,8 @@ type
 class constructor TC.Create<T>; begin end;
 begin
 end.
-=~ P.dpr(4) E2528 Type parameters not allowed on this method
-=~ P.dpr(6) E2528 Type parameters not allowed on this method
+== P.dpr(4) E2528 Type parameters not allowed on this method
+== P.dpr(6) E2528 Type parameters not allowed on this method
 
 ### s1621_generic_operator
 @@ P.dpr
@@ -2975,7 +2975,7 @@ type
 class operator TR.Implicit<T>(A: T): TR; begin end;
 begin
 end.
-=~ P.dpr(4) E2529 Type parameters not allowed on operator
+== P.dpr(4) E2529 Type parameters not allowed on operator
 =~ P.dpr(6) E2393 Invalid operator declaration
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
 

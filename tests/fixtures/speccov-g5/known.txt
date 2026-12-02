@@ -4,59 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### pair_i_virtual_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); virtual; inline;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
-### pair_i_dynamic_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); dynamic; inline;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
-### pair_i_override_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); override; inline;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
 ### pair_i_override_stdcall
 @@ p.dpr
 program prg;
@@ -73,77 +20,6 @@ procedure TA.M(var Msg: TMsg); begin end;
 begin
 end.
 =~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
-### pair_i_message5_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); message 5; inline;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
-### pair_c_virtual_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); virtual; inline;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
-### pair_c_dynamic_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); dynamic; inline;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-== p.dpr(8) W1010 Method 'M' hides virtual method of base type 'TBase'
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
-
-### pair_c_override_inline
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); override; inline;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2425 Inline methods must not be virtual nor dynamic
 
 ### pair_c_override_stdcall
 @@ p.dpr
@@ -538,71 +414,6 @@ begin
 end.
 =~ p.dpr(3) E2019 Object type required
 
-### c12_heritage_iface_as_ancestor
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-  end;
-  TA = class(IFoo)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2021 Class type required
-
-### c12_heritage_two_classes
-@@ p.dpr
-program prg;
-type
-  TA = class
-  end;
-  TB = class
-  end;
-  TC = class(TA, TB)
-  end;
-
-begin
-end.
-=~ p.dpr(7) E2205 Interface type required
-
-### c12_heritage_dup_iface
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-  end;
-  TA = class(TInterfacedObject, IFoo, IFoo)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2208 Interface 'IFoo' already implemented by 'TA'
-
-### c12_heritage_non_class
-@@ p.dpr
-program prg;
-type
-  TA = class(Integer)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2021 Class type required
-
-### c12_heritage_record
-@@ p.dpr
-program prg;
-type
-  TR = record
-  end;
-  TA = class(TR)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2021 Class type required
-
 ### c12_heritage_self
 @@ p.dpr
 program prg;
@@ -613,34 +424,6 @@ type
 begin
 end.
 =~ p.dpr(3) E2086 Type 'TA' is not yet completely defined
-
-### c12_heritage_iface_before_class
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-  end;
-  TBase = class(TInterfacedObject)
-  end;
-  TA = class(IFoo, TBase)
-  end;
-
-begin
-end.
-=~ p.dpr(7) E2021 Class type required
-
-### c12_heritage_not_iface
-@@ p.dpr
-program prg;
-type
-  TBase = class
-  end;
-  TA = class(TObject, TBase)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2205 Interface type required
 
 ### c12_inherited_field
 @@ p.dpr
@@ -692,19 +475,6 @@ type
 begin
 end.
 =~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
-
-### c12_sealed_derive
-@@ p.dpr
-program prg;
-type
-  TA = class sealed
-  end;
-  TB = class(TA)
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2353 Cannot extend sealed class 'TA'
 
 ### c12_final_virtual_ok
 @@ p.dpr
@@ -1499,17 +1269,6 @@ begin
 end.
 =~ p.dpr(6) E2004 Identifier redeclared: 'IFoo'
 
-### c14_iface_ancestor_class
-@@ p.dpr
-program prg;
-type
-  IFoo = interface(TObject)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2205 Interface type required
-
 ### c14_iface_ancestor_self
 @@ p.dpr
 program prg;
@@ -1615,39 +1374,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2176 Illegal type in OLE automation section: 'TObject'
-
-### c14_disp_class_implements
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    procedure P; dispid 1;
-  end;
-  TA = class(TInterfacedObject, IDisp)
-  end;
-
-begin
-end.
-== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
-=~ p.dpr(7) E2205 Interface type required
-!! p.dpr(7) E2291
-
-### c14_disp_iface_ancestor
-@@ p.dpr
-program prg;
-type
-  IDisp = dispinterface
-    ['{11111111-2222-3333-4444-555555555555}']
-    procedure P; dispid 1;
-  end;
-  IFoo = interface(IDisp)
-  end;
-
-begin
-end.
-== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
-=~ p.dpr(7) E2205 Interface type required
 
 ### c14_disp_with_ancestor
 @@ p.dpr
@@ -1756,19 +1482,6 @@ function TA.A: Integer; begin Result := 0; end;
 begin
 end.
 =~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
-
-### c14_impl_class_first_must_be_class
-@@ p.dpr
-program prg;
-type
-  IA = interface
-  end;
-  TA = class(IA)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2021 Class type required
 
 ### c14_impl_cardinal_not_hresult
 @@ p.dpr
@@ -1978,19 +1691,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2029 Identifier expected but ';' found
-
-### c14_impls_not_iface
-@@ p.dpr
-program prg;
-type
-  TA = class(TInterfacedObject)
-    FI: TObject;
-    property I: TObject read FI implements TObject;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2205 Interface type required
 
 ### c14_impls_record
 @@ p.dpr
