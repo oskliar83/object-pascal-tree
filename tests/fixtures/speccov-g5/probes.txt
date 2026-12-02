@@ -22258,3 +22258,1070 @@ type
 begin
 end.
 == p.dpr(6) E2231 'read' directive not allowed in dispinterface type
+### cov2r_n_new_in_object_method
+@@ p.dpr
+program p;
+type
+  PNode = ^TNode;
+  TNode = object
+    Next: PNode;
+    constructor Init;
+    destructor Done; virtual;
+    procedure Grow;
+    procedure Drop;
+  end;
+constructor TNode.Init; begin Next := nil; end;
+destructor TNode.Done; begin end;
+procedure TNode.Grow;
+begin
+  New(Next, Init);
+  Next := New(PNode, Init);
+end;
+procedure TNode.Drop;
+begin
+  Dispose(Next, Done);
+end;
+begin
+end.
+
+### cov2r_n_new_in_class_method_valid
+@@ p.dpr
+program p;
+type
+  POb = ^TOb;
+  TOb = object
+    constructor Init(A: Integer);
+  end;
+  TC = class
+    function Make: POb;
+  end;
+constructor TOb.Init(A: Integer); begin end;
+function TC.Make: POb;
+begin
+  New(Result, Init(1));
+end;
+begin
+end.
+
+### cov2r_n_new_with_field_ptr
+@@ p.dpr
+program p;
+type
+  POb = ^TOb;
+  TOb = object
+    constructor Init;
+    destructor Done; virtual;
+  end;
+  TC = class
+    FP: POb;
+    procedure M;
+  end;
+constructor TOb.Init; begin end;
+destructor TOb.Done; begin end;
+procedure TC.M;
+begin
+  New(FP, Init);
+  Dispose(FP, Done);
+  New(Self.FP, Init);
+end;
+begin
+end.
+
+### cov2r_n_new_ctor_same_name_class
+@@ p.dpr
+program p;
+type
+  POb = ^TOb;
+  TOb = object
+    constructor Create;
+  end;
+  TC = class
+    FP: POb;
+    constructor Create;
+    procedure M;
+  end;
+constructor TOb.Create; begin end;
+constructor TC.Create; begin end;
+procedure TC.M;
+begin
+  New(FP, Create);
+  FP := New(POb, Create);
+end;
+begin
+end.
+
+### cov2r_s_addr_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var
+  P: Pointer;
+begin
+  P := @Create;
+  Writeln(P <> nil);
+end;
+begin
+end.
+== p.dpr(12) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_addr_self_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var
+  P: Pointer;
+begin
+  P := @Self.Create;
+  Writeln(P <> nil);
+end;
+begin
+end.
+== p.dpr(12) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_methptr_create all
+@@ p.dpr
+program p;
+type
+  TC = class;
+  TM = function: TC of object;
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var
+  F: TM;
+begin
+  F := Create;
+  F := Self.Create;
+end;
+begin
+end.
+== p.dpr(14) E2382 Cannot call constructors using instance variables
+== p.dpr(15) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_nameof_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+begin
+  Writeln(NameOf(Create));
+end;
+begin
+end.
+== p.dpr(10) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_with_self_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+begin
+  with Self do
+    Create;
+end;
+begin
+end.
+== p.dpr(11) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_static_class_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    class function Make: TC; static;
+  end;
+constructor TC.Create; begin end;
+class function TC.Make: TC;
+begin
+  Result := Create;
+end;
+begin
+end.
+== p.dpr(10) E2382 Cannot call constructors using instance variables
+
+### cov2r_w_weak_method_t all
+@@ p.dpr
+program p;
+type
+  TC = class
+    procedure M<T>;
+    procedure N<T: class>;
+    procedure O<T: IInterface>;
+    procedure Q<T: record>;
+    procedure R<T: constructor>;
+  end;
+procedure TC.M<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.N<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.O<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.Q<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.R<T>;
+var
+  [weak] L: T;
+begin
+end;
+begin
+end.
+== p.dpr(12) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+== p.dpr(27) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+== p.dpr(32) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+
+### cov2r_w_weak_generic_class_method_t
+@@ p.dpr
+program p;
+type
+  TG<T> = class
+    procedure M;
+  end;
+procedure TG<T>.M;
+var
+  [weak] L: T;
+begin
+end;
+begin
+end.
+== p.dpr(8) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+
+### cov2r_w_weak_global_generic
+@@ p.dpr
+program p;
+type
+  TR = record
+    class procedure M<T>; static;
+  end;
+class procedure TR.M<T>;
+var
+  [weak] L: T;
+begin
+end;
+begin
+end.
+== p.dpr(8) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+
+### cov2r_w_weak_type_constraints
+@@ p.dpr
+program p;
+type
+  TG1<T: record> = class
+    [weak] F: T;
+  end;
+  TG2<T: constructor> = class
+    [weak] F: T;
+  end;
+  TG3<T: TObject> = class
+    [weak] F: T;
+  end;
+  TG4<T: class, constructor> = class
+    [weak] F: T;
+  end;
+  TG5<T: IInterface> = class
+    [weak] F: T;
+  end;
+  TG6<T: unmanaged> = class
+    [weak] F: T;
+  end;
+begin
+end.
+== p.dpr(4) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(7) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(9) E2510 Type 'TObject' is not a valid constraint
+== p.dpr(10) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(19) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+
+### cov2r_w_weak_method_constraints
+@@ p.dpr
+program p;
+type
+  TC = class
+    procedure A<T: TObject>;
+    procedure B<T: class, constructor>;
+    procedure C<T: unmanaged>;
+  end;
+procedure TC.A<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.B<T>;
+var
+  [weak] L: T;
+begin
+end;
+procedure TC.C<T>;
+var
+  [weak] L: T;
+begin
+end;
+begin
+end.
+== p.dpr(4) E2510 Type 'TObject' is not a valid constraint
+== p.dpr(10) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+== p.dpr(20) E2584 Weak attribute only allowed on fields and variables of type class or interface: L
+
+### cov2r_w_weak_method_t_valid
+@@ p.dpr
+program p;
+type
+  TC = class
+    procedure N<T: class>;
+    procedure O<T: IInterface>;
+  end;
+procedure TC.N<T>;
+var
+  [weak] L: T;
+begin
+  L := nil;
+  if L = nil then;
+end;
+procedure TC.O<T>;
+var
+  [weak] L: T;
+begin
+  L := nil;
+  if L = nil then;
+end;
+begin
+end.
+
+### cov2r_s_with_self_in_ctor
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    constructor Create2;
+  end;
+constructor TC.Create; begin end;
+constructor TC.Create2;
+begin
+  with Self do
+    Create;
+end;
+begin
+end.
+
+### cov2r_s_with_self_class_method
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    class procedure CM;
+  end;
+constructor TC.Create; begin end;
+class procedure TC.CM;
+begin
+  with Self do
+    Create;
+end;
+begin
+end.
+
+### cov2r_s_with_self_member
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+begin
+  with Self do
+    Self.Create;
+end;
+begin
+end.
+== p.dpr(11) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_with_self_two_targets
+@@ p.dpr
+program p;
+type
+  TR = record X: Integer; end;
+  TC = class
+    constructor Create;
+    procedure M;
+  end;
+constructor TC.Create; begin end;
+procedure TC.M;
+var
+  R: TR;
+begin
+  with Self, R do
+    Create;
+end;
+begin
+end.
+== p.dpr(14) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_with_self_nested_in_ctor
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+  end;
+constructor TC.Create;
+  procedure Inner;
+  begin
+  end;
+begin
+  Inner;
+end;
+begin
+end.
+
+### cov2r_s_record_static_create
+@@ p.dpr
+program p;
+type
+  TR = record
+    X: Integer;
+    constructor Create(A: Integer);
+    class function Make: TR; static;
+  end;
+constructor TR.Create(A: Integer); begin X := A; end;
+class function TR.Make: TR;
+begin
+  Result := Create(1);
+end;
+begin
+end.
+== p.dpr(11) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_static_class_proc_create
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    class procedure P; static;
+  end;
+constructor TC.Create; begin end;
+class procedure TC.P;
+begin
+  Create;
+end;
+begin
+end.
+== p.dpr(10) E2382 Cannot call constructors using instance variables
+
+### cov2r_s_static_class_nested
+@@ p.dpr
+program p;
+type
+  TC = class
+    constructor Create;
+    class function Make: TC; static;
+  end;
+constructor TC.Create; begin end;
+class function TC.Make: TC;
+  function Inner: TC; begin Result := Create; end;
+begin
+  Result := Inner;
+end;
+begin
+end.
+== p.dpr(9) E2382 Cannot call constructors using instance variables
+
+### cov2r_m_b_alias_depth
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+type
+  TC = class(TAlArr) end;
+  IX = interface(TAlArr) end;
+  TC2 = class(TInterfacedObject, TAlArr) end;
+  TC3 = class(TAlSealed) end;
+  TH = class helper for TAlArr end;
+  TRH = record helper for TAlCls end;
+  TCO = class of TAlArr;
+  TC5 = class
+    [weak] F: TAlArr;
+    procedure W(var M: TMsgR); message CBig;
+    procedure W2(var M: TMsgR); message CDup;
+    procedure W3(var M: TMsgR); message CDup;
+    function GetI: TAlIntf;
+    property PI: TAlIntf read GetI implements TAlArr;
+  end;
+  [TAlInst]
+  TC6 = class end;
+procedure TC5.W(var M: TMsgR); begin end;
+procedure TC5.W2(var M: TMsgR); begin end;
+procedure TC5.W3(var M: TMsgR); begin end;
+function TC5.GetI: TAlIntf; begin Result := nil; end;
+procedure Q(A, B: TAlInt = 1);
+begin
+end;
+var
+  O: POb;
+begin
+  New(O, Nope);
+  Writeln(High(TAlStr));
+end.
+@@ u.pas
+unit u;
+interface
+uses u2;
+type
+  TAlArr = TArr2;
+  TAlCls = TCls2;
+  TAlIntf = TIntf2;
+  TAlSealed = TSealed2;
+  TAlStr = TStr2;
+  TAlInt = TInt2;
+  TAlInst = TInst2;
+  POb = PObj2;
+  TMsgR = record Msg: Cardinal; end;
+const
+  CBig = CBig2;
+  CDup = CDup2;
+implementation
+end.
+@@ u2.pas
+unit u2;
+interface
+uses System.SysUtils, System.Classes, MissingU;
+type
+  TArr2 = TBytes;
+  TCls2 = TList;
+  TIntf2 = IInterface;
+  TSealed2 = TStringList;
+  TStr2 = string;
+  TInt2 = Integer;
+  TGA<T> = class(TCustomAttribute) end;
+  TInst2 = TGA<Integer>;
+  PObj2 = ^TObj2;
+  TObj2 = object constructor Init; end;
+const
+  CBig2 = $C000;
+  CDup2 = 5;
+implementation
+constructor TObj2.Init; begin end;
+end.
+== u2.pas(3) F2613 Unit 'MissingU' not found.
+
+### cov2r_m_c_later_missing
+@@ p.dpr
+program p;
+uses System.SysUtils, u1, MissingU;
+type
+  TC = class(TAlArr) end;
+  TC5 = class
+    [weak] F: TAlArr;
+    procedure W(var M: TMsgR); message CBig;
+  end;
+  [TAlInst]
+  TC6 = class end;
+procedure TC5.W(var M: TMsgR); begin end;
+procedure Q(A, B: TAlInt = 1);
+begin
+end;
+var
+  O: POb;
+begin
+  New(O, Nope);
+  Writeln(High(TAlStr));
+end.
+@@ u1.pas
+unit u1;
+interface
+uses System.SysUtils;
+type
+  TAlArr = TBytes;
+  TAlStr = string;
+  TAlInt = Integer;
+  TGA<T> = class(TCustomAttribute) end;
+  TAlInst = TGA<Integer>;
+  POb = ^TOb;
+  TOb = object constructor Init; end;
+  TMsgR = record Msg: Cardinal; end;
+const
+  CBig = $C000;
+implementation
+constructor TOb.Init; begin end;
+end.
+== p.dpr(2) F2613 Unit 'MissingU' not found.
+
+### cov2r_m_d_unknown_ancestor
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+type
+  TLocArr = TBytes;
+  TLocStr = string;
+  PLocOb = ^TLocOb;
+  TLocOb = object constructor Init; end;
+const
+  CLoc = 7;
+type
+  TC = class(TB)
+    [weak] F: TLocArr;
+    FP: PLocOb;
+    procedure W(var M: TMsgR); message CLoc;
+    procedure W2(var M: TMsgR); message CLoc;
+    procedure M(A, B: Integer = 1);
+    function F2: Integer;
+  end;
+constructor TLocOb.Init; begin end;
+procedure TC.W(var M: TMsgR); begin end;
+procedure TC.W2(var M: TMsgR); begin end;
+procedure TC.M(A, B: Integer = 1);
+begin
+  Create;
+  New(FP, Nope);
+  Writeln(High(TLocStr));
+end;
+function TC.F2: Integer;
+var
+  P: TFunc<Integer>;
+begin
+  P := function: Integer begin Result := 1; end;
+  Result := P;
+end;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses MissingU;
+type
+  TB = class(TMissingC)
+    constructor Create;
+  end;
+  TMsgR = record Msg: Cardinal; end;
+implementation
+constructor TB.Create; begin end;
+end.
+== u.pas(3) F2613 Unit 'MissingU' not found.
+
+### cov2r_m_d_with_unknown
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+function G: Integer;
+var
+  P: TProc;
+  X: TB;
+begin
+  X := nil;
+  P := procedure begin with X do Result := 1; end;
+  Result := 0;
+end;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses MissingU;
+type
+  TB = class(TMissingC) end;
+implementation
+end.
+== u.pas(3) F2613 Unit 'MissingU' not found.
+
+### cov2r_ok_b_alias_depth
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+type
+  TC = class(TAlArr) end;
+  IX = interface(TAlArr) end;
+  TC2 = class(TInterfacedObject, TAlArr) end;
+  TC3 = class(TAlSealed) end;
+  TH = class helper for TAlArr end;
+  TRH = record helper for TAlCls end;
+  TCO = class of TAlArr;
+  TC5 = class
+    [weak] F: TAlArr;
+    procedure W(var M: TMsgR); message CBig;
+    procedure W2(var M: TMsgR); message CDup;
+    procedure W3(var M: TMsgR); message CDup;
+    function GetI: TAlIntf;
+    property PI: TAlIntf read GetI implements TAlArr;
+  end;
+  [TAlInst]
+  TC6 = class end;
+procedure TC5.W(var M: TMsgR); begin end;
+procedure TC5.W2(var M: TMsgR); begin end;
+procedure TC5.W3(var M: TMsgR); begin end;
+function TC5.GetI: TAlIntf; begin Result := nil; end;
+procedure Q(A, B: TAlInt = 1);
+begin
+end;
+var
+  O: POb;
+begin
+  New(O, Nope);
+  Writeln(High(TAlStr));
+end.
+@@ u.pas
+unit u;
+interface
+uses u2;
+type
+  TAlArr = TArr2;
+  TAlCls = TCls2;
+  TAlIntf = TIntf2;
+  TAlSealed = TSealed2;
+  TAlStr = TStr2;
+  TAlInt = TInt2;
+  TAlInst = TInst2;
+  POb = PObj2;
+  TMsgR = record Msg: Cardinal; end;
+const
+  CBig = CBig2;
+  CDup = CDup2;
+implementation
+end.
+@@ u2.pas
+unit u2;
+interface
+uses System.SysUtils, System.Classes;
+type
+  TArr2 = TBytes;
+  TCls2 = TList;
+  TIntf2 = IInterface;
+  TSealed2 = TStringList;
+  TStr2 = string;
+  TInt2 = Integer;
+  TGA<T> = class(TCustomAttribute) end;
+  TInst2 = TGA<Integer>;
+  PObj2 = ^TObj2;
+  TObj2 = object constructor Init; end;
+const
+  CBig2 = $C000;
+  CDup2 = 5;
+implementation
+constructor TObj2.Init; begin end;
+end.
+== p.dpr(4) E2021 Class type required
+== p.dpr(5) E2205 Interface type required
+== p.dpr(6) E2205 Interface type required
+== p.dpr(8) E2021 Class type required
+== p.dpr(9) E2474 Record type required
+== p.dpr(12) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(13) E2139 Illegal message method index
+== p.dpr(15) E2140 Duplicate message method index
+== p.dpr(17) E2205 Interface type required
+== p.dpr(19) E2565 Cannot use parameterized or instantiated type as custom attribute
+== p.dpr(10) E2021 Class type required
+== p.dpr(25) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(31) E2601 Procedure NEW needs constructor identifier of 'TObj2', but undeclared identifier 'Nope' found
+== p.dpr(32) E2198 High cannot be applied to a long string
+
+### cov2r_ok_c_later_missing all
+@@ p.dpr
+program p;
+uses System.SysUtils, u1;
+type
+  TC = class(TAlArr) end;
+  TC5 = class
+    [weak] F: TAlArr;
+    procedure W(var M: TMsgR); message CBig;
+  end;
+  [TAlInst]
+  TC6 = class end;
+procedure TC5.W(var M: TMsgR); begin end;
+procedure Q(A, B: TAlInt = 1);
+begin
+end;
+var
+  O: POb;
+begin
+  New(O, Nope);
+  Writeln(High(TAlStr));
+end.
+@@ u1.pas
+unit u1;
+interface
+uses System.SysUtils;
+type
+  TAlArr = TBytes;
+  TAlStr = string;
+  TAlInt = Integer;
+  TGA<T> = class(TCustomAttribute) end;
+  TAlInst = TGA<Integer>;
+  POb = ^TOb;
+  TOb = object constructor Init; end;
+  TMsgR = record Msg: Cardinal; end;
+const
+  CBig = $C000;
+implementation
+constructor TOb.Init; begin end;
+end.
+== p.dpr(4) E2021 Class type required
+== p.dpr(6) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(7) E2139 Illegal message method index
+== p.dpr(9) E2565 Cannot use parameterized or instantiated type as custom attribute
+== p.dpr(12) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(18) E2601 Procedure NEW needs constructor identifier of 'TOb', but undeclared identifier 'Nope' found
+== p.dpr(19) E2198 High cannot be applied to a long string
+
+### cov2r_ok_d_unknown_ancestor
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+type
+  TLocArr = TBytes;
+  TLocStr = string;
+  PLocOb = ^TLocOb;
+  TLocOb = object constructor Init; end;
+const
+  CLoc = 7;
+type
+  TC = class(TB)
+    [weak] F: TLocArr;
+    FP: PLocOb;
+    procedure W(var M: TMsgR); message CLoc;
+    procedure W2(var M: TMsgR); message CLoc;
+    procedure M(A, B: Integer = 1);
+    function F2: Integer;
+  end;
+constructor TLocOb.Init; begin end;
+procedure TC.W(var M: TMsgR); begin end;
+procedure TC.W2(var M: TMsgR); begin end;
+procedure TC.M(A, B: Integer = 1);
+begin
+  Create;
+  New(FP, Nope);
+  Writeln(High(TLocStr));
+end;
+function TC.F2: Integer;
+var
+  P: TFunc<Integer>;
+begin
+  P := function: Integer begin Result := 1; end;
+  Result := P;
+end;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TB = class(TObject)
+    constructor Create;
+  end;
+  TMsgR = record Msg: Cardinal; end;
+implementation
+constructor TB.Create; begin end;
+end.
+== p.dpr(12) E2584 Weak attribute only allowed on fields and variables of type class or interface: F
+== p.dpr(15) E2140 Duplicate message method index
+== p.dpr(16) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(22) E2237 Parameter 'B' not allowed here due to default value
+== p.dpr(24) E2382 Cannot call constructors using instance variables
+== p.dpr(25) E2601 Procedure NEW needs constructor identifier of 'TLocOb', but undeclared identifier 'Nope' found
+== p.dpr(26) E2198 High cannot be applied to a long string
+
+### cov2r_rv_t_transitive_missing
+@@ p.dpr
+program p;
+uses System.SysUtils, u;
+type
+  TC = class(TAl) end;
+  TC2 = class(TB)
+    procedure M;
+  end;
+  TH = class helper for TAl procedure A; end;
+  TRH = record helper for TAl procedure A; end;
+  TCO = class of TAl;
+  IX = interface(TAlI) end;
+  TC3 = class(TInterfacedObject, TAlI) end;
+  TC4 = class(TInterfacedObject, TAlI2) end;
+  TC5 = class
+    [weak] F: TAl;
+    [weak] G: TAlI;
+    procedure W(var Msg: TMessageRec); message CMy;
+    procedure W2(var Msg: TMessageRec); message CMy2;
+    function GetI: TAlI;
+    property PI: TAlI read GetI implements TAlI;
+  end;
+  TC6 = class(TB, TAlI) end;
+  TC7 = class(TAl, IInterface) end;
+procedure TC2.M; begin Create; Self.Create; end;
+procedure TH.A; begin end;
+procedure TRH.A; begin end;
+procedure TC5.W(var Msg: TMessageRec); begin end;
+procedure TC5.W2(var Msg: TMessageRec); begin end;
+function TC5.GetI: TAlI; begin Result := nil; end;
+var
+  Q: PObj;
+begin
+  New(Q, Init); Dispose(Q, Done);
+  New(Q, Init2(1));
+  Writeln(High(TAlS));
+end.
+@@ u.pas
+unit u;
+interface
+uses MissingU;
+type
+  TAl = TMissingT;
+  TAlI = TMissingI;
+  TAlI2 = IMissingI;
+  TAlS = TMissingS;
+  TB = class(TMissingC) end;
+  PObj = ^TOb;
+  TOb = object(TMissingO) end;
+  TMessageRec = record Msg: Cardinal; end;
+const
+  CMy = MissingConst + 1;
+  CMy2 = MissingConst + 1;
+implementation
+end.
+== u.pas(3) F2613 Unit 'MissingU' not found.
+
+### cov2r_rv_t_transitive_missing2
+@@ p.dpr
+program p;
+uses u;
+type
+  TC = class(TAl) end;
+  TC2 = class(TB) end;
+  TH = class helper for TAl end;
+  TRH = record helper for TAl end;
+  TCO = class of TAl;
+  TC3 = class(TInterfacedObject, TAlI) end;
+var
+  Q: PObj;
+begin
+  New(Q, Init); Dispose(Q, Done);
+end.
+@@ u.pas
+unit u;
+interface
+uses u2;
+type
+  TAl = TAl2;
+  TAlI = TAlI2;
+  TB = class(TB2) end;
+  PObj = ^TOb;
+  TOb = object(TOb2) end;
+implementation
+end.
+@@ u2.pas
+unit u2;
+interface
+uses System.SysUtils, MissingU;
+type
+  TAl2 = TMissingT;
+  TAlI2 = TMissingI;
+  TB2 = class(TMissingC) end;
+  TOb2 = object(TMissingO) end;
+implementation
+end.
+== u2.pas(3) F2613 Unit 'MissingU' not found.
+
+### cov2r_rv_t_shadow_later_missing
+@@ p.dpr
+program p;
+uses System.SysUtils, u1, MissingU;
+type
+  TC = class(TFoo) end;
+  TH = class helper for TFoo end;
+  TRH = record helper for TBar end;
+  TCO = class of TFoo;
+  IX = interface(TFoo) end;
+  TC3 = class(TInterfacedObject, TFoo) end;
+  TC5 = class
+    [weak] F: TFoo;
+    procedure W(var Msg: TMsgR); message CDup;
+    procedure W2(var Msg: TMsgR); message CDup;
+  end;
+procedure TC5.W(var Msg: TMsgR); begin end;
+procedure TC5.W2(var Msg: TMsgR); begin end;
+var
+  Q: PObj;
+begin
+  New(Q, Init);
+  Writeln(High(TFooS));
+end.
+@@ u1.pas
+unit u1;
+interface
+type
+  TFoo = Integer;
+  TBar = TObject;
+  TFooS = string;
+  TMsgR = record Msg: Cardinal; end;
+  PObj = ^TOb;
+  TOb = object end;
+const
+  CDup = 0;
+implementation
+end.
+== p.dpr(2) F2613 Unit 'MissingU' not found.
+
+### cov2r_rv_t_missing_ancestor_selfctor
+@@ p.dpr
+program p;
+uses u;
+type
+  TC = class(TB)
+    procedure M;
+  end;
+procedure TC.M;
+begin
+  Self.Create;
+  Create;
+end;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+uses MissingU;
+type
+  TB = class(TMissingC)
+    constructor Create;
+  end;
+implementation
+constructor TB.Create; begin end;
+end.
+== u.pas(3) F2613 Unit 'MissingU' not found.
+

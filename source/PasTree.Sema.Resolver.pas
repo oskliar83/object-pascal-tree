@@ -6081,7 +6081,7 @@ var
   LCount, LIdx, LSym, LOwner, LCur, LFileId, LLine, LCol: Integer;
   LSeen: TDictionary<Integer, Boolean>;
   LResultLit: TDictionary<Integer, Integer>;   // routine -> its first literal
-  LAny: Boolean;
+  LAny, LUnderWith: Boolean;
 begin
   LAny := False;
   for LIdx := 0 to High(FTree.Nodes) do
@@ -6112,15 +6112,26 @@ begin
          (FModel.Symbols[LSym].TypeNode = NIL_NODE) and
          (FModel.Symbols[LSym].NameLower = 'result') then
       begin
+        // Under `with` the name may be a target's member - one of a type
+        // whose ancestry has no source too: not judged.
+        LUnderWith := False;
         LCur := FTree.Nodes[LIdx].Parent;
         while (LCur <> NIL_NODE) and (KindOf(LCur) <> nkAnonMethod) do
+        begin
+          if KindOf(LCur) = nkWithStmt then
+            LUnderWith := True;
           LCur := FTree.Nodes[LCur].Parent;
-        if (LCur = NIL_NODE) or not ReachesRoot(LIdx) then
+        end;
+        if LUnderWith or (LCur = NIL_NODE) or not ReachesRoot(LIdx) then
           Continue;
         LOwner := FTree.Nodes[LCur].Parent;
         while (LOwner <> NIL_NODE) and (KindOf(LOwner) <> nkRoutine) do
+        begin
+          if KindOf(LOwner) = nkWithStmt then
+            LUnderWith := True;
           LOwner := FTree.Nodes[LOwner].Parent;
-        if LOwner = NIL_NODE then
+        end;
+        if LUnderWith or (LOwner = NIL_NODE) then
           Continue;
         var LFirst: Integer;
         if LResultLit.TryGetValue(LOwner, LFirst) then

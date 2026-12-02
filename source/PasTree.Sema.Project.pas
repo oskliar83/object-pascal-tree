@@ -1595,6 +1595,12 @@ type
     procedure EnterErrorSymbols(AModel: TPasSemaModel);
     procedure CutCascadeRows(AModel: TPasSemaModel);
     function UnknownAncestryX(const AX: TSemaXType): Boolean;
+    { Is a verdict on the type AX, as bound, sure past the unit's own
+      `uses`? See the body. }
+    function TypeVerdictSureX(const AX: TSemaXType): Boolean;
+    { Is a verdict on the name N of unit AId sure past the unit's own
+      `uses`? See the body. }
+    function DeclNameSure(AId, N: Integer): Boolean;
     procedure EmitAt(AModel: TPasSemaModel; ANode: Integer;
       const ACode, AMsg: string; const ANote: string = '');
     { EmitAt at the visible token ATok instead of ANode's first: a verdict dcc
@@ -1652,9 +1658,11 @@ type
     function RealGenericBase(const AX: TSemaXType): TSemaXType;
     // ACtorOnly: instead, System's TObject when the parameter's only kind
     // constraint is a lone `constructor` - the type `T.Create` is looked up
-    // in, and nothing else (16.4.1).
+    // in, and nothing else (16.4.1). ADropRefused: without a named TObject,
+    // which dcc refuses (E2510) and then reads as no constraint (20.6.1).
     function ConstraintsOfParamX(const AParam: TSemaXType;
-      ACtorOnly: Boolean = False): TArray<TSemaXType>;
+      ACtorOnly: Boolean = False;
+      ADropRefused: Boolean = False): TArray<TSemaXType>;
     function RoutineNameOfParam(AMid, ANode: Integer): string;
     function InterfaceConstraintFails(const AArg: TSemaXType;
       ACat: TSemaTypeCat; const AIntf: TSemaXType): Boolean;
@@ -11260,6 +11268,77 @@ begin
   end;
 end;
 
+{ Is a verdict on the type AX - as bound, before CanonTypeX - sure? The gate
+  of the declaration rules (CheckDeclRules, the attribute checks) beside the
+  unit's own "every `uses` found, no leaf guessed", which answers for that
+  unit alone. Every alias on the way is read in a unit whose own `uses` all
+  resolved with no leaf guessed - a missing unit there can hide what the
+  alias names, at any depth, and dcc stops at that unit with F2613 and
+  judges nothing after it - and a class, interface or object at the end has
+  an ancestry with a source (UnknownAncestryX). A type with no definition
+  (a seeded one, a type parameter) is sure. }
+function TPasSemaProject.TypeVerdictSureX(const AX: TSemaXType): Boolean;
+var
+  LCur: TSemaXType;
+  LDef, LHop: Integer;
+  LDM: TPasSemaModel;
+begin
+  Result := False;
+  LCur := AX;
+  for LHop := 1 to 32 do
+  begin
+    if not XValid(LCur) then
+      Exit;
+    LDM := FModels[LCur.UnitId];
+    if not LDM.AllUsesResolved or UsesLeafGuessed(LDM) then
+      Exit;
+    LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+    if LDef = NIL_NODE then
+      Exit(True);
+    case LDM.Tree.Nodes[LDef].Kind of
+      nkIdent, nkMember, nkTypeArgs:
+        LCur := AliasStepX(LCur, LDef);
+      nkClassType, nkInterfaceType, nkObjectType:
+        Exit(not UnknownAncestryX(LCur));
+    else
+      Exit(True);
+    end;
+  end;
+end;
+
+{ Is a verdict on what the name N of unit AId binds sure past the unit's own
+  "every `uses` found, no leaf guessed"? Not for a name read inside a struct
+  whose ancestry has no source - in a method's body (a nested routine and a
+  literal too) or in the struct's own declaration (a field's, a property's,
+  a parameter's type): an inherited member or nested type of that ancestor
+  would bind it first. The gate VerdictSure / NameBindingSure of the
+  sibling passes, extended to the declaration. A qualified name (`A.B`)
+  is the binding of its head, read the same way. }
+function TPasSemaProject.DeclNameSure(AId, N: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LStruct, LUp: Integer;
+begin
+  Result := True;
+  LM := FModels[AId];
+  while (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind in [nkMember,
+         nkTypeArgs]) do
+    N := LM.Tree.Nodes[N].FirstChild;
+  if (N = NIL_NODE) or (LM.Tree.Nodes[N].Kind <> nkIdent) then
+    Exit;
+  LStruct := StructSymOfNode(LM, N);
+  if LStruct = NIL_SYM then
+  begin
+    LUp := LM.Tree.Nodes[N].Parent;
+    while (LUp <> NIL_NODE) and not (LM.Tree.Nodes[LUp].Kind in [nkClassType,
+          nkObjectType, nkRecordType, nkInterfaceType, nkHelperType]) do
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    if LUp <> NIL_NODE then
+      LStruct := LM.StructSymAtNode(LUp);
+  end;
+  Result := (LStruct = NIL_SYM) or not UnknownAncestryX(XPlain(AId, LStruct));
+end;
+
 { Does AX's ancestor chain reach a type this analysis cannot see?
 
   Not the same question as "has no ancestor": a class whose chain ends at TObject
@@ -13223,12 +13302,26 @@ end;
   every use of a constrained parameter lives, so the group is searched first and
   the DECLARING type's same-named parameter second. }
 function TPasSemaProject.ConstraintsOfParamX(
-  const AParam: TSemaXType; ACtorOnly: Boolean): TArray<TSemaXType>;
+  const AParam: TSemaXType; ACtorOnly: Boolean;
+  ADropRefused: Boolean): TArray<TSemaXType>;
 var
   LM: TPasSemaModel;
   LDecl, LGroup, LStruct, LIdx, LScope, LMethod: Integer;
   LIdents: TArray<Integer>;
   LCons: TArray<TArray<Integer>>;
+
+  { System's TObject - through ImplicitRootX like every other implicit-TObject
+    hop, so not a seeded stub and not a TObject the `uses` clause names
+    (11.1.1). }
+  function RootX: TSemaXType;
+  var
+    LRMid, LRSym: Integer;
+  begin
+    if ImplicitRootX(AParam.UnitId, 'tobject', LRMid, LRSym) then
+      Result := XPlain(LRMid, LRSym)
+    else
+      Result := XNil;
+  end;
 
   { EVERY constraint of AGroup that names a type, in source order. All of
     them, not the first: `TKey: IComparable<TKey>, IEquatable<TKey>,
@@ -13239,9 +13332,12 @@ var
     const ANodes: TArray<Integer>): TArray<TSemaXType>;
   var
     LNode, LRef: Integer;
-    LX: TSemaXType;
+    LX, LRoot: TSemaXType;
   begin
     Result := nil;
+    LRoot := XNil;
+    if ADropRefused then
+      LRoot := RootX;
     for LNode in ANodes do
     begin
       LRef := LM.Tree.Nodes[LNode].FirstChild;
@@ -13250,7 +13346,8 @@ var
         if LM.Tree.Nodes[LRef].Kind in [nkIdent, nkMember, nkTypeArgs] then
         begin
           LX := ResolveTypeExpr(AParam.UnitId, LRef);
-          if XValid(LX) then
+          if XValid(LX) and not (XValid(LRoot) and (LX.UnitId = LRoot.UnitId)
+             and (LX.Sym = LRoot.Sym)) then
             Result := Result + [LX];
         end;
         LRef := LM.Tree.Nodes[LRef].NextSibling;
@@ -13278,19 +13375,6 @@ var
         else if LM.Tree.NodeTextEquals(LNode, AWord) then
           Exit(True);
     Result := False;
-  end;
-
-  { System's TObject - through ImplicitRootX like every other implicit-TObject
-    hop, so not a seeded stub and not a TObject the `uses` clause names
-    (11.1.1). }
-  function RootX: TSemaXType;
-  var
-    LRMid, LRSym: Integer;
-  begin
-    if ImplicitRootX(AParam.UnitId, 'tobject', LRMid, LRSym) then
-      Result := XPlain(LRMid, LRSym)
-    else
-      Result := XNil;
   end;
 
   { The named constraints, then TObject when the `class` kind asks for a
@@ -14638,7 +14722,9 @@ begin
     // arguments not read (19.3.2; dcc64 37.0, 2026-12-02).
     var LCanonX := CanonTypeX(LAttrX);
     if (LKind = nkAttribute) and XValid(LCanonX) and
-       (LCanonX.Inst <> NIL_INST) then
+       (LCanonX.Inst <> NIL_INST) and LM.AllUsesResolved and
+       not UsesLeafGuessed(LM) and DeclNameSure(AId, LRef) and
+       TypeVerdictSureX(LAttrX) then
     begin
       var LInst := InstanceRead(LCanonX.Inst);
       if (LInst.UnitId = LCanonX.UnitId) and (LInst.Sym = LCanonX.Sym) then
@@ -14693,9 +14779,38 @@ end;
   - 1.2.x a cycle of interface `uses` (F2047), at the one entry that closes
     it from the lower model id - dcc's compile order. }
 procedure TPasSemaProject.CheckDeclRules(AId: Integer);
+type
+  // CheckSelfCtors: a type's constructor names, its ancestors' too, and
+  // whether its whole chain has source (Key: unit id and symbol).
+  TCtorMemoRow = record
+    Key: Int64;
+    Known: Boolean;
+    Names: TArray<string>;
+  end;
 var
   LM: TPasSemaModel;
   LResolved: Boolean;   // every `uses` found and no leaf guessed
+  // CheckSelfCtors: the last struct's constructor names with their length
+  // and first-letter masks - a unit's methods come grouped by type - and
+  // the rows of every type met on the chains.
+  LCtorStruct: Integer;
+  LCtorNames: TArray<string>;
+  LCtorLens: UInt64;
+  LCtorFirst: UInt32;
+  LCtorMemo: TArray<TCtorMemoRow>;
+  // The method CheckSelfCtors entered last (NIL_NODE: none), its last
+  // token, whether it is a static class method, its type's constructor
+  // names.
+  LSelfRoutine, LSelfStart, LSelfEnd: Integer;
+  LSelfText: PChar;
+  LSelfLen: Integer;
+  LSelfStatic: Boolean;
+  // A class method's: its type and its last name, `static` read once.
+  LSelfClassSide, LSelfStaticKnown: Boolean;
+  LSelfStruct, LSelfLast: Integer;
+  LSelfCtors: TArray<string>;
+  LSelfLens: UInt64;   // bit L set: some constructor name is L long
+  LSelfFirst: UInt32;  // bit C and 31 set: some name starts with C
 
   function KindOf(N: Integer): TPasNodeKind;
   begin
@@ -14748,6 +14863,25 @@ var
       Exit;
     ADefM := FModels[AX.UnitId];
     Result := TypeDefNodeOf(AX.UnitId, AX.Sym);
+  end;
+
+  // The gate of this pass's type rules beside LResolved (TypeVerdictSureX).
+  function TypeSureX(const AX: TSemaXType): Boolean;
+  begin
+    Result := TypeVerdictSureX(AX);
+  end;
+
+  // The type written at N, bound surely: its name (DeclNameSure) and every
+  // alias to it (TypeSureX).
+  function TypeSureAt(N: Integer): Boolean;
+  begin
+    Result := DeclNameSure(AId, N) and TypeSureX(ResolveTypeExpr(AId, N));
+  end;
+
+  // DeclNameSure over this unit.
+  function NameSure(N: Integer): Boolean;
+  begin
+    Result := DeclNameSure(AId, N);
   end;
 
   // A dispinterface (14.1.2): no interface for a class or an interface to
@@ -14841,6 +14975,13 @@ var
     AClassSide := LM.Tree.Nodes[ARoutine].Aux = 1;
     Result := LowerCase(LM.Tree.Source.VisibleText(
       LM.Tree.Nodes[ARoutine].FirstToken));
+  end;
+
+  // Is the routine's head word AWord? No copy: the per-method test.
+  function HeadIs(ARoutine: Integer; const AWord: string): Boolean;
+  begin
+    Result := LM.Tree.Source.VisibleTextEquals(
+      LM.Tree.Nodes[ARoutine].FirstToken, AWord);
   end;
 
   function HasDirective(ARoutine: Integer; const AWords: array of string):
@@ -15182,33 +15323,21 @@ var
       SameText(FModels[LKMid].Symbols[LSym].Name, 'WeakAttribute');
   end;
 
-  // A type parameter of a type's own list with no constraint at all.
-  function UnconstrainedTypeParam(const AX: TSemaXType): Boolean;
+  { 20.6.1: is the type parameter AX - a type's, a method's, or a generic
+    type's as its method body binds it (ConstraintsOfParamX finds the
+    declaration's list) - no class or interface for `[weak]`? So when no
+    constraint makes it one: none, `record`, `unmanaged`, a lone
+    `constructor`. A constraint that does not resolve to a known kind, or
+    not surely (TypeSureX), leaves it unjudged. }
+  function TypeParamNotRef(const AX: TSemaXType): Boolean;
   var
-    LPM: TPasSemaModel;
-    LGroup, LC: Integer;
+    LCon: TSemaXType;
   begin
-    Result := False;
-    LPM := FModels[AX.UnitId];
-    if LPM.Symbols[AX.Sym].DeclNode = NIL_NODE then
-      Exit;
-    LGroup := LPM.Tree.Nodes[LPM.Symbols[AX.Sym].DeclNode].Parent;
-    if (LGroup = NIL_NODE) or
-       (LPM.Tree.Nodes[LGroup].Kind <> nkGenericParam) then
-      Exit;
-    LC := LPM.Tree.Nodes[LGroup].FirstChild;
-    while LC <> NIL_NODE do
-    begin
-      if LPM.Tree.Nodes[LC].Kind = nkConstraint then
-        Exit;
-      LC := LPM.Tree.Nodes[LC].NextSibling;
-    end;
-    LC := LPM.Tree.Nodes[LGroup].Parent;
-    while (LC <> NIL_NODE) and
-          not (LPM.Tree.Nodes[LC].Kind in [nkTypeDecl, nkRoutine,
-            nkAnonMethod]) do
-      LC := LPM.Tree.Nodes[LC].Parent;
-    Result := (LC <> NIL_NODE) and (LPM.Tree.Nodes[LC].Kind = nkTypeDecl);
+    for LCon in ConstraintsOfParamX(AX, False, True) do
+      if not TypeSureX(LCon) or
+         (XCatOf(CanonTypeX(LCon)) in [tcClass, tcInterface, tcUnknown]) then
+        Exit(False);
+    Result := True;
   end;
 
   { 20.6.1 (dcc64 37.0, spec audit g6 M4, MA): `[weak]` on a variable or
@@ -15241,9 +15370,8 @@ var
     // 20.6.1: a type written in place - an enumeration, a set, a pointer, a
     // subrange, an array, a record - is no class or interface; a procedural type
     // written in place is E2584 too, but dcc's row stands on the next line,
-    // so it is left. A type parameter is judged by its constraint: an
-    // unconstrained one of a type's own list is E2584, a constrained one is
-    // left (dcc64 37.0).
+    // so it is left. A type parameter is judged by its constraints
+    // (TypeParamNotRef). A named type only on a sure binding (TypeSureX).
     case KindOf(LType) of
       nkEnumType, nkSetType, nkPointerType, nkSubrange, nkArrayType,
       nkRecordType: ;
@@ -15254,14 +15382,15 @@ var
       if XValid(LX) and
          (FModels[LX.UnitId].Symbols[LX.Sym].Kind = skGenericParam) then
       begin
-        if not UnconstrainedTypeParam(LX) then
+        if not TypeParamNotRef(LX) then
           Exit;
       end
       else
       begin
         LX := TypeAt(LType);
         if not XValid(LX) or
-           (XCatOf(LX) in [tcClass, tcInterface, tcUnknown]) then
+           (XCatOf(LX) in [tcClass, tcInterface, tcUnknown]) or
+           not TypeSureAt(LType) then
           Exit;
         // A procedural type other than `reference to` (an interface).
         if XCatOf(LX) = tcProc then
@@ -15331,14 +15460,17 @@ var
     sealed (E2353, at the token after the list); each later item an
     interface or a method reference type (E2205), listed once (E2208 - an
     alias is the same interface, a `type I` copy another). An interface's
-    ancestor is one too (E2205). A dispinterface is no interface here and a type parameter
-    neither a class nor an interface, whatever its constraint. Each row at
-    its item; an item that does not resolve is not judged. }
+    ancestor is one too (E2205). A dispinterface is no interface here and a
+    type parameter neither a class nor an interface, whatever its
+    constraint. Each row at its item; an item that does not resolve, or
+    resolves through a unit that misses one (TypeSureX), is not judged -
+    asked only where a row would stand (an E2208 needs both items sure). }
   procedure CheckHeritage(ADef: Integer);
   var
-    LItem, LLast, LDef, LOwn: Integer;
+    LItem, LLast, LDef, LOwn, LIdx: Integer;
     LX, LAnc: TSemaXType;
     LSeen: TArray<TSemaXType>;
+    LSeenAt: TArray<Integer>;
     LDefM: TPasSemaModel;
     LCat: TSemaTypeCat;
     LDup: Boolean;
@@ -15352,19 +15484,20 @@ var
       LX := TypeAt(LItem);
       LCat := XCatOf(LX);
       if NamesTypeParam(LItem) or (XValid(LX) and (LCat <> tcUnknown) and
-         not IsIntfLikeX(LX)) then
+         not IsIntfLikeX(LX) and TypeSureAt(LItem)) then
         EmitAt(LM, LItem, 'E2205', SE2205_InterfaceTypeRequired);
       Exit;
     end;
     LAnc := TypeAt(LItem);
     LCat := XCatOf(LAnc);
     if NamesTypeParam(LItem) or (XValid(LAnc) and (LCat <> tcUnknown) and
-       (LCat <> tcClass)) then
+       (LCat <> tcClass) and TypeSureAt(LItem)) then
     begin
       EmitAt(LM, LItem, 'E2021', SE2021_ClassTypeRequired);
       Exit;
     end;
     LSeen := nil;
+    LSeenAt := nil;
     LLast := LItem;
     LItem := LM.Tree.Nodes[LItem].NextSibling;
     while (LItem <> NIL_NODE) and
@@ -15374,21 +15507,27 @@ var
       LX := TypeAt(LItem);
       LCat := XCatOf(LX);
       if NamesTypeParam(LItem) or (XValid(LX) and (LCat <> tcUnknown) and
-         not IsIntfLikeX(LX)) then
+         not IsIntfLikeX(LX) and TypeSureAt(LItem)) then
         EmitAt(LM, LItem, 'E2205', SE2205_InterfaceTypeRequired)
-      else if XValid(LX) and (LCat <> tcUnknown) then
+      else if XValid(LX) and (LCat <> tcUnknown) and IsIntfLikeX(LX) then
       begin
+        // A repeat of a sure earlier item, itself sure.
         LDup := False;
-        for var LPrev in LSeen do
-          if SameSym(LPrev, LX) and ((LPrev.Inst = LX.Inst) or
-             (XSameInstanceX(LPrev, LX) = xdYes)) then
+        for LIdx := 0 to High(LSeen) do
+          if not LDup and SameSym(LSeen[LIdx], LX) and
+             ((LSeen[LIdx].Inst = LX.Inst) or
+              (XSameInstanceX(LSeen[LIdx], LX) = xdYes)) and
+             TypeSureAt(LSeenAt[LIdx]) then
             LDup := True;
-        if LDup then
+        if LDup and TypeSureAt(LItem) then
           EmitAt(LM, LItem, 'E2208', Format('E2208 Interface ''%s'' already ' +
             'implemented by ''%s''', [XTypeText(LX),
             LM.Tree.NodeText(DeclNameNode(ADef))]))
-        else
+        else if not LDup then
+        begin
           LSeen := LSeen + [LX];
+          LSeenAt := LSeenAt + [LItem];
+        end;
       end;
       LItem := LM.Tree.Nodes[LItem].NextSibling;
     end;
@@ -15396,9 +15535,11 @@ var
     // E2086's).
     LOwn := LM.StructSymAtNode(ADef);
     LDef := DefOf(LAnc, LDefM);
-    if (LDef <> NIL_NODE) and (LDefM.Tree.Nodes[LDef].Kind = nkClassType) and
+    if (LDef <> NIL_NODE) and
+       (LDefM.Tree.Nodes[LDef].Kind = nkClassType) and
        (nfSealed in LDefM.Tree.Nodes[LDef].Flags) and
-       not ((LAnc.UnitId = AId) and (LAnc.Sym = LOwn)) then
+       not ((LAnc.UnitId = AId) and (LAnc.Sym = LOwn)) and
+       TypeSureAt(PasHeritageRef(LM.Tree, ADef)) then
     begin
       LName := DccTypeName(XPlain(LAnc.UnitId, LAnc.Sym), True);
       if ArityOfTypeSym(LAnc.UnitId, LAnc.Sym) > 0 then
@@ -15433,7 +15574,7 @@ var
     if LTarget = NIL_NODE then
       Exit;
     LX := TypeAt(LTarget);
-    if not XValid(LX) then
+    if not XValid(LX) or not TypeSureAt(LTarget) then
       Exit;
     LCat := XCatOf(LX);
     LDef := DefOf(LX, LDefM);
@@ -15577,9 +15718,15 @@ var
   procedure CheckInline(ARoutine: Integer);
   var
     LKid, LInl, LParam, LT, LNames: Integer;
-    LClassSide, LOpen, LVirt: Boolean;
-    LHead: string;
+    LOpen, LVirt: Boolean;
   begin
+    // Most routines say no `inline`: one look at the directives first.
+    LKid := LM.Tree.Nodes[ARoutine].FirstChild;
+    while (LKid <> NIL_NODE) and not ((KindOf(LKid) = nkDirective) and
+          LM.Tree.NodeTextEquals(LKid, 'inline')) do
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    if LKid = NIL_NODE then
+      Exit;
     LInl := NIL_NODE;
     LNames := 0;
     LOpen := False;
@@ -15598,14 +15745,14 @@ var
             LInl := LKid
           else
           begin
-            LHead := LowerCase(LM.Tree.NodeText(LKid));
             // `abstract; inline` is the parser's E2029; after `inline` a
             // `virtual` is no directive of the method (E2169).
-            if LHead = 'abstract' then
+            if LM.Tree.NodeTextEquals(LKid, 'abstract') then
               Exit;
-            if (LInl = NIL_NODE) and ((LHead = 'virtual') or
-               (LHead = 'dynamic') or (LHead = 'override') or
-               (LHead = 'message')) then
+            if (LInl = NIL_NODE) and (LM.Tree.NodeTextEquals(LKid, 'virtual') or
+               LM.Tree.NodeTextEquals(LKid, 'dynamic') or
+               LM.Tree.NodeTextEquals(LKid, 'override') or
+               LM.Tree.NodeTextEquals(LKid, 'message')) then
               LVirt := True;
           end;
         nkParams:
@@ -15639,11 +15786,11 @@ var
         '''INLINE''');
       Exit;
     end;
-    LHead := RoutineHeadWord(ARoutine, LClassSide);
     if LVirt then
       EmitAt(LM, RoutineName(ARoutine), 'E2425', 'E2425 Inline methods must ' +
         'not be virtual nor dynamic')
-    else if (LHead = 'constructor') or (LHead = 'destructor') then
+    else if HeadIs(ARoutine, 'constructor') or
+            HeadIs(ARoutine, 'destructor') then
       EmitAt(LM, RoutineName(ARoutine), 'E2442', 'E2442 Inline directive ' +
         'not allowed in constructor or destructor')
     else if LOpen then
@@ -15659,8 +15806,8 @@ var
   procedure CheckClassCtors(ADef: Integer);
   var
     LKid, LCtor, LDtor, LName, LParams, LSym: Integer;
-    LClassSide: Boolean;
-    LHead, LKind, LOwner: string;
+    LClassSide, LIsCtor, LIsDtor: Boolean;
+    LKind, LOwner: string;
   begin
     LCtor := NIL_NODE;
     LDtor := NIL_NODE;
@@ -15670,11 +15817,18 @@ var
     begin
       if KindOf(LKid) = nkRoutine then
       begin
-        LHead := RoutineHeadWord(LKid, LClassSide);
+        LIsCtor := HeadIs(LKid, 'constructor');
+        LIsDtor := not LIsCtor and HeadIs(LKid, 'destructor');
+        if not LIsCtor and not LIsDtor then
+        begin
+          LKid := LM.Tree.Nodes[LKid].NextSibling;
+          Continue;
+        end;
+        LClassSide := LM.Tree.Nodes[LKid].Aux = 1;
         LName := RoutineName(LKid);
         // `static` on a constructor, a class one or not, is E2376 at it (a
         // class destructor takes it).
-        if LHead = 'constructor' then
+        if LIsCtor then
         begin
           var LSt := LM.Tree.Nodes[LKid].FirstChild;
           while LSt <> NIL_NODE do
@@ -15689,10 +15843,9 @@ var
             LSt := LM.Tree.Nodes[LSt].NextSibling;
           end;
         end;
-        if LClassSide and (LName <> NIL_NODE) and
-           ((LHead = 'constructor') or (LHead = 'destructor')) then
+        if LClassSide and (LName <> NIL_NODE) then
         begin
-          if LHead = 'constructor' then
+          if LIsCtor then
             LKind := 'constructor'
           else
             LKind := 'destructor';
@@ -15709,7 +15862,7 @@ var
               Exit;
             LOwner := DccTypeName(XPlain(AId, LSym), True);
           end;
-          if LHead = 'constructor' then
+          if LIsCtor then
           begin
             // `virtual`, `dynamic` or `override` on a class constructor (a
             // class destructor takes them; `message` is a dcc internal
@@ -15719,9 +15872,9 @@ var
             begin
               if KindOf(LDir) = nkDirective then
               begin
-                var LWord := LowerCase(LM.Tree.NodeText(LDir));
-                if (LWord = 'virtual') or (LWord = 'dynamic') or
-                   (LWord = 'override') then
+                if LM.Tree.NodeTextEquals(LDir, 'virtual') or
+                   LM.Tree.NodeTextEquals(LDir, 'dynamic') or
+                   LM.Tree.NodeTextEquals(LDir, 'override') then
                 begin
                   EmitAt(LM, LDir, 'E2534', 'E2534 Class constructor must ' +
                     'not be virtual, dynamic nor message');
@@ -15750,17 +15903,79 @@ var
     end;
   end;
 
+  // Every name of the expression AExpr of unit AMid bound in a sure unit,
+  // a constant's own value too, to any depth (a constant of a sure unit
+  // can name one of a unit that misses a unit).
+  function MessageNamesSure(AMid, AExpr, ADepth: Integer): Boolean;
+  var
+    LEM: TPasSemaModel;
+    LC, LMid, LSym, LDecl: Integer;
+    LExt: TPasExtRef;
+  begin
+    Result := False;
+    if ADepth > 16 then
+      Exit;
+    LEM := FModels[AMid];
+    if LEM.Tree.Nodes[AExpr].Kind = nkIdent then
+    begin
+      LMid := AMid;
+      LSym := NIL_SYM;
+      if AExpr <= High(LEM.RefMap) then
+        LSym := LEM.RefMap[AExpr];
+      if (LSym = NIL_SYM) and LEM.ExtRefMap.TryGetValue(AExpr, LExt) then
+      begin
+        LMid := LExt.UnitId;
+        LSym := LExt.Sym;
+      end;
+      if (LSym <> NIL_SYM) and (LMid >= 0) and (LMid < FModels.Count) then
+      begin
+        if (LMid <> AMid) and (not FModels[LMid].AllUsesResolved or
+           UsesLeafGuessed(FModels[LMid])) then
+          Exit;
+        // A constant: its value, read in its own unit.
+        LDecl := FModels[LMid].Symbols[LSym].DeclNode;
+        if (FModels[LMid].Symbols[LSym].Kind = skConst) and
+           (LDecl <> NIL_NODE) and (LDecl <> AExpr) then
+        begin
+          LC := FModels[LMid].Tree.Nodes[LDecl].NextSibling;
+          while LC <> NIL_NODE do
+          begin
+            if not MessageNamesSure(LMid, LC, ADepth + 1) then
+              Exit;
+            LC := FModels[LMid].Tree.Nodes[LC].NextSibling;
+          end;
+        end;
+      end;
+    end;
+    LC := LEM.Tree.Nodes[AExpr].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      if not MessageNamesSure(AMid, LC, ADepth) then
+        Exit;
+      LC := LEM.Tree.Nodes[LC].NextSibling;
+    end;
+    Result := True;
+  end;
+
   { 12.3.1 (dcc64 37.0, 2026-12-02): a `message` id is in 1 .. $BFFF -
     E2139 outside it - and one class repeats none: each later method with an
     id an earlier one of the class has is E2140, a descendant's is not. Both
-    at the id's last token; an id the evaluator cannot read is skipped. }
+    at the id's last token; an id the evaluator cannot read is skipped, and
+    so is one naming a constant of a unit that misses a unit of its own (the
+    value it binds is not sure, MessageNamesSure). A class whose ancestry has
+    no source is not judged: an inherited constant would bind a bare name. }
   procedure CheckMessageIds(ADef: Integer);
   var
-    LKid, LDir, LExpr: Integer;
+    LKid, LDir, LExpr, LOwn: Integer;
     LVal: TPasCondValue;
     LCtx: TPasCondContext;
     LSeen: TList<Int64>;
+    LAsked: Boolean;   // the ancestry known and LCtx built
   begin
+    LOwn := LM.StructSymAtNode(ADef);
+    if LOwn = NIL_SYM then
+      Exit;
+    LAsked := False;
     LSeen := nil;
     try
       LKid := LM.Tree.Nodes[ADef].FirstChild;
@@ -15775,9 +15990,15 @@ var
                LM.Tree.NodeTextEquals(LDir, 'message') then
             begin
               LExpr := LM.Tree.Nodes[LDir].FirstChild;
-              if LExpr <> NIL_NODE then
+              if (LExpr <> NIL_NODE) and MessageNamesSure(AId, LExpr, 0) then
               begin
-                LCtx := OracleCondCtx(AId, 0);
+                if not LAsked then
+                begin
+                  if UnknownAncestryX(XPlain(AId, LOwn)) then
+                    Exit;
+                  LCtx := OracleCondCtx(AId, 0);
+                  LAsked := True;
+                end;
                 LVal := EvalCondNode(LM.Tree, LExpr, LCtx);
                 if not LVal.Guessed and LVal.IsInt then
                 begin
@@ -15838,7 +16059,7 @@ var
     if not LBad then
     begin
       LX := TypeAt(LTarget);
-      if not XValid(LX) then
+      if not XValid(LX) or not TypeSureAt(LTarget) then
         Exit;
       LCat := XCatOf(LX);
       LBad := (LCat <> tcUnknown) and (LCat <> tcClass);
@@ -16113,7 +16334,8 @@ var
                   // class or interface type (another type is E2259's).
                   if XValid(LX) and (XCatOf(LX) <> tcUnknown) and
                      not IsIntfLikeX(LX) and (LTypeNode <> NIL_NODE) and
-                     (XCatOf(TypeAt(LTypeNode)) in [tcClass, tcInterface]) then
+                     (XCatOf(TypeAt(LTypeNode)) in [tcClass, tcInterface]) and
+                     TypeSureAt(LE) and TypeSureAt(LTypeNode) then
                     EmitAt(LM, LE, 'E2205', SE2205_InterfaceTypeRequired);
                 end;
                 LE := LM.Tree.Nodes[LE].NextSibling;
@@ -16709,9 +16931,15 @@ var
   function IntLitTooLarge(N: Integer): Boolean;
   var
     LTxt: string;
-    LMax: Integer;
+    LMax, LLen: Integer;
+    LText: PChar;
   begin
     Result := False;
+    // The shortest literal past High(UInt64) is `$` and 17 hex digits:
+    // nothing shorter is copied.
+    LM.Tree.NodeSlice(N, LText, LLen);
+    if LLen < 18 then
+      Exit;
     LTxt := LM.Tree.NodeText(N);
     if Pos('_', LTxt) > 0 then
       LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
@@ -16771,11 +16999,16 @@ var
       LName := LM.Tree.Nodes[LName].FirstChild;
     if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) then
       Exit;
+    // Only on a sure binding: the pointer's name (NameSure), its type, and
+    // the object type with its whole ancestry (TypeSureX) - a member of an
+    // ancestor no source holds can be the one named (11.5).
+    if not NameSure(LPtr) then
+      Exit;
     LObjX := WithTargetTypeX(AId, LPtr);
-    if not XValid(LObjX) then
+    if not XValid(LObjX) or not TypeSureX(LObjX) then
       Exit;
     LObjX := PointeeX(CanonTypeX(LObjX));
-    if not XValid(LObjX) then
+    if not XValid(LObjX) or not TypeSureX(LObjX) then
       Exit;
     LObjX := CanonTypeX(LObjX);
     var LDef := DefOf(LObjX, LDefM);
@@ -16927,8 +17160,13 @@ var
     end
     else if not LM.Tree.NodeTextEquals(LName, 'string') then
       Exit;
+    // On a sure binding only: the name (NameSure - an inherited nested type
+    // of an ancestor no source holds would be found first) and every alias
+    // to the type (TypeSureX).
+    if not NameSure(LArg) then
+      Exit;
     LX := ResolveTypeExpr(AId, LArg);
-    if not XValid(LX) then
+    if not XValid(LX) or not TypeSureX(LX) then
       Exit;
     LX := CanonTypeX(LX);
     if not XValid(LX) or (XCatOf(LX) <> tcString) then
@@ -16948,19 +17186,213 @@ var
       'string');
   end;
 
-  { 6.3.3 (dcc64 37.0, 2026-12-02): an instance constructor named through
-    Self - bare, or as `Self.Create` - in a method that is no constructor,
-    or in a routine nested in a constructor or an anonymous method written
-    in one, is E2382. A class method's (a static one is E2382 too, not
-    judged), one under `with` and one after `inherited` are left. }
-  procedure CheckSelfCtor(N: Integer);
+  // CheckSelfCtors' helpers stand at this level, not nested in it: a
+  // routine whose own nested routines read a variable the pass's anonymous
+  // method captured allocates a frame object on every call (dcc64 37.0),
+  // and CheckSelfCtors runs for every routine and many names.
+
+  // ASym's declaration, a routine of a type's body, says `static`.
+  function SelfCtorStaticDecl(ASym: Integer): Boolean;
   var
-    LMid, LSym, LCur, LTop, LRn: Integer;
-    LCross, LBody, LClassSide: Boolean;
-    LPar: Integer;
+    LDecl, LKid: Integer;
   begin
-    if nfName in LM.Tree.Nodes[N].Flags then
+    Result := False;
+    if (LM.Symbols[ASym].Kind <> skRoutine) or
+       (LM.Symbols[ASym].DeclNode = NIL_NODE) then
       Exit;
+    LDecl := LM.Tree.Nodes[LM.Symbols[ASym].DeclNode].Parent;
+    if (LDecl = NIL_NODE) or (KindOf(LDecl) <> nkRoutine) then
+      Exit;
+    LKid := LM.Tree.Nodes[LDecl].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if (KindOf(LKid) = nkDirective) and
+         LM.Tree.NodeTextEquals(LKid, 'static') then
+        Exit(True);
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+  end;
+
+  // ARoutine's declaration in AStruct - the member named as ALast whose
+  // parameters the header repeats - says `static`.
+  function SelfCtorStatic(ARoutine, AStruct, ALast: Integer): Boolean;
+  var
+    LSym, LDecl, LKid: Integer;
+    LOverloaded: Boolean;
+    LSig: string;
+  begin
+    Result := False;
+    LSym := LM.FindLocal(LM.Symbols[AStruct].MemberScope,
+      LM.Tree.NodeNameLower(ALast));
+    // The parameter slots told apart only among overloads that disagree.
+    LOverloaded := False;
+    if (LSym <> NIL_SYM) and (LM.Symbols[LSym].NextOverload <> NIL_SYM) then
+    begin
+      var LAny := False;
+      var LAll := True;
+      LDecl := LSym;
+      while LDecl <> NIL_SYM do
+      begin
+        if SelfCtorStaticDecl(LDecl) then
+          LAny := True
+        else
+          LAll := False;
+        LDecl := LM.Symbols[LDecl].NextOverload;
+      end;
+      if not LAny then
+        Exit(False);
+      if LAll then
+        Exit(True);
+      LOverloaded := True;
+    end;
+    LSig := '';
+    if LOverloaded then
+      LSig := ParamSlotText(LM, ARoutine);
+    while LSym <> NIL_SYM do
+    begin
+      if (LM.Symbols[LSym].Kind = skRoutine) and
+         (LM.Symbols[LSym].DeclNode <> NIL_NODE) then
+      begin
+        LDecl := LM.Tree.Nodes[LM.Symbols[LSym].DeclNode].Parent;
+        if (LDecl <> NIL_NODE) and (KindOf(LDecl) = nkRoutine) and
+           (not LOverloaded or (ParamSlotText(LM, LDecl) = LSig)) then
+        begin
+          LKid := LM.Tree.Nodes[LDecl].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            if (KindOf(LKid) = nkDirective) and
+               LM.Tree.NodeTextEquals(LKid, 'static') then
+              Exit(True);
+            LKid := LM.Tree.Nodes[LKid].NextSibling;
+          end;
+          Exit;
+        end;
+      end;
+      LSym := LM.Symbols[LSym].NextOverload;
+    end;
+  end;
+
+  // The constructors' names of AX and its ancestors, lowered: the index
+  // of AX's row in LCtorMemo, whose Known is False when the chain breaks
+  // at an ancestor with no source (UnknownAncestryX's question, in the
+  // same walk). A row per type of the chain, kept for the unit: its
+  // types share their ancestors.
+  function SelfCtorRows(const AX: TSemaXType; ADepth: Integer): Integer;
+  var
+    LNext: TSemaXType;
+    LScope, LS, LDef, LIdx, LUp: Integer;
+    LCM: TPasSemaModel;
+    LHave, LStep: Boolean;
+    LKey: Int64;
+    LRow: TCtorMemoRow;
+  begin
+    LKey := (Int64(AX.UnitId) shl 32) or Cardinal(AX.Sym);
+    for LIdx := 0 to High(LCtorMemo) do
+      if LCtorMemo[LIdx].Key = LKey then
+        Exit(LIdx);
+    LRow.Key := LKey;
+    LRow.Known := True;
+    LRow.Names := nil;
+    LCM := FModels[AX.UnitId];
+    LScope := LCM.Symbols[AX.Sym].MemberScope;
+    if LScope <> NIL_SCOPE then
+      for LS in LCM.Scopes[LScope].Symbols do
+        if (LCM.Symbols[LS].Kind = skRoutine) and
+           (LCM.RoutineHead(LS) = rhConstructor) then
+        begin
+          LHave := False;
+          for LIdx := 0 to High(LRow.Names) do
+            if LRow.Names[LIdx] = LCM.Symbols[LS].NameLower then
+              LHave := True;
+          if not LHave then
+            LRow.Names := LRow.Names + [LCM.Symbols[LS].NameLower];
+        end;
+    // One step up: none at a seeded type (the root), a record or the end
+    // of an `object`'s chain.
+    LStep := False;
+    LNext := XNil;
+    LDef := TypeDefNodeOf(AX.UnitId, AX.Sym);
+    if (LDef <> NIL_NODE) and (ADepth < 64) then
+      case LCM.Tree.Nodes[LDef].Kind of
+        nkIdent, nkMember, nkTypeArgs:
+          begin
+            LNext := AliasStepX(AX, LDef);
+            LStep := True;
+          end;
+        nkClassType, nkInterfaceType, nkObjectType:
+          case HeritageHopX(AX.UnitId, AX.Sym, LDef, LNext) of
+            hhNext:
+              LStep := True;
+            hhBroken:
+              LRow.Known := False;
+          end;
+      end;
+    if LStep then
+      if not XValid(LNext) then
+        LRow.Known := False
+      else
+      begin
+        LUp := SelfCtorRows(XPlain(LNext.UnitId, LNext.Sym), ADepth + 1);
+        LRow.Known := LCtorMemo[LUp].Known;
+        for LS := 0 to High(LCtorMemo[LUp].Names) do
+        begin
+          LHave := False;
+          for LIdx := 0 to High(LRow.Names) do
+            if LRow.Names[LIdx] = LCtorMemo[LUp].Names[LS] then
+              LHave := True;
+          if not LHave then
+            LRow.Names := LRow.Names + [LCtorMemo[LUp].Names[LS]];
+        end;
+      end;
+    Result := Length(LCtorMemo);
+    LCtorMemo := LCtorMemo + [LRow];
+  end;
+
+  // One slice per name; its length tells most names apart before any
+  // text compare.
+  function SelfCtorNamed(N: Integer): Boolean;
+  var
+    LText: PChar;
+    LLen, LIdx: Integer;
+  begin
+    LM.Tree.NodeSlice(N, LText, LLen);
+    if (LLen <= 0) or (LLen > 63) or
+       (LSelfLens and (UInt64(1) shl LLen) = 0) then
+      Exit(False);
+    for LIdx := 0 to High(LSelfCtors) do
+      if SliceEqualsWord(LText, LLen, LSelfCtors[LIdx]) then
+        Exit(True);
+    Result := False;
+  end;
+
+  // AX's member named as N is an instance constructor, every overload.
+  function SelfCtorMember(const AX: TSemaXType; N: Integer): Boolean;
+  var
+    LMid, LSym, LCtx, LOv: Integer;
+  begin
+    Result := False;
+    if not XValid(AX) or not FindMemberX(AId, AX, LM.Tree.NodeNameLower(N),
+       LMid, LSym, LCtx, 0, False, False, LM.Tree.Nodes[N].FirstToken) then
+      Exit;
+    LOv := LSym;
+    while LOv <> NIL_SYM do
+    begin
+      if (FModels[LMid].Symbols[LOv].Kind <> skRoutine) or
+         (FModels[LMid].RoutineHead(LOv) <> rhConstructor) then
+        Exit;
+      LOv := FModels[LMid].Symbols[LOv].NextOverload;
+    end;
+    Result := True;
+  end;
+
+  procedure SelfCtorJudge(N, ARoutine: Integer);
+  var
+    LMid, LSym, LCur, LPrev, LRn, LTarget: Integer;
+    LCross, LBody, LViaSelf: Boolean;
+    LPar: Integer;
+    LTargets: TArray<Integer>;
+    LSelf: Integer;
+  begin
     LPar := LM.Tree.Nodes[N].Parent;
     if LPar = NIL_NODE then
       Exit;
@@ -16969,102 +17401,246 @@ var
        (LM.Tree.Nodes[LPar].Parent <> NIL_NODE) and
        (KindOf(LM.Tree.Nodes[LPar].Parent) = nkInherited) then
       Exit;
+    // New / Dispose's second argument names the pointee's constructor.
+    if NewDisposePointerArg(LM, N) <> NIL_NODE then
+      Exit;
+    // A class method's that is not static builds an object: the
+    // declaration (the member of the name whose parameters the header
+    // repeats) is read once per method.
+    if LSelfClassSide then
+    begin
+      if not LSelfStaticKnown then
+      begin
+        LSelfStatic := SelfCtorStatic(ARoutine, LSelfStruct, LSelfLast);
+        LSelfStaticKnown := True;
+      end;
+      if not LSelfStatic then
+        Exit;
+    end;
+    LSelf := NIL_NODE;   // the `Self` the name is read through, if written
     case KindOf(LPar) of
       nkInherited:
         Exit;
       nkMember:
         begin
-          var LLeft := LM.Tree.Nodes[LPar].FirstChild;
-          if (LM.Tree.LastChild(LPar) <> N) or (LLeft = NIL_NODE) or
-             (KindOf(LLeft) <> nkIdent) or
-             not LM.Tree.NodeTextEquals(LLeft, 'Self') then
+          LSelf := LM.Tree.Nodes[LPar].FirstChild;
+          if LSelfStatic or (LM.Tree.LastChild(LPar) <> N) or
+             (LSelf = NIL_NODE) or (KindOf(LSelf) <> nkIdent) or
+             not LM.Tree.NodeTextEquals(LSelf, 'Self') then
             Exit;
           var LUp := LM.Tree.Nodes[LPar].Parent;
           if (LUp <> NIL_NODE) and (KindOf(LUp) = nkMember) and
              (LM.Tree.Nodes[LUp].FirstChild = LPar) then
             Exit;   // `Self.Create.X`
-          // A member after a dot is bound by the later typing pass: look it
-          // up in Self's type, every overload of the name a constructor.
-          if not BoundSym(N, LMid, LSym) then
-          begin
-            var LSelfX := WithTargetTypeX(AId, LLeft);
-            var LCtx: Integer;
-            if not XValid(LSelfX) or not FindMemberX(AId, LSelfX,
-              LM.Tree.NodeNameLower(N), LMid, LSym, LCtx, 0, False, False,
-              LM.Tree.Nodes[N].FirstToken) then
-              Exit;
-            var LOv := LSym;
-            while LOv <> NIL_SYM do
-            begin
-              if (FModels[LMid].Symbols[LOv].Kind <> skRoutine) or
-                 (FModels[LMid].RoutineHead(LOv) <> rhConstructor) then
-                Exit;
-              LOv := FModels[LMid].Symbols[LOv].NextOverload;
-            end;
-          end;
         end;
-    else
-      if not BoundSym(N, LMid, LSym) then
-        Exit;
     end;
-    if (FModels[LMid].Symbols[LSym].Kind <> skRoutine) or
-       (FModels[LMid].RoutineHead(LSym) <> rhConstructor) then
-      Exit;
-    LRn := RoutineNodeOf(FModels[LMid], LSym);
-    if (LRn = NIL_NODE) or (FModels[LMid].Tree.Nodes[LRn].Aux = 1) then
-      Exit;
+    // Up to the method: the body or a heading, a routine or literal
+    // crossed, and a `with` whose target has the name.
+    LViaSelf := LSelf <> NIL_NODE;
     LCross := False;
     LBody := False;
-    LTop := NIL_NODE;
-    LCur := LM.Tree.Nodes[N].Parent;
-    while LCur <> NIL_NODE do
+    LPrev := N;
+    LCur := LPar;
+    while (LCur <> NIL_NODE) and (LCur <> ARoutine) do
     begin
       case KindOf(LCur) of
-        nkWithStmt, nkAsmStmt:
+        nkAsmStmt:
           Exit;
         nkBlock:
           LBody := True;
         // The innermost routine or literal holds N in its body, not its
-        // heading; any routine around that one is crossed.
-        nkAnonMethod:
+        // heading.
+        nkAnonMethod, nkRoutine:
           begin
             if not LBody then
               Exit;
             LCross := True;
           end;
-        nkRoutine:
+        // The last target first; one that has the name takes it.
+        nkWithStmt:
+          if (LSelf = NIL_NODE) and not LViaSelf and
+             (LM.Tree.WithBody(LCur) = LPrev) then
           begin
-            if not LBody then
-              Exit;
-            if LTop <> NIL_NODE then
-              LCross := True;
-            LTop := LCur;
+            LTargets := nil;
+            LTarget := LM.Tree.Nodes[LCur].FirstChild;
+            while (LTarget <> NIL_NODE) and (LTarget <> LPrev) do
+            begin
+              LTargets := LTargets + [LTarget];
+              LTarget := LM.Tree.Nodes[LTarget].NextSibling;
+            end;
+            for var LIdx := High(LTargets) downto 0 do
+            begin
+              LTarget := LTargets[LIdx];
+              if (KindOf(LTarget) = nkIdent) and
+                 LM.Tree.NodeTextEquals(LTarget, 'Self') then
+              begin
+                if LSelfStatic then
+                  Exit;
+                LSelf := LTarget;
+                LViaSelf := True;
+                Break;
+              end;
+              var LTX := WithTargetTypeX(AId, LTarget);
+              if not XValid(LTX) or not TypeSureX(LTX) then
+                Exit;
+              var LTMid, LTSym, LTCtx: Integer;
+              if FindMemberX(AId, LTX, LM.Tree.NodeNameLower(N), LTMid,
+                 LTSym, LTCtx, 0, False, False,
+                 LM.Tree.Nodes[N].FirstToken) then
+                Exit;
+            end;
           end;
       end;
+      LPrev := LCur;
       LCur := LM.Tree.Nodes[LCur].Parent;
     end;
-    if LTop = NIL_NODE then
+    if (LCur <> ARoutine) or not LBody then
       Exit;
-    // The outermost routine is a method's implementation.
-    var LNames := 0;
-    var LC := LM.Tree.Nodes[LTop].FirstChild;
-    while LC <> NIL_NODE do
+    if LViaSelf then
     begin
-      if (KindOf(LC) = nkIdent) and (nfName in LM.Tree.Nodes[LC].Flags) then
-        Inc(LNames);
-      LC := LM.Tree.Nodes[LC].NextSibling;
+      // A member after a dot is bound by the later typing pass, a name
+      // under `with` through it: look it up in Self's type.
+      if not SelfCtorMember(WithTargetTypeX(AId, LSelf), N) then
+        Exit;
+    end
+    else
+    begin
+      if not BoundSym(N, LMid, LSym) or
+         (FModels[LMid].Symbols[LSym].Kind <> skRoutine) or
+         (FModels[LMid].RoutineHead(LSym) <> rhConstructor) then
+        Exit;
+      // A class constructor is no instance one.
+      LRn := RoutineNodeOf(FModels[LMid], LSym);
+      if (LRn = NIL_NODE) or (FModels[LMid].Tree.Nodes[LRn].Aux = 1) then
+        Exit;
     end;
-    if LNames < 2 then
+    // The constructor's own body runs it on the object.
+    if not LSelfStatic and not LCross and
+       LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[ARoutine].FirstToken,
+         'constructor') then
       Exit;
-    var LHead := RoutineHeadWord(LTop, LClassSide);
-    if LClassSide then
+    EmitAt(LM, N, 'E2382', 'E2382 Cannot call constructors using ' +
+      'instance variables');
+  end;
+
+  { 6.3.3 (dcc64 37.0, 2026-12-02): an instance constructor named through
+    Self is E2382 - bare, as `Self.Create`, or under a `with` whose target
+    that has the name is `Self` - called or not (its address, a method
+    pointer assigned, NameOf), in a method that is no constructor, in a
+    routine nested in a constructor or an anonymous method written in one,
+    and anywhere in a `static` class method. A class method's that is not
+    static builds an object and is left, and so is the name after
+    `inherited` and the second argument of New / Dispose (the pointee's
+    constructor, 11.5). Called by the pass's node loop: a routine node
+    enters the method (its type's constructor names, its ancestors' too,
+    collected once per type), and each later name node within the method's
+    tokens is first compared with those names - a name that is none costs
+    a text compare, no lookup and no walk. Not judged: a helper's method, a
+    type whose ancestry has no source (an inherited member could bind the
+    name), a `with` target whose type is not sure. }
+  procedure CheckSelfCtors(N: Integer);
+  var
+    LUp, LKid, LNames, LLast, LBodyNode, LStruct, LDecl: Integer;
+    LHeadTok, ARoutine, LIdx: Integer;
+  begin
+    // A name: judged when the method entered last holds it and it is named
+    // like one of its type's constructors (a text compare, no lookup).
+    if KindOf(N) = nkIdent then
+    begin
+      if (LSelfRoutine <> NIL_NODE) and
+         (LM.Tree.Nodes[N].FirstToken <= LSelfEnd) and
+         (LM.Tree.Nodes[N].FirstToken >=
+          LM.Tree.Nodes[LSelfRoutine].FirstToken) and
+         not (nfName in LM.Tree.Nodes[N].Flags) and SelfCtorNamed(N) then
+        SelfCtorJudge(N, LSelfRoutine);
       Exit;
-    if (LHead = 'constructor') and not LCross then
+    end;
+    // A routine: entered when it is a method's implementation at the unit's
+    // level with a body, of a type with instance constructors; the names
+    // after it, in node order, are its own while their tokens are.
+    ARoutine := N;
+    LUp := LM.Tree.Nodes[ARoutine].Parent;
+    while (LUp <> NIL_NODE) and not (KindOf(LUp) in [nkRoutine, nkAnonMethod,
+          nkClassType, nkRecordType, nkObjectType, nkInterfaceType,
+          nkHelperType]) do
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    // A nested routine or a declaration: the method entered goes on.
+    if LUp <> NIL_NODE then
       Exit;
-    if (LHead = 'procedure') or (LHead = 'function') or
-       (LHead = 'destructor') or (LHead = 'constructor') then
-      EmitAt(LM, N, 'E2382', 'E2382 Cannot call constructors using ' +
-        'instance variables');
+    LSelfRoutine := NIL_NODE;
+    LNames := 0;
+    LLast := NIL_NODE;
+    LBodyNode := NIL_NODE;
+    LKid := LM.Tree.Nodes[ARoutine].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if (KindOf(LKid) = nkIdent) and (nfName in LM.Tree.Nodes[LKid].Flags) then
+      begin
+        Inc(LNames);
+        LLast := LKid;
+      end
+      else if KindOf(LKid) in [nkRoutineBody, nkBlock] then
+        LBodyNode := LKid;
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+    if (LNames < 2) or (LBodyNode = NIL_NODE) then
+      Exit;
+    LHeadTok := LM.Tree.Nodes[ARoutine].FirstToken;
+    LStruct := StructSymOfNode(LM, LBodyNode);
+    if LStruct = NIL_SYM then
+      Exit;
+    LSelfStatic := False;
+    LSelfClassSide := LM.Tree.Nodes[ARoutine].Aux = 1;
+    if LSelfClassSide then
+    begin
+      // A class method: judged only when its declaration says `static` -
+      // asked at its first name that could be a constructor.
+      if not (LM.Tree.Source.VisibleTextEquals(LHeadTok, 'procedure') or
+              LM.Tree.Source.VisibleTextEquals(LHeadTok, 'function')) or
+         (LM.Symbols[LStruct].MemberScope = NIL_SCOPE) then
+        Exit;
+      LSelfStaticKnown := False;
+      LSelfStruct := LStruct;
+      LSelfLast := LLast;
+    end
+    else if not (LM.Tree.Source.VisibleTextEquals(LHeadTok, 'procedure') or
+                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'function') or
+                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'destructor') or
+                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'constructor')) then
+      Exit;
+    // Per struct, once while its methods follow each other: no names for a
+    // helper or a struct whose ancestry has no source (not judged).
+    if LStruct = LCtorStruct then
+      LSelfCtors := LCtorNames
+    else
+    begin
+      LSelfCtors := nil;
+      LDecl := TypeDefNodeOf(AId, LStruct);
+      if (LDecl <> NIL_NODE) and (KindOf(LDecl) <> nkHelperType) then
+      begin
+        LIdx := SelfCtorRows(XPlain(AId, LStruct), 0);
+        if LCtorMemo[LIdx].Known then
+          LSelfCtors := LCtorMemo[LIdx].Names;
+      end;
+      LCtorStruct := LStruct;
+      LCtorNames := LSelfCtors;
+      LCtorLens := 0;
+      LCtorFirst := 0;
+      for LIdx := 0 to High(LSelfCtors) do
+      begin
+        if Length(LSelfCtors[LIdx]) <= 63 then
+          LCtorLens := LCtorLens or (UInt64(1) shl Length(LSelfCtors[LIdx]));
+        LCtorFirst := LCtorFirst or
+          (UInt32(1) shl (Ord(LSelfCtors[LIdx][1]) and 31));
+      end;
+    end;
+    if LSelfCtors = nil then
+      Exit;
+    LSelfLens := LCtorLens;
+    LSelfFirst := LCtorFirst;
+    LSelfRoutine := ARoutine;
+    LSelfStart := LM.Tree.Nodes[ARoutine].FirstToken;
+    LSelfEnd := LM.Tree.Nodes[ARoutine].LastToken;
   end;
 
 var
@@ -17072,6 +17648,8 @@ var
 begin
   LM := FModels[AId];
   LResolved := LM.AllUsesResolved and not UsesLeafGuessed(LM);
+  LCtorStruct := NIL_SYM;
+  LSelfRoutine := NIL_NODE;
   // 5.6: Break / Continue / Exit, told by what the cross pass bound - a used
   // unit's own `Break` (BuiltinShadows) is no intrinsic, `System.Exit` is.
   TPasSemaResolver.CheckFlowExitsOf(LM,
@@ -17126,6 +17704,20 @@ begin
         begin
           CheckGenericRoutine(LNode);
           CheckInline(LNode);
+          if LResolved then
+            CheckSelfCtors(LNode);
+        end;
+      nkIdent:
+        if (LSelfRoutine <> NIL_NODE) and
+           (LM.Tree.Nodes[LNode].FirstToken <= LSelfEnd) and
+           (LM.Tree.Nodes[LNode].FirstToken >= LSelfStart) then
+        begin
+          LM.Tree.NodeSlice(LNode, LSelfText, LSelfLen);
+          // The letter's case bit falls out with `and 31`.
+          if (LSelfLen > 0) and (LSelfLen <= 63) and
+             (LSelfLens and (UInt64(1) shl LSelfLen) <> 0) and
+             (LSelfFirst and (UInt32(1) shl (Ord(LSelfText^) and 31)) <> 0) then
+            CheckSelfCtors(LNode);
         end;
       nkClassType:
         if not PasIsForwardStruct(LM.Tree, LNode) then
@@ -17181,9 +17773,6 @@ begin
       nkExportsItem:
         if LResolved then
           CheckExportsItem(LNode);
-      nkIdent:
-        if LResolved then
-          CheckSelfCtor(LNode);
       nkCall:
         if LResolved then
         begin
@@ -49318,6 +49907,16 @@ var
         end;
       end;
 
+      // DefaultFits' verdict is sure: this unit's `uses` all found, no leaf
+      // guessed, and the parameter's type bound through sure units
+      // (TypeVerdictSureX).
+      function DefaultSure(AType: Integer): Boolean;
+      begin
+        Result := LM.AllUsesResolved and not UsesLeafGuessed(LM) and
+          (AType <> NIL_NODE) and DeclNameSure(AId, AType) and
+          TypeVerdictSureX(ResolveTypeExprNested(AId, AType));
+      end;
+
       // The last name of the parameter group AParam.
       function LastName(AParam: Integer; out ACount: Integer): Integer;
       var
@@ -49436,7 +50035,7 @@ var
               if LNames = 1 then
                 EmitAt(LM, LName, 'E2239', Format(SE2239_DefaultByValue,
                   [LM.Tree.NodeText(LName)]))
-              else if DefaultFits(LX, LDflt) then
+              else if DefaultFits(LX, LDflt) and DefaultSure(LType) then
                 EmitE2237(LParam);
             end
             else
@@ -49465,7 +50064,7 @@ var
                 LastName(LParam, LNames);
                 if LNames > 1 then
                 begin
-                  if DefaultFits(LX, LDflt) then
+                  if DefaultFits(LX, LDflt) and DefaultSure(LType) then
                     EmitE2237(LParam);
                   LParam := LM.Tree.Nodes[LParam].NextSibling;
                   Continue;

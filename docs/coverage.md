@@ -429,6 +429,15 @@ H2164 is reported at parity with dcc for the probed shapes
 - a program whose main block's `end` has no `.` is read no further here;
   dcc reads on and reports what the text below it holds (`begin end;
   begin Zork; end.` adds dcc's E2003 of `Zork`).
+- the declaration rules (CheckDeclRules: heritage, helper targets, `class
+  of`, `[weak]`, message ids, `implements`, defaults on a list of names,
+  New / Dispose's second argument, `High` of a string type, a constructor
+  through Self, an attribute naming a generic's instance) give no verdict
+  that rests on a binding read through a unit missing one of its own
+  `uses` at any depth (TypeVerdictSureX), nor on a name read in a struct
+  - its methods or its declaration - whose ancestry has no source
+  (DeclNameSure). dcc stops at the missing unit (F2613); a row PasTree
+  could still prove is not given there.
 
 ## 04-expressions-operators.md
 
@@ -892,6 +901,11 @@ about (each one dcc's own once the body is cut down to the variable).
   the rule; for a used unit the check stays lenient, so `F(1.5)` beside a
   plain `F(D: Double)` of a used unit and the unit's own `F(X: Integer);
   overload;` is not reported.
+
+### 6.3.3 A constructor named through Self (E2382)
+- not judged in a class helper's method, in an `asm` block, under a `with`
+  target whose type is not surely bound, and for a name that is the first
+  segment of a longer designator (`Create.Free`).
 
 ### 6.4.1 Inline calls that are not expanded (H2443, H2445)
 
@@ -1399,6 +1413,15 @@ these differences:
   literal where PasTree takes the `reference to` one - not modelled.
 - a function literal with no result type (`function begin Result := 1;
   end`, dcc's E2023) is not reported.
+
+### 17.3.1 What a literal captures (E2555)
+- a function's `Result` named in a procedure literal is not judged under a
+  `with` - between the literal and its routine or inside the literal - since
+  a target's member of the name (one of an ancestor with no source too)
+  would take it; dcc's E2555 for `with X do Result := 1` where X has no
+  `Result` is not given. Self of a record / `object` method captured (dcc
+  stands its rows at the method's `end`) and an assignment to the function
+  name in a nested routine are not judged either.
 
 ## 18-exceptions.md
 
