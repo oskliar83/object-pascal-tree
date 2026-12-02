@@ -10846,3 +10846,60 @@ begin
   O := TObject(V);
 end.
 == M.dpr(4) E2089 Invalid typecast
+
+### c2_set_assign_lit_to_int rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := [1];
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Set'
+
+### c4_prec_at_vs_ops rtl
+@@ M.dpr
+program M;
+var I: Integer; P: PInteger;
+begin
+  P := @I;
+  P := PInteger(@I);
+  I := @I;
+end.
+== M.dpr(6) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### c4_ptr_addr_to_non_ptr rtl
+@@ M.dpr
+program M;
+var I: Integer; J: Integer;
+begin
+  J := @I;
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### c4_ptr_addr_to_nativeint rtl
+@@ M.dpr
+program M;
+var I: Integer; N: NativeInt;
+begin
+  N := NativeInt(@I);
+  N := @I;
+end.
+== M.dpr(5) E2010 Incompatible types: 'Int64' and 'Pointer'
+
+### c4_ptr_addr_to_string rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string;
+begin
+  S := @I;
+end.
+== M.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+
+### c4_ptr_deref_untyped rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  I := P^;
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'

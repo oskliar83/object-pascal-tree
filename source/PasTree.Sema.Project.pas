@@ -41574,6 +41574,124 @@ var
       end;
     end;
 
+    { 2.6.1 (4.8, 10.1.1): three values whose own rule, not a type, decides
+      where they go - judged on the right of `:=` (dcc64 37.0, 2026-12-02):
+      - `@X` (not of a routine or a procedural variable) goes to a pointer,
+        an object, a class reference and a plain procedural type; to an
+        ordinal, a real, a long string, a set, a record, a static or
+        dynamic array, an interface, a Variant, a method pointer or a
+        `reference to` type it is E2010 'T' and 'Pointer';
+      - `[...]` goes to a set and a dynamic array; to anything else (a
+        pointer and a procedural type too) E2010 'T' and 'Set' (a static
+        array's is reported elsewhere);
+      - `U^` of an untyped Pointer goes nowhere: E2010 'T' and 'procedure,
+        untyped pointer or untyped parameter'.
+      A ShortString target (E2008), a record with an `Implicit` or
+      `Explicit` operator, an anonymous target type and a target a generic
+      parameter leaves open get no verdict. }
+    function ValueVerdict(AStmt, ADst, ASrc: Integer; const ADstX: TSemaXType;
+      out ACode, AMsg: string): Boolean;
+    var
+      LCore, LOpd, LMid, LSym, LScope: Integer;
+      LDc, LOx: TSemaXType;
+      LCat: TSemaTypeCat;
+      LSrcName, LDstName: string;
+      LShort: Boolean;
+    begin
+      Result := False;
+      if (LM.Tree.Nodes[AStmt].Kind <> nkAssign) or not XValid(ADstX) then
+        Exit;
+      LCore := PeelParens(LM.Tree, ASrc);
+      if LCore = NIL_NODE then
+        Exit;
+      LDc := CanonTypeX(ADstX);
+      if not XValid(LDc) or OpenX(LDc) then
+        Exit;
+      LCat := XCatOf(LDc);
+      // A ShortString takes none of them either, with E2008, which names
+      // neither; a record may convert.
+      LShort := False;
+      if LCat = tcString then
+      begin
+        if (FModels[LDc.UnitId].Symbols[LDc.Sym].Kind <> skBuiltinType) or
+           (FModels[LDc.UnitId].Symbols[LDc.Sym].NameLower = 'openstring') then
+          Exit;
+        LShort := (FModels[LDc.UnitId].Symbols[LDc.Sym].NameLower =
+          'shortstring') or
+          ((FModels[ADstX.UnitId].Symbols[ADstX.Sym].Kind = skType) and
+           (TypeDefNodeOf(ADstX.UnitId, ADstX.Sym) <> NIL_NODE) and
+           (FModels[ADstX.UnitId].Tree.Nodes[TypeDefNodeOf(ADstX.UnitId,
+             ADstX.Sym)].Kind = nkStringType));
+      end;
+      if LCat = tcRecord then
+      begin
+        LScope := FModels[LDc.UnitId].Symbols[LDc.Sym].MemberScope;
+        if (LScope = NIL_SCOPE) or
+           FModels[LDc.UnitId].DeclaresOperator(LScope, 'implicit') or
+           FModels[LDc.UnitId].DeclaresOperator(LScope, 'explicit') then
+          Exit;
+      end;
+      LDstName := XTypeText(ADstX);
+      if LDstName = '' then
+        Exit;
+      LSrcName := '';
+      if IsAddrOfExpr(LM.Tree, LCore, LOpd) then
+      begin
+        if (LOpd = NIL_NODE) or
+           (TargetSym(LOpd, LMid, LSym) and
+            (FModels[LMid].Symbols[LSym].Kind = skRoutine)) then
+          Exit;
+        LOx := CanonTypeX(GetX(LOpd));
+        if not XValid(LOx) or (XCatOf(LOx) = tcProc) then
+          Exit;
+        if (LCat in [tcInteger, tcChar, tcBoolean, tcEnum, tcFloat, tcString,
+             tcSet, tcRecord, tcArray, tcInterface, tcVariant]) or
+           ((LCat = tcProc) and (TypeDefNodeOf(LDc.UnitId, LDc.Sym) <>
+             NIL_NODE) and
+            (FModels[LDc.UnitId].Tree.Nodes[TypeDefNodeOf(LDc.UnitId,
+              LDc.Sym)].Kind = nkProcType) and
+            (FModels[LDc.UnitId].Tree.Nodes[TypeDefNodeOf(LDc.UnitId,
+              LDc.Sym)].Aux in [1, 2])) then
+          LSrcName := 'Pointer';   // `of object` (1), `reference to` (2)
+      end
+      else if LM.Tree.Nodes[LCore].Kind = nkSetCtor then
+      begin
+        if (LCat in [tcInteger, tcChar, tcBoolean, tcEnum, tcFloat, tcString,
+             tcRecord, tcClass, tcClassOf, tcInterface, tcVariant, tcPointer,
+             tcProc]) then
+          // A static array's E2010 'T' and 'Set' is CheckAssigns' own (8.1.1).
+          LSrcName := 'Set';
+      end
+      else if LM.Tree.Nodes[LCore].Kind = nkDeref then
+      begin
+        LOpd := LM.Tree.Nodes[LCore].FirstChild;
+        if LOpd = NIL_NODE then
+          Exit;
+        LOx := CanonTypeX(GetX(LOpd));
+        if XValid(LOx) and (XCatOf(LOx) = tcPointer) and
+           (FModels[LOx.UnitId].Symbols[LOx.Sym].Kind = skBuiltinType) and
+           (FModels[LOx.UnitId].Symbols[LOx.Sym].NameLower = 'pointer') and
+           (LCat in [tcInteger, tcChar, tcBoolean, tcEnum, tcFloat, tcString,
+             tcSet, tcRecord, tcArray, tcClass, tcClassOf, tcInterface,
+             tcVariant, tcPointer, tcProc]) then
+          LSrcName := 'procedure, untyped pointer or untyped parameter';
+      end;
+      if (LSrcName = '') or InUntypedWith(AStmt) or
+         Unreliable(AStmt, ADst, ADstX) then
+        Exit;
+      if LShort then
+      begin
+        ACode := 'E2008';
+        AMsg := SE2008_IncompatibleTypes;
+      end
+      else
+      begin
+        ACode := 'E2010';
+        AMsg := Format(SE2010_IncompatibleTypes, [LDstName, LSrcName]);
+      end;
+      Result := True;
+    end;
+
     function ConvVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
       ASrcX: TSemaXType; out ACode, AMsg, ANote: string): Boolean;
     var
@@ -41584,6 +41702,8 @@ var
       ACode := '';
       AMsg := '';
       ANote := '';
+      if ValueVerdict(AStmt, ADst, ASrc, ADstX, ACode, AMsg) then
+        Exit(True);
       // A file is assigned nothing, another file of its type included: an
       // assignment to one is E2015 whatever the source (10.2.1; `T := '0'`,
       // `T := nil`, `U := T`). A record or a static array holding a file

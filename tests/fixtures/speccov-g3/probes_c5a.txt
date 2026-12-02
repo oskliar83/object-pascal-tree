@@ -2866,3 +2866,36 @@ begin
 end;
 begin end.
 == c511_call_lhs.dpr(27) E2064 Left side cannot be assigned to
+
+### c511_addr_to_int -H-
+@@ c511_addr_to_int.dpr
+program c511_addr_to_int;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I := @I;
+end;
+begin end.
+== c511_addr_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Pointer'

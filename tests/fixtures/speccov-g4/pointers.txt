@@ -5918,3 +5918,45 @@ begin
 end.
 == p07_files_92.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 == p07_files_92.dpr(5) E2036 Variable required
+
+### p01_typed_17
+@@ p01_typed_17.dpr
+program p01_typed_17;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := Po^;
+end.
+== p01_typed_17.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### p01_typed_53
+@@ p01_typed_53.dpr
+program p01_typed_53;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := @I;
+end.
+== p01_typed_53.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### p02_untyped_34
+@@ p02_untyped_34.dpr
+program p02_untyped_34;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  I := P^;
+end.
+== p02_untyped_34.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_34.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### p02_untyped_35
+@@ p02_untyped_35.dpr
+program p02_untyped_35;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  Q := P^;
+end.
+== p02_untyped_35.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_35.dpr(5) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'

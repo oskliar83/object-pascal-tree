@@ -292,6 +292,12 @@ line lower, at the parser, and says so with the same number:
   for an integer target is dcc's (PasIntBounds, 2.6.1); a constant typed by
   a cast or an intrinsic (`B := Word(300)`) and a literal above High(Int64)
   are judged for W1012 alone - their E1012 is not reported.
+- `@X`, `[...]` and an untyped `U^` on the right of `:=` are judged by
+  their own rule (ValueVerdict, 2.6.1) at an assignment only - not at an
+  initialized declaration, an argument or `Exit(X)`; an anonymous target
+  type (`var P: procedure`), `@` of a routine or a procedural variable, a
+  record with an `Implicit` or `Explicit` operator, and a set target of
+  `[...]` (its elements against the set's base) get no verdict there.
 
 ### 2.5.2 Hint directives (W1000-W1007)
 Reported at parity with dcc 37.0 over the probe set

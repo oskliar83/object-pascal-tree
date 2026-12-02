@@ -1043,21 +1043,6 @@ begin
 end.
 =~ p.dpr(12) E2036 Variable required
 
-### c13_prop_inc_dec
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X: Integer read FX write FX;
-  end;
-var A: TA;
-begin
-  Inc(A.X);
-  A.X := A.X + 1;
-end.
-=~ p.dpr(9) E2064 Left side cannot be assigned to
-
 ### c13_prop_platform_library
 @@ p.dpr
 program prg;
