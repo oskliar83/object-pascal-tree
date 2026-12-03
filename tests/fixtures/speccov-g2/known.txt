@@ -242,16 +242,6 @@ end.
 =~ M.dpr(4) E2008 Incompatible types
 !! M.dpr(4) H2077
 
-### c2_real_inc rtl
-@@ M.dpr
-program M;
-var D: Double;
-begin
-  Inc(D);
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(4) W1036
-
 ### c2_real_const_array_bound rtl
 @@ M.dpr
 program M;
@@ -367,16 +357,6 @@ end.
 =~ M.dpr(8) E2010 Incompatible types: 'Byte' and 'Char'
 !! M.dpr(7) W1036
 !! M.dpr(8) W1036
-
-### c2_set_include_nonvar rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  Include([1], 2);
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(2) H2164
 
 ### c2_set_include_one_arg rtl
 @@ M.dpr
@@ -497,16 +477,6 @@ end.
 =~ M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2008 Incompatible types
 
-### c2_set_assign_lit_to_int rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := [1];
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Set'
-!! M.dpr(4) H2077
-
 ### c2_alias_distinct_non_type rtl
 @@ M.dpr
 program M;
@@ -615,18 +585,6 @@ end.
 =~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
 !! M.dpr(5) W1036
 
-### c2_compat_assign_func_result rtl
-@@ M.dpr
-program M;
-function F: Integer; begin Result := 1; end;
-var I: Integer;
-begin
-  F := 5;
-  I := F;
-end.
-=~ M.dpr(5) E2064 Left side cannot be assigned to
-!! M.dpr(6) H2077
-
 ### c2_compat_assign_proc_name rtl
 @@ M.dpr
 program M;
@@ -637,8 +595,7 @@ begin
   P := 1;
 end.
 =~ M.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-=~ M.dpr(6) E2064 Left side cannot be assigned to
-!! M.dpr(5) H2077
+== M.dpr(6) E2064 Left side cannot be assigned to
 
 ### c2_compat_assign_type_name rtl
 @@ M.dpr
@@ -659,42 +616,6 @@ begin
   T := 1;
 end.
 =~ M.dpr(4) E2029 '(' expected but ':=' found
-
-### c2_compat_assign_to_literal rtl
-@@ M.dpr
-program M;
-begin
-  5 := 6;
-end.
-=~ M.dpr(3) E2064 Left side cannot be assigned to
-
-### c2_compat_assign_to_expr rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I + 1 := 6;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(4) W1036
-
-### c2_compat_assign_to_call rtl
-@@ M.dpr
-program M;
-function F: Integer; begin Result := 1; end;
-begin
-  F() := 6;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-
-### c2_compat_assign_to_enum_member rtl
-@@ M.dpr
-program M;
-type TE = (a, b);
-begin
-  a := b;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
 
 ### c2_compat_assign_self_default rtl
 @@ M.dpr
@@ -1107,29 +1028,6 @@ end.
 =~ M.dpr(3) E2010 Incompatible types: 'Int64' and 'Double'
 !! M.dpr(3) H2164
 
-### c3_const_true_addr rtl
-@@ M.dpr
-program M;
-const A = 5;
-var P: PInteger;
-begin
-  P := @A;
-end.
-=~ M.dpr(5) E2036 Variable required
-!! M.dpr(5) H2077
-
-### c3_const_typed_array rtl
-@@ M.dpr
-program M;
-const A: array[0..2] of Integer = (1, 2, 3); S: array[0..1] of string = ('a', 'b');
-var I: Integer;
-begin
-  I := A[1];
-  A[0] := 5;
-end.
-=~ M.dpr(6) E2064 Left side cannot be assigned to
-!! M.dpr(5) H2077
-
 ### c3_const_typed_array_nested_flat rtl
 @@ M.dpr
 program M;
@@ -1526,19 +1424,6 @@ end.
 !! M.dpr(4) H2077
 !! M.dpr(5) H2077
 !! M.dpr(6) H2077
-
-### c4_prec_at_vs_ops rtl
-@@ M.dpr
-program M;
-var I: Integer; P: PInteger;
-begin
-  P := @I;
-  P := PInteger(@I);
-  I := @I;
-end.
-=~ M.dpr(6) E2010 Incompatible types: 'Integer' and 'Pointer'
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
 
 ### c4_prec_caret rtl
 @@ M.dpr
@@ -1987,60 +1872,6 @@ end.
 =~ M.dpr(6) E2010 Incompatible types: 'Procedure' and 'Pointer'
 !! M.dpr(6) H2077
 
-### c4_ptr_addr_of_const rtl
-@@ M.dpr
-program M;
-const K = 5;
-var P: Pointer;
-begin
-  P := @K;
-end.
-=~ M.dpr(5) E2036 Variable required
-!! M.dpr(5) H2077
-
-### c4_ptr_addr_of_literal rtl
-@@ M.dpr
-program M;
-var P: Pointer;
-begin
-  P := @5;
-end.
-=~ M.dpr(4) E2036 Variable required
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_of_expr rtl
-@@ M.dpr
-program M;
-var P: Pointer; I: Integer;
-begin
-  P := @(I + 1);
-end.
-=~ M.dpr(4) E2036 Variable required
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_of_string_lit rtl
-@@ M.dpr
-program M;
-var P: Pointer;
-begin
-  P := @'abc';
-end.
-=~ M.dpr(4) E2036 Variable required
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_of_call rtl
-@@ M.dpr
-program M;
-function F: Integer; begin Result := 1; end;
-var P: Pointer;
-begin
-  P := @F;
-  P := @F();
-end.
-=~ M.dpr(6) E2036 Variable required
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-
 ### c4_ptr_addr_of_type rtl
 @@ M.dpr
 program M;
@@ -2050,16 +1881,6 @@ begin
 end.
 =~ M.dpr(4) E2029 '(' expected but ';' found
 =~ M.dpr(5) E2036 Variable required
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_double rtl
-@@ M.dpr
-program M;
-var I: Integer; P: Pointer;
-begin
-  P := @@I;
-end.
-=~ M.dpr(4) E2036 Variable required
 !! M.dpr(4) H2077
 
 ### c4_ptr_addr_function rtl
@@ -2073,21 +1894,6 @@ end.
 =~ M.dpr(5) E2029 '(' expected but ')' found
 =~ M.dpr(6) E2036 Variable required
 
-### c4_ptr_addr_method rtl
-@@ M.dpr
-program M;
-type C = class procedure M; end;
-procedure C.M; begin end;
-var P: Pointer; O: C;
-begin
-  P := @C.M;
-  P := @O.M;
-end.
-=~ M.dpr(7) E2036 Variable required
-!! M.dpr(6) H2077
-!! M.dpr(7) H2077
-!! M.dpr(7) W1036
-
 ### c4_ptr_addr_label rtl
 @@ M.dpr
 program M;
@@ -2099,47 +1905,6 @@ end.
 =~ M.dpr(5) E2029 ':' expected but ';' found
 =~ M.dpr(6) E2029 Expression expected but 'END' found
 !! M.dpr(5) H2077
-
-### c4_ptr_addr_to_non_ptr rtl
-@@ M.dpr
-program M;
-var I: Integer; J: Integer;
-begin
-  J := @I;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Pointer'
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_to_nativeint rtl
-@@ M.dpr
-program M;
-var I: Integer; N: NativeInt;
-begin
-  N := NativeInt(@I);
-  N := @I;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'Int64' and 'Pointer'
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-
-### c4_ptr_addr_to_string rtl
-@@ M.dpr
-program M;
-var I: Integer; S: string;
-begin
-  S := @I;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
-
-### c4_ptr_deref_untyped rtl
-@@ M.dpr
-program M;
-var P: Pointer; I: Integer;
-begin
-  I := P^;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-!! M.dpr(4) H2077
 
 ### c4_ptr_deref_proc rtl
 @@ M.dpr
@@ -2240,16 +2005,6 @@ end.
 == M.dpr(4) H2077 Value assigned to 'U' never used
 =~ M.dpr(4) W1036 Variable 'P' might not have been initialized
 
-### c4_ptr_cast_str_ptr rtl
-@@ M.dpr
-program M;
-var S: string; P: Pointer; I: Integer; N: NativeInt;
-begin
-  P := Pointer(S); S := string(P); I := Integer(S); N := NativeInt(S);
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-!! M.dpr(4) H2077
-
 ### c4_ptr_cast_proc rtl
 @@ M.dpr
 program M;
@@ -2273,17 +2028,6 @@ end.
 =~ M.dpr(4) E2089 Invalid typecast
 !! M.dpr(4) H2077
 
-### c4_ptr_cast_record rtl
-@@ M.dpr
-program M;
-type R = record X: Integer; end;
-var P: Pointer; V: R;
-begin
-  P := Pointer(V);
-end.
-=~ M.dpr(5) E2089 Invalid typecast
-!! M.dpr(5) H2077
-
 ### c4_ptr_cast_pchar_char_array rtl
 @@ M.dpr
 program M;
@@ -2294,34 +2038,6 @@ end.
 =~ M.dpr(4) E2089 Invalid typecast
 !! M.dpr(4) E2010
 
-### c4_cast_string_char rtl
-@@ M.dpr
-program M;
-var S: string; C: Char;
-begin
-  C := Char(S); S := string(C); C := Char('a'); S := string('a');
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-!! M.dpr(4) H2077
-
-### c4_cast_string_int rtl
-@@ M.dpr
-program M;
-var S: string; I: Integer;
-begin
-  I := Integer(S); S := string(I);
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-
-### c4_cast_string_bool rtl
-@@ M.dpr
-program M;
-var S: string; B: Boolean;
-begin
-  B := Boolean(S); S := string(B);
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-
 ### c4_cast_string_array rtl
 @@ M.dpr
 program M;
@@ -2331,27 +2047,6 @@ begin
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'array[0..3] of Char' and 'Set'
 == M.dpr(4) E2029 Expression expected but 'ARRAY' found
-
-### c4_cast_record_record rtl
-@@ M.dpr
-program M;
-type R = record X: Integer; end; Q = record Y: Integer; end; Z = record A, B: Integer; end;
-var V: R; W: Q; X: Z;
-begin
-  W := Q(V); V := R(W); X := Z(V);
-end.
-=~ M.dpr(5) E2089 Invalid typecast
-
-### c4_cast_record_int_size_mismatch rtl
-@@ M.dpr
-program M;
-type R = record X, Y: Integer; end;
-var V: R; I: Integer;
-begin
-  I := Integer(V);
-end.
-=~ M.dpr(5) E2089 Invalid typecast
-!! M.dpr(5) H2077
 
 ### c4_cast_array_record rtl
 @@ M.dpr
@@ -2421,59 +2116,6 @@ begin
 end.
 =~ M.dpr(4) E2089 Invalid typecast
 !! M.dpr(4) H2077
-
-### c4_cast_variant_to_class rtl
-@@ M.dpr
-program M;
-var V: Variant; O: TObject;
-begin
-  O := TObject(V);
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-!! M.dpr(4) H2077
-
-### c4_cast_lhs rtl
-@@ M.dpr
-program M;
-var I: Integer; B: Byte; P: Pointer;
-begin
-  Integer(B) := 5;
-  Byte(I) := 5;
-  Pointer(I) := nil;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-=~ M.dpr(5) E2064 Left side cannot be assigned to
-=~ M.dpr(6) E2064 Left side cannot be assigned to
-!! M.dpr(2) H2164
-
-### c4_cast_lhs_const rtl
-@@ M.dpr
-program M;
-var B: Byte;
-begin
-  Byte(5) := 1;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(2) H2164
-
-### c4_cast_lhs_expr rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  Integer(I + 1) := 1;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(4) W1036
-
-### c4_cast_lhs_cast_size_mismatch rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  Int64(I) := 5;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
 
 ### c4_cast_var_param_arg rtl
 @@ M.dpr
@@ -2573,16 +2215,6 @@ begin
 end.
 =~ M.dpr(4) E2015 Operator not applicable to this operand type
 !! M.dpr(4) H2077
-
-### c4_as_lhs rtl
-@@ M.dpr
-program M;
-var O: TObject;
-begin
-  (O as TObject) := nil;
-end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
-!! M.dpr(4) W1036
 
 ### c4_nameof_expr rtl
 @@ M.dpr
@@ -2699,9 +2331,8 @@ var P: PChar; I: Integer;
 begin
   Str(I, P);
 end.
-=~ M.dpr(4) E2064 Left side cannot be assigned to
+== M.dpr(4) E2064 Left side cannot be assigned to
 =~ M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
-!! M.dpr(4) W1036
 
 ### c4_write_str_enum rtl
 @@ M.dpr
@@ -2938,36 +2569,11 @@ begin
   Inc(I, I, I);
   Inc;
 end.
-=~ M.dpr(5) E2064 Left side cannot be assigned to
-=~ M.dpr(6) E2064 Left side cannot be assigned to
-=~ M.dpr(7) E2064 Left side cannot be assigned to
+== M.dpr(5) E2064 Left side cannot be assigned to
+== M.dpr(6) E2064 Left side cannot be assigned to
+== M.dpr(7) E2064 Left side cannot be assigned to
 =~ M.dpr(8) E2008 Incompatible types
 =~ M.dpr(9) E2029 ')' expected but ',' found
-!! M.dpr(4) H2077
-!! M.dpr(4) W1036
-!! M.dpr(5) W1036
-!! M.dpr(9) W1036
-
-### c4_intr_inc_property rtl
-@@ M.dpr
-program M;
-type C = class FX: Integer; property X: Integer read FX write FX; end;
-var O: C;
-begin
-  O := C.Create; Inc(O.X); Inc(O.FX);
-end.
-=~ M.dpr(5) E2064 Left side cannot be assigned to
-
-### c4_intr_inc_readonly_property rtl
-@@ M.dpr
-program M;
-type C = class function G: Integer; property X: Integer read G; end;
-function C.G: Integer; begin Result := 1; end;
-var O: C;
-begin
-  O := C.Create; Inc(O.X);
-end.
-=~ M.dpr(6) E2064 Left side cannot be assigned to
 
 ### c4_intr_round_trunc rtl
 @@ M.dpr

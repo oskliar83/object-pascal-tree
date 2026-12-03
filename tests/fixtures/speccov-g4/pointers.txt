@@ -6218,3 +6218,332 @@ begin
   P := nil.Foo;
 end.
 == p03_nil_43.dpr(4) E2018 Record, object or class type required
+
+### p01_typed_48
+@@ p01_typed_48.dpr
+program p01_typed_48;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  P := @nil;
+end.
+== p01_typed_48.dpr(5) E2036 Variable required
+
+### p01_typed_49
+@@ p01_typed_49.dpr
+program p01_typed_49;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  P := @5;
+end.
+== p01_typed_49.dpr(5) E2036 Variable required
+
+### p02_untyped_73
+@@ p02_untyped_73.dpr
+program p02_untyped_73;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  P := @@P;
+end.
+== p02_untyped_73.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_73.dpr(5) E2036 Variable required
+
+### p03_nil_45
+@@ p03_nil_45.dpr
+program p03_nil_45;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  P := @nil;
+end.
+== p03_nil_45.dpr(4) E2036 Variable required
+
+### p03_nil_50
+@@ p03_nil_50.dpr
+program p03_nil_50;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  Inc(nil);
+end.
+== p03_nil_50.dpr(4) E2064 Left side cannot be assigned to
+
+### p03_nil_51
+@@ p03_nil_51.dpr
+program p03_nil_51;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  nil := P;
+end.
+== p03_nil_51.dpr(4) E2064 Left side cannot be assigned to
+
+### p05_addr_03
+@@ p05_addr_03.dpr
+program p05_addr_03;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @R.M;
+end.
+== p05_addr_03.dpr(12) E2036 Variable required
+
+### p05_addr_08
+@@ p05_addr_08.dpr
+program p05_addr_08;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  PM := @C.M;
+end.
+== p05_addr_08.dpr(12) E2036 Variable required
+
+### p05_addr_10
+@@ p05_addr_10.dpr
+program p05_addr_10;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @C.M;
+end.
+== p05_addr_10.dpr(12) E2036 Variable required
+
+### p05_addr_12
+@@ p05_addr_12.dpr
+program p05_addr_12;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @C.CM;
+end.
+== p05_addr_12.dpr(12) E2036 Variable required
+
+### p05_addr_24
+@@ p05_addr_24.dpr
+program p05_addr_24;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @K;
+end.
+== p05_addr_24.dpr(12) E2036 Variable required
+
+### p05_addr_25
+@@ p05_addr_25.dpr
+program p05_addr_25;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @5;
+end.
+== p05_addr_25.dpr(12) E2036 Variable required
+
+### p05_addr_26
+@@ p05_addr_26.dpr
+program p05_addr_26;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @'a';
+end.
+== p05_addr_26.dpr(12) E2036 Variable required
+
+### p05_addr_46
+@@ p05_addr_46.dpr
+program p05_addr_46;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @(I + 1);
+end.
+== p05_addr_46.dpr(12) E2036 Variable required
+
+### p05_addr_56
+@@ p05_addr_56.dpr
+program p05_addr_56;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Writeln;
+end.
+== p05_addr_56.dpr(12) E2036 Variable required
+
+### p07_files_25
+@@ p07_files_25.dpr
+program p07_files_25;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FI, 1);
+end.
+== p07_files_25.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_25.dpr(5) E2036 Variable required
+
+### p07_files_26
+@@ p07_files_26.dpr
+program p07_files_26;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FI, 1, 2, 3);
+end.
+== p07_files_26.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_26.dpr(5) E2036 Variable required
+
+### p07_files_32
+@@ p07_files_32.dpr
+program p07_files_32;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FB, 1);
+end.
+== p07_files_32.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_32.dpr(5) E2036 Variable required
+
+### p07_files_33
+@@ p07_files_33.dpr
+program p07_files_33;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FB, 256);
+end.
+== p07_files_33.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_33.dpr(5) E2036 Variable required
+
+### p07_files_74
+@@ p07_files_74.dpr
+program p07_files_74;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Read(FT, 1);
+end.
+== p07_files_74.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_74.dpr(5) E2064 Left side cannot be assigned to
+
+### p07_files_92
+@@ p07_files_92.dpr
+program p07_files_92;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  BlockWrite(FU, 5, 1);
+end.
+== p07_files_92.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_92.dpr(5) E2036 Variable required
+
+### p01_typed_17
+@@ p01_typed_17.dpr
+program p01_typed_17;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := Po^;
+end.
+== p01_typed_17.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### p01_typed_53
+@@ p01_typed_53.dpr
+program p01_typed_53;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := @I;
+end.
+== p01_typed_53.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### p02_untyped_34
+@@ p02_untyped_34.dpr
+program p02_untyped_34;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  I := P^;
+end.
+== p02_untyped_34.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_34.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### p02_untyped_35
+@@ p02_untyped_35.dpr
+program p02_untyped_35;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  Q := P^;
+end.
+== p02_untyped_35.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_35.dpr(5) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+
+### p07_files_30
+@@ p07_files_30.dpr
+program p07_files_30;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FR, R);
+end.
+== p07_files_30.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type

@@ -1,0 +1,2486 @@
+; Spec coverage g4: what is no variable - E2064 on the left of := and in Inc / Dec /
+; Include / Read / Str, E2036 at @, Addr, Write and BlockWrite (spec 4.8, 4.10, 5.1.1,
+; 6.2.3, 10.2.1), beside the shapes that compile; the rows dcc64 37.0 printed,
+; 2026-12-02. Format as fixtures\stmtwarn\probes.txt; read by SpecCov_g4_Sema.
+### v_lhs_paren rtl
+@@ v_lhs_paren.dpr
+program v_lhs_paren;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  (I) := 1;
+end.
+== v_lhs_paren.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_deref_paren rtl
+@@ v_lhs_deref_paren.dpr
+program v_lhs_deref_paren;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  (PI)^ := 1;
+end.
+== v_lhs_deref_paren.dpr(20) W1036 Variable 'PI' might not have been initialized
+
+### v_lhs_typed_const_field rtl
+@@ v_lhs_typed_const_field.dpr
+program v_lhs_typed_const_field;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  CR.X := 1;
+end.
+== v_lhs_typed_const_field.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_typed_const_elem rtl
+@@ v_lhs_typed_const_elem.dpr
+program v_lhs_typed_const_elem;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  CA[0] := 1;
+end.
+== v_lhs_typed_const_elem.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_enum_value rtl
+@@ v_lhs_enum_value.dpr
+program v_lhs_enum_value;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  ea := eb;
+end.
+== v_lhs_enum_value.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_func rtl
+@@ v_lhs_func.dpr
+program v_lhs_func;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  F := 1;
+end.
+== v_lhs_func.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_call rtl
+@@ v_lhs_call.dpr
+program v_lhs_call;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  F() := 1;
+end.
+== v_lhs_call.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_proc rtl
+@@ v_lhs_proc.dpr
+program v_lhs_proc;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Q := 1;
+end.
+== v_lhs_proc.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_literal rtl
+@@ v_lhs_literal.dpr
+program v_lhs_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  5 := I;
+end.
+== v_lhs_literal.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_nil rtl
+@@ v_lhs_nil.dpr
+program v_lhs_nil;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  nil := P;
+end.
+== v_lhs_nil.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_binop rtl
+@@ v_lhs_binop.dpr
+program v_lhs_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  I + 1 := 1;
+end.
+== v_lhs_binop.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_neg rtl
+@@ v_lhs_neg.dpr
+program v_lhs_neg;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  -I := 1;
+end.
+== v_lhs_neg.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_not rtl
+@@ v_lhs_not.dpr
+program v_lhs_not;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  not I := 1;
+end.
+== v_lhs_not.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_as rtl
+@@ v_lhs_as.dpr
+program v_lhs_as;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  (O as TC) := nil;
+end.
+== v_lhs_as.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_string rtl
+@@ v_lhs_string.dpr
+program v_lhs_string;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  'a' := 'b';
+end.
+== v_lhs_string.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_class rtl
+@@ v_lhs_cast_class.dpr
+program v_lhs_cast_class;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  TC(P) := nil;
+end.
+
+### v_lhs_cast_same_size rtl
+@@ v_lhs_cast_same_size.dpr
+program v_lhs_cast_same_size;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Cardinal(I) := 1;
+end.
+
+### v_lhs_cast_smaller rtl
+@@ v_lhs_cast_smaller.dpr
+program v_lhs_cast_smaller;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Byte(I) := 1;
+end.
+== v_lhs_cast_smaller.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_wider rtl
+@@ v_lhs_cast_wider.dpr
+program v_lhs_cast_wider;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Int64(I) := 1;
+end.
+== v_lhs_cast_wider.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_ptr_int rtl
+@@ v_lhs_cast_ptr_int.dpr
+program v_lhs_cast_ptr_int;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Pointer(I) := nil;
+end.
+== v_lhs_cast_ptr_int.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_ptr_nativeint rtl
+@@ v_lhs_cast_ptr_nativeint.dpr
+program v_lhs_cast_ptr_nativeint;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Pointer(NI) := nil;
+end.
+
+### v_lhs_cast_nativeint_ptr rtl
+@@ v_lhs_cast_nativeint_ptr.dpr
+program v_lhs_cast_nativeint_ptr;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  NativeInt(P) := 0;
+end.
+
+### v_lhs_cast_ptr_obj rtl
+@@ v_lhs_cast_ptr_obj.dpr
+program v_lhs_cast_ptr_obj;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Pointer(O) := nil;
+end.
+
+### v_lhs_cast_ptr_str rtl
+@@ v_lhs_cast_ptr_str.dpr
+program v_lhs_cast_ptr_str;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Pointer(S) := nil;
+end.
+
+### v_lhs_cast_expr rtl
+@@ v_lhs_cast_expr.dpr
+program v_lhs_cast_expr;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Integer(I + 1) := 1;
+end.
+== v_lhs_cast_expr.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_literal rtl
+@@ v_lhs_cast_literal.dpr
+program v_lhs_cast_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Integer(5) := 1;
+end.
+== v_lhs_cast_literal.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_cast_real rtl
+@@ v_lhs_cast_real.dpr
+program v_lhs_cast_real;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Double(I) := 1;
+end.
+== v_lhs_cast_real.dpr(20) E2064 Left side cannot be assigned to
+
+### v_lhs_property rtl
+@@ v_lhs_property.dpr
+program v_lhs_property;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  O.PX := 1;
+end.
+== v_lhs_property.dpr(20) W1036 Variable 'O' might not have been initialized
+
+### v_lhs_typed_const_jplus rtl
+@@ v_lhs_typed_const_jplus.dpr
+program v_lhs_typed_const_jplus;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  {$J+} CA[0] := 1;
+end.
+== v_lhs_typed_const_jplus.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_var rtl
+@@ v_inc_var.dpr
+program v_inc_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(I);
+end.
+
+### v_inc_literal rtl
+@@ v_inc_literal.dpr
+program v_inc_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(5);
+end.
+== v_inc_literal.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_nil rtl
+@@ v_inc_nil.dpr
+program v_inc_nil;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(nil);
+end.
+== v_inc_nil.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_enum_value rtl
+@@ v_inc_enum_value.dpr
+program v_inc_enum_value;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(ea);
+end.
+== v_inc_enum_value.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_func rtl
+@@ v_inc_func.dpr
+program v_inc_func;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(F);
+end.
+== v_inc_func.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_binop rtl
+@@ v_inc_binop.dpr
+program v_inc_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(I + 1);
+end.
+== v_inc_binop.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_paren rtl
+@@ v_inc_paren.dpr
+program v_inc_paren;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc((I));
+end.
+== v_inc_paren.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_cast_smaller rtl
+@@ v_inc_cast_smaller.dpr
+program v_inc_cast_smaller;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(Byte(I));
+end.
+== v_inc_cast_smaller.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_cast_same rtl
+@@ v_inc_cast_same.dpr
+program v_inc_cast_same;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(Cardinal(I));
+end.
+
+### v_inc_typed_const rtl
+@@ v_inc_typed_const.dpr
+program v_inc_typed_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(CA[0]);
+end.
+== v_inc_typed_const.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_property rtl
+@@ v_inc_property.dpr
+program v_inc_property;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(O.PX);
+end.
+== v_inc_property.dpr(20) E2064 Left side cannot be assigned to
+
+### v_dec_property rtl
+@@ v_dec_property.dpr
+program v_dec_property;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Dec(O.PX, 2);
+end.
+== v_dec_property.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_with_property rtl
+@@ v_inc_with_property.dpr
+program v_inc_with_property;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  with O do Inc(PX);
+end.
+== v_inc_with_property.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_double rtl
+@@ v_inc_double.dpr
+program v_inc_double;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(D);
+end.
+== v_inc_double.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_string rtl
+@@ v_inc_string.dpr
+program v_inc_string;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(S);
+end.
+== v_inc_string.dpr(20) E2064 Left side cannot be assigned to
+
+### v_inc_variant rtl
+@@ v_inc_variant.dpr
+program v_inc_variant;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(V);
+end.
+
+### v_inc_pointer rtl
+@@ v_inc_pointer.dpr
+program v_inc_pointer;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Inc(PC);
+end.
+
+### v_include_ctor rtl
+@@ v_include_ctor.dpr
+program v_include_ctor;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Include([1], 2);
+end.
+== v_include_ctor.dpr(20) E2064 Left side cannot be assigned to
+
+### v_include_var rtl
+@@ v_include_var.dpr
+program v_include_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Include(ST, 2);
+end.
+
+### v_addr_var rtl
+@@ v_addr_var.dpr
+program v_addr_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @I;
+end.
+
+### v_addr_literal rtl
+@@ v_addr_literal.dpr
+program v_addr_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @5;
+end.
+== v_addr_literal.dpr(20) E2036 Variable required
+
+### v_addr_nil rtl
+@@ v_addr_nil.dpr
+program v_addr_nil;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @nil;
+end.
+== v_addr_nil.dpr(20) E2036 Variable required
+
+### v_addr_binop rtl
+@@ v_addr_binop.dpr
+program v_addr_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @(I + 1);
+end.
+== v_addr_binop.dpr(20) E2036 Variable required
+
+### v_addr_string rtl
+@@ v_addr_string.dpr
+program v_addr_string;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @'abc';
+end.
+== v_addr_string.dpr(20) E2036 Variable required
+
+### v_addr_addr_var rtl
+@@ v_addr_addr_var.dpr
+program v_addr_addr_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @@I;
+end.
+== v_addr_addr_var.dpr(20) E2036 Variable required
+
+### v_addr_addr_proc rtl
+@@ v_addr_addr_proc.dpr
+program v_addr_addr_proc;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @@PP;
+end.
+
+### v_addr_proc_var rtl
+@@ v_addr_proc_var.dpr
+program v_addr_proc_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @PP;
+end.
+
+### v_addr_neg rtl
+@@ v_addr_neg.dpr
+program v_addr_neg;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @-I;
+end.
+== v_addr_neg.dpr(20) E2036 Variable required
+
+### v_addr_writeln rtl
+@@ v_addr_writeln.dpr
+program v_addr_writeln;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @Writeln;
+end.
+== v_addr_writeln.dpr(20) E2036 Variable required
+
+### v_addr_paren_proc_var rtl
+@@ v_addr_paren_proc_var.dpr
+program v_addr_paren_proc_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @(PP);
+end.
+== v_addr_paren_proc_var.dpr(20) E2036 Variable required
+
+### v_addr_paren_var rtl
+@@ v_addr_paren_var.dpr
+program v_addr_paren_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @(I);
+end.
+
+### v_addr_true_const rtl
+@@ v_addr_true_const.dpr
+program v_addr_true_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @KI;
+end.
+== v_addr_true_const.dpr(20) E2036 Variable required
+
+### v_addr_str_const rtl
+@@ v_addr_str_const.dpr
+program v_addr_str_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @KS;
+end.
+== v_addr_str_const.dpr(20) E2036 Variable required
+
+### v_addr_enum_const rtl
+@@ v_addr_enum_const.dpr
+program v_addr_enum_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @KE;
+end.
+== v_addr_enum_const.dpr(20) E2036 Variable required
+
+### v_addr_enum_value rtl
+@@ v_addr_enum_value.dpr
+program v_addr_enum_value;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @ea;
+end.
+== v_addr_enum_value.dpr(20) E2036 Variable required
+
+### v_addr_typed_const rtl
+@@ v_addr_typed_const.dpr
+program v_addr_typed_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @KT;
+end.
+
+### v_addr_true rtl
+@@ v_addr_true.dpr
+program v_addr_true;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @True;
+end.
+== v_addr_true.dpr(20) E2036 Variable required
+
+### v_addr_obj_method rtl
+@@ v_addr_obj_method.dpr
+program v_addr_obj_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @O.M;
+end.
+== v_addr_obj_method.dpr(20) E2036 Variable required
+
+### v_addr_obj_class_method rtl
+@@ v_addr_obj_class_method.dpr
+program v_addr_obj_class_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @O.CM;
+end.
+== v_addr_obj_class_method.dpr(20) E2036 Variable required
+
+### v_addr_rec_method rtl
+@@ v_addr_rec_method.dpr
+program v_addr_rec_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @R.M;
+end.
+== v_addr_rec_method.dpr(20) E2036 Variable required
+
+### v_addr_cref_class_method rtl
+@@ v_addr_cref_class_method.dpr
+program v_addr_cref_class_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @CC.CM;
+end.
+== v_addr_cref_class_method.dpr(20) E2036 Variable required
+
+### v_addr_type_method rtl
+@@ v_addr_type_method.dpr
+program v_addr_type_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @TC.M;
+end.
+
+### v_addr_type_class_method rtl
+@@ v_addr_type_class_method.dpr
+program v_addr_type_class_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @TC.CM;
+end.
+
+### v_addr_rec_type_method rtl
+@@ v_addr_rec_type_method.dpr
+program v_addr_rec_type_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @TR.M;
+end.
+
+### v_addr_rec_static rtl
+@@ v_addr_rec_static.dpr
+program v_addr_rec_static;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @R.CS;
+end.
+
+### v_addr_func_addr rtl
+@@ v_addr_func_addr.dpr
+program v_addr_func_addr;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := Addr(O.M);
+end.
+== v_addr_func_addr.dpr(20) E2036 Variable required
+
+### v_addr_func_var rtl
+@@ v_addr_func_var.dpr
+program v_addr_func_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := Addr(I);
+end.
+
+### v_addr_arg_method rtl
+@@ v_addr_arg_method.dpr
+program v_addr_arg_method;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Use(@O.M);
+end.
+== v_addr_arg_method.dpr(20) E2036 Variable required
+
+### v_addr_call rtl
+@@ v_addr_call.dpr
+program v_addr_call;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @F();
+end.
+== v_addr_call.dpr(20) E2036 Variable required
+
+### v_addr_func rtl
+@@ v_addr_func.dpr
+program v_addr_func;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  P := @F;
+end.
+
+### v_write_typed_binop rtl
+@@ v_write_typed_binop.dpr
+program v_write_typed_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, I + 1);
+end.
+== v_write_typed_binop.dpr(20) E2036 Variable required
+
+### v_write_typed_const rtl
+@@ v_write_typed_const.dpr
+program v_write_typed_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, KI);
+end.
+== v_write_typed_const.dpr(20) E2036 Variable required
+
+### v_write_typed_typed_const rtl
+@@ v_write_typed_typed_const.dpr
+program v_write_typed_typed_const;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, KT);
+end.
+
+### v_write_typed_literal_second rtl
+@@ v_write_typed_literal_second.dpr
+program v_write_typed_literal_second;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, I, 5);
+end.
+== v_write_typed_literal_second.dpr(20) E2036 Variable required
+
+### v_read_text_literal rtl
+@@ v_read_text_literal.dpr
+program v_read_text_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Read(FT, 1);
+end.
+== v_read_text_literal.dpr(20) E2064 Left side cannot be assigned to
+
+### v_read_text_binop rtl
+@@ v_read_text_binop.dpr
+program v_read_text_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Read(FT, I + 1);
+end.
+== v_read_text_binop.dpr(20) E2064 Left side cannot be assigned to
+
+### v_readln_console_literal rtl
+@@ v_readln_console_literal.dpr
+program v_readln_console_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Readln(5);
+end.
+== v_readln_console_literal.dpr(20) E2064 Left side cannot be assigned to
+
+### v_read_text_var rtl
+@@ v_read_text_var.dpr
+program v_read_text_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Readln(FT, I);
+end.
+
+### v_blockwrite_literal rtl
+@@ v_blockwrite_literal.dpr
+program v_blockwrite_literal;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  BlockWrite(FU, 5, 1);
+end.
+== v_blockwrite_literal.dpr(20) E2036 Variable required
+
+### v_blockwrite_binop rtl
+@@ v_blockwrite_binop.dpr
+program v_blockwrite_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  BlockWrite(FU, I + 1, 1);
+end.
+== v_blockwrite_binop.dpr(20) E2036 Variable required
+
+### v_blockwrite_var rtl
+@@ v_blockwrite_var.dpr
+program v_blockwrite_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  BlockWrite(FU, I, 1);
+end.
+
+### v_str_binop rtl
+@@ v_str_binop.dpr
+program v_str_binop;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Str(I, S + S);
+end.
+== v_str_binop.dpr(20) W1057 Implicit string cast from 'ShortString' to 'string'
+== v_str_binop.dpr(20) E2064 Left side cannot be assigned to
+
+### v_str_var rtl
+@@ v_str_var.dpr
+program v_str_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Str(I, S);
+end.
+== v_str_var.dpr(20) W1057 Implicit string cast from 'ShortString' to 'string'
+== v_str_var.dpr(20) W1036 Variable 'I' might not have been initialized
+
+### v_float_var_casts rtl
+@@ v_float_var_casts.dpr
+program v_float_var_casts;
+var
+  D: Double; Cu: Currency; Cm: Comp; E: Extended;
+begin
+  Currency(D) := 5;
+  Double(Cu) := 5;
+  Comp(D) := 5;
+  Double(Cm) := 5;
+  Extended(D) := 5;
+  Double(E) := 5;
+  Comp(Cu) := 5;
+  Currency(Cm) := 5;
+  Double(D) := 5;
+end.
+== v_float_var_casts.dpr(5) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(6) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(7) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(8) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(11) E2064 Left side cannot be assigned to
+== v_float_var_casts.dpr(12) E2064 Left side cannot be assigned to
+
+### v_float_var_cast_distinct rtl
+@@ v_float_var_cast_distinct.dpr
+program v_float_var_cast_distinct;
+type
+  TD = type Double;
+  TD2 = Double;
+var
+  D: Double; T: TD; T2: TD2;
+begin
+  TD(D) := 5;
+  Double(T) := 5;
+  TD2(D) := 5;
+  Double(T2) := 5;
+end.
+
+### v_unres_ancestor_intrinsics rtl
+@@ v_unres_ancestor_intrinsics.dpr
+program v_unres_ancestor_intrinsics;
+uses NoSuchUnitAnywhere;
+type
+  TMy = class(TNoSuchBase)
+    procedure Foo;
+  end;
+procedure TMy.Foo;
+var
+  B: Integer;
+begin
+  Read(B, 4);
+  Bounds := B;
+  Inc(Count);
+  P := @Handler;
+end;
+begin
+end.
+== v_unres_ancestor_intrinsics.dpr(2) F2613 Unit 'NoSuchUnitAnywhere' not found.
+
+### v_unres_later_unit rtl
+@@ v_unres_later_unit.dpr
+program v_unres_later_unit;
+uses System.SysUtils, NoSuchUnitAnywhere;
+const
+  K = 1;
+type
+  TA8 = array[0..7] of Byte;
+var
+  B: Integer; P: Pointer; S: string; A8: TA8; T: TextFile;
+begin
+  Inc(EmptyStr);
+  Inc(K);
+  Read(B, 4);
+  Readln(T, 5);
+  Str(B, PathDelim);
+  Byte(B) := 1;
+  P := Addr(K);
+  P := @K;
+  B := @B;
+  A8 := TA8(B);
+  B := Integer(S);
+  Write(T, 5);
+end.
+== v_unres_later_unit.dpr(2) F2613 Unit 'NoSuchUnitAnywhere' not found.
+
+### v_class_method_addr rtl
+@@ v_class_method_addr.dpr
+program v_class_method_addr;
+type
+  TC = class
+    procedure M;
+    class procedure CM;
+    class procedure SM; static;
+    class procedure CRun;
+    class procedure SRun; static;
+  end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+class procedure TC.SM; begin end;
+class procedure TC.CRun;
+var
+  P: Pointer;
+  procedure L;
+  begin
+    P := @CM;
+  end;
+begin
+  P := @CM;
+  P := @SM;
+  P := @TC.CM;
+  P := @Self.CM;
+  L;
+end;
+class procedure TC.SRun;
+var
+  P: Pointer;
+begin
+  P := @CM;
+  P := @SM;
+end;
+begin
+end.
+== v_class_method_addr.dpr(18) E2036 Variable required
+== v_class_method_addr.dpr(21) E2036 Variable required
+== v_class_method_addr.dpr(24) E2036 Variable required
+
+### v_record_static_addr rtl
+@@ v_record_static_addr.dpr
+program v_record_static_addr;
+type
+  TR = record
+    class procedure CM; static;
+    class procedure CRun; static;
+  end;
+class procedure TR.CM; begin end;
+class procedure TR.CRun;
+var
+  P: Pointer;
+begin
+  P := @CM;
+end;
+begin
+end.
+
+### v_write_w1036 rtl
+@@ v_write_w1036.dpr
+program v_write_w1036;
+procedure P;
+var I: Integer; F: file of Integer;
+begin
+  Write(F, I);
+end;
+procedure Q;
+var I: Integer; T: Text;
+begin
+  Write(T, I);
+end;
+procedure R;
+var I: Integer;
+begin
+  Writeln(I);
+end;
+begin
+  P; Q; R;
+end.
+== v_write_w1036.dpr(10) W1036 Variable 'I' might not have been initialized
+== v_write_w1036.dpr(15) W1036 Variable 'I' might not have been initialized
+
+### v_write_typed_var rtl
+@@ v_write_typed_var.dpr
+program v_write_typed_var;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, I);
+end.
+
+### v_write_typed_record rtl
+@@ v_write_typed_record.dpr
+program v_write_typed_record;
+type
+  TRec = record X: Integer; end;
+  TE = (ea, eb);
+var
+  FRec: file of TRec; FE: file of TE; R: TRec; E: TE;
+begin
+  R.X := 1; E := eb;
+  Write(FRec, R);
+  Write(FE, E);
+end.

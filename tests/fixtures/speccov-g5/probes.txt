@@ -19476,3 +19476,18 @@ begin
   N := I as Integer;
 end.
 == p.dpr(6) E2015 Operator not applicable to this operand type
+
+### c13_prop_inc_dec
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX write FX;
+  end;
+var A: TA;
+begin
+  Inc(A.X);
+  A.X := A.X + 1;
+end.
+== p.dpr(9) E2064 Left side cannot be assigned to

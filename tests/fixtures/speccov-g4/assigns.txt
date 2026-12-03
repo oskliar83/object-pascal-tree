@@ -1,0 +1,1480 @@
+; Spec coverage g4: @X, a [...] and an untyped U^ assigned to every kind of target -
+; E2010 / E2008 or none (spec 2.6.1, 10.1.1); the rows dcc64 37.0 printed, 2026-12-02.
+; Format as fixtures\stmtwarn\probes.txt; read by SpecCov_g4_Sema.
+### m_addr_Integer rtl
+@@ m_addr_Integer.dpr
+program m_addr_Integer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInteger := @I;
+end.
+== m_addr_Integer.dpr(9) E2010 Incompatible types: 'Integer' and 'Pointer'
+
+### m_addr_Int64 rtl
+@@ m_addr_Int64.dpr
+program m_addr_Int64;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInt64 := @I;
+end.
+== m_addr_Int64.dpr(9) E2010 Incompatible types: 'Int64' and 'Pointer'
+
+### m_addr_NativeInt rtl
+@@ m_addr_NativeInt.dpr
+program m_addr_NativeInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vNativeInt := @I;
+end.
+== m_addr_NativeInt.dpr(9) E2010 Incompatible types: 'Int64' and 'Pointer'
+
+### m_addr_Byte rtl
+@@ m_addr_Byte.dpr
+program m_addr_Byte;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vByte := @I;
+end.
+== m_addr_Byte.dpr(9) E2010 Incompatible types: 'Byte' and 'Pointer'
+
+### m_addr_Char rtl
+@@ m_addr_Char.dpr
+program m_addr_Char;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vChar := @I;
+end.
+== m_addr_Char.dpr(9) E2010 Incompatible types: 'Char' and 'Pointer'
+
+### m_addr_Boolean rtl
+@@ m_addr_Boolean.dpr
+program m_addr_Boolean;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vBoolean := @I;
+end.
+== m_addr_Boolean.dpr(9) E2010 Incompatible types: 'Boolean' and 'Pointer'
+
+### m_addr_TE rtl
+@@ m_addr_TE.dpr
+program m_addr_TE;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTE := @I;
+end.
+== m_addr_TE.dpr(9) E2010 Incompatible types: 'TE' and 'Pointer'
+
+### m_addr_Double rtl
+@@ m_addr_Double.dpr
+program m_addr_Double;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vDouble := @I;
+end.
+== m_addr_Double.dpr(9) E2010 Incompatible types: 'Double' and 'Pointer'
+
+### m_addr_Currency rtl
+@@ m_addr_Currency.dpr
+program m_addr_Currency;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vCurrency := @I;
+end.
+== m_addr_Currency.dpr(9) E2010 Incompatible types: 'Currency' and 'Pointer'
+
+### m_addr_string rtl
+@@ m_addr_string.dpr
+program m_addr_string;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vstring := @I;
+end.
+== m_addr_string.dpr(9) E2010 Incompatible types: 'string' and 'Pointer'
+
+### m_addr_AnsiString rtl
+@@ m_addr_AnsiString.dpr
+program m_addr_AnsiString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vAnsiString := @I;
+end.
+== m_addr_AnsiString.dpr(9) E2010 Incompatible types: 'AnsiString' and 'Pointer'
+
+### m_addr_ShortString rtl
+@@ m_addr_ShortString.dpr
+program m_addr_ShortString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vShortString := @I;
+end.
+== m_addr_ShortString.dpr(9) E2008 Incompatible types
+
+### m_addr_TS rtl
+@@ m_addr_TS.dpr
+program m_addr_TS;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTS := @I;
+end.
+== m_addr_TS.dpr(9) E2010 Incompatible types: 'TS' and 'Pointer'
+
+### m_addr_TR rtl
+@@ m_addr_TR.dpr
+program m_addr_TR;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTR := @I;
+end.
+== m_addr_TR.dpr(9) E2010 Incompatible types: 'TR' and 'Pointer'
+
+### m_addr_TC rtl
+@@ m_addr_TC.dpr
+program m_addr_TC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTC := @I;
+end.
+
+### m_addr_TCC rtl
+@@ m_addr_TCC.dpr
+program m_addr_TCC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTCC := @I;
+end.
+
+### m_addr_II rtl
+@@ m_addr_II.dpr
+program m_addr_II;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vII := @I;
+end.
+== m_addr_II.dpr(9) E2010 Incompatible types: 'II' and 'Pointer'
+
+### m_addr_Variant rtl
+@@ m_addr_Variant.dpr
+program m_addr_Variant;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vVariant := @I;
+end.
+== m_addr_Variant.dpr(9) E2010 Incompatible types: 'Variant' and 'Pointer'
+
+### m_addr_TDyn rtl
+@@ m_addr_TDyn.dpr
+program m_addr_TDyn;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTDyn := @I;
+end.
+== m_addr_TDyn.dpr(9) E2010 Incompatible types: 'TDyn' and 'Pointer'
+
+### m_addr_TSA rtl
+@@ m_addr_TSA.dpr
+program m_addr_TSA;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTSA := @I;
+end.
+== m_addr_TSA.dpr(9) E2010 Incompatible types: 'TSA' and 'Pointer'
+
+### m_addr_TProc rtl
+@@ m_addr_TProc.dpr
+program m_addr_TProc;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTProc := @I;
+end.
+
+### m_addr_TMeth rtl
+@@ m_addr_TMeth.dpr
+program m_addr_TMeth;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTMeth := @I;
+end.
+== m_addr_TMeth.dpr(9) E2010 Incompatible types: 'TMeth' and 'Pointer'
+
+### m_addr_TRef rtl
+@@ m_addr_TRef.dpr
+program m_addr_TRef;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTRef := @I;
+end.
+== m_addr_TRef.dpr(9) E2010 Incompatible types: 'TRef' and 'Pointer'
+
+### m_addr_PInt rtl
+@@ m_addr_PInt.dpr
+program m_addr_PInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPInt := @I;
+end.
+
+### m_addr_Pointer rtl
+@@ m_addr_Pointer.dpr
+program m_addr_Pointer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPointer := @I;
+end.
+
+### m_addr_PChar rtl
+@@ m_addr_PChar.dpr
+program m_addr_PChar;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPChar := @I;
+end.
+
+### m_set_Integer rtl
+@@ m_set_Integer.dpr
+program m_set_Integer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInteger := [1];
+end.
+== m_set_Integer.dpr(9) E2010 Incompatible types: 'Integer' and 'Set'
+
+### m_set_Int64 rtl
+@@ m_set_Int64.dpr
+program m_set_Int64;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInt64 := [1];
+end.
+== m_set_Int64.dpr(9) E2010 Incompatible types: 'Int64' and 'Set'
+
+### m_set_NativeInt rtl
+@@ m_set_NativeInt.dpr
+program m_set_NativeInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vNativeInt := [1];
+end.
+== m_set_NativeInt.dpr(9) E2010 Incompatible types: 'Int64' and 'Set'
+
+### m_set_Byte rtl
+@@ m_set_Byte.dpr
+program m_set_Byte;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vByte := [1];
+end.
+== m_set_Byte.dpr(9) E2010 Incompatible types: 'Byte' and 'Set'
+
+### m_set_Char rtl
+@@ m_set_Char.dpr
+program m_set_Char;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vChar := [1];
+end.
+== m_set_Char.dpr(9) E2010 Incompatible types: 'Char' and 'Set'
+
+### m_set_Boolean rtl
+@@ m_set_Boolean.dpr
+program m_set_Boolean;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vBoolean := [1];
+end.
+== m_set_Boolean.dpr(9) E2010 Incompatible types: 'Boolean' and 'Set'
+
+### m_set_TE rtl
+@@ m_set_TE.dpr
+program m_set_TE;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTE := [1];
+end.
+== m_set_TE.dpr(9) E2010 Incompatible types: 'TE' and 'Set'
+
+### m_set_Double rtl
+@@ m_set_Double.dpr
+program m_set_Double;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vDouble := [1];
+end.
+== m_set_Double.dpr(9) E2010 Incompatible types: 'Double' and 'Set'
+
+### m_set_Currency rtl
+@@ m_set_Currency.dpr
+program m_set_Currency;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vCurrency := [1];
+end.
+== m_set_Currency.dpr(9) E2010 Incompatible types: 'Currency' and 'Set'
+
+### m_set_string rtl
+@@ m_set_string.dpr
+program m_set_string;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vstring := [1];
+end.
+== m_set_string.dpr(9) E2010 Incompatible types: 'string' and 'Set'
+
+### m_set_AnsiString rtl
+@@ m_set_AnsiString.dpr
+program m_set_AnsiString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vAnsiString := [1];
+end.
+== m_set_AnsiString.dpr(9) E2010 Incompatible types: 'AnsiString' and 'Set'
+
+### m_set_ShortString rtl
+@@ m_set_ShortString.dpr
+program m_set_ShortString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vShortString := [1];
+end.
+== m_set_ShortString.dpr(9) E2008 Incompatible types
+
+### m_set_TS rtl
+@@ m_set_TS.dpr
+program m_set_TS;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTS := [1];
+end.
+
+### m_set_TR rtl
+@@ m_set_TR.dpr
+program m_set_TR;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTR := [1];
+end.
+== m_set_TR.dpr(9) E2010 Incompatible types: 'TR' and 'Set'
+
+### m_set_TC rtl
+@@ m_set_TC.dpr
+program m_set_TC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTC := [1];
+end.
+== m_set_TC.dpr(9) E2010 Incompatible types: 'TC' and 'Set'
+
+### m_set_TCC rtl
+@@ m_set_TCC.dpr
+program m_set_TCC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTCC := [1];
+end.
+== m_set_TCC.dpr(9) E2010 Incompatible types: 'TCC' and 'Set'
+
+### m_set_II rtl
+@@ m_set_II.dpr
+program m_set_II;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vII := [1];
+end.
+== m_set_II.dpr(9) E2010 Incompatible types: 'II' and 'Set'
+
+### m_set_Variant rtl
+@@ m_set_Variant.dpr
+program m_set_Variant;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vVariant := [1];
+end.
+== m_set_Variant.dpr(9) E2010 Incompatible types: 'Variant' and 'Set'
+
+### m_set_TDyn rtl
+@@ m_set_TDyn.dpr
+program m_set_TDyn;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTDyn := [1];
+end.
+
+### m_set_TSA rtl
+@@ m_set_TSA.dpr
+program m_set_TSA;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTSA := [1];
+end.
+== m_set_TSA.dpr(9) E2010 Incompatible types: 'TSA' and 'Set'
+
+### m_set_TProc rtl
+@@ m_set_TProc.dpr
+program m_set_TProc;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTProc := [1];
+end.
+== m_set_TProc.dpr(9) E2010 Incompatible types: 'TProc' and 'Set'
+
+### m_set_TMeth rtl
+@@ m_set_TMeth.dpr
+program m_set_TMeth;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTMeth := [1];
+end.
+== m_set_TMeth.dpr(9) E2010 Incompatible types: 'TMeth' and 'Set'
+
+### m_set_TRef rtl
+@@ m_set_TRef.dpr
+program m_set_TRef;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTRef := [1];
+end.
+== m_set_TRef.dpr(9) E2010 Incompatible types: 'TRef' and 'Set'
+
+### m_set_PInt rtl
+@@ m_set_PInt.dpr
+program m_set_PInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPInt := [1];
+end.
+== m_set_PInt.dpr(9) E2010 Incompatible types: 'PInt' and 'Set'
+
+### m_set_Pointer rtl
+@@ m_set_Pointer.dpr
+program m_set_Pointer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPointer := [1];
+end.
+== m_set_Pointer.dpr(9) E2010 Incompatible types: 'Pointer' and 'Set'
+
+### m_set_PChar rtl
+@@ m_set_PChar.dpr
+program m_set_PChar;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPChar := [1];
+end.
+== m_set_PChar.dpr(9) E2010 Incompatible types: 'PWideChar' and 'Set'
+
+### m_deref_Integer rtl
+@@ m_deref_Integer.dpr
+program m_deref_Integer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInteger := P^;
+end.
+== m_deref_Integer.dpr(9) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Int64 rtl
+@@ m_deref_Int64.dpr
+program m_deref_Int64;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInt64 := P^;
+end.
+== m_deref_Int64.dpr(9) E2010 Incompatible types: 'Int64' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_NativeInt rtl
+@@ m_deref_NativeInt.dpr
+program m_deref_NativeInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vNativeInt := P^;
+end.
+== m_deref_NativeInt.dpr(9) E2010 Incompatible types: 'Int64' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Byte rtl
+@@ m_deref_Byte.dpr
+program m_deref_Byte;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vByte := P^;
+end.
+== m_deref_Byte.dpr(9) E2010 Incompatible types: 'Byte' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Char rtl
+@@ m_deref_Char.dpr
+program m_deref_Char;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vChar := P^;
+end.
+== m_deref_Char.dpr(9) E2010 Incompatible types: 'Char' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Boolean rtl
+@@ m_deref_Boolean.dpr
+program m_deref_Boolean;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vBoolean := P^;
+end.
+== m_deref_Boolean.dpr(9) E2010 Incompatible types: 'Boolean' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TE rtl
+@@ m_deref_TE.dpr
+program m_deref_TE;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTE := P^;
+end.
+== m_deref_TE.dpr(9) E2010 Incompatible types: 'TE' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Double rtl
+@@ m_deref_Double.dpr
+program m_deref_Double;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vDouble := P^;
+end.
+== m_deref_Double.dpr(9) E2010 Incompatible types: 'Double' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Currency rtl
+@@ m_deref_Currency.dpr
+program m_deref_Currency;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vCurrency := P^;
+end.
+== m_deref_Currency.dpr(9) E2010 Incompatible types: 'Currency' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_string rtl
+@@ m_deref_string.dpr
+program m_deref_string;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vstring := P^;
+end.
+== m_deref_string.dpr(9) E2010 Incompatible types: 'string' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_AnsiString rtl
+@@ m_deref_AnsiString.dpr
+program m_deref_AnsiString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vAnsiString := P^;
+end.
+== m_deref_AnsiString.dpr(9) E2010 Incompatible types: 'AnsiString' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_ShortString rtl
+@@ m_deref_ShortString.dpr
+program m_deref_ShortString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vShortString := P^;
+end.
+== m_deref_ShortString.dpr(9) E2008 Incompatible types
+
+### m_deref_TS rtl
+@@ m_deref_TS.dpr
+program m_deref_TS;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTS := P^;
+end.
+== m_deref_TS.dpr(9) E2010 Incompatible types: 'TS' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TR rtl
+@@ m_deref_TR.dpr
+program m_deref_TR;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTR := P^;
+end.
+== m_deref_TR.dpr(9) E2010 Incompatible types: 'TR' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TC rtl
+@@ m_deref_TC.dpr
+program m_deref_TC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTC := P^;
+end.
+== m_deref_TC.dpr(9) E2010 Incompatible types: 'TC' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TCC rtl
+@@ m_deref_TCC.dpr
+program m_deref_TCC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTCC := P^;
+end.
+== m_deref_TCC.dpr(9) E2010 Incompatible types: 'TCC' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_II rtl
+@@ m_deref_II.dpr
+program m_deref_II;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vII := P^;
+end.
+== m_deref_II.dpr(9) E2010 Incompatible types: 'II' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Variant rtl
+@@ m_deref_Variant.dpr
+program m_deref_Variant;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vVariant := P^;
+end.
+== m_deref_Variant.dpr(9) E2010 Incompatible types: 'Variant' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TDyn rtl
+@@ m_deref_TDyn.dpr
+program m_deref_TDyn;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTDyn := P^;
+end.
+== m_deref_TDyn.dpr(9) E2010 Incompatible types: 'TDyn' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TSA rtl
+@@ m_deref_TSA.dpr
+program m_deref_TSA;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTSA := P^;
+end.
+== m_deref_TSA.dpr(9) E2010 Incompatible types: 'TSA' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TProc rtl
+@@ m_deref_TProc.dpr
+program m_deref_TProc;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTProc := P^;
+end.
+== m_deref_TProc.dpr(9) E2010 Incompatible types: 'TProc' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TMeth rtl
+@@ m_deref_TMeth.dpr
+program m_deref_TMeth;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTMeth := P^;
+end.
+== m_deref_TMeth.dpr(9) E2010 Incompatible types: 'TMeth' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_TRef rtl
+@@ m_deref_TRef.dpr
+program m_deref_TRef;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTRef := P^;
+end.
+== m_deref_TRef.dpr(9) E2010 Incompatible types: 'TRef' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_PInt rtl
+@@ m_deref_PInt.dpr
+program m_deref_PInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPInt := P^;
+end.
+== m_deref_PInt.dpr(9) E2010 Incompatible types: 'PInt' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_Pointer rtl
+@@ m_deref_Pointer.dpr
+program m_deref_Pointer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPointer := P^;
+end.
+== m_deref_Pointer.dpr(9) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+
+### m_deref_PChar rtl
+@@ m_deref_PChar.dpr
+program m_deref_PChar;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPChar := P^;
+end.
+== m_deref_PChar.dpr(9) E2010 Incompatible types: 'PWideChar' and 'procedure, untyped pointer or untyped parameter'
+
+### m_setE_Integer rtl
+@@ m_setE_Integer.dpr
+program m_setE_Integer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInteger := [ea];
+end.
+== m_setE_Integer.dpr(9) E2010 Incompatible types: 'Integer' and 'Set'
+
+### m_setE_Int64 rtl
+@@ m_setE_Int64.dpr
+program m_setE_Int64;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vInt64 := [ea];
+end.
+== m_setE_Int64.dpr(9) E2010 Incompatible types: 'Int64' and 'Set'
+
+### m_setE_NativeInt rtl
+@@ m_setE_NativeInt.dpr
+program m_setE_NativeInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vNativeInt := [ea];
+end.
+== m_setE_NativeInt.dpr(9) E2010 Incompatible types: 'Int64' and 'Set'
+
+### m_setE_Byte rtl
+@@ m_setE_Byte.dpr
+program m_setE_Byte;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vByte := [ea];
+end.
+== m_setE_Byte.dpr(9) E2010 Incompatible types: 'Byte' and 'Set'
+
+### m_setE_Char rtl
+@@ m_setE_Char.dpr
+program m_setE_Char;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vChar := [ea];
+end.
+== m_setE_Char.dpr(9) E2010 Incompatible types: 'Char' and 'Set'
+
+### m_setE_Boolean rtl
+@@ m_setE_Boolean.dpr
+program m_setE_Boolean;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vBoolean := [ea];
+end.
+== m_setE_Boolean.dpr(9) E2010 Incompatible types: 'Boolean' and 'Set'
+
+### m_setE_TE rtl
+@@ m_setE_TE.dpr
+program m_setE_TE;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTE := [ea];
+end.
+== m_setE_TE.dpr(9) E2010 Incompatible types: 'TE' and 'Set'
+
+### m_setE_Double rtl
+@@ m_setE_Double.dpr
+program m_setE_Double;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vDouble := [ea];
+end.
+== m_setE_Double.dpr(9) E2010 Incompatible types: 'Double' and 'Set'
+
+### m_setE_Currency rtl
+@@ m_setE_Currency.dpr
+program m_setE_Currency;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vCurrency := [ea];
+end.
+== m_setE_Currency.dpr(9) E2010 Incompatible types: 'Currency' and 'Set'
+
+### m_setE_string rtl
+@@ m_setE_string.dpr
+program m_setE_string;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vstring := [ea];
+end.
+== m_setE_string.dpr(9) E2010 Incompatible types: 'string' and 'Set'
+
+### m_setE_AnsiString rtl
+@@ m_setE_AnsiString.dpr
+program m_setE_AnsiString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vAnsiString := [ea];
+end.
+== m_setE_AnsiString.dpr(9) E2010 Incompatible types: 'AnsiString' and 'Set'
+
+### m_setE_ShortString rtl
+@@ m_setE_ShortString.dpr
+program m_setE_ShortString;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vShortString := [ea];
+end.
+== m_setE_ShortString.dpr(9) E2008 Incompatible types
+
+### m_setE_TR rtl
+@@ m_setE_TR.dpr
+program m_setE_TR;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTR := [ea];
+end.
+== m_setE_TR.dpr(9) E2010 Incompatible types: 'TR' and 'Set'
+
+### m_setE_TC rtl
+@@ m_setE_TC.dpr
+program m_setE_TC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTC := [ea];
+end.
+== m_setE_TC.dpr(9) E2010 Incompatible types: 'TC' and 'Set'
+
+### m_setE_TCC rtl
+@@ m_setE_TCC.dpr
+program m_setE_TCC;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTCC := [ea];
+end.
+== m_setE_TCC.dpr(9) E2010 Incompatible types: 'TCC' and 'Set'
+
+### m_setE_II rtl
+@@ m_setE_II.dpr
+program m_setE_II;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vII := [ea];
+end.
+== m_setE_II.dpr(9) E2010 Incompatible types: 'II' and 'Set'
+
+### m_setE_Variant rtl
+@@ m_setE_Variant.dpr
+program m_setE_Variant;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vVariant := [ea];
+end.
+== m_setE_Variant.dpr(9) E2010 Incompatible types: 'Variant' and 'Set'
+
+### m_setE_TSA rtl
+@@ m_setE_TSA.dpr
+program m_setE_TSA;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTSA := [ea];
+end.
+== m_setE_TSA.dpr(9) E2010 Incompatible types: 'TSA' and 'Set'
+
+### m_setE_TProc rtl
+@@ m_setE_TProc.dpr
+program m_setE_TProc;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTProc := [ea];
+end.
+== m_setE_TProc.dpr(9) E2010 Incompatible types: 'TProc' and 'Set'
+
+### m_setE_TMeth rtl
+@@ m_setE_TMeth.dpr
+program m_setE_TMeth;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTMeth := [ea];
+end.
+== m_setE_TMeth.dpr(9) E2010 Incompatible types: 'TMeth' and 'Set'
+
+### m_setE_TRef rtl
+@@ m_setE_TRef.dpr
+program m_setE_TRef;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vTRef := [ea];
+end.
+== m_setE_TRef.dpr(9) E2010 Incompatible types: 'TRef' and 'Set'
+
+### m_setE_PInt rtl
+@@ m_setE_PInt.dpr
+program m_setE_PInt;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPInt := [ea];
+end.
+== m_setE_PInt.dpr(9) E2010 Incompatible types: 'PInt' and 'Set'
+
+### m_setE_Pointer rtl
+@@ m_setE_Pointer.dpr
+program m_setE_Pointer;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPointer := [ea];
+end.
+== m_setE_Pointer.dpr(9) E2010 Incompatible types: 'Pointer' and 'Set'
+
+### m_setE_PChar rtl
+@@ m_setE_PChar.dpr
+program m_setE_PChar;
+type TE = (ea, eb); TR = record X: Integer; end; TC = class end; TCC = class of TC; TS = set of Byte;
+  TDyn = array of Integer; TSA = array[0..1] of Byte; TProc = procedure; TMeth = procedure of object; TRef = reference to procedure;
+  II = interface end; PInt = ^Integer;
+var I: Integer; P: Pointer; vInteger: Integer; vInt64: Int64; vNativeInt: NativeInt; vByte: Byte; vChar: Char; vBoolean: Boolean; vTE: TE;
+  vDouble: Double; vCurrency: Currency; vstring: string; vAnsiString: AnsiString; vShortString: ShortString; vTS: TS; vTR: TR; vTC: TC; vTCC: TCC;
+  vII: II; vVariant: Variant; vTDyn: TDyn; vTSA: TSA; vTProc: TProc; vTMeth: TMeth; vTRef: TRef; vPInt: PInt; vPointer: Pointer; vPChar: PChar;
+begin
+  vPChar := [ea];
+end.
+== m_setE_PChar.dpr(9) E2010 Incompatible types: 'PWideChar' and 'Set'
+
+### a_addr_typed_t_plus rtl -$T+
+@@ a_addr_typed_t_plus.dpr
+program a_addr_typed_t_plus;
+type
+  TProcP = procedure;
+  TCls = class of TObject;
+var
+  I: Integer;
+  PI: PInteger;
+  PP: TProcP;
+  P: Pointer;
+  O: TObject;
+  C: TClass;
+  CC: TCls;
+begin
+  PI := @I;
+  P := @I;
+  PP := @I;
+  O := @I;
+  C := @I;
+  CC := @I;
+end.
+== a_addr_typed_t_plus.dpr(16) E2010 Incompatible types: 'TProcP' and 'Pointer'
+== a_addr_typed_t_plus.dpr(17) E2010 Incompatible types: 'TObject' and 'Pointer'
+
+### a_addr_typed_t_minus rtl
+@@ a_addr_typed_t_minus.dpr
+program a_addr_typed_t_minus;
+type
+  TProcP = procedure;
+var
+  I: Integer;
+  PP: TProcP;
+  O: TObject;
+  C: TClass;
+begin
+  PP := @I;
+  O := @I;
+  C := @I;
+end.
+
+### a_addr_to_unicodestring rtl
+@@ a_addr_to_unicodestring.dpr
+program a_addr_to_unicodestring;
+var
+  U: UnicodeString;
+  S: string;
+  W: WideString;
+  I: Integer;
+begin
+  U := @I;
+  S := @I;
+  W := @I;
+end.
+== a_addr_to_unicodestring.dpr(8) E2010 Incompatible types: 'string' and 'Pointer'
+== a_addr_to_unicodestring.dpr(9) E2010 Incompatible types: 'string' and 'Pointer'
+== a_addr_to_unicodestring.dpr(10) E2010 Incompatible types: 'WideString' and 'Pointer'

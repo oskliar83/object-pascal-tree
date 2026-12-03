@@ -292,6 +292,15 @@ line lower, at the parser, and says so with the same number:
   for an integer target is dcc's (PasIntBounds, 2.6.1); a constant typed by
   a cast or an intrinsic (`B := Word(300)`) and a literal above High(Int64)
   are judged for W1012 alone - their E1012 is not reported.
+- `@X`, `[...]` and an untyped `U^` on the right of `:=` are judged by
+  their own rule (ValueVerdict, 2.6.1) at an assignment only - not at an
+  initialized declaration, an argument or `Exit(X)`; an anonymous target
+  type (`var P: procedure`), `@` of a routine or a procedural variable, a
+  record with an `Implicit` or `Explicit` operator, and a set target of
+  `[...]` (its elements against the set's base) get no verdict there, nor
+  does a target or an `@` operand whose binding is not sure (a `uses` unit
+  missing, the class's ancestry unknown). Under `{$T+}` an `@X` to a typed
+  pointer of another base is not judged here.
 
 ### 2.5.2 Hint directives (W1000-W1007)
 Reported at parity with dcc 37.0 over the probe set
@@ -573,10 +582,40 @@ unless it says otherwise:
 - *W1013*: a dynamic-array or class-reference target is not judged (dcc:
   E2010 for both).
 
-### 4.10 Casts between pointers and whole numbers (W1076, W1077, W1048)
+### 4.8 `@` of what is no variable (E2036)
+- a method reached through `with` (`with O do P := @M`) and an overloaded
+  method are not reported, nor a bare `@CM` inside a class method declared
+  `overload`; the binding must be sure (every `uses`
+  resolved, none by a guess at its leaf name, the class's ancestry known) -
+  of the operand and of `Addr`, `Read`, `Write`, `BlockWrite`, `Str`, `Inc`,
+  `Dec`, `Include` and `Exclude` alike.
 
-Implemented with the option on, all three off by default. Rows dcc says and
-PasTree does not:
+### 4.10 Type casts
+
+Value casts (E2089) and casts written to (E2064):
+- E2089 beyond a real to an ordinal is judged for a cast of a VARIABLE, a
+  field or a parameter declared with a named type (CheckCastKinds): a
+  constant, an expression or a function's result as the operand, a type
+  written in place (`S: set of Byte`), a procedural type, a Variant as the
+  target, a record with an `Explicit` or `Implicit` operator, an array of
+  characters and a generic parameter get no verdict.
+- a cast on the left of `:=` or in `Inc` is judged the same way
+  (CastNoVariable): over two scalar types of a variable declared with a
+  named type; a string, a record, an array or a set on either side is not
+  judged (dcc's E2089 for `Integer(R) := 1` of a record of another size is
+  not reported).
+- sizes are compared only where the layout is known whole: a type holding
+  `[Align(N)]` - on a record type, on a field, on an array type (which dcc
+  ignores) - and one holding `Real` (6 bytes under `{$REALCOMPATIBILITY
+  ON}`, which PasTree does not track) get no size verdict, nor does a cast
+  between `Real` and another real on the left of `:=`. Neither is
+  modelled by the layout walk itself: `SizeOf` of such a type, in a `$IF`
+  too, is the size without them.
+- a type or a variable whose binding is not sure (as 4.8) gets no verdict.
+
+Casts between pointers and whole numbers (W1076, W1077, W1048), implemented
+with the option on, all three off by default. Rows dcc says and PasTree does
+not:
 - an enumeration of a unit with no text (a `.dcu`) cast to or from a
   pointer for a 32-bit target: its size, which decides between W1076 and
   W1077, is its values' and `$Z`'s at its declaration.
@@ -1192,6 +1231,10 @@ dcc reports and PasTree does not, unless it says otherwise:
 
 ### 10.2.1 Typed, text, and untyped files
 - `=` of two files (E2008) is not judged.
+- `Write` to a typed file of what is no variable (E2036) is judged only for
+  an element of an integer, real or Boolean type or an enumeration, the
+  value's type the element's; `Read(F, 5)` of a typed file (E2008) is not
+  reported, nor `Str`'s W1057 beside its E2064.
 
 ## 11-classes.md
 
