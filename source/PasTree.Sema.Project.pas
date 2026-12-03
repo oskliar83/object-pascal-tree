@@ -1595,15 +1595,12 @@ type
     procedure EnterErrorSymbols(AModel: TPasSemaModel);
     procedure CutCascadeRows(AModel: TPasSemaModel);
     function UnknownAncestryX(const AX: TSemaXType): Boolean;
-    { Is the binding of the name N in unit AId one a "no variable" or a
-      cast verdict may rest on? See the body. }
+    { The sure-binding gates: the unit, the bare names, the unit and the
+      bare names together, the type chain. See the bodies. }
+    function UnitBindingSure(AId: Integer): Boolean;
+    function BareNamesSure(AId, N: Integer): Boolean;
     function NameBindingSure(AId, N: Integer): Boolean;
-    { Is a verdict on the type AX, as bound, sure past the unit's own
-      `uses`? See the body. }
     function TypeVerdictSureX(const AX: TSemaXType): Boolean;
-    { Is a verdict on the name N of unit AId sure past the unit's own
-      `uses`? See the body. }
-    function DeclNameSure(AId, N: Integer): Boolean;
     procedure EmitAt(AModel: TPasSemaModel; ANode: Integer;
       const ACode, AMsg: string; const ANote: string = '');
     { EmitAt at the visible token ATok instead of ANode's first: a verdict dcc
@@ -11419,39 +11416,144 @@ begin
   end;
 end;
 
-{ Is the binding of the name N in unit AId one a "no variable" or a cast
-  verdict may rest on?
-  Not where a `uses` unit is missing or was found by a guess at its leaf
-  name (a missing unit can hide the declaration, as for E2003 - one
-  listed AFTER the unit the name bound in too: `uses System.Classes,
-  NoSuch` and a System.Classes name), nor for a bare name in a method of
-  a struct whose ancestry has no source (an inherited member of that
-  ancestor - `Bounds := R` of a control - would bind to a global
-  routine). }
-function TPasSemaProject.NameBindingSure(AId, N: Integer): Boolean;
+{ The sure-binding gates. A verdict that rests on what a name binds is
+  refused where a declaration this analysis cannot see could bind that name
+  first (spec 3.3.2: the last unit of a `uses` clause wins; a missing unit
+  hides a declaration as it does for E2003, UndeclaredReported). One family
+  of three tests, each asked only at the point a row would be emitted, the
+  cheap unit test first:
+
+  UnitBindingSure(AId) - the unit: every `uses` unit of AId was found and
+    none by a guess at its last segment. A missing unit can declare the name
+    again wherever it stands in the clause - one listed AFTER the unit the
+    name bound in too (`uses System.Classes, NoSuch` and a System.Classes
+    name) - and dcc stops at it with F2613 and judges nothing after it.
+  BareNamesSure(AId, N) - the bare names of N: no name N holds (N itself,
+    the head of a qualified name, an operand of an operator, an argument; a
+    member's name after a dot binds through its base's type and is not
+    asked) is read inside a struct whose ancestry has no source
+    (UnknownAncestryX) - in a method's body (a nested routine and a literal
+    too) or in the struct's own declaration (a field's, a property's, a
+    parameter's type): an inherited member or nested type of that ancestor
+    would bind it first (`Bounds := R` of a control would bind a global
+    routine). N = NIL_NODE asks nothing.
+  TypeVerdictSureX(AX) - the type chain: every alias on the way from AX to
+    its definition is read in a unit that passes UnitBindingSure (a missing
+    unit there can hide what the alias names, at any depth), and a class,
+    interface or object at the end has an ancestry with a source.
+
+  NameBindingSure(AId, N) is the first two together: the gate of a verdict
+  on a name, an operand or an argument.
+
+  The coverage batches of 2026-12 each wrote this condition for their own
+  rules; this family is their union and replaces them:
+  - VerdictSure (the intrinsic-argument, statement and constant rules) and
+    NameBindingSure / BindingSure (the "no variable" and cast rules): the
+    unit test, and the struct test for N alone, when N was a bare name;
+  - OperandSure (the operand-class verdicts, inside OperandSolid): the unit
+    test, and the struct test for every bare name of the operand;
+  - DeclNameSure (the declaration rules, beside the unit test the pass asks
+    once): the struct test for the head of a qualified name, falling back
+    to the struct whose declaration holds the name;
+  - TypeVerdictSureX: unchanged.
+  BareNamesSure asks every bare name of N, with the declaration fallback, so
+  it refuses wherever any of the four did. }
+
+// The unit level of the sure-binding gates (see above).
+function TPasSemaProject.UnitBindingSure(AId: Integer): Boolean;
 var
   LM: TPasSemaModel;
-  LStruct: Integer;
 begin
   LM := FModels[AId];
   Result := LM.AllUsesResolved and not UsesLeafGuessed(LM);
-  if Result and (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind = nkIdent) then
-  begin
-    LStruct := StructSymOfNode(LM, N);
-    Result := (LStruct = NIL_SYM) or
-      not UnknownAncestryX(XPlain(AId, LStruct));
-  end;
 end;
 
-{ Is a verdict on the type AX - as bound, before CanonTypeX - sure? The gate
-  of the declaration rules (CheckDeclRules, the attribute checks) beside the
-  unit's own "every `uses` found, no leaf guessed", which answers for that
-  unit alone. Every alias on the way is read in a unit whose own `uses` all
-  resolved with no leaf guessed - a missing unit there can hide what the
-  alias names, at any depth, and dcc stops at that unit with F2613 and
-  judges nothing after it - and a class, interface or object at the end has
-  an ancestry with a source (UnknownAncestryX). A type with no definition
-  (a seeded one, a type parameter) is sure. }
+// The bare-name level of the sure-binding gates (see above).
+function TPasSemaProject.BareNamesSure(AId, N: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LDeclStruct, LLastStruct: Integer;
+  LDeclRead, LLastSure: Boolean;
+
+  // Is the struct ASym (NIL_SYM: none) one whose ancestry has a source?
+  // Asked once a struct: the names of one expression share it.
+  function StructSure(ASym: Integer): Boolean;
+  begin
+    if ASym = NIL_SYM then
+      Exit(True);
+    if ASym <> LLastStruct then
+    begin
+      LLastStruct := ASym;
+      LLastSure := not UnknownAncestryX(XPlain(AId, ASym));
+    end;
+    Result := LLastSure;
+  end;
+
+  // The struct whose declaration holds N (NIL_SYM: none) - a name there
+  // reads no method's scope (StructSymOfNode answers NIL_SYM). Climbed once,
+  // from N: the names below N share it.
+  function DeclStruct: Integer;
+  var
+    LUp: Integer;
+  begin
+    if not LDeclRead then
+    begin
+      LDeclRead := True;
+      LUp := LM.Tree.Nodes[N].Parent;
+      while (LUp <> NIL_NODE) and not (LM.Tree.Nodes[LUp].Kind in
+            [nkClassType, nkObjectType, nkRecordType, nkInterfaceType,
+             nkHelperType]) do
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      if LUp <> NIL_NODE then
+        LDeclStruct := LM.StructSymAtNode(LUp);
+    end;
+    Result := LDeclStruct;
+  end;
+
+  function Walk(A: Integer): Boolean;
+  var
+    LKid, LStruct: Integer;
+    LMember: Boolean;
+  begin
+    if LM.Tree.Nodes[A].Kind = nkIdent then
+    begin
+      LStruct := StructSymOfNode(LM, A);
+      if LStruct = NIL_SYM then
+        LStruct := DeclStruct;
+      if not StructSure(LStruct) then
+        Exit(False);
+    end;
+    LMember := LM.Tree.Nodes[A].Kind = nkMember;
+    LKid := LM.Tree.Nodes[A].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if (not LMember or (LKid = LM.Tree.Nodes[A].FirstChild)) and
+         not Walk(LKid) then
+        Exit(False);
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+    Result := True;
+  end;
+
+begin
+  if N = NIL_NODE then
+    Exit(True);
+  LM := FModels[AId];
+  LDeclStruct := NIL_SYM;
+  LDeclRead := False;
+  LLastStruct := NIL_SYM;
+  LLastSure := True;
+  Result := Walk(N);
+end;
+
+// The unit and the bare names together (see above).
+function TPasSemaProject.NameBindingSure(AId, N: Integer): Boolean;
+begin
+  Result := UnitBindingSure(AId) and BareNamesSure(AId, N);
+end;
+
+// The type-chain level of the sure-binding gates (see above). A type with
+// no definition (a seeded one, a type parameter) is sure.
 function TPasSemaProject.TypeVerdictSureX(const AX: TSemaXType): Boolean;
 var
   LCur: TSemaXType;
@@ -11464,9 +11566,9 @@ begin
   begin
     if not XValid(LCur) then
       Exit;
-    LDM := FModels[LCur.UnitId];
-    if not LDM.AllUsesResolved or UsesLeafGuessed(LDM) then
+    if not UnitBindingSure(LCur.UnitId) then
       Exit;
+    LDM := FModels[LCur.UnitId];
     LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
     if LDef = NIL_NODE then
       Exit(True);
@@ -11479,39 +11581,6 @@ begin
       Exit(True);
     end;
   end;
-end;
-
-{ Is a verdict on what the name N of unit AId binds sure past the unit's own
-  "every `uses` found, no leaf guessed"? Not for a name read inside a struct
-  whose ancestry has no source - in a method's body (a nested routine and a
-  literal too) or in the struct's own declaration (a field's, a property's,
-  a parameter's type): an inherited member or nested type of that ancestor
-  would bind it first. The gate VerdictSure / NameBindingSure of the
-  sibling passes, extended to the declaration. A qualified name (`A.B`)
-  is the binding of its head, read the same way. }
-function TPasSemaProject.DeclNameSure(AId, N: Integer): Boolean;
-var
-  LM: TPasSemaModel;
-  LStruct, LUp: Integer;
-begin
-  Result := True;
-  LM := FModels[AId];
-  while (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind in [nkMember,
-         nkTypeArgs]) do
-    N := LM.Tree.Nodes[N].FirstChild;
-  if (N = NIL_NODE) or (LM.Tree.Nodes[N].Kind <> nkIdent) then
-    Exit;
-  LStruct := StructSymOfNode(LM, N);
-  if LStruct = NIL_SYM then
-  begin
-    LUp := LM.Tree.Nodes[N].Parent;
-    while (LUp <> NIL_NODE) and not (LM.Tree.Nodes[LUp].Kind in [nkClassType,
-          nkObjectType, nkRecordType, nkInterfaceType, nkHelperType]) do
-      LUp := LM.Tree.Nodes[LUp].Parent;
-    if LUp <> NIL_NODE then
-      LStruct := LM.StructSymAtNode(LUp);
-  end;
-  Result := (LStruct = NIL_SYM) or not UnknownAncestryX(XPlain(AId, LStruct));
 end;
 
 { Does AX's ancestor chain reach a type this analysis cannot see?
@@ -14897,8 +14966,8 @@ begin
     // arguments not read (19.3.2; dcc64 37.0, 2026-12-02).
     var LCanonX := CanonTypeX(LAttrX);
     if (LKind = nkAttribute) and XValid(LCanonX) and
-       (LCanonX.Inst <> NIL_INST) and LM.AllUsesResolved and
-       not UsesLeafGuessed(LM) and DeclNameSure(AId, LRef) and
+       (LCanonX.Inst <> NIL_INST) and UnitBindingSure(AId) and
+       BareNamesSure(AId, LRef) and
        TypeVerdictSureX(LAttrX) then
     begin
       var LInst := InstanceRead(LCanonX.Inst);
@@ -15040,23 +15109,12 @@ var
     Result := TypeDefNodeOf(AX.UnitId, AX.Sym);
   end;
 
-  // The gate of this pass's type rules beside LResolved (TypeVerdictSureX).
-  function TypeSureX(const AX: TSemaXType): Boolean;
-  begin
-    Result := TypeVerdictSureX(AX);
-  end;
-
-  // The type written at N, bound surely: its name (DeclNameSure) and every
-  // alias to it (TypeSureX).
+  // The type written at N, bound surely: its names (BareNamesSure) and
+  // every alias to it (TypeVerdictSureX) - the unit is LResolved's.
   function TypeSureAt(N: Integer): Boolean;
   begin
-    Result := DeclNameSure(AId, N) and TypeSureX(ResolveTypeExpr(AId, N));
-  end;
-
-  // DeclNameSure over this unit.
-  function NameSure(N: Integer): Boolean;
-  begin
-    Result := DeclNameSure(AId, N);
+    Result := BareNamesSure(AId, N) and
+      TypeVerdictSureX(ResolveTypeExpr(AId, N));
   end;
 
   // A dispinterface (14.1.2): no interface for a class or an interface to
@@ -15503,13 +15561,13 @@ var
     declaration's list) - no class or interface for `[weak]`? So when no
     constraint makes it one: none, `record`, `unmanaged`, a lone
     `constructor`. A constraint that does not resolve to a known kind, or
-    not surely (TypeSureX), leaves it unjudged. }
+    not surely (TypeVerdictSureX), leaves it unjudged. }
   function TypeParamNotRef(const AX: TSemaXType): Boolean;
   var
     LCon: TSemaXType;
   begin
     for LCon in ConstraintsOfParamX(AX, False, True) do
-      if not TypeSureX(LCon) or
+      if not TypeVerdictSureX(LCon) or
          (XCatOf(CanonTypeX(LCon)) in [tcClass, tcInterface, tcUnknown]) then
         Exit(False);
     Result := True;
@@ -15546,7 +15604,8 @@ var
     // subrange, an array, a record - is no class or interface; a procedural type
     // written in place is E2584 too, but dcc's row stands on the next line,
     // so it is left. A type parameter is judged by its constraints
-    // (TypeParamNotRef). A named type only on a sure binding (TypeSureX).
+    // (TypeParamNotRef). A named type only on a sure binding
+    // (TypeVerdictSureX).
     case KindOf(LType) of
       nkEnumType, nkSetType, nkPointerType, nkSubrange, nkArrayType,
       nkRecordType: ;
@@ -15638,7 +15697,7 @@ var
     ancestor is one too (E2205). A dispinterface is no interface here and a
     type parameter neither a class nor an interface, whatever its
     constraint. Each row at its item; an item that does not resolve, or
-    resolves through a unit that misses one (TypeSureX), is not judged -
+    resolves through a unit that misses one (TypeVerdictSureX), is not judged -
     asked only where a row would stand (an E2208 needs both items sure). }
   procedure CheckHeritage(ADef: Integer);
   var
@@ -17174,16 +17233,16 @@ var
       LName := LM.Tree.Nodes[LName].FirstChild;
     if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) then
       Exit;
-    // Only on a sure binding: the pointer's name (NameSure), its type, and
-    // the object type with its whole ancestry (TypeSureX) - a member of an
-    // ancestor no source holds can be the one named (11.5).
-    if not NameSure(LPtr) then
+    // Only on a sure binding: the pointer's name (BareNamesSure), its type,
+    // and the object type with its whole ancestry (TypeVerdictSureX) - a
+    // member of an ancestor no source holds can be the one named (11.5).
+    if not BareNamesSure(AId, LPtr) then
       Exit;
     LObjX := WithTargetTypeX(AId, LPtr);
-    if not XValid(LObjX) or not TypeSureX(LObjX) then
+    if not XValid(LObjX) or not TypeVerdictSureX(LObjX) then
       Exit;
     LObjX := PointeeX(CanonTypeX(LObjX));
-    if not XValid(LObjX) or not TypeSureX(LObjX) then
+    if not XValid(LObjX) or not TypeVerdictSureX(LObjX) then
       Exit;
     LObjX := CanonTypeX(LObjX);
     var LDef := DefOf(LObjX, LDefM);
@@ -17335,13 +17394,13 @@ var
     end
     else if not LM.Tree.NodeTextEquals(LName, 'string') then
       Exit;
-    // On a sure binding only: the name (NameSure - an inherited nested type
-    // of an ancestor no source holds would be found first) and every alias
-    // to the type (TypeSureX).
-    if not NameSure(LArg) then
+    // On a sure binding only: the name (BareNamesSure - an inherited nested
+    // type of an ancestor no source holds would be found first) and every alias
+    // to the type (TypeVerdictSureX).
+    if not BareNamesSure(AId, LArg) then
       Exit;
     LX := ResolveTypeExpr(AId, LArg);
-    if not XValid(LX) or not TypeSureX(LX) then
+    if not XValid(LX) or not TypeVerdictSureX(LX) then
       Exit;
     LX := CanonTypeX(LX);
     if not XValid(LX) or (XCatOf(LX) <> tcString) then
@@ -17656,7 +17715,7 @@ var
                 Break;
               end;
               var LTX := WithTargetTypeX(AId, LTarget);
-              if not XValid(LTX) or not TypeSureX(LTX) then
+              if not XValid(LTX) or not TypeVerdictSureX(LTX) then
                 Exit;
               var LTMid, LTSym, LTCtx: Integer;
               if FindMemberX(AId, LTX, LM.Tree.NodeNameLower(N), LTMid,
@@ -17822,7 +17881,7 @@ var
   LNode: Integer;
 begin
   LM := FModels[AId];
-  LResolved := LM.AllUsesResolved and not UsesLeafGuessed(LM);
+  LResolved := UnitBindingSure(AId);
   LCtorStruct := NIL_SYM;
   LSelfRoutine := NIL_NODE;
   // 5.6: Break / Continue / Exit, told by what the cross pass bound - a used
@@ -42464,12 +42523,6 @@ var
       not Unreliable(AAssign, B, LX);
   end;
 
-  // NameBindingSure over this unit.
-  function BindingSure(N: Integer): Boolean;
-  begin
-    Result := NameBindingSure(AId, N);
-  end;
-
   function NamesNoVariable(AAssign, N: Integer): Boolean; forward;
 
   { 4.10: a cast written to - on the left of `:=`, or Inc's argument - is a
@@ -42498,14 +42551,14 @@ var
        (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
        not TargetSym(LHead, LTMid, LTSym) or
        not (FModels[LTMid].Symbols[LTSym].Kind in [skType, skBuiltinType]) or
-       not BindingSure(LHead) then
+       not NameBindingSure(AId, LHead) then
       Exit;
     if NamesNoVariable(AAssign, LArg) then
       Exit(True);
     if not (LM.Tree.Nodes[LArg].Kind in [nkIdent, nkMember]) or
        not TargetSym(LArg, LMid, LSym) or
        not (FModels[LMid].Symbols[LSym].Kind in [skVar, skField, skParam]) or
-       FModels[LMid].Demoted or not BindingSure(LArg) then
+       FModels[LMid].Demoted or not NameBindingSure(AId, LArg) then
       Exit;
     LTn := FModels[LMid].Symbols[LSym].TypeNode;
     if (LTn = NIL_NODE) or
@@ -42588,14 +42641,15 @@ var
             Result := TargetSym(LHead, LMid, LSym) and
               (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
               not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
-              not Unreliable(AAssign, N, GetX(N)) and BindingSure(LHead);
+              not Unreliable(AAssign, N, GetX(N)) and
+              NameBindingSure(AId, LHead);
         end;
       nkIdent, nkMember:
-        // The kind first: most targets are variables, and BindingSure reads
+        // The kind first: most targets are variables, and NameBindingSure reads
         // the enclosing struct's ancestry.
         if not IsTypeDesignator(N) and TargetSym(N, LMid, LSym) and
            (FModels[LMid].Symbols[LSym].Kind in [skRoutine, skEnumValue,
-             skProperty]) and BindingSure(N) then
+             skProperty]) and NameBindingSure(AId, N) then
           case FModels[LMid].Symbols[LSym].Kind of
             skRoutine:
               Result := not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
@@ -42749,27 +42803,6 @@ var
     end;
   end;
 
-  { Is a verdict that rests on what the name N (NIL_NODE: the unit alone)
-    binds sure? Not where a `uses` unit is missing or was found by its last
-    segment alone - a unit later in the clause can declare the name again
-    and hide the binding seen (a missing unit hides a declaration as it does
-    for E2003, UndeclaredReported) - nor for a bare name in a method of a
-    struct whose ancestry has no source (an inherited member would bind it).
-    The gate of the intrinsic-argument, statement and constant rules
-    (spec 3.3.2: the last unit of the clause wins). }
-  function VerdictSure(N: Integer): Boolean;
-  var
-    LStruct: Integer;
-  begin
-    Result := LM.AllUsesResolved and not UsesLeafGuessed(LM);
-    if Result and (N <> NIL_NODE) and (LM.Tree.Nodes[N].Kind = nkIdent) then
-    begin
-      LStruct := StructSymOfNode(LM, N);
-      Result := (LStruct = NIL_SYM) or
-        not UnknownAncestryX(XPlain(AId, LStruct));
-    end;
-  end;
-
   { 11.3.1, 15.2.1: an instance member of a class or a record named through
     the TYPE (`TC.F`, `TR.Y`, `TC.M`) - in a method of that type or of a
     descendant too: a field is E2096 Method identifier expected (in SizeOf,
@@ -42786,7 +42819,7 @@ var
     LDm: TPasSemaModel;
     LX: TSemaXType;
   begin
-    if not VerdictSure(ABase) or
+    if not NameBindingSure(AId, ABase) or
        not (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember, nkTypeArgs]) or
        not IsTypeDesignator(ABase) or not TargetSym(ANameNode, LMid, LSym) then
       Exit;
@@ -43685,7 +43718,7 @@ var
       // A target a missing unit or an unread ancestry may redeclare.
       if (ADst = NIL_NODE) or
          ((LM.Tree.Nodes[ADst].Kind in [nkIdent, nkMember]) and
-          not BindingSure(ADst)) then
+          not NameBindingSure(AId, ADst)) then
         Exit;
       LDc := CanonTypeX(ADstX);
       if not XValid(LDc) or OpenX(LDc) then
@@ -43721,7 +43754,7 @@ var
            (TargetSym(LOpd, LMid, LSym) and
             (FModels[LMid].Symbols[LSym].Kind = skRoutine)) or
            ((LM.Tree.Nodes[LOpd].Kind in [nkIdent, nkMember]) and
-            not BindingSure(LOpd)) then
+            not NameBindingSure(AId, LOpd)) then
           Exit;
         LOx := CanonTypeX(GetX(LOpd));
         if not XValid(LOx) or (XCatOf(LOx) = tcProc) then
@@ -48534,50 +48567,11 @@ var
           [XTypeText(LLX), XTypeText(LRX)]));
     end;
 
-    { Is every name of the operand ANode bound surely - the gate of the
-      operand-class verdicts (4.1.1, 4.1.2, 12.4.1)? Not where a `uses` unit
-      is missing or was found by its last segment alone (a unit later in the
-      clause may declare the name again; spec 3.3.2, the last unit wins - as
-      UndeclaredReported for E2003), nor for a name standing bare in a method
-      of a struct whose ancestry has no source (an inherited member would
-      bind it). A member's name binds through its base's type and is not
-      asked. Asked only of an operand that has a verdict. }
-    function OperandSure(ANode: Integer): Boolean;
-
-      function Walk(A: Integer): Boolean;
-      var
-        LKid, LStruct: Integer;
-        LMember: Boolean;
-      begin
-        if LM.Tree.Nodes[A].Kind = nkIdent then
-        begin
-          LStruct := StructSymOfNode(LM, A);
-          if (LStruct <> NIL_SYM) and
-             UnknownAncestryX(XPlain(AId, LStruct)) then
-            Exit(False);
-        end;
-        LMember := LM.Tree.Nodes[A].Kind = nkMember;
-        LKid := LM.Tree.Nodes[A].FirstChild;
-        while LKid <> NIL_NODE do
-        begin
-          if (not LMember or (LKid = LM.Tree.Nodes[A].FirstChild)) and
-             not Walk(LKid) then
-            Exit(False);
-          LKid := LM.Tree.Nodes[LKid].NextSibling;
-        end;
-        Result := True;
-      end;
-
-    begin
-      Result := LM.AllUsesResolved and not UsesLeafGuessed(LM) and
-        Walk(ANode);
-    end;
-
     { The refusals of an operand verdict beyond its type's class, the costly
       ones, asked once a pair has a verdict: a type name is no value (`TFoo
       + 1`, another rule's), a type read from an overload choice or a
       generic parameter is not sure (Unreliable), nor is an unsure binding
-      (OperandSure). AX: the type the class was read from (invalid for a
+      (NameBindingSure). AX: the type the class was read from (invalid for a
       literal or a set constructor). }
     function OperandSolid(AOp, ANode: Integer; const AX: TSemaXType): Boolean;
     var
@@ -48593,7 +48587,7 @@ var
         Exit;
       if XValid(AX) and Unreliable(AOp, ANode, AX) then
         Exit;
-      Result := OperandSure(LCore);
+      Result := NameBindingSure(AId, LCore);
     end;
 
     // An operator with a record operand (9.3.1): only the operand records'
@@ -48697,7 +48691,7 @@ var
       if not LUnary and (LOp <> tkIn) then   // `in` is E2015 (`S in R`)
       begin
         if ((XCatOf(LLc) = tcString) or (XCatOf(LRc) = tcString)) and
-           (not OperandSure(LL) or not OperandSure(LR)) then
+           (not NameBindingSure(AId, LL) or not NameBindingSure(AId, LR)) then
           Exit;
         if (XCatOf(LLc) = tcString) and not IsCharLiteralExpr(LM.Tree, LL) then
         begin
@@ -49349,7 +49343,7 @@ var
         end;
         if Unreliable(N, ANode, AX) then
           Exit;
-        Result := OperandSure(LCore2);
+        Result := NameBindingSure(AId, LCore2);
       end;
 
     begin
@@ -49409,13 +49403,13 @@ var
         Exit;
       if not (LCat in [tcClass, tcInterface]) then
       begin
-        if not OperandSure(LCore) then
+        if not NameBindingSure(AId, LCore) then
           Exit;
       end
       else if LRType or (LM.Tree.Nodes[LCore].Kind in [nkIntLit, nkRealLit,
          nkStrLit]) then
       begin
-        if not OperandSure(LCore) then
+        if not NameBindingSure(AId, LCore) then
           Exit;
       end
       else if not ValueSolid(LR, LRX) then
@@ -49487,7 +49481,7 @@ var
         end;
         if Unreliable(N, LBase, LX) then
           Exit;
-        Result := OperandSure(LCore);
+        Result := NameBindingSure(AId, LCore);
       end;
 
     begin
@@ -49888,7 +49882,7 @@ var
           Result := not IsAddrOfExpr(LM.Tree, ANode, LOpd);
         nkIdent, nkMember:
           Result := not IsTypeDesignator(ANode) and
-            TargetSym(ANode, LMid, LSym) and BindingSure(ANode) and
+            TargetSym(ANode, LMid, LSym) and NameBindingSure(AId, ANode) and
             ((FModels[LMid].Symbols[LSym].Kind = skEnumValue) or
              TrueConstSym(LMid, LSym));
       end;
@@ -50024,7 +50018,7 @@ var
         // A routine or a procedural variable in parentheses is a value.
         if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
            not IsTypeDesignator(LCore) and TargetSym(LCore, LMid, LSym) and
-           BindingSure(LCore) then
+           NameBindingSure(AId, LCore) then
           case FModels[LMid].Symbols[LSym].Kind of
             skRoutine:
               LBad := not Unreliable(AAt, LCore, GetX(LCore));
@@ -50067,13 +50061,13 @@ var
               LBad := (LBase <> NIL_NODE) and
                 (LM.Tree.Nodes[LBase].Kind in [nkIdent, nkMember]) and
                 not IsTypeDesignator(LBase) and
-                TargetSym(LBase, LMid, LSym) and BindingSure(LBase) and
+                TargetSym(LBase, LMid, LSym) and NameBindingSure(AId, LBase) and
                 (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
                 not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags);
             end;
           nkIdent, nkMember:
             if not IsTypeDesignator(LCore) and TargetSym(LCore, LMid, LSym) and
-               BindingSure(LCore) then
+               NameBindingSure(AId, LCore) then
               case FModels[LMid].Symbols[LSym].Kind of
                 skConst:
                   LBad := TrueConstSym(LMid, LSym);
@@ -50323,7 +50317,8 @@ var
     begin
       LArg := CallFirstArg(LM.Tree, N);
       if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
-         not VerdictSure(LArg) or InUntypedWith(N) or LM.HasDiagAt(LArg) then
+         not NameBindingSure(AId, LArg) or InUntypedWith(N) or
+         LM.HasDiagAt(LArg) then
         Exit;
       LValue := False;
       case LM.Tree.Nodes[LArg].Kind of
@@ -50415,7 +50410,8 @@ var
     begin
       LArg := CallFirstArg(LM.Tree, N);
       if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) or
-         not VerdictSure(LArg) or InUntypedWith(N) or LM.HasDiagAt(LArg) then
+         not NameBindingSure(AId, LArg) or InUntypedWith(N) or
+         LM.HasDiagAt(LArg) then
         Exit;
       LBad := False;
       case LM.Tree.Nodes[LArg].Kind of
@@ -50491,7 +50487,8 @@ var
       LSized: Boolean;
     begin
       LArg := CallFirstArg(LM.Tree, N);
-      if (LArg = NIL_NODE) or not VerdictSure(PeelParens(LM.Tree, LArg)) or
+      if (LArg = NIL_NODE) or
+         not NameBindingSure(AId, PeelParens(LM.Tree, LArg)) or
          InUntypedWith(N) or LM.HasDiagAt(LArg) or LM.HasDiagAt(N) then
         Exit;
       LSize := LM.Tree.Nodes[LArg].NextSibling;
@@ -50619,23 +50616,23 @@ var
       // The intrinsics' own checks rest on the head binding the intrinsic:
       // a missing unit, or an ancestor with no source, may declare a routine
       // of the name (`Read(B, 4)` in a method of a control). Asked of
-      // these names alone: BindingSure reads the struct's ancestry.
+      // these names alone: NameBindingSure reads the struct's ancestry.
       if (LName = 'write') or (LName = 'read') or (LName = 'readln') or
          (LName = 'blockwrite') or (LName = 'str') then
       begin
-        if BindingSure(LHead) then
+        if NameBindingSure(AId, LHead) then
           CheckFileValueArgs(N, LName);
       end
       else if LName = 'addr' then
       begin
-        if BindingSure(LHead) then
+        if NameBindingSure(AId, LHead) then
           CheckAddrOperand(N, CallFirstArg(LM.Tree, N));
       end;
       // The variable Inc, Dec, Include and Exclude write: no part of a
       // value, as an assignment's target (6.2.3: `Inc(X)` of a `const`
       // parameter or a constant is E2064).
       if ((LName = 'inc') or (LName = 'dec') or (LName = 'include') or
-         (LName = 'exclude')) and BindingSure(LHead) then
+         (LName = 'exclude')) and NameBindingSure(AId, LHead) then
       begin
         LArg := CallFirstArg(LM.Tree, N);
         // Of a type they take - Include / Exclude of no set, Inc of no
@@ -51414,7 +51411,7 @@ var
       LCore := PeelParens(LM.Tree, LM.Tree.Nodes[N].FirstChild);
       if (LCore = NIL_NODE) or not (LM.Tree.Nodes[LCore].Kind in [nkNilLit,
          nkIntLit, nkRealLit, nkStrLit, nkDeref, nkUnaryOp, nkBinaryOp,
-         nkIndex, nkIdent, nkMember]) or not VerdictSure(LCore) or
+         nkIndex, nkIdent, nkMember]) or not NameBindingSure(AId, LCore) or
          InUntypedWith(N) or LM.HasDiagAt(LCore) then
         Exit;
       case LM.Tree.Nodes[LCore].Kind of
@@ -51519,7 +51516,8 @@ var
           if LM.Tree.Nodes[N].FirstChild <> NIL_NODE then
             LCond := LM.Tree.Nodes[LM.Tree.Nodes[N].FirstChild].NextSibling;
       end;
-      if (LCond = NIL_NODE) or not VerdictSure(PeelParens(LM.Tree, LCond)) or
+      if (LCond = NIL_NODE) or
+         not NameBindingSure(AId, PeelParens(LM.Tree, LCond)) or
          InUntypedWith(N) or LM.HasDiagAt(LCond) or
          IsTypeDesignator(PeelParens(LM.Tree, LCond)) then
         Exit;
@@ -52237,7 +52235,7 @@ var
            LDef)) or InUntypedWith(AParen) or LM.HasDiagAt(LInner) then
         Exit;
       Result := True;
-      if VerdictSure(NIL_NODE) and AggrDimCount(LMid, LDef, 1, LWant) and
+      if UnitBindingSure(AId) and AggrDimCount(LMid, LDef, 1, LWant) and
          (LWant <> 1) then
         EmitAtToken(LM, AParen, LM.Tree.Nodes[AParen].LastToken, 'E2072',
           Format(SE2072_ElementCount, [1, LWant]));
@@ -52304,7 +52302,7 @@ var
                   not IsTypeDesignator(LVal) and
                   TargetSym(LVal, LMid, LSym) and
                   (FModels[LMid].Symbols[LSym].Kind in [skVar, skParam]) and
-                  VerdictSure(LVal) and not InUntypedWith(LVal) then
+                  NameBindingSure(AId, LVal) and not InUntypedWith(LVal) then
             Exit(True);
         end;
         LKid := LM.Tree.Nodes[LKid].NextSibling;
@@ -52435,7 +52433,7 @@ var
                (LDiag.VisIndex <= LM.Tree.Nodes[AAggr].LastToken + 1) then
               LFit := False;   // a list the parser rebuilt (`(0: 1; 1: 2)`)
           if LFit and (LCount > 0) and (LM.DiagCount = LBefore) and
-             VerdictSure(NIL_NODE) and
+             UnitBindingSure(AId) and
              not ((Length(LM.Tree.Source.FileNames) > 0) and
              TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0])) and
              AggrDimCount(ATMid, ATNode, ADims, LWant) and
@@ -52466,7 +52464,7 @@ var
       // and one variant part gives them from one branch - E2083 at the first
       // label out of place; a label bound to no field of the record's own
       // declaration ends the judgement.
-      LOrder := VerdictSure(NIL_NODE);
+      LOrder := UnitBindingSure(AId);
       LPrevDecl := NIL_NODE;
       LPrevPos := -1;
       LChild := LM.Tree.Nodes[AAggr].FirstChild;
@@ -52677,8 +52675,8 @@ var
       // (TypeVerdictSureX).
       function DefaultSure(AType: Integer): Boolean;
       begin
-        Result := LM.AllUsesResolved and not UsesLeafGuessed(LM) and
-          (AType <> NIL_NODE) and DeclNameSure(AId, AType) and
+        Result := UnitBindingSure(AId) and
+          (AType <> NIL_NODE) and BareNamesSure(AId, AType) and
           TypeVerdictSureX(ResolveTypeExprNested(AId, AType));
       end;
 
@@ -54272,11 +54270,12 @@ var
         else
           LBad := False;
         // The verdict rests on the type and the variable binding as they
-        // did: no missing unit, no unread ancestry (BindingSure) - asked
+        // did: no missing unit, no unread ancestry (NameBindingSure) - asked
         // last, as it reads the struct's ancestry.
         if LBad and not InUntypedWith(N) and not LM.HasDiagAt(N) and
-           BindingSure(AArg) and
-           BindingSure(PeelParens(LM.Tree, LM.Tree.Nodes[N].FirstChild)) then
+           NameBindingSure(AId, AArg) and
+           NameBindingSure(AId,
+             PeelParens(LM.Tree, LM.Tree.Nodes[N].FirstChild)) then
           EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast);
       end;
 
@@ -54430,7 +54429,7 @@ var
             // 4.11.2: a precision of no real - a Variant's too (its width
             // alone prints).
             if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) and
-               VerdictSure(LCore) then
+               NameBindingSure(AId, LCore) then
             begin
               LWidth := LM.Tree.Nodes[LM.Tree.Nodes[LArg].FirstChild].
                 NextSibling;
@@ -54442,7 +54441,7 @@ var
           end;
           // 4.11.2: a width or a precision that is no integer: E2008.
           if not LBad and (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) and
-             VerdictSure(NIL_NODE) then
+             UnitBindingSure(AId) then
           begin
             LWidth := LM.Tree.Nodes[LM.Tree.Nodes[LArg].FirstChild].NextSibling;
             while LWidth <> NIL_NODE do
@@ -54531,7 +54530,7 @@ var
            ((LCr = tcString) and (ParConvKindX(LRc) = cnkShortString) and
             (LCl in [tcInteger, tcFloat, tcBoolean, tcEnum])) then
         begin
-          if OperandSure(LL) and OperandSure(LR) then
+          if NameBindingSure(AId, LL) and NameBindingSure(AId, LR) then
             EmitAtToken(LM, N, LM.Tree.Nodes[N].Aux, 'E2008',
               SE2008_IncompatibleTypes);
           Exit;
@@ -54551,7 +54550,7 @@ var
           // Two scalars of different kinds, not two numbers: a Char with an
           // integer, a Boolean with a number or a Char, a Char with a real
           // (4.1.1) - where both operands bind surely.
-          if OperandSure(LL) and OperandSure(LR) then
+          if NameBindingSure(AId, LL) and NameBindingSure(AId, LR) then
             EmitAtToken(LM, N, LM.Tree.Nodes[N].Aux, 'E2008',
               SE2008_IncompatibleTypes);
         end
@@ -55887,7 +55886,7 @@ var
           Exit;
         LHi := LM.Tree.Nodes[LLo].NextSibling;
         if (LHi = NIL_NODE) or (LM.Tree.Nodes[LHi].NextSibling <> NIL_NODE) or
-           not VerdictSure(NIL_NODE) or InUntypedWith(N) then
+           not UnitBindingSure(AId) or InUntypedWith(N) then
           Exit;
         // Bounds of two types are E2010, not this.
         LXLo := GetX(LLo);
@@ -55938,7 +55937,8 @@ var
                 Exit(True);
             end
             else if (LM.Tree.Nodes[LVal].Kind in [nkIdent, nkMember]) and
-                    VerdictSure(LVal) and not IsTypeDesignator(LVal) and
+                    NameBindingSure(AId, LVal) and
+                    not IsTypeDesignator(LVal) and
                     TargetSym(LVal, LMid, LSym)
                     and (FModels[LMid].Symbols[LSym].Kind in [skVar, skParam])
                     and not InUntypedWith(LVal) and not LM.HasDiagAt(LVal) then
@@ -56055,7 +56055,8 @@ var
                 if IsAddrOfExpr(LM.Tree, LKid, LCount) or
                    (LM.Tree.Nodes[LKid].Kind = nkCall) and
                    (LM.Tree.Nodes[LM.Tree.Nodes[LKid].FirstChild].Kind =
-                     nkIdent) and VerdictSure(LM.Tree.Nodes[LKid].FirstChild) and
+                     nkIdent) and
+                   NameBindingSure(AId, LM.Tree.Nodes[LKid].FirstChild) and
                    TargetSym(LM.Tree.Nodes[LKid].FirstChild, LAMid, LASym) and
                    (sfBuiltin in FModels[LAMid].Symbols[LASym].Flags) and
                    (FModels[LAMid].Symbols[LASym].NameLower = 'addr') then

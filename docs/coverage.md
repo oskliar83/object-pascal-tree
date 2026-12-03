@@ -445,8 +445,10 @@ H2164 is reported at parity with dcc for the probed shapes
   that rests on a binding read through a unit missing one of its own
   `uses` at any depth (TypeVerdictSureX), nor on a name read in a struct
   - its methods or its declaration - whose ancestry has no source
-  (DeclNameSure). dcc stops at the missing unit (F2613); a row PasTree
-  could still prove is not given there.
+  (BareNamesSure). dcc stops at the missing unit (F2613); a row PasTree
+  could still prove is not given there. The same gate family - the unit,
+  the bare names, the type chain; TPasSemaProject.NameBindingSure and its
+  siblings - holds back every rule of the 2026-12 coverage batches.
 
 ## 04-expressions-operators.md
 
