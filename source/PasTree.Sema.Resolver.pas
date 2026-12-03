@@ -6080,7 +6080,8 @@ var
   LHits: TArray<Integer>;
   LCount, LIdx, LSym, LOwner, LCur, LFileId, LLine, LCol: Integer;
   LSeen: TDictionary<Integer, Boolean>;
-  LAny: Boolean;
+  LResultLit: TDictionary<Integer, Integer>;   // routine -> its first literal
+  LAny, LUnderWith: Boolean;
 begin
   LAny := False;
   for LIdx := 0 to High(FTree.Nodes) do
@@ -6094,12 +6095,55 @@ begin
   LHits := nil;
   LCount := 0;
   LSeen := TDictionary<Integer, Boolean>.Create;
+  LResultLit := TDictionary<Integer, Integer>.Create;
   try
     for LIdx := 0 to High(FTree.Nodes) do
     begin
       if (FTree.Nodes[LIdx].Kind <> nkIdent) or (LIdx > High(FModel.RefMap)) then
         Continue;
       LSym := FModel.RefMap[LIdx];
+      // The enclosing function's `Result` named in a procedure literal: the
+      // shadow the literal's scope declares for it (Collect, nkAnonMethod -
+      // no declaration, no type). Every one of the first such literal of the
+      // routine is a row, at the name; a later literal adds none (17.3.1,
+      // dcc64 37.0, 2026-12-02).
+      if (LSym <> NIL_SYM) and (FModel.Symbols[LSym].Kind = skVar) and
+         (FModel.Symbols[LSym].DeclNode = NIL_NODE) and
+         (FModel.Symbols[LSym].TypeNode = NIL_NODE) and
+         (FModel.Symbols[LSym].NameLower = 'result') then
+      begin
+        // Under `with` the name may be a target's member - one of a type
+        // whose ancestry has no source too: not judged.
+        LUnderWith := False;
+        LCur := FTree.Nodes[LIdx].Parent;
+        while (LCur <> NIL_NODE) and (KindOf(LCur) <> nkAnonMethod) do
+        begin
+          if KindOf(LCur) = nkWithStmt then
+            LUnderWith := True;
+          LCur := FTree.Nodes[LCur].Parent;
+        end;
+        if LUnderWith or (LCur = NIL_NODE) or not ReachesRoot(LIdx) then
+          Continue;
+        LOwner := FTree.Nodes[LCur].Parent;
+        while (LOwner <> NIL_NODE) and (KindOf(LOwner) <> nkRoutine) do
+        begin
+          if KindOf(LOwner) = nkWithStmt then
+            LUnderWith := True;
+          LOwner := FTree.Nodes[LOwner].Parent;
+        end;
+        if LUnderWith or (LOwner = NIL_NODE) then
+          Continue;
+        var LFirst: Integer;
+        if LResultLit.TryGetValue(LOwner, LFirst) then
+        begin
+          if LFirst <> LCur then
+            Continue;
+        end
+        else
+          LResultLit.Add(LOwner, LCur);
+        AppendHit(LHits, LCount, LIdx);
+        Continue;
+      end;
       if (LSym = NIL_SYM) or (FModel.Symbols[LSym].DeclNode = LIdx) or
          not (FModel.Symbols[LSym].Kind in [skParam, skRoutine]) or
          LSeen.ContainsKey(LSym) then
@@ -6117,6 +6161,7 @@ begin
       AppendHit(LHits, LCount, LIdx);
     end;
   finally
+    LResultLit.Free;
     LSeen.Free;
   end;
   SortHitsBySource(LHits, LCount);

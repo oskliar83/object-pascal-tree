@@ -1197,20 +1197,6 @@ end;
 begin end.
 =~ c622_pointer_vs_typed.dpr(26) E2033 Types of actual and formal var parameters must be identical: Pointer and Pointer
 
-### c625_default_two_names -H-
-@@ c625_default_two_names.dpr
-program c625_default_two_names;
-procedure P(A, B: Integer = 0); begin end;
-begin end.
-=~ c625_default_two_names.dpr(2) E2237 Parameter 'B' not allowed here due to default value
-
-### c625_default_two_names_const -H-
-@@ c625_default_two_names_const.dpr
-program c625_default_two_names_const;
-procedure P(const A, B: Integer = 0); begin end;
-begin end.
-=~ c625_default_two_names_const.dpr(2) E2237 Parameter 'B' not allowed here due to default value
-
 ### c625_default_pchar_string -H-
 @@ c625_default_pchar_string.dpr
 program c625_default_pchar_string;
@@ -1309,29 +1295,6 @@ begin
 end;
 begin end.
 =~ c632_overload_cross_scope_hides.dpr(7) E2010 Incompatible types: 'string' and 'Integer'
-
-### c64_inline_on_virtual -H-
-@@ c64_inline_on_virtual.dpr
-program c64_inline_on_virtual;
-type TC = class procedure M; virtual; inline; end;
-procedure TC.M; begin end;
-begin end.
-=~ c64_inline_on_virtual.dpr(2) E2425 Inline methods must not be virtual nor dynamic
-
-### c64_inline_open_array -H-
-@@ c64_inline_open_array.dpr
-program c64_inline_open_array;
-procedure P(A: array of Integer); inline; begin end;
-begin end.
-=~ c64_inline_open_array.dpr(2) E2439 Inline function must not have open array argument
-
-### c64_inline_ctor -H-
-@@ c64_inline_ctor.dpr
-program c64_inline_ctor;
-type TC = class constructor Create; inline; end;
-constructor TC.Create; begin end;
-begin end.
-=~ c64_inline_ctor.dpr(2) E2442 Inline directive not allowed in constructor or destructor
 
 ### c64_inline_asm -H-
 @@ c64_inline_asm.dpr
@@ -1444,3 +1407,11 @@ begin end.
 =~ c67_external_dependency.dpr(2) E2029 Declaration expected but string constant found
 =~ c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'
 
+
+### c625_default_two_names_var -H-
+@@ c625_default_two_names_var.dpr
+program c625_default_two_names_var;
+var V: Integer;
+procedure P(A, B: Integer = V); begin end;
+begin end.
+=~ c625_default_two_names_var.dpr(3) E2026 Constant expression expected

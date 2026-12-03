@@ -4,26 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### c2_int_uint64_toolarge rtl
-@@ M.dpr
-program M;
-var U: UInt64;
-begin
-  U := 18446744073709551616;
-end.
-=~ M.dpr(4) E2102 Integer constant too large
-!! M.dpr(4) H2077
-
-### c2_int_hex_toolarge rtl
-@@ M.dpr
-program M;
-var U: UInt64;
-begin
-  U := $1FFFFFFFFFFFFFFFF;
-end.
-=~ M.dpr(4) E2102 Integer constant too large
-!! M.dpr(4) H2077
-
 ### c2_bool_overload_ambiguous rtl
 @@ M.dpr
 program M;
@@ -106,14 +86,6 @@ type T1 = (x, y); T2 = (a = y);
 begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'T1'
-
-### c2_enum_explicit_over64 rtl
-@@ M.dpr
-program M;
-type TE = (a = $10000000000000000);
-begin
-end.
-=~ M.dpr(2) E2102 Integer constant too large
 
 ### c2_enum_inc_dec rtl
 @@ M.dpr

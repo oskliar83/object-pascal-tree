@@ -183,6 +183,10 @@ const
   // A raise operand or a handler type that is no class (instance), a raise
   // address that is no pointer (18.1.2, 18.3.1). Neither names anything.
   SE2021_ClassTypeRequired = 'E2021 Class type required';
+  // A heritage item, an `implements` type (12.1.1, 14.1.1, 14.4.1) and a
+  // helper's target (15.3.2) of the wrong kind.
+  SE2205_InterfaceTypeRequired = 'E2205 Interface type required';
+  SE2474_RecordTypeRequired = 'E2474 Record type required';
   SE2017_PointerTypeRequired = 'E2017 Pointer type required';
   // A nested routine as a plain procedural value (6.9).
   SE2094_LocalRoutineToProcVar =
@@ -303,6 +307,8 @@ const
   SE2192_ConstOpenArrayArg =
     'E2192 Constants cannot be used as open array arguments';
   // Default parameter values (6.2.5); the parameter's name.
+  SE2237_DefaultNotAllowed =
+    'E2237 Parameter ''%s'' not allowed here due to default value';
   SE2238_DefaultRequired = 'E2238 Default value required for ''%s''';
   SE2239_DefaultByValue =
     'E2239 Default parameter ''%s'' must be by-value or const';

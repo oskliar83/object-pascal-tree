@@ -2929,6 +2929,7 @@ program r06l_helper_errors;
 type TR = class end; TH = record helper for TR procedure P; end;
 begin
 end.
+== r06l_helper_errors.dpr(2) E2474 Record type required
 =~ r06l_helper_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TH.P'
 
 ### r07_ops_04

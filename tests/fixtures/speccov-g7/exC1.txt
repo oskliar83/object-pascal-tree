@@ -496,3 +496,195 @@ begin
 end.
 
 == p.dpr(4) E2657 Inconsistent indent characters
+
+### c_e2530_global codes=E2530,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+procedure PP<T>; begin end;
+begin
+end.
+
+== p.dpr(2) E2530 Type parameters not allowed on global procedure or function
+
+### c_e2530_global_fn codes=E2530,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+function FF<T>: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(2) E2530 Type parameters not allowed on global procedure or function
+
+### c_e2102_big_hex codes=E2102,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := $10000000000000000;
+end;
+begin
+end.
+
+== p.dpr(22) E2102 Integer constant too large
+
+### c_e2601_obj codes=E2601,E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+New(GPO, Nope1);
+end;
+begin
+end.
+
+== p.dpr(22) E2601 Procedure NEW needs constructor identifier of 'TObjX', but undeclared identifier 'Nope1' found
+
+### c_e2080_dispose codes=E2080,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+New(GPO, Init); Dispose(GPO, Init);
+end;
+begin
+end.
+
+== p.dpr(22) E2080 Procedure DISPOSE needs destructor
+
+### c_e2382_bare codes=E2382,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin Create; end;
+begin
+end.
+
+== p.dpr(5) E2382 Cannot call constructors using instance variables
+
+### c_e2382_bare_arg_ok codes=E2382,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+type TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin Create(1); end;
+begin
+end.
+
+== p.dpr(5) E2382 Cannot call constructors using instance variables
+
+### c_e2198_high_string codes=E2198,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := High(string);
+end;
+begin
+end.
+
+== p.dpr(22) E2198 High cannot be applied to a long string
+
+### c_e2198_high_ansistring codes=E2198,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Variants;
+type
+  TObjX = object constructor Init; constructor InitN(I: Integer); destructor Done; end;
+  PObjX = ^TObjX;
+  TRecX = record X: Integer; end;
+  PRecX = ^TRecX;
+  TSetX = set of (s1, s2);
+  TStatX = array[0..1] of Integer;
+  TEnX = (e1, e2);
+  TC = class constructor Create; overload; constructor Create(X: Integer); overload; procedure M; end;
+constructor TObjX.Init; begin end;
+constructor TObjX.InitN(I: Integer); begin end;
+destructor TObjX.Done; begin end;
+constructor TC.Create; begin end;
+constructor TC.Create(X: Integer); begin end;
+procedure TC.M; begin end;
+procedure OA(const A: array of const); begin end;
+var GI: Integer; GS: TSetX; GA: TStatX; GE: TEnX; GR: TRecX; GV: Variant; GPO: PObjX; GPR: PRecX; GStr: string;
+procedure P;
+begin
+GI := High(AnsiString);
+end;
+begin
+end.
+
+== p.dpr(22) E2198 High cannot be applied to a long string

@@ -12376,3 +12376,118 @@ begin
   I := P^;
 end.
 == M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### c2_int_uint64_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := 18446744073709551616;
+end.
+== M.dpr(4) E2102 Integer constant too large
+
+### c2_int_hex_toolarge rtl
+@@ M.dpr
+program M;
+var U: UInt64;
+begin
+  U := $1FFFFFFFFFFFFFFFF;
+end.
+== M.dpr(4) E2102 Integer constant too large
+
+### c2_enum_explicit_over64 rtl
+@@ M.dpr
+program M;
+type TE = (a = $10000000000000000);
+begin
+end.
+== M.dpr(2) E2102 Integer constant too large
+
+### c3_aggr_var_no_count rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..1] of Integer = (1, V, 3);
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_aggr_var_short_count rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..2] of Integer = (1, V);
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected
+
+### c3_aggr_count_then_var rtl
+@@ M.dpr
+program M;
+var V: Integer;
+const A: array[0..1, 0..1] of Integer = ((1, 2, 3),
+  (V, 1));
+begin
+end.
+== M.dpr(3) E2072 Number of elements (3) differs from declaration (2)
+== M.dpr(4) E2026 Constant expression expected
+
+### c3_aggr_order_skips_value rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: Integer;
+const C: R = (Y: 1; X: V);
+begin
+end.
+== M.dpr(4) E2083 Order of fields in record constant differs from declaration
+
+### c3_aggr_var_then_order rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: Integer;
+const C: R = (X: V; Y: 2; X: 3);
+begin
+end.
+== M.dpr(4) E2026 Constant expression expected
+== M.dpr(4) E2083 Order of fields in record constant differs from declaration
+
+### c3_aggr_order_then_var rtl
+@@ M.dpr
+program M;
+type R = record X, Y, Z: Integer; end;
+var V: Integer;
+const C: R = (Y: 1; X: 2;
+ Z: V);
+begin
+end.
+== M.dpr(4) E2083 Order of fields in record constant differs from declaration
+== M.dpr(5) E2026 Constant expression expected
+
+### c4_addr_refused_unary rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer;
+begin
+  P := @(-S);
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_addr_refused_unary_addr rtl
+@@ M.dpr
+program M;
+var S: string; P: Pointer;
+begin
+  P := Addr(-S);
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c4_addr_refused_binary rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer; P: Pointer;
+begin
+  P := @(S - I);
+end.
+== M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'

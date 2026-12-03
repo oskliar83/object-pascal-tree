@@ -3414,6 +3414,17 @@ begin
       AddEmptyAttr(Result);
     while not (CurKind in [tkRBracket, tkEndOfFile]) do
     begin
+      // An empty item before a comma - each of `[,]`, the middle of `[TA,,
+      // TB]` - is dropped with its W1074 too, at the comma (dcc64 37.0,
+      // 2026-12-01).
+      if CurKind = tkComma then
+      begin
+        AddEmptyAttr(Result);
+        Next;
+        if CurKind = tkRBracket then
+          AddEmptyAttr(Result);
+        Continue;
+      end;
       LAttr := FB.AddNode(nkAttribute, NIL_NODE, FPos);
       // A target before the attribute, `[Result: Tag] function F` - one
       // attribute's, not the group's (`[Tag, Result: Other]`, dcc64 37.0,
