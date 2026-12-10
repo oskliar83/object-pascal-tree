@@ -15481,23 +15481,25 @@ var
   { 14.1.1 / 16.3: what an interface body may not hold. }
   procedure CheckInterfaceBody(ADef: Integer);
   var
-    LC, LPrev: Integer;
+    LC: Integer;
+    LKind: TPasNodeKind;
+    LPrevRoutine: Boolean;   // the member before LC is a method
   begin
     LC := LM.Tree.Nodes[ADef].FirstChild;
-    LPrev := NIL_NODE;
+    LPrevRoutine := False;
     while LC <> NIL_NODE do
     begin
+      LKind := LM.Tree.Nodes[LC].Kind;
       // Right after a method the word is read as one more directive of it:
       // the parser's E2070 stands there (14.1.1), not these.
-      if (LPrev <> NIL_NODE) and (KindOf(LPrev) = nkRoutine) and
-         (KindOf(LC) in [nkVisibility, nkVarDecl]) then
+      if LPrevRoutine and (LKind in [nkVisibility, nkVarDecl]) then
       begin
-        LPrev := LC;
+        LPrevRoutine := False;
         LC := LM.Tree.Nodes[LC].NextSibling;
         Continue;
       end;
-      LPrev := LC;
-      case KindOf(LC) of
+      LPrevRoutine := LKind = nkRoutine;
+      case LKind of
         nkVisibility:
           EmitAt(LM, LC, 'E2210', Format('E2210 ''%s'' directive not ' +
             'allowed in in interface type', [LowerCase(LM.Tree.Source.
@@ -17376,8 +17378,9 @@ var
     (E2231, one per property, naming the first). }
   procedure CheckDispinterface(ADef: Integer);
   var
-    LC, LHer, LD, LTok: Integer;
+    LC, LHer, LD, LTok, LLen: Integer;
     LGuid: Boolean;
+    LText: PChar;
   begin
     LHer := NIL_NODE;
     LGuid := False;
@@ -17411,18 +17414,19 @@ var
             LD := LM.Tree.Nodes[LC].FirstChild;
             while LD <> NIL_NODE do
             begin
-              // The spec's word compared in place: a type library's
-              // properties are thousands, each with a `dispid`.
-              if KindOf(LD) = nkPropSpec then
+              // The spec's word compared in place, one slice: a type
+              // library's properties are thousands, each with a `dispid`.
+              if LM.Tree.Nodes[LD].Kind = nkPropSpec then
               begin
-                LTok := LM.Tree.Nodes[LD].FirstToken;
-                if LM.Tree.Source.VisibleTextEquals(LTok, 'read') then
+                LM.Tree.Source.VisibleSlice(LM.Tree.Nodes[LD].FirstToken,
+                  LText, LLen);
+                if SliceEqualsWord(LText, LLen, 'read') then
                 begin
                   EmitAt(LM, LD, 'E2231', 'E2231 ''read'' directive not ' +
                     'allowed in dispinterface type');
                   Break;
                 end;
-                if LM.Tree.Source.VisibleTextEquals(LTok, 'write') then
+                if SliceEqualsWord(LText, LLen, 'write') then
                 begin
                   EmitAt(LM, LD, 'E2231', 'E2231 ''write'' directive not ' +
                     'allowed in dispinterface type');
