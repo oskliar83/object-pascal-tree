@@ -38856,11 +38856,12 @@ var
 
     // Is the cast ACall to the type ATypeMid.ATypeSym no variable for a
     // `var` / `out` parameter (ByRefShapeRejects' note)? One between two
-    // scalars that changes the size (TypeSizeOf of the type and of its
-    // operand's), or a string's to a character pointer (a conversion); a
-    // size not known passes. AWidenOnly: an untyped `const` parameter's
-    // question - it takes a narrowing cast (`Byte(I)`) and refuses a widening
-    // one (`Integer(B)`: E2036; n8 Set L).
+    // scalars that changes the size (CastTypeSize of the type and of its
+    // operand's: this stage runs a unit per worker, and TypeSizeOf writes
+    // fields of the project), or a string's to a character pointer (a
+    // conversion); a size not known passes. AWidenOnly: an untyped `const`
+    // parameter's question - it takes a narrowing cast (`Byte(I)`) and
+    // refuses a widening one (`Integer(B)`: E2036; n8 Set L).
     function ByRefCastRejects(ACall, ATypeMid, ATypeSym: Integer;
       AWidenOnly: Boolean = False): Boolean;
     var
@@ -38890,8 +38891,8 @@ var
       // Dest: Pointer` - the n8 bigflat gate).
       Result := (XCatOf(LOpdX) in [tcInteger, tcFloat, tcChar, tcBoolean,
         tcEnum]) and (XCatOf(LCastX) in [tcInteger, tcFloat, tcChar,
-        tcBoolean, tcEnum]) and TypeSizeOf(LCastX.UnitId, LCastX.Sym, LTo) and
-        TypeSizeOf(LOpdX.UnitId, LOpdX.Sym, LFrom) and (LTo <> LFrom) and
+        tcBoolean, tcEnum]) and CastTypeSize(LCastX.UnitId, LCastX.Sym, LTo) and
+        CastTypeSize(LOpdX.UnitId, LOpdX.Sym, LFrom) and (LTo <> LFrom) and
         (not AWidenOnly or (LTo > LFrom));
     end;
 
@@ -43584,7 +43585,7 @@ var
         LC: TSemaXType;
       begin
         LC := CanonTypeX(AX);
-        if XValid(LC) and TypeSizeOf(LC.UnitId, LC.Sym, LSize) and
+        if XValid(LC) and CastTypeSize(LC.UnitId, LC.Sym, LSize) and
            (LSize = 8) then
           Result := 'Int64'
         else
@@ -46481,9 +46482,10 @@ var
     // the test then looks for one by name through every used unit - at
     // every `+` of the module (perf audit 2026-11).
     LDynMemo: TDictionary<TSemaXType, Boolean>;
-    // CastTypeSize's answers by type for CheckCastKinds (nil until the
-    // first; -1: no size): a record's size is a walk of its layout, asked
-    // again at every cast of it - `Int64Rec(X)` - in the module.
+    // CastTypeSize's answers by type for CheckCastKinds, CheckVarArgs'
+    // ScalarSize and the case labels' CutValue (nil until the first; -1: no
+    // size): a record's size is a walk of its layout, asked again at every
+    // cast of it - `Int64Rec(X)` - in the module.
     LCastSizeMemo: TDictionary<TSemaXType, Int64>;
     // XParamSyms' last answer and the routine it is of (ParamSymsMemo;
     // LParsSym NIL_SYM: none yet).
@@ -50914,7 +50916,7 @@ var
           Exit;
         LC := CanonTypeX(AX);
         Result := XValid(LC) and (XCatOf(LC) in [tcInteger, tcChar, tcEnum]) and
-          TypeSizeOf(LC.UnitId, LC.Sym, ABytes);
+          CastSizeMemo(LC.UnitId, LC.Sym, ABytes);
       end;
 
       { An intrinsic's value for an open array (6.2.6, dcc64 37.0,
@@ -55381,7 +55383,7 @@ var
         begin
           Result := False;
           if LWide or LInline or (XCatOf(CanonTypeX(LTagX)) <> tcInteger) or
-             not TypeSizeOf(CanonTypeX(LTagX).UnitId, CanonTypeX(LTagX).Sym,
+             not CastSizeMemo(CanonTypeX(LTagX).UnitId, CanonTypeX(LTagX).Sym,
                LSize) or not (LSize in [1, 2]) then
             Exit;
           LSpan := Int64(1) shl (8 * LSize);
