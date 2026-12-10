@@ -278,3 +278,244 @@ begin
 end;
 begin end.
 == c551_result_counter.dpr(25) W1037 FOR-Loop variable 'Result' may be undefined after loop
+
+### c564_l_begin_end_unit -H-
+@@ l_begin_end_unit.dpr
+program l_begin_end_unit;
+uses Ul_begin_end_unit;
+begin end.
+@@ Ul_begin_end_unit.pas
+unit Ul_begin_end_unit;
+interface
+implementation
+var G: Integer;
+label L;
+begin
+  G := 1;
+L:
+end.
+
+### c564_l_case_else -H-
+@@ l_case_else.dpr
+program l_case_else;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  case G of
+    1: L:
+  else
+  end;
+end.
+
+### c564_l_case_end -H-
+@@ l_case_end.dpr
+program l_case_end;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  case G of
+    1: G := 2;
+  else
+  L:
+  end;
+end.
+
+### c564_l_do -H-
+@@ l_do.dpr
+program l_do;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  while C do L:
+end.
+
+### c564_l_exc_end -H-
+@@ l_exc_end.dpr
+program l_exc_end;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  try
+  except
+    G := 1;
+  L:
+  end;
+end.
+
+### c564_l_except -H-
+@@ l_except.dpr
+program l_except;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  try
+    G := 1;
+  L:
+  except
+  end;
+end.
+
+### c564_l_finally -H-
+@@ l_finally.dpr
+program l_finally;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  try
+    G := 1;
+  L:
+  finally
+  end;
+end.
+
+### c564_l_init_end -H-
+@@ l_init_end.dpr
+program l_init_end;
+uses Ul_init_end;
+begin end.
+@@ Ul_init_end.pas
+unit Ul_init_end;
+interface
+implementation
+var G: Integer;
+label L;
+initialization
+  G := 1;
+L:
+end.
+
+### c564_l_init_fin -H-
+@@ l_init_fin.dpr
+program l_init_fin;
+uses Ul_init_fin;
+begin end.
+@@ Ul_init_fin.pas
+unit Ul_init_fin;
+interface
+implementation
+var G: Integer;
+label L;
+initialization
+  G := 1;
+L:
+finalization
+  G := 2;
+end.
+
+### c564_l_init_fin_goto -H-
+@@ l_init_fin_goto.dpr
+program l_init_fin_goto;
+uses Ul_init_fin_goto;
+begin end.
+@@ Ul_init_fin_goto.pas
+unit Ul_init_fin_goto;
+interface
+implementation
+var G: Integer;
+label L;
+initialization
+  goto L;
+  G := 1;
+L:
+finalization
+  G := 2;
+end.
+
+### c564_l_init_only -H-
+@@ l_init_only.dpr
+program l_init_only;
+uses Ul_init_only;
+begin end.
+@@ Ul_init_only.pas
+unit Ul_init_only;
+interface
+implementation
+var G: Integer;
+label L;
+initialization
+L:
+finalization
+end.
+
+### c564_l_on_do rtl -H-
+@@ l_on_do.dpr
+program l_on_do;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  try
+  except
+    on TObject do L:
+  end;
+end.
+
+### c564_l_prog_end -H-
+@@ l_prog_end.dpr
+program l_prog_end;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  G := 1;
+L:
+end.
+
+### c564_l_repeat -H-
+@@ l_repeat.dpr
+program l_repeat;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  repeat
+    G := 1;
+  L:
+  until C;
+end.
+
+### c564_l_routine -H-
+@@ l_routine.dpr
+program l_routine;
+var G: Integer = 0; C: Boolean = False;
+label L;
+procedure Q;
+label K;
+begin
+  G := 1;
+K:
+end;
+begin
+  Q;
+L:
+end.
+
+### c564_l_semi -H-
+@@ l_semi.dpr
+program l_semi;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  G := 1;
+L: ;
+end.
+
+### c564_l_then_else -H-
+@@ l_then_else.dpr
+program l_then_else;
+var G: Integer = 0; C: Boolean = False;
+label L;
+begin
+  if C then
+  L:
+  else
+    G := 1;
+end.
+
+### c564_l_two -H-
+@@ l_two.dpr
+program l_two;
+var G: Integer = 0; C: Boolean = False;
+label L;
+label M;
+begin
+  G := 1;
+L: M:
+end.

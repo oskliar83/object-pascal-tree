@@ -340,6 +340,7 @@ type
     function ParseArgList(ACall: Integer): Integer;
     // statements
     function ParseStatement: Integer;
+    function ParseLabelTarget: Integer;
     function ParseBlockUntil(ABlock: Integer;
       const ATerminators: array of TPasTokenKind): Integer;
     function ReattachElse(ALast, AElse: Integer): Boolean;
@@ -2941,6 +2942,18 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
+// The statement after a label's `:`. A label may stand last in an
+// initialization section, its statement the empty one before `finalization`
+// (5.6.4, dcc64 37.0) - the one section word a statement list ends at that
+// ParseStatement does not take as the end of a statement itself.
+function TPasParser.ParseLabelTarget: Integer;
+begin
+  if CurKind = tkFinalization then
+    Result := FB.AddNode(nkEmptyStmt, NIL_NODE, FPos)
+  else
+    Result := ParseStatement;
+end;
+
 function TPasParser.ParseStatement: Integer;
 var
   LNode, LExpr, LStart, LSpine: Integer;
@@ -3091,7 +3104,7 @@ begin
         FB.Adopt(LNode, FB.AddNode(nkIdent, NIL_NODE, FPos));
         Next; // label
         Next; // ':'
-        FB.Adopt(LNode, ParseStatement);
+        FB.Adopt(LNode, ParseLabelTarget);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
       end;
@@ -3102,7 +3115,7 @@ begin
         FB.Adopt(LNode, FB.AddNode(nkIntLit, NIL_NODE, FPos));   // F16
         Next;
         Next;
-        FB.Adopt(LNode, ParseStatement);
+        FB.Adopt(LNode, ParseLabelTarget);
         FB.SetLast(LNode, FPos - 1);
         Exit(LNode);
       end;

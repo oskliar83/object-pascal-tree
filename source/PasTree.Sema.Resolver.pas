@@ -6687,8 +6687,10 @@ type
   function OwnerOf(ANode: Integer): Integer;
   begin
     Result := ANode;
+    // A unit's finalization part is a block of its own: the implementation's
+    // labels are not declared there (1.1.2, dcc64 37.0).
     while (Result <> NIL_NODE) and
-          not (KindOf(Result) in [nkRoutine, nkAnonMethod]) do
+          not (KindOf(Result) in [nkRoutine, nkAnonMethod, nkFinalSec]) do
       Result := FTree.Nodes[Result].Parent;
   end;
 
@@ -6724,14 +6726,22 @@ type
     SetLength(LUsed, FModel.SymCount);
     for LSym := 0 to High(LFirst) do
       LFirst[LSym] := -1;
-    // The settings in the label's own block, the first by its position.
+    // The settings in the label's own block, the first by its position. One
+    // in a finalization part names no label of its block: E2003 (1.1.2).
     for LNode in ALabels do
     begin
       LName := FirstChild(LNode);
       LSym := LabelSym(LName);
-      if (LSym = NIL_SYM) or (OwnerOf(LNode) <>
-         OwnerOf(FModel.Symbols[LSym].DeclNode)) then
+      if LSym = NIL_SYM then
         Continue;
+      LDeclOwner := OwnerOf(LNode);
+      if LDeclOwner <> OwnerOf(FModel.Symbols[LSym].DeclNode) then
+      begin
+        if (LDeclOwner <> NIL_NODE) and (KindOf(LDeclOwner) = nkFinalSec) then
+          Report(LName, 'E2003', Format(SE2003_UndeclaredIdentifier,
+            [NodeText(LName)]));
+        Continue;
+      end;
       if (LFirst[LSym] < 0) or
          (FTree.Nodes[LNode].FirstToken < LFirst[LSym]) then
         LFirst[LSym] := FTree.Nodes[LNode].FirstToken;
