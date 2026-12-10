@@ -52707,7 +52707,12 @@ var
       E2239 for a `var` / `out` / `const [Ref]` one; E2026 for a dynamic
       array's that is not `nil`. A default (E2268's and E2026's too, not
       E2239's) makes each later parameter without one E2238, an untyped one
-      too. dcc64 37.0, 2026-11-20 (local/p P3-P5). }
+      too. dcc64 37.0, 2026-11-20 (local/p P3-P5). A type parameter's type
+      takes no default either (E2268), and a value that is no constant - a
+      variable, a typed constant, a call - is E2026 ahead of the mode and of
+      E2237; it counts for E2238 on one by-value name alone (dcc64 37.0,
+      2026-12-10). }
+    function CertainlyNotConst(ANode, ADepth: Integer): Boolean; forward;
     procedure CheckParamDefaults(N: Integer);
     var
       LParam, LChild, LName, LType, LDflt, LAttr, LCore: Integer;
@@ -52769,6 +52774,30 @@ var
         Result := UnitBindingSure(AId) and
           (AType <> NIL_NODE) and BareNamesSure(AId, AType) and
           TypeVerdictSureX(ResolveTypeExprNested(AId, AType));
+      end;
+
+      // A default ADflt that is certainly no constant dcc folds (6.2.5: a
+      // variable, a typed constant, a field, a call, `@V`, an operator over
+      // one) - asked of its bound names only once the row is due.
+      function NotConstDefault(ADflt: Integer): Boolean;
+      begin
+        Result := not IsConstArgX(AId, ADflt) and
+          CertainlyNotConst(ADflt, 0) and NameBindingSure(AId, ADflt);
+      end;
+
+      // The parameter's type is a type parameter of a generic around it
+      // (`procedure M(A: T = 1)`: E2268, whatever the constraint).
+      function TypeParamDefault(AType: Integer): Boolean;
+      var
+        LTX: TSemaXType;
+      begin
+        Result := False;
+        if (AType = NIL_NODE) or (LM.Tree.Nodes[AType].Kind <> nkIdent) then
+          Exit;
+        LTX := ResolveTypeExprNested(AId, AType);
+        Result := XValid(LTX) and
+          (FModels[LTX.UnitId].Symbols[LTX.Sym].Kind = skGenericParam) and
+          NameBindingSure(AId, AType);
       end;
 
       // The last name of the parameter group AParam.
@@ -52880,6 +52909,19 @@ var
             begin
               EmitAt(LM, LName, 'E2268', SE2268_NoDefaultForType);
               LSeen := True;
+            end
+            else if TypeParamDefault(LType) then
+            begin
+              EmitAt(LM, LName, 'E2268', SE2268_NoDefaultForType);
+              LSeen := True;
+            end
+            else if NotConstDefault(LDflt) then
+            begin
+              EmitAt(LM, LDflt, 'E2026', SE2026_ConstantExpected);
+              var LNames: Integer;
+              LastName(LParam, LNames);
+              if (LNames = 1) and not LByRef then
+                LSeen := True;
             end
             else if LByRef then
             begin

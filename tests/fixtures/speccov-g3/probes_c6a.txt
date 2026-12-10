@@ -1360,3 +1360,355 @@ program c625_default_two_names_const;
 procedure P(const A, B: Integer = 0); begin end;
 begin end.
 == c625_default_two_names_const.dpr(2) E2237 Parameter 'B' not allowed here due to default value
+
+### c625_dflt_addr -H-
+@@ c625_dflt_addr.dpr
+program c625_dflt_addr;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Pointer = @V); begin end;
+begin end.
+== c625_dflt_addr.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_after -H-
+@@ c625_dflt_after.dpr
+program c625_dflt_after;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer = V; B: Integer); begin end;
+begin end.
+== c625_dflt_after.dpr(3) E2026 Constant expression expected
+== c625_dflt_after.dpr(3) E2238 Default value required for 'B'
+
+### c625_dflt_class_var -H-
+@@ c625_dflt_class_var.dpr
+program c625_dflt_class_var;
+var V: Integer = 1; GS: string = 'a';
+type TK = class class var CV: Integer; end;
+procedure P(A: Integer = TK.CV); begin end;
+begin end.
+== c625_dflt_class_var.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_enum_var -H-
+@@ c625_dflt_enum_var.dpr
+program c625_dflt_enum_var;
+var V: Integer = 1; GS: string = 'a';
+type TE = (e1, e2);
+var E: TE = e1;
+procedure P(A: TE = E); begin end;
+begin end.
+== c625_dflt_enum_var.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_field -H-
+@@ c625_dflt_field.dpr
+program c625_dflt_field;
+var V: Integer = 1; GS: string = 'a';
+type TR = record F: Integer; end;
+var R: TR;
+procedure P(A: Integer = R.F); begin end;
+begin end.
+== c625_dflt_field.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_func -H-
+@@ c625_dflt_func.dpr
+program c625_dflt_func;
+var V: Integer = 1; GS: string = 'a';
+function F: Integer; begin Result := 1; end;
+procedure P(A: Integer = F); begin end;
+begin end.
+== c625_dflt_func.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_func_args -H-
+@@ c625_dflt_func_args.dpr
+program c625_dflt_func_args;
+var V: Integer = 1; GS: string = 'a';
+function F(X: Integer): Integer; begin Result := X; end;
+procedure P(A: Integer = F(1)); begin end;
+begin end.
+== c625_dflt_func_args.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_fwd_only -H-
+@@ c625_dflt_fwd_only.dpr
+program c625_dflt_fwd_only;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer = V); forward;
+procedure P(A: Integer); begin end;
+begin end.
+== c625_dflt_fwd_only.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_generic -H-
+@@ c625_dflt_generic.dpr
+program c625_dflt_generic;
+var V: Integer = 1; GS: string = 'a';
+type TG<T> = class procedure M(A: Integer = V); end;
+procedure TG<T>.M(A: Integer); begin end;
+begin end.
+== c625_dflt_generic.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_generic_t -H-
+@@ c625_dflt_generic_t.dpr
+program c625_dflt_generic_t;
+var V: Integer = 1; GS: string = 'a';
+type TG<T> = class procedure M(A: T = V); end;
+procedure TG<T>.M(A: T); begin end;
+begin end.
+== c625_dflt_generic_t.dpr(3) E2268 Parameters of this type cannot have default values
+
+### c625_dflt_generic_t_const -H-
+@@ c625_dflt_generic_t_const.dpr
+program c625_dflt_generic_t_const;
+type TG<T> = class procedure M(A: T = 1); end;
+procedure TG<T>.M(A: T); begin end;
+begin end.
+== c625_dflt_generic_t_const.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_dflt_generic_t_nil -H-
+@@ c625_dflt_generic_t_nil.dpr
+program c625_dflt_generic_t_nil;
+type TG<T: class> = class procedure M(A: T = nil); end;
+procedure TG<T>.M(A: T); begin end;
+begin end.
+== c625_dflt_generic_t_nil.dpr(2) E2268 Parameters of this type cannot have default values
+
+### c625_dflt_impl_only -H-
+@@ c625_dflt_impl_only.dpr
+program c625_dflt_impl_only;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer); forward;
+procedure P(A: Integer = V); begin end;
+begin end.
+== c625_dflt_impl_only.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_intrinsics -H-
+@@ c625_dflt_intrinsics.dpr
+program c625_dflt_intrinsics;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer = SizeOf(Integer); B: Integer = Ord('a'); C: Integer = High(Byte)); begin end;
+begin end.
+
+### c625_dflt_local -H-
+@@ c625_dflt_local.dpr
+program c625_dflt_local;
+var V: Integer = 1; GS: string = 'a';
+procedure Outer;
+var L: Integer;
+  procedure Inner(A: Integer = L); begin end;
+begin L := 1; Inner; end;
+begin Outer; end.
+== c625_dflt_local.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_method -H-
+@@ c625_dflt_method.dpr
+program c625_dflt_method;
+var V: Integer = 1; GS: string = 'a';
+type TC = class procedure M(A: Integer = V); end;
+procedure TC.M(A: Integer); begin end;
+begin end.
+== c625_dflt_method.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_method_impl -H-
+@@ c625_dflt_method_impl.dpr
+program c625_dflt_method_impl;
+var V: Integer = 1; GS: string = 'a';
+type TC = class procedure M(A: Integer); end;
+procedure TC.M(A: Integer = V); begin end;
+begin end.
+== c625_dflt_method_impl.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_names_after -H-
+@@ c625_dflt_names_after.dpr
+program c625_dflt_names_after;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A, B: Integer = V; C: Integer); begin end;
+begin end.
+== c625_dflt_names_after.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_nil rtl -H-
+@@ c625_dflt_nil.dpr
+program c625_dflt_nil;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: TObject = nil; B: Pointer = nil; C: PChar = nil); begin end;
+begin end.
+
+### c625_dflt_param -H-
+@@ c625_dflt_param.dpr
+program c625_dflt_param;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer; B: Integer = A); begin end;
+begin end.
+== c625_dflt_param.dpr(3) E2003 Undeclared identifier: 'A'
+
+### c625_dflt_proctype -H-
+@@ c625_dflt_proctype.dpr
+program c625_dflt_proctype;
+var V: Integer = 1; GS: string = 'a';
+type TP = procedure(A: Integer = V);
+begin end.
+== c625_dflt_proctype.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_real_var -H-
+@@ c625_dflt_real_var.dpr
+program c625_dflt_real_var;
+var V: Integer = 1; GS: string = 'a';
+var D: Double = 1;
+procedure P(A: Double = D); begin end;
+begin end.
+== c625_dflt_real_var.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_set_const -H-
+@@ c625_dflt_set_const.dpr
+program c625_dflt_set_const;
+var V: Integer = 1; GS: string = 'a';
+type TS = set of Byte;
+const S = [1, 2];
+procedure P(A: TS = S; B: TS = S + [3]); begin end;
+begin end.
+
+### c625_dflt_str_const -H-
+@@ c625_dflt_str_const.dpr
+program c625_dflt_str_const;
+var V: Integer = 1; GS: string = 'a';
+const K = 'ab';
+procedure P(A: string = K; B: string = K + 'c'; C: Integer = Length(K)); begin end;
+begin end.
+
+### c625_dflt_str_var -H-
+@@ c625_dflt_str_var.dpr
+program c625_dflt_str_var;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: string = GS); begin end;
+begin end.
+== c625_dflt_str_var.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_two_names_var -H-
+@@ c625_dflt_two_names_var.dpr
+program c625_dflt_two_names_var;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A, B: Integer = V); begin end;
+begin end.
+== c625_dflt_two_names_var.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_typed -H-
+@@ c625_dflt_typed.dpr
+program c625_dflt_typed;
+var V: Integer = 1; GS: string = 'a';
+const TC: Integer = 1;
+procedure P(A: Integer = TC); begin end;
+begin end.
+== c625_dflt_typed.dpr(4) E2026 Constant expression expected
+
+### c625_dflt_typed_j -H-
+@@ c625_dflt_typed_j.dpr
+program c625_dflt_typed_j;
+{$J+}
+var V: Integer = 1; GS: string = 'a';
+const TC: Integer = 1;
+procedure P(A: Integer = TC); begin end;
+begin end.
+== c625_dflt_typed_j.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_typed_jm -H-
+@@ c625_dflt_typed_jm.dpr
+program c625_dflt_typed_jm;
+{$J-}
+var V: Integer = 1; GS: string = 'a';
+const TC: Integer = 1;
+procedure P(A: Integer = TC); begin end;
+begin end.
+== c625_dflt_typed_jm.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_typed_set -H-
+@@ c625_dflt_typed_set.dpr
+program c625_dflt_typed_set;
+var V: Integer = 1; GS: string = 'a';
+type TS = set of Byte;
+const TSC: TS = [1];
+procedure P(A: TS = TSC); begin end;
+begin end.
+== c625_dflt_typed_set.dpr(5) E2026 Constant expression expected
+
+### c625_dflt_var -H-
+@@ c625_dflt_var.dpr
+program c625_dflt_var;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer = V); begin end;
+begin end.
+== c625_dflt_var.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_byref -H-
+@@ c625_dflt_var_byref.dpr
+program c625_dflt_var_byref;
+var V: Integer = 1; GS: string = 'a';
+procedure P(var A: Integer = V); begin end;
+begin end.
+== c625_dflt_var_byref.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_byref_after -H-
+@@ c625_dflt_var_byref_after.dpr
+program c625_dflt_var_byref_after;
+var V: Integer = 1;
+procedure P(var A: Integer = V; B: Integer); begin end;
+begin end.
+== c625_dflt_var_byref_after.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_byref_names -H-
+@@ c625_dflt_var_byref_names.dpr
+program c625_dflt_var_byref_names;
+var V: Integer = 1;
+procedure P(var A, B: Integer = V); begin end;
+begin end.
+== c625_dflt_var_byref_names.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_const_param -H-
+@@ c625_dflt_var_const_param.dpr
+program c625_dflt_var_const_param;
+var V: Integer = 1; GS: string = 'a';
+procedure P(const A: Integer = V); begin end;
+begin end.
+== c625_dflt_var_const_param.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_expr -H-
+@@ c625_dflt_var_expr.dpr
+program c625_dflt_var_expr;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: Integer = V + 1); begin end;
+begin end.
+== c625_dflt_var_expr.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_mismatch -H-
+@@ c625_dflt_var_mismatch.dpr
+program c625_dflt_var_mismatch;
+var V: Integer = 1; GS: string = 'a';
+procedure P(A: string = V); begin end;
+begin end.
+== c625_dflt_var_mismatch.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_obj rtl -H-
+@@ c625_dflt_var_obj.dpr
+program c625_dflt_var_obj;
+var O: TObject = nil;
+procedure P(A: TObject = O); begin end;
+begin end.
+== c625_dflt_var_obj.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_pchar -H-
+@@ c625_dflt_var_pchar.dpr
+program c625_dflt_var_pchar;
+var PC: PChar = nil;
+procedure P(A: PChar = PC); begin end;
+begin end.
+== c625_dflt_var_pchar.dpr(3) E2026 Constant expression expected
+
+### c625_dflt_var_variant -H-
+@@ c625_dflt_var_variant.dpr
+program c625_dflt_var_variant;
+var V: Integer = 1;
+procedure P(A: Variant = V); begin end;
+begin end.
+== c625_dflt_var_variant.dpr(3) E2268 Parameters of this type cannot have default values
+
+### c625_default_nonconst -H-
+@@ c625_default_nonconst.dpr
+program c625_default_nonconst;
+var G: Integer;
+procedure P(A: Integer = G); begin end;
+begin end.
+== c625_default_nonconst.dpr(3) E2026 Constant expression expected
