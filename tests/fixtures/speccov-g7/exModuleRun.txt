@@ -1,0 +1,50 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them
+; A property's accessors read in a unit whose text a module run has released
+; (spec 13.1.1): every probe here also goes through ModuleRunDiff, which
+; demotes System.SysUtils, System.Classes and u.pas before the module run.
+
+### m_e2129_e2130_demoted codes=E2129,E2130 rtl
+@@ p.dpr
+program p;
+uses System.SysUtils, System.Classes, u;
+var S: string; L: TStringList; B: TBase; D: TDer; I: Integer;
+begin
+  S.Length := 5;
+  S.Chars[1] := 'a';
+  L := nil;
+  L.Count := 1;
+  B := nil;
+  D := nil;
+  B.RO := 1;
+  D.RO := 2;
+  D.RW := 3;
+  I := B.WO;
+  I := B.RW + D.RW + B.RO;
+  B.RW := I;
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TBase = class
+  private
+    FI: Integer;
+  public
+    property RO: Integer read FI;
+    property WO: Integer write FI;
+    property RW: Integer read FI write FI;
+  end;
+  TDer = class(TBase)
+  public
+    property RO;
+    property RW;
+  end;
+implementation
+end.
+
+== p.dpr(5) E2129 Cannot assign to a read-only property
+== p.dpr(6) E2129 Cannot assign to a read-only property
+== p.dpr(8) E2129 Cannot assign to a read-only property
+== p.dpr(11) E2129 Cannot assign to a read-only property
+== p.dpr(12) E2129 Cannot assign to a read-only property
+== p.dpr(14) E2130 Cannot read a write-only property

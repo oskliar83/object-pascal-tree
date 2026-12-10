@@ -38856,11 +38856,12 @@ var
 
     // Is the cast ACall to the type ATypeMid.ATypeSym no variable for a
     // `var` / `out` parameter (ByRefShapeRejects' note)? One between two
-    // scalars that changes the size (TypeSizeOf of the type and of its
-    // operand's), or a string's to a character pointer (a conversion); a
-    // size not known passes. AWidenOnly: an untyped `const` parameter's
-    // question - it takes a narrowing cast (`Byte(I)`) and refuses a widening
-    // one (`Integer(B)`: E2036; n8 Set L).
+    // scalars that changes the size (CastTypeSize of the type and of its
+    // operand's: this stage runs a unit per worker, and TypeSizeOf writes
+    // fields of the project), or a string's to a character pointer (a
+    // conversion); a size not known passes. AWidenOnly: an untyped `const`
+    // parameter's question - it takes a narrowing cast (`Byte(I)`) and
+    // refuses a widening one (`Integer(B)`: E2036; n8 Set L).
     function ByRefCastRejects(ACall, ATypeMid, ATypeSym: Integer;
       AWidenOnly: Boolean = False): Boolean;
     var
@@ -38890,8 +38891,8 @@ var
       // Dest: Pointer` - the n8 bigflat gate).
       Result := (XCatOf(LOpdX) in [tcInteger, tcFloat, tcChar, tcBoolean,
         tcEnum]) and (XCatOf(LCastX) in [tcInteger, tcFloat, tcChar,
-        tcBoolean, tcEnum]) and TypeSizeOf(LCastX.UnitId, LCastX.Sym, LTo) and
-        TypeSizeOf(LOpdX.UnitId, LOpdX.Sym, LFrom) and (LTo <> LFrom) and
+        tcBoolean, tcEnum]) and CastTypeSize(LCastX.UnitId, LCastX.Sym, LTo) and
+        CastTypeSize(LOpdX.UnitId, LOpdX.Sym, LFrom) and (LTo <> LFrom) and
         (not AWidenOnly or (LTo > LFrom));
     end;
 
@@ -43584,7 +43585,7 @@ var
         LC: TSemaXType;
       begin
         LC := CanonTypeX(AX);
-        if XValid(LC) and TypeSizeOf(LC.UnitId, LC.Sym, LSize) and
+        if XValid(LC) and CastTypeSize(LC.UnitId, LC.Sym, LSize) and
            (LSize = 8) then
           Result := 'Int64'
         else
@@ -46481,9 +46482,10 @@ var
     // the test then looks for one by name through every used unit - at
     // every `+` of the module (perf audit 2026-11).
     LDynMemo: TDictionary<TSemaXType, Boolean>;
-    // CastTypeSize's answers by type for CheckCastKinds (nil until the
-    // first; -1: no size): a record's size is a walk of its layout, asked
-    // again at every cast of it - `Int64Rec(X)` - in the module.
+    // CastTypeSize's answers by type for CheckCastKinds, CheckVarArgs'
+    // ScalarSize and the case labels' CutValue (nil until the first; -1: no
+    // size): a record's size is a walk of its layout, asked again at every
+    // cast of it - `Int64Rec(X)` - in the module.
     LCastSizeMemo: TDictionary<TSemaXType, Int64>;
     // XParamSyms' last answer and the routine it is of (ParamSymsMemo;
     // LParsSym NIL_SYM: none yet).
@@ -51030,7 +51032,7 @@ var
           Exit;
         LC := CanonTypeX(AX);
         Result := XValid(LC) and (XCatOf(LC) in [tcInteger, tcChar, tcEnum]) and
-          TypeSizeOf(LC.UnitId, LC.Sym, ABytes);
+          CastSizeMemo(LC.UnitId, LC.Sym, ABytes);
       end;
 
       { An intrinsic's value for an open array (6.2.6, dcc64 37.0,
@@ -51918,24 +51920,25 @@ var
       (13.1.1)? Its declaration's specifier, or - for a redeclaration
       without a type - the nearest declaration up the chain that names one
       (PropertyRedeclPrev). Answers True - no verdict - where it cannot tell:
-      a unit whose text is released, a chain it cannot follow, a
-      dispinterface's (`readonly` / `writeonly` / `dispid`), an
-      `implements` delegation. }
+      a chain it cannot follow, a dispinterface's (`readonly` / `writeonly`
+      / `dispid`), an `implements` delegation. The specifiers are read off
+      the symbol (sfReadSpec / sfWriteSpec, stamped by Phase 1), so a unit
+      whose text is released - a module run's closure - answers as in a
+      full run. }
     function PropertyHasAccessor(AMid, ASym: Integer; AWrite: Boolean):
       Boolean;
     var
       LDm: TPasSemaModel;
-      LDecl, LSpec, LPrevMid, LPrevSym, LDepth: Integer;
+      LDecl, LPrevMid, LPrevSym, LDepth: Integer;
       LOther: Boolean;
     begin
       Result := True;
       for LDepth := 1 to 16 do
       begin
-        LOther := False;
         if (AMid < 0) or (ASym = NIL_SYM) then
           Exit;
         LDm := FModels[AMid];
-        if LDm.Demoted or (LDm.Symbols[ASym].Kind <> skProperty) then
+        if LDm.Symbols[ASym].Kind <> skProperty then
           Exit;
         LDecl := LDm.Symbols[ASym].DeclNode;
         if LDecl = NIL_NODE then
@@ -51944,25 +51947,13 @@ var
         if (LDecl = NIL_NODE) or
            (LDm.Tree.Nodes[LDecl].Kind <> nkPropertyDecl) then
           Exit;
-        LSpec := LDm.Tree.Nodes[LDecl].FirstChild;
-        while LSpec <> NIL_NODE do
-        begin
-          if LDm.Tree.Nodes[LSpec].Kind = nkPropSpec then
-          begin
-            if LDm.Tree.NodeTextEquals(LSpec, 'readonly') or
-               LDm.Tree.NodeTextEquals(LSpec, 'writeonly') or
-               LDm.Tree.NodeTextEquals(LSpec, 'dispid') or
-               LDm.Tree.NodeTextEquals(LSpec, 'implements') then
-              Exit;
-            if (AWrite and LDm.Tree.NodeTextEquals(LSpec, 'write')) or
-               (not AWrite and LDm.Tree.NodeTextEquals(LSpec, 'read')) then
-              Exit;
-            if (AWrite and LDm.Tree.NodeTextEquals(LSpec, 'read')) or
-               (not AWrite and LDm.Tree.NodeTextEquals(LSpec, 'write')) then
-              LOther := True;
-          end;
-          LSpec := LDm.Tree.Nodes[LSpec].NextSibling;
-        end;
+        if (AWrite and (sfWriteSpec in LDm.Symbols[ASym].Flags)) or
+           (not AWrite and (sfReadSpec in LDm.Symbols[ASym].Flags)) then
+          Exit;
+        if AWrite then
+          LOther := sfReadSpec in LDm.Symbols[ASym].Flags
+        else
+          LOther := sfWriteSpec in LDm.Symbols[ASym].Flags;
         // A property with a type of its own is a new one: the other
         // accessor alone makes it read-only or write-only (one with
         // neither, a declaration being typed, is no verdict).
@@ -55539,7 +55530,7 @@ var
         begin
           Result := False;
           if LWide or LInline or (XCatOf(CanonTypeX(LTagX)) <> tcInteger) or
-             not TypeSizeOf(CanonTypeX(LTagX).UnitId, CanonTypeX(LTagX).Sym,
+             not CastSizeMemo(CanonTypeX(LTagX).UnitId, CanonTypeX(LTagX).Sym,
                LSize) or not (LSize in [1, 2]) then
             Exit;
           LSpan := Int64(1) shl (8 * LSize);
