@@ -6547,3 +6547,420 @@ begin
   Write(FR, R);
 end.
 == p07_files_30.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+
+### p04_dispose2_cref -H-
+@@ p04_dispose2_cref.dpr
+program p04_dispose2_cref;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(CR, Done);
+end.
+== p04_dispose2_cref.dpr(13) E2008 Incompatible types
+
+### p04_dispose2_int -H-
+@@ p04_dispose2_int.dpr
+program p04_dispose2_int;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(I, Done);
+end.
+== p04_dispose2_int.dpr(13) E2008 Incompatible types
+
+### p04_dispose2_lit -H-
+@@ p04_dispose2_lit.dpr
+program p04_dispose2_lit;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(5, Done);
+end.
+== p04_dispose2_lit.dpr(13) E2008 Incompatible types
+
+### p04_dispose2_nil -H-
+@@ p04_dispose2_nil.dpr
+program p04_dispose2_nil;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(nil, Done);
+end.
+== p04_dispose2_nil.dpr(13) E2019 Object type required
+
+### p04_dispose2_obj -H-
+@@ p04_dispose2_obj.dpr
+program p04_dispose2_obj;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(C, Done);
+end.
+== p04_dispose2_obj.dpr(13) E2008 Incompatible types
+
+### p04_dispose2_pchar -H-
+@@ p04_dispose2_pchar.dpr
+program p04_dispose2_pchar;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(PC, Done);
+end.
+== p04_dispose2_pchar.dpr(13) E2019 Object type required
+
+### p04_dispose2_pint -H-
+@@ p04_dispose2_pint.dpr
+program p04_dispose2_pint;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(PI, Done);
+end.
+== p04_dispose2_pint.dpr(13) E2019 Object type required
+
+### p04_dispose2_ptr -H-
+@@ p04_dispose2_ptr.dpr
+program p04_dispose2_ptr;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(Pt, Done);
+end.
+== p04_dispose2_ptr.dpr(13) E2019 Object type required
+
+### p04_new1_int -H-
+@@ p04_new1_int.dpr
+program p04_new1_int;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(I);
+  Dispose(I);
+end.
+== p04_new1_int.dpr(13) E2008 Incompatible types
+== p04_new1_int.dpr(14) E2008 Incompatible types
+
+### p04_new1_nil -H-
+@@ p04_new1_nil.dpr
+program p04_new1_nil;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(nil);
+  Dispose(nil);
+end.
+== p04_new1_nil.dpr(13) E2064 Left side cannot be assigned to
+
+### p04_new2_cref -H-
+@@ p04_new2_cref.dpr
+program p04_new2_cref;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(CR, Init);
+end.
+== p04_new2_cref.dpr(13) E2008 Incompatible types
+
+### p04_new2_fn_pint -H-
+@@ p04_new2_fn_pint.dpr
+program p04_new2_fn_pint;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  PI := New(PInteger, Init);
+end.
+== p04_new2_fn_pint.dpr(13) E2467 Record or object type required
+
+### p04_new2_fn_ptr -H-
+@@ p04_new2_fn_ptr.dpr
+program p04_new2_fn_ptr;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Pt := New(Pointer, Init);
+end.
+== p04_new2_fn_ptr.dpr(13) E2467 Record or object type required
+
+### p04_new2_int -H-
+@@ p04_new2_int.dpr
+program p04_new2_int;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(I, Init);
+end.
+== p04_new2_int.dpr(13) E2008 Incompatible types
+
+### p04_new2_lit -H-
+@@ p04_new2_lit.dpr
+program p04_new2_lit;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(5, Init);
+end.
+== p04_new2_lit.dpr(13) E2008 Incompatible types
+
+### p04_new2_nil -H-
+@@ p04_new2_nil.dpr
+program p04_new2_nil;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(nil, Init);
+end.
+== p04_new2_nil.dpr(13) E2467 Record or object type required
+
+### p04_new2_obj -H-
+@@ p04_new2_obj.dpr
+program p04_new2_obj;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(C, Init);
+end.
+== p04_new2_obj.dpr(13) E2008 Incompatible types
+
+### p04_new2_ok -H-
+@@ p04_new2_ok.dpr
+program p04_new2_ok;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(PO, Init);
+  Dispose(PO, Done);
+end.
+
+### p04_new2_pchar -H-
+@@ p04_new2_pchar.dpr
+program p04_new2_pchar;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(PC, Init);
+end.
+== p04_new2_pchar.dpr(13) E2467 Record or object type required
+
+### p04_new2_pint -H-
+@@ p04_new2_pint.dpr
+program p04_new2_pint;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(PI, Init);
+end.
+== p04_new2_pint.dpr(13) E2467 Record or object type required
+
+### p04_new2_ptr -H-
+@@ p04_new2_ptr.dpr
+program p04_new2_ptr;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(Pt, Init);
+end.
+== p04_new2_ptr.dpr(13) E2467 Record or object type required
+
+### p04_new2_undecl -H-
+@@ p04_new2_undecl.dpr
+program p04_new2_undecl;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  New(I, Nope);
+end.
+== p04_new2_undecl.dpr(13) E2008 Incompatible types
+
+### p04_dispose2_rec -H-
+@@ p04_dispose2_rec.dpr
+program p04_dispose2_rec;
+type
+  TO1 = object constructor Init; destructor Done; end;
+  PO1 = ^TO1;
+  TR = record X: Integer; end;
+  PR = ^TR;
+constructor TO1.Init; begin end;
+destructor TO1.Done; begin end;
+var
+  I: Integer; Pt: Pointer; PI: PInteger; C: TObject; PC: PChar; PRV: PR; PO: PO1;
+  CR: TClass;
+begin
+  Dispose(PRV, Done);
+end.
+== p04_dispose2_rec.dpr(13) E2019 Object type required

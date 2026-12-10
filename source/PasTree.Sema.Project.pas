@@ -50565,6 +50565,116 @@ var
       `ReallocMem(nil, N)` E2197. New's function form (`New(PObj, Init)`,
       a type first) and an `object`'s constructor argument are not judged.
       dcc64 37.0, 2026-12-02. }
+    { 20.7.1, 11.5: the first argument of the two-argument `New(P, Init)` /
+      `Dispose(P, Done)` (dcc64 37.0, 2026-12-10). A value of no pointer
+      type is E2008 at it, as in the one-argument form (an integer, an
+      instance, a class reference, a literal); `nil`, the untyped Pointer
+      and a pointer to no record or object (PInteger, PChar) are E2467
+      Record or object type required in New - its function form
+      `New(PInteger, Init)` too - and E2019 Object type required in Dispose,
+      where a pointer to a record is E2019 as well. Those two stand at the
+      second argument, as the object's own rows (CheckNewDispose). A
+      pointer to an object is CheckNewDispose's; a pointer to a record in
+      New is not judged here. }
+    procedure HeapObjArgs(N, AArg, AExtra: Integer; ANew: Boolean);
+    var
+      LCore, LMid, LSym, LDef: Integer;
+      LX, LPX: TSemaXType;
+
+      procedure NoObject;
+      begin
+        if ANew then
+          EmitAt(LM, AExtra, 'E2467', SE2467_RecordObjectRequired)
+        else
+          EmitAt(LM, AExtra, 'E2019', SE2019_ObjectTypeRequired);
+      end;
+
+    begin
+      // The second argument is a name, or a call of one: `New(P, 1)` is the
+      // parser's E2029 (dcc: Identifier expected).
+      LCore := AExtra;
+      if LM.Tree.Nodes[LCore].Kind = nkCall then
+        LCore := LM.Tree.Nodes[LCore].FirstChild;
+      if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIdent) then
+        Exit;
+      LCore := PeelParens(LM.Tree, AArg);
+      if (LCore = NIL_NODE) or LM.HasDiagAt(AExtra) then
+        Exit;
+      case LM.Tree.Nodes[LCore].Kind of
+        nkNilLit:
+          begin
+            NoObject;
+            Exit;
+          end;
+        nkIntLit, nkRealLit, nkStrLit:
+          begin
+            EmitAt(LM, AArg, 'E2008', SE2008_IncompatibleTypes);
+            Exit;
+          end;
+      end;
+      if IsTypeDesignator(LCore) then
+      begin
+        // New's function form: a pointer TYPE first (Dispose has none).
+        if not ANew or not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember])
+           or not TargetSym(LCore, LMid, LSym) or
+           not (FModels[LMid].Symbols[LSym].Kind in [skType, skBuiltinType]) then
+          Exit;
+        LX := XPlain(LMid, LSym);
+      end
+      else
+      begin
+        LX := GetX(LCore);
+        if not XValid(LX) or OpenX(LX) or NestedInGenericX(LX) or
+           Unreliable(N, LCore, LX) then
+          Exit;
+      end;
+      if not XValid(LX) or not TypeVerdictSureX(LX) then
+        Exit;
+      LX := CanonTypeX(LX);
+      if not XValid(LX) then
+        Exit;
+      case XCatOf(LX) of
+        tcPointer:
+          ;
+        tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcEnum, tcSet,
+        tcRecord, tcClass, tcInterface, tcProc, tcClassOf, tcVariant:
+          begin
+            if not IsTypeDesignator(LCore) then
+              EmitAt(LM, AArg, 'E2008', SE2008_IncompatibleTypes);
+            Exit;
+          end;
+      else
+        Exit;
+      end;
+      LPX := PointeeX(LX);
+      if not XValid(LPX) then
+      begin
+        // The untyped Pointer has no pointee.
+        if (FModels[LX.UnitId].Symbols[LX.Sym].Kind = skBuiltinType) and
+           (FModels[LX.UnitId].Symbols[LX.Sym].NameLower = 'pointer') then
+          NoObject;
+        Exit;
+      end;
+      if not TypeVerdictSureX(LPX) then
+        Exit;
+      LPX := CanonTypeX(LPX);
+      if not XValid(LPX) or OpenX(LPX) then
+        Exit;
+      case XCatOf(LPX) of
+        tcRecord:
+          begin
+            // An object is CheckNewDispose's; a record's constructor is New's.
+            LDef := TypeDefNodeOf(LPX.UnitId, LPX.Sym);
+            if not ANew and (LDef <> NIL_NODE) and
+               (FModels[LPX.UnitId].Tree.Nodes[LDef].Kind = nkRecordType) then
+              NoObject;
+          end;
+        tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcEnum, tcSet,
+        tcPointer, tcClass, tcInterface, tcProc, tcClassOf, tcVariant, tcArray:
+          NoObject;
+      end;
+    end;
+
     procedure CheckHeapIntrinsic(N: Integer; const AName: string);
     var
       LArg, LCore, LSize: Integer;
@@ -50580,10 +50690,16 @@ var
       LSized := (AName = 'getmem') or (AName = 'freemem') or
         (AName = 'reallocmem');
       // New / Dispose with a second argument: an object's constructor or
-      // destructor (11.5); three arguments: the parser's.
-      if (not LSized and (LSize <> NIL_NODE)) or ((LSize <> NIL_NODE) and
-         (LM.Tree.Nodes[LSize].NextSibling <> NIL_NODE)) then
+      // destructor (11.5), the first argument judged by HeapObjArgs; three
+      // arguments: the parser's.
+      if (LSize <> NIL_NODE) and
+         (LM.Tree.Nodes[LSize].NextSibling <> NIL_NODE) then
         Exit;
+      if not LSized and (LSize <> NIL_NODE) then
+      begin
+        HeapObjArgs(N, LArg, LSize, AName = 'new');
+        Exit;
+      end;
       LCore := PeelParens(LM.Tree, LArg);
       if (LCore = NIL_NODE) or IsTypeDesignator(LCore) then
         Exit;
