@@ -51804,24 +51804,25 @@ var
       (13.1.1)? Its declaration's specifier, or - for a redeclaration
       without a type - the nearest declaration up the chain that names one
       (PropertyRedeclPrev). Answers True - no verdict - where it cannot tell:
-      a unit whose text is released, a chain it cannot follow, a
-      dispinterface's (`readonly` / `writeonly` / `dispid`), an
-      `implements` delegation. }
+      a chain it cannot follow, a dispinterface's (`readonly` / `writeonly`
+      / `dispid`), an `implements` delegation. The specifiers are read off
+      the symbol (sfReadSpec / sfWriteSpec, stamped by Phase 1), so a unit
+      whose text is released - a module run's closure - answers as in a
+      full run. }
     function PropertyHasAccessor(AMid, ASym: Integer; AWrite: Boolean):
       Boolean;
     var
       LDm: TPasSemaModel;
-      LDecl, LSpec, LPrevMid, LPrevSym, LDepth: Integer;
+      LDecl, LPrevMid, LPrevSym, LDepth: Integer;
       LOther: Boolean;
     begin
       Result := True;
       for LDepth := 1 to 16 do
       begin
-        LOther := False;
         if (AMid < 0) or (ASym = NIL_SYM) then
           Exit;
         LDm := FModels[AMid];
-        if LDm.Demoted or (LDm.Symbols[ASym].Kind <> skProperty) then
+        if LDm.Symbols[ASym].Kind <> skProperty then
           Exit;
         LDecl := LDm.Symbols[ASym].DeclNode;
         if LDecl = NIL_NODE then
@@ -51830,25 +51831,13 @@ var
         if (LDecl = NIL_NODE) or
            (LDm.Tree.Nodes[LDecl].Kind <> nkPropertyDecl) then
           Exit;
-        LSpec := LDm.Tree.Nodes[LDecl].FirstChild;
-        while LSpec <> NIL_NODE do
-        begin
-          if LDm.Tree.Nodes[LSpec].Kind = nkPropSpec then
-          begin
-            if LDm.Tree.NodeTextEquals(LSpec, 'readonly') or
-               LDm.Tree.NodeTextEquals(LSpec, 'writeonly') or
-               LDm.Tree.NodeTextEquals(LSpec, 'dispid') or
-               LDm.Tree.NodeTextEquals(LSpec, 'implements') then
-              Exit;
-            if (AWrite and LDm.Tree.NodeTextEquals(LSpec, 'write')) or
-               (not AWrite and LDm.Tree.NodeTextEquals(LSpec, 'read')) then
-              Exit;
-            if (AWrite and LDm.Tree.NodeTextEquals(LSpec, 'read')) or
-               (not AWrite and LDm.Tree.NodeTextEquals(LSpec, 'write')) then
-              LOther := True;
-          end;
-          LSpec := LDm.Tree.Nodes[LSpec].NextSibling;
-        end;
+        if (AWrite and (sfWriteSpec in LDm.Symbols[ASym].Flags)) or
+           (not AWrite and (sfReadSpec in LDm.Symbols[ASym].Flags)) then
+          Exit;
+        if AWrite then
+          LOther := sfReadSpec in LDm.Symbols[ASym].Flags
+        else
+          LOther := sfWriteSpec in LDm.Symbols[ASym].Flags;
         // A property with a type of its own is a new one: the other
         // accessor alone makes it read-only or write-only (one with
         // neither, a declaration being typed, is no verdict).

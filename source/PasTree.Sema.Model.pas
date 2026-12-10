@@ -104,14 +104,20 @@ type
   // stamped with them, for a model that reports hints too (the flow
   // analysis reads it of a callee in whatever unit declares it). sfStatic: a
   // method declared `static` (no Self: NameOf names it, 4.11.1), stamped
-  // with sfInline so a demoted model, its text gone, still tells. 24 flags -
+  // with sfInline so a demoted model, its text gone, still tells.
+  // sfReadSpec / sfWriteSpec: a property's declaration names `read` /
+  // `write` - both for one with `readonly`, `writeonly`, `dispid` or
+  // `implements`, whose accessors are not judged - stamped with
+  // sfDefaultArrayProp: E2129 / E2130 (13.1.1) ask them of a property in
+  // whatever unit declares it, and a module run meets that unit demoted
+  // (`S.Length := 5` through System.SysUtils' string helper). 26 flags -
   // the set is still four bytes, the record still 48.
   TSemaSymbolFlag = (sfBuiltin, sfExternalUnresolved, sfStrict, sfOverload,
     sfClassMember, sfForward, sfHasBody, sfHasDefault, sfGeneric, sfVarArgs,
     sfDefaultArrayProp, sfInline, sfOverloadDirective, sfOverrideDirective,
     sfCompletesForward, sfWriteableConst, sfFixedString,
     sfHintDeprecated, sfHintLibrary, sfHintPlatform, sfHintExperimental,
-    sfVirtual, sfNoReturn, sfStatic);
+    sfVirtual, sfNoReturn, sfStatic, sfReadSpec, sfWriteSpec);
   TSemaSymbolFlags = set of TSemaSymbolFlag;
 
 const

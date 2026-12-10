@@ -6440,6 +6440,24 @@ begin
                     SemaKeyEquals('default', NodeKey(LChild)) and
                     (FirstChild(LChild) = NIL_NODE) then
               LHasDefault := True;
+            // The accessors it names (13.1.1), for PropertyHasAccessor: a
+            // dispinterface's `readonly` / `writeonly` / `dispid` and an
+            // `implements` delegation are no verdict - both.
+            if KindOf(LChild) = nkPropSpec then
+            begin
+              if FTree.NodeTextEquals(LChild, 'read') then
+                FModel.Symbols[LSym].Flags :=
+                  FModel.Symbols[LSym].Flags + [sfReadSpec]
+              else if FTree.NodeTextEquals(LChild, 'write') then
+                FModel.Symbols[LSym].Flags :=
+                  FModel.Symbols[LSym].Flags + [sfWriteSpec]
+              else if FTree.NodeTextEquals(LChild, 'readonly') or
+                      FTree.NodeTextEquals(LChild, 'writeonly') or
+                      FTree.NodeTextEquals(LChild, 'dispid') or
+                      FTree.NodeTextEquals(LChild, 'implements') then
+                FModel.Symbols[LSym].Flags :=
+                  FModel.Symbols[LSym].Flags + [sfReadSpec, sfWriteSpec];
+            end;
             LChild := NextSib(LChild);
           end;
           // The bare `default;` (no value) of an array property - or of a
