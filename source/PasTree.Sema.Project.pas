@@ -1670,6 +1670,7 @@ type
     function ResolveCustomAttributeX(AId: Integer): TSemaXType;
     procedure CheckAttributes(AId: Integer);
     procedure CheckDeclRules(AId: Integer);
+    procedure CheckFlowExitsCross(AId: Integer);
     procedure BuildIntfUsesScc;
     procedure CheckHeadingPairs(AId: Integer);
     procedure CheckRecordDecls(AId: Integer);
@@ -2855,6 +2856,8 @@ type
       distinct copies, `type TP1`, to its nkProcType, closed over AX's
       frame); False when AX is none. }
     function ProcTypeSigX(const AX: TSemaXType; out ASig: TPasProcSig): Boolean;
+    function ProcBareCallable(const AX: TSemaXType): Boolean;
+    function ProcSigFuncOrUnknown(const AX: TSemaXType): Boolean;
     { The signature of routine ASym of model AMid as a procedural value - a
       method `of object` unless a static class method (RoutineProcKind). }
     function RoutineSigX(AMid, ASym: Integer; out ASig: TPasProcSig): Boolean;
@@ -11459,6 +11462,28 @@ end;
   BareNamesSure asks every bare name of N, with the declaration fallback, so
   it refuses wherever any of the four did. }
 
+// ATree.NodeNameLower(ANode) = ALower (a lower-case word) with no string
+// built: the operand checks ask it of every name operand.
+function NodeNameIs(const ATree: TPasTree; ANode: Integer;
+  const ALower: string): Boolean;
+var
+  LText: PChar;
+  LLen, LIdx: Integer;
+begin
+  ATree.NodeSlice(ANode, LText, LLen);
+  if (LLen > 0) and (LText^ = '&') then
+  begin
+    Inc(LText);
+    Dec(LLen);
+  end;
+  if LLen <> Length(ALower) then
+    Exit(False);
+  for LIdx := 0 to LLen - 1 do
+    if PasFoldChar(LText[LIdx]) <> ALower[LIdx + 1] then
+      Exit(False);
+  Result := True;
+end;
+
 // The unit level of the sure-binding gates (see above).
 function TPasSemaProject.UnitBindingSure(AId: Integer): Boolean;
 var
@@ -15022,6 +15047,41 @@ end;
   - 1.1.3 an exported name qualified by a type (E2276);
   - 1.2.x a cycle of interface `uses` (F2047), at the one entry that closes
     it from the lower model id - dcc's compile order. }
+{ 5.6: Break / Continue / Exit, told by what the cross pass bound - a used
+  unit's own `Break` (BuiltinShadows) is no intrinsic, `System.Exit` is.
+  CheckDeclRules' first step, a method of its own: the anonymous method
+  captures the model and the unit id, and captured there they would live in
+  a heap frame every nested check of that routine reads them through. }
+procedure TPasSemaProject.CheckFlowExitsCross(AId: Integer);
+var
+  LM: TPasSemaModel;
+begin
+  LM := FModels[AId];
+  TPasSemaResolver.CheckFlowExitsOf(LM,
+    function(AIdent: Integer): Integer
+    var
+      LMid, LSym: Integer;
+      LExt: TPasExtRef;
+    begin
+      Result := 0;
+      LMid := AId;
+      LSym := LM.RefMap[AIdent];
+      if (LSym = NIL_SYM) and LM.ExtRefMap.TryGetValue(AIdent, LExt) then
+      begin
+        LMid := LExt.UnitId;
+        LSym := LExt.Sym;
+      end;
+      if (LSym = NIL_SYM) or (LMid < 0) or (LMid >= FModels.Count) or
+         not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
+        Exit;
+      if (FModels[LMid].Symbols[LSym].NameLower = 'break') or
+         (FModels[LMid].Symbols[LSym].NameLower = 'continue') then
+        Result := 1
+      else if FModels[LMid].Symbols[LSym].NameLower = 'exit' then
+        Result := 2;
+    end);
+end;
+
 procedure TPasSemaProject.CheckDeclRules(AId: Integer);
 type
   // CheckSelfCtors: a type's constructor names, its ancestors' too, and
@@ -17162,18 +17222,14 @@ var
   { B.5.1 (dcc64 37.0, 2026-12-02): an integer literal whose VALUE is past
     High(UInt64), in any radix - leading zeros and `_` separators count for
     nothing. An `&` literal is not judged. }
-  function IntLitTooLarge(N: Integer): Boolean;
+  // IntLitTooLarge's text work, for a literal long enough: apart, as its
+  // string would give the test of every literal a finalization frame.
+  function IntLitTextTooLarge(N: Integer): Boolean;
   var
     LTxt: string;
-    LMax, LLen: Integer;
-    LText: PChar;
+    LMax: Integer;
   begin
     Result := False;
-    // The shortest literal past High(UInt64) is `$` and 17 hex digits:
-    // nothing shorter is copied.
-    LM.Tree.NodeSlice(N, LText, LLen);
-    if LLen < 18 then
-      Exit;
     LTxt := LM.Tree.NodeText(N);
     if Pos('_', LTxt) > 0 then
       LTxt := StringReplace(LTxt, '_', '', [rfReplaceAll]);
@@ -17196,6 +17252,17 @@ var
     if Length(LTxt) <> LMax then
       Exit(Length(LTxt) > LMax);
     Result := (LMax = 20) and (LTxt > '18446744073709551615');
+  end;
+
+  function IntLitTooLarge(N: Integer): Boolean;
+  var
+    LLen: Integer;
+    LText: PChar;
+  begin
+    // The shortest literal past High(UInt64) is `$` and 17 hex digits:
+    // nothing shorter is copied.
+    LM.Tree.NodeSlice(N, LText, LLen);
+    Result := (LLen >= 18) and IntLitTextTooLarge(N);
   end;
 
   { 11.5 (dcc64 37.0, 2026-12-02): the second argument of `New(P, X)`,
@@ -17884,31 +17951,7 @@ begin
   LResolved := UnitBindingSure(AId);
   LCtorStruct := NIL_SYM;
   LSelfRoutine := NIL_NODE;
-  // 5.6: Break / Continue / Exit, told by what the cross pass bound - a used
-  // unit's own `Break` (BuiltinShadows) is no intrinsic, `System.Exit` is.
-  TPasSemaResolver.CheckFlowExitsOf(LM,
-    function(AIdent: Integer): Integer
-    var
-      LMid, LSym: Integer;
-      LExt: TPasExtRef;
-    begin
-      Result := 0;
-      LMid := AId;
-      LSym := LM.RefMap[AIdent];
-      if (LSym = NIL_SYM) and LM.ExtRefMap.TryGetValue(AIdent, LExt) then
-      begin
-        LMid := LExt.UnitId;
-        LSym := LExt.Sym;
-      end;
-      if (LSym = NIL_SYM) or (LMid < 0) or (LMid >= FModels.Count) or
-         not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
-        Exit;
-      if (FModels[LMid].Symbols[LSym].NameLower = 'break') or
-         (FModels[LMid].Symbols[LSym].NameLower = 'continue') then
-        Result := 1
-      else if FModels[LMid].Symbols[LSym].NameLower = 'exit' then
-        Result := 2;
-    end);
+  CheckFlowExitsCross(AId);
   if LResolved then
     CheckOverloadTwins;
   for LNode := 0 to High(LM.Tree.Nodes) do
@@ -36013,6 +36056,28 @@ begin
   end;
 end;
 
+{ Two questions of the operand checks over a procedural type AX, asked of
+  every procedure-typed operand: ProcTypeSigX's signature is a managed
+  record, and a check holding one as a local sets it up and finalizes it on
+  each call - these keep it here.
+  ProcBareCallable: the signature is known, a procedure (no function) of a
+  plain or method kind with no parameters.
+  ProcSigFuncOrUnknown: the signature is not known, or a function's. }
+function TPasSemaProject.ProcBareCallable(const AX: TSemaXType): Boolean;
+var
+  LSig: TPasProcSig;
+begin
+  Result := ProcTypeSigX(AX, LSig) and not LSig.IsFunc and
+    (LSig.Kind in [pkPlain, pkMethod]) and (LSig.Params = nil);
+end;
+
+function TPasSemaProject.ProcSigFuncOrUnknown(const AX: TSemaXType): Boolean;
+var
+  LSig: TPasProcSig;
+begin
+  Result := not ProcTypeSigX(AX, LSig) or LSig.IsFunc;
+end;
+
 function TPasSemaProject.ProcTypeSigX(const AX: TSemaXType;
   out ASig: TPasProcSig): Boolean;
 var
@@ -42645,11 +42710,13 @@ var
               NameBindingSure(AId, LHead);
         end;
       nkIdent, nkMember:
-        // The kind first: most targets are variables, and NameBindingSure reads
-        // the enclosing struct's ancestry.
-        if not IsTypeDesignator(N) and TargetSym(N, LMid, LSym) and
+        // The kind first: most targets are variables (and a property is one
+        // outside the intrinsics); NameBindingSure, which reads the
+        // enclosing struct's ancestry, only for a verdict.
+        if TargetSym(N, LMid, LSym) and
            (FModels[LMid].Symbols[LSym].Kind in [skRoutine, skEnumValue,
-             skProperty]) and NameBindingSure(AId, N) then
+             skProperty]) and not IsTypeDesignator(N) then
+        begin
           case FModels[LMid].Symbols[LSym].Kind of
             skRoutine:
               Result := not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
@@ -42660,6 +42727,8 @@ var
             skProperty:
               Result := LInc;
           end;
+          Result := Result and NameBindingSure(AId, N);
+        end;
       nkIndex:
         if LInc then
         begin
@@ -42819,8 +42888,9 @@ var
     LDm: TPasSemaModel;
     LX: TSemaXType;
   begin
-    if not NameBindingSure(AId, ABase) or
-       not (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember, nkTypeArgs]) or
+    // The sure-binding gate last, where a row is due: it walks the names'
+    // ancestries, and nearly every member access fails a cheaper test.
+    if not (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember, nkTypeArgs]) or
        not IsTypeDesignator(ABase) or not TargetSym(ANameNode, LMid, LSym) then
       Exit;
     LDm := FModels[LMid];
@@ -42851,6 +42921,8 @@ var
       LOwner := LDm.Tree.Nodes[LOwner].Parent;
     if (LOwner = NIL_NODE) or
        not (LDm.Tree.Nodes[LOwner].Kind in [nkClassType, nkRecordType]) then
+      Exit;
+    if not NameBindingSure(AId, ABase) then
       Exit;
     if InUntypedWith(ANameNode) or LM.HasDiagAt(ANameNode) then
       Exit;
@@ -46409,10 +46481,30 @@ var
     // the test then looks for one by name through every used unit - at
     // every `+` of the module (perf audit 2026-11).
     LDynMemo: TDictionary<TSemaXType, Boolean>;
+    // CastTypeSize's answers by type for CheckCastKinds (nil until the
+    // first; -1: no size): a record's size is a walk of its layout, asked
+    // again at every cast of it - `Int64Rec(X)` - in the module.
+    LCastSizeMemo: TDictionary<TSemaXType, Int64>;
     // XParamSyms' last answer and the routine it is of (ParamSymsMemo;
     // LParsSym NIL_SYM: none yet).
     LParsMid, LParsSym: Integer;
     LParsLast: TArray<Integer>;
+
+    function CastSizeMemo(AMid, ASym: Integer; out ABytes: Int64): Boolean;
+    var
+      LKey: TSemaXType;
+    begin
+      LKey := XPlain(AMid, ASym);
+      if LCastSizeMemo = nil then
+        LCastSizeMemo := TDictionary<TSemaXType, Int64>.Create
+      else if LCastSizeMemo.TryGetValue(LKey, ABytes) then
+        Exit(ABytes >= 0);
+      Result := CastTypeSize(AMid, ASym, ABytes);
+      if Result then
+        LCastSizeMemo.Add(LKey, ABytes)
+      else
+        LCastSizeMemo.Add(LKey, -1);
+    end;
 
     // XParamSyms(AMid, ASym), the last answer kept: CheckArgs and
     // CheckVarArgs ask for the routine of one call in turn, and each answer
@@ -48867,7 +48959,6 @@ var
       var
         LCore: Integer;
         LC, LP: TSemaXType;
-        LSig: TPasProcSig;
       begin
         Result := ocNone;
         AX := XPlain(AId, NIL_SYM);
@@ -48881,7 +48972,7 @@ var
         // `Self` of a class method is a class reference, which the typing
         // may read as the instance (`AView.ClassType = Self`): not judged.
         if (LM.Tree.Nodes[LCore].Kind = nkIdent) and
-           (LM.Tree.NodeNameLower(LCore) = 'self') then
+           NodeNameIs(LM.Tree, LCore, 'self') then
           Exit;
         AX := GetX(ANode);
         if not XValid(AX) then
@@ -48935,8 +49026,7 @@ var
           tcProc:
             // One taking parameters is read as a call missing them (`A.OnClick
             // = nil` is E2035): not probed.
-            if ProcTypeSigX(LC, LSig) and not LSig.IsFunc and
-               (LSig.Kind in [pkPlain, pkMethod]) and (LSig.Params = nil) then
+            if ProcBareCallable(LC) then
               Result := ocProc;
         end;
       end;
@@ -49286,7 +49376,6 @@ var
       var
         LCore2: Integer;
         LC2: TSemaXType;
-        LSig2: TPasProcSig;
       begin
         Result := tcUnknown;
         AX := XPlain(AId, NIL_SYM);
@@ -49298,7 +49387,7 @@ var
         // over `GetValue: IUnknown` read as a Variant): not judged.
         if (LM.Tree.Nodes[LCore2].Kind = nkInherited) or
            ((LM.Tree.Nodes[LCore2].Kind = nkIdent) and
-            (LM.Tree.NodeNameLower(LCore2) = 'self')) then
+            NodeNameIs(LM.Tree, LCore2, 'self')) then
           Exit;
         AX := GetX(ANode);
         if not XValid(AX) then
@@ -49310,10 +49399,7 @@ var
         // A function value may be called (`GC` yielding a class reference);
         // a procedure taking parameters is read as a call missing them
         // (`N is TObject` for a TNotifyEvent is E2035), as CheckOpKinds.
-        if (Result = tcProc) and
-           (not ProcTypeSigX(LC2, LSig2) or LSig2.IsFunc or
-            not (LSig2.Kind in [pkPlain, pkMethod]) or (LSig2.Params <> nil))
-        then
+        if (Result = tcProc) and not ProcBareCallable(LC2) then
           Result := tcUnknown;
       end;
 
@@ -49446,7 +49532,6 @@ var
       LX, LC, LP, LAX: TSemaXType;
       LCat: TSemaTypeCat;
       LExt: TPasExtRef;
-      LSig: TPasProcSig;
 
       // The refusals of the base beyond its type's category, asked once the
       // selector has a verdict: a name of no value or a property (an array
@@ -49509,7 +49594,7 @@ var
         Exit;
       LCat := XCatOf(LC);
       if (LCat = tcUnknown) or ((LCat = tcProc) and
-         (not ProcTypeSigX(LC, LSig) or LSig.IsFunc)) then
+         ProcSigFuncOrUnknown(LC)) then
         Exit;
       LCode := pcNone;
       case LM.Tree.Nodes[N].Kind of
@@ -51411,13 +51496,15 @@ var
       LCore := PeelParens(LM.Tree, LM.Tree.Nodes[N].FirstChild);
       if (LCore = NIL_NODE) or not (LM.Tree.Nodes[LCore].Kind in [nkNilLit,
          nkIntLit, nkRealLit, nkStrLit, nkDeref, nkUnaryOp, nkBinaryOp,
-         nkIndex, nkIdent, nkMember]) or not NameBindingSure(AId, LCore) or
+         nkIndex, nkIdent, nkMember]) or
          InUntypedWith(N) or LM.HasDiagAt(LCore) then
         Exit;
+      // The sure-binding gate where a row is due (a bare call statement, the
+      // common one, ends before).
       case LM.Tree.Nodes[LCore].Kind of
         nkNilLit:
           begin
-            if not Recovered then
+            if NameBindingSure(AId, LCore) and not Recovered then
               EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
                 ['Pointer']));
             Exit;
@@ -51456,7 +51543,7 @@ var
       // readings.
       if (LM.Tree.Nodes[LCore].Kind = nkIndex) and
          IsArrayPropertyDesignator(LM.Tree.Nodes[LCore].FirstChild) or
-         Recovered then
+         not NameBindingSure(AId, LCore) or Recovered then
         Exit;
       EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
         [XTypeText(LX)]));
@@ -51473,7 +51560,6 @@ var
     var
       LCond: Integer;
       LX: TSemaXType;
-      LSig: TPasProcSig;
 
       // Does the record AX convert to a condition (Implicit to Boolean or
       // Variant, `class operator True`), or may it - an operator unread?
@@ -51516,14 +51602,17 @@ var
           if LM.Tree.Nodes[N].FirstChild <> NIL_NODE then
             LCond := LM.Tree.Nodes[LM.Tree.Nodes[N].FirstChild].NextSibling;
       end;
+      // The sure-binding gate (NameBindingSure) is asked only where a row is
+      // due, below: nearly every condition is a Boolean, and the gate walks
+      // its names' ancestries.
       if (LCond = NIL_NODE) or
-         not NameBindingSure(AId, PeelParens(LM.Tree, LCond)) or
          InUntypedWith(N) or LM.HasDiagAt(LCond) or
          IsTypeDesignator(PeelParens(LM.Tree, LCond)) then
         Exit;
       if LM.Tree.Nodes[PeelParens(LM.Tree, LCond)].Kind = nkNilLit then
       begin
-        EmitAt(LM, LCond, 'E2012', SE2012_MustBeBoolean);
+        if NameBindingSure(AId, PeelParens(LM.Tree, LCond)) then
+          EmitAt(LM, LCond, 'E2012', SE2012_MustBeBoolean);
         Exit;
       end;
       LX := GetX(LCond);
@@ -51539,7 +51628,8 @@ var
         begin
           LTn := FModels[LMid].Symbols[LSym].TypeNode;
           if (LTn <> NIL_NODE) and (FModels[LMid].Tree.Nodes[LTn].Kind in
-             [nkSetType, nkPointerType, nkArrayType]) then
+             [nkSetType, nkPointerType, nkArrayType]) and
+             NameBindingSure(AId, PeelParens(LM.Tree, LCond)) then
             EmitAt(LM, LCond, 'E2012', SE2012_MustBeBoolean);
         end;
         Exit;
@@ -51553,7 +51643,7 @@ var
         tcPointer, tcSet, tcArray:
           ;
         tcProc:
-          if not ProcTypeSigX(LX, LSig) or LSig.IsFunc then
+          if ProcSigFuncOrUnknown(LX) then
             Exit;
         tcRecord:
           if RecordFits(LX) then
@@ -51561,7 +51651,8 @@ var
       else
         Exit;
       end;
-      EmitAt(LM, LCond, 'E2012', SE2012_MustBeBoolean);
+      if NameBindingSure(AId, PeelParens(LM.Tree, LCond)) then
+        EmitAt(LM, LCond, 'E2012', SE2012_MustBeBoolean);
     end;
 
     { A call statement of a bare designator - `M;`, `C.M;`, `TC.CM;`, `N;`,
@@ -54200,8 +54291,8 @@ var
         var
           LToSize, LFromSize: Int64;
         begin
-          Result := CastTypeSize(LToD.UnitId, LToD.Sym, LToSize) and
-            CastTypeSize(LFromD.UnitId, LFromD.Sym, LFromSize) and
+          Result := CastSizeMemo(LToD.UnitId, LToD.Sym, LToSize) and
+            CastSizeMemo(LFromD.UnitId, LFromD.Sym, LFromSize) and
             (LToSize <> LFromSize);
         end;
 
@@ -56125,6 +56216,7 @@ var
     LOrdNames := OrdNameValueX(AId);
     LRangeMemo := nil;
     LDynMemo := nil;
+    LCastSizeMemo := nil;
     LParsMid := -1;
     LParsSym := NIL_SYM;
     LRangeLastKey := XNil;
@@ -56361,6 +56453,7 @@ var
         EmitAt(LM, N, 'E2016', SE2016_ArrayTypeRequired);
     FreeAndNil(LRangeMemo);
     FreeAndNil(LDynMemo);
+    FreeAndNil(LCastSizeMemo);
     FreeAndNil(LStrClsMemo);
     FreeAndNil(LStrRecMemo);
     FreeAndNil(LIntTypeMemo);

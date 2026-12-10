@@ -829,6 +829,8 @@ type
     procedure AddReject(AFileId, AStart, ANumber: Integer; const AText: string);
     procedure CheckDirectiveForm(AFileId: Integer; const AToken: TPasToken;
       AText: PChar; ALen: Integer);
+    procedure CheckDirectiveFormRows(AFileId: Integer; const AToken: TPasToken;
+      AText: PChar; ALen: Integer);
     procedure DirError(AFileId: Integer; const AToken: TPasToken;
       const ARow: string);
     procedure NoteOpenPush(AFileId: Integer);
@@ -2844,12 +2846,88 @@ const
     (Name: 'ELSEIF'; Form: dfAny), (Name: 'DEFINE'; Form: dfAny),
     (Name: 'UNDEF'; Form: dfAny));
 
+// The long-form name AText[AFrom..AEnd) in cDirForms taking any argument
+// (dfAny): CheckDirectiveForm says nothing then. No string is built.
+function DirNameTakesAny(AText: PChar; AFrom, AEnd: Integer): Boolean;
+var
+  LIdx, LLen: Integer;
+  LFirst: Char;
+begin
+  LLen := AEnd - AFrom;
+  LFirst := UpCase(AText[AFrom]);
+  for LIdx := Low(cDirForms) to High(cDirForms) do
+    if (Length(cDirForms[LIdx].Name) = LLen) and
+       (cDirForms[LIdx].Name[1] = LFirst) and
+       SliceEqualsWord(AText + AFrom, LLen, cDirForms[LIdx].Name) then
+      Exit(cDirForms[LIdx].Form = dfAny);
+  Result := False;
+end;
+
+// Does CheckDirectiveForm certainly give no row for this body - a known
+// name taking any argument, a switch group of `X+` / `X-` items, the I, L
+// or R directive with a file? Its rules for exactly those shapes, read with
+// no string built; any other shape (False) goes to CheckDirectiveFormRows,
+// so this decides speed only. The managed locals there made every live
+// directive pay a finalization frame and four string clears.
+function DirFormPlain(AText: PChar; ALen: Integer): Boolean;
+
+  function At(AIdx: Integer): Char;
+  begin
+    if AIdx < ALen then
+      Result := AText[AIdx]
+    else
+      Result := #0;
+  end;
+
+  function LongAny(AFrom: Integer): Boolean;
+  var
+    LN: Integer;
+  begin
+    LN := AFrom;
+    while (LN < ALen) and PasIsIdentChar(AText[LN]) do
+      Inc(LN);
+    Result := DirNameTakesAny(AText, AFrom, LN);
+  end;
+
+var
+  LPos: Integer;
+begin
+  if (ALen = 0) or not CharInSet(AText^, ['A'..'Z', 'a'..'z']) then
+    Exit(True);
+  if CharInSet(At(1), ['A'..'Z', 'a'..'z', '_']) then
+    Exit(LongAny(0));
+  if CharInSet(UpCase(AText^), ['I', 'L', 'R']) and
+     not CharInSet(At(1), ['+', '-']) then
+    Exit(True);
+  LPos := 0;
+  while True do
+  begin
+    if not CharInSet(At(LPos + 1), ['+', '-']) then
+      Exit(False);
+    Inc(LPos, 2);
+    if At(LPos) <> ',' then
+      Exit(True);
+    Inc(LPos);
+    if not CharInSet(At(LPos), ['A'..'Z', 'a'..'z']) then
+      Exit(False);
+    if CharInSet(At(LPos + 1), ['A'..'Z', 'a'..'z', '_']) then
+      Exit(LongAny(LPos));
+  end;
+end;
+
 // The forms of a switch or long-form directive dcc refuses with E1030, in
 // live text (spec 1.3.1, dcc64 37.0, 2026-11-29 and 2026-12-02). AText /
 // ALen is the trimmed body, which starts with a letter. One row a
 // directive; a refused directive is still read as before (error tolerance:
 // the readers above change nothing for a form they do not know).
 procedure TPasPreprocessor.CheckDirectiveForm(AFileId: Integer;
+  const AToken: TPasToken; AText: PChar; ALen: Integer);
+begin
+  if not DirFormPlain(AText, ALen) then
+    CheckDirectiveFormRows(AFileId, AToken, AText, ALen);
+end;
+
+procedure TPasPreprocessor.CheckDirectiveFormRows(AFileId: Integer;
   const AToken: TPasToken; AText: PChar; ALen: Integer);
 var
   LPos, LN: Integer;

@@ -202,6 +202,7 @@ type
     function VisKind(AIdx: Integer): TPasTokenKind; inline;
     function CurKind: TPasTokenKind;
     function EnterGuard: Boolean;
+    procedure ErrorTooDeep;
     procedure LeaveGuard;
     { The node ANode just built has height FH: past FMaxNesting (with the
       Level it sits at) the rest of the expression is cut - see the
@@ -678,15 +679,20 @@ begin
     FDeepQuiet := False;
   Result := (FDepth <= PAS_MAX_RECURSION) and (LLevel <= FMaxNesting);
   if not Result and not FDeepQuiet then
-  begin
-    FDeepQuiet := True;
-    if FDepth > PAS_MAX_RECURSION then
-      ErrorCode('F2084', Format('Nesting too deep: over %d levels',
-        [PAS_MAX_RECURSION]), NIL_NODE)
-    else
-      ErrorCode('F2084', Format('Nesting too deep: over %d levels',
-        [FMaxNesting]), NIL_NODE);
-  end;
+    ErrorTooDeep;
+end;
+
+// EnterGuard's row, in a routine of its own: the message's string there
+// would give every guarded entry a finalization frame.
+procedure TPasParser.ErrorTooDeep;
+begin
+  FDeepQuiet := True;
+  if FDepth > PAS_MAX_RECURSION then
+    ErrorCode('F2084', Format('Nesting too deep: over %d levels',
+      [PAS_MAX_RECURSION]), NIL_NODE)
+  else
+    ErrorCode('F2084', Format('Nesting too deep: over %d levels',
+      [FMaxNesting]), NIL_NODE);
 end;
 
 procedure TPasParser.LeaveGuard;

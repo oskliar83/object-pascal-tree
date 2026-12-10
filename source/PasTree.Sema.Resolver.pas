@@ -164,6 +164,7 @@ type
     function GenericListText(AGen: Integer): string;
     function HasResultType(ARoutine: Integer): Boolean;
     procedure ReportNoResultType(ANameNode: Integer);
+    procedure ReportNotCompletelyDefined(ANode, ASym: Integer);
     procedure ReportOpenForwards(ASection: Integer);
     { A parameter list's names, each nkParam declared into AScope, which is
       the list's own scope too (a climb from inside it lands there). }
@@ -1470,6 +1471,16 @@ begin
   NodePos(ANameNode, LFileId, LLine, LCol);
   FModel.AddDiag(MakeDiag('E2023', 'E2023 Function needs result type',
     ANameNode, LFileId, LLine, LCol));
+end;
+
+// ResolveNode's E2086: ANode names ASym, a forward completed below it.
+procedure TPasSemaResolver.ReportNotCompletelyDefined(ANode, ASym: Integer);
+var
+  LFileId, LLine, LCol: Integer;
+begin
+  NodePos(ANode, LFileId, LLine, LCol);
+  FModel.AddDiag(MakeDiag('E2086', Format(SE2086_NotCompletelyDefined,
+    [NodeText(FModel.Symbols[ASym].DeclNode)]), ANode, LFileId, LLine, LCol));
 end;
 
 procedure TPasSemaResolver.ReportRedeclared(ADeclNode: Integer);
@@ -4250,17 +4261,14 @@ begin
           // Named by its forward above, completed below: `E2086 Type 'TFoo'
           // is not yet completely defined` at the ancestor's name (11.1.1,
           // 14.1.1; dcc64 37.0, 2026-12-02, cov-g5 03).
+          // The row is built in a routine of its own: its diagnostic record
+          // and strings, here, would give this recursive routine a
+          // finalization frame on every node it visits.
           var LFwdTok: Integer;
           if (sfCompletesForward in FModel.Symbols[LSym].Flags) and
              FModel.ForwardTokens.TryGetValue(LSym, LFwdTok) and
              (LFwdTok < LTok) and (FModel.Symbols[LSym].DeclNode <> NIL_NODE) then
-          begin
-            var LFileId, LLine, LCol: Integer;
-            NodePos(ANode, LFileId, LLine, LCol);
-            FModel.AddDiag(MakeDiag('E2086', Format(SE2086_NotCompletelyDefined,
-              [NodeText(FModel.Symbols[LSym].DeclNode)]), ANode, LFileId, LLine,
-              LCol));
-          end;
+            ReportNotCompletelyDefined(ANode, LSym);
           var LLater := LSym;
           LSym := NIL_SYM;
           for var LHop := 1 to 32 do
