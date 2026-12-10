@@ -61199,7 +61199,7 @@ end;
   Two things must keep working and are the reason the walk is written this way
   rather than as "the member's struct must be the accessing struct": a nested
   enum's VALUES are reachable from outside a private type (2 sec. 2.2.4), and a
-  strict private nested helper still activates (15 sec. 15.4). Neither is a member
+  strict private nested helper still activates (15 sec. 15.3.4). Neither is a member
   ACCESS, so neither reaches here. }
 procedure TPasSemaProject.CheckVisibility(AId, ANameNode, ABaseNode, AMemMid,
   AMemSym: Integer);

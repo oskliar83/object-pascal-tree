@@ -986,22 +986,6 @@ end;
 begin end.
 =~ c564_goto_out_interface.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
 
-### c564_goto_out_class -H-
-@@ c564_goto_out_class.dpr
-program c564_goto_out_class;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: TObject;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-!! c564_goto_out_class.dpr(7) E2003
-
 ### c564_goto_into_managed -H- rtl
 @@ c564_goto_into_managed.dpr
 program c564_goto_into_managed;

@@ -360,7 +360,7 @@ begin
       LWhy := 'more: a regression, or a new input meeting the defect';
     ACounter.Ok(Format('the known defect %s on %s [%s] is met %d time(s), ' +
       'not %d (%s)', [FKeys[LIdx], FInputs[LIdx], FNeedles[LIdx],
-      FCounts[LIdx], FHits[LIdx], LWhy]), FHits[LIdx] = FCounts[LIdx]);
+      FHits[LIdx], FCounts[LIdx], LWhy]), FHits[LIdx] = FCounts[LIdx]);
   end;
   if GetEnvironmentVariable('SPECCOV_EXEMPT_SPLIT') = '' then
     Exit;
