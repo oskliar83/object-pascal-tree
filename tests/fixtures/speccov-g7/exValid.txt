@@ -516,3 +516,39 @@ begin
 end.
 
 == p.dpr(19) E2565 Cannot use parameterized or instantiated type as custom attribute
+
+### n_seed_shadow_type_slot codes=E2010,E2015 rtl
+@@ p.dpr
+program pg;
+uses ub;
+var I: IX;
+begin
+  I.M(nil, 0);
+  Q(nil);
+end.
+@@ ua.pas
+unit ua;
+interface
+type
+  text = PAnsiChar;
+  Single = PAnsiChar;
+implementation
+end.
+@@ ub.pas
+unit ub;
+interface
+uses ua;
+type
+  IX = interface
+    function M(key: text; n: Cardinal): Integer;
+  end;
+procedure Q(key: text);
+procedure R;
+implementation
+procedure Q(key: text); begin end;
+procedure R;
+var T: text; S: Single; P: PAnsiChar;
+begin
+  T := nil; S := nil; P := S; Q(T); Q(P);
+end;
+end.

@@ -1965,7 +1965,7 @@ begin
   C.M('x');
   C.M(1);
 end.
-=~ P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
+== P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
 
 ### s1533_overload_helper_ancestry_not_level
 @@ P.dpr
@@ -3334,7 +3334,7 @@ begin
   Take(I);
   Take(S);
 end.
-=~ P.dpr(8) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
+== P.dpr(8) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
 
 ### s1632_generic_interface_identity
 @@ P.dpr

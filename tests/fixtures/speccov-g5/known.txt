@@ -511,23 +511,6 @@ begin
 end.
 =~ p.dpr(5) E2282 Property setters cannot take var parameters
 
-### c13_prop_setter_varprop_on
-@@ p.dpr
-program prg;
-{$VARPROPSETTER ON}
-type
-  TA = class
-    FX: Integer;
-    procedure SetP(var V: Integer);
-    property P: Integer write SetP;
-  end;
-procedure TA.SetP(var V: Integer); begin Inc(V); end;
-var A: TA;
-begin
-  A.P := 1;
-end.
-=~ p.dpr(12) E2036 Variable required
-
 ### c13_prop_redecl_type_change
 @@ p.dpr
 program prg;
@@ -850,23 +833,6 @@ begin
   if A.OnClick = nil then;
 end.
 =~ p.dpr(10) E2035 Not enough actual parameters
-
-### c13_event_param_list_differs
-@@ p.dpr
-program prg;
-type
-  TNotify = procedure(Sender: TObject) of object;
-  TA = class
-    FOnClick: TNotify;
-    property OnClick: TNotify read FOnClick write FOnClick;
-    procedure Handler(X: Integer);
-  end;
-procedure TA.Handler(X: Integer); begin end;
-var A: TA;
-begin
-  A.OnClick := A.Handler;
-end.
-=~ p.dpr(12) E2010 Incompatible types: 'TObject' and 'Integer'
 
 ### c13_event_function_value_no_call
 @@ p.dpr

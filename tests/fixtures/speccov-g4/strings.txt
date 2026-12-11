@@ -4193,6 +4193,131 @@ begin
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
 
+### s20_ucs4_11
+@@ s20_ucs4_11.dpr
+program s20_ucs4_11;
+var U: UCS4String; C: UCS4Char; S: string; CH: Char;
+begin
+  S := UCS4StringToUnicodeString(S);
+end.
+== s20_ucs4_11.dpr(4) E2010 Incompatible types: 'UCS4String' and 'string'
+
+### s13_chars_06
+@@ s13_chars_06.dpr
+program s13_chars_06;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := '';
+end.
+== s13_chars_06.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### s13_chars_42
+@@ s13_chars_42.dpr
+program s13_chars_42;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := C + C;
+end.
+== s13_chars_42.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### s17_chararray_03
+@@ s17_chararray_03.dpr
+program s17_chararray_03;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  A := 'abcdef';
+end.
+== s17_chararray_03.dpr(6) E2010 Incompatible types: 'TA' and 'string'
+
+### s17_chararray_05
+@@ s17_chararray_05.dpr
+program s17_chararray_05;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  B := 'abcdef';
+end.
+== s17_chararray_05.dpr(6) E2010 Incompatible types: 'TB' and 'string'
+
+### s17_chararray_13
+@@ s17_chararray_13.dpr
+program s17_chararray_13;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  D := 'abc';
+end.
+== s17_chararray_13.dpr(6) E2010 Incompatible types: 'TD' and 'string'
+
+### s17_chararray_40
+@@ s17_chararray_40.dpr
+program s17_chararray_40;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  AA := 'abcdef';
+end.
+== s17_chararray_40.dpr(6) E2010 Incompatible types: 'TAA' and 'string'
+
+### s12_idx_type_01
+@@ s12_idx_type_01.dpr
+program s12_idx_type_01;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[1.5];
+end.
+== s12_idx_type_01.dpr(4) E2010 Incompatible types: 'Integer' and 'Double'
+
+### s12_idx_type_02
+@@ s12_idx_type_02.dpr
+program s12_idx_type_02;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[R];
+end.
+== s12_idx_type_02.dpr(4) E2010 Incompatible types: 'Integer' and 'Real'
+
+### s12_idx_type_03
+@@ s12_idx_type_03.dpr
+program s12_idx_type_03;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S['a'];
+end.
+== s12_idx_type_03.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### s12_idx_type_04
+@@ s12_idx_type_04.dpr
+program s12_idx_type_04;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[True];
+end.
+== s12_idx_type_04.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
+
+### s12_idx_type_12
+@@ s12_idx_type_12.dpr
+program s12_idx_type_12;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[Char(1)];
+end.
+== s12_idx_type_12.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### s11_idx_16
+@@ s11_idx_16.dpr
+program s11_idx_16;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := S[-1];
+end.
+== s11_idx_16.dpr(4) E1012 Constant expression violates subrange bounds
+
 ### s18_helpers_02
 @@ s18_helpers_02.dpr
 program s18_helpers_02;

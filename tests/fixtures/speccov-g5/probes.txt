@@ -23450,6 +23450,40 @@ constructor TB.Create; begin end;
 end.
 == u.pas(3) F2613 Unit 'MissingU' not found.
 
+### c13_event_param_list_differs
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+    procedure Handler(X: Integer);
+  end;
+procedure TA.Handler(X: Integer); begin end;
+var A: TA;
+begin
+  A.OnClick := A.Handler;
+end.
+== p.dpr(12) E2010 Incompatible types: 'TObject' and 'Integer'
+
+### c13_prop_setter_varprop_on
+@@ p.dpr
+program prg;
+{$VARPROPSETTER ON}
+type
+  TA = class
+    FX: Integer;
+    procedure SetP(var V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(var V: Integer); begin Inc(V); end;
+var A: TA;
+begin
+  A.P := 1;
+end.
+== p.dpr(12) E2036 Variable required
+
 ### c11_record_no_root
 @@ p.dpr
 program prg;

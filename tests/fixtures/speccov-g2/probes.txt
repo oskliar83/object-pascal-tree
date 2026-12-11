@@ -12492,6 +12492,123 @@ begin
 end.
 == M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
 
+### c2_compat_const_param rtl
+@@ M.dpr
+program M;
+procedure P(const X: Integer); begin end;
+var B: Byte; D: Double;
+begin
+  P(B); P(D); P(1.5);
+end.
+== M.dpr(5) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c2_compat_value_param_conv rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer); begin end;
+var C: Cardinal; I64: Int64; B: Boolean; Ch: Char; S: string;
+begin
+  P(C); P(I64); P(B); P(Ch); P(S);
+end.
+== M.dpr(5) E2010 Incompatible types: 'Integer' and 'Boolean'
+== M.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+
+### c3_scope_class_method_calls_global_same_name rtl
+@@ M.dpr
+program M;
+type C = class procedure Foo(X: Integer); end;
+procedure Foo(X: string); begin end;
+procedure C.Foo(X: Integer); begin Foo('a'); end;
+begin
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c2_char_str_lit_empty rtl
+@@ M.dpr
+program M;
+var Ch: Char;
+begin
+  Ch := '';
+end.
+== M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### c3_const_char_vs_string rtl
+@@ M.dpr
+program M;
+const A = 'a'; B = 'ab'; C = #65; D = 'a' + 'b';
+var Ch: Char; S: string;
+begin
+  Ch := A; S := A; S := B; Ch := C; Ch := B; Ch := D;
+end.
+== M.dpr(5) E2010 Incompatible types: 'Char' and 'string'
+
+### c4_arith_char_plus_char rtl
+@@ M.dpr
+program M;
+var C: Char; S: string;
+begin
+  S := C + C;
+  C := C + C;
+end.
+== M.dpr(5) E2010 Incompatible types: 'Char' and 'string'
+
+### c4_str_concat_string_to_char rtl
+@@ M.dpr
+program M;
+var C: Char; S: string;
+begin
+  C := S + S;
+end.
+== M.dpr(4) E2010 Incompatible types: 'Char' and 'string'
+
+### c2_compat_assign_proc_name rtl
+@@ M.dpr
+program M;
+procedure P; begin end;
+var I: Integer;
+begin
+  I := P;
+  P := 1;
+end.
+== M.dpr(5) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== M.dpr(6) E2064 Left side cannot be assigned to
+
+### c4_str_index_non_ordinal rtl
+@@ M.dpr
+program M;
+var S: string; D: Double;
+begin
+  S[D] := 'a';
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c4_str_index_char rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  S[C] := 'a';
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c4_str_index_neg_const rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  C := S[-1];
+end.
+== M.dpr(4) E1012 Constant expression violates subrange bounds
+
+### c4_cast_variant rtl
+@@ M.dpr
+program M;
+var V: Variant; I: Integer; S: string; D: Double; B: Boolean; O: TObject;
+begin
+  I := Integer(V); S := string(V); D := Double(V); B := Boolean(V); V := Variant(I); V := Variant(O);
+end.
+== M.dpr(4) E2089 Invalid typecast
+
 ### c3_inline_in_method rtl
 @@ M.dpr
 program M;
