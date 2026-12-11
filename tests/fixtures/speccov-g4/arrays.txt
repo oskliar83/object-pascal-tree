@@ -4073,3 +4073,38 @@ begin
   Swap(A[0], A[1]);
 end.
 == a10_misc_stmts_32.dpr(5) E2029 ')' expected but ',' found
+
+### a06h_const
+@@ a06h_const.dpr
+program a06h_const;
+type TE = (x, y, z);
+const
+  CM: array of Integer = (1, 2);
+begin
+end.
+== a06h_const.dpr(4) E2029 ')' expected but ',' found
+
+### a07f_typed_const_err
+@@ a07f_typed_const_err.dpr
+program a07f_typed_const_err;
+const A: array[0..1] of Integer = ();
+begin
+end.
+== a07f_typed_const_err.dpr(2) E2029 Expression expected but ')' found
+
+### a08_var_init
+@@ a08_var_init.dpr
+program a08_var_init;
+var
+  A: array[0..2] of Integer = (1, 2, 3);
+  B: array[0..2] of Integer = (1, 2);
+  C: array of Integer = (1, 2);
+  D: array[0..1] of string = ('a', 'b');
+procedure P;
+var L: array[0..1] of Integer = (1, 2);
+begin
+end;
+begin
+end.
+== a08_var_init.dpr(5) E2029 ')' expected but ',' found
+== a08_var_init.dpr(4) E2072 Number of elements (2) differs from declaration (3)

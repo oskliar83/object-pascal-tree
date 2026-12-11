@@ -12681,3 +12681,46 @@ type TI = type 5;
 begin
 end.
 == M.dpr(2) E2029 Identifier expected but number found
+
+### c3_var_init_dynarray rtl
+@@ M.dpr
+program M;
+var A: array of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_const_typed_array_dyn rtl
+@@ M.dpr
+program M;
+const A: array of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_const_typed_array_empty rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = ();
+begin
+end.
+== M.dpr(2) E2029 Expression expected but ')' found
+
+### c3_const_typed_record_positional rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (1, 2);
+begin
+end.
+== M.dpr(3) E2029 ')' expected but number found
+
+### c4_nameof_no_arg rtl
+@@ M.dpr
+program M;
+begin
+  Writeln(NameOf());
+  Writeln(NameOf);
+end.
+== M.dpr(3) E2029 Expression expected but ')' found
+== M.dpr(4) E2029 '(' expected but ')' found

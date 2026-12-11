@@ -1723,10 +1723,13 @@ begin
           FB.Adopt(LNode, ParseRangeElem);
           if FH > LH then
             LH := FH;
-          if CurKind = tkComma then
-            Next
-          else
+          if CurKind <> tkComma then
             Break;
+          Next;
+          // `[1, ]` - a `,` is followed by an element (B.9; dcc64 37.0,
+          // 2026-12-11)
+          if CurKind = tkRBracket then
+            ErrorFound('expression');
         end;
         Expect(tkRBracket, '"]"');
         FB.SetLast(LNode, FPos - 1);
@@ -1914,6 +1917,11 @@ begin
           FB.Adopt(LNode, Result);
           Next;
           LH := FH;
+          // An index list has an index, and a `,` is followed by one: `A[]`
+          // and `X[0, ]` are `E2029 Expression expected but ']' found`
+          // (B.8; dcc64 37.0, 2026-12-11).
+          if CurKind = tkRBracket then
+            ErrorFound('expression');
           while not (CurKind in [tkRBracket, tkEndOfFile]) do
           begin
             // A Variant's INDEXED property takes named arguments too - see
@@ -1921,10 +1929,11 @@ begin
             FB.Adopt(LNode, MaybeNamedArg(ParseExpression));
             if FH > LH then
               LH := FH;
-            if CurKind = tkComma then
-              Next
-            else
+            if CurKind <> tkComma then
               Break;
+            Next;
+            if CurKind = tkRBracket then
+              ErrorFound('expression');
           end;
           Expect(tkRBracket, '"]"');
           FB.SetLast(LNode, FPos - 1);
@@ -2711,8 +2720,17 @@ begin
     FB.Adopt(LSel, ParseStatement);
     FB.SetLast(LSel, FPos - 1);
     FB.Adopt(LNode, LSel);
-    while CurKind = tkSemicolon do
+    // One `;` after an arm: a second is `E2029 Expression expected but ';'
+    // found` where the next label was due (`1: ;; else`, 5.3.2; dcc64
+    // 37.0, 2026-12-11). Read on past them.
+    if CurKind = tkSemicolon then
+    begin
       Next;
+      if CurKind = tkSemicolon then
+        ErrorFound('expression');
+      while CurKind = tkSemicolon do
+        Next;
+    end;
     if FPos = LArmStart then
       Break;
   end;

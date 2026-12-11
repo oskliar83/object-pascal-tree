@@ -1712,3 +1712,10 @@ var G: Integer;
 procedure P(A: Integer = G); begin end;
 begin end.
 == c625_default_nonconst.dpr(3) E2026 Constant expression expected
+
+### c625_default_index_trailing -H- first
+@@ c625_default_index_trailing.dpr
+program c625_default_index_trailing;
+var X: array[0..1, 0..1] of Integer;
+begin X[0,] := 1; end.
+== c625_default_index_trailing.dpr(3) E2029 Expression expected but ']' found

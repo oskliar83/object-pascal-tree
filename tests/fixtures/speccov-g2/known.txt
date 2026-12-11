@@ -628,14 +628,6 @@ end.
 =~ M.dpr(3) E2195 Cannot initialize local variables
 !! M.dpr(5) W1036
 
-### c3_var_init_dynarray rtl
-@@ M.dpr
-program M;
-var A: array of Integer = (1, 2);
-begin
-end.
-=~ M.dpr(2) E2029 ')' expected but ',' found
-
 ### c3_var_init_class rtl
 @@ M.dpr
 program M;
@@ -980,14 +972,6 @@ begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
 
-### c3_const_typed_array_dyn rtl
-@@ M.dpr
-program M;
-const A: array of Integer = (1, 2);
-begin
-end.
-=~ M.dpr(2) E2029 ')' expected but ',' found
-
 ### c3_const_typed_array_wrong_elem rtl
 @@ M.dpr
 program M;
@@ -996,14 +980,6 @@ begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
 
-### c3_const_typed_array_empty rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Integer = ();
-begin
-end.
-=~ M.dpr(2) E2029 Expression expected but ')' found
-
 ### c3_const_typed_array_string_long rtl
 @@ M.dpr
 program M;
@@ -1011,15 +987,6 @@ const A: array[0..1] of Char = 'abc';
 begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Char' and 'string'
-
-### c3_const_typed_record_positional rtl
-@@ M.dpr
-program M;
-type R = record X, Y: Integer; end;
-const C: R = (1, 2);
-begin
-end.
-=~ M.dpr(3) E2029 ')' expected but number found
 
 ### c3_const_typed_record_wrong_type rtl
 @@ M.dpr
@@ -2052,16 +2019,6 @@ end.
 ; recovery, which the spec leaves out (5, "An error ends the construct")
 !! M.dpr(5) E2372
 !! M.dpr(6) E2372
-
-### c4_nameof_no_arg rtl
-@@ M.dpr
-program M;
-begin
-  Writeln(NameOf());
-  Writeln(NameOf);
-end.
-=~ M.dpr(3) E2029 Expression expected but ')' found
-== M.dpr(4) E2029 '(' expected but ')' found
 
 ### c4_nameof_member rtl
 @@ M.dpr

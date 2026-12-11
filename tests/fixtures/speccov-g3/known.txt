@@ -292,32 +292,6 @@ begin end.
 =~ c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
 =~ c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression
 
-### c532_double_semi -H-
-@@ c532_double_semi.dpr
-program c532_double_semi;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of 1: ;; else S := 'a' end;
-end;
-begin end.
-=~ c532_double_semi.dpr(20) E2029 Expression expected but ';' found
-
 ### c532_no_end -H- first
 @@ c532_no_end.dpr
 program c532_no_end;
@@ -1044,13 +1018,6 @@ procedure H(A: Integer; B: Integer = 0); overload; begin end;
 procedure H(A: string); overload; begin end;
 begin H(1, 2,); end.
 =~ c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters
-
-### c625_default_index_trailing -H- first
-@@ c625_default_index_trailing.dpr
-program c625_default_index_trailing;
-var X: array[0..1, 0..1] of Integer;
-begin X[0,] := 1; end.
-=~ c625_default_index_trailing.dpr(3) E2029 Expression expected but ']' found
 
 ### c626_open_array_cast_other -H-
 @@ c626_open_array_cast_other.dpr

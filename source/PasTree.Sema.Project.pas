@@ -52295,6 +52295,21 @@ var
               Exit;
             LCast := False;
             LMax := PasIntrinsicMaxArgs(FModels[LMid].Symbols[LSym].NameLower);
+            // `Length()`, `SizeOf()`, `Halt()` - an intrinsic of the table
+            // given no argument in its parentheses: `Expression expected but
+            // ')' found` (04 sec. 4.11; `Exit()` compiles, dcc64 37.0,
+            // 2026-12-11).
+            if (LMax >= 0) and (LM.Tree.Nodes[LHead].NextSibling = NIL_NODE) then
+            begin
+              LTok := LM.Tree.Nodes[LHead].LastToken + 2;
+              if (LTok <= High(LM.Tree.Source.Visible)) and
+                 (LM.Tree.Source.VisibleKind(LTok - 1) = tkLParen) and
+                 (LM.Tree.Source.VisibleKind(LTok) = tkRParen) and
+                 (LM.Tree.Nodes[N].LastToken = LTok) and
+                 NameBindingSure(AId, LHead) and not InUntypedWith(N) then
+                EmitCallShape(N, LTok, 'Expression');
+              Exit;
+            end;
             LKind := TypeArgIntrinsic(FModels[LMid].Symbols[LSym].NameLower);
             if (LKind = 3) and CheckNewSecondArg(N, LHead,
                FModels[LMid].Symbols[LSym].NameLower = 'new') then
@@ -53125,6 +53140,91 @@ var
         Result := NIL_NODE;
     end;
 
+    { The shape of an aggregate `(...)` against its type (3.2.2;
+      dcc64 37.0, 2026-12-11) - dcc's parser reads the `(` by the type it
+      fills: an array's `()` is `E2029 Expression expected but ')' found`;
+      a dynamic array takes no list, `(1, 2)` being `')' expected but ','
+      found` at the first comma; a record's value is `Name: V` each - a
+      name alone is `':' expected but X found` after it (`(X)`, `(X, 2)`),
+      anything else `')' expected but X found` at it (`(1, 2)`, `(1)`,
+      `(X: 1; 2)`). True when a row is given. Only with no parse report in
+      the list, in a unit whose names bind for sure, not over a .dcu text. }
+    function AggrShapeBad(AAggr, AFirstBad: Integer; ARecord,
+      ADynamic: Boolean): Boolean;
+    var
+      LTok, LKid: Integer;
+      LExpected: string;
+    begin
+      Result := False;
+      if not UnitBindingSure(AId) or
+         ((Length(LM.Tree.Source.FileNames) > 0) and
+          TPasSourceManager.IsDcuPath(LM.Tree.Source.FileNames[0])) then
+        Exit;
+      for var LDiag in LM.ParseDiags do
+        if (LDiag.VisIndex >= LM.Tree.Nodes[AAggr].FirstToken) and
+           (LDiag.VisIndex <= LM.Tree.Nodes[AAggr].LastToken + 1) then
+          Exit;
+      if ARecord then
+      begin
+        if AFirstBad = NIL_NODE then
+          Exit;
+        if LM.Tree.Nodes[AFirstBad].Kind = nkIdent then
+        begin
+          LTok := LM.Tree.Nodes[AFirstBad].LastToken + 1;
+          LExpected := ''':''';
+        end
+        else
+        begin
+          LTok := LM.Tree.Nodes[AFirstBad].FirstToken;
+          LKid := LM.Tree.Nodes[AFirstBad].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            if LM.Tree.Nodes[LKid].FirstToken < LTok then
+              LTok := LM.Tree.Nodes[LKid].FirstToken;
+            LKid := LM.Tree.Nodes[LKid].FirstChild;
+          end;
+          LExpected := ''')''';
+        end;
+      end
+      else if LM.Tree.Nodes[AAggr].FirstChild = NIL_NODE then
+      begin
+        LTok := LM.Tree.Nodes[AAggr].LastToken;
+        LExpected := 'Expression';
+      end
+      else if ADynamic then
+      begin
+        LKid := LM.Tree.Nodes[AAggr].FirstChild;
+        if (LM.Tree.Nodes[LKid].Kind = nkAggregateField) or
+           (LM.Tree.Nodes[LKid].NextSibling = NIL_NODE) then
+          Exit;
+        LTok := LM.Tree.Nodes[LKid].LastToken + 1;
+        if (LTok > High(LM.Tree.Source.Visible)) or
+           (LM.Tree.Source.VisibleKind(LTok) <> tkComma) then
+          Exit;
+        LExpected := ''')''';
+      end
+      else
+        Exit;
+      if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) then
+        Exit;
+      EmitAtToken(LM, AAggr, LTok, 'E2029', Format(SE2029_Expected,
+        [LExpected, DccTokenText(LM, LTok)]));
+      Result := True;
+    end;
+
+    // An nkArrayType node of a dynamic array: its element alone, not `of
+    // const`.
+    function DynArrayNode(ATMid, ATNode: Integer): Boolean;
+    var
+      LTree: ^TPasTree;
+    begin
+      LTree := @FModels[ATMid].Tree;
+      Result := (LTree.Nodes[ATNode].Kind = nkArrayType) and
+        (LTree.Nodes[ATNode].Aux <> 1) and
+        (LTree.Nodes[ATNode].FirstChild <> NIL_NODE) and
+        (LTree.Nodes[LTree.Nodes[ATNode].FirstChild].NextSibling = NIL_NODE);
+    end;
+
     { The values of an aggregate `(...)` initializer AAggr of the declaration
       ADecl against the type it fills - the type node ATNode of model ATMid
       with ADims array dimensions still to peel (-1: not begun), or, with no
@@ -53181,6 +53281,11 @@ var
         LTree := @FModels[ATMid].Tree;
         if LTree.Nodes[ATNode].Kind = nkArrayType then
         begin
+          if ((LM.Tree.Nodes[AAggr].FirstChild = NIL_NODE) or
+              ((ADims < 0) and DynArrayNode(ATMid, ATNode))) and
+             AggrShapeBad(AAggr, NIL_NODE, False,
+               DynArrayNode(ATMid, ATNode)) then
+            Exit;
           if ADims < 0 then
             ADims := PasArrayDims(LTree^, ATNode);
           LElem := PasArrayElemNode(LTree^, ATNode);
@@ -53245,6 +53350,13 @@ var
         Exit;
       end;
       if XCatOf(AX) <> tcRecord then
+        Exit;
+      LChild := LM.Tree.Nodes[AAggr].FirstChild;
+      while (LChild <> NIL_NODE) and
+            (LM.Tree.Nodes[LChild].Kind = nkAggregateField) do
+        LChild := LM.Tree.Nodes[LChild].NextSibling;
+      if (LChild <> NIL_NODE) and TypeVerdictSureX(AX) and
+         AggrShapeBad(AAggr, LChild, True, False) then
         Exit;
       // 3.2.2: the labels follow the fields' declaration order, each once,
       // and one variant part gives them from one branch - E2083 at the first
