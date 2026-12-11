@@ -230,6 +230,9 @@ type
     Offset: Integer;     // the directive's offset in that file
   end;
 
+  // A set's elements, ordinals 0..255 (TPasSymbolValue.SetBits).
+  TPasSymbolSet = set of Byte;
+
   // What an oracle hands back for a symbol question. A constant is not always
   // a number: the version-guard idiom compares STRINGS -- Indy's
   // `$IF gsIdVersion >= '10.5.5'` -- and a numeric-only answer has to refuse
@@ -267,6 +270,13 @@ type
     BoolSym: Boolean;
     BoolBare: Boolean;
     BoolParen: Boolean;
+    // A Boolean constant (IsInt and Int its ordinal too, for a reader that
+    // wants a number): `$IF not CFlag` is the Boolean `not`, never the
+    // bitwise one over 1 (1.3.8).
+    IsBool: Boolean;
+    // A set constant (`CSet = [1, 3]`): its elements, ordinals 0..255.
+    IsSet: Boolean;
+    SetBits: TPasSymbolSet;
   end;
 
   { Answers symbol questions from a `$IF` expression - the widened sibling of
@@ -331,6 +341,13 @@ type
     TextBlock: Integer;
     MinEnumSize: Integer;
     Align: Integer;
+    // The debug-information level and the reference-information kind, as
+    // `{$IFOPT D1}` and `{$IFOPT YD}` read them (1.3.2): `{$D1}` is the
+    // level 1 of D+ (D+ and `{$D2}` are level 2), and Y+ is `{$YD}` -
+    // definitions only, the start state - unless `{$Y+}` asked for the
+    // references too (YRefs).
+    DebugLevel1: Boolean;
+    YRefs: Boolean;
     // The hints / warnings state (spec 1.3.6): `{$HINTS}`, `{$WARNINGS}`,
     // `{$WARN id}`. The start state's is the project's command line (-H-,
     // -W-ID; PasStartOptState), and `{$WARN id DEFAULT}` goes back to it.
@@ -504,7 +521,9 @@ type
     // a unit). Read through AssertionsAt / OptimizationAt, by the flow
     // analysis alone (hints and warnings on). Bit 2 is complete Boolean
     // evaluation ($B, off at the start), read through BoolEvalAt by the
-    // inline hints.
+    // inline hints; bits 3 and 4 range and overflow checking ($R, $Q, off
+    // at the start), read through RangeChecksAt / OverflowChecksAt where a
+    // statement changes a variable in place (spec 5.8.3).
     FlowEvents: TArray<TPasStateEvent>;
     // {$APPTYPE} directives taken, ascending by VisIndex - see
     // TPasAppTypeEvent. Retained across DemoteText (it is not text).
@@ -577,6 +596,11 @@ type
     // An `and` / `or` reads it at the token after its operands (H2445's
     // row line, spec 6.4.1).
     function BoolEvalAt(AVisIndex: Integer): Boolean;
+    // Are range checks ($R+) / overflow checks ($Q+) on at visible token
+    // AVisIndex? A statement that changes a variable in place reads them at
+    // its own first token (spec 5.8.3).
+    function RangeChecksAt(AVisIndex: Integer): Boolean;
+    function OverflowChecksAt(AVisIndex: Integer): Boolean;
     // The last {$APPTYPE} taken before visible position AVisIndex: False
     // when there is none, else AConsole says which.
     function AppTypeBefore(AVisIndex: Integer; out AConsole: Boolean): Boolean;
@@ -927,6 +951,7 @@ type
       rather than round-tripped through a conditional's taken/not-taken
       branch (though that path is also tested - see 1.3.1's own case). }
     function SwitchState(ASwitch: Char): Boolean;
+    function IfoptValueTaken(const AArg: string): Boolean;
     { Same idea for `SCOPEDENUMS`, whose positional history is already on
       TPasPreprocessed.ScopedEnumsEvents/ScopedEnumsAt -- this is just the
       value at END OF FILE, the one a PUSHOPT/POPOPT round-trip case needs. }
@@ -1270,6 +1295,16 @@ begin
   Result := StateAt(FlowEvents, AVisIndex, 3) and 4 <> 0;   // {$B+}
 end;
 
+function TPasPreprocessed.RangeChecksAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 8 <> 0;   // {$R+}
+end;
+
+function TPasPreprocessed.OverflowChecksAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 16 <> 0;  // {$Q+}
+end;
+
 function TPasPreprocessed.WarnSeqAt(AVisIndex: Integer): Integer;
 var
   LLo, LHi, LMid: Integer;
@@ -1590,6 +1625,42 @@ begin
     ((UpCase(ASwitch) = 'M') and FOpt.MethodInfo);
 end;
 
+// A digit form of `{$IFOPT}` (`A8`, `Z1`, `D2`, `YD`; the caller checked
+// its shape): is the option's value the one written (1.3.2)?
+function TPasPreprocessor.IfoptValueTaken(const AArg: string): Boolean;
+var
+  LIdx, LNum, LLevel: Integer;
+begin
+  case UpCase(AArg[1]) of
+    'A':
+      begin
+        LNum := 0;
+        LIdx := 2;
+        while (LIdx <= Length(AArg)) and CharInSet(AArg[LIdx], ['0'..'9']) and
+              (LNum < 1000) do
+        begin
+          LNum := LNum * 10 + Ord(AArg[LIdx]) - Ord('0');
+          Inc(LIdx);
+        end;
+        Result := FOpt.Align = LNum;
+      end;
+    'Z':
+      Result := FOpt.MinEnumSize = Ord(AArg[2]) - Ord('0');
+    'D':
+      begin
+        if not FOpt.Switches['D'] then
+          LLevel := 0
+        else if FOpt.DebugLevel1 then
+          LLevel := 1
+        else
+          LLevel := 2;
+        Result := LLevel = Ord(AArg[2]) - Ord('0');
+      end;
+  else
+    Result := FOpt.Switches['Y'] and not FOpt.YRefs;
+  end;
+end;
+
 function TPasPreprocessor.ScopedEnumsFinal: Boolean;
 begin
   Result := FOpt.ScopedEnums;
@@ -1642,6 +1713,8 @@ begin
   // (13.1.6)). ProcessText then journals the host's $A / $Z start.
   FOpt := NoConfigOptState;
   FOpt.Switches := FStartState.Switches;
+  FOpt.DebugLevel1 := FStartState.DebugLevel1;
+  FOpt.YRefs := FStartState.YRefs;
   FOpt.Warn := FStartState.Warn;
 end;
 
@@ -1675,6 +1748,10 @@ begin
     begin
       AState.Switches[LSwitch] := ABody[LIdx + 1] = '+';
       Include(ATouched, TPasOption(Ord(LSwitch) - Ord('A')));
+      if LSwitch = 'D' then
+        AState.DebugLevel1 := False
+      else if LSwitch = 'Y' then
+        AState.YRefs := ABody[LIdx + 1] = '+';
       // {$Z+} is {$Z4} and {$Z-} is {$Z1} - dcc's own equivalences; the
       // boolean table above keeps its generic entry ($IFOPT Z reads it),
       // the SIZE is what SizeOf-of-an-enum needs.
@@ -1727,6 +1804,7 @@ begin
       // {$D0} is D-, {$D1} and {$D2} D+ (dcc64 37.0; the .dproj's
       // DCC_DebugInformation 0 reaches dcc as -$D0). The group goes on.
       AState.Switches['D'] := ABody[LIdx + 1] <> '0';
+      AState.DebugLevel1 := ABody[LIdx + 1] = '1';
       Include(ATouched, optD);
       LIdx := LIdx + 2;
     end
@@ -1735,6 +1813,7 @@ begin
       // {$YD}, definitions only, is Y+ to $IFOPT - and dcc reads nothing of
       // the group after it: `{$R-}{$YD,R+}` leaves R- (dcc64 37.0).
       AState.Switches['Y'] := True;
+      AState.YRefs := False;
       Include(ATouched, optY);
       Exit;
     end
@@ -2000,7 +2079,8 @@ begin
   if FSemaSwitches <> PAS_SEMA_SWITCH_DEFAULT then
     Journal(FSwitchEvents, FSemaSwitches);
   FFlowSwitches := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
-    (Ord(FOpt.Switches['B']) shl 2);
+    (Ord(FOpt.Switches['B']) shl 2) or (Ord(FOpt.Switches['R']) shl 3) or
+    (Ord(FOpt.Switches['Q']) shl 4);
   if FFlowSwitches <> 3 then
     Journal(FFlowEvents, FFlowSwitches);
   FLiveAsm := False;
@@ -2542,15 +2622,19 @@ begin
       LWant := LArg[2] = '+';
       LTaken := LParent and (SwitchState(LSwitch) = LWant);
     end
-    // The letter table's digit forms compile too - A and a digit, D 0 / 1 /
-    // 2, Z 1 / 2 / 4, YD, the rest unread - but which branch they take
-    // follows no rule the probes found (1.3.2): not taken here, as before.
+    // The letter table's digit forms compile too - A and digits, D 0 / 1 /
+    // 2, Z 1 / 2 / 4, YD, the rest unread - and each tests the option's
+    // VALUE (1.3.2; dcc32 / dcc64 37.0, 2026-12-11): `{$IFOPT A8}` is taken
+    // under {$A8} (the start state) and no other alignment, A reading all
+    // its digits (`A16`); Z and D read one digit (`{$IFOPT Z1}` under
+    // {$Z1}, the start state; `{$IFOPT D2}` under D+); `{$IFOPT YD}` under
+    // definitions-only Y+, the start state.
     else if (Length(LArg) >= 2) and
             (((UpCase(LArg[1]) = 'A') and CharInSet(LArg[2], ['0'..'9'])) or
              ((UpCase(LArg[1]) = 'D') and CharInSet(LArg[2], ['0'..'2'])) or
              ((UpCase(LArg[1]) = 'Z') and CharInSet(LArg[2], ['1', '2', '4'])) or
              ((UpCase(LArg[1]) = 'Y') and CharInSet(LArg[2], ['D', 'd']))) then
-      // compiles
+      LTaken := LParent and IfoptValueTaken(LArg)
     // A long name, a blank before the sign, another digit, no sign: E1030 in
     // live text (1.3.2; not read in a skipped region).
     else if LParent then
@@ -2754,7 +2838,8 @@ begin
     Journal(FSwitchEvents, LMask);
   end;
   LMask := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
-    (Ord(FOpt.Switches['B']) shl 2);
+    (Ord(FOpt.Switches['B']) shl 2) or (Ord(FOpt.Switches['R']) shl 3) or
+    (Ord(FOpt.Switches['Q']) shl 4);
   if LMask <> FFlowSwitches then
   begin
     FFlowSwitches := LMask;
@@ -3603,6 +3688,8 @@ begin
   LOpt := FOpt;
   Result := ApplySwitchText(LOpt, ABody, FTouched);
   FOpt.Switches := LOpt.Switches;
+  FOpt.DebugLevel1 := LOpt.DebugLevel1;
+  FOpt.YRefs := LOpt.YRefs;
   SetMinEnumSize(LOpt.MinEnumSize);
   SetAlign(LOpt.Align);
 end;
@@ -3666,22 +3753,35 @@ begin
   else if AKind = lsSafeDivide then SetSwitch('U')
   else if AKind = lsOpenStrings then SetSwitch('P')
   else if AKind = lsAssertions then SetSwitch('C')
-  else if AKind = lsDebugInfo then SetSwitch('D')
+  else if AKind = lsDebugInfo then
+  begin
+    SetSwitch('D');
+    FOpt.DebugLevel1 := False;
+  end
   else if AKind = lsLocalSymbols then SetSwitch('L')
-  else if AKind = lsReferenceInfo then SetSwitch('Y')
+  else if AKind = lsReferenceInfo then
+  begin
+    SetSwitch('Y');
+    FOpt.YRefs := FOpt.Switches['Y'];
+  end
   // The long forms with no entry here before - dcc64 37.0 moves the letter
   // $IFOPT reads for each (local/probe-b62 T): TYPEINFO is $M (19.1.1),
   // DEFINITIONINFO is $YD, Y+ to $IFOPT, and its OFF is Y-; STACKCHECKS is
   // $S. A `{$IFOPT M+}` after `{$TYPEINFO ON}` took the other branch (audit
   // E2-17).
   else if AKind = lsTypeInfo then SetSwitch('M')
-  else if AKind = lsDefinitionInfo then SetSwitch('Y')
+  else if AKind = lsDefinitionInfo then
+  begin
+    SetSwitch('Y');
+    FOpt.YRefs := False;
+  end
   else if AKind = lsStackChecks then SetSwitch('S')
   // `{$YD}` is a two-letter word, so it is classified here, not as a
   // switch group; it is Y+ and ends the group (ApplySwitchText's rule).
   else if AKind = lsYD then
   begin
     FOpt.Switches['Y'] := True;
+    FOpt.YRefs := False;
     Include(FTouched, optY);
   end
   else if AKind = lsAppType then

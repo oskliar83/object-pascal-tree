@@ -173,6 +173,7 @@ begin
     Result.SwitchStart := PasStartOptState(ASwitches);
     Result.ReportOptions := AReport;
     Result.DccErrorCut := True;   // the probes hold dcc's rows
+    Result.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
     if ACodePage = 0 then
       Result.CodePage := 1252
     else

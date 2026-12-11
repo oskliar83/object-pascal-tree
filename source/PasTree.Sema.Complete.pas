@@ -204,6 +204,10 @@ type
       `^T` resolves to T for the implicit deref (`P.X`), and this keeps the
       level an explicit `P^` or a `P[I]` takes. }
     ViaPointer: Boolean;
+    { An anonymous method literal of the overlay (nkAnonMethod) the value
+      is: `var Anon := function: T ...` has no type symbol to name, and its
+      call - written or implied (6.6.1) - is typed from this node. }
+    ProcNode: Integer;
   end;
 
   { The display signature of a routine or a procedural value - see
@@ -272,6 +276,13 @@ type
       name): then BoundSym is the family's head, not a selection, and a
       host that must pick one overload has to do its own arity match. }
     BoundExact: Boolean;
+    { The member of Targets the caret's call is a call OF, -1 when none is:
+      the analysis's choice over the arguments of a closed call
+      (BoundExact), otherwise the overload the arguments typed so far fit
+      best (ArgTypedOverload; the caret's own argument counts once it types
+      as something), the first declared winning a tie (6.3.1). A host showing signature help makes it the active one;
+      counting parameters picks Mix(A, B: Integer) for Mix(1, 'x') (0.255.20). }
+    ActiveTarget: Integer;
   end;
 
   { Per-model caret queries and candidate collection. Build one per model
@@ -313,6 +324,13 @@ type
     // where the base is a type or not known to be a value.
     FValueBase: Boolean;
     FFieldsOnly: Boolean;          // ccRecField: aggregate wants skField only
+    FPropsOnly: Boolean;           // `property |`: an ancestor's to redeclare
+    // After a dot whose base is not of the caret's own class (BaseIsOwnClass):
+    // an ancestor's strict protected member is E2362 through it.
+    FStrictBaseOther: Boolean;
+    // In a STATIC class method's body: no constructor is called bare (E2382,
+    // no Self to call it on) - ClassSideMember refuses them.
+    FNoCtor: Boolean;
     // True when FModel IS the project's own model of this file (the oracle /
     // any completion over unedited text): overlay symbol indices are then
     // project symbol indices, so overlay-space dead ends (a generic
@@ -360,6 +378,7 @@ type
     // declared at `T = |` and `TH = class helper for |`: dcc 37 rejects
     // `T = T` (E2086) and a helper for itself (E2021 / E2474) - a type names
     // itself only through `^` or `class of`, which leave this NIL_NODE.
+    // At a constraint it is the nkGenericParam constrained (`<T: T>` E2510).
     FHeritageDecl: Integer;
     // A type position that takes a helper: a generic argument, a pointer's
     // base, a type declaration's right side (`T = THelper`, `T = type
@@ -413,6 +432,23 @@ type
     // destructor, an anonymous procedure: `Exit(X)` is E2025 there, so
     // nothing is listed (ExitExpect).
     FExitNoValue: Boolean;
+    // The caret names a NEW declaration (NewNameAt): no declared name is a
+    // candidate, only the words FNewWords holds - and, at a method
+    // implementation's name, the module's own structured types.
+    FNewName: Boolean;
+    FNewWords: TArray<string>;
+    FNewQualifiers: Boolean;
+    // ... and at a class's method name, the class's declaration: a method
+    // resolution clause names an interface its heritage list does.
+    FNewStruct: Integer;
+    // The prefix is an escaped identifier (`&beg`): it names, never a
+    // keyword (contexts L11) - AddKeywords adds none.
+    FEscaped: Boolean;
+    // The routine whose heading the new name is (NewNameAt), when one.
+    FNewRoutine: Integer;
+    // `property |` in a class: an ancestor's property may be redeclared
+    // (`property Visible;`, 13.1.4).
+    FNewProps: Boolean;
     // A static array's bound where a whole range may stand (`array[|]`,
     // `array[TKind, |]`, not after `..`): an ordinal TYPE is what is
     // written there, so it is fit 0 and an ordinal constant fit 1.
@@ -435,6 +471,11 @@ type
     // ranks first, one whose element only converts next.
     FExpectEnum: Boolean;
     FEnumElem: TSemaXType;
+    // The right side of a bare `in` (`if C in |`): a set whose element is
+    // FSetElem - the left operand's type, XNil where it cannot be typed -
+    // ranks first, one whose element only converts next (MatchOf's SetFit).
+    FExpectSet: Boolean;
+    FSetElem: TSemaXType;
     // A value typecast to a class, an interface, a pointer, a class
     // reference or a procedural type (`TFoo(|`, `PChar(|`): that category,
     // tcUnknown otherwise - a family, FExpect stays XNil and MatchOf asks
@@ -595,6 +636,16 @@ type
     function ColonTypeAt(const AInfo: TPasCaretInfo): Boolean;
     function HeritageAt(const AInfo: TPasCaretInfo): TPasNodeKind;
     function IsStructMemberStart(const AInfo: TPasCaretInfo): Boolean;
+    function NewNameAt(const AInfo: TPasCaretInfo): Boolean;
+    function DeclPartAt(const AInfo: TPasCaretInfo): Boolean;
+    function TokenLine(ARaw: Integer): Integer;
+    function AfterOperandAt(const AInfo: TPasCaretInfo;
+      out APrev: Integer): Boolean;
+    procedure AddFlowWords(const AInfo: TPasCaretInfo);
+    procedure CollectMethodQualifiers;
+    procedure CollectResolutionInterfaces;
+    function ValueSizedIntX(ANode: Integer): TSemaXType;
+    function BaseIsOwnClass(const ABase: TPasComplTypeRef): Boolean;
     function StatementSiteKind(const AInfo: TPasCaretInfo): TPasNodeKind;
     function TypeOfOverlaySym(ASym, ADepth: Integer): TPasComplTypeRef;
     function TypeOfProjectSym(AMid, ASym, ACtx, ADepth: Integer):
@@ -636,6 +687,9 @@ type
       const AKinds: array of TPasNodeKind): TPasNodeKind;
     function AggregateTypeOf(AAggNode, ADepth: Integer): TPasComplTypeRef;
     function OverlayStructDef(AOvSym: Integer): Integer;
+    function OverlayProcNode(const ARef: TPasComplTypeRef): Integer;
+    function ProcCallResult(const ARef: TPasComplTypeRef; ACalled: Boolean;
+      ADepth: Integer): TPasComplTypeRef;
     function OverlayHeritageRef(AOvSym, ADepth: Integer): TPasComplTypeRef;
     function ProjectTypeDef(const AX: TSemaXType): Integer;
     function ArrayElemRef(AMid, ADef, ACtx,
@@ -653,7 +707,8 @@ type
       out AMid, ASym, ACtx: Integer): Boolean;
     function IsResultRoutine(AMid, ASym: Integer): Boolean;
     function ArgTypedOverload(AMid, ASym, ACtx, ACall,
-      ADepth: Integer; ACaretArg: Integer = -1): Integer;
+      ADepth: Integer; ACaretArg: Integer = -1;
+      AScoreCaret: Boolean = False): Integer;
     function ArgValueX(const ARef: TPasComplTypeRef): TSemaXType;
     function ArrayArgOf(ACore: Integer; const ARef: TPasComplTypeRef;
       ADepth: Integer): TPasArrayArg;
@@ -661,6 +716,8 @@ type
     function IsProcedureValue(ACore, ADepth: Integer): Boolean;
     function IsConstValue(ANode, ADepth: Integer): Boolean;
     function OwnModelRoutine(AOvSym: Integer): Integer;
+    function InferredCallType(AMid, ASym, ACtx, ACall,
+      ADepth: Integer): TPasComplTypeRef;
     function WrittenCallType(AMid, ASym, ACtx, ACallee,
       ADepth: Integer): TPasComplTypeRef;
     function WrittenMethodFrame(AMid, ASym, ACtx, ATypeArgs,
@@ -694,6 +751,9 @@ type
     function HeaderQualifierStruct(const AInfo: TPasCaretInfo): Integer;
     function IsRecordAggregate(AAggNode: Integer;
       AAnchor: TPasTokenKind): Boolean;
+    function OverlayMemberSink(ABucket: TPasComplBucket): TPasSymEnumProc;
+    procedure CollectHelperAncestors(AHelper: Integer;
+      ABucket: TPasComplBucket);
     procedure CollectOverlayChain(AOvSym: Integer; AIncludeOwn: Boolean;
       ABucket: TPasComplBucket);
     procedure CollectProjectMembers(const AX: TSemaXType;
@@ -702,7 +762,7 @@ type
     procedure CollectLabels(const AInfo: TPasCaretInfo);
     procedure CollectUsesImports(AInterfaceOnly: Boolean);
     procedure CollectUnitInterface(AUid: Integer; ABucket: TPasComplBucket);
-    procedure CollectUnitNames;
+    procedure CollectUnitNames(const AInfo: TPasCaretInfo);
     procedure AddContextKeywords(const AInfo: TPasCaretInfo);
     // expected-type ranking
     procedure ResetOperandState;
@@ -731,6 +791,8 @@ type
     function ArgExpectAt(ARaw, AScope: Integer): TPasComplTypeRef;
     procedure ArgTiedAlts(AModel: TPasSemaModel; AMid, ACtx, AArg: Integer;
       const AFirst: TSemaXType);
+    procedure OverlayTiedAlts(AArg: Integer; const AFirst: TPasComplTypeRef);
+    function ProcValueArgExpect(ADesig, AArg: Integer): TPasComplTypeRef;
     procedure RankPass;
     function ArgVarShapeFit(const AX: TSemaXType;
       AOv: Integer): TPasComplMatch;
@@ -782,6 +844,8 @@ type
     function NamedClassX(const AKey: string): TSemaXType;
     function TypePosAdmits(ACat: TSemaTypeCat): Boolean;
     function IsClassRefValue(AMid, ASym, ACtx: Integer): Boolean;
+    function ClassRefDeclX(ANode: Integer): TSemaXType;
+    function SymClassRefX(AMid, ASym: Integer): TSemaXType;
     function TypeItemX(const AItem: TPasComplItem;
       out ACat: TSemaTypeCat): TSemaXType;
     function TypePosFit(const AItem: TPasComplItem): TPasComplMatch;
@@ -920,6 +984,7 @@ type
     function EnclosingStructSym(AScope: Integer): Integer;
     property Model: TPasSemaModel read FModel;
   end;
+
 
 implementation
 
@@ -1181,7 +1246,27 @@ begin
           (LKind in [tkCommentLine, tkCommentBrace, tkCommentParen,
             tkDirective, tkStringLiteral, tkMultilineString, tkControlChar,
             tkCaretChar, tkIntLiteral, tkRealLiteral, tkAsmChunk, tkUnknown]) then
-    Exit;
+    Exit
+  // Right at a number's end nothing can be written but more of it (contexts
+  // L7: `12|` offered the scope with an empty replace range, and accepting a
+  // name wrote `12LFree`) - save a dot after digits, which the lexer reads
+  // as a real literal `5.` while dcc takes `5.ToString` as a member of the
+  // integer (members L1): an after-dot position, its base the literal.
+  else if (LOffset = LTS.Tokens[LRaw].EndPos) and
+          (LKind in [tkIntLiteral, tkRealLiteral]) then
+  begin
+    if (LKind = tkIntLiteral) or (LTS.Source[LOffset] <> '.') or
+       (FVisOfRaw[LRaw] < 0) then
+      Exit;
+    for LNode := LTS.Tokens[LRaw].Start + 1 to LOffset - 1 do
+      if not CharInSet(LTS.Source[LNode], ['0'..'9']) then
+        Exit;
+    AInfo.Kind := ckAfterDot;
+    AInfo.RawToken := LRaw;
+    AInfo.VisToken := FVisOfRaw[LRaw];
+    LTS.OffsetToLineCol(LOffset, LLine, AInfo.PrefixColFrom);
+    AInfo.PrefixColTo := AInfo.PrefixColFrom;
+  end;
 
   if AInfo.Kind = ckNone then
   begin
@@ -1205,6 +1290,9 @@ begin
 
   // Semantic anchors: innermost node, scope in effect, enclosing routine.
   AInfo.Node := InnermostNodeAt(AInfo.VisToken);
+  if (AInfo.Kind = ckAfterDot) and (AInfo.DotBase = NIL_NODE) and
+     (LTS.Tokens[AInfo.RawToken].Kind = tkRealLiteral) then
+    AInfo.DotBase := AInfo.Node;
   // A prefix that lexes as a reserved word right after an accessor word -
   // `read FOr|` is `read for`, since words are case-insensitive - breaks
   // the property's parse there: the accessor is the `read` / `write` /
@@ -1273,12 +1361,13 @@ begin
   Result.ArrSkip := 0;
   Result.ArrCtx := NIL_INST;
   Result.ViaPointer := False;
+  Result.ProcNode := NIL_NODE;
 end;
 
 function ComplValid(const ARef: TPasComplTypeRef): Boolean;
 begin
   Result := XValid(ARef.X) or (ARef.OvSym <> NIL_SYM) or (ARef.UnitMid >= 0) or
-    (ARef.ArrNode <> NIL_NODE);
+    (ARef.ArrNode <> NIL_NODE) or (ARef.ProcNode <> NIL_NODE);
 end;
 
 // An anonymous array definition as a type reference (see ArrNode).
@@ -2042,7 +2131,7 @@ var
   LKind: TPasNodeKind;
   LKey: string;
   LCallee: TPasComplTypeRef;
-  LRes, LCached: TSemaXType;
+  LCached: TSemaXType;
 begin
   Result := ComplNilRef;
   if (ANode = NIL_NODE) or (ADepth > 16) then
@@ -2174,6 +2263,26 @@ begin
           Result := WrittenCallType(LMid, LSym, LCtx, LFirst, ADepth + 1);
           if ComplValid(Result) then
             Exit;
+          // `Name(...)` of a generic method: in the frame its arguments make.
+          Result := InferredCallType(LMid, LSym, LCtx, ANode, ADepth + 1);
+          if ComplValid(Result) then
+            Exit;
+          // A method of a GENERIC type of the edited unit called through a
+          // specialization (`TBox<Integer>.Wrap(1)`): the overlay symbol
+          // knows no frame, the project-space walk of the qualifier does - its
+          // twin's member, in the frame the type arguments make (members L8).
+          if (LMid < 0) and
+             (FModel.Tree.Nodes[PeelParens(FModel.Tree, LFirst)].Kind =
+              nkMember) and
+             (FModel.Symbols[LSym].Scope <> NIL_SCOPE) and
+             (FModel.Scopes[FModel.Symbols[LSym].Scope].StructSym <> NIL_SYM) and
+             (sfGeneric in FModel.Symbols[
+               FModel.Scopes[FModel.Symbols[LSym].Scope].StructSym].Flags) then
+          begin
+            LCallee := DesignatorType(LFirst, ADepth + 1);
+            if XValid(LCallee.X) and not LCallee.IsTypeRef then
+              Exit(LCallee);
+          end;
           // Both answer a routine by its result as a VALUE (ValueOfTypeRef:
           // a class reference stays class side).
           if LMid < 0 then
@@ -2205,14 +2314,11 @@ begin
         end;
         Result := LCallee;
         // A callee that is a VALUE of a procedural type: calling it takes
-        // the result type (parameterless-func values were already unwrapped
-        // at the symbol, so this only fires for real proc-type values).
-        if XValid(Result.X) and (FProj <> nil) then
-        begin
-          LRes := FProj.ProcResultX(Result.X);
-          if XValid(LRes) then
-            Result.X := LRes;
-        end;
+        // the result type - a method reference or an anonymous method of
+        // the edited unit too (`LFac().`, `Anon().`; members L6).
+        LCallee := ProcCallResult(Result, True, ADepth + 1);
+        if ComplValid(LCallee) then
+          Result := LCallee;
       end;
     nkTypeArgs:
       begin
@@ -2229,6 +2335,9 @@ begin
         end;
         Result := ResolveTypeRefNode(ANode, ADepth);
       end;
+    nkAnonMethod:
+      // An anonymous method is a value of its own procedural type.
+      Result.ProcNode := ANode;
     nkDeref:
       begin
         Result := PointeeTypeOf(DesignatorType(LFirst, ADepth + 1),
@@ -2501,9 +2610,11 @@ end;
   at least as many arguments as are written - more may follow - and the
   analysis's own choice, made over the unfinished call, is not kept. ACall
   may then be NIL_NODE (a parse broken around the caret): nothing is scored
-  and the first overload taking ACaretArg + 1 arguments wins. }
+  and the first overload taking ACaretArg + 1 arguments wins. AScoreCaret
+  scores the caret's argument too when it is written and typed (`Mix(I, S|`,
+  signature help); a name half typed, which types as nothing, is not. }
 function TPasCompletion.ArgTypedOverload(AMid, ASym, ACtx, ACall,
-  ADepth: Integer; ACaretArg: Integer): Integer;
+  ADepth: Integer; ACaretArg: Integer; AScoreCaret: Boolean): Integer;
 var
   LM: TPasSemaModel;
   LCands, LParams, LCores: TArray<Integer>;
@@ -2539,6 +2650,14 @@ var
     LSym := FModel.RefMap[LName];
     if LSym <> NIL_SYM then
       Result := PasTree.Sema.Types.ArgHeadKind(FModel.Symbols[LSym]);
+  end;
+
+  // The caret's argument is written and types as something (AScoreCaret).
+  function CaretArgTyped(ANode: Integer): Boolean;
+  begin
+    Result := not (FModel.Tree.Nodes[ANode].Kind in
+      [nkMissing, nkAmbiguous, nkError]) and
+      XValid(ArgValueX(DesignatorType(ANode, ADepth + 1)));
   end;
 
 begin
@@ -2608,7 +2727,17 @@ begin
     var LScope := FModel.Symbols[ASym].Scope;
     if (LBound <> NIL_SYM) and (FModel.Symbols[LBound].Kind = skRoutine) and
        (FModel.Symbols[LBound].NameLower = LName) then
-      LCur := LBound
+    begin
+      // From the head of the set the binding belongs to: Phase 1 may have
+      // bound the name to a later member, and the chain only runs forward.
+      LCur := LBound;
+      if FModel.Symbols[LBound].Scope <> NIL_SCOPE then
+      begin
+        var LHead := FModel.FindLocal(FModel.Symbols[LBound].Scope, LName);
+        if (LHead <> NIL_SYM) and (FModel.Symbols[LHead].Kind = skRoutine) then
+          LCur := LHead;
+      end;
+    end
     else if LScope <> NIL_SCOPE then
       LCur := FModel.FindLocal(LScope, LName);
   end;
@@ -2656,7 +2785,8 @@ begin
     begin
       // A call being written: the caret's own argument, and one the parse
       // left missing or ambiguous, is not scored.
-      if (ACaretArg >= 0) and ((LCount = ACaretArg) or
+      if (ACaretArg >= 0) and (((LCount = ACaretArg) and
+           not (AScoreCaret and CaretArgTyped(LNode))) or
          (FModel.Tree.Nodes[LNode].Kind in [nkMissing, nkAmbiguous])) then
       begin
         LSkip[LCount] := True;
@@ -2991,6 +3121,61 @@ begin
   end;
 end;
 
+{ A generic method called WITHOUT its type arguments - `TTools.Pick(A, B)`:
+  they are inferred from the arguments' types (16.5.1; the analysis's
+  InferMethodFrame, which binds a parameter typed as one of the routine's own
+  type parameters, or an open array of one), and the call types in that
+  frame. Without it the result stayed the open T (members L7). ACall: the
+  nkCall; a nil ref when an argument is untyped or nothing binds. }
+function TPasCompletion.InferredCallType(AMid, ASym, ACtx, ACall,
+  ADepth: Integer): TPasComplTypeRef;
+var
+  LArg, LFrame: Integer;
+  LRef: TPasComplTypeRef;
+  LX: TSemaXType;
+  LArgs: TArray<TSemaXType>;
+begin
+  Result := ComplNilRef;
+  if (FProj = nil) or (ADepth > 16) or (ACall = NIL_NODE) or
+     (FModel.Tree.Nodes[ACall].Kind <> nkCall) then
+    Exit;
+  if AMid < 0 then
+  begin
+    AMid := FProjMid;
+    ASym := OwnModelRoutine(ASym);
+  end;
+  if (AMid < 0) or (ASym = NIL_SYM) or
+     (FProj.GenericParamCount(AMid, ASym) = 0) then
+    Exit;
+  LArgs := nil;
+  LArg := FModel.Tree.Nodes[FModel.Tree.Nodes[ACall].FirstChild].NextSibling;
+  while LArg <> NIL_NODE do
+  begin
+    LRef := DesignatorType(LArg, ADepth + 1);
+    if LRef.IsTypeRef then
+      Exit;
+    LX := LRef.X;
+    if not XValid(LX) then
+      LX := OwnModelTypeX(LRef.OvSym);
+    if not XValid(LX) then
+      Exit;
+    LArgs := LArgs + [LX];
+    LArg := FModel.Tree.Nodes[LArg].NextSibling;
+  end;
+  // No call model: the open-array reading of an argument node is the
+  // analysis's, and these nodes are the overlay's.
+  LFrame := FProj.InferMethodFrame(AMid, ASym, LArgs, ACtx);
+  if LFrame = NIL_INST then
+    Exit;
+  LX := FProj.SubstX(FProj.SubstX(FProj.SymDeclTypeX(AMid, ASym), ACtx, 0),
+    LFrame, 0);
+  if XValid(LX) then
+  begin
+    Result.X := LX;
+    Result := ValueOfTypeRef(Result, ADepth + 1);
+  end;
+end;
+
 { A generic method called with its type arguments WRITTEN - `TUtil.FirstOf<
   TCust>(AD)`, `Node.GetData<TItem>`: they are the answer and nothing is
   inferred (16.5.1), so the call types in the frame they make - the routine
@@ -3246,6 +3431,14 @@ begin
   end;
   if ABase.PendingUnit <> '' then
     Exit;
+  // The call writing a parameterless function value makes (CollectMembers).
+  if OverlayProcNode(ABase) <> NIL_NODE then
+  begin
+    LCur := ProcCallResult(ABase, False, ADepth + 1);
+    if not ComplValid(LCur) or (OverlayProcNode(LCur) <> NIL_NODE) then
+      Exit;
+    Exit(MemberSymOf(LCur, AKey, ADepth + 1, AMid, ASym, ACtx));
+  end;
   LCur := ABase;
   for LHop := 1 to 64 do
   begin
@@ -3609,6 +3802,88 @@ end;
 function TPasCompletion.OverlayStructDef(AOvSym: Integer): Integer;
 begin
   Result := TPasSemaProject.TypeDefNodeIn(FModel, AOvSym);
+end;
+
+// The overlay procedural type (nkProcType) or anonymous method (nkAnonMethod)
+// a VALUE ref is of; NIL_NODE for anything else.
+function TPasCompletion.OverlayProcNode(const ARef: TPasComplTypeRef): Integer;
+begin
+  Result := NIL_NODE;
+  if ARef.IsTypeRef then
+    Exit;
+  if ARef.ProcNode <> NIL_NODE then
+    Exit(ARef.ProcNode);
+  if ARef.OvSym = NIL_SYM then
+    Exit;
+  Result := OverlayStructDef(ARef.OvSym);
+  if (Result <> NIL_NODE) and
+     not (FModel.Tree.Nodes[Result].Kind in [nkProcType, nkAnonMethod]) then
+    Result := NIL_NODE;
+end;
+
+{ The value a CALL of a procedural value takes: its result type. ACalled is an
+  explicit call (`Fac().`); without it the call is the one writing a
+  parameterless function value's name makes (6.6.1, `Fac.`), which a
+  parameter the caller must supply forbids. A procedure type, or a value that
+  is none, answers ComplNilRef. Project-space values are the analysis's
+  (ProcResultX); overlay ones are read off their node the same way. }
+function TPasCompletion.ProcCallResult(const ARef: TPasComplTypeRef;
+  ACalled: Boolean; ADepth: Integer): TPasComplTypeRef;
+var
+  LNode, LChild, LParam, LKid, LAfter: Integer;
+begin
+  Result := ComplNilRef;
+  if ARef.IsTypeRef or (ADepth > 16) then
+    Exit;
+  LNode := OverlayProcNode(ARef);
+  if LNode = NIL_NODE then
+  begin
+    if (ARef.OvSym = NIL_SYM) and (ARef.ArrNode = NIL_NODE) and
+       XValid(ARef.X) and (FProj <> nil) then
+    begin
+      Result.X := FProj.ProcResultX(ARef.X, ACalled);
+      if XValid(Result.X) then
+        Result := ValueOfTypeRef(Result, ADepth + 1);
+    end;
+    Exit;
+  end;
+  LChild := FModel.Tree.Nodes[LNode].FirstChild;
+  if (LChild = NIL_NODE) or
+     (FModel.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]) then
+    Exit;
+  if FModel.Tree.Nodes[LChild].Kind = nkParams then
+  begin
+    // Every parameter defaulted still lets the name be written bare
+    // (AllParamsDefaulted's rule: a default is a second child after the
+    // names).
+    if not ACalled then
+    begin
+      LParam := FModel.Tree.Nodes[LChild].FirstChild;
+      while LParam <> NIL_NODE do
+      begin
+        if FModel.Tree.Nodes[LParam].Kind = nkParam then
+        begin
+          LAfter := 0;
+          LKid := FModel.Tree.Nodes[LParam].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            if not (nfName in FModel.Tree.Nodes[LKid].Flags) and
+               (FModel.Tree.Nodes[LKid].Kind <> nkAttrGroup) then
+              Inc(LAfter);
+            LKid := FModel.Tree.Nodes[LKid].NextSibling;
+          end;
+          if LAfter < 2 then
+            Exit;
+        end;
+        LParam := FModel.Tree.Nodes[LParam].NextSibling;
+      end;
+    end;
+    LChild := FModel.Tree.Nodes[LChild].NextSibling;
+    if (LChild = NIL_NODE) or
+       (FModel.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]) then
+      Exit;
+  end;
+  Result := ValueOfTypeRef(ResolveTypeRefNode(LChild, ADepth + 1), ADepth + 1);
 end;
 
 { The symbol a designator names, for the nkIndex rule below: an overlay
@@ -4200,6 +4475,8 @@ procedure TPasCompletion.AddKeywords(const AWords: array of string);
 var
   LIdx: Integer;
 begin
+  if FEscaped then
+    Exit;
   // The word lists are lowercase already - they are their own keys.
   for LIdx := 0 to High(AWords) do
     AddItem(AWords[LIdx], AWords[LIdx], skKeyword, cbKeyword, -1, NIL_SYM,
@@ -4221,7 +4498,9 @@ end;
 function TPasCompletion.ClassSideMember(AModel: TPasSemaModel;
   ASym: Integer): Boolean;
 begin
-  Result := AModel.ClassSideMember(ASym);
+  Result := AModel.ClassSideMember(ASym) and not (FNoCtor and
+    (AModel.Symbols[ASym].Kind = skRoutine) and
+    (AModel.RoutineHead(ASym) = rhConstructor));
 end;
 
 // The caret struct's bridged ancestor chain, for the protected-visibility
@@ -4366,10 +4645,12 @@ begin
         LDeclStruct := LM.Scopes[LM.Symbols[ASym].Scope].StructSym;
         if LDeclStruct = NIL_SYM then
           Exit(True);
+        // ... and through a value or a type of the caret's own class only
+        // (BaseIsOwnClass): `B.` of the ancestor's type is E2362.
         for LIdx := 0 to High(FAncestry) do
           if (FAncestry[LIdx].UnitId = AMid) and
              (FAncestry[LIdx].Sym = LDeclStruct) then
-            Exit(True);
+            Exit(not FStrictBaseOther);
         // The declaring class IS one of the caret's own nest (same-class
         // strict-protected access) - overlay indices are project indices
         // only in project-model mode.
@@ -4414,16 +4695,62 @@ begin
   if FModel.Symbols[ASym].Visibility = svStrictProtected then
     for LIdx := 0 to High(FOverlayAncestry) do
       if FOverlayAncestry[LIdx] = LDeclStruct then
+        Exit(not FStrictBaseOther);
+end;
+
+{ Is a member access's base of the caret's own class (members L2, dcc 37
+  probed 2026-12-11)? An ancestor's strict protected member is reached from
+  a descendant through Self, the bare name, or a value or a type of exactly
+  that descendant: through the ancestor's type, a sibling, a further
+  descendant or a cast to another class (`TAccess(B).`) it is E2362 - in its
+  unit and in another alike. A helper's own class is the type it helps
+  (`helper for TBase` reaches TBase's strict protected through a TBase).
+  A class the caret's is nested in counts as its own. True outside a
+  struct: nothing strict protected is visible there anyway. }
+function TPasCompletion.BaseIsOwnClass(const ABase: TPasComplTypeRef): Boolean;
+var
+  LIdx, LOwn: Integer;
+  LHelped: TPasComplTypeRef;
+begin
+  if Length(FCaretStructs) = 0 then
+    Exit(True);
+  for LIdx := 0 to High(FCaretStructs) do
+  begin
+    LOwn := FCaretStructs[LIdx];
+    // `Self.` - typed as the struct itself, a helper included.
+    if ABase.OvSym = LOwn then
+      Exit(True);
+    if IsHelperSym(FModel, LOwn) then
+    begin
+      LHelped := OverlayHeritageRef(LOwn, 0);
+      if (LHelped.OvSym <> NIL_SYM) and (LHelped.OvSym = ABase.OvSym) then
         Exit(True);
+      if (LHelped.OvSym = NIL_SYM) and XValid(LHelped.X) and
+         XValid(ABase.X) and (LHelped.X.UnitId = ABase.X.UnitId) and
+         (LHelped.X.Sym = ABase.X.Sym) then
+        Exit(True);
+      Continue;
+    end;
+    if FIsProjectModel and XValid(ABase.X) and (ABase.X.UnitId = FProjMid) and
+       (ABase.X.Sym = LOwn) then
+      Exit(True);
+  end;
+  Result := False;
 end;
 
 procedure TPasCompletion.CollectProjectMembers(const AX: TSemaXType;
   ABucket: TPasComplBucket);
 var
-  LSaveOwn: Boolean;
+  LSaveOwn, LNoCtor: Boolean;
 begin
   if (FProj = nil) or not XValid(AX) then
     Exit;
+  // A type parameter without the `constructor` constraint creates nothing:
+  // `T.Create` is E2568 even when its class constraint declares Create
+  // (16.4.1; generics L4).
+  LNoCtor := not FValueBase and
+    (ProjModel(AX.UnitId, 'NoCtor').Symbols[AX.Sym].Kind = skGenericParam) and
+    not FProj.ParamHasCtorConstraint(AX);
   // The flag is PER BASE, not per request. Left set, the first own-unit base
   // walk legalized plain `protected` on every unrelated foreign base walked
   // after it in the same request.
@@ -4439,6 +4766,16 @@ begin
       begin
         if FFieldsOnly and
            (ProjModel(AMid, 'FieldsOnly').Symbols[ASym].Kind <> skField) then
+          Exit;
+        // An enumeration's values are no members of a VALUE (members L3,
+        // dcc 37: `Mode.mB` E2018, `mA.mB` E2003) - its helper's are.
+        if FValueBase and
+           (ProjModel(AMid, 'EnumValue').Symbols[ASym].Kind = skEnumValue) then
+          Exit;
+        if FPropsOnly and
+           (ProjModel(AMid, 'PropsOnly').Symbols[ASym].Kind <> skProperty) then
+          Exit;
+        if LNoCtor and FProj.IsConstructorSym(AMid, ASym) then
           Exit;
         if MemberVisible(AMid, ASym) and
            (not FClassSide or
@@ -4458,10 +4795,73 @@ end;
 // first hop that leaves the buffer continues in project space.
 // AIncludeOwn = False skips the FIRST scope - the caller already enumerated
 // it through the caret's scope chain (a method body's joined member scope).
+// The filter every overlay member walk adds its members through.
+function TPasCompletion.OverlayMemberSink(
+  ABucket: TPasComplBucket): TPasSymEnumProc;
+begin
+  Result :=
+    procedure(ASym, AScopeOfSym: Integer)
+    begin
+      // Class constructors / destructors and class operators are AddSym's
+      // to refuse, as for every other walk.
+      if FFieldsOnly and (FModel.Symbols[ASym].Kind <> skField) then
+        Exit;
+      if FValueBase and (FModel.Symbols[ASym].Kind = skEnumValue) then
+        Exit;
+      if FPropsOnly and (FModel.Symbols[ASym].Kind <> skProperty) then
+        Exit;
+      if not OverlayMemberVisible(ASym) then
+        Exit;
+      if not FClassSide or ClassSideMember(FModel, ASym) then
+        AddSym(-1, ASym, NIL_INST, ABucket);
+    end;
+end;
+
+{ The members of an overlay helper's ANCESTOR helpers (`class helper(TBase)
+  for T`, 15.3.2): they apply wherever the helper does. The resolver joins
+  the helper alone into its type (JoinHelperScopes), so the walk climbs the
+  leading run of the helper's declaration - every reference but the last,
+  which is the extended type. A project-space ancestor ends the climb with
+  its members (members L11). }
+procedure TPasCompletion.CollectHelperAncestors(AHelper: Integer;
+  ABucket: TPasComplBucket);
+var
+  LHop, LDef, LChild, LNext: Integer;
+  LRef: TPasComplTypeRef;
+begin
+  for LHop := 1 to 16 do
+  begin
+    if AHelper = NIL_SYM then
+      Exit;
+    LDef := OverlayStructDef(AHelper);
+    if (LDef = NIL_NODE) or (FModel.Tree.Nodes[LDef].Kind <> nkHelperType) then
+      Exit;
+    LChild := PasSkipAttrGroups(FModel.Tree, FModel.Tree.Nodes[LDef].FirstChild);
+    if (LChild = NIL_NODE) or
+       not (FModel.Tree.Nodes[LChild].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+      Exit;
+    LNext := FModel.Tree.Nodes[LChild].NextSibling;
+    if (LNext = NIL_NODE) or
+       not (FModel.Tree.Nodes[LNext].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+      Exit;   // the extended type alone: no ancestor
+    LRef := ResolveTypeRefNode(LChild, 0);
+    if LRef.OvSym = NIL_SYM then
+    begin
+      if XValid(LRef.X) then
+        CollectProjectMembers(LRef.X, ABucket);
+      Exit;
+    end;
+    AHelper := LRef.OvSym;
+    if FModel.Symbols[AHelper].MemberScope <> NIL_SCOPE then
+      FModel.EnumScopeDeep(FModel.Symbols[AHelper].MemberScope,
+        OverlayMemberSink(ABucket), 0, FCaretVis);
+  end;
+end;
+
 procedure TPasCompletion.CollectOverlayChain(AOvSym: Integer;
   AIncludeOwn: Boolean; ABucket: TPasComplBucket);
 var
-  LDepth, LScope: Integer;
+  LDepth, LScope, LShadow: Integer;
   LRef: TPasComplTypeRef;
   LInclude, LSaveOwn: Boolean;
 begin
@@ -4480,18 +4880,15 @@ begin
     begin
       LScope := FModel.Symbols[AOvSym].MemberScope;
       if LScope <> NIL_SCOPE then
-        FModel.EnumScopeDeep(LScope,
-          procedure(ASym, AScopeOfSym: Integer)
-          begin
-            // Class constructors / destructors and class operators are
-            // AddSym's to refuse, as for every other walk.
-            if FFieldsOnly and (FModel.Symbols[ASym].Kind <> skField) then
-              Exit;
-            if not OverlayMemberVisible(ASym) then
-              Exit;
-            if not FClassSide or ClassSideMember(FModel, ASym) then
-              AddSym(-1, ASym, NIL_INST, ABucket);
-          end, 0, FCaretVis);
+      begin
+        FModel.EnumScopeDeep(LScope, OverlayMemberSink(ABucket), 0,
+          FCaretVis);
+        // The helper active here and, either way, a helper's ancestors.
+        CollectHelperAncestors(AOvSym, ABucket);
+        LShadow := FModel.ActiveShadow(FModel.Scopes[LScope], FCaretVis);
+        if LShadow <> NIL_SCOPE then
+          CollectHelperAncestors(FModel.Scopes[LShadow].StructSym, ABucket);
+      end;
     end;
     LInclude := True;
     LRef := OverlayHeritageRef(AOvSym, 0);
@@ -4500,6 +4897,13 @@ begin
       AOvSym := LRef.OvSym;
       Continue;
     end;
+    // A type with no members of its own and no heritage - an array, a
+    // simple type - has its helpers from the analysis, through its last-good
+    // twin: a record helper for a dynamic array of this unit (members L10)
+    // is joined to no scope here.
+    if not XValid(LRef.X) and
+       (FModel.Symbols[AOvSym].MemberScope = NIL_SCOPE) then
+      LRef.X := OwnModelTypeX(AOvSym);
     CollectProjectMembers(LRef.X, ABucket);
     Exit;
   end;
@@ -4547,6 +4951,7 @@ procedure TPasCompletion.CollectMembers(const ABase: TPasComplTypeRef;
   ABucket: TPasComplBucket);
 var
   LScope, LIdx, LSym: Integer;
+  LRes: TPasComplTypeRef;
 begin
   if ABase.UnitMid >= 0 then
   begin
@@ -4558,6 +4963,7 @@ begin
       for LScope := 0 to FModel.Scopes.Count - 1 do
         if (LScope = FModel.InterfaceScope) or
            (FModel.Scopes[LScope].Kind = sckImplementation) then
+        begin
           for LIdx := 0 to FModel.Scopes[LScope].Symbols.Count - 1 do
           begin
             LSym := FModel.Scopes[LScope].Symbols[LIdx];
@@ -4566,6 +4972,20 @@ begin
                 not FModel.DeclaredAfter(LSym, FCaretVis)) then
               AddSym(-1, LSym, NIL_INST, ABucket);
           end;
+          // An unscoped enumeration's values are the unit's own names too,
+          // reached through the section's Additional joins as in
+          // CollectUnitInterface (`CmExpr.pmOne` compiles; members L12).
+          for LIdx := 0 to High(FModel.Scopes[LScope].Additional) do
+            if FModel.Scopes[FModel.Scopes[LScope].Additional[LIdx]].Kind =
+               sckEnum then
+              FModel.EnumScopeDeep(FModel.Scopes[LScope].Additional[LIdx],
+                procedure(ASym, AScopeOfSym: Integer)
+                begin
+                  if (FCaretVis < 0) or
+                     not FModel.DeclaredAfter(ASym, FCaretVis) then
+                    AddSym(-1, ASym, NIL_INST, ABucket);
+                end);
+        end;
     end
     else
     begin
@@ -4587,6 +5007,16 @@ begin
   end
   else
   begin
+    // A parameterless function value of the edited unit's procedural type
+    // is called by writing it (6.6.1): `LFac.` lists its result's members
+    // (members L6). A project-space one is EnumMembersX's.
+    if OverlayProcNode(ABase) <> NIL_NODE then
+    begin
+      LRes := ProcCallResult(ABase, False, 0);
+      if ComplValid(LRes) and (OverlayProcNode(LRes) = NIL_NODE) then
+        CollectMembers(LRes, ABucket);
+      Exit;
+    end;
     if ABase.OvSym <> NIL_SYM then
       CollectOverlayChain(ABase.OvSym, True, ABucket)
     else if XValid(ABase.X) then
@@ -4813,9 +5243,22 @@ begin
   CollectUnitInterface(FProj.EnsureSysInitUnit, cbSystem);
 end;
 
+// A dotted name's span as one name: `Cm . Dotted.Lib` spaced or broken
+// over lines reads `Cm.Dotted.Lib`.
+function CollapseName(const AText: string): string;
+var
+  LCh: Char;
+begin
+  Result := '';
+  for LCh in AText do
+    if not CharInSet(LCh, [#9, #10, #13, ' ']) then
+      Result := Result + LCh;
+end;
+
 procedure TPasCompletion.CollectScope(const AInfo: TPasCaretInfo);
 var
   LScope, LIdx, LTarget, LBody, LWith: Integer;
+  LName: string;
   LTargets, LJoins: TArray<Integer>;
   LStructDone: TArray<Boolean>;
   LOnSym: TPasSymEnumProc;
@@ -4826,6 +5269,10 @@ var
   // The caret is a slot that may name a type declared later in its own
   // section: a pointer's target (`^|`) or a class reference's (`class of |`).
   LEarlySlot: Boolean;
+  // In a class method's body the struct's members are its class side alone
+  // (contexts L3, dcc 37: an instance field E2124, an instance method E2076,
+  // an instance property E2233); a static one calls no constructor bare.
+  LClassBody: Boolean;
 
   // The inherited members of the caret struct whose own member scope AScope
   // is - once per struct.
@@ -4861,9 +5308,18 @@ begin
     if FModel.Tree.Nodes[LWith].Kind = nkWithStmt then
     begin
       LBody := FModel.Tree.WithBody(LWith);
-      if (LBody <> NIL_NODE) and
+      // Right after `do` (contexts L4) the caret is in the body to come,
+      // whether the parser closed it with an empty statement or not.
+      var LAfterDo := (AInfo.Kind = ckFresh) and (LWith = AInfo.Node) and
+        (AInfo.RawToken >= 0) and (FModel.Tree.Source.Files[0].Tokens[
+          AInfo.RawToken].Kind = tkDo) and (LBody <> NIL_NODE);
+      // No body node at all: the last child is a target too.
+      if LAfterDo and (FModel.Tree.Nodes[LBody].FirstToken <= AInfo.VisToken)
+      then
+        LBody := NIL_NODE;
+      if LAfterDo or ((LBody <> NIL_NODE) and
          (LBody <> FModel.Tree.Nodes[LWith].FirstChild) and
-         IsDescendantNode(AInfo.Node, LBody) then
+         IsDescendantNode(AInfo.Node, LBody)) then
       begin
         LTargets := nil;
         LTarget := FModel.Tree.Nodes[LWith].FirstChild;
@@ -4919,6 +5375,15 @@ begin
       (FModel.Tree.Nodes[LTarget].Aux = 1);
     AddItem('Self', 'self', skParam, cbLocal, -1, NIL_SYM, NIL_INST);
   end;
+  LClassBody := False;
+  if (LScope <> NIL_SCOPE) and (FModel.Scopes[LScope].OwnerNode <> NIL_NODE)
+     and (FModel.Tree.Nodes[FModel.Scopes[LScope].OwnerNode].Kind = nkRoutine)
+     and (FModel.Tree.Nodes[FModel.Scopes[LScope].OwnerNode].Aux = 1) then
+  begin
+    LClassBody := True;
+    FClassSide := True;
+    FNoCtor := not MethodHasSelf(LScope);
+  end;
   // 2. The lexical scope chain, deep (joined scopes included) - this is
   // exactly what unqualified lookup sees intra-unit: locals, params, the
   // enclosing struct's own members through the method-body join, enum
@@ -4951,7 +5416,11 @@ begin
         sckSystem:
           Exit;   // seeds come last, as cbBuiltin
         sckStruct:
-          LBucket := cbStructMember;
+          begin
+            LBucket := cbStructMember;
+            if LClassBody and not ClassSideMember(FModel, ASym) then
+              Exit;
+          end;
       else
         LBucket := LChainBucket;
       end;
@@ -5035,6 +5504,27 @@ begin
   for LIdx := 0 to High(FCaretStructs) do
     if not LStructDone[LIdx] then
       CollectOverlayChain(FCaretStructs[LIdx], False, cbStructMember);
+  FClassSide := False;
+  FNoCtor := False;
+  // The unit's own name and System qualify too (3.3.2: `U.X` names U's X;
+  // dcc 37 compiles `OwnUnit.GVar` and `System.Inc(I)`) - beside the used
+  // units the uses clauses list.
+  if (FProj <> nil) and (FContext in [ccStatement, ccExpression]) then
+  begin
+    LIdx := NIL_NODE;
+    // Node 0 is the module; a unit's first child its (dotted) name.
+    if (Length(FModel.Tree.Nodes) > 0) and
+       (FModel.Tree.Nodes[0].Kind = nkUnit) then
+      LIdx := FModel.Tree.Nodes[0].FirstChild;
+    if LIdx <> NIL_NODE then
+    begin
+      LName := CollapseName(FModel.Tree.NodeSpanText(LIdx));
+      AddItem(LName, PasNameKey(LName), skUnitRef, cbUnitName, FProjMid,
+        NIL_SYM, NIL_INST);
+    end;
+    AddItem('System', 'system', skUnitRef, cbUnitName,
+      BridgeUnitMid('System'), NIL_SYM, NIL_INST);
+  end;
   // 4. Cross-unit names: uses (reverse, last-wins), System, SysInit.
   CollectUsesImports(LInterfaceOnly);
   // 5. Compiler seeds, last - every real declaration outranks a seed.
@@ -5122,43 +5612,76 @@ end;
 // the project's cached search-path scan fills in the rest. Both name sets
 // are full dotted names; loaded models win the dedup (they carry a real
 // model id where a path-scanned name has none).
-procedure TPasCompletion.CollectUnitNames;
+
+procedure TPasCompletion.CollectUnitNames(const AInfo: TPasCaretInfo);
 var
-  LIdx, LRoot: Integer;
+  LIdx, LRoot, LNode, LCaretItem: Integer;
   LName, LKey, LOwn: string;
   LM: TPasSemaModel;
+  LSkip: TDictionary<string, Byte>;
 begin
   if FProj = nil then
     Exit;
   // Never a candidate (audit B2-30): the edited unit itself (F2092), the
   // implicit System and SysInit (`uses System` is E2004), and a program,
-  // library or package (F2047) - only units can be used.
+  // library or package (F2047) - only units can be used. Nor a unit either
+  // clause of the module already names (contexts L2, members L13, dcc 37:
+  // E2004 for a second `uses` of one unit, in the same clause or across
+  // the interface and the implementation) - the item at the caret aside,
+  // which is the name being typed.
   LOwn := FModel.UnitNameLower;
-  for LIdx := 0 to FProj.ModelCount - 1 do
-    if LIdx <> FProjMid then
+  LSkip := TDictionary<string, Byte>.Create;
+  try
+    LSkip.AddOrSetValue(LOwn, 0);
+    LSkip.AddOrSetValue('system', 0);
+    LSkip.AddOrSetValue('sysinit', 0);
+    LCaretItem := UpChainNode(AInfo.Node, nkUsesItem);
+    for LNode := 0 to High(FModel.Tree.Nodes) do
+      if (FModel.Tree.Nodes[LNode].Kind = nkUsesItem) and
+         (LNode <> LCaretItem) and
+         (FModel.Tree.Nodes[LNode].FirstChild <> NIL_NODE) and
+         (FModel.Tree.Nodes[FModel.Tree.Nodes[LNode].Parent].Aux <> 1) then
+        LSkip.AddOrSetValue(PasNameKey(CollapseName(FModel.Tree.NodeSpanText(
+          FModel.Tree.Nodes[LNode].FirstChild))), 0);
+    for LIdx := 0 to FProj.ModelCount - 1 do
+      if LIdx <> FProjMid then
+      begin
+        LM := FProj.Model(LIdx);
+        LName := ChangeFileExt(ExtractFileName(FProj.ModelFile(LIdx)), '');
+        // A program, library or package is never used - a demoted one too,
+        // and its name never comes back through the path scan.
+        if SameText(ExtractFileExt(FProj.ModelFile(LIdx)), '.dpr') or
+           SameText(ExtractFileExt(FProj.ModelFile(LIdx)), '.dpk') then
+        begin
+          LSkip.AddOrSetValue(PasNameKey(LName), 0);
+          Continue;
+        end;
+        if (LM = nil) or (LM.Tree.Nodes = nil) then
+          Continue;
+        LRoot := LM.Tree.Nodes[0].FirstChild;
+        if (LRoot <> NIL_NODE) and (LM.Tree.Nodes[LRoot].Kind in
+           [nkProgram, nkLibrary, nkPackage]) then
+        begin
+          LSkip.AddOrSetValue(PasNameKey(LName), 0);
+          Continue;
+        end;
+        LKey := PasNameKey(LName);
+        if LSkip.ContainsKey(LKey) then
+          Continue;
+        AddItem(LName, LKey, skUnitRef, cbUnitName, LIdx, NIL_SYM, NIL_INST);
+      end;
+    // Mid = -1 for a path-scanned name: there is no model to point at. A
+    // cbUnitName item's identity is its NAME either way - nothing resolves
+    // these rows further.
+    for LName in FProj.SearchPathUnitNames do
     begin
-      LM := FProj.Model(LIdx);
-      if (LM = nil) or (LM.Tree.Nodes = nil) then
-        Continue;
-      LRoot := LM.Tree.Nodes[0].FirstChild;
-      if (LRoot <> NIL_NODE) and (LM.Tree.Nodes[LRoot].Kind in
-         [nkProgram, nkLibrary, nkPackage]) then
-        Continue;
-      LName := ChangeFileExt(ExtractFileName(FProj.ModelFile(LIdx)), '');
       LKey := PasNameKey(LName);
-      if (LKey = LOwn) or (LKey = 'system') or (LKey = 'sysinit') then
+      if LSkip.ContainsKey(LKey) then
         Continue;
-      AddItem(LName, LKey, skUnitRef, cbUnitName, LIdx, NIL_SYM, NIL_INST);
+      AddItem(LName, LKey, skUnitRef, cbUnitName, -1, NIL_SYM, NIL_INST);
     end;
-  // Mid = -1 for a path-scanned name: there is no model to point at. A
-  // cbUnitName item's identity is its NAME either way - nothing resolves
-  // these rows further.
-  for LName in FProj.SearchPathUnitNames do
-  begin
-    LKey := PasNameKey(LName);
-    if (LKey = LOwn) or (LKey = 'system') or (LKey = 'sysinit') then
-      Continue;
-    AddItem(LName, LKey, skUnitRef, cbUnitName, -1, NIL_SYM, NIL_INST);
+  finally
+    LSkip.Free;
   end;
 end;
 
@@ -5606,6 +6129,392 @@ begin
   end;
 end;
 
+{ The caret NAMES a new declaration (pastree-lsp audit 2026-12-11, contexts
+  L1): what is written there is a name nothing declares yet, so no declared
+  name is a candidate - the field-name position (IsStructMemberStart) had
+  that rule, every other naming position listed the scope. The positions:
+  right after a section word (`var |`, `const |`, `type |`, `label |`,
+  `threadvar |`, `resourcestring |`; an inline `var |` / `const |` and `for
+  var |` too - but not `= type |` (a type follows) nor `array of const`);
+  after `property`; a name list's next name (`A, |` in a variable, field or
+  inline variable declaration); a parameter's name (`(|`, `; |`, `, |`, after
+  `const` / `var` / `out` / `constref` / an attribute's `]`); an enumeration
+  value's (`(|`, `, |` in an enumerated type); a type parameter's in a
+  declaration (`TNew<|`, `TNew<A, |` - not a constraint's `T: class, |`,
+  IsConstraintAt); and a routine's after `procedure` / `function` /
+  `constructor` / `destructor` / `operator`. Sets FNewWords to the keywords
+  that may stand there instead (`const`, `var`, `out` before a parameter's
+  name), and FNewQualifiers where a routine named at an implementation
+  section's or a program's level may be a method: `procedure TFoo.Bar`
+  starts with one of the module's own structured types. }
+function TPasCompletion.NewNameAt(const AInfo: TPasCaretInfo): Boolean;
+var
+  LTS: TPasTokenStream;
+  LPrev, LPrev2, LOwner: Integer;
+  LKind: TPasTokenKind;
+
+  function PrevIs(const AWord: string): Boolean;
+  begin
+    Result := (LKind = tkIdentifier) and SameText(Copy(LTS.Source,
+      LTS.Tokens[LPrev].Start + 1, LTS.Tokens[LPrev].Len), AWord);
+  end;
+
+begin
+  Result := False;
+  FNewWords := nil;
+  FNewQualifiers := False;
+  FNewRoutine := NIL_NODE;
+  FNewStruct := NIL_NODE;
+  FNewProps := False;
+  if not (FContext in [ccStatement, ccExpression, ccType]) then
+    Exit;
+  LTS := FModel.Tree.Source.Files[0];
+  if AInfo.Kind = ckIdent then
+  begin
+    LPrev := PrevVisibleRaw(AInfo.RawToken - 1);
+    LOwner := FModel.Tree.Nodes[AInfo.Node].Parent;
+  end
+  else
+  begin
+    LPrev := AInfo.RawToken;
+    LOwner := AInfo.Node;
+  end;
+  if (LPrev < 0) or (LOwner = NIL_NODE) then
+    Exit;
+  LKind := LTS.Tokens[LPrev].Kind;
+  LPrev2 := PrevVisibleRaw(LPrev - 1);
+  case LKind of
+    tkVar, tkThreadvar, tkResourcestring, tkLabel:
+      Exit(True);
+    tkConst:
+      Exit((LPrev2 < 0) or (LTS.Tokens[LPrev2].Kind <> tkOf));
+    tkType:
+      Exit((LPrev2 < 0) or (LTS.Tokens[LPrev2].Kind <> tkEqual));
+    tkProperty:
+      begin
+        FNewProps := UpChainKind(LOwner, [nkClassType, nkObjectType,
+          nkRecordType, nkInterfaceType, nkHelperType]) in [nkClassType,
+          nkObjectType];
+        Exit(True);
+      end;
+    tkProcedure, tkFunction, tkConstructor, tkDestructor:
+      begin
+        // A routine's heading - not an anonymous method's, not a
+        // procedural type's (`X: procedure|`, `= procedure of object`).
+        if UpChainKind(LOwner, [nkRoutine, nkProcType, nkAnonMethod,
+           nkBlock, nkTypeDecl, nkVarDecl, nkParam]) <> nkRoutine then
+          Exit;
+        Result := True;
+        LOwner := UpChainNode(LOwner, nkRoutine);
+        FNewRoutine := LOwner;
+        LOwner := FModel.Tree.Nodes[LOwner].Parent;
+        FNewQualifiers := (LOwner <> NIL_NODE) and
+          (FModel.Tree.Nodes[LOwner].Kind in [nkImplementationSec, nkProgram,
+            nkLibrary]);
+        if (LOwner <> NIL_NODE) and (LKind in [tkProcedure, tkFunction]) and
+           (FModel.Tree.Nodes[LOwner].Kind in [nkClassType, nkObjectType]) then
+          FNewStruct := LOwner;
+        Exit;
+      end;
+  end;
+  // `class operator |`: `operator` is an identifier-lexed directive word.
+  if PrevIs('operator') and (LPrev2 >= 0) and
+     (LTS.Tokens[LPrev2].Kind = tkClass) then
+    Exit(True);
+  if (LKind = tkIdentifier) and (PrevIs('out') or PrevIs('constref')) and
+     (UpChainKind(LOwner, [nkParam, nkParams, nkCall, nkParen, nkBlock]) in
+      [nkParam, nkParams]) then
+    Exit(True);
+  if not (LKind in [tkComma, tkSemicolon, tkLParen, tkLess, tkRBracket]) then
+    Exit;
+  case UpChainKind(LOwner, [nkParams, nkParam, nkEnumType, nkGenericParams,
+    nkVarDecl, nkInlineVar, nkConstraint, nkTypeArgs, nkCall, nkParen,
+    nkSetCtor, nkIndex, nkArrayType, nkSubrange, nkBlock, nkAttrGroup,
+    nkAttribute, nkRoutineBody, nkTypeDecl, nkConstDecl, nkPropertyDecl]) of
+    nkParams, nkParam:
+      begin
+        // `(;` is a broken heading, not an empty parameter (DeclPartAt).
+        Result := (LKind in [tkLParen, tkSemicolon, tkComma, tkRBracket]) and
+          not ((LKind = tkSemicolon) and (LPrev2 >= 0) and
+               (LTS.Tokens[LPrev2].Kind = tkLParen));
+        if Result and (LKind in [tkLParen, tkSemicolon]) then
+          FNewWords := ['const', 'var', 'out'];
+      end;
+    nkEnumType:
+      Result := LKind in [tkLParen, tkComma];
+    nkGenericParams:
+      Result := (LKind in [tkLess, tkComma, tkSemicolon]) and
+        not IsConstraintAt(AInfo, LPrev);
+    nkVarDecl, nkInlineVar:
+      Result := LKind = tkComma;
+  end;
+end;
+
+{ A declaration part where a statement does not start (contexts L1, L5): a
+  unit's sections or a program's level, and a routine's declarations before
+  its `begin`. A name declared there is new; what else may stand is a
+  keyword - no declared name is a candidate. An `exports` clause names
+  routines and keeps them; a caret in a heading's parameter list that
+  NewNameAt did not take is in a broken one (`procedure Bad(;`) and keeps
+  the scope, as an error-tolerant list does. }
+// The line raw token ARaw starts on, in OffsetToLineCol's numbering.
+function TPasCompletion.TokenLine(ARaw: Integer): Integer;
+var
+  LCol: Integer;
+begin
+  FModel.Tree.Source.Files[0].OffsetToLineCol(
+    FModel.Tree.Source.Files[0].Tokens[ARaw].Start, Result, LCol);
+end;
+
+// Right after an operand (the token before the prefix ends one): what
+// continues is an operator or the statement's next word, never a value.
+function TPasCompletion.AfterOperandAt(const AInfo: TPasCaretInfo;
+  out APrev: Integer): Boolean;
+var
+  LKind: TPasTokenKind;
+begin
+  Result := False;
+  if AInfo.Kind = ckIdent then
+    APrev := PrevVisibleRaw(AInfo.RawToken - 1)
+  else
+    APrev := AInfo.RawToken;
+  if APrev < 0 then
+    Exit;
+  LKind := FModel.Tree.Source.Files[0].Tokens[APrev].Kind;
+  Result := (LKind in [tkIdentifier, tkIntLiteral, tkRealLiteral,
+    tkStringLiteral, tkControlChar, tkCaretChar, tkRParen, tkRBracket,
+    tkCaret, tkNil]) and
+    ((LKind <> tkIdentifier) or (DirectiveWordBefore(AInfo, APrev) = ''));
+  // In a routine's heading a word before the caret is a directive's
+  // (`external Lib name Name`, `= Impl` of a method resolution), whose
+  // operand starts here.
+  if Result and (LKind = tkIdentifier) and
+     (UpChainKind(AInfo.Node, [nkRoutineBody, nkBlock, nkAnonMethod,
+       nkRoutine, nkMethodResolution]) in [nkRoutine, nkMethodResolution]) then
+    Result := False;
+  // `X: T absolute |` (3.1.2): the variable overlaid.
+  if Result and (LKind = tkIdentifier) and SameText(Copy(
+     FModel.Tree.Source.Files[0].Source,
+     FModel.Tree.Source.Files[0].Tokens[APrev].Start + 1,
+     FModel.Tree.Source.Files[0].Tokens[APrev].Len), 'absolute') then
+    Result := False;
+end;
+
+{ After an operand that ends a statement's part, the word that closes the
+  part (5.3, 5.5, 5.7): `then` after an if's condition, `do` after a
+  while's condition, a for's limit or collection, a with's targets, `of`
+  after a case's selector, `to` / `downto` after a for's start - each only
+  while the statement has not reached it yet. }
+procedure TPasCompletion.AddFlowWords(const AInfo: TPasCaretInfo);
+var
+  LStmt, LTok: Integer;
+  LSeen: set of TPasTokenKind;
+  LKind: TPasTokenKind;
+begin
+  case UpChainKind(AInfo.Node, [nkIfStmt, nkWhileStmt, nkCaseStmt, nkForStmt,
+    nkForInStmt, nkWithStmt, nkRepeatStmt, nkAssign, nkExprStmt, nkBlock,
+    nkAnonMethod, nkRaiseStmt]) of
+    nkIfStmt, nkWhileStmt, nkCaseStmt, nkForStmt, nkForInStmt, nkWithStmt:
+      LStmt := UpChainNode(AInfo.Node, UpChainKind(AInfo.Node, [nkIfStmt,
+        nkWhileStmt, nkCaseStmt, nkForStmt, nkForInStmt, nkWithStmt]));
+  else
+    Exit;
+  end;
+  if (LStmt = NIL_NODE) or (AInfo.VisToken < 0) then
+    Exit;
+  // The statement's own words up to the caret (a nested statement would
+  // have been the innermost one above).
+  LSeen := [];
+  for LTok := FModel.Tree.Nodes[LStmt].FirstToken to AInfo.VisToken do
+  begin
+    LKind := FModel.Tree.Source.VisibleKind(LTok);
+    if LKind in [tkThen, tkDo, tkOf, tkTo, tkDownto, tkAssign, tkIn] then
+      Include(LSeen, LKind);
+  end;
+  case FModel.Tree.Nodes[LStmt].Kind of
+    nkIfStmt:
+      if not (tkThen in LSeen) then
+        AddKeywords(['then']);
+    nkWhileStmt, nkWithStmt, nkForInStmt:
+      if not (tkDo in LSeen) then
+        AddKeywords(['do']);
+    nkCaseStmt:
+      if not (tkOf in LSeen) then
+        AddKeywords(['of']);
+    nkForStmt:
+      if LSeen * [tkTo, tkDownto] = [] then
+        AddKeywords(['to', 'downto'])
+      else if not (tkDo in LSeen) then
+        AddKeywords(['do']);
+  end;
+end;
+
+function TPasCompletion.DeclPartAt(const AInfo: TPasCaretInfo): Boolean;
+begin
+  Result := False;
+  if FContext <> ccStatement then
+    Exit;
+  if UpChainKind(AInfo.Node, [nkExportsClause, nkParams, nkBlock, nkAsmStmt]) in
+     [nkExportsClause, nkParams, nkAsmStmt] then
+    Exit;
+  case StatementSiteKind(AInfo) of
+    nkRoutine:
+      Result := True;
+    nkError:
+      Result := (AInfo.Scope <> NIL_SCOPE) and
+        (FModel.Scopes[AInfo.Scope].Kind in [sckUnit, sckImplementation]);
+  end;
+end;
+
+{ `procedure |` at an implementation section's or a program's level: the
+  name may qualify a method - the module's own classes, records and objects
+  (a type declared elsewhere has its methods implemented there) - or be the
+  implementation of a routine the interface or a `forward` declared (6.1.2)
+  that no other heading of the module completes yet: a second one is E2004. }
+procedure TPasCompletion.CollectMethodQualifiers;
+var
+  LSym, LScope, LNode, LParent: Integer;
+  LDone: TArray<Boolean>;
+begin
+  // The headings that already complete a declaration: an unqualified
+  // routine name the resolver linked to another symbol's declaration.
+  SetLength(LDone, Length(FModel.Symbols));
+  for LNode := 0 to High(FModel.RefMap) do
+  begin
+    LSym := FModel.RefMap[LNode];
+    if (LSym = NIL_SYM) or (LSym > High(LDone)) or
+       (FModel.Symbols[LSym].Kind <> skRoutine) or
+       (FModel.Symbols[LSym].DeclNode = LNode) then
+      Continue;
+    LParent := FModel.Tree.Nodes[LNode].Parent;
+    if (LParent <> NIL_NODE) and (LParent <> FNewRoutine) and
+       (FModel.Tree.Nodes[LParent].Kind = nkRoutine) then
+      LDone[LSym] := True;
+  end;
+  for LSym := 0 to High(FModel.Symbols) do
+  begin
+    if (FModel.Symbols[LSym].Kind <> skRoutine) or LDone[LSym] or
+       (FModel.Symbols[LSym].DeclNode = NIL_NODE) or
+       (FModel.Symbols[LSym].Scope = NIL_SCOPE) or
+       not (FModel.Scopes[FModel.Symbols[LSym].Scope].Kind in
+         [sckUnit, sckImplementation]) then
+      Continue;
+    if (sfForward in FModel.Symbols[LSym].Flags) or
+       (UpChainKind(FModel.Symbols[LSym].DeclNode,
+         [nkInterfaceSec, nkImplementationSec]) = nkInterfaceSec) then
+      AddSym(-1, LSym, NIL_INST, cbUnitSym);
+  end;
+  for LSym := 0 to High(FModel.Symbols) do
+  begin
+    if (FModel.Symbols[LSym].Kind <> skType) or
+       (FModel.Symbols[LSym].DeclNode = NIL_NODE) or
+       not (FModel.Symbols[LSym].TypeCat in [tcClass, tcRecord]) or
+       (FModel.Symbols[LSym].MemberScope = NIL_SCOPE) then
+      Continue;
+    LScope := FModel.Symbols[LSym].Scope;
+    if (LScope = NIL_SCOPE) or
+       not (FModel.Scopes[LScope].Kind in [sckUnit, sckImplementation]) then
+      Continue;
+    AddSym(-1, LSym, NIL_INST, cbUnitSym);
+  end;
+end;
+
+{ `procedure |` in a class body: a method resolution clause (14.2.2,
+  `procedure IFoo.M = DoM;`) names an interface the class's own heritage
+  list names - an ancestor's does not count (E2265). }
+procedure TPasCompletion.CollectResolutionInterfaces;
+var
+  LRef: Integer;
+  LType: TPasComplTypeRef;
+begin
+  if FNewStruct = NIL_NODE then
+    Exit;
+  LRef := PasHeritageRef(FModel.Tree, FNewStruct);
+  while (LRef <> NIL_NODE) and
+        (FModel.Tree.Nodes[LRef].Kind in [nkIdent, nkMember, nkTypeArgs]) do
+  begin
+    LType := ResolveTypeRefNode(LRef, 0);
+    if LType.OvSym <> NIL_SYM then
+    begin
+      if FModel.Symbols[LType.OvSym].TypeCat = tcInterface then
+        AddSym(-1, LType.OvSym, NIL_INST, cbUnitSym);
+    end
+    else if XValid(LType.X) and (FProj <> nil) and
+       (FProj.XCatOf(LType.X) = tcInterface) then
+      AddSym(LType.X.UnitId, LType.X.Sym, LType.X.Inst, cbUses);
+    LRef := FModel.Tree.Nodes[LRef].NextSibling;
+  end;
+end;
+
+{ An integer literal as a member's base - `5.`, `(5).`, `(-200).`, `$FF.`
+  (members L1, L9): dcc types it by its VALUE, the first type of the integer
+  ladder that holds it (spec 3.2.1: 0..127 a ShortInt, ..255 a Byte, ..32767
+  a SmallInt, ..65535 a Word, then Integer, Cardinal, Int64; -128 a ShortInt,
+  -32768 a SmallInt), and that type's helper is what binds. XNil for any
+  other base. }
+function TPasCompletion.ValueSizedIntX(ANode: Integer): TSemaXType;
+var
+  LCore, LMid, LSym: Integer;
+  LValue: Int64;
+  LText, LKey: string;
+begin
+  Result := XNil;
+  if (FProj = nil) or (ANode = NIL_NODE) then
+    Exit;
+  LCore := ANode;
+  while (LCore <> NIL_NODE) and
+        (FModel.Tree.Nodes[LCore].Kind in [nkParen, nkUnaryOp]) do
+    LCore := FModel.Tree.Nodes[LCore].FirstChild;
+  if LCore = NIL_NODE then
+    Exit;
+  case FModel.Tree.Nodes[LCore].Kind of
+    nkIntLit:
+      if not OrdinalNodeValue(FModel.Tree, ANode, 0, nil, LValue) then
+        Exit;
+    nkRealLit:
+      begin
+        // `5.` - the digits before the dot (CaretAt took no other).
+        if LCore <> ANode then
+          Exit;
+        LText := FModel.Tree.NodeText(LCore);
+        if (LText = '') or (LText[Length(LText)] <> '.') then
+          Exit;
+        LValue := StrToInt64Def(Copy(LText, 1, Length(LText) - 1), -1);
+        if LValue < 0 then
+          Exit;
+      end;
+  else
+    Exit;
+  end;
+  if LValue < 0 then
+  begin
+    if LValue >= -128 then
+      LKey := 'shortint'
+    else if LValue >= -32768 then
+      LKey := 'smallint'
+    else if LValue >= -2147483648 then
+      LKey := 'integer'
+    else
+      LKey := 'int64';
+  end
+  else if LValue <= 127 then
+    LKey := 'shortint'
+  else if LValue <= 255 then
+    LKey := 'byte'
+  else if LValue <= 32767 then
+    LKey := 'smallint'
+  else if LValue <= 65535 then
+    LKey := 'word'
+  else if LValue <= 2147483647 then
+    LKey := 'integer'
+  else if LValue <= 4294967295 then
+    LKey := 'cardinal'
+  else
+    LKey := 'int64';
+  if BridgeName(LKey, LMid, LSym) then
+    Result := FProj.CanonTypeX(XPlain(LMid, LSym));
+end;
+
 procedure TPasCompletion.AddContextKeywords(const AInfo: TPasCaretInfo);
 const
   // A statement's first word. Not `then`, `do`, `to`, `downto`, `of`:
@@ -5614,13 +6523,43 @@ const
   STMT_WORDS: array[0..18] of string = ('begin', 'end', 'if', 'else',
     'case', 'while', 'repeat', 'until', 'for', 'with', 'try', 'finally',
     'except', 'raise', 'goto', 'asm', 'inherited', 'var', 'const');
-  UNIT_WORDS: array[0..14] of string = ('type', 'var', 'const', 'uses',
-    'procedure', 'function', 'implementation', 'initialization',
+  INTF_WORDS: array[0..8] of string = ('type', 'var', 'const', 'procedure',
+    'function', 'implementation', 'resourcestring', 'threadvar', 'exports');
+  IMPL_WORDS: array[0..15] of string = ('type', 'var', 'const', 'procedure',
+    'function', 'constructor', 'destructor', 'initialization',
     'finalization', 'end', 'begin', 'resourcestring', 'threadvar', 'label',
-    'class');
-  STRUCT_WORDS: array[0..15] of string = ('private', 'protected', 'public',
+    'class', 'exports');
+  PROG_WORDS: array[0..12] of string = ('type', 'var', 'const', 'procedure',
+    'function', 'constructor', 'destructor', 'begin', 'resourcestring',
+    'threadvar', 'label', 'class', 'exports');
+  // A member's start, by the structured type (contexts L5, each dcc 37-
+  // probed): a class or an object no `case` (E2029, a variant part is a
+  // record's); a record no protected / published (E2184) and no destructor
+  // (E2465); an interface methods and properties alone (E2210 for a
+  // visibility, E2029 for a field section).
+  STRUCT_WORDS: array[0..14] of string = ('private', 'protected', 'public',
     'published', 'strict', 'procedure', 'function', 'constructor',
-    'destructor', 'property', 'class', 'var', 'const', 'type', 'end', 'case');
+    'destructor', 'property', 'class', 'var', 'const', 'type', 'end');
+  RECORD_WORDS: array[0..12] of string = ('private', 'public', 'strict',
+    'procedure', 'function', 'constructor', 'property', 'class', 'var',
+    'const', 'type', 'case', 'end');
+  INTF_BODY_WORDS: array[0..3] of string = ('procedure', 'function',
+    'property', 'end');
+  // After `class`: a class method, property, field section, constructor or
+  // destructor - `class const` / `class type` / `class private` are E2123,
+  // `class operator` a record's alone.
+  CLASS_SIDE_WORDS: array[0..5] of string = ('procedure', 'function',
+    'property', 'var', 'constructor', 'destructor');
+  // A method heading's directives (6.3, 12.2): `static` only after a class
+  // method's (E2376 on an instance one).
+  METHOD_DIRECTIVES: array[0..14] of string = ('virtual', 'dynamic',
+    'override', 'overload', 'abstract', 'reintroduce', 'final', 'inline',
+    'message', 'deprecated', 'platform', 'experimental', 'stdcall', 'cdecl',
+    'safecall');
+  RECORD_DIRECTIVES: array[0..4] of string = ('overload', 'inline',
+    'deprecated', 'stdcall', 'cdecl');
+  INTF_DIRECTIVES: array[0..4] of string = ('overload', 'deprecated',
+    'stdcall', 'safecall', 'cdecl');
   // An operand's first word: `nil`, `not`, `inherited`, an anonymous
   // method, an if-expression (dcc 37).
   OPERAND_WORDS: array[0..5] of string = ('nil', 'not', 'inherited',
@@ -5648,6 +6587,100 @@ var
   LPrev: Integer;
   LPrevKind: TPasTokenKind;
   LTS: TPasTokenStream;
+
+  // Visible token AVis is a member's `class` (`class procedure`, `class
+  // var`), not the type's own (`T = class`, `T = packed class`).
+  function MemberClassWord(AVis: Integer): Boolean;
+  begin
+    Result := (AVis > 0) and
+      (FModel.Tree.Source.VisibleKind(AVis) = tkClass) and
+      not (FModel.Tree.Source.VisibleKind(AVis - 1) in [tkEqual, tkPacked]);
+  end;
+
+  // A member's start in a structured type: by the type and the word before
+  // (`class |`, `strict |`, a method heading's `;`).
+  procedure AddStructWords;
+  var
+    LStruct: TPasNodeKind;
+    LHead, LVis: Integer;
+    LWord: string;
+  begin
+    LStruct := UpChainKind(AInfo.Node, [nkClassType, nkObjectType,
+      nkRecordType, nkInterfaceType, nkHelperType]);
+    LWord := '';
+    if (LPrev >= 0) and (LPrevKind = tkIdentifier) then
+      LWord := LowerCase(Copy(LTS.Source, LTS.Tokens[LPrev].Start + 1,
+        LTS.Tokens[LPrev].Len));
+    if (LPrevKind = tkClass) and MemberClassWord(FVisOfRaw[LPrev]) then
+    begin
+      AddKeywords(CLASS_SIDE_WORDS);
+      if LStruct = nkRecordType then
+        AddKeywords(['operator']);
+      Exit;
+    end;
+    if LWord = 'strict' then
+    begin
+      AddKeywords(['private']);
+      if LStruct <> nkRecordType then
+        AddKeywords(['protected']);
+      Exit;
+    end;
+    // Right after a method heading's `;`: its directives, then the next
+    // member.
+    if (LPrevKind = tkSemicolon) and (FVisOfRaw[LPrev] >= 0) then
+    begin
+      LVis := FVisOfRaw[LPrev];
+      LHead := InnermostNodeAt(LVis);
+      while (LHead <> NIL_NODE) and
+            (FModel.Tree.Nodes[LHead].Kind <> nkRoutine) and
+            (FModel.Tree.Nodes[LHead].LastToken = LVis) do
+        LHead := FModel.Tree.Nodes[LHead].Parent;
+      if (LHead <> NIL_NODE) and
+         (FModel.Tree.Nodes[LHead].Kind = nkRoutine) and
+         (FModel.Tree.Nodes[LHead].LastToken = LVis) then
+        case LStruct of
+          nkInterfaceType:
+            AddKeywords(INTF_DIRECTIVES);
+          nkRecordType:
+            AddKeywords(RECORD_DIRECTIVES);
+        else
+          AddKeywords(METHOD_DIRECTIVES);
+        end;
+      if (LHead <> NIL_NODE) and
+         (FModel.Tree.Nodes[LHead].Kind = nkRoutine) and
+         (FModel.Tree.Nodes[LHead].LastToken = LVis) and
+         (LStruct <> nkInterfaceType) and
+         (MemberClassWord(FModel.Tree.Nodes[LHead].FirstToken) or
+          MemberClassWord(FModel.Tree.Nodes[LHead].FirstToken - 1)) then
+        AddKeywords(['static']);
+    end;
+    case LStruct of
+      nkRecordType:
+        AddKeywords(RECORD_WORDS);
+      nkInterfaceType:
+        AddKeywords(INTF_BODY_WORDS);
+    else
+      AddKeywords(STRUCT_WORDS);
+    end;
+  end;
+
+  // A uses clause among the module's top-level parts.
+  function ModuleHasUses: Boolean;
+  var
+    LChild: Integer;
+  begin
+    Result := False;
+    if Length(FModel.Tree.Nodes) = 0 then
+      Exit;
+    LChild := FModel.Tree.Nodes[0].FirstChild;
+    while LChild <> NIL_NODE do
+    begin
+      if FModel.Tree.Nodes[LChild].Kind = nkUsesClause then
+        Exit(True);
+      LChild := FModel.Tree.Nodes[LChild].NextSibling;
+    end;
+  end;
+
 begin
   LTS := FModel.Tree.Source.Files[0];
   if AInfo.Kind = ckIdent then
@@ -5666,12 +6699,11 @@ begin
       // word in its directive position - `raise X at |`, a property's
       // `default |` / `index |`, `message |`, `dispid |` - is no operand:
       // the operand starts after it.
-      if (LPrevKind in [tkIdentifier, tkIntLiteral, tkRealLiteral,
-         tkStringLiteral, tkControlChar, tkCaretChar, tkRParen, tkRBracket,
-         tkCaret, tkNil]) and
-         ((LPrevKind <> tkIdentifier) or
-          (DirectiveWordBefore(AInfo, LPrev) = '')) then
-        AddKeywords(OPERATOR_WORDS)
+      if AfterOperandAt(AInfo, LPrev) then
+      begin
+        AddKeywords(OPERATOR_WORDS);
+        AddFlowWords(AInfo);
+      end
       // A `var` / `out` argument is a variable: no keyword starts one.
       else if FArgByRef then
       // A constant expression: `nil` and `not` alone - `inherited`, an
@@ -5738,6 +6770,11 @@ begin
       else
         AddKeywords(VAR_TYPE_WORDS);
     ccStatement:
+      // An asm block takes instructions, operands and `end` - no statement
+      // word (dcc 37: `asm begin end` E2003), no declaration word.
+      if UpChainKind(AInfo.Node, [nkAsmStmt]) = nkAsmStmt then
+        AddKeywords(['end'])
+      else
       begin
         // Decided by the NODE (audit A1-32): a statement list - a block, a
         // program's main block, an initialization or finalization section -
@@ -5752,9 +6789,34 @@ begin
           if AInfo.Scope <> NIL_SCOPE then
             case FModel.Scopes[AInfo.Scope].Kind of
               sckUnit, sckImplementation:
-                AddKeywords(UNIT_WORDS);
+                // By the section (contexts L5, each dcc 37-probed): the
+                // interface takes no `begin`, `initialization`,
+                // `finalization` (E2050), `label` (E2049), `end`, `class`;
+                // `uses` only right after the section's own word (E2029
+                // after a declaration) - `implementation` once.
+                case UpChainKind(AInfo.Node, [nkInterfaceSec,
+                  nkImplementationSec]) of
+                  nkInterfaceSec:
+                    begin
+                      AddKeywords(INTF_WORDS);
+                      if LPrevKind = tkInterface then
+                        AddKeywords(['uses']);
+                    end;
+                  nkImplementationSec:
+                    begin
+                      AddKeywords(IMPL_WORDS);
+                      if LPrevKind = tkImplementation then
+                        AddKeywords(['uses']);
+                    end;
+                else
+                  // A program's or a library's level: `uses` before its
+                  // first declaration only.
+                  AddKeywords(PROG_WORDS);
+                  if not ModuleHasUses then
+                    AddKeywords(['uses']);
+                end;
               sckStruct:
-                AddKeywords(STRUCT_WORDS);
+                AddStructWords;
             else
               AddKeywords(STMT_WORDS);
             end;
@@ -5994,6 +7056,16 @@ begin
     end;
     Exit;
   end;
+  // A bare `in` (`if C in |`): a set of the left operand's type (5.2.1,
+  // E2015 for a scalar or a procedure there); `in [|` is BracketExpect's.
+  if LTS.Tokens[LOp].Kind = tkIn then
+  begin
+    FExpectSet := True;
+    FSetElem := RefValueX(OperatorLeftType(LOp, True), LEnd);
+    if XValid(FSetElem) then
+      FSetElem := FProj.CanonTypeX(FSetElem);
+    Exit;
+  end;
   // A `for` bound after `to` / `downto` expects the counter's type, as the
   // first bound does: typed through the loop's `:=` (ForAssignOf).
   if LTS.Tokens[LOp].Kind in [tkTo, tkDownto] then
@@ -6074,7 +7146,7 @@ begin
   FArgNoProcs := True;
   FArgByRef := False;
   FArgOpenElem := ComplNilRef;
-  if FExpectOrdinal or FExpectEnum or (FCastRef <> tcUnknown) or
+  if FExpectOrdinal or FExpectEnum or FExpectSet or (FCastRef <> tcUnknown) or
      (FCastValue <> tcUnknown) or FExpectAddr then
     Exit;
   case RefCatOf(AOuter) of
@@ -6664,7 +7736,12 @@ begin
         FConstOnly := True;
     end
     else
+    begin
+      // A class-reference VALUE (`RefVar := |`) expects its own type; a
+      // type name expects nothing.
       Result := ComplNilRef;
+      Result.X := ClassRefDeclX(LNode);
+    end;
   end;
 end;
 
@@ -7390,9 +8467,17 @@ begin
       CastExpect(LMid, LSym);
     Exit;
   end;
-  if not SymModelOf(LMid, 'ArgExpectAt', LM) or
-     (LM.Symbols[LSym].Kind <> skRoutine) then
+  if not SymModelOf(LMid, 'ArgExpectAt', LM) then
     Exit;
+  // A call through a procedural value (`P(|`, `Obj.OnEvent(|`): the
+  // parameter of its type's signature.
+  if LM.Symbols[LSym].Kind <> skRoutine then
+  begin
+    if LM.Symbols[LSym].Kind in [skVar, skParam, skField, skConst,
+       skProperty] then
+      Result := ProcValueArgExpect(LDesig, LArgs);
+    Exit;
+  end;
   if sfBuiltin in LM.Symbols[LSym].Flags then
   begin
     var LSig: TPasBuiltinSig;
@@ -7424,6 +8509,13 @@ begin
       end;
       Exit;
     end;
+    // `Write(|`, `Writeln(|`, `Read(|`, `Readln(|`: any value of a
+    // simple type, or a file first - never a procedure (E2054).
+    if (LM.Symbols[LSym].NameLower = 'write') or
+       (LM.Symbols[LSym].NameLower = 'writeln') or
+       (LM.Symbols[LSym].NameLower = 'read') or
+       (LM.Symbols[LSym].NameLower = 'readln') then
+      FArgNoProcs := True;
     if not PasBuiltinSignature(LM.Symbols[LSym].NameLower, LSig) or
        not BuiltinParamAt(LSig.Params, LArgs, LByRef, LType) then
       Exit;
@@ -7489,7 +8581,11 @@ begin
     Result := ResolveTypeRefNode(LTypeNode, 0);
     if ComplValid(Result) and ((Result.OvSym = NIL_SYM) or
        (FModel.Symbols[Result.OvSym].Kind <> skGenericParam)) then
-      Exit(ValueOfTypeRef(Result, 0));
+    begin
+      Result := ValueOfTypeRef(Result, 0);
+      OverlayTiedAlts(LArgs, Result);
+      Exit;
+    end;
     Result := ComplNilRef;
   end;
   // A generic parameter's type (`Max<T>(|`) is none to rank by; anything
@@ -7566,6 +8662,112 @@ begin
   end;
   if Length(LAlts) > 1 then
     FExpectAlts := LAlts;
+end;
+
+{ ArgTiedAlts for a family of the buffer's own (ArgTypedOverload's AMid
+  -1): each tied overload's parameter AArg resolved over the buffer's nodes
+  (ResolveTypeRefNode) and taken to project space as RefValueX takes the
+  chosen one's (AFirst, a value reference). `Over(|` over Over(Integer, ..)
+  and Over(const string, ..) ranked a string "does not fit" (contexts
+  arg.overload.first-open-to-both). The same limits: each alike by value or
+  by reference, a typed parameter, no open array, no generic parameter. }
+procedure TPasCompletion.OverlayTiedAlts(AArg: Integer;
+  const AFirst: TPasComplTypeRef);
+const
+  MAX_ALTS = 16;
+var
+  LAlts: TArray<TSemaXType>;
+  LParams: TArray<Integer>;
+  LPar, LTypeNode, LOv: Integer;
+  LRef: TPasComplTypeRef;
+  LX: TSemaXType;
+  LSeen: Boolean;
+begin
+  FExpectAlts := nil;
+  if (Length(FArgTied) < 2) or (FProj = nil) then
+    Exit;
+  LX := RefValueX(AFirst, LOv);
+  if not XValid(LX) then
+    Exit;
+  LAlts := [LX];
+  for var LCand in FArgTied do
+  begin
+    LParams := OverlayParams(LCand);
+    if AArg > High(LParams) then
+      Exit;
+    LPar := LParams[AArg];
+    if (ParamIsByRef(FModel, LPar) <> FArgByRef) or
+       ParamIsUntyped(FModel, LPar) then
+      Exit;
+    LTypeNode := FModel.Symbols[LPar].TypeNode;
+    if (LTypeNode = NIL_NODE) or
+       (FModel.Tree.Nodes[LTypeNode].Kind = nkArrayType) then
+      Exit;
+    LRef := ResolveTypeRefNode(LTypeNode, 0);
+    if not ComplValid(LRef) or ((LRef.OvSym <> NIL_SYM) and
+       (FModel.Symbols[LRef.OvSym].Kind = skGenericParam)) then
+      Exit;
+    LX := RefValueX(ValueOfTypeRef(LRef, 0), LOv);
+    if not XValid(LX) then
+      Exit;
+    LSeen := False;
+    for var LHad in LAlts do
+      if FProj.XSameType(LHad, LX) then
+      begin
+        LSeen := True;
+        Break;
+      end;
+    if not LSeen then
+    begin
+      if Length(LAlts) >= MAX_ALTS then
+        Exit;
+      LAlts := LAlts + [LX];
+    end;
+  end;
+  if Length(LAlts) > 1 then
+    FExpectAlts := LAlts;
+end;
+
+{ The type argument AArg expects in a call through a procedural value -
+  a variable, a field, a parameter, a property of procedural type
+  (`LProc(|`): the parameter of the type's signature (ProcTypeSigX), as
+  ArgExpectAt reads a routine's - `var` / `out` sets FArgByRef; an
+  untyped, an open-array or a generic parameter's type expects none and
+  sets FArgNoProcs. A value of no procedural type is no call: ComplNilRef. }
+function TPasCompletion.ProcValueArgExpect(ADesig,
+  AArg: Integer): TPasComplTypeRef;
+var
+  LOv, LPar, LTypeNode: Integer;
+  LX: TSemaXType;
+  LSig: TPasProcSig;
+  LM: TPasSemaModel;
+  LOpenArr, LOfConst: Boolean;
+begin
+  Result := ComplNilRef;
+  if FProj = nil then
+    Exit;
+  LX := RefValueX(DesignatorType(ADesig, 0), LOv);
+  if not XValid(LX) or not FProj.ProcTypeSigX(LX, LSig) or
+     (AArg > High(LSig.Params)) or
+     not SymModelOf(LSig.Mid, 'ProcValueArgExpect', LM, False) then
+    Exit;
+  LPar := LSig.Params[AArg];
+  FArgByRef := ParamIsByRef(LM, LPar);
+  LTypeNode := LM.Symbols[LPar].TypeNode;
+  if ParamIsUntyped(LM, LPar) or ((LTypeNode <> NIL_NODE) and
+     (LM.Tree.Nodes[LTypeNode].Kind = nkArrayType)) then
+  begin
+    FArgNoProcs := True;
+    Exit;
+  end;
+  LX := FProj.ParamFitTypeX(LSig.Mid, LPar, LSig.Inst, LOpenArr, LOfConst);
+  if not XValid(LX) then
+    Exit;
+  if ProjModel(LX.UnitId, 'ProcValueArgExpect').Symbols[LX.Sym].Kind =
+     skGenericParam then
+    FArgNoProcs := True
+  else
+    Result.X := LX;
 end;
 
 { The operand of a value typecast to the type (AMid, ASym) - `Int64(|`,
@@ -8409,6 +9611,7 @@ var
   LM: TPasSemaModel;
   LSelf: Boolean;
   LSelfItem: TPasComplItem;
+  LDist: Integer;
 
   // An implicit conversion of a value of type AX: cmCompatible, except an
   // untyped Pointer where a class, an interface, a class reference, a
@@ -8534,6 +9737,42 @@ var
           Result := cmCompatible;
       else
         Result := cmLeads;
+      end;
+      Exit;
+    end;
+    if FProj.XCatOf(LC) in NOTHING_TO_REACH then
+      Result := cmOther
+    else
+      Result := cmLeads;
+  end;
+
+  // The right side of a bare `in` (FExpectSet): a set whose element is the
+  // left operand's type fits first, one whose element converts to it next,
+  // any set where the left side has no type; a set of another element is
+  // wrong, as is any other scalar (E2015); a value with members leads.
+  function SetFit(const AX: TSemaXType): TPasComplMatch;
+  var
+    LC, LElem: TSemaXType;
+    LFrom: Integer;
+  begin
+    if not XValid(AX) then
+      Exit(cmLeads);
+    LC := FProj.CanonTypeX(AX);
+    if FProj.XCatOf(LC) = tcSet then
+    begin
+      LFrom := FProjMid;
+      if LFrom < 0 then
+        LFrom := LC.UnitId;
+      LElem := FProj.ForInElementOfX(LFrom, LC);
+      if not XValid(FSetElem) or not XValid(LElem) then
+        Exit(cmCompatible);
+      case FProj.XConvX(FSetElem, FProj.CanonTypeX(LElem)) of
+        scIdentical:
+          Result := cmExact;
+        scImplicit:
+          Result := cmCompatible;
+      else
+        Result := cmOther;
       end;
       Exit;
     end;
@@ -8839,6 +10078,38 @@ begin
     end;
     if (AItem.Sym = NIL_SYM) or not XValid(FExpect) then
       Exit;
+    // A class's name where a class reference is expected names one: its
+    // class and the class's descendants fit, nearest first; another class
+    // is E2010 (contexts L9).
+    if FExpectCat = tcClassOf then
+    begin
+      if AItem.Mid >= 0 then
+        LX := XPlain(AItem.Mid, AItem.Sym)
+      else
+        LX := OwnModelTypeX(AItem.Sym);
+      if XValid(LX) then
+        LX := FProj.CanonTypeX(LX);
+      if not XValid(LX) or (FProj.XCatOf(LX) <> tcClass) then
+        Exit;
+      LDist := -1;
+      case FProj.XDescentDistX(LX,
+        FProj.CanonTypeX(FProj.ClassRefTargetX(FExpect)), LDist) of
+        xdYes:
+          if LDist = 0 then
+            Result := cmExact
+          else
+          begin
+            Result := cmCompatible;
+            if LDist < CConvDistVariant then
+              FConvOut := LDist
+            else
+              FConvOut := CConvDistVariant - 1;
+          end;
+        xdNo:
+          Result := cmOther;
+      end;
+      Exit;
+    end;
     // A builtin type the overlay seeds (`string`, `Integer`) is judged as
     // its System twin; a type the overlay itself declares has none.
     if AItem.Mid < 0 then
@@ -8938,6 +10209,11 @@ begin
       end;
     end;
   end;
+  // A class-reference value is typed as its class, class side - against a
+  // class-reference type it is that type (contexts L9).
+  if not XValid(LX) and (LOv = NIL_SYM) and not LSelf and
+     (FExpectCat = tcClassOf) then
+    LX := SymClassRefX(AItem.Mid, AItem.Sym);
   // An intrinsic has no declaration to type it: its result is the table's
   // fixed one (`Assigned` a Boolean, `SizeOf` an Integer), if any.
   if not XValid(LX) and (LOv = NIL_SYM) and (AItem.Kind = skRoutine) then
@@ -9041,6 +10317,19 @@ begin
         Exit(cmOther);
     end;
     Exit(EnumFit(LX));
+  end;
+  if FExpectSet then
+  begin
+    // A type the overlay alone declares has no project type: its category.
+    if not XValid(LX) and (LOv <> NIL_SYM) and
+       (FModel.Symbols[LOv].TypeCat <> tcUnknown) then
+    begin
+      if FModel.Symbols[LOv].TypeCat = tcSet then
+        Exit(cmCompatible);
+      if FModel.Symbols[LOv].TypeCat in NOTHING_TO_REACH then
+        Exit(cmOther);
+    end;
+    Exit(SetFit(LX));
   end;
   if FExpectOrdinal then
   begin
@@ -9927,14 +11216,57 @@ var
   LTS: TPasTokenStream;
   LOffset, LRaw, LPrev, LArgs, LDepth, LSteps, LCaretRaw: Integer;
   LVis, LNode, LDesig, LOpen: Integer;
-  LMid, LSym, LCtx, LCallNode: Integer;
+  LMid, LSym, LCtx, LCallNode, LSel, LIdx: Integer;
   LResolved, LFound: Boolean;
+
+  // The call is written whole: its last token is its own `)`, and every
+  // argument up to the caret's is there (`Mix('s', |)` is not).
+  function CallClosed(ACall, AArgs: Integer): Boolean;
+  var
+    LLast, LArg, LCount: Integer;
+  begin
+    Result := False;
+    if ACall = NIL_NODE then
+      Exit;
+    LLast := FModel.Tree.Nodes[ACall].LastToken;
+    if (LLast < 0) or (FModel.Tree.Source.Visible[LLast].FileId <> 0) or
+       (LTS.Tokens[FModel.Tree.Source.Visible[LLast].TokenIndex].Kind <>
+        tkRParen) then
+      Exit;
+    LCount := 0;
+    LArg := CallFirstArg(FModel.Tree, ACall);
+    while LArg <> NIL_NODE do
+    begin
+      if FModel.Tree.Nodes[LArg].Kind in [nkMissing, nkError, nkAmbiguous] then
+        Exit;
+      Inc(LCount);
+      LArg := FModel.Tree.Nodes[LArg].NextSibling;
+    end;
+    Result := LCount > AArgs;
+  end;
+
+  // The routine has a parameter for argument AArg (0-based).
+  function TakesArg(AMid, ASym, AArg: Integer): Boolean;
+  var
+    LReq, LTot: Integer;
+    LVariadic: Boolean;
+  begin
+    if AMid >= 0 then
+      Result := FProj.RoutineArity(AMid, ASym, LReq, LTot, LVariadic) and
+        (LVariadic or (LTot > AArg))
+    else
+      Result := (FModel.Symbols[ASym].Kind = skRoutine) and
+        ((sfVarArgs in FModel.Symbols[ASym].Flags) or
+         (Length(OverlayParams(ASym)) > AArg));
+  end;
+
 begin
   Result := False;
   AInfo := Default(TPasCallInfo);
   AInfo.CallNode := NIL_NODE;
   AInfo.BoundMid := -1;
   AInfo.BoundSym := NIL_SYM;
+  AInfo.ActiveTarget := -1;
   if not CaretOffset(ALine, ACol, LOffset) then
     Exit;
   if LOffset = 0 then
@@ -10100,6 +11432,27 @@ begin
     AInfo.BoundMid := LMid;
     AInfo.BoundSym := LSym;
     AddCallTargets(LMid, LSym, LCtx, AInfo);
+    // The analysis chose over the arguments of a CLOSED call; one still
+    // being typed (`Mix(|`, its parse running on into the next statement)
+    // was bound over whatever the parse made of it.
+    if AInfo.BoundExact and CallClosed(LCallNode, LArgs) then
+      LSel := LSym
+    else
+    begin
+      LSel := ArgTypedOverload(LMid, LSym, LCtx, LCallNode, 0, LArgs, True);
+      // Nothing fit, and the callee it kept cannot take the caret's
+      // argument: no choice - the host's own rule stands.
+      if (LSel = LSym) and not TakesArg(LMid, LSel, LArgs) then
+        LSel := NIL_SYM;
+    end;
+    for LIdx := 0 to High(AInfo.Targets) do
+      if (AInfo.Targets[LIdx].Sym = LSel) and
+         ((AInfo.Targets[LIdx].Mid = LMid) or
+          ((AInfo.Targets[LIdx].Mid < 0) and (LMid < 0))) then
+      begin
+        AInfo.ActiveTarget := LIdx;
+        Break;
+      end;
   end;
   Result := True;
 end;
@@ -10859,6 +12212,54 @@ begin
   end;
 end;
 
+{ The class-reference TYPE (`class of TFoo`) the value designator ANode is
+  declared with - DesignatorType answers such a value as its class, class
+  side, which is what a member walk wants and not what an assignment to it
+  expects (`RefVar := |`: the classes, contexts L9). XNil for any other. }
+function TPasCompletion.ClassRefDeclX(ANode: Integer): TSemaXType;
+var
+  LMid, LSym: Integer;
+begin
+  Result := XNil;
+  if (FProj <> nil) and DesignatorSymOf(ANode, 0, LMid, LSym) then
+    Result := SymClassRefX(LMid, LSym);
+end;
+
+// The same for a symbol: a value or a function's result (AMid -1 the
+// overlay's).
+function TPasCompletion.SymClassRefX(AMid, ASym: Integer): TSemaXType;
+const
+  VALUES = [skVar, skParam, skField, skConst, skProperty, skRoutine];
+var
+  LRef: TPasComplTypeRef;
+begin
+  Result := XNil;
+  if (FProj = nil) or (ASym = NIL_SYM) then
+    Exit;
+  if AMid < 0 then
+  begin
+    if not (FModel.Symbols[ASym].Kind in VALUES) then
+      Exit;
+    if FIsProjectModel then
+      Result := FProj.SymDeclTypeX(FProjMid, ASym)
+    else if FModel.Symbols[ASym].TypeNode <> NIL_NODE then
+    begin
+      LRef := ResolveTypeRefNode(FModel.Symbols[ASym].TypeNode, 0);
+      if LRef.ArrNode <> NIL_NODE then
+        Exit;
+      Result := LRef.X;
+      if not XValid(Result) then
+        Result := OwnModelTypeX(LRef.OvSym);
+    end;
+  end
+  else if ProjModel(AMid, 'SymClassRefX').Symbols[ASym].Kind in VALUES then
+    Result := FProj.SymDeclTypeX(AMid, ASym);
+  if XValid(Result) then
+    Result := FProj.CanonTypeX(Result);
+  if XValid(Result) and (FProj.XCatOf(Result) <> tcClassOf) then
+    Result := XNil;
+end;
+
 // A value whose type is a class reference (`O is AClass`, `O as AClass`;
 // a function returning one too).
 function TPasCompletion.IsClassRefValue(AMid, ASym, ACtx: Integer): Boolean;
@@ -11476,6 +12877,8 @@ begin
   FCompare := False;
   FExpectEnum := False;
   FEnumElem := XNil;
+  FExpectSet := False;
+  FSetElem := XNil;
   FCastRef := tcUnknown;
   FCastValue := tcUnknown;
   FCastX := XNil;
@@ -11511,6 +12914,14 @@ begin
     Exit;
   FCaretVis := LInfo.VisToken;
   FContext := ClassifyAt(LInfo);
+  FEscaped := (LInfo.Kind = ckIdent) and (LInfo.RawToken >= 0) and
+    (FModel.Tree.Source.Files[0].Tokens[LInfo.RawToken].Len > 0) and
+    (FModel.Tree.Source.Files[0].Source[
+      FModel.Tree.Source.Files[0].Tokens[LInfo.RawToken].Start + 1] = '&');
+  // A new name's position lists no declared name (NewNameAt).
+  FNewName := NewNameAt(LInfo);
+  if FNewName then
+    FContext := ccStatement;
   AContext := FContext;
   if FContext = ccUses then
   begin
@@ -11540,6 +12951,9 @@ begin
   FSelfOv := NIL_SYM;
   FSelfClass := False;
   FFieldsOnly := False;
+  FPropsOnly := False;
+  FStrictBaseOther := False;
+  FNoCtor := False;
   FBaseOwnUnit := False;
   FInMethodBody := MethodBodyScope(LInfo.Scope) <> NIL_SCOPE;
   FTypeNameOnly := (FContext = ccType) and TypeNameOnlyAt(LInfo);
@@ -11615,7 +13029,7 @@ begin
          tkConstructor);
     end;
   end;
-  if FContext in [ccExpression, ccType, ccStatement] then
+  if (FContext in [ccExpression, ccType, ccStatement]) and not FNewName then
   begin
     if not CaretOffset(ALine, ACol, LOff) then
       LOff := -1;
@@ -11628,9 +13042,13 @@ begin
       FHeritage := nkError;
       FHeritageDecl := NIL_NODE;
       FHeritageFirst := False;
-      // `T = |`, `TH = class helper for |` never name the type declared.
+      // `T = |`, `TH = class helper for |` never name the type declared;
+      // a constraint never names its own parameter group (contexts L12,
+      // dcc 37: `TNew<T: T>` E2510; an earlier group's `<A; T: A>` is one).
       if FTypePos in [tpTypeDecl, tpHelper] then
-        FHeritageDecl := UpChainNode(LInfo.Node, nkTypeDecl);
+        FHeritageDecl := UpChainNode(LInfo.Node, nkTypeDecl)
+      else if FTypePos = tpConstraint then
+        FHeritageDecl := UpChainNode(LInfo.Node, nkGenericParam);
     end;
   end;
   FHelperOk := (FContext = ccType) and
@@ -11695,7 +13113,8 @@ begin
         FArgNoProcs := True;
     end;
     FNoProcedures := not (FExpectCat in [tcUnknown, tcProc]) or FArgNoProcs or
-      FExpectOrdinal or FConstOnly or FExpectEnum or (FCastRef <> tcUnknown) or
+      FExpectOrdinal or FConstOnly or FExpectEnum or FExpectSet or
+      (FCastRef <> tcUnknown) or
       (FCastValue <> tcUnknown) or FExpectAddr or FExpectWith or FExpectRaise;
   end;
   case FContext of
@@ -11722,6 +13141,27 @@ begin
       else
       begin
         LRef := DesignatorType(LInfo.DotBase, 0);
+        // A static class method has no Self (members L5, dcc 37: E2003).
+        if (FModel.Tree.Nodes[LInfo.DotBase].Kind = nkIdent) and
+           FModel.Tree.NodeTextEquals(LInfo.DotBase, 'self') and
+           (FModel.RefMap[LInfo.DotBase] = NIL_SYM) then
+        begin
+          LNode := MethodBodyScope(LInfo.Scope);
+          if (LNode <> NIL_SCOPE) and not MethodHasSelf(LNode) then
+            LRef := ComplNilRef;
+        end;
+        // A literal integer base binds its value-sized type's helper.
+        var LSized := ValueSizedIntX(LInfo.DotBase);
+        if XValid(LSized) then
+        begin
+          LRef := ComplNilRef;
+          LRef.X := LSized;
+        end
+        // `5.` CaretAt made a base: never the real literal it lexed as.
+        else if (FModel.Tree.Nodes[LInfo.DotBase].Kind = nkRealLit) and
+           (LInfo.RawToken >= 0) and (FModel.Tree.Source.Files[0].Tokens[
+             LInfo.RawToken].Kind = tkRealLiteral) then
+          LRef := ComplNilRef;
         if ComplValid(LRef) then
         begin
           FClassSide := LRef.IsTypeRef;
@@ -11732,6 +13172,10 @@ begin
             (FModel.RefMap[LInfo.DotBase] <> NIL_SYM) and
             (FModel.Symbols[FModel.RefMap[LInfo.DotBase]].Kind =
               skGenericParam));
+          // `T.` names the type: its class side alone (members L4, dcc 37:
+          // an instance field E2096, an instance method E2076).
+          if not LRef.IsTypeRef and not FValueBase then
+            FClassSide := True;
           // `@TClass.Method` takes an INSTANCE method's address through the
           // class name (the vtable-building idiom) - the class-side filter
           // stands down under an address-of.
@@ -11749,6 +13193,7 @@ begin
             end;
           end;
           EnsureAncestry(LInfo.Scope);
+          FStrictBaseOther := not BaseIsOwnClass(LRef);
           CollectMembers(LRef);
         end
         // `Winapi.|`: a qualifier that is no unit YET, only the head of
@@ -11757,7 +13202,7 @@ begin
           CollectNamespaceChildren(LRef.PendingUnit);
       end;
     ccUses:
-      CollectUnitNames;
+      CollectUnitNames(LInfo);
     ccInherited:
       begin
         // The ancestor of the innermost enclosing struct, instance side -
@@ -11811,9 +13256,32 @@ begin
     begin
       // A member's start in a type declaration takes keywords alone.
       // `Exit(|` in a procedure takes nothing at all (E2025).
-      if not FExitNoValue then
+      if FNewName then
       begin
-        if not IsStructMemberStart(LInfo) then
+        if FNewQualifiers then
+          CollectMethodQualifiers;
+        CollectResolutionInterfaces;
+        if FNewProps then
+        begin
+          EnsureAncestry(LInfo.Scope);
+          if Length(FCaretStructs) > 0 then
+          begin
+            FPropsOnly := True;
+            CollectOverlayChain(FCaretStructs[0], False, cbStructMember);
+          end;
+        end;
+        AddKeywords(FNewWords);
+      end
+      else if not FExitNoValue then
+      begin
+        // A declaration part takes keywords alone too (DeclPartAt).
+        // Right after an operand only an operator or the statement's next
+        // word continues (contexts L7): no value is listed - on the
+        // operand's own line; on the next one a `;` is likelier missing
+        // (or the operand is an unterminated string) and a statement starts.
+        if not IsStructMemberStart(LInfo) and not DeclPartAt(LInfo) and
+           not ((FContext = ccExpression) and AfterOperandAt(LInfo, LOv) and
+             (TokenLine(LOv) = ALine)) then
         begin
           EnsureAncestry(LInfo.Scope);
           CollectScope(LInfo);
@@ -11823,7 +13291,7 @@ begin
     end;
   end;
   if XValid(FExpect) or (FExpectOv <> NIL_SYM) or FExpectOrdinal or
-     FExpectEnum or (FCastRef <> tcUnknown) or (FCastValue <> tcUnknown) or
+     FExpectEnum or FExpectSet or (FCastRef <> tcUnknown) or (FCastValue <> tcUnknown) or
      FExpectAddr or FExpectWith or FExpectRaise or
      FTypeRank or FPropRank or FInhRank or FArgIncDec or FArgSetLen or
      FArgAssigned or (FHeritage <> nkError) then

@@ -16,6 +16,7 @@ uses
   System.IOUtils,
   System.Math,
   System.StrUtils,
+  System.Generics.Collections,
   PasTree.Types in '..\source\PasTree.Types.pas',
   PasTree.Lexer in '..\source\PasTree.Lexer.pas',
   PasTree.SourceManager in '..\source\PasTree.SourceManager.pas',
@@ -359,6 +360,33 @@ const
     '  M: TMy;'#10 +
     '  Arr: TArr;'#10 +
     '  PB: PBase;'#10 +
+    'begin'#10;
+  MIX_HEAD =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'implementation'#10 +
+    'function Mix(A: Integer): string; overload; begin end;'#10 +
+    'function Mix(A, B: Integer): string; overload; begin end;'#10 +
+    'function Mix(A: Integer; const B: string): string; overload; begin end;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; overload; begin end;'#10 +
+    'function Mix(A: Double; B: Boolean): string; overload; begin end;'#10 +
+    'procedure P;'#10 +
+    'var S: string; I: Integer;'#10 +
+    'begin'#10;
+  MIXI_HEAD =                       // the overloads in the interface
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'function Mix(A: Integer): string; overload;'#10 +
+    'function Mix(A, B: Integer): string; overload;'#10 +
+    'function Mix(A: Integer; const B: string): string; overload;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; overload;'#10 +
+    'implementation'#10 +
+    'function Mix(A: Integer): string; begin end;'#10 +
+    'function Mix(A, B: Integer): string; begin end;'#10 +
+    'function Mix(A: Integer; const B: string): string; begin end;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; begin end;'#10 +
+    'procedure P;'#10 +
+    'var S: string; I: Integer;'#10 +
     'begin'#10;
   PROJ_TAIL =
     'end;'#10 +
@@ -1088,6 +1116,9 @@ const
     '  TBag = class function GetEnumerator: TBagEnum; end;'#10 +
     // A helper of an ordinal type with GetEnumerator: dcc 37 still rejects
     // `for X in S` (E2430).
+    // A literal integer's helper is its value-sized type's (3.2.1).
+    '  TSiH = record helper for ShortInt function SiTwice: ShortInt; end;'#10 +
+    '  TSmH = record helper for SmallInt function SmTwice: SmallInt; end;'#10 +
     '  TShapeH = record helper for TShape2'#10 +
     '    function GetEnumerator: TBagEnum;'#10 +
     '  end;'#10 +
@@ -1288,7 +1319,9 @@ const
     'interface'#10 +
     'uses extexp;'#10 +
     'type'#10 +
-    '  TLocalEnum = (leOne, leTwo);'#10;
+    '  TLocalEnum = (leOne, leTwo);'#10 +
+    '  TAnimalCls = class of TAnimal;'#10 +
+    '  TIntProcT = procedure(A: Integer);'#10;
   EXP_HEAD_B =
     'implementation'#10 +
     'procedure LocalProc;'#10'begin'#10'end;'#10 +
@@ -1461,6 +1494,57 @@ begin
     end);
 end;
 
+function ShortIntLit(const AText, AWant: string): TPair<string, string>;
+begin
+  Result := TPair<string, string>.Create(AText, AWant);
+end;
+
+{ A list made of exactly these rows (pastree-lsp audit 2026-12-11): every
+  declared name listed is one of ANames, every keyword one of AWords, and
+  each of both is listed (comma lists; AWords '*' leaves keywords alone). }
+procedure ListIs(const ATitle, ANames, AWords: string);
+var
+  LOk: Boolean;
+  LWhy: string;
+
+  function InList(const AName, AList: string): Boolean;
+  begin
+    Result := False;
+    for var LW in AList.Split([',']) do
+      if SameText(LW, AName) then
+        Exit(True);
+  end;
+
+begin
+  LOk := GHit;
+  LWhy := '';
+  for var LIt in GItems do
+    if LIt.Bucket = cbKeyword then
+    begin
+      if (AWords <> '*') and not InList(LIt.Name, AWords) then
+      begin
+        LOk := False;
+        LWhy := LWhy + ' keyword ' + LIt.Name;
+      end;
+    end
+    else if not InList(LIt.Name, ANames) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' name ' + LIt.Name;
+    end;
+  for var LW in (ANames + ',' + AWords).Split([',']) do
+    if (LW <> '') and (LW <> '*') and not Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' missing ' + LW;
+    end;
+  GCounter.Ok(Format('list: %s', [ATitle]), LOk,
+    procedure
+    begin
+      Writeln('    ctx=', Ord(GCtx), ' rows=', Length(GItems), ':', LWhy);
+    end);
+end;
+
 { An expected-type case in routines of its own: ARoutines is the whole
   implementation section's code, the caret marker inside it. }
 procedure ExpRoutines(const ATitle, ARoutines, AExact, ACompat, AOther,
@@ -1611,6 +1695,189 @@ function ConvSrc(const ALine: string; const AVars: string = ''): string;
 begin
   Result := EXP_HEAD_A + Copy(EXP_HEAD_B, 1, Length(EXP_HEAD_B) - 6) +
     CONV_VARS + AVars + 'begin'#10 + '  ' + ALine + #10 + PROJ_TAIL;
+end;
+
+const
+  // The member tails of the pastree-lsp audit (2026-12-11, completion-members
+  // L4, L6-L8, L10-L12): each shape dcc 37 compiles, listed from a used unit
+  // and from the edited one.
+  TAILS_EXT =
+    'unit exttl;'#10 +
+    'interface'#10 +
+    'type'#10 +
+    '  TShapeT = class'#10 +
+    '  public'#10 +
+    '    Area: Integer;'#10 +
+    '    constructor Create;'#10 +
+    '    procedure Draw;'#10 +
+    '  end;'#10 +
+    '  TSubT = class(TShapeT)'#10 +
+    '  public'#10 +
+    '    Extra: Integer;'#10 +
+    '  end;'#10 +
+    '  TFacT = reference to function: TShapeT;'#10 +
+    '  TBoxT<T> = class'#10 +
+    '  public'#10 +
+    '    FValue: T;'#10 +
+    '    function Get: T;'#10 +
+    '    class function Wrap(const AValue: T): TBoxT<T>;'#10 +
+    '  end;'#10 +
+    '  TStampT = record Tick: Integer; end;'#10 +
+    '  TToolsT = class'#10 +
+    '  public'#10 +
+    '    class function Pick<T>(const A, B: T): T;'#10 +
+    '    class function MakeBox<T>(const A: T): TBoxT<T>;'#10 +
+    '  end;'#10 +
+    '  TIntArrT = array of Integer;'#10 +
+    '  TIntArrH = record helper for TIntArrT function Count: Integer; end;'#10 +
+    '  TPlainT = (ptOne, ptTwo);'#10 +
+    'implementation'#10 +
+    'constructor TShapeT.Create;'#10'begin'#10'end;'#10 +
+    'procedure TShapeT.Draw;'#10'begin'#10'end;'#10 +
+    'function TBoxT<T>.Get: T;'#10'begin'#10'end;'#10 +
+    'class function TBoxT<T>.Wrap(const AValue: T): TBoxT<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'class function TToolsT.Pick<T>(const A, B: T): T;'#10 +
+    'begin'#10'  Result := A;'#10'end;'#10 +
+    'class function TToolsT.MakeBox<T>(const A: T): TBoxT<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'function TIntArrH.Count: Integer;'#10'begin'#10'  Result := 0;'#10 +
+    'end;'#10 +
+    'end.'#10;
+  TAILS_HEAD =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses exttl;'#10 +
+    'type'#10 +
+    '  TLocFac = reference to function: TShapeT;'#10 +
+    '  TLocMode = (lmOne, lmTwo);'#10 +
+    '  TLocArr = array of Integer;'#10 +
+    '  TLocArrH = record helper for TLocArr function LocCount: Integer; end;'#10 +
+    '  TLocH = class helper for TShapeT procedure BaseHelp; end;'#10 +
+    '  TLocH2 = class helper(TLocH) for TShapeT procedure SubHelp; end;'#10 +
+    '  TLocItem<T: TShapeT> = class procedure Work; end;'#10 +
+    '  TLocAnimal = class Legs: Integer; end;'#10 +
+    '  TLocBox<T> = class'#10 +
+    '  public'#10 +
+    '    FValue: T;'#10 +
+    '    class function Wrap(const AValue: T): TLocBox<T>;'#10 +
+    '  end;'#10 +
+    '  TLocAH = class helper for TLocAnimal procedure ABase; end;'#10 +
+    '  TLocAH2 = class helper(TLocAH) for TLocAnimal procedure ASub; end;'#10 +
+    'implementation'#10 +
+    'function TLocArrH.LocCount: Integer;'#10'begin'#10'  Result := 0;'#10 +
+    'end;'#10 +
+    'procedure TLocH.BaseHelp;'#10'begin'#10'end;'#10 +
+    'procedure TLocH2.SubHelp;'#10'begin'#10'  //SELF'#10'end;'#10 +
+    'procedure TLocItem<T>.Work;'#10'begin'#10'  //ITEM'#10'end;'#10 +
+    'procedure TLocAH.ABase;'#10'begin'#10'end;'#10 +
+    'class function TLocBox<T>.Wrap(const AValue: T): TLocBox<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'procedure TLocAH2.ASub;'#10'begin'#10'  //ASELF'#10'end;'#10 +
+    'procedure P;'#10 +
+    'var'#10 +
+    '  Fac: TFacT;'#10 +
+    '  LFac: TLocFac;'#10 +
+    '  Shape: TShapeT;'#10 +
+    '  Sub: TSubT;'#10 +
+    '  Arr: TIntArrT;'#10 +
+    '  LArr: TLocArr;'#10 +
+    '  Stamps: array of TStampT;'#10 +
+    '  Animal: TLocAnimal;'#10 +
+    'begin'#10 +
+    '  var Anon := function: TShapeT'#10 +
+    '    begin'#10 +
+    '      Result := nil;'#10 +
+    '    end;'#10 +
+    '  //HERE'#10 +
+    'end;'#10 +
+    'end.'#10;
+
+// ATyped (with its `|`) put on the //HERE line (or AAt's) of TAILS_HEAD.
+procedure TailCase(const ATitle, ATyped, AHas, AHasNot: string;
+  const AAt: string = '//HERE');
+var
+  LOk: Boolean;
+  LWhy: string;
+begin
+  ProjCase(StringReplace(TAILS_HEAD, AAt, ATyped, []));
+  LOk := GHit;
+  LWhy := '';
+  for var LW in AHas.Split([',']) do
+    if (LW <> '') and not Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' missing ' + LW;
+    end;
+  for var LW in AHasNot.Split([',']) do
+    if (LW <> '') and Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' listed ' + LW;
+    end;
+  GCounter.Ok('tails: ' + ATitle, LOk,
+    procedure
+    var
+      LNames: string;
+    begin
+      LNames := '';
+      for var LIt in GItems do
+        if Length(LNames) < 200 then
+          LNames := LNames + ' ' + LIt.Name;
+      Writeln('    ctx=', Ord(GCtx), ' rows=', Length(GItems), ':', LWhy,
+        ' |', LNames);
+    end);
+end;
+
+procedure TailsCases;
+begin
+  GDir := TPath.Combine(TPath.GetTempPath, 'pastree_complete_smoke_tails');
+  if TDirectory.Exists(GDir) then
+    TDirectory.Delete(GDir, True);
+  TDirectory.CreateDirectory(GDir);
+  TFile.WriteAllText(TPath.Combine(GDir, 'exttl.pas'), TAILS_EXT);
+  TFile.WriteAllText(TPath.Combine(GDir, 'mainu.pas'), TAILS_HEAD);
+  GProj := TPasSemaProject.Create(pfWin32, [GDir], []);
+  GProjMid := GProj.AnalyzeProject(TPath.Combine(GDir, 'mainu.pas'));
+  GCounter.Ok('tails mini-project analyzed', GProjMid >= 0);
+  // L6: a call of a method reference, written or implied (6.6.1).
+  TailCase('used unit''s method reference called', 'Fac().|', 'Area,Draw', '');
+  TailCase('used unit''s method reference auto-called', 'Fac.|', 'Area,Draw', '');
+  TailCase('own method reference called', 'LFac().|', 'Area,Draw', '');
+  TailCase('own method reference auto-called', 'LFac.|', 'Area,Draw', '');
+  TailCase('anonymous method called', 'Anon().|', 'Area,Draw', '');
+  TailCase('anonymous method auto-called', 'Anon.|', 'Area,Draw', '');
+  // L7: a generic method's type argument inferred from its arguments.
+  TailCase('inferred type argument', 'TToolsT.Pick(Shape, Shape).|',
+    'Area,Draw', '');
+  TailCase('inferred type argument, chained', 'TToolsT.MakeBox(Sub).FValue.|',
+    'Area,Draw,Extra', '');
+  // L8: a class function on a specialization.
+  TailCase('class function on a specialization',
+    'TBoxT<TStampT>.Wrap(Stamps[0]).FValue.|', 'Tick', '');
+  TailCase('class function on a specialization of an own type',
+    'TLocBox<TStampT>.Wrap(Stamps[0]).FValue.|', 'Tick', '');
+  // L10: a record helper for a dynamic array.
+  TailCase('dynamic-array helper of a used unit', 'Arr.|', 'Count', '');
+  TailCase('dynamic-array helper of the own unit', 'LArr.|', 'LocCount', '');
+  // L11: the ancestor helper of a helper declared in the same unit.
+  TailCase('inherited helper, same unit', 'Shape.|', 'SubHelp,BaseHelp', '');
+  TailCase('inside the descendant helper', 'Self.|', 'SubHelp,BaseHelp', '',
+    '//SELF');
+  TailCase('inherited helper of an own class', 'Animal.|', 'ASub,ABase,Legs', '');
+  TailCase('inside the descendant helper of an own class', 'Self.|',
+    'ASub,ABase,Legs', '', '//ASELF');
+  // L12: the own unit's plain enumeration values.
+  TailCase('own unit''s enumeration values', 'mainu.|', 'lmOne,lmTwo', '');
+  // E2568: no constructor constraint, no `T.Create`.
+  TailCase('T.Create needs the constructor constraint', 'T.|', '', 'Create',
+    '//ITEM');
+  GComp.Free;
+  GComp := nil;
+  GProj.Free;
+  GProj := nil;
+  GProjMid := -1;
+  TDirectory.Delete(GDir, True);
 end;
 
 begin
@@ -1827,7 +2094,8 @@ begin
   DotCase('var V := B.|;', 'CF');
   DotCase('ImplVar := Ord(Assigned(B.|));', 'CF');
   DotCase('M.Over(TBase(B).|);', 'CF');
-  DotCase('Writeln(B.|);');
+  // Write / Writeln take no procedure (dcc E2054).
+  DotCase('Writeln(B.|);', 'CF');
 
   // Instance of the OWN class: own members + bridged inherited ones.
   ProjCase(PROJ_HEAD + '  M.|'#10 + PROJ_TAIL);
@@ -1925,8 +2193,20 @@ begin
     '|'#10 +
     'implementation'#10 +
     'end.'#10);
-  GCounter.Ok('interface: uses imports visible', Has('ExtProc'));
-  GCounter.Ok('interface: declaration keywords', Has('type'));
+  // (A declaration's start lists keywords alone since the pastree-lsp audit
+  // 2026-12-11: the imports are checked at a type.)
+  ProjCase(
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses exta;'#10 +
+    'var V: |'#10 +
+    'implementation'#10 +
+    'end.'#10);
+  GCounter.Ok('interface: uses imports visible', Has('TBase'));
+  ProjCase('unit mainu;'#10'interface'#10'uses exta;'#10'|'#10 +
+    'implementation'#10'end.'#10);
+  GCounter.Ok('interface: declaration keywords', Has('type') and
+    not Has('ExtProc'));
 
   // --- type position --------------------------------------------------------
   ProjCase(PROJ_HEAD + '  var X: |'#10 + PROJ_TAIL);
@@ -2345,6 +2625,42 @@ begin
   GCounter.Ok('a cast steps out to the call',
     GHit and (TargetsNamed('Over') = 2));
 
+  // The active overload (TPasCallInfo.ActiveTarget, 0.255.20): what the
+  // call binds to over its arguments, or for a call still being typed the
+  // overload the arguments so far fit best - not the first one with enough
+  // parameters (6.3.1).
+  CallCase(MIX_HEAD + '  S := Mix(1, ''two|'');'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, a complete call: the analysis''s choice',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIX_HEAD + '  S := Mix(''s'', |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
+  CallCase(MIX_HEAD + '  S := Mix(1.5, |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: a real first',
+    GHit and (GCall.ActiveTarget = 4));
+  CallCase(MIX_HEAD + '  S := Mix(I, S|'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: variables Integer, string',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIX_HEAD + '  S := Mix(|'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, no argument yet: the first',
+    GHit and (GCall.ActiveTarget = 0));
+  // Closed, but the caret's argument not written yet: not the analysis's
+  // choice over `Mix('s', )`.
+  CallCase(MIX_HEAD + '  S := Mix(''s'', |);'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, closed, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
+  CallCase(MIX_HEAD + '  S := Mix(1.5, |);'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, closed, typed: a real first',
+    GHit and (GCall.ActiveTarget = 4));
+  // Declared in the interface, bodies below: the binding and the targets
+  // are the same identities.
+  CallCase(MIXI_HEAD + '  Writeln(Mix(I, |''two''));'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, interface set, a closed call',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIXI_HEAD + '  S := Mix(''s'', |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, interface set, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
+
   // A helper method on an UNTYPED constant or a literal. The constant has no
   // type node, so the overlay typed it as nothing and `CStr.Substring(` had no
   // target - signature help empty, Annotate arguments "the callee did not
@@ -2387,9 +2703,20 @@ begin
   // B2-30: never the edited unit itself or System in a uses clause.
   ProjCase(StringReplace(PROJ_HEAD, 'uses exta, exth;', 'uses exta, exth, |;',
     []) + PROJ_TAIL);
-  GCounter.Ok('B49 uses | offers no own unit and no System',
-    GHit and (GCtx = ccUses) and Has('exta') and not Has('mainu') and
-    not Has('System'));
+  // ... nor a unit the clause already names (contexts L2, dcc 37: E2004).
+  GCounter.Ok('B49 uses | offers no own unit, no System, no used unit',
+    GHit and (GCtx = ccUses) and not Has('exta') and not Has('exth') and
+    not Has('mainu') and not Has('System'));
+  // The item being typed is not "already named": it is the name sought.
+  ProjCase(StringReplace(PROJ_HEAD, 'uses exta, exth;', 'uses exth, ext|;',
+    []) + PROJ_TAIL);
+  GCounter.Ok('B49 uses ext| still offers the unused exta',
+    GHit and (GCtx = ccUses) and Has('exta') and not Has('exth'));
+  // ... and the implementation's clause skips the interface's units too.
+  ProjCase(StringReplace(PROJ_HEAD, 'implementation', 'implementation'#10 +
+    'uses |;', []) + PROJ_TAIL);
+  GCounter.Ok('B49 implementation uses | skips the interface''s units',
+    GHit and (GCtx = ccUses) and not Has('exta') and not Has('exth'));
   // B2-32: the unit qualifying itself reaches its implementation names.
   ProjCase(PROJ_HEAD + '  mainu.|'#10 + PROJ_TAIL);
   GCounter.Ok('B49 mainu.| lists the implementation var and the types',
@@ -2831,6 +3158,10 @@ begin
   CfCase('LIST', '  Self.Get.|', 'Free', '');
   CfCase('LIST', '  Get.|', 'Free', '');
   CfCase('BOX', '  V.|', 'BaseVirt', 'BaseProt');
+  // Members L4: a type parameter names its constraint's class side (dcc 37:
+  // an instance field through T E2096, an instance method E2076).
+  CfCase('BOX', '  T.|', 'KC', 'BaseVirt');
+  CfCase('BOX', '  T.|', 'TNest', 'BaseF');
   CfCase('U', '  V.|', '', 'Free');
   // ... and through a member of a generic ancestor of the same unit, its
   // frame applied (0.107.0 re-probe: `Self.First.` in TObjectList<T>).
@@ -2861,9 +3192,10 @@ begin
   // 6. A member's start in a class declaration: keywords, no names.
   CfCase('DECL', '    |', 'procedure', 'TCfBase');
   CfCase('DECL', '    pro|', 'property', 'Probe');
-  // ... but after `procedure` an interface may stand (`procedure IFoo.M =
-  // DoM;`, 14.2.2).
-  CfCase('DECL', '    procedure |', 'TCfBase', '');
+  // ... and after `procedure` a new method's name: no class (pastree-lsp
+  // audit 2026-12-11) - an interface of the class's own heritage list only
+  // (`procedure IFoo.M = DoM;`, 14.2.2), which TUseGen has none of.
+  CfCase('DECL', '    procedure |', '', 'TCfBase');
   // A later type of the same section: a class reference's target only.
   CfCase('TSEC', '  TLaterRef = class of |;', 'TOwnFoo', '');
   CfCase('TSEC', '  TRecX = record X: |; end;', 'TCfBase', 'TOwnFoo');
@@ -4587,10 +4919,11 @@ begin
     'ExtReset');
   ExpCase('I := Arr[|];', 'I,ExtCount', '', '', 'ExtReset');
   ExpCase('ExtSet := [|];', 'clRed,C,ExtColor', '', 'shSquare,I', 'ExtReset');
-  // `in` as the set operator is no for-in.
+  // `in` as the set operator is no for-in: a set ranks, no procedure
+  // (dcc E2015).
   ProjCase(EXP_HEAD_A + EXP_HEAD_B + '  if C in | then;'#10 + PROJ_TAIL);
   GCounter.Ok('expected type: the set operator `in` is no for-in',
-    Has('ExtReset'));
+    Has('ExtSet') and not Has('ExtReset'));
   // ======== property accessors (pastree-lsp COMPLETION.md) ================
   // `read |`: a field of the property's type and a getter returning it fit
   // 0 (a non-static class function too); the same shapes of another type,
@@ -4791,12 +5124,275 @@ begin
   // mini-project has not - LspClientSmoke checks them).
   FitCase('A := | (a narrower target)', ConvSrc('A := |;'), 'A', cmExact);
   FitCase('A := | (a descendant)', ConvSrc('A := |;'), 'D', cmCompatible);
+  // ======== pastree-lsp audit 2026-12-11 =================================
+  // Contexts L1: where a NEW name is declared no declared name is listed -
+  // only the keywords that may stand there instead.
+  ProjCase(EXP_HEAD_A + 'var'#10'  GOld: Integer;'#10'  GN|'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a global variable''s name', '', 'type,var,const,procedure,' +
+    'function,implementation,resourcestring,threadvar,exports');
+  ProjCase(EXP_HEAD_A + 'const'#10'  C1 = 1;'#10'  CN|'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('a constant''s name', '', '*');
+  ProjCase(EXP_HEAD_A + '  TN|'#10'implementation'#10'end.'#10);
+  ListIs('a type''s name', '', '*');
+  ProjCase(EXP_HEAD_A + 'procedure PN|'#10'implementation'#10'end.'#10);
+  ListIs('a routine''s name in the interface', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(|'#10'implementation'#10'end.'#10);
+  ListIs('a first parameter''s name', '', 'const,var,out');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(A: Integer; |'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('a next parameter''s name', '', 'const,var,out');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(const |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after const', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(out |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after out', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(A, |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after a comma', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew = (enA, en|'#10'implementation'#10'end.'#10);
+  ListIs('an enumeration value''s name', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew<TA, |'#10'implementation'#10'end.'#10);
+  ListIs('a type parameter''s name', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew<TA: class, |> = class end;'#10'implementation'#10 +
+    'end.'#10);
+  KwCheck('a constraint after a comma is no name', 'record,constructor', '');
+  ProjCase(EXP_HEAD_A + '  TNew = class'#10'    property PN|'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a property''s name', '', '');
+  // ... but an ancestor's property may be redeclared (`property P;`).
+  ProjCase(EXP_HEAD_A + '  TOwnA = class'#10'  private'#10'    FV: Integer;'#10 +
+    '  public'#10'    property PA: Integer read FV;'#10'  end;'#10 +
+    '  TNew = class(TOwnA)'#10'  published'#10'    property |'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a property''s name redeclaring an ancestor''s', 'PA', '');
+  ProjCase(EXP_HEAD_A + '  TNew = class'#10'    procedure |'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a method''s name in a class body', '', '');
+  ProjCase(EXP_HEAD_A + '  IOwnA = interface procedure M; end;'#10 +
+    '  IOwnB = interface procedure N; end;'#10 +
+    '  TNew = class(TInterfacedObject, IOwnA)'#10'    procedure |'#10 +
+    '  end;'#10'implementation'#10'end.'#10);
+  ListIs('a method resolution clause''s interface', 'IOwnA', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var'#10 +
+    '  LA: Integer;'#10'  LN|'#10'begin'#10'end;'#10'end.'#10);
+  ListIs('a local variable''s name', '', '*');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var'#10 +
+    '  LA, |'#10'begin'#10'end;'#10'end.'#10);
+  ListIs('a name list''s next name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  for var LN|'#10'end;'#10'end.'#10);
+  ListIs('a for loop''s inline variable', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  var LN|'#10'end;'#10'end.'#10);
+  ListIs('an inline variable''s name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  const |'#10'end;'#10'end.'#10);
+  ListIs('an inline constant''s name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'label |'#10'end.'#10);
+  ListIs('a label''s name', '', '');
+  // `procedure |` at the implementation's level may qualify a method: the
+  // unit's own classes and records, nothing else.
+  ProjCase(EXP_HEAD_A + '  TOwnC = class procedure M; end;'#10 +
+    '  TOwnR = record X: Integer; end;'#10'  IOwn = interface end;'#10 +
+    'var'#10'  GOwn: Integer;'#10'implementation'#10'procedure |'#10'end.'#10);
+  ListIs('a routine''s name in the implementation', 'TOwnC,TOwnR', '');
+  // ... and the interface's or a `forward`'s routine no heading completes
+  // yet (6.1.2) - a completed one again is E2004.
+  ProjCase(EXP_HEAD_A + 'procedure PDone;'#10'procedure PTodo;'#10 +
+    'function FTodo: Integer;'#10'implementation'#10 +
+    'procedure PDone;'#10'begin'#10'end;'#10'procedure PFwd; forward;'#10 +
+    'procedure PImpl;'#10'begin'#10'end;'#10'procedure |'#10'end.'#10);
+  ListIs('a routine''s name implementing a declaration', 'PTodo,FTodo,PFwd', '');
+  // A declaration part lists keywords alone (contexts L5): the interface
+  // section no begin / initialization / label / end, `uses` only after
+  // `interface`; the implementation no second `implementation`.
+  ProjCase(EXP_HEAD_A + 'var'#10'  GOwn: Integer;'#10'|'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('the interface section', '', 'type,var,const,procedure,function,' +
+    'implementation,resourcestring,threadvar,exports');
+  ProjCase('unit mainu;'#10'interface'#10'|'#10'implementation'#10'end.'#10);
+  KwCheck('uses right after interface', 'uses', 'begin');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10'end;'#10 +
+    '|'#10'end.'#10);
+  ListIs('the implementation section', '', 'type,var,const,procedure,' +
+    'function,constructor,destructor,initialization,finalization,end,' +
+    'begin,resourcestring,threadvar,label,class,exports');
+  // `procedure Bad(;` is a broken heading, not an empty parameter: the list
+  // stays error-tolerant.
+  ProjCase(EXP_HEAD_A + 'procedure Bad(;'#10'|'#10'implementation'#10'end.'#10);
+  GCounter.Ok('a broken heading keeps the scope', Has('TLocalEnum'));
+  // Members L1 / L9, contexts L7: right at a number's end nothing is
+  // written but more of it; `5.` is a member of the integer 5, which dcc
+  // types by value (3.2.1: 5 a ShortInt, 300 and -200 SmallInts) - its
+  // helper binds, nothing in scope is listed.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var I: Integer;'#10 +
+    'begin'#10'  I := 12|'#10'end;'#10'end.'#10);
+  GCounter.Ok('nothing at a number''s end', Length(GItems) = 0);
+  for var LNum in [ShortIntLit('5.|', 'SiTwice'), ShortIntLit('(5).|', 'SiTwice'),
+    ShortIntLit('(300).|', 'SmTwice'), ShortIntLit('(-200).|', 'SmTwice'),
+    ShortIntLit('(40000).|', '')] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10 +
+      'procedure P;'#10'var I: Integer;'#10'begin'#10'  I := ' + LNum.Key +
+      #10'end;'#10'end.'#10);
+    ListIs(LNum.Key + ' takes its value-sized helper', LNum.Value, '');
+  end;
+  // Contexts L3, members L5: a class method sees no instance member (dcc
+  // E2124 / E2076 / E2233), a static one no constructor (E2382) and no Self
+  // (E2003).
+  for var LBody in ['class procedure TCm.CM;', 'class procedure TCm.SM;'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TCm = class'#10'    FInst: Integer;'#10 +
+      '    class var CV: Integer;'#10'    procedure IM;'#10 +
+      '    class procedure CM;'#10'    class procedure SM; static;'#10 +
+      '    constructor Create;'#10'  end;'#10'implementation'#10 +
+      LBody + #10'begin'#10'  |'#10'end;'#10'end.'#10);
+    GCounter.Ok(LBody + ' lists the class side',
+      Has('CV') and Has('CM') and not Has('FInst') and not Has('IM') and
+      (Has('Create') = (LBody = 'class procedure TCm.CM;')));
+  end;
+  ProjCase(EXP_HEAD_A + '  TCm = class'#10'    FInst: Integer;'#10 +
+    '    class var CV: Integer;'#10'    class procedure SM; static;'#10 +
+    '  end;'#10'implementation'#10'class procedure TCm.SM;'#10'begin'#10 +
+    '  Self.|'#10'end;'#10'end.'#10);
+  GCounter.Ok('Self. in a static method lists nothing', Length(GItems) = 0);
+  // Members L2: an ancestor's strict protected member is reached through an
+  // expression of exactly the caret's class, never through the ancestor's
+  // (E2362) - in its own unit too.
+  for var LDot in ['B.|', 'Self.|'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TSb = class'#10'  strict protected'#10 +
+      '    FSp: Integer;'#10'  public'#10'    FPub: Integer;'#10'  end;'#10 +
+      '  TSd = class(TSb)'#10'    procedure M(B: TSb);'#10'  end;'#10 +
+      'implementation'#10'procedure TSd.M(B: TSb);'#10'begin'#10'  ' + LDot +
+      #10'end;'#10'end.'#10);
+    GCounter.Ok('strict protected through ' + LDot,
+      Has('FPub') and (Has('FSp') = (LDot = 'Self.|')));
+  end;
+  // Members L3: an enumeration value is no member of a value (E2003 /
+  // E2018), only of the type.
+  for var LDot in ['E.|', 'leOne.|', 'TLocalEnum.|'] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+      'var E: TLocalEnum;'#10'begin'#10'  ' + LDot + #10'end;'#10'end.'#10);
+    GCounter.Ok('enumeration values after ' + LDot,
+      Has('leTwo') = (LDot = 'TLocalEnum.|'));
+  end;
+  // Members L4: a type parameter names its constraint's class side (E2076
+  // for an instance method through T).
+  // Contexts L12: a constraint never names its own parameter (E2510), an
+  // earlier one it may.
+  ProjCase(EXP_HEAD_A + '  TNew<TA: class; TB: |> = class end;'#10 +
+    'implementation'#10'end.'#10);
+  GCounter.Ok('a constraint names an earlier parameter, not its own',
+    Has('TA') and not Has('TB'));
+  // Contexts L5: a member's start by the structured type and the word
+  // before (dcc 37: `case` in a class E2029, `class type` E2123, `strict
+  // public` E2375, protected in a record E2184, a record destructor E2465,
+  // a visibility in an interface E2210, `static` on an instance method
+  // E2376).
+  for var LBody in [
+    TArray<string>.Create('TNew = class'#10'    |', 'private,published,end',
+      'case'),
+    TArray<string>.Create('TNew = class'#10'    class |',
+      'procedure,var,constructor,property', 'private,type,const,end'),
+    TArray<string>.Create('TNew = class'#10'    strict |', 'private,protected',
+      'public,procedure'),
+    TArray<string>.Create('TNew = record'#10'    |', 'case,public,constructor',
+      'protected,published,destructor'),
+    TArray<string>.Create('TNew = record'#10'    class |', 'operator,procedure',
+      'type'),
+    TArray<string>.Create('TNew = interface'#10'    |', 'procedure,property',
+      'private,var,constructor'),
+    TArray<string>.Create('TNew = class'#10'    procedure M; |',
+      'virtual,override,overload,procedure', 'static'),
+    TArray<string>.Create('TNew = class'#10'    class procedure M; |',
+      'static,virtual', '')] do
+  begin
+    ProjCase(EXP_HEAD_A + '  ' + LBody[0] + #10'  end;'#10'implementation'#10 +
+      'end.'#10);
+    KwCheck(StringReplace(LBody[0], #10, ' ', [rfReplaceAll]), LBody[1],
+      LBody[2]);
+  end;
+  // An asm block takes no statement word (`asm begin end` E2003); its
+  // operands are the scope's names.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var LV: Integer;'#10 +
+    'asm'#10'  |'#10'end;'#10'end.'#10);
+  KwCheck('an asm block', 'end', 'begin,while,var');
+  GCounter.Ok('an asm block lists its operands', Has('LV'));
+  // Contexts L7: right after an operand an operator or the part's closing
+  // word, never a value - on the operand's own line.
+  for var LFlow in [TPair<string, string>.Create('I := I |', 'and'),
+    TPair<string, string>.Create('if I > 0 |', 'then,and'),
+    TPair<string, string>.Create('while I > 0 |', 'do'),
+    TPair<string, string>.Create('case I |', 'of'),
+    TPair<string, string>.Create('for I := 0 |', 'to,downto'),
+    TPair<string, string>.Create('for I := 0 to 5 |', 'do')] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+      'var I: Integer;'#10'begin'#10'  ' + LFlow.Key + #10'end;'#10'end.'#10);
+    KwCheck(LFlow.Key, LFlow.Value, 'begin');
+    GCounter.Ok(LFlow.Key + ' lists no value', not Has('I'));
+  end;
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'begin'#10'  I := I'#10'  |'#10'end;'#10'end.'#10);
+  GCounter.Ok('an operand on the line before starts a statement', Has('I'));
+  // Contexts L11: an escaped identifier names - `&beg` is no keyword's start.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'begin'#10'  &beg|'#10'end;'#10'end.'#10);
+  KwCheck('an escaped identifier', '', 'begin,if');
+  GCounter.Ok('an escaped identifier lists the scope', Has('I'));
+  // In a routine's heading a directive's word takes its operand.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'const Lib = ''x'';'#10 +
+    'procedure Q; external |'#10'end.'#10);
+  GCounter.Ok('external | lists the scope', Has('Lib'));
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'  J: Cardinal absolute |'#10'begin'#10'end;'#10'end.'#10);
+  GCounter.Ok('absolute | lists the scope', Has('I'));
+  // Contexts L10: the unit's own name and System qualify (`mainu.X`,
+  // `System.Inc(I)` compile).
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10'  |'#10 +
+    'end;'#10'end.'#10);
+  GCounter.Ok('the own unit and System qualify', Has('mainu') and Has('System'));
+  // Contexts L4: right after `do` the body is the with's, nothing typed yet.
+  for var LDo in ['with R do |', 'with R do'#10'    |'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TWr = record FieldW: Integer; end;'#10 +
+      'implementation'#10'procedure P;'#10'var R: TWr;'#10'begin'#10'  ' + LDo +
+      #10'end;'#10'end.'#10);
+    GCounter.Ok(StringReplace(LDo, #10, ' ', []) + ' lists the target''s members',
+      Has('FieldW') and Has('R'));
+  end;
+  // Contexts L9 (pastree-lsp audit 2026-12-11): expected types at the
+  // positions that ranked nothing. A class-reference target: the classes it
+  // refers to (dcc 37: E2010 for a procedure there).
+  ExpRoutines('RC := |', 'procedure P;'#10'var'#10'  RC: TAnimalCls;'#10 +
+    'begin'#10'  RC := |'#10'end;'#10, 'RC,TAnimal', 'TDog', 'ExtCount,ExtColor',
+    'ExtReset');
+  // Overloads no written argument tells apart rank the first argument by
+  // each one's type.
+  ExpCase('ExtTake(|);', 'C,A', 'D', 'I', 'ExtReset');
+  ExpRoutines('own overloads (|', 'procedure Ov(A: Integer; B: TColor2); overload;'#10 +
+    'begin'#10'end;'#10'procedure Ov(const A: string; B: Boolean); overload;'#10 +
+    'begin'#10'end;'#10'procedure P;'#10'var'#10'  I: Integer;'#10'  S: string;'#10 +
+    '  C: TColor2;'#10'begin'#10'  Ov(|'#10'end;'#10, 'I,S,ExtStr', '', 'C', 'ExtReset');
+  // A call through a procedural variable takes its type's parameters.
+  ExpRoutines('NV(|', 'procedure P;'#10'var'#10'  NV: TIntProcT;'#10 +
+    '  I: Integer;'#10'  C: TColor2;'#10'begin'#10'  NV(|'#10'end;'#10, 'I', '',
+    'C', 'ExtReset');
+  // Write / Writeln take values of any type, never a procedure (E2054).
+  ExpCase('Writeln(|);', '', '', '', 'ExtReset,LocalProc');
+  ExpCase('Writeln(I, |);', '', '', '', 'ExtReset,LocalProc');
+  // A bare `in`: a set of the left operand's type.
+  ExpCase('if C in | then;', 'ExtSet', '', 'I', 'ExtReset');
   GComp.Free;
   GComp := nil;
   GProj.Free;
   GProj := nil;
   GProjMid := -1;
   TDirectory.Delete(GDir, True);
+
+  TailsCases;
 
   if GCounter.Finish('SemaCompleteSmoke') then
     ExitCode := 1;

@@ -3656,23 +3656,26 @@ begin
       DeclTypeOf(LE, 'naown'), 'Word');
 
     // ---- F46: a record operator's result ----
+    // A Single result infers an Extended (3.1.3: every real value does), so
+    // the rows below read Extended where a field or the operator is Single -
+    // still nothing (`?`) or TOpVec had the wrong overload been taken.
     LE := ModelByName('xob');
     Ok('XOB loaded', Assigned(LE));
     Ok('XOB: no diags at all', Length(LE.Diags) = 0);
     Eq('F46: `(A - B).Len` - Subtract''s result', DeclTypeOf(LE, 'opsub'),
-      'Single');
+      'Extended');
     Eq('F46: `A + B` infers Add''s result', DeclTypeOf(LE, 'opvec'),
       'TOpVec');
-    Eq('F46: unary `-A` is Negative''s', DeclTypeOf(LE, 'opneg'), 'Single');
+    Eq('F46: unary `-A` is Negative''s', DeclTypeOf(LE, 'opneg'), 'Extended');
     Eq('F46: `A * F` picks the (TOpVec, Single) overload',
-      DeclTypeOf(LE, 'opscaled'), 'Single');
+      DeclTypeOf(LE, 'opscaled'), 'Extended');
     Eq('F46: `F * A` the (Single, TOpVec) one, from the right operand',
-      DeclTypeOf(LE, 'opleft'), 'Single');
+      DeclTypeOf(LE, 'opleft'), 'Extended');
     Eq('F46: `A * B` the (TOpVec, TOpVec) one, of ANOTHER result',
-      DeclTypeOf(LE, 'opdot'), 'Single');
+      DeclTypeOf(LE, 'opdot'), 'Extended');
     Eq('F46: a generic record''s operator in the operand''s frame',
       DeclTypeOf(LE, 'opgen'), 'Integer');
-    Eq('F46: operators chained', DeclTypeOf(LE, 'opchain'), 'Single');
+    Eq('F46: operators chained', DeclTypeOf(LE, 'opchain'), 'Extended');
     Eq('F46: through a probe', ProbeTypeOf(LE, '(A-B).Len'), 'Single');
     // Operands rank as arguments (9.3.1): dcc64 takes these (mig4 op1).
     Eq('9.3.1: a Byte operand takes Add(TOpRk, Integer) over Double',
@@ -3820,7 +3823,7 @@ begin
     Eq('literal: quoted + caret is string', XTypeOf(LE, 'LMix'), 'string');
     Eq('3.1.3: an inferred var initialised from another inferred var',
       XTypeOf(LE, 'LChain'), 'TItem');
-    Eq('3.1.3: nil gives no type', XTypeOf(LE, 'LNil'), '?');
+    Eq('3.1.3: nil is a Pointer', XTypeOf(LE, 'LNil'), 'Pointer');
     Eq('3.1.3: a bare class name is a class REFERENCE, not the class - refused',
       XTypeOf(LE, 'LT'), '?');
     Eq('3.2.1: another unit''s true constant carries its inferred type',

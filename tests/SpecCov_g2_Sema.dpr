@@ -51,10 +51,9 @@ var
   LNum: Integer;
 begin
   ARow := ACode;
+  // A fatal row keeps its letter: dcc prints `F2613 Unit 'X' not found.`
   Result := (Length(ACode) = 5) and CharInSet(ACode[1], ['W', 'E', 'H', 'F']) and
     TryStrToInt(Copy(ACode, 2, 4), LNum);
-  if Result and (ACode[1] = 'F') then
-    ARow[1] := 'E';
 end;
 
 // Every row of the batch's codes, `file(line) code`, sorted and each once;
@@ -112,6 +111,7 @@ begin
     Result.SwitchStart := PasStartOptState(ASwitches);
     Result.ReportOptions := [roWarnings, roHints];
     Result.DccErrorCut := True;   // the probes hold dcc's rows
+    Result.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
     Result.CodePage := 1252;
     if ALight <> nil then
       Result.LightPaths := ALight;

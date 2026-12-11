@@ -94,6 +94,7 @@ begin
     LProj := TPasSemaProject.Create(pfWin64, [LDir] + SpecRtlDirs, []);
     try
       LProj.DccErrorCut := True;
+      LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.ReportUndeclaredBehindMissingUnits := True;
       LProj.ReportUnresolvedMembers := True;   // as the hosts set it
       LProj.CodePage := 1252;

@@ -2484,3 +2484,28 @@ begin
   Write(FRec, R);
   Write(FE, E);
 end.
+
+### v_write_typed_mismatch rtl
+@@ v_write_typed_mismatch.dpr
+program v_write_typed_mismatch;
+type
+  TE = (ea, eb);
+  TR = record X: Integer; procedure M; class procedure CS; static; end;
+  TC = class FX: Integer; procedure M; class procedure CM; property PX: Integer read FX write FX; end;
+  TCC = class of TC;
+  TProc = procedure;
+procedure TR.M; begin end;
+class procedure TR.CS; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+const KI = 5; KS = 'ab'; KE = eb; CA: array[0..1] of Integer = (1, 2); CR: TR = (X: 1); KT: Integer = 3;
+var I: Integer; C: Cardinal; B: Byte; D: Double; S: string; E: TE; P: Pointer; PI: PInteger;
+  O: TC; R: TR; CC: TCC; PP: TProc; PC: PChar; NI: NativeInt; V: Variant; ST: set of Byte;
+  FI: file of Integer; FT: Text; FU: file;
+function F: Integer; begin Result := 1; end;
+procedure Q; begin end;
+procedure Use(X: Pointer); begin end;
+begin
+  Write(FI, 1.5);
+end.
+== v_write_typed_mismatch.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'

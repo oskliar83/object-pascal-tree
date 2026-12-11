@@ -375,7 +375,6 @@ dcc: E2029
 const A = 12ab;
 
 ### int-bin-two
-known: semerr
 bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2066
@@ -418,7 +417,6 @@ dcc: ok
 type T = $FFFFFFFFFFFFFFFF..0;
 
 ### int-subrange-low-exceeds-high
-known: semerr
 bug: 11-literal-range-errors
 visible: ?
 dcc: E2011
@@ -426,7 +424,6 @@ dcc: E2011
 type T = 0..$8000000000000000;
 
 ### int-bad-hex-then-ident
-known: semerr
 bug: 12-number-literal-error-codes
 visible: ?
 dcc: E2066
@@ -582,7 +579,6 @@ dcc: ok
 {$IF ('a'#10'b' = 'a' + #10 + 'b') and (Length('a'#10'b') = 3) and (#1_0 = #10) and (#$4_1 = 'A') and (#_65 = 'A')}const M1 = 1;{$ENDIF}
 
 ### str-blank-between-elements
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066
@@ -590,7 +586,6 @@ dcc: E2066
 const S = 'a' #10;
 
 ### str-blank-between-quoted
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066
@@ -598,7 +593,6 @@ dcc: E2066
 const S = 'a' 'b';
 
 ### str-comment-between-elements
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066
@@ -606,7 +600,6 @@ dcc: E2066
 const S = 'a'{x}'b';
 
 ### str-linebreak-between-elements
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066
@@ -621,7 +614,6 @@ dcc: ok
 {$IF (Length('a'^M) = 2) and (Length(#10^M) = 2) and (Length(^M#10) = 2)}const M1 = 1;{$ENDIF}
 
 ### str-caret-before-quoted-blank
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066
@@ -638,8 +630,6 @@ procedure Q; begin VC := C1; VC := C2; VC := C3; VC := C4; VC := C5; VS := S1; V
 const M1 = 1;
 
 ### str-string-const-not-char
-known: semerr
-bug: 15-char-vs-string-typing
 visible: ?
 dcc: E2010
 ---
@@ -647,8 +637,6 @@ const S2 = 'ab';
 var VC: Char = S2;
 
 ### str-surrogate-pair-is-string
-known: semerr
-bug: 15-char-vs-string-typing
 visible: ?
 dcc: E2010
 ---
@@ -658,7 +646,6 @@ var VC: Char = S4;
 ; ---- caret characters (B.6.2) ----
 
 ### caret-blank-between-carets-is-deref
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2017
@@ -679,7 +666,6 @@ dcc: ok
 {$IF ^  = #96}const M1 = 1;{$ENDIF}
 
 ### caret-deref-after-operand
-known: semerr
 bug: 13-string-element-errors
 follow: E2029
 visible: ?
@@ -798,7 +784,6 @@ const S =
   '''#65;
 
 ### ml-adjacent-quoted-before
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2066

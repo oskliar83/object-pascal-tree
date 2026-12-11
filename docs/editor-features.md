@@ -182,6 +182,18 @@ A symbol no other unit can name - a local, a parameter, `Result`, an
 implementation-section or program declaration - is searched in its own
 model only, whichever way it is asked.
 
+Two kinds of row are not found by the name asked about:
+
+- A parameter is one name across the headings that repeat it - the
+  declaration and the implementation heading - and a type parameter
+  across every heading that repeats its list (`TBox<T>.Put`,
+  `TTools.Same<T>`; spec 16.3.5, a differing name is E2037). References,
+  a highlight and Find Assignments asked at any of them list the rows of
+  all (`HeaderTwins`, 0.255.17), as Rename took them.
+- A bare `inherited` (no name after it) calls the ancestor's method of the
+  routine it sits in: it is a row of that method, on the keyword, marked
+  implicit (0.255.19). Rename leaves it alone - there is no name to rewrite.
+
 ## 3. Rename (`TPasNavigator.PlanRename`/`PlanUnitRename` + demo wiring)
 
 Status: IMPLEMENTED (PasTree 0.15.0) - `PlanRename`, `PlanUnitRename`,
@@ -838,6 +850,7 @@ text says - the table's "not a row" lines are runtime facts.
 | 2 | `TFoo<T>.Create` (qualifier wrapped in type arguments) | Creations row | OK |
 | 2a | `TFooAlias.Create` where `TFooAlias = TFoo;` (VirtualTrees spells its base through such an alias) | Creations row on the alias name in the call | OK (0.25.2, `OvUnalias`) |
 | 2b | A qualified class name: `TOuter.TInner.Create`, `UnitA.TFoo.Create` | Creations row on the class's own name | OK (0.103.2) |
+| 2c | `TKeep<TFoo>.Create` asked from TFoo - TFoo only a type argument of the class created | no row - that makes a TKeep | OK (0.255.19) |
 | 3 | `TBar.Create` for a descendant TBar | no row - that is a TBar; §6 says which those are | OK (by design) |
 | 4 | `inherited Create` inside a descendant's constructor | no row - it constructs the object already being built | OK (by design) |
 | 5 | A class method or plain routine NAMED Create | no row - the member binding is not a constructor | OK |

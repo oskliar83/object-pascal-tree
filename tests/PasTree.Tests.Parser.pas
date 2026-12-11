@@ -4385,7 +4385,7 @@ begin
       'end.'#13#10,
       'Unit(Ident''U'' InterfaceSec(ConstSec''const''(ConstDecl(' +
       'Ident''C'' Error))) ImplementationSec(Routine''procedure''(' +
-      'Ident''P''#name RoutineBody(Block))))', 2),
+      'Ident''P''#name RoutineBody(Block))))', 1),   // dcc's one E2029
     StrayEndCase('B14 A1-02: ...and a routine''s begin',
       'unit U;'#13#10'interface'#13#10'implementation'#13#10 +
       'procedure P;'#13#10'var V: Integer ='#13#10'begin'#13#10 +

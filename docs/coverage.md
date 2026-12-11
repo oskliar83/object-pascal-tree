@@ -71,23 +71,21 @@ of less work, not a gap in following the language; its consequences are in
   own `.dcu` was built with. No corpus shows a difference: the one case that
   looked like it (`CPP_ABI_ADJUST`, 24 on Win64) is defined by System.pas
   itself, and PasTree's wrong value there was a stale read, fixed (F25).
-- a `$IF` computes integers exactly in 64 bits, a real in Double - which is
-  every target's real but dcc32's, whose 80-bit Extended tells apart what a
-  Double rounds alike (`9007199254740993 * 1.0 = 9007199254740992` is False
-  on dcc32, True here and on dcc64). An overflow wraps in 64 bits, where
-  dcc wraps a narrower constant in its own type (`High(Integer) + 1 > 0` is
-  False for dcc, True here) - dcc refuses every such guard (E2099).
+- a `$IF` computes a real in Double - which is every target's real but
+  dcc32's, whose 80-bit Extended tells apart what a Double rounds alike
+  (`9007199254740993 * 1.0 = 9007199254740992` is False on dcc32, True here
+  and on dcc64); `0.1 + 0.2 = 0.3`, True for both compilers, is False here.
+  Integers fold in dcc's widths (spec 1.3.8), with their E2099 / E2098.
 - `High` / `Low` in a `$IF` of a true constant (its narrow type's bound,
   3.2.1: `High(CI) = 127` with `const CI = 5`), of `ShortString` and of a
   dynamic array stay a guess.
-- of a `$IF` expression's errors only E2029 (it does not parse) and E2012
-  (a value that is no Boolean, when no declared constant reached it) are
-  reported. A dereference (`{$IF C^}`, dcc's E2017) and `is`
+- of a `$IF` expression's errors only E2029 (it does not parse), E2012
+  (a value that is no Boolean, when no declared constant reached it) and a
+  fold's E2099 / E2098 are reported: not E2008 (`True = 1`, taken here
+  where dcc takes the other branch), E2089 (a real cast to an integer type)
+  or the W1021 / W1022 of a comparison whose result its types decide. A dereference (`{$IF C^}`, dcc's E2017) and `is`
   (`{$IF C is TObject}`, E2015) report nothing; the branch is decided as
   before.
-- `{$IFOPT}`'s digit forms (`{$IFOPT A8}`, `{$IFOPT D1}`, `{$IFOPT Z4}`)
-  compile, but which branch dcc takes for them follows no rule the probes
-  found (spec 1.3.2): they are never taken here.
 - CONSOLE follows the MAIN program only: `AnalyzeDirectory` has none, so
   there every unit and program sees CONSOLE exactly when the host's
   `ConsoleTarget` (-CC) is set, whatever a `.dpr` in the directory says; a
@@ -349,10 +347,12 @@ Reported at parity with dcc 37.0 over the probe set
 
 ## 03-variables-constants.md
 
-### 3.1.1 A kind that is no type in a type position (E2029 / E2007 / E2005)
+### 3.1.1 A kind that is no type in a type position (E2029 / E2007 / E2005 / E2622)
 - judged for the type of a variable, a field, a parameter and an inline
   variable written as a name; an array's element type, a pointer's target
-  and a generic argument are not.
+  and a generic argument are not, nor a declaration with a syntax error in
+  its span (the parser's recovery), nor a routine named as an inline
+  variable's type (dcc's internal error).
 
 ### 3.1.3 Inline variables & type inference
 - `var X := Expr` / `const C = Expr` in a body and a `for var I := From`
@@ -695,6 +695,20 @@ not:
   level's. An argument the rule cannot type (`High` of an expression it
   has no type for) is no constant.
 
+### 4.11.5 The kind of an intrinsic's argument, and its count
+- an argument of an intrinsic of the spec's table (`Ord`, `Length`, `Reset`,
+  `Val`, `Include` ...) whose category the slot refuses is E2008, the first
+  such argument only; a count below the table's minimum is E2035 (`Copy(S)` /
+  `SetLength(S)` only over a string), `Reset(T, 1)` of a Text or a typed
+  file E2034, `Str` with a precision over a non-real value E2034. Not judged:
+  an argument typed loosely or by a binding not sure, a set constructor, a
+  named string constant (it may be one character), a procedural value, a
+  record but for `Low` / `High`, and a call under an unopened `with`.
+  System routines that are no intrinsics (`Move`, `IOResult`, `Flush`)
+  are not counted in a program without a `uses` clause, nor is `Slice`.
+- dcc ends a routine's body at `Str`'s E2034; PasTree goes on, so a later
+  error of that body is a row dcc does not print.
+
 ## 4.12 Operator overloading (cross-reference)
 - an operator on a record operand is typed by the `class operator` it
   calls (RecordOperatorX, 9.3.1): the arithmetic, logical and unary ones,
@@ -837,11 +851,12 @@ about (each one dcc's own once the body is cut down to the variable).
   labels the checks did not read; a `goto` into a nested `begin .. end`
   over the inline variable it declares (dcc: at the main block's `end.`
   line, as for a jump over a top-level one).
-- **H2077 / W1036 and the optimizer**: where a later statement computes
-  the same subexpression (`A shl 2`, `P^`, `PInteger(Q)^`, a widening),
-  dcc's optimizer keeps the read of a dead store's right side and its
-  W1036 stays (5.8.3); `A + 1` then `A + 2` keeps nothing. Not modelled:
-  a wrong model would add rows dcc does not say.
+- **H2077 / W1036 and the optimizer**: a later statement computing the
+  same subexpression keeps the read of a dead store's right side (5.8.3),
+  modelled for the statements after the store in its own list. Not
+  modelled: a part shared with or inside a loop (dcc reports those reads
+  at the routine's `end`), and dcc's odd keeps (`I := PA - PA` over a
+  PAnsiChar into an Integer; `C := UpCase(C)`, an inline RTL call kept).
 - **W1037**: of two loops that reach one read from outside their
   statements dcc reports each at its `for` line, PasTree the last; a row
   dcc prints twice (a read inside a later loop, a body with `Continue`, a
@@ -853,6 +868,16 @@ about (each one dcc's own once the body is cut down to the variable).
 
 ## 06-routines.md
 
+### 6.2.5 The count of arguments against one routine
+- a method, a nested routine or one named through its unit, not overloaded,
+  is E2034 / E2035 with more arguments than parameters or fewer than the
+  ones with no default - only when every argument a parameter takes surely
+  converts to it (dcc's E2010 comes first) and the receiver's type is sure.
+  Not judged: a generic or varargs routine, an open-array parameter, an
+  untyped or helper receiver, a call under an unopened `with`, a bare name
+  in an expression (`I := F`), a procedural value or event, a default array
+  property's call.
+
 ### 6.2.6 Open array & `array of const` parameters
 - `P(1..3)` is no range for dcc: the constant `1` is E2192 at the `..`,
   whose E2029 goes (an argument is judged at the token after it). Reported
@@ -862,12 +887,15 @@ about (each one dcc's own once the body is cut down to the variable).
   such a cut; PasTree goes on.
 
 ### 6.1.2 Forward and interface declarations never implemented (E2065)
-- judged by name, not by parameter list: any heading of the name completes
-  the declaration, so an overload left without a body beside an
-  implemented one is not reported, nor dcc's E2065 after an E2037
-  heading. Not judged in a light unit, a compiled unit's text, a module
-  whose text is not certain (an include not found, a guessed `$IF`, a
-  syntax error), nor for a type local to a routine.
+- CheckUnsatisfied judges by name, not by parameter list: any heading of
+  the name completes the declaration, so an overload left without a body
+  beside an implemented one is not reported, nor dcc's E2065 after an
+  E2037 heading. Not judged: `external` and `abstract` routines, an
+  interface's methods, a light unit, a text other than `.pas` / `.dpr`
+  (a compiled unit's), a module with a syntax error or read in part, the
+  methods of a module where a body is qualified by a name that is no struct
+  of it (an alias, `TA = TC; procedure TA.M`), and a declaration whose
+  heading holds an error.
 
 ### 6.3.1 The `overload` directive
 - two routines with one parameter list are E2004, `overload` or not
@@ -1009,16 +1037,6 @@ about (each one dcc's own once the body is cut down to the variable).
   target whose type is not surely bound, and for a name that is the first
   segment of a longer designator (`Create.Free`).
 
-### 6.3.4 An argument of a non-overloaded call (E2010)
-- CheckCallArgs judges one routine alone with an argument count it takes,
-  a value or `const` parameter at a time: not an open array, a `var` /
-  `out` / untyped parameter, nor a parameter of record, Variant,
-  procedural, array, file or interface type (dcc32 and dcc64 differ over
-  an object passed for an interface). The first argument that fails is the
-  row. The type names in the message follow PasTree's spelling: an alias
-  reads as written (`PChar` where dcc says 'PWideChar') and a type of
-  another unit is not unit-qualified.
-
 ### 6.4.1 Inline calls that are not expanded (H2443, H2445)
 
 Implemented with hints on (`docs/hints-and-warnings.md`). dcc's decision
@@ -1069,10 +1087,6 @@ is said only where both are certain. Rows dcc says and PasTree does not:
   a builtin, an override (its parameterless overload may sit in the
   ancestor), a generic one; and not where the target is procedural or of
   no known type. An argument (`P(Twice)`) is not judged.
-- `N(1);` over a value (CheckNonCallable, E2066) is judged for a variable,
-  parameter, field or constant of an ordinal, real, string, set, record,
-  pointer or Variant type; a class, an interface or a procedural value is
-  not (a default property or the call itself may stand).
 ### 6.9 Nested routines
 - E2094 is judged where E2555 is: a nested routine as an assignment's whole
   source or as a bare argument whose parameter is read. Against an `of
@@ -1342,8 +1356,15 @@ dcc reports and PasTree does not, unless it says otherwise:
   signature cannot be compared with a candidate - a type written in place
   (`array of const`), an open type parameter, an unresolved type, a generic
   method - is not judged at all.
-- E2065 is reported only for a method whose `abstract` is no directive;
-  a method with no implementation in general is not judged. E2136 is not
+- E2065 (a declaration with no implementation) is reported only where the
+  module holds no implementation heading of the name at all: a scope's
+  `forward` routine, a unit interface's routine, a method of a class,
+  record, object or helper (CheckUnsatisfied), and a method whose
+  `abstract` is no directive. An overload left out beside an implemented
+  one, a heading whose parameters differ, an `external` routine (an object
+  file may hold it), a generic type's methods, the methods of a module
+  that qualifies a body by an alias of its type (`procedure TA.M` for
+  `TA = TC`) and a module with a syntax error are not judged. E2136 is not
   judged for an overloaded name.
 - `static` on an instance method makes dcc read it as a class method (its
   implementation `procedure TA.St` is E2037); PasTree reports the E2376

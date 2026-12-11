@@ -12716,10 +12716,11 @@ begin
       DiagSites(LM, 'E2026') + ']', DiagSites(LM, 'E2026') =
       '43:12 44:16 45:15 47:20');
     Ok('attrctor: an undeclared argument is its E2003 alone',
-      (DiagSites(LM, 'E2003') = '48:13') and (Length(LM.Diags) = 31));
-    // ...of which ten are the E2065 of the constructors the program never
-    // implements, as dcc says them (6.1.2).
-    Ok('attrctor: the constructors without a body are E2065',
+      (DiagSites(LM, 'E2003') = '48:13') and
+      // the attribute classes' constructors have no bodies here (E2065)
+      (Length(LM.Diags) - DiagCount(LM, 'E2065') = 21));
+    // ...ten E2065 rows, one per constructor, as dcc says them (6.1.2).
+    Ok('attrctor: the constructors without a body are E2065 once each',
       DiagCount(LM, 'E2065') = 10);
     // The constructor the attribute calls: the own unit's, by its overload.
     LBound := False;
@@ -14301,6 +14302,87 @@ begin
       ' index is the inherited Num, D.Num(1) the override [' +
       BoundRoutines(LP, 'Num') + ']', BoundRoutines(LP, 'Num') =
       'p0:integer p0:integer p0:integer p0:integer p1:integer');
+  finally
+    GProj.Free;
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
+{ An overloaded name as a procedural VALUE binds by the target's signature
+  (6.3.3; dcc32 37.0, 2026-12-11 - each overload returned its own number and
+  the exe printed which ran): `LI := Pick` / `LS := Pick` for a plain and a
+  `reference to` target and a procedural parameter (`TakeS(Pick)`), the
+  overload whose signature meets it, also `MS := C.M` for an `of object`
+  target, across the
+  uses (PvA declares a set, the program one more); `LI := @Take` takes the
+  first declared (`@` is an untyped Pointer; over a set spanning units it
+  is E2607). Each overload's result type
+  names it: p1:tri is Pick(Integer), p1:trs Pick(string) (PvA's), p1:trc
+  the program's Pick(Char) and Take(Char), whose Take(Integer) shows p1 (a
+  result type of another unit is not named). }
+procedure TestProcTargetOverloads;
+var
+  LDir: string;
+begin
+  LDir := FreshDir('pastree_sema_procovl');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10 +
+    'type TObject = class constructor Create; end;'#10 +
+    'implementation'#10'constructor TObject.Create; begin end;'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'PvA.pas'),
+    'unit PvA;'#10'interface'#10'type'#10 +
+    '  TRI = record I: Integer; end;'#10 +
+    '  TRS = record S: Integer; end;'#10 +
+    'function Pick(A: Integer): TRI; overload;'#10 +
+    'function Pick(const A: string): TRS; overload;'#10 +
+    'implementation'#10 +
+    'function Pick(A: Integer): TRI; begin end;'#10 +
+    'function Pick(const A: string): TRS; begin end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'PvP.dpr'),
+    'program PvP;'#10'uses PvA;'#10'type'#10 +
+    '  TRC = record C: Integer; end;'#10 +
+    '  TIntFunc = function(A: Integer): TRI;'#10 +
+    '  TStrFunc = function(const A: string): TRS;'#10 +
+    '  TStrRef = reference to function(const A: string): TRS;'#10 +
+    '  TRD = record D: Integer; end;'#10 +
+    '  TStrMeth = function(const A: string): TRD of object;'#10 +
+    '  TC = class'#10 +
+    '    function M(A: Integer): TRC; overload;'#10 +
+    '    function M(const A: string): TRD; overload;'#10 +
+    '  end;'#10 +
+    'function TC.M(A: Integer): TRC; begin end;'#10 +
+    'function TC.M(const A: string): TRD; begin end;'#10 +
+    'procedure TakeS(F: TStrFunc); begin end;'#10 +
+    'function Pick(A: Char): TRC; overload; begin end;'#10 +
+    'function Take(A: Char): TRC; overload; begin end;'#10 +
+    'function Take(A: Integer): TRI; overload; begin end;'#10 +
+    'var LI: TIntFunc; LS: TStrFunc; RS: TStrRef; MS: TStrMeth; C: TC;'#10 +
+    'begin'#10 +
+    '  LI := Pick;'#10 +
+    '  LS := Pick;'#10 +
+    '  RS := Pick;'#10 +
+    '  TakeS(Pick);'#10 +
+    '  MS := C.M;'#10 +
+    '  LI := Take;'#10 +
+    '  LI := @Take;'#10 +
+    '  Pick(1);'#10 +
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'PvP.dpr'));
+    var LP := ModelByName('pvp');
+    Ok('procovl: Pick for a TIntFunc, a TStrFunc, a reference to the string' +
+      ' one and a TStrFunc parameter is that overload, Pick(1) the Integer one [' +
+      BoundRoutines(LP, 'Pick') + ']', BoundRoutines(LP, 'Pick') =
+      'p1:tri p1:trs p1:trs p1:trs p1:tri');
+    Ok('procovl: C.M for a TStrMeth (of object) is M(const A: string), after the' +
+      ' two implementation headings [' +
+      BoundRoutines(LP, 'M') + ']', BoundRoutines(LP, 'M') = '- - p1:trd');   // the two TC.M headings bind nothing
+    Ok('procovl: Take for a TIntFunc is Take(Integer), @Take the first' +
+      ' declared [' + BoundRoutines(LP, 'Take') + ']',
+      BoundRoutines(LP, 'Take') = 'p1 p1:trc');
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -21456,6 +21538,104 @@ begin
   end;
 end;
 
+// 3.1.3 / 5.4.1 / 2.2.5 / 9.1.2 (audit 2026-12-11, dcc32 / dcc64 37.0):
+// a real value infers an Extended - a Currency keeps its type on Win64 -,
+// two integer branches meet by their ranges (`if B then 1 else 2` a
+// ShortInt), Default(Word) is an integer constant (Integer), `nil` a
+// Pointer; a subrange past 32 bits is 8 bytes, `end align 16` sets the
+// record's alignment, and an alias of an instantiated generic class has the
+// generic's InstanceSize.
+procedure TestAuditInference;
+const
+  // name, Win32, Win64
+  cWant: array[0..13] of array[0..2] of string = (
+    ('xd', 'Extended', 'Extended'), ('xsi', 'Extended', 'Extended'),
+    ('xcu', 'Extended', 'Currency'), ('xdef', 'Extended', 'Extended'),
+    ('xif12', 'ShortInt', 'ShortInt'), ('xif1300', 'SmallInt', 'SmallInt'),
+    ('xif2002', 'Byte', 'Byte'), ('xifm1', 'SmallInt', 'SmallInt'),
+    ('xifb300', 'SmallInt', 'SmallInt'), ('xifcm1', 'Int64', 'Int64'),
+    ('xifbyte', 'Byte', 'Byte'), ('xdefw', 'Integer', 'Integer'),
+    ('xnil', 'Pointer', 'Pointer'), ('xii', 'Integer', 'Integer'));
+var
+  LDir, LGot: string;
+  LMid, LSym: Integer;
+  LSize: Int64;
+  LMin: Boolean;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_auditinfer');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10'type TObject = class end;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'AuInf.pas'),
+    'unit AuInf;'#10'interface'#10'type'#10 +
+    '  TS = 0..4294967296;'#10 +
+    '  TA = record B: Byte; I: Integer; end align 16;'#10 +
+    '  TAP = packed record B: Byte; end align 16;'#10 +
+    '  TGen<T> = class B: Byte; Value: T; end;'#10 +
+    '  TGI = TGen<Int64>;'#10 +
+    'procedure P;'#10'implementation'#10 +
+    'procedure P;'#10'var D: Double; Si: Single; Cu: Currency; Bo: Boolean;'#10 +
+    '  B: Byte; C: Cardinal; I: Integer;'#10 +
+    'begin'#10 +
+    '  var XD := D;'#10'  var XSi := Si;'#10'  var XCu := Cu;'#10 +
+    '  var XDef := Default(Double);'#10 +
+    '  var XIf12 := if Bo then 1 else 2;'#10 +
+    '  var XIf1300 := if Bo then 1 else 300;'#10 +
+    '  var XIf2002 := if Bo then 200 else 2;'#10 +
+    '  var XIfM1 := if Bo then -1 else 200;'#10 +
+    '  var XIfB300 := if Bo then B else 300;'#10 +
+    '  var XIfCM1 := if Bo then C else -1;'#10 +
+    '  var XIfByte := if Bo then Byte(1) else 2;'#10 +
+    '  var XDefW := Default(Word);'#10 +
+    '  var XNil := nil;'#10 +
+    '  var XII := if Bo then I else 1;'#10 +
+    'end;'#10'end.'#10);
+  for var LPlat in [pfWin32, pfWin64] do
+  begin
+    GProj := TPasSemaProject.Create(LPlat, [LDir], []);
+    try
+      GProj.AnalyzeDirectory(LDir);
+      LMid := MidByName('auinf');
+      Ok('audit inference: the unit has a model', LMid >= 0);
+      if LMid < 0 then
+        Continue;
+      LM := GProj.Model(LMid);
+      for var LRow := 0 to High(cWant) do
+      begin
+        LGot := '?';
+        for var LS := 0 to LM.SymCount - 1 do
+          if (LM.Symbols[LS].Kind = skVar) and
+             (LM.Symbols[LS].NameLower = cWant[LRow][0]) then
+          begin
+            var LX := GProj.DeclTypeX(LMid, LS);
+            if XValid(LX) then
+              LGot := GProj.XTypeText(LX);
+          end;
+        Ok(Format('audit inference: %s on platform %d is %s (got %s)',
+          [cWant[LRow][0], Ord(LPlat), cWant[LRow][1 + Ord(LPlat = pfWin64)],
+           LGot]), LGot = cWant[LRow][1 + Ord(LPlat = pfWin64)]);
+      end;
+      LSym := LM.Resolve(LM.InterfaceScope, 'ts');
+      Ok('audit sizes: SizeOf(0..4294967296) is 8',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 8));
+      LSym := LM.Resolve(LM.InterfaceScope, 'ta');
+      Ok('audit sizes: a record `end align 16` is 16',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 16));
+      LSym := LM.Resolve(LM.InterfaceScope, 'tap');
+      Ok('audit sizes: a packed record keeps its size under `end align 16`',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 1));
+      LSym := LM.Resolve(LM.InterfaceScope, 'tgi');
+      Ok('audit sizes: TGen<Int64>''s alias has the instance size 20 / 32',
+        GProj.TypeInstanceSize(LMid, LSym, LSize, LMin) and not LMin and
+        (LSize = 20 + 12 * Ord(LPlat = pfWin64)));
+    finally
+      GProj.Free;
+    end;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
 { Batch 3 / 5 of the coverage round (dcc64 37.0, 2026-12-02; spec 3.3.2, 5,
   11.2.1, 12.2.5, 13.1.1, 16, 4.2.1), under DccErrorCut and -members: an
   undeclared name is entered as an error symbol - its later uses are silent,
@@ -25413,9 +25593,11 @@ begin
     '{$ENDIF}'#10 +
     // (b) SizeOf of a layout tier 1 refuses.
     '{$IF SizeOf(TMixed) > 8}'#10'procedure PB; begin end;'#10'{$ENDIF}'#10 +
-    // (c) a function CondEval has no case for at all -- the callee is named
-    //     so the report can say what it choked on.
-    '{$IF Ord(KStr[1]) > 64}'#10'procedure PC; begin end;'#10'{$ENDIF}'#10 +
+    // (c) a callee CondEval has no case for at all (a cast to a record type)
+    //     -- the callee is named so the report can say what it choked on.
+    //     (`Ord(KStr[1])` served here until the fold learned dcc's answer
+    //     for an indexed string constant: False, decided - 1.3.8.)
+    '{$IF TExBase(1) > 64}'#10'procedure PC; begin end;'#10'{$ENDIF}'#10 +
     // (d) an expression that does not parse: PPBAD, the source's own bug.
     '{$IF 3 +}'#10'procedure PE; begin end;'#10'{$ENDIF}'#10 +
     'end.'#10);
@@ -25431,7 +25613,7 @@ begin
       DiagHasText(LEx, 'PPIF', 'SizeOf(TMixed)'));
     Ok('1.3.2 filter: an unrecognized FUNCTION reports, naming the callee -- '
       + 'it records no question, so a naive "nothing open" test would have '
-      + 'silenced it', DiagHasText(LEx, 'PPIF', 'Ord()'));
+      + 'silenced it', DiagHasText(LEx, 'PPIF', 'TExBase()'));
     Ok('1.3.2 filter: a malformed conditional is PPBAD, not PPIF',
       DiagHasText(LEx, 'PPBAD', '3 +') and (DiagCount(LEx, 'PPBAD') = 1));
     Ok('1.3.2 filter: exactly the two undecidable guards report, no more',
@@ -28459,6 +28641,7 @@ begin
   TestValueOverloads;
   TestCallPositionOverloads;
   TestStatementValueOverloads;
+  TestProcTargetOverloads;
   TestConvRanking;
   TestImplicitRanking;
   TestRefConvRanking;
@@ -28556,6 +28739,7 @@ begin
   TestIfTypedConstOtherUnit;
   TestSa5Exprs;
   TestCascadeCodes;
+  TestAuditInference;
 
   if GCounter.Finish('SemaProjectSmoke') then
     ExitCode := 1;

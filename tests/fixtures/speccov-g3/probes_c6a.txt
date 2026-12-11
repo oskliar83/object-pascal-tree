@@ -1,3 +1,4 @@
+
 ### c611_result_assign_twice -H-
 @@ c611_result_assign_twice.dpr
 program c611_result_assign_twice;
@@ -1713,12 +1714,68 @@ procedure P(A: Integer = G); begin end;
 begin end.
 == c625_default_nonconst.dpr(3) E2026 Constant expression expected
 
+### c625_default_index_trailing -H- first
+@@ c625_default_index_trailing.dpr
+program c625_default_index_trailing;
+var X: array[0..1, 0..1] of Integer;
+begin X[0,] := 1; end.
+== c625_default_index_trailing.dpr(3) E2029 Expression expected but ']' found
+
+### c632_overload_cross_scope_hides -H-
+@@ c632_overload_cross_scope_hides.dpr
+program c632_overload_cross_scope_hides;
+procedure P(A: Integer); overload; begin end;
+procedure Outer;
+  procedure P(A: string); begin end;
+begin
+  P('a');
+  P(1);
+end;
+begin end.
+== c632_overload_cross_scope_hides.dpr(7) E2010 Incompatible types: 'string' and 'Integer'
+
+### c66_signature_mismatch -H-
+@@ c66_signature_mismatch.dpr
+program c66_signature_mismatch;
+type TP = procedure(A: Integer);
+procedure R(A: string); begin end;
+var P: TP;
+begin P := R; end.
+== c66_signature_mismatch.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+
+### c66_func_to_proc -H-
+@@ c66_func_to_proc.dpr
+program c66_func_to_proc;
+type TP = procedure(A: Integer);
+function G(A: Integer): Integer; begin Result := A; end;
+var P: TP;
+begin P := G; end.
+== c66_func_to_proc.dpr(5) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'Integer'
+
 ### c612_forward_unsatisfied -H-
 @@ c612_forward_unsatisfied.dpr
 program c612_forward_unsatisfied;
 procedure Q; forward;
 begin end.
 == c612_forward_unsatisfied.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
+
+### c612_forward_twice -H-
+@@ c612_forward_twice.dpr
+program c612_forward_twice;
+procedure Q; forward;
+procedure Q; forward;
+procedure Q; begin end;
+begin end.
+== c612_forward_twice.dpr(3) E2004 Identifier redeclared: 'Q'
+
+### c612_new_noarg_overload_unmarked -H-
+@@ c612_new_noarg_overload_unmarked.dpr
+program c612_new_noarg_overload_unmarked;
+function P(A: Integer): Integer; overload; forward;
+function P: string; begin Result := 'x'; end;
+function P(A: Integer): Integer; begin Result := 1; end;
+begin end.
+== c612_new_noarg_overload_unmarked.dpr(3) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
 
 ### c612_forward_nested_unsatisfied -H-
 @@ c612_forward_nested_unsatisfied.dpr
@@ -1728,3 +1785,38 @@ procedure Outer;
 begin end;
 begin end.
 == c612_forward_nested_unsatisfied.dpr(3) E2065 Unsatisfied forward or external declaration: 'A'
+
+### c625_dflt_resstr -H-
+@@ c625_dflt_resstr.dpr
+program c625_dflt_resstr;
+var V: Integer = 1; GS: string = 'a';
+resourcestring RS = 'x';
+procedure P(A: string = RS); begin end;
+begin end.
+== c625_dflt_resstr.dpr(4) E2026 Constant expression expected
+
+### c612_escaped_unsatisfied -H-
+@@ c612_escaped_unsatisfied.dpr
+program c612_escaped_unsatisfied;
+type
+  TC = class
+    class procedure &Register;
+    procedure &Begin;
+  end;
+class procedure TC.Register; begin end;
+begin end.
+== c612_escaped_unsatisfied.dpr(5) E2065 Unsatisfied forward or external declaration: 'TC.Begin'
+
+### c612_alias_qualified_body -H-
+@@ c612_alias_qualified_body.dpr
+program c612_alias_qualified_body;
+type
+  TD = class
+    procedure M;
+    procedure N;
+  end;
+  TA = TD;
+  TB = TA;
+procedure TA.M; begin end;
+procedure TB.N; begin end;
+begin end.

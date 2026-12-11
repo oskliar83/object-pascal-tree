@@ -163,6 +163,7 @@ type
     function TokenKindAfter(ANode: Integer): TPasTokenKind;
     function TokenKindBefore(ANode: Integer): TPasTokenKind;
     function SpanText(ANode: Integer): string;
+    function SpanRaw(ANode: Integer; out AStart0, AFileId: Integer): string;
     function TypedSpanText(ANode: Integer; ARootIsType: Boolean;
       ABase: Integer; var ATypes: TArray<TPasTextSpan>): string;
     procedure MarkTypes(ANode: Integer; AInTypeSlot: Boolean;
@@ -347,11 +348,40 @@ begin
 end;
 
 function TOutlineWalker.SpanText(ANode: Integer): string;
+var
+  LStart0, LFileId: Integer;
 begin
   if ANode = NIL_NODE then
     Result := ''
   else
-    Result := Collapse(FTree.NodeSpanText(ANode));
+    Result := Collapse(SpanRaw(ANode, LStart0, LFileId));
+end;
+
+{ ANode's source text as NodeSpanRaw gives it, every comment and compiler
+  directive inside it blanked to spaces of the same length - a detail is the
+  declaration, not the notes written between its words (`// the first`
+  after a parameter would read as commenting out the rest of the list once
+  the lines are joined). The length is kept, so a raw offset still maps. }
+function TOutlineWalker.SpanRaw(ANode: Integer; out AStart0,
+  AFileId: Integer): string;
+var
+  LFirst, LLast, LTok, LPos: Integer;
+  LT: TPasToken;
+begin
+  Result := FTree.NodeSpanRaw(ANode, AStart0, AFileId);
+  if AFileId < 0 then
+    Exit;
+  LFirst := FTree.Source.Visible[FTree.NodeLeftmostVis(ANode)].TokenIndex;
+  LLast := FTree.Source.Visible[FTree.Nodes[ANode].LastToken].TokenIndex;
+  for LTok := LFirst + 1 to LLast - 1 do
+  begin
+    LT := FTree.Source.Files[AFileId].Tokens[LTok];
+    if LT.Kind in [tkCommentLine, tkCommentBrace, tkCommentParen,
+         tkDirective] then
+      for LPos := LT.Start - AStart0 + 1 to LT.Start - AStart0 + LT.Len do
+        if (LPos >= 1) and (LPos <= Length(Result)) then
+          Result[LPos] := ' ';
+  end;
 end;
 
 { The identifier nodes under ANode that name a TYPE, by the slot they sit in
@@ -484,7 +514,7 @@ begin
   Result := '';
   if ANode = NIL_NODE then
     Exit;
-  LRaw := FTree.NodeSpanRaw(ANode, LStart0, LFileId);
+  LRaw := SpanRaw(ANode, LStart0, LFileId);
   if LFileId < 0 then
     Exit;
   Result := CollapseMapped(LRaw, True, LMap, LKept);
@@ -755,8 +785,13 @@ begin
       end;
     nkVarSec:
       begin
-        if FTree.Nodes[ANode].Aux = 1 then
-          LHead := 'class var'   // no head word of its own (see PasTree.Ast)
+        // A class section has no head word of its own (see PasTree.Ast):
+        // nfThreadvar says it was `class threadvar`.
+        if (FTree.Nodes[ANode].Aux = 1) and
+           (nfThreadvar in FTree.Nodes[ANode].Flags) then
+          LHead := 'class threadvar'
+        else if FTree.Nodes[ANode].Aux = 1 then
+          LHead := 'class var'
         else
         begin
           LHead := LowerCase(FTree.NodeText(ANode));
@@ -861,6 +896,10 @@ begin
     LChild := NextSib(LChild);
   end;
   LTypeExpr := LChild;
+  // A forward `TNode = class;` (`interface;`) declares no second type: the
+  // full declaration below is the one row, as it is the one symbol (11.1.1).
+  if (LTypeExpr <> NIL_NODE) and PasIsForwardStruct(FTree, LTypeExpr) then
+    Exit;
   if AOwner = '' then
     LQualified := LNameText
   else
@@ -886,6 +925,10 @@ begin
         LDetail := '= type '   // distinct alias (2.5.1)
       else
         LDetail := '= ';
+      // `reference to` stands before the procedural type's span: the
+      // parser's Aux, not text the span reaches.
+      if (Kind(LTypeExpr) = nkProcType) and (FTree.Nodes[LTypeExpr].Aux = 2) then
+        LDetail := LDetail + 'reference to ';
       LText := TypedSpanText(LTypeExpr, True, Length(LDetail), LTypes);
       if LText = '' then
         LDetail := ''

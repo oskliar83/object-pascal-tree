@@ -52,20 +52,6 @@ end.
 =~ p.dpr(4) E2004 Identifier redeclared: 'TA'
 == p.dpr(3) E2086 Type 'TA' is not yet completely defined
 
-### c11_record_no_root
-@@ p.dpr
-program prg;
-type
-  TR = record
-    X: Integer;
-  end;
-var
-  R: TR;
-begin
-  R.ClassName;
-end.
-=~ p.dpr(9) E2003 Undeclared identifier: 'ClassName'
-
 ### c11_header_alias
 @@ p.dpr
 program prg;
@@ -94,35 +80,6 @@ begin
 end.
 =~ p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
-
-### c11_header_nested_short
-@@ p.dpr
-program prg;
-type
-  TOu = class
-    type
-      TI = class
-        procedure IX;
-      end;
-  end;
-procedure TI.IX; begin end;
-
-begin
-end.
-=~ p.dpr(9) E2029 ';' expected but '.' found
-== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
-
-### c11_method_no_body
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
 
 ### c11_vis_record_automated
 @@ p.dpr
@@ -210,23 +167,6 @@ begin
 end.
 =~ p.dpr(12) E2007 Constant or type identifier expected
 
-### c11_self_class_method_instance_member
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    class procedure CM;
-  end;
-class procedure TA.CM;
-begin
-  FX := 1;
-end;
-
-begin
-end.
-=~ p.dpr(9) E2124 Instance member 'FX' inaccessible here
-
 ### c11_self_static_method
 @@ p.dpr
 program prg;
@@ -243,32 +183,6 @@ begin
 end.
 =~ p.dpr(8) E2003 Undeclared identifier: 'Self'
 == p.dpr(8) E2029 'END' expected but ')' found
-
-### c11_obj_no_root_classname
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-    A: Integer;
-  end;
-var O: TO1;
-begin
-  Writeln(O.ClassName);
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'ClassName'
-
-### c11_obj_no_root_free
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-    A: Integer;
-  end;
-var O: TO1;
-begin
-  O.Free;
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'Free'
 
 ### c11_obj_variant_part
 @@ p.dpr
@@ -375,26 +289,6 @@ begin
 end.
 =~ p.dpr(11) E2096 Method identifier expected
 
-### c12_inherited_too_many_args
-@@ p.dpr
-program prg;
-type
-  TB = class
-    procedure P(A: Integer);
-  end;
-  TD = class(TB)
-    procedure P(A: Integer);
-  end;
-procedure TB.P(A: Integer); begin end;
-procedure TD.P(A: Integer);
-begin
-  inherited P(A, 2);
-end;
-
-begin
-end.
-=~ p.dpr(12) E2034 Too many actual parameters
-
 ### c12_abstract_final
 @@ p.dpr
 program prg;
@@ -406,63 +300,6 @@ type
 begin
 end.
 =~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
-
-### c12_final_virtual_ok
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure P; virtual; final;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
-
-### c12_final_override_ok
-@@ p.dpr
-program prg;
-type
-  TB = class
-    procedure P; virtual;
-  end;
-  TA = class(TB)
-    procedure P; override; final;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TB.P'
-== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.P'
-
-### c12_message_max_ok
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message $BFFF;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c12_message_const_expr
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-const
-  WM_X = 100;
-type
-  TA = class
-    procedure Handle(var M: TMsg); message WM_X + 1;
-  end;
-
-begin
-end.
-=~ p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
 
 ### c12_message_nonconst
 @@ p.dpr
@@ -619,37 +456,6 @@ procedure TA.SetP(out V: Integer); begin end;
 begin
 end.
 =~ p.dpr(5) E2282 Property setters cannot take var parameters
-
-### c13_prop_setter_varprop_on
-@@ p.dpr
-program prg;
-{$VARPROPSETTER ON}
-type
-  TA = class
-    FX: Integer;
-    procedure SetP(var V: Integer);
-    property P: Integer write SetP;
-  end;
-procedure TA.SetP(var V: Integer); begin Inc(V); end;
-var A: TA;
-begin
-  A.P := 1;
-end.
-=~ p.dpr(12) E2036 Variable required
-
-### c13_prop_platform_library
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FP: Integer;
-    property P: Integer read FP; library;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 'END' expected but 'LIBRARY' found
-!! p.dpr(5) E2169
 
 ### c13_prop_redecl_type_change
 @@ p.dpr
@@ -974,23 +780,6 @@ begin
 end.
 =~ p.dpr(10) E2035 Not enough actual parameters
 
-### c13_event_param_list_differs
-@@ p.dpr
-program prg;
-type
-  TNotify = procedure(Sender: TObject) of object;
-  TA = class
-    FOnClick: TNotify;
-    property OnClick: TNotify read FOnClick write FOnClick;
-    procedure Handler(X: Integer);
-  end;
-procedure TA.Handler(X: Integer); begin end;
-var A: TA;
-begin
-  A.OnClick := A.Handler;
-end.
-=~ p.dpr(12) E2010 Incompatible types: 'TObject' and 'Integer'
-
 ### c13_event_function_value_no_call
 @@ p.dpr
 program prg;
@@ -1161,72 +950,8 @@ begin
   D.NoSuchMember;
 end.
 == p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
-=~ p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
+== p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
 !! p.dpr(9) E2033
-
-### c14_impl_param_mode
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure B(const S: string);
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    procedure B(S: string);
-  end;
-procedure TA.B(S: string); begin end;
-
-begin
-end.
-=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.B
-
-### c14_impl_calling_conv
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure S; stdcall;
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    procedure S;
-  end;
-procedure TA.S; begin end;
-
-begin
-end.
-=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.S
-
-### c14_impl_result_type
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    function A(X: Integer): Integer;
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    function A(X: Integer): Int64;
-  end;
-function TA.A(X: Integer): Int64; begin Result := 0; end;
-
-begin
-end.
-=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
-
-### c14_impl_proc_vs_func
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure A;
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    function A: Integer;
-  end;
-function TA.A: Integer; begin Result := 0; end;
-
-begin
-end.
-=~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
 
 ### c14_impl_cardinal_not_hresult
 @@ p.dpr
@@ -1244,22 +969,6 @@ begin
 end.
 =~ p.dpr(6) E2291 Missing implementation of interface method IFoo.A
 
-### c14_res_no_target
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure A;
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    procedure IFoo.A = Nope;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2003 Undeclared identifier: 'Nope'
-!! p.dpr(7) E2003
-
 ### c14_res_wrong_kind
 @@ p.dpr
 program prg;
@@ -1276,23 +985,6 @@ function TA.A2: Integer; begin Result := 0; end;
 begin
 end.
 =~ p.dpr(8) E2211 Declaration of 'A' differs from declaration in interface 'IFoo'
-
-### c14_res_signature_mismatch_only
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure A(X: Integer);
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    procedure A2(X: string);
-    procedure IFoo.A = A2;
-  end;
-procedure TA.A2(X: string); begin end;
-
-begin
-end.
-=~ p.dpr(6) E2003 Undeclared identifier: 'A2'
 
 ### c14_res_duplicate
 @@ p.dpr
@@ -1589,20 +1281,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2147 Property 'X' does not exist in base class
-
-### s16_param_list_empty_parens_ok
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M();
-    function F(): Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.F'
 
 ### s16_implements_no_name
 @@ p.dpr

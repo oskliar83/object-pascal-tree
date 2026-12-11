@@ -703,6 +703,85 @@ const
     'end;'#10 +                                 // 16
     'end.'#10;                                  // 11
 
+  { Header twins (TPasNavigator.HeaderTwins): a type parameter is one name
+    across the type declaration and every method heading that repeats its
+    list, a generic method's own across its two headers, a value parameter
+    across its routine's two headers - dcc32 37.0: another name in a
+    heading is E2037 (spec 16.3.5). References, assignments and rename
+    asked on any of them answer all of them. }
+  UNIT_RENG =
+    'unit NavRenG;'#10 +                                 // 1
+    'interface'#10 +                                     // 2
+    'type'#10 +                                          // 3
+    '  TGBox<T> = class'#10 +                            // 4  T col 9
+    '    procedure Put(const A: T);'#10 +                // 5  T col 28
+    '    function Get: T;'#10 +                          // 6  T col 19
+    '  end;'#10 +                                        // 7
+    '  TGT = class'#10 +                                 // 8
+    '    class function Same<U>(const A: U): U;'#10 +    // 9  U 25 37 41
+    '  end;'#10 +                                        // 10
+    'procedure Bump(var AV: Integer);'#10 +              // 11 AV col 20
+    'implementation'#10 +                                // 12
+    'procedure TGBox<T>.Put(const A: T);'#10 +           // 13 T 17 33
+    'begin'#10 +                                         // 14
+    'end;'#10 +                                          // 15
+    'function TGBox<T>.Get: T;'#10 +                     // 16 T 16 24
+    'begin'#10 +                                         // 17
+    '  Result := Default(T);'#10 +                       // 18 T col 21
+    'end;'#10 +                                          // 19
+    'class function TGT.Same<U>(const A: U): U;'#10 +    // 20 U 25 37 41
+    'begin'#10 +                                         // 21
+    '  Result := A;'#10 +                                // 22
+    'end;'#10 +                                          // 23
+    'procedure Bump(var AV: Integer);'#10 +              // 24 AV col 20
+    'begin'#10 +                                         // 25
+    '  AV := AV + 1;'#10 +                               // 26 AV 3 and 9
+    'end;'#10 +                                          // 27
+    'end.'#10;
+
+  { A bare `inherited` (12.1.2) is a call of the ancestor's method:
+    a row of its references at the keyword, marked Implicit (no name to
+    rename); the named `inherited Sound` is an ordinary row. TPup.Sound
+    calls TDog.Sound, not TAnimal.Sound. Line 34: `TKeep<TAnimal>.Create`
+    creates a TKeep - its type argument is no creation (FindCreations). }
+  UNIT_BINH =
+    'unit NavBInh;'#10 +                                 // 1
+    'interface'#10 +                                     // 2
+    'type'#10 +                                          // 3
+    '  TAnimal = class'#10 +                             // 4
+    '    function Sound: Integer; virtual;'#10 +         // 5  Sound col 14
+    '  end;'#10 +                                        // 6
+    '  TDog = class(TAnimal)'#10 +                       // 7
+    '    function Sound: Integer; override;'#10 +        // 8
+    '  end;'#10 +                                        // 9
+    '  TPup = class(TDog)'#10 +                          // 10
+    '    function Sound: Integer; override;'#10 +        // 11
+    '  end;'#10 +                                        // 12
+    'implementation'#10 +                                // 13
+    'function TAnimal.Sound: Integer;'#10 +              // 14
+    'begin'#10 +                                         // 15
+    '  Result := 1;'#10 +                                // 16
+    'end;'#10 +                                          // 17
+    'function TDog.Sound: Integer;'#10 +                 // 18
+    'begin'#10 +                                         // 19
+    '  Result := inherited + 1;'#10 +                    // 20 inherited col 13
+    'end;'#10 +                                          // 21
+    'function TPup.Sound: Integer;'#10 +                 // 22
+    'begin'#10 +                                         // 23
+    '  Result := inherited + inherited Sound;'#10 +      // 24 col 13, Sound col 35
+    'end;'#10 +                                          // 25
+    'type'#10 +                                        // 26
+    '  TKeep<T> = class'#10 +                          // 27  TKeep col 3
+    '    constructor Create;'#10 +                     // 28
+    '  end;'#10 +                                      // 29
+    'constructor TKeep<T>.Create; begin end;'#10 +     // 30
+    'procedure Make;'#10 +                             // 31
+    'var K: TKeep<TAnimal>;'#10 +                      // 32
+    'begin'#10 +                                       // 33
+    '  K := TKeep<TAnimal>.Create;'#10 +               // 34  TKeep col 8, TAnimal col 14
+    'end;'#10 +                                        // 35
+    'end.'#10;
+
   { A method rename's FAMILY (PlanRename / RenameFamily): the methods tied to
     one by name that a rename of it alone would break - E2137 at an override
     of a renamed virtual, E2291 at a class implementing a renamed interface
@@ -5580,6 +5659,7 @@ const
     '  TR = class(TQ) procedure Foo; overload; override; end;'#10 +
     '  TO1 = object procedure M; virtual; end;'#10 +
     '  TO2 = object(TO1) procedure M; virtual; end;'#10 +
+    '  TCc = class class constructor Create; constructor Create(A: Integer); end;'#10 +
     'function UG(A: Integer): Integer; overload;'#10 +
     'function UG: Integer; overload;'#10 +
     'implementation'#10 +
@@ -5772,6 +5852,11 @@ begin
         IntToStr(LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul'))) + ']',
         (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ug')) = 2) and
         (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul')) = 3));
+      // A class constructor is called by nobody (15.1.5): no member of
+      // the set, and the constructor beside it is one signature.
+      Ok('ovidx: a class constructor is not counted [' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tcc', 'create', 1))) +
+        ']', LNav.OverloadCount(LMid, Meth(LMid, 'tcc', 'create', 1)) = 1);
       Ok('ovidx: no count for a type', LNav.OverloadCount(LMid,
         TypeSym(LMid, 'ta')) = 0);
     finally
@@ -6329,6 +6414,84 @@ begin
   end;
 end;
 
+// PasModuleOutline, audit 2026-12-11: a forward `class;` is no row of its
+// own (11.1.1), a `reference to` type keeps the words, a detail carries no
+// comment of its source, and a `class threadvar` member says so.
+procedure TestOutlineAudit;
+var
+  LDir: string;
+  LMid: Integer;
+  LOut: TArray<TPasOutlineEntry>;
+
+  function RowOf(const AName: string; out AIdx: Integer): Boolean;
+  var
+    LRow: Integer;
+  begin
+    AIdx := -1;
+    for LRow := 0 to High(LOut) do
+      if LOut[LRow].Name = AName then
+      begin
+        AIdx := LRow;
+        Exit(True);
+      end;
+    Result := False;
+  end;
+
+var
+  LIdx, LCount: Integer;
+begin
+  LDir := TPath.Combine(TPath.GetTempPath, 'pastree_nav_olaudit');
+  if TDirectory.Exists(LDir) then
+    TDirectory.Delete(LDir, True);
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OlA.pas'),
+    'unit OlA;'#10'interface'#10'type'#10 +
+    '  TRefFn = reference to function(X: Integer): Integer;'#10 +
+    '  TNode = class;'#10 +
+    '  TNode = class'#10 +
+    '    procedure Long({c} A: Integer; // the first'#10 +
+    '      var C: Integer);'#10 +
+    '  class threadvar'#10'    FTls: Integer;'#10 +
+    '  end;'#10 +
+    '  TRec = record Inner: record {x} P, Q: Integer; (* y *) end; end;'#10 +
+    'implementation'#10 +
+    'procedure TNode.Long(A: Integer; var C: Integer); begin end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OlP.dpr'),
+    'program OlP;'#10'uses OlA;'#10'begin'#10'  Writeln;'#10'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin32, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'OlP.dpr'));
+    LMid := GProj.ModelIdOf(TPath.Combine(LDir, 'OlA.pas'));
+    Ok('outline audit: OlA has a model', LMid >= 0);
+    if LMid >= 0 then
+    begin
+      LOut := PasModuleOutline(GProj.Model(LMid).Tree);
+      Ok('outline audit: reference to stays in the detail',
+        RowOf('TRefFn', LIdx) and
+        (LOut[LIdx].Detail = '= reference to function(X: Integer): Integer'));
+      LCount := 0;
+      for LIdx := 0 to High(LOut) do
+        if (LOut[LIdx].Name = 'TNode') and (LOut[LIdx].Kind = okType) then
+          Inc(LCount);
+      Ok('outline audit: a forward class is no second row [' +
+        IntToStr(LCount) + ']', LCount = 1);
+      Ok('outline audit: no comment in a routine detail',
+        RowOf('Long', LIdx) and
+        (LOut[LIdx].Detail = '(A: Integer; var C: Integer)'));
+      Ok('outline audit: no comment in a field detail',
+        RowOf('Inner', LIdx) and
+        (LOut[LIdx].Detail = ': record P, Q: Integer; end'));
+      Ok('outline audit: a class threadvar member says so',
+        RowOf('FTls', LIdx) and (LOut[LIdx].Head = 'class threadvar'));
+    end;
+  finally
+    GProj.Free;
+    GProj := nil;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
 procedure TestReleasedModels;
 const
   UNIT_REL =
@@ -6808,6 +6971,8 @@ begin
   TFile.WriteAllText(TPath.Combine(LDir, 'NavGda.pas'), UNIT_GDA);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRen.pas'), UNIT_REN);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRenP.pas'), UNIT_RENP);
+  TFile.WriteAllText(TPath.Combine(LDir, 'NavRenG.pas'), UNIT_RENG);
+  TFile.WriteAllText(TPath.Combine(LDir, 'NavBInh.pas'), UNIT_BINH);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam.pas'), UNIT_FAM);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam2.pas'), UNIT_FAM2);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam3.pas'), UNIT_FAM3);
@@ -7699,6 +7864,98 @@ begin
           'function Twice2(ALen: Integer): Integer; forward;', 9, 15) and
         HasEdit(LEdits, 'NavRenP.pas', 9, 10,
           'function Twice2(ALen: Integer): Integer;', 9, 15));
+
+      // Header twins (UNIT_RENG): a type's parameter, a generic method's
+      // own, a value parameter asked at its interface declaration.
+      LMidRen := GNav.ModelIdOf(TPath.Combine(LDir, 'NavRenG.pas'));
+      Ok('NavRenG model found', LMidRen >= 0);
+      Ok('twins: SymbolAt T of TGBox<T>',
+        GNav.SymbolAt(LMidRen, 4, 9, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'T'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: type parameter - every heading and its uses (7)',
+        (Length(LHits) = 7) and
+        HasHitAt(LHits, 'NavRenG.pas', 5, 28) and
+        HasHitAt(LHits, 'NavRenG.pas', 6, 19) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 17) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 33) and
+        HasHitAt(LHits, 'NavRenG.pas', 16, 16) and
+        HasHitAt(LHits, 'NavRenG.pas', 16, 24) and
+        HasHitAt(LHits, 'NavRenG.pas', 18, 21));
+      Ok('twins: type parameter rename - 8 edits, both method headings',
+        GNav.PlanRename(LRTMid, LRSym, 'TItem', {out} LEdits, {out} LErr) and
+        (Length(LEdits) = 8) and
+        HasEdit(LEdits, 'NavRenG.pas', 13, 17,
+          'procedure TGBox<TItem>.Put(const A: TItem);', 16, 21) and
+        HasEdit(LEdits, 'NavRenG.pas', 16, 16,
+          'function TGBox<TItem>.Get: TItem;', 15, 20));
+      Ok('twins: SymbolAt T of the heading TGBox<T>.Get',
+        GNav.SymbolAt(LMidRen, 16, 16, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'T'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: from a heading - the declaration and the other heading',
+        (Length(LHits) = 7) and HasHitAt(LHits, 'NavRenG.pas', 4, 9) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 17) and
+        HasHitAt(LHits, 'NavRenG.pas', 5, 28));
+      Ok('twins: SymbolAt U of Same<U>',
+        GNav.SymbolAt(LMidRen, 9, 25, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'U'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: method type parameter - its uses and the heading''s (5)',
+        (Length(LHits) = 5) and HasHitAt(LHits, 'NavRenG.pas', 20, 25) and
+        HasHitAt(LHits, 'NavRenG.pas', 20, 37) and
+        HasHitAt(LHits, 'NavRenG.pas', 20, 41));
+      Ok('twins: method type parameter rename - 6 edits',
+        GNav.PlanRename(LRTMid, LRSym, 'TArg', {out} LEdits, {out} LErr) and
+        (Length(LEdits) = 6) and
+        HasEdit(LEdits, 'NavRenG.pas', 20, 25,
+          'class function TGT.Same<TArg>(const A: TArg): TArg;', 24, 28));
+      Ok('twins: SymbolAt AV at the interface declaration',
+        GNav.SymbolAt(LMidRen, 11, 20, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'AV'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: parameter from its interface declaration - all (3)',
+        (Length(LHits) = 3) and HasHitAt(LHits, 'NavRenG.pas', 24, 20) and
+        HasHitAt(LHits, 'NavRenG.pas', 26, 3) and
+        HasHitAt(LHits, 'NavRenG.pas', 26, 9));
+      LHits := GNav.FindAssignments(LRTMid, LRSym);
+      Ok('twins: assignments from the interface declaration',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavRenG.pas', 26, 3));
+
+      // A bare `inherited` is a reference of the ancestor's method.
+      LMidRen := GNav.ModelIdOf(TPath.Combine(LDir, 'NavBInh.pas'));
+      Ok('binh: SymbolAt TAnimal.Sound',
+        GNav.SymbolAt(LMidRen, 5, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'Sound'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('binh: TDog''s bare inherited is TAnimal.Sound''s, TPup''s are not',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavBInh.pas', 20, 13) and
+        LHits[0].Implicit);
+      Ok('binh: SymbolAt TDog.Sound',
+        GNav.SymbolAt(LMidRen, 8, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'Sound'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('binh: TPup''s bare and named inherited are TDog.Sound''s',
+        (Length(LHits) = 2) and HasHitAt(LHits, 'NavBInh.pas', 24, 13) and
+        HasHitAt(LHits, 'NavBInh.pas', 24, 35));
+      Ok('binh: SymbolAt TKeep for FindCreations',
+        GNav.SymbolAt(LMidRen, 27, 3, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'TKeep'));
+      LHits := GNav.FindCreations(LRTMid, LRSym);
+      Ok('creations: TKeep<TAnimal>.Create creates a TKeep',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavBInh.pas', 34, 8));
+      Ok('binh: SymbolAt TAnimal for FindCreations',
+        GNav.SymbolAt(LMidRen, 4, 3, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'TAnimal'));
+      LHits := GNav.FindCreations(LRTMid, LRSym);
+      Ok('creations: ... and no TAnimal, its type argument',
+        Length(LHits) = 0);
+      Ok('binh: rename of TAnimal.Sound leaves the bare inherited alone',
+        GNav.SymbolAt(LMidRen, 5, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and
+        GNav.PlanRename(LRTMid, LRSym, 'Noise', {out} LEdits, {out} LErr) and
+        not HasEdit(LEdits, 'NavBInh.pas', 20, 13,
+          '  Result := inherited + 1;', 12, 21));
 
       // ---- Unit rename (PlanUnitRename) ----
       // NavA: its own header plus NavB's `uses` item, and the file name the
@@ -9751,6 +10008,7 @@ begin
   TestLintTogether;
   TestUnusedUsesAfterRows;
   TestLintLight;
+  TestOutlineAudit;
 
   if GCounter.Finish('SemaNavSmoke') then
     ExitCode := 1;

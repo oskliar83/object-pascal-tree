@@ -1,3 +1,4 @@
+
 ### c511_const_lhs -H-
 @@ c511_const_lhs.dpr
 program c511_const_lhs;
@@ -3271,6 +3272,65 @@ end;
 begin end.
 == c511_addr_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Pointer'
 
+### c512_var_call_stmt -H-
+@@ c512_var_call_stmt.dpr
+program c512_var_call_stmt;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I();
+end;
+begin end.
+== c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
+
+### c532_double_semi -H-
+@@ c532_double_semi.dpr
+program c532_double_semi;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ;; else S := 'a' end;
+end;
+begin end.
+== c532_double_semi.dpr(20) E2029 Expression expected but ';' found
+
 ### c512_p1_wrongtype -H-
 @@ c512_p1_wrongtype.dpr
 program c512_p1_wrongtype;
@@ -3304,9 +3364,9 @@ end;
 begin end.
 == c512_p1_wrongtype.dpr(27) E2010 Incompatible types: 'Integer' and 'Char'
 
-### c512_var_call_stmt -H-
-@@ c512_var_call_stmt.dpr
-program c512_var_call_stmt;
+### c511_funcptr_assign_nomatch -H-
+@@ c511_funcptr_assign_nomatch.dpr
+program c511_funcptr_assign_nomatch;
 type
   TE = (e1, e2, e3, e4);
   TSet = set of TE;
@@ -3332,7 +3392,222 @@ var
 const KI = 3; KS = 'ab'; KC1 = 'a';
 procedure Q;
 begin
-  I();
+  FV := P0;
 end;
 begin end.
-== c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
+== c511_funcptr_assign_nomatch.dpr(27) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### c541_double_int -H-
+@@ c541_double_int.dpr
+program c541_double_int;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  R := if BO then 1 else 2.5;
+end;
+begin end.
+== c541_double_int.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c541_double_int_rev -H-
+@@ c541_double_int_rev.dpr
+program c541_double_int_rev;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  R := if BO then 2.5 else 1;
+end;
+begin end.
+== c541_double_int_rev.dpr(20) E2010 Incompatible types: 'Double' and 'Integer'
+
+### c541_int_char -H-
+@@ c541_int_char.dpr
+program c541_int_char;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if BO then 1 else 'x';
+end;
+begin end.
+== c541_int_char.dpr(20) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c541_char_int -H-
+@@ c541_char_int.dpr
+program c541_char_int;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  I := if BO then Ch else 1;
+end;
+begin end.
+== c541_char_int.dpr(20) E2010 Incompatible types: 'Char' and 'Integer'
+
+### c541_var_int_double -H-
+@@ c541_var_int_double.dpr
+program c541_var_int_double;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  R := if BO then I else R;
+end;
+begin end.
+== c541_var_int_double.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c541_prec_relational -H-
+@@ c541_prec_relational.dpr
+program c541_prec_relational;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  BO := if BO then 1 else 2 = 2;
+end;
+begin end.
+== c541_prec_relational.dpr(20) E2010 Incompatible types: 'Integer' and 'Boolean'
+
+### c541_int_real_vars -H-
+@@ c541_int_real_vars.dpr
+program c541_int_real_vars;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var D: Double;
+begin
+  D := if BO then I else D;
+end;
+begin end.
+== c541_int_real_vars.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
+
+### c512_undeclared_member -H-
+@@ c512_undeclared_member.dpr
+program c512_undeclared_member;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  C.Nope;
+end;
+begin end.
+== c512_undeclared_member.dpr(27) E2003 Undeclared identifier: 'Nope'

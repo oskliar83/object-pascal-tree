@@ -71,72 +71,6 @@ begin end.
 =~ c511_chain.dpr(27) E2064 Left side cannot be assigned to
 !! c511_chain.dpr(27) E2029
 
-### c511_funcptr_assign_nomatch -H-
-@@ c511_funcptr_assign_nomatch.dpr
-program c511_funcptr_assign_nomatch;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  FV := P0;
-end;
-begin end.
-=~ c511_funcptr_assign_nomatch.dpr(27) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-
-### c512_undeclared_member -H-
-@@ c512_undeclared_member.dpr
-program c512_undeclared_member;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  C.Nope;
-end;
-begin end.
-=~ c512_undeclared_member.dpr(27) E2003 Undeclared identifier: 'Nope'
-
 ### c531_cond_proc -H-
 @@ c531_cond_proc.dpr
 program c531_cond_proc;
@@ -259,32 +193,6 @@ begin end.
 =~ c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
 =~ c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression
 
-### c532_double_semi -H-
-@@ c532_double_semi.dpr
-program c532_double_semi;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of 1: ;; else S := 'a' end;
-end;
-begin end.
-=~ c532_double_semi.dpr(20) E2029 Expression expected but ';' found
-
 ### c532_no_end -H- first
 @@ c532_no_end.dpr
 program c532_no_end;
@@ -312,195 +220,12 @@ begin end.
 =~ c532_no_end.dpr(22) E2018 Record, object or class type required
 !! c532_no_end.dpr(22) E2029
 
-### c541_double_int -H-
-@@ c541_double_int.dpr
-program c541_double_int;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  R := if BO then 1 else 2.5;
-end;
-begin end.
-=~ c541_double_int.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
-
-### c541_double_int_rev -H-
-@@ c541_double_int_rev.dpr
-program c541_double_int_rev;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  R := if BO then 2.5 else 1;
-end;
-begin end.
-=~ c541_double_int_rev.dpr(20) E2010 Incompatible types: 'Double' and 'Integer'
-
-### c541_int_char -H-
-@@ c541_int_char.dpr
-program c541_int_char;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  I := if BO then 1 else 'x';
-end;
-begin end.
-=~ c541_int_char.dpr(20) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c541_char_int -H-
-@@ c541_char_int.dpr
-program c541_char_int;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  I := if BO then Ch else 1;
-end;
-begin end.
-=~ c541_char_int.dpr(20) E2010 Incompatible types: 'Char' and 'Integer'
-
-### c541_var_int_double -H-
-@@ c541_var_int_double.dpr
-program c541_var_int_double;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  R := if BO then I else R;
-end;
-begin end.
-=~ c541_var_int_double.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
-
 ### c541_const_decl -H-
 @@ c541_const_decl.dpr
 program c541_const_decl;
 const K = if True then 1 else 2;
 begin end.
 =~ c541_const_decl.dpr(2) E2026 Constant expression expected
-
-### c541_prec_relational -H-
-@@ c541_prec_relational.dpr
-program c541_prec_relational;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  BO := if BO then 1 else 2 = 2;
-end;
-begin end.
-=~ c541_prec_relational.dpr(20) E2010 Incompatible types: 'Integer' and 'Boolean'
-
-### c541_no_then -H- first
-@@ c541_no_then.dpr
-program c541_no_then;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  I := if BO 1 else 2;
-end;
-begin end.
-=~ c541_no_then.dpr(20) E2066 Missing operator or semicolon
-!! c541_no_then.dpr(20) E2029
 
 ### c541_set_array_target -H- rtl
 @@ c541_set_array_target.dpr
@@ -528,32 +253,6 @@ begin
 end;
 begin end.
 =~ c541_set_array_target.dpr(21) E2010 Incompatible types: 'TArray<Integer>' and 'Set'
-
-### c541_int_real_vars -H-
-@@ c541_int_real_vars.dpr
-program c541_int_real_vars;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q; var D: Double;
-begin
-  D := if BO then I else D;
-end;
-begin end.
-=~ c541_int_real_vars.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
 
 ### c563_exit_func_wrong_type -H-
 @@ c563_exit_func_wrong_type.dpr
@@ -671,139 +370,6 @@ begin
 end;
 begin end.
 =~ c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'
-
-### c565_halt_two_args -H-
-@@ c565_halt_two_args.dpr
-program c565_halt_two_args;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  Halt(1, 2);
-end;
-begin end.
-=~ c565_halt_two_args.dpr(20) E2029 ')' expected but ',' found
-
-### c565_halt_string -H-
-@@ c565_halt_string.dpr
-program c565_halt_string;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  Halt('x');
-end;
-begin end.
-=~ c565_halt_string.dpr(20) E2008 Incompatible types
-
-### c571_record_type_name -H- first
-@@ c571_record_type_name.dpr
-program c571_record_type_name;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with TRec do X := 1;
-end;
-begin end.
-=~ c571_record_type_name.dpr(34) E2029 '(' expected but 'DO' found
-
-### c571_string_member -H-
-@@ c571_string_member.dpr
-program c571_string_member;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with S do Writeln(Length);
-end;
-begin end.
-== c571_string_member.dpr(34) E2018 Record, object or class type required
-=~ c571_string_member.dpr(34) E2029 '(' expected but ')' found
 
 ### c564_goto_out_managed_typed -H- rtl
 @@ c564_goto_out_managed_typed.dpr
@@ -990,16 +556,6 @@ procedure Q(var A: Integer); begin end;
 begin end.
 =~ c612_forward_mismatch_mode.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
 
-### c612_forward_twice -H-
-@@ c612_forward_twice.dpr
-program c612_forward_twice;
-procedure Q; forward;
-procedure Q; forward;
-procedure Q; begin end;
-begin end.
-=~ c612_forward_twice.dpr(3) E2004 Identifier redeclared: 'Q'
-!! c612_forward_twice.dpr(3) E2267
-
 ### c612_bare_header_no_such_overload -H-
 @@ c612_bare_header_no_such_overload.dpr
 program c612_bare_header_no_such_overload;
@@ -1009,16 +565,6 @@ procedure TC.M(A: string); begin end;
 procedure TC.M; begin end;
 begin end.
 =~ c612_bare_header_no_such_overload.dpr(5) E2037 Declaration of 'M' differs from previous declaration
-
-### c612_new_noarg_overload_unmarked -H-
-@@ c612_new_noarg_overload_unmarked.dpr
-program c612_new_noarg_overload_unmarked;
-function P(A: Integer): Integer; overload; forward;
-function P: string; begin Result := 'x'; end;
-function P(A: Integer): Integer; begin Result := 1; end;
-begin end.
-=~ c612_new_noarg_overload_unmarked.dpr(3) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
-!! c612_new_noarg_overload_unmarked.dpr(4) E2254
 
 ### c612_forward_default_other_value -H-
 @@ c612_forward_default_other_value.dpr
@@ -1130,13 +676,6 @@ procedure H(A: string); overload; begin end;
 begin H(1, 2,); end.
 =~ c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters
 
-### c625_default_index_trailing -H- first
-@@ c625_default_index_trailing.dpr
-program c625_default_index_trailing;
-var X: array[0..1, 0..1] of Integer;
-begin X[0,] := 1; end.
-=~ c625_default_index_trailing.dpr(3) E2029 Expression expected but ']' found
-
 ### c626_open_array_cast_other -H-
 @@ c626_open_array_cast_other.dpr
 program c626_open_array_cast_other;
@@ -1207,24 +746,6 @@ begin
 end.
 =~ c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
 =~ c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'
-
-### c66_signature_mismatch -H-
-@@ c66_signature_mismatch.dpr
-program c66_signature_mismatch;
-type TP = procedure(A: Integer);
-procedure R(A: string); begin end;
-var P: TP;
-begin P := R; end.
-=~ c66_signature_mismatch.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
-
-### c66_func_to_proc -H-
-@@ c66_func_to_proc.dpr
-program c66_func_to_proc;
-type TP = procedure(A: Integer);
-function G(A: Integer): Integer; begin Result := A; end;
-var P: TP;
-begin P := G; end.
-=~ c66_func_to_proc.dpr(5) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'Integer'
 
 ### c66_nil_compare -H-
 @@ c66_nil_compare.dpr
@@ -1324,12 +845,3 @@ finalization
 end.
 =~ a.dpr(2) F2063 Could not compile used unit 'Ua.pas'
 == Ua.pas(7) E2093 Label 'L' is not declared in current procedure
-
-### c625_dflt_resstr -H-
-@@ c625_dflt_resstr.dpr
-program c625_dflt_resstr;
-var V: Integer = 1; GS: string = 'a';
-resourcestring RS = 'x';
-procedure P(A: string = RS); begin end;
-begin end.
-=~ c625_dflt_resstr.dpr(4) E2026 Constant expression expected

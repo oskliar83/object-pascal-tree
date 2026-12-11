@@ -5425,3 +5425,338 @@ begin
   I := @R.SetX;
 end.
 == r05_methods_49.dpr(29) E2036 Variable required
+
+### r01_simple_46
+@@ r01_simple_46.dpr
+program r01_simple_46;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  S := N.Name + P;
+end.
+== r01_simple_46.dpr(5) E2010 Incompatible types: 'string' and 'TP'
+== r01_simple_46.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### r01_simple_48
+@@ r01_simple_48.dpr
+program r01_simple_48;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := High(P);
+end.
+== r01_simple_48.dpr(5) E2008 Incompatible types
+
+### r05_methods_04
+@@ r05_methods_04.dpr
+program r05_methods_04;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.SetX(1, 2);
+end.
+== r05_methods_04.dpr(29) E2034 Too many actual parameters
+
+### r05_methods_06
+@@ r05_methods_06.dpr
+program r05_methods_06;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.GetX(1);
+end.
+== r05_methods_06.dpr(29) E2034 Too many actual parameters
+
+### r05_methods_03
+@@ r05_methods_03.dpr
+program r05_methods_03;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.SetX('a');
+end.
+== r05_methods_03.dpr(29) E2010 Incompatible types: 'Integer' and 'Char'
+
+### r01_simple_02
+@@ r01_simple_02.dpr
+program r01_simple_02;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.Z := 1;
+end.
+== r01_simple_02.dpr(5) E2003 Undeclared identifier: 'Z'
+
+### r01_simple_09
+@@ r01_simple_09.dpr
+program r01_simple_09;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.P.Q := 1;
+end.
+== r01_simple_09.dpr(5) E2003 Undeclared identifier: 'Q'
+
+### r01_simple_25
+@@ r01_simple_25.dpr
+program r01_simple_25;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP.Z := 1;
+end.
+== r01_simple_25.dpr(5) E2003 Undeclared identifier: 'Z'
+
+### r04_variant_06
+@@ r04_variant_06.dpr
+program r04_variant_06;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.X := 1;
+end.
+== r04_variant_06.dpr(28) E2003 Undeclared identifier: 'X'
+
+### r06e_helper
+@@ r06e_helper.dpr
+program r06e_helper;
+type TR = record X: Integer; end;
+  TH = record helper for TR procedure P; end;
+procedure TH.P; begin X := 1; end;
+var R: TR;
+begin
+  R.P;
+  R.Q;
+end.
+== r06e_helper.dpr(8) E2003 Undeclared identifier: 'Q'
+
+### r05b_method_errors
+@@ r05b_method_errors.dpr
+program r05b_method_errors;
+type TR = record procedure P; end;
+begin
+end.
+== r05b_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r05k_method_errors
+@@ r05k_method_errors.dpr
+program r05k_method_errors;
+type TR = record procedure P; end;
+begin
+end.
+== r05k_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r05m_method_errors
+@@ r05m_method_errors.dpr
+program r05m_method_errors;
+type TR = record procedure P; end;
+procedure TR.Q; begin end;
+begin
+end.
+== r05m_method_errors.dpr(3) E2003 Undeclared identifier: 'Q'
+== r05m_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r05n_method_errors
+@@ r05n_method_errors.dpr
+program r05n_method_errors;
+type TR = record procedure P; end;
+procedure P; begin end;
+begin
+end.
+== r05n_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r06h_helper_errors
+@@ r06h_helper_errors.dpr
+program r06h_helper_errors;
+type TH = record helper for TNone procedure P; end;
+begin
+end.
+== r06h_helper_errors.dpr(2) E2003 Undeclared identifier: 'TNone'
+== r06h_helper_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TH.P'
+
+### r07i_op_errors
+@@ r07i_op_errors.dpr
+program r07i_op_errors;
+type TV = record class operator Add(A, B: TV); end;
+begin
+end.
+== r07i_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
+
+### r07j_op_errors
+@@ r07j_op_errors.dpr
+program r07j_op_errors;
+type TV = record class operator Add(A, B: TV): TV; end;
+begin
+end.
+== r07j_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
+
+### r07m_op_errors
+@@ r07m_op_errors.dpr
+program r07m_op_errors;
+type TV = record class operator Add(A: TV; B: Integer): TV; class operator Add(A: TV; B: Integer): TV; end;
+begin
+end.
+== r07m_op_errors.dpr(2) E2252 Method 'Add' with identical parameters already exists
+== r07m_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
+
+### r07o_op_errors
+@@ r07o_op_errors.dpr
+program r07o_op_errors;
+type TV = record class operator Explicit(A: TV): TV; end;
+begin
+end.
+== r07o_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Explicit'
+
+### r07p_op_errors
+@@ r07p_op_errors.dpr
+program r07p_op_errors;
+type TV = record class operator Explicit(A: Integer): Integer; end;
+begin
+end.
+== r07p_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Explicit'
+
+### r08b_managed_errors
+@@ r08b_managed_errors.dpr
+program r08b_managed_errors;
+type TM = record class operator Initialize(out Dest: TM); end;
+begin
+end.
+== r08b_managed_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TM.Initialize'
+
+### r05_methods_12
+@@ r05_methods_12.dpr
+program r05_methods_12;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R := TR.Make;
+end.
+== r05_methods_12.dpr(29) E2035 Not enough actual parameters
+
+### r05q_static_self
+@@ r05q_static_self.dpr
+program r05q_static_self;
+type TR = record X: Integer; class function F: Integer; static; end;
+class function TR.F: Integer; begin Result := X; end;
+begin
+end.
+== r05q_static_self.dpr(3) E2124 Instance member 'X' inaccessible here

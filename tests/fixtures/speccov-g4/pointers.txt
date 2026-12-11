@@ -6964,3 +6964,913 @@ begin
   Dispose(PRV, Done);
 end.
 == p04_dispose2_rec.dpr(13) E2019 Object type required
+
+### p02_untyped_63
+@@ p02_untyped_63.dpr
+program p02_untyped_63;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned;
+end.
+== p02_untyped_63.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_63.dpr(5) E2029 '(' expected but ';' found
+
+### p02_untyped_64
+@@ p02_untyped_64.dpr
+program p02_untyped_64;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned(P, Q);
+end.
+== p02_untyped_64.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_64.dpr(5) E2029 ')' expected but ',' found
+
+### p04_new_dispose_23
+@@ p04_new_dispose_23.dpr
+program p04_new_dispose_23;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New;
+end.
+== p04_new_dispose_23.dpr(6) E2029 '(' expected but ';' found
+=? p04_new_dispose_23.dpr(7) E2029 Identifier expected but 'END' found
+
+### p04_new_dispose_27
+@@ p04_new_dispose_27.dpr
+program p04_new_dispose_27;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  Dispose;
+end.
+== p04_new_dispose_27.dpr(6) E2029 '(' expected but ';' found
+
+### p04_new_dispose_31
+@@ p04_new_dispose_31.dpr
+program p04_new_dispose_31;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  P := New;
+end.
+== p04_new_dispose_31.dpr(6) E2029 '(' expected but ';' found
+=? p04_new_dispose_31.dpr(7) E2029 Identifier expected but 'END' found
+
+### p05_addr_50
+@@ p05_addr_50.dpr
+program p05_addr_50;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Pointer;
+end.
+== p05_addr_50.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_50.dpr(13) E2036 Variable required
+
+### p05_addr_51
+@@ p05_addr_51.dpr
+program p05_addr_51;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Integer;
+end.
+== p05_addr_51.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_51.dpr(13) E2036 Variable required
+
+### p05_addr_52
+@@ p05_addr_52.dpr
+program p05_addr_52;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @TR;
+end.
+== p05_addr_52.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_52.dpr(13) E2036 Variable required
+
+### p05_addr_57
+@@ p05_addr_57.dpr
+program p05_addr_57;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Length;
+end.
+== p05_addr_57.dpr(12) E2029 '(' expected but ';' found
+
+### p05_addr_58
+@@ p05_addr_58.dpr
+program p05_addr_58;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Inc;
+end.
+== p05_addr_58.dpr(12) E2029 '(' expected but ';' found
+
+### p05_addr_59
+@@ p05_addr_59.dpr
+program p05_addr_59;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Ord;
+end.
+== p05_addr_59.dpr(12) E2029 '(' expected but ';' found
+
+### p06_untyped_params_25
+@@ p06_untyped_params_25.dpr
+program p06_untyped_params_25;
+type TR = record X: Integer; end;
+var I: Integer; S: string; R: TR; A: array[0..2] of Integer; P: Pointer; D: array of Integer;
+procedure PV(var X); begin end;
+procedure PC(const X); begin end;
+procedure PO(out X); begin end;
+begin
+  PC(TR);
+end.
+== p06_untyped_params_25.dpr(8) E2029 '(' expected but ')' found
+=? p06_untyped_params_25.dpr(9) E2036 Variable required
+
+### p06_untyped_params_26
+@@ p06_untyped_params_26.dpr
+program p06_untyped_params_26;
+type TR = record X: Integer; end;
+var I: Integer; S: string; R: TR; A: array[0..2] of Integer; P: Pointer; D: array of Integer;
+procedure PV(var X); begin end;
+procedure PC(const X); begin end;
+procedure PO(out X); begin end;
+begin
+  PC(Integer);
+end.
+== p06_untyped_params_26.dpr(8) E2029 '(' expected but ')' found
+=? p06_untyped_params_26.dpr(9) E2036 Variable required
+
+### p01_typed_69
+@@ p01_typed_69.dpr
+program p01_typed_69;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  New(P, 1);
+end.
+== p01_typed_69.dpr(5) E2029 Identifier expected but number found
+
+### p04_new_dispose_04
+@@ p04_new_dispose_04.dpr
+program p04_new_dispose_04;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 0);
+end.
+== p04_new_dispose_04.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_05
+@@ p04_new_dispose_05.dpr
+program p04_new_dispose_05;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 1);
+end.
+== p04_new_dispose_05.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_06
+@@ p04_new_dispose_06.dpr
+program p04_new_dispose_06;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 2);
+end.
+== p04_new_dispose_06.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_07
+@@ p04_new_dispose_07.dpr
+program p04_new_dispose_07;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(P, 0);
+end.
+== p04_new_dispose_07.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_08
+@@ p04_new_dispose_08.dpr
+program p04_new_dispose_08;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(P, 1);
+end.
+== p04_new_dispose_08.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_29
+@@ p04_new_dispose_29.dpr
+program p04_new_dispose_29;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  Dispose(P, 1);
+end.
+== p04_new_dispose_29.dpr(6) E2029 ')' expected but number found
+
+### p07g_file_syntax
+@@ p07g_file_syntax.dpr
+program p07g_file_syntax;
+type T = file[0..1] of Byte;
+begin
+end.
+== p07g_file_syntax.dpr(2) E2029 ';' expected but '[' found
+== p07g_file_syntax.dpr(2) E2029 '=' expected but ';' found
+
+### p01_typed_66
+@@ p01_typed_66.dpr
+program p01_typed_66;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  if Assigned(I) then ;
+end.
+== p01_typed_66.dpr(5) E2008 Incompatible types
+
+### p01_typed_67
+@@ p01_typed_67.dpr
+program p01_typed_67;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  if Assigned(P^) then ;
+end.
+== p01_typed_67.dpr(5) E2008 Incompatible types
+
+### p01_typed_94
+@@ p01_typed_94.dpr
+program p01_typed_94;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := Ord(P);
+end.
+== p01_typed_94.dpr(5) E2008 Incompatible types
+
+### p01_typed_96
+@@ p01_typed_96.dpr
+program p01_typed_96;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  I := High(P);
+end.
+== p01_typed_96.dpr(5) E2008 Incompatible types
+
+### p01_typed_106
+@@ p01_typed_106.dpr
+program p01_typed_106;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Inc(P, 'a');
+end.
+== p01_typed_106.dpr(5) E2008 Incompatible types
+
+### p01_typed_107
+@@ p01_typed_107.dpr
+program p01_typed_107;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Inc(P, P);
+end.
+== p01_typed_107.dpr(5) E2008 Incompatible types
+
+### p01_typed_108
+@@ p01_typed_108.dpr
+program p01_typed_108;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Inc(P, 1.5);
+end.
+== p01_typed_108.dpr(5) E2008 Incompatible types
+
+### p01_typed_109
+@@ p01_typed_109.dpr
+program p01_typed_109;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Succ(P);
+end.
+== p01_typed_109.dpr(5) E2008 Incompatible types
+
+### p01_typed_110
+@@ p01_typed_110.dpr
+program p01_typed_110;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  P := Succ(P);
+end.
+== p01_typed_110.dpr(5) E2008 Incompatible types
+
+### p02_untyped_57
+@@ p02_untyped_57.dpr
+program p02_untyped_57;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned(S);
+end.
+== p02_untyped_57.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_57.dpr(5) E2008 Incompatible types
+
+### p02_untyped_60
+@@ p02_untyped_60.dpr
+program p02_untyped_60;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned(I);
+end.
+== p02_untyped_60.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_60.dpr(5) E2008 Incompatible types
+
+### p02_untyped_61
+@@ p02_untyped_61.dpr
+program p02_untyped_61;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned(5);
+end.
+== p02_untyped_61.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_61.dpr(5) E2008 Incompatible types
+
+### p02_untyped_90
+@@ p02_untyped_90.dpr
+program p02_untyped_90;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  P := Pred(P);
+end.
+== p02_untyped_90.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_90.dpr(5) E2008 Incompatible types
+
+### p03_nil_47
+@@ p03_nil_47.dpr
+program p03_nil_47;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  I := Ord(nil);
+end.
+== p03_nil_47.dpr(4) E2008 Incompatible types
+
+### p03_nil_49
+@@ p03_nil_49.dpr
+program p03_nil_49;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  I := Length(nil);
+end.
+== p03_nil_49.dpr(4) E2008 Incompatible types
+
+### p05_addr_63
+@@ p05_addr_63.dpr
+program p05_addr_63;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  I := Ord(@I);
+end.
+== p05_addr_63.dpr(12) E2008 Incompatible types
+
+### p07_files_02
+@@ p07_files_02.dpr
+program p07_files_02;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  AssignFile(FI, 5);
+end.
+== p07_files_02.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_02.dpr(5) E2008 Incompatible types
+
+### p07_files_03
+@@ p07_files_03.dpr
+program p07_files_03;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  AssignFile(I, 'a');
+end.
+== p07_files_03.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_03.dpr(5) E2008 Incompatible types
+
+### p07_files_10
+@@ p07_files_10.dpr
+program p07_files_10;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Reset(FI, 1);
+end.
+== p07_files_10.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_10.dpr(5) E2034 Too many actual parameters
+
+### p07_files_12
+@@ p07_files_12.dpr
+program p07_files_12;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Reset(FT, 1);
+end.
+== p07_files_12.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_12.dpr(5) E2034 Too many actual parameters
+
+### p07_files_13
+@@ p07_files_13.dpr
+program p07_files_13;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Reset(I);
+end.
+== p07_files_13.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_13.dpr(5) E2008 Incompatible types
+
+### p07_files_18
+@@ p07_files_18.dpr
+program p07_files_18;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Append(FI);
+end.
+== p07_files_18.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_18.dpr(5) E2008 Incompatible types
+
+### p07_files_19
+@@ p07_files_19.dpr
+program p07_files_19;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Append(FU);
+end.
+== p07_files_19.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_19.dpr(5) E2008 Incompatible types
+
+### p07_files_23
+@@ p07_files_23.dpr
+program p07_files_23;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  CloseFile(I);
+end.
+== p07_files_23.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_23.dpr(5) E2008 Incompatible types
+
+### p07_files_82
+@@ p07_files_82.dpr
+program p07_files_82;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Readln(FI);
+end.
+== p07_files_82.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_82.dpr(5) E2008 Incompatible types
+
+### p07_files_83
+@@ p07_files_83.dpr
+program p07_files_83;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Readln(FI, I);
+end.
+== p07_files_83.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_83.dpr(5) E2008 Incompatible types
+
+### p07_files_86
+@@ p07_files_86.dpr
+program p07_files_86;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  BlockRead(FU, Ar);
+end.
+== p07_files_86.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_86.dpr(5) E2035 Not enough actual parameters
+
+### p07_files_88
+@@ p07_files_88.dpr
+program p07_files_88;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  BlockRead(FT, Ar, 4);
+end.
+== p07_files_88.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_88.dpr(5) E2008 Incompatible types
+
+### p07_files_89
+@@ p07_files_89.dpr
+program p07_files_89;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  BlockRead(FU, I, 'a');
+end.
+== p07_files_89.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_89.dpr(5) E2008 Incompatible types
+
+### p07_files_96
+@@ p07_files_96.dpr
+program p07_files_96;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Seek(FT, 0);
+end.
+== p07_files_96.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_96.dpr(5) E2008 Incompatible types
+
+### p07_files_97
+@@ p07_files_97.dpr
+program p07_files_97;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Seek(FI, 'a');
+end.
+== p07_files_97.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_97.dpr(5) E2008 Incompatible types
+
+### p07_files_103
+@@ p07_files_103.dpr
+program p07_files_103;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := FilePos(I);
+end.
+== p07_files_103.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_103.dpr(5) E2008 Incompatible types
+
+### p07_files_108
+@@ p07_files_108.dpr
+program p07_files_108;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  if Eof(I) then ;
+end.
+== p07_files_108.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_108.dpr(5) E2008 Incompatible types
+
+### p07_files_111
+@@ p07_files_111.dpr
+program p07_files_111;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  if Eoln(FI) then ;
+end.
+== p07_files_111.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_111.dpr(5) E2008 Incompatible types
+
+### p07_files_114
+@@ p07_files_114.dpr
+program p07_files_114;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  if SeekEof(FI) then ;
+end.
+== p07_files_114.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_114.dpr(5) E2008 Incompatible types
+
+### p07_files_116
+@@ p07_files_116.dpr
+program p07_files_116;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Truncate(FT);
+end.
+== p07_files_116.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_116.dpr(5) E2008 Incompatible types
+
+### p07_files_125
+@@ p07_files_125.dpr
+program p07_files_125;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  SetTextBuf(FI, Ar);
+end.
+== p07_files_125.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_125.dpr(5) E2008 Incompatible types
+
+### p07_files_147
+@@ p07_files_147.dpr
+program p07_files_147;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := Ord(FI);
+end.
+== p07_files_147.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_147.dpr(5) E2008 Incompatible types
+
+### p02_untyped_86
+@@ p02_untyped_86.dpr
+program p02_untyped_86;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  P := AllocMem('a');
+end.
+== p02_untyped_86.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_86.dpr(5) E2010 Incompatible types: 'Int64' and 'Char'
+
+### p02_untyped_21
+@@ p02_untyped_21.dpr
+program p02_untyped_21;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  P := F;
+end.
+== p02_untyped_21.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_21.dpr(5) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+
+### p05_addr_18
+@@ p05_addr_18.dpr
+program p05_addr_18;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  PP := Fn;
+end.
+== p05_addr_18.dpr(12) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'Integer'
+
+### p05_addr_21
+@@ p05_addr_21.dpr
+program p05_addr_21;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  PF := Pn;
+end.
+== p05_addr_21.dpr(12) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### p07_files_27
+@@ p07_files_27.dpr
+program p07_files_27;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FI, 'a');
+end.
+== p07_files_27.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_27.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
+
+### p07_files_28
+@@ p07_files_28.dpr
+program p07_files_28;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FI, 1.5);
+end.
+== p07_files_28.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_28.dpr(5) E2010 Incompatible types: 'Integer' and 'Double'
+
+### p07_files_29
+@@ p07_files_29.dpr
+program p07_files_29;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FI, R);
+end.
+== p07_files_29.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_29.dpr(5) E2010 Incompatible types: 'Integer' and 'TRec'
+
+### p07_files_31
+@@ p07_files_31.dpr
+program p07_files_31;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FR, 1);
+end.
+== p07_files_31.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_31.dpr(5) E2010 Incompatible types: 'TRec' and 'Integer'
+
+### p07_files_48
+@@ p07_files_48.dpr
+program p07_files_48;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FU, 1);
+end.
+== p07_files_48.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_48.dpr(5) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'Integer'
+
+### p07_files_61
+@@ p07_files_61.dpr
+program p07_files_61;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Read(FI, S);
+end.
+== p07_files_61.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_61.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+
+### p07_files_66
+@@ p07_files_66.dpr
+program p07_files_66;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Read(FR, I);
+end.
+== p07_files_66.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_66.dpr(5) E2010 Incompatible types: 'TRec' and 'Integer'
+
+### p07_files_68
+@@ p07_files_68.dpr
+program p07_files_68;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Read(FB, I);
+end.
+== p07_files_68.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_68.dpr(5) E2010 Incompatible types: 'Byte' and 'Integer'
+
+### p01_typed_24
+@@ p01_typed_24.dpr
+program p01_typed_24;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  R^.Y := 1;
+end.
+== p01_typed_24.dpr(5) E2003 Undeclared identifier: 'Y'
+
+### p07_files_151
+@@ p07_files_151.dpr
+program p07_files_151;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  FT.Foo := 1;
+end.
+== p07_files_151.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_151.dpr(5) E2018 Record, object or class type required
+
+### p07b_file_decls
+@@ p07b_file_decls.dpr
+program p07b_file_decls;
+type
+  TF1 = file of Integer;
+  TF2 = file of string;
+  TF3 = file of Pointer;
+  TF4 = file of TObject;
+  TF5 = file of array of Integer;
+  TF6 = file of record S: string; end;
+  TF7 = file of record I: Integer; end;
+  TF8 = file of array[0..3] of Byte;
+  TF9 = file of file of Byte;
+  TF10 = file of Text;
+  TF11 = file of Variant;
+  TF12 = file of IInterface;
+  TF13 = file of set of Byte;
+  TF14 = file of (ea, eb);
+  TF15 = file of Double;
+  TF16 = file of Boolean;
+  TF17 = file of Char;
+  TF18 = file of AnsiString;
+  TF19 = file of ShortString;
+  TF20 = file of string[10];
+  TF21 = file of PChar;
+  TF22 = file of procedure;
+  TF23 = file of TArray<Integer>;
+  TF24 = file of record case Integer of 0: (I: Integer); 1: (B: Byte); end;
+  TF25 = file of Int64;
+  TF26 = file of UnicodeString;
+  TF27 = file of Currency;
+  TF28 = file of TDateTime;
+  TF29 = file of Extended;
+  TF30 = file of WideChar;
+  TF31 = file of Integer;
+  TF32 = file of Integer;
+begin
+end.
+== p07b_file_decls.dpr(4) E2155 Type 'string' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(7) E2155 Type 'array of Integer' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(8) E2155 Type ':2' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(11) E2002 File type not allowed here
+== p07b_file_decls.dpr(12) E2002 File type not allowed here
+== p07b_file_decls.dpr(13) E2155 Type 'Variant' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(14) E2155 Type 'IInterface' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(20) E2155 Type 'AnsiString' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(25) E2002 File type not allowed here
+== p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type
+
+### p01_typed_86
+@@ p01_typed_86.dpr
+program p01_typed_86;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Po := AllocMem;
+end.
+== p01_typed_86.dpr(5) E2035 Not enough actual parameters

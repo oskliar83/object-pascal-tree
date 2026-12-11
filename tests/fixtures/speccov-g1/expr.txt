@@ -435,14 +435,13 @@ dcc: ok
 {$IF High(Int64) shl 1 = -2}const M1=1;{$ENDIF}
 
 ### expr-overflow-e2099
-known: semerr
 visible: 1
 dcc: E2099
+diag: ppDirectiveError
 ---
 {$IF High(Int64) + 1 < 0}const M1=1;{$ENDIF}
 
 ### expr-overflow-integer-e2099
-known: semerr semvis
 sema: 1
 visible:
 dcc: E2099
@@ -497,3 +496,316 @@ type TPair<K, V> = record Key: K; Value: V; end;
 const ZZ0 = 0;
 {$IF SizeOf(TPair<Byte, Int64>) = 16}const M1=1;{$ENDIF}
 
+; The fold beyond the examples above, dcc32 / dcc64 37.0, 2026-12-11 (spec
+; 1.3.8): constants of every kind, casts, intrinsics, sets, the 32-bit
+; integer types and their E2099 / E2098.
+
+### expr-bool-const-not
+sema: 1
+visible: 4 5 6
+dcc: ok
+---
+const CFlag = True; CNo = False;
+{$IF not CFlag}const M1=1;{$ENDIF}
+{$IF not (CFlag)}const M2=1;{$ENDIF}
+{$IF CNo or not CFlag}const M3=1;{$ENDIF}
+{$IF CNo = not CFlag}const M4=1;{$ENDIF}
+{$IF not CNo}const M5=1;{$ENDIF}
+{$IF not not CFlag}const M6=1;{$ENDIF}
+
+### expr-string-const-index
+sema: 1
+visible: 5
+dcc: ok
+---
+const CStr = 'abc'; CArr: array[0..2] of Integer = (1, 2, 3);
+{$IF CStr[1] = 'a'}const M1=1;{$ENDIF}
+{$IF CStr[1] <> 'a'}const M2=1;{$ENDIF}
+{$IF 'abc'[2] = 'b'}const M3=1;{$ENDIF}
+{$IF 'abc'[2] <> 'b'}const M4=1;{$ENDIF}
+{$IF CArr[1] = 5}const M5=1;{$ENDIF}
+
+### expr-cast-user-ordinal
+sema: 1
+visible: 1 3 4 6
+dcc: ok
+---
+type TSmall = (smA, smB, smC); TSub = 2..5; TCh = 'a'..'f';
+{$IF TSmall(2) = smC}const M1=1;{$ENDIF}
+{$IF TSmall(2) = smA}const M2=1;{$ENDIF}
+{$IF TSub(9) = 9}const M3=1;{$ENDIF}
+{$IF TCh(98) = 'b'}const M4=1;{$ENDIF}
+{$IF TCh(98) = 'c'}const M5=1;{$ENDIF}
+{$IF Integer(smC) = 2}const M6=1;{$ENDIF}
+
+### expr-cast-char-and-ordinal
+visible: 1 3 4 5 6 7 8
+dcc: ok
+---
+{$IF Char(65) = 'A'}const M1=1;{$ENDIF}
+{$IF Char(65) = 'B'}const M2=1;{$ENDIF}
+{$IF Byte('A') = 65}const M3=1;{$ENDIF}
+{$IF AnsiChar(66) = 'B'}const M4=1;{$ENDIF}
+{$IF Word('a') = 97}const M5=1;{$ENDIF}
+{$IF Boolean(2)}const M6=1;{$ENDIF}
+{$IF Byte(300) = 44}const M7=1;{$ENDIF}
+{$IF ShortInt(200) = -56}const M8=1;{$ENDIF}
+
+### expr-trunc-round
+visible: 1 2 4 5 6
+dcc: ok
+---
+{$IF Trunc(-1.5) = -1}const M1=1;{$ENDIF}
+{$IF Round(2.5) = 2}const M2=1;{$ENDIF}
+{$IF Round(2.5) = 3}const M3=1;{$ENDIF}
+{$IF Round(3.5) = 4}const M4=1;{$ENDIF}
+{$IF Round(-2.5) = -2}const M5=1;{$ENDIF}
+{$IF Trunc(7) = 7}const M6=1;{$ENDIF}
+
+### expr-trunc-of-constant
+sema: 1
+visible: 1 3
+dcc: ok
+---
+const CFlt = 1.5;
+{$IF Trunc(CFlt) = 1}const M1=1;{$ENDIF}
+{$IF Trunc(CFlt) = 2}const M2=1;{$ENDIF}
+{$IF Round(CFlt) = 2}const M3=1;{$ENDIF}
+
+### expr-hi-lo-swap
+visible: 1 3 4 5 6 7 8
+dcc: ok
+---
+{$IF Hi($1234) = $12}const M1=1;{$ENDIF}
+{$IF Hi($1234) = $13}const M2=1;{$ENDIF}
+{$IF Lo($1234) = $34}const M3=1;{$ENDIF}
+{$IF Swap($1234) = $3412}const M4=1;{$ENDIF}
+{$IF Swap($123456) = $5634}const M5=1;{$ENDIF}
+{$IF Swap(Byte(5)) = 1280}const M6=1;{$ENDIF}
+{$IF Hi(-1) = 255}const M7=1;{$ENDIF}
+{$IF Lo(-1) = 255}const M8=1;{$ENDIF}
+
+### expr-sqr
+visible: 1 3 4
+dcc: ok
+---
+{$IF Sqr(3) = 9}const M1=1;{$ENDIF}
+{$IF Sqr(3) = 10}const M2=1;{$ENDIF}
+{$IF Sqr(1.5) = 3}const M3=1;{$ENDIF}
+{$IF Sqr(1.5) = 2.25}const M4=1;{$ENDIF}
+
+### expr-pi
+visible: 1 3
+dcc: ok
+---
+{$IF Pi > 3}const M1=1;{$ENDIF}
+{$IF Pi > 4}const M2=1;{$ENDIF}
+{$IF System.Pi < 3.2}const M3=1;{$ENDIF}
+
+### expr-function-call-unresolved
+sema: 1
+visible: 1 2 3 4
+dcc: ok
+---
+const CFlt = 1.5;
+{$IF Int(CFlt) = 1}const M1=1;{$ENDIF}
+{$IF Int(CFlt) = 2}const M2=1;{$ENDIF}
+{$IF Frac(CFlt) = 0.7}const M3=1;{$ENDIF}
+{$IF Sqrt(4) = 3}const M4=1;{$ENDIF}
+{$IF UpCase('a') = 'A'}const M5=1;{$ENDIF}
+{$IF UpCase('a') <> 'A'}const M6=1;{$ENDIF}
+
+### expr-sizeof-constants
+sema: 1
+visible: 1 2 3 4 5 6 7 8 9
+dcc: ok
+---
+const CArr: array[0..2] of Integer = (1, 2, 3); CStr = 'abc'; CNum = 7; CFlt = 1.5; CCh = 'z'; CFlag = True; CTI: Integer = 7; CSet = [1, 3]; CTS: string = 'x';
+{$IF SizeOf(CArr) = 12}const M1=1;{$ENDIF}
+{$IF SizeOf(CStr) = 8}const M2=1;{$ENDIF}
+{$IF SizeOf(CNum) = 1}const M3=1;{$ENDIF}
+{$IF SizeOf(CFlt) = 8}const M4=1;{$ENDIF}
+{$IF SizeOf(CCh) = 2}const M5=1;{$ENDIF}
+{$IF SizeOf(CFlag) = 1}const M6=1;{$ENDIF}
+{$IF SizeOf(CTI) = 4}const M7=1;{$ENDIF}
+{$IF SizeOf(CSet) = 1}const M8=1;{$ENDIF}
+{$IF SizeOf(CTS) = 8}const M9=1;{$ENDIF}
+
+### expr-sizeof-values
+visible: 1 2 3 4 5 6 7 8 9
+dcc: ok
+---
+{$IF SizeOf(300) = 2}const M1=1;{$ENDIF}
+{$IF SizeOf(-1) = 1}const M2=1;{$ENDIF}
+{$IF SizeOf(5000000000) = 8}const M3=1;{$ENDIF}
+{$IF SizeOf('a') = 2}const M4=1;{$ENDIF}
+{$IF SizeOf('ab') = 8}const M5=1;{$ENDIF}
+{$IF SizeOf(True) = 1}const M6=1;{$ENDIF}
+{$IF SizeOf(Trunc(1.5)) = 8}const M7=1;{$ENDIF}
+{$IF SizeOf(Byte(1)) = 1}const M8=1;{$ENDIF}
+{$IF SizeOf(Pi) = 8}const M9=1;{$ENDIF}
+
+### expr-sizeof-sets
+visible: 1 2 3 4 5 6 7
+dcc: ok
+---
+{$IF SizeOf([1, 15]) = 2}const M1=1;{$ENDIF}
+{$IF SizeOf([20]) = 1}const M2=1;{$ENDIF}
+{$IF SizeOf([1, 20]) = 4}const M3=1;{$ENDIF}
+{$IF SizeOf([0, 40]) = 8}const M4=1;{$ENDIF}
+{$IF SizeOf([9, 40]) = 8}const M5=1;{$ENDIF}
+{$IF SizeOf([0, 255]) = 32}const M6=1;{$ENDIF}
+{$IF SizeOf([]) = 32}const M7=1;{$ENDIF}
+
+### expr-set-constants
+sema: 1
+visible: 1 3 4 6 7 9
+dcc: ok
+---
+type TSmall = (smA, smB, smC); const CSet = [1, 3]; CE = [smA, smC];
+{$IF 3 in CSet}const M1=1;{$ENDIF}
+{$IF 2 in CSet}const M2=1;{$ENDIF}
+{$IF smC in CE}const M3=1;{$ENDIF}
+{$IF 3 in CSet + [5]}const M4=1;{$ENDIF}
+{$IF 1 in CSet - [1]}const M5=1;{$ENDIF}
+{$IF 3 in CSet * [3, 4]}const M6=1;{$ENDIF}
+{$IF CSet <= [1, 2, 3]}const M7=1;{$ENDIF}
+{$IF CSet <= [1, 2]}const M8=1;{$ENDIF}
+{$IF CSet = [3, 1]}const M9=1;{$ENDIF}
+
+### expr-set-operators
+visible: 1 2 3 4 5
+dcc: ok
+---
+{$IF [1] + [2] = [1, 2]}const M1=1;{$ENDIF}
+{$IF [1..3] = [1, 2, 3]}const M2=1;{$ENDIF}
+{$IF [] = []}const M3=1;{$ENDIF}
+{$IF not (2 in [1] + [3])}const M4=1;{$ENDIF}
+{$IF [1, 2] - [2] = [1]}const M5=1;{$ENDIF}
+{$IF [1, 2] * [2] <> [2]}const M6=1;{$ENDIF}
+
+### expr-declared-unit-name
+sema: 1
+visible: 1 2
+dcc: ok
+---
+{$IF Declared(System)}const M1=1;{$ENDIF}
+{$IF Declared(SysInit)}const M2=1;{$ENDIF}
+{$IF Declared(NoSuchUnitX)}const M3=1;{$ENDIF}
+
+### expr-system-qualified-intrinsic
+visible: 1 3 4
+dcc: ok
+---
+{$IF System.SizeOf(Integer) = 4}const M1=1;{$ENDIF}
+{$IF System.SizeOf(Integer) = 5}const M2=1;{$ENDIF}
+{$IF System.Ord('A') = 65}const M3=1;{$ENDIF}
+{$IF System.Odd(3)}const M4=1;{$ENDIF}
+
+### expr-high-low-string-constant
+sema: 1
+visible: 1 2
+dcc: ok
+---
+const CStr = 'abc';
+{$IF High(CStr) = 4}const M1=1;{$ENDIF}
+{$IF Low(CStr) = 1}const M2=1;{$ENDIF}
+{$IF Low(CStr) = 2}const M3=1;{$ENDIF}
+
+### expr-int32-overflow-e2099
+visible: 1 2 4 5 6 7 8
+dcc: E2099
+diag: ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError
+---
+{$IF 2147483647 + 1 < 0}const M1=1;{$ENDIF}
+{$IF $FFFFFFFF + 1 = 0}const M2=1;{$ENDIF}
+{$IF 100000 * 100000 < 0}const M3=1;{$ENDIF}
+{$IF Cardinal(1) - 2 > 0}const M4=1;{$ENDIF}
+{$IF -2147483647 - 2 > 0}const M5=1;{$ENDIF}
+{$IF (-2147483648) - 1 > 0}const M6=1;{$ENDIF}
+{$IF (1 shl 31) - 1 > 0}const M7=1;{$ENDIF}
+{$IF Succ(2147483647) < 0}const M8=1;{$ENDIF}
+
+### expr-maxint-overflow-e2099
+sema: 1
+visible: 
+dcc: E2099
+---
+{$IF MaxInt + 1 > MaxInt}const M1=1;{$ENDIF}
+
+### expr-int-widening-no-overflow
+visible: 1 2 3 4 5 6 7 8
+dcc: ok
+---
+{$IF -2147483648 - 1 = -2147483649}const M1=1;{$ENDIF}
+{$IF -1 + 4294967295 = 4294967294}const M2=1;{$ENDIF}
+{$IF Int64(2147483647) + 1 > 0}const M3=1;{$ENDIF}
+{$IF 2147483648 - 1 = 2147483647}const M4=1;{$ENDIF}
+{$IF (Int64(1)) shl 32 = 4294967296}const M5=1;{$ENDIF}
+{$IF Byte(255) + 1 = 256}const M6=1;{$ENDIF}
+{$IF High(Word) + 1 = 65536}const M7=1;{$ENDIF}
+{$IF Trunc(1.5) + 2147483647 > 0}const M8=1;{$ENDIF}
+
+### expr-shift-width
+visible: 1 2 4 5 6 7 8 9
+dcc: ok
+---
+{$IF 1 shl 31 = -2147483648}const M1=1;{$ENDIF}
+{$IF 1 shl 33 = 2}const M2=1;{$ENDIF}
+{$IF 1 shl 32 = 4294967296}const M3=1;{$ENDIF}
+{$IF -1 shr 1 = $7FFFFFFF}const M4=1;{$ENDIF}
+{$IF -16 shr 2 = 1073741820}const M5=1;{$ENDIF}
+{$IF $FFFFFFFF shl 1 = $FFFFFFFE}const M6=1;{$ENDIF}
+{$IF 1 shl -1 < 0}const M7=1;{$ENDIF}
+{$IF Int64(1) shl 64 = 1}const M8=1;{$ENDIF}
+{$IF $100000000 shl 1 = $200000000}const M9=1;{$ENDIF}
+
+### expr-not-width
+visible: 1 2 3
+dcc: ok
+---
+{$IF not $FFFFFFFF = 0}const M1=1;{$ENDIF}
+{$IF not 2147483648 = 2147483647}const M2=1;{$ENDIF}
+{$IF not Byte(5) = -6}const M3=1;{$ENDIF}
+
+### expr-div-zero-e2098
+visible: 1
+dcc: E2098
+diag: ppDirectiveError ppDirectiveError
+---
+{$IF 7 div 0 = 0}const M1=1;{$ENDIF}
+{$IF 7 mod 0 = 1}const M2=1;{$ENDIF}
+
+### expr-real-div-zero
+visible: 1 2
+dcc: ok
+---
+{$IF 1 / 0 > 0}const M1=1;{$ENDIF}
+{$IF -1 / 0 < 0}const M2=1;{$ENDIF}
+{$IF 0.5 / 0 < 0}const M3=1;{$ENDIF}
+
+### expr-div-minus-one-e2099
+visible: 3 4 5 6
+dcc: E2099
+diag: ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError ppDirectiveError
+---
+{$IF Low(Integer) div -1 = Low(Integer)}const M1=1;{$ENDIF}
+{$IF Low(Integer) div -1 = 2147483648}const M2=1;{$ENDIF}
+{$IF Low(Integer) div -1 = 0}const M3=1;{$ENDIF}
+{$IF Low(Integer) mod -1 = 0}const M4=1;{$ENDIF}
+{$IF Low(Int64) div -1 = 0}const M5=1;{$ENDIF}
+{$IF Low(Integer) div -1 - 1 = -1}const M6=1;{$ENDIF}
+
+### expr-sizeof-int-literals
+visible: 1 2 3 4 5 6 7 8 9
+dcc: ok
+---
+{$IF SizeOf(5) = 1}const M1=1;{$ENDIF}
+{$IF SizeOf(-5) = 1}const M2=1;{$ENDIF}
+{$IF SizeOf(200) = 1}const M3=1;{$ENDIF}
+{$IF SizeOf(300) = 2}const M4=1;{$ENDIF}
+{$IF SizeOf(-300) = 2}const M5=1;{$ENDIF}
+{$IF SizeOf(40000) = 2}const M6=1;{$ENDIF}
+{$IF SizeOf(70000) = 4}const M7=1;{$ENDIF}
+{$IF SizeOf(3000000000) = 4}const M8=1;{$ENDIF}
+{$IF SizeOf(5000000000) = 8}const M9=1;{$ENDIF}

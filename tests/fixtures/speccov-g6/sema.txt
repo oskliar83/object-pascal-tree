@@ -19,11 +19,11 @@ class procedure TA.C4; begin Self.I; end;
 class function TA.C5: Integer; begin Result := F + 1; end;
 begin
 end.
-=~ P.dpr(13) E2124 Instance member 'F' inaccessible here
+== P.dpr(13) E2124 Instance member 'F' inaccessible here
 =~ P.dpr(14) E2124 Instance member 'F' inaccessible here
 =~ P.dpr(15) E2076 This form of method call only allowed for class methods or constructor
 =~ P.dpr(16) E2076 This form of method call only allowed for class methods or constructor
-=~ P.dpr(17) E2124 Instance member 'F' inaccessible here
+== P.dpr(17) E2124 Instance member 'F' inaccessible here
 
 ### s1511_recordclassmethod
 @@ P.dpr
@@ -204,7 +204,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '=' found
+== P.dpr(4) E2029 ';' expected but '=' found
 
 ### s1513_class_property_accessors
 @@ P.dpr
@@ -684,7 +684,7 @@ type
   TMeta = class of TG<Integer>;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1521_classref_of_alias_of_instance
 @@ P.dpr
@@ -801,7 +801,7 @@ type
   T3 = class of string;
 begin
 end.
-=~ P.dpr(6) E2029 Identifier expected but 'STRING' found
+== P.dpr(6) E2029 Identifier expected but 'STRING' found
 =? P.dpr(7) E2029 ';' expected but 'BEGIN' found
 =? P.dpr(4) E2021 Class type required
 =? P.dpr(5) E2021 Class type required
@@ -863,7 +863,7 @@ begin
   O := C.Create('x');
 end.
 =~ P.dpr(10) E2035 Not enough actual parameters
-=~ P.dpr(11) E2034 Too many actual parameters
+== P.dpr(11) E2034 Too many actual parameters
 =~ P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
 
 ### s1522_typeof_ok
@@ -947,7 +947,7 @@ type
   T1 = type of string;
 begin
 end.
-=~ P.dpr(3) E2029 Identifier expected but 'STRING' found
+== P.dpr(3) E2029 Identifier expected but 'STRING' found
 =? P.dpr(4) E2029 ';' expected but 'BEGIN' found
 
 ### s1522_typeof_array
@@ -967,7 +967,7 @@ type
   T1 = type of TList<Integer>;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1522_typeof_classref
 @@ P.dpr
@@ -1965,7 +1965,7 @@ begin
   C.M('x');
   C.M(1);
 end.
-=~ P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
+== P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
 
 ### s1533_overload_helper_ancestry_not_level
 @@ P.dpr
@@ -2698,7 +2698,7 @@ var
   C: TG<>;
 begin
 end.
-=~ P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
+== P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
 =~ P.dpr(6) E2003 Undeclared identifier: 'TG'
 =~ P.dpr(7) E2007 Constant or type identifier expected
 !! P.dpr(7) E2029
@@ -2711,7 +2711,7 @@ type
 var A: TPlain<Integer>;
 begin
 end.
-=~ P.dpr(4) E2003 Undeclared identifier: 'TPlain<>'
+== P.dpr(4) E2003 Undeclared identifier: 'TPlain<>'
 
 ### s1611_generic_empty_params
 @@ P.dpr
@@ -2743,7 +2743,7 @@ type
 var A: TFoo; B: TFoo<Integer>; C: TFoo<Integer, string>; D: TFoo<Integer, string, Byte>;
 begin
 end.
-=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo<,,>'
+== P.dpr(6) E2003 Undeclared identifier: 'TFoo<,,>'
 
 ### s1612_arity_same_name_same_arity
 @@ P.dpr
@@ -2877,7 +2877,7 @@ type
 procedure TFoo.Clear; begin end;
 begin
 end.
-=~ P.dpr(6) E2029 ';' expected but '.' found
+== P.dpr(6) E2029 ';' expected but '.' found
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
 
 ### s1621_generic_method_ok
@@ -3241,7 +3241,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1631_class_of_bare_in_generic
 @@ P.dpr
@@ -3334,7 +3334,7 @@ begin
   Take(I);
   Take(S);
 end.
-=~ P.dpr(8) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
+== P.dpr(8) E2010 Incompatible types: 'TG<Integer>' and 'TG<string>'
 
 ### s1632_generic_interface_identity
 @@ P.dpr
