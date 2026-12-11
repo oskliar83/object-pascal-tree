@@ -40353,6 +40353,164 @@ var
     SetCtxAt(N, LCtx);
   end;
 
+  { The overload a procedural TARGET of type ATargetX selects for the name
+  node AName, bound to the head of an overload set (6.3.3): the one whose
+  signature meets the target's - `P := G` with `P: function(A: Integer):
+  Integer` takes `G(A: Integer)` where the binding stopped at the set's
+  first, also for a `reference to` target, a unit-level set met across the
+  uses (UnitSetHeads), a method's set for an `of object` target (its own
+  struct's declarations), and an argument for a procedural parameter. A
+  method's set reaches a `reference to` target through its first overload
+  alone (6.3.6), which the binding already is. True only for one overload
+  other than the bound one; nothing, or two, leaves the binding. dcc32 37.0,
+  2026-12-11. }
+  function ProcTargetOverload(AName: Integer; const ATargetX: TSemaXType;
+    out AMid, ASym: Integer): Boolean;
+  var
+    LBMid, LBound, LScope, LCand, LPicks: Integer;
+    LExt: TPasExtRef;
+    LHeads: TArray<TPasExtRef>;
+    LDst, LSrc: TPasProcSig;
+    LLower: string;
+  begin
+    Result := False;
+    AMid := -1;
+    ASym := NIL_SYM;
+    LBMid := AId;
+    LBound := RefAt(AName);
+    if LBound = NIL_SYM then
+    begin
+      if not ExtOf(AName, LExt) then
+        Exit;
+      LBMid := LExt.UnitId;
+      LBound := LExt.Sym;
+    end;
+    // Off the hot path: an overloaded routine before any type is read.
+    if (FModels[LBMid].Symbols[LBound].Kind <> skRoutine) or
+       ((FModels[LBMid].Symbols[LBound].NextOverload = NIL_SYM) and
+        not (sfOverloadDirective in FModels[LBMid].Symbols[LBound].Flags)) then
+      Exit;
+    if not ProcTypeSigX(ATargetX, LDst) then
+      Exit;
+    LLower := FModels[LBMid].Symbols[LBound].NameLower;
+    LScope := FModels[LBMid].Symbols[LBound].Scope;
+    if LScope = NIL_SCOPE then
+      Exit;
+    if FModels[LBMid].Scopes[LScope].Kind in [sckUnit, sckImplementation] then
+      LHeads := UnitSetHeads(LBMid, LBound, LLower)
+    else
+    begin
+      if LDst.Kind = pkReference then
+        Exit;
+      LExt.UnitId := LBMid;
+      LExt.Sym := FModels[LBMid].FindLocalNoHelpers(LScope, SemaKey(LLower));
+      if LExt.Sym = NIL_SYM then
+        LExt.Sym := LBound;
+      LHeads := [LExt];
+    end;
+    LPicks := 0;
+    for var LH in LHeads do
+    begin
+      LCand := LH.Sym;
+      while (LCand <> NIL_SYM) and
+            (FModels[LH.UnitId].Symbols[LCand].Kind = skRoutine) do
+      begin
+        if RoutineSigX(LH.UnitId, LCand, LSrc) and ProcSigsMeetX(LDst, LSrc) and
+           ((LH.UnitId <> AMid) or (LCand <> ASym)) then
+        begin
+          AMid := LH.UnitId;
+          ASym := LCand;
+          Inc(LPicks);
+        end;
+        LCand := FModels[LH.UnitId].Symbols[LCand].NextOverload;
+      end;
+    end;
+    Result := (LPicks = 1) and ((AMid <> LBMid) or (ASym <> LBound));
+  end;
+
+  { N - a bare name, or an nkMember whose name is AName - is the VALUE
+    assigned to a target whose type is procedural: ProcTargetOverload's
+    choice, re-pointed. Not under `@` (`P := @G` takes the first declared,
+    6.3.3). An argument is chosen with its call (ProcArgOverloads). }
+  function PreferProcTargetOverload(N, AName: Integer; out AMid,
+    ASym: Integer): Boolean;
+  var
+    LParent, LTarget: Integer;
+  begin
+    Result := False;
+    LParent := LM.Tree.Nodes[N].Parent;
+    if (LParent = NIL_NODE) or (LM.Tree.Nodes[LParent].Kind <> nkAssign) then
+      Exit;
+    LTarget := LM.Tree.Nodes[LParent].FirstChild;
+    if (LTarget = NIL_NODE) or (LTarget = N) or
+       (LM.Tree.Nodes[N].NextSibling <> NIL_NODE) then
+      Exit;
+    Result := ProcTargetOverload(AName, GetX(LTarget), AMid, ASym);
+    if Result then
+      Repoint(AName, AMid, ASym);
+  end;
+
+  { The arguments of call ACall, now bound to (AMid, ASym) in frame ACtx,
+    that name an overloaded routine for a procedural parameter: each takes
+    the overload of the parameter's signature (6.3.3, `TakeP(G)`). }
+  procedure ProcArgOverloads(ACall, AMid, ASym, ACtx: Integer);
+  var
+    LSig: TPasProcSig;
+    LArg, LIdx, LName, LPMid, LPSym, LBMid, LBSym: Integer;
+    LHaveSig: Boolean;
+    LExt: TPasExtRef;
+  begin
+    LHaveSig := False;
+    LArg := CallFirstArg(LM.Tree, ACall);
+    LIdx := 0;
+    while LArg <> NIL_NODE do
+    begin
+      LName := NIL_NODE;
+      case LM.Tree.Nodes[LArg].Kind of
+        nkIdent:
+          LName := LArg;
+        nkMember:
+          if LM.Tree.Nodes[LArg].FirstChild <> NIL_NODE then
+            LName := LM.Tree.Nodes[LM.Tree.Nodes[LArg].FirstChild].NextSibling;
+      end;
+      // The cheap test first, on every argument of every call: a name bound
+      // to a routine of an overload set.
+      if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkIdent) then
+      begin
+        LBMid := AId;
+        LBSym := RefAt(LName);
+        if (LBSym = NIL_SYM) and ExtOf(LName, LExt) then
+        begin
+          LBMid := LExt.UnitId;
+          LBSym := LExt.Sym;
+        end;
+        if (LBSym <> NIL_SYM) and
+           (FModels[LBMid].Symbols[LBSym].Kind = skRoutine) and
+           ((FModels[LBMid].Symbols[LBSym].NextOverload <> NIL_SYM) or
+            (sfOverloadDirective in FModels[LBMid].Symbols[LBSym].Flags)) then
+        begin
+          if not LHaveSig then
+          begin
+            if not RoutineSigX(AMid, ASym, LSig) then
+              Exit;
+            LHaveSig := True;
+          end;
+          if LIdx > High(LSig.Params) then
+            Exit;
+          if ProcTargetOverload(LName,
+               SubstX(DeclTypeX(AMid, LSig.Params[LIdx]), ACtx, 0), LPMid,
+               LPSym) then
+          begin
+            Repoint(LName, LPMid, LPSym);
+            SetXAt(LArg, DeclTypeX(LPMid, LPSym));
+          end;
+        end;
+      end;
+      LArg := LM.Tree.Nodes[LArg].NextSibling;
+      Inc(LIdx);
+    end;
+  end;
+
   { Is N the NAME an `inherited` designator starts with - the `Alignment` of
     `inherited Alignment.Horz`, the `Create` of `inherited Create(X)`? The
     parser hangs the whole selector chain under one nkInherited (see
@@ -41191,7 +41349,10 @@ var
           // position: as a CALLEE the name is the whole overload set and
           // SelectCallTarget picks from it by arguments.
           if IsValuePosition(N) then
-            PreferParamlessOverload(N);
+            PreferParamlessOverload(N)
+          else if (LM.Tree.Nodes[N].Parent <> NIL_NODE) and
+                  (LM.Tree.Nodes[LM.Tree.Nodes[N].Parent].Kind = nkAssign) then
+            PreferProcTargetOverload(N, N, LMemMid, LMemSym);
           LSym := RefAt(N);
           if LSym <> NIL_SYM then
             case LM.Symbols[LSym].Kind of
@@ -41424,7 +41585,14 @@ var
           LMemCtx := LBX.Inst;
           var LValuePos := IsValuePosition(N);
           if LValuePos then
-            PreferParamlessMember(N, LName, LBX, LSym, LMemCtx);
+            PreferParamlessMember(N, LName, LBX, LSym, LMemCtx)
+          else if (LM.Tree.Nodes[N].Parent <> NIL_NODE) and
+                  (LM.Tree.Nodes[LM.Tree.Nodes[N].Parent].Kind = nkAssign) and
+                  PreferProcTargetOverload(N, LName, LMemMid, LMemSym) then
+            if LMemMid = AId then
+              LSym := LMemSym
+            else
+              LSym := NIL_SYM;
           if LSym <> NIL_SYM then
           begin
             LMemCtx := BoundMemberCtx(AId, LSym, LBX, LName, LMemCtx);
@@ -41464,6 +41632,15 @@ var
             // RefMap (dropped above only as a local variable) - BindNode
             // clears it for a cross-model member.
             BindNode(LName, LMemMid, LMemSym);
+            // `M := O.M` for an `of object` target: its signature picks
+            // the overload (6.3.3).
+            if not LValuePos and
+               (FModels[LMemMid].Symbols[LMemSym].Kind = skRoutine) and
+               PreferProcTargetOverload(N, LName, LBestMid, LBestSym) then
+            begin
+              LMemMid := LBestMid;
+              LMemSym := LBestSym;
+            end;
             SetXAt(N, MemberTypeX(LMemMid, LMemSym, LCtx, LBX));
             SetCtxAt(N, LCtx);
           end
@@ -41563,6 +41740,14 @@ var
                   // TJSONValue and lost `Get`.
                   if LM.Tree.Nodes[LBase].Kind in [nkTypeArgs, nkAmbiguous] then
                     RetargetToGeneric(LBase, LMemMid, LMemSym);
+                  // A callee that is no overload set has its parameters
+                  // now: an overloaded name passed for a procedural one is
+                  // the overload of its signature (6.3.3) before the
+                  // arguments are weighed.
+                  if (FModels[LMemMid].Symbols[LMemSym].NextOverload =
+                      NIL_SYM) and not (sfOverloadDirective in
+                      FModels[LMemMid].Symbols[LMemSym].Flags) then
+                    ProcArgOverloads(N, LMemMid, LMemSym, LCtx);
                   if SelectCallTarget(N, LBase, LMemMid, LMemSym, LCtx,
                     LBestMid, LBestSym, LBestCtx, LAmbiguous) then
                   begin
@@ -41603,6 +41788,9 @@ var
                     // model's RefMap directly, another model's through the
                     // deferred dictionary.
                     Repoint(LBase, LBestMid, LBestSym);
+                    // An overloaded name passed for a procedural parameter:
+                    // the parameter's signature picks it (6.3.3).
+                    ProcArgOverloads(N, LBestMid, LBestSym, LCtx);
                     // `inherited Add(AKey, AValue)`: the name is typed by the
                     // overload the call binds - the unit typer left it
                     // untyped over the set's head (12.1.2). A constructor's
