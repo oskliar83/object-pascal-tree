@@ -194,16 +194,6 @@ begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
 
-### c2_real_succ rtl
-@@ M.dpr
-program M;
-var D: Double;
-begin
-  D := Succ(D);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(4) H2077
-
 ### c2_real_const_array_bound rtl
 @@ M.dpr
 program M;
@@ -502,16 +492,6 @@ begin
 end.
 =~ M.dpr(4) E2009 Incompatible types: 'Parameter lists differ'
 == M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-
-### c2_compat_array rtl
-@@ M.dpr
-program M;
-var A: array[0..2] of Integer; B: array[0..2] of Integer; C: array[0..3] of Integer; D: array[1..3] of Integer;
-begin
-  A := B; A := C; A := D;
-end.
-== M.dpr(4) E2008 Incompatible types
-=~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'array[1..3] of Integer'
 
 ### c2_compat_record_anon_diff_decl rtl
 @@ M.dpr
@@ -1774,16 +1754,6 @@ end.
 == M.dpr(4) E2015 Operator not applicable to this operand type
 =~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
-### c4_ptr_nil_assigned_nonptr rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  if Assigned(I) then ;
-end.
-=~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(4) W1036
-
 ### c4_ptr_nil_assigned_proc rtl
 @@ M.dpr
 program M;
@@ -2079,23 +2049,10 @@ begin
   Str(I:5:2, S);
   Str(S, S);
 end.
-=~ M.dpr(4) E2034 Too many actual parameters
-!! M.dpr(2) H2164
-!! M.dpr(4) W1036
+== M.dpr(4) E2034 Too many actual parameters
+!! M.dpr(5) E2008 Ordinal type required (dcc ends the body at Str's E2034)
 !! M.dpr(4) W1057
 !! M.dpr(5) W1057
-
-### c4_write_str_bad_dest rtl
-@@ M.dpr
-program M;
-var I: Integer; D: Double;
-begin
-  Str(I, D);
-  Str(I, 5);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-=~ M.dpr(5) E2008 Incompatible types
-!! M.dpr(4) W1036
 
 ### c4_write_str_pchar rtl
 @@ M.dpr
@@ -2107,40 +2064,6 @@ end.
 == M.dpr(4) E2064 Left side cannot be assigned to
 =~ M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
 
-### c4_write_str_enum rtl
-@@ M.dpr
-program M;
-type TE = (a, b);
-var E: TE; S: string;
-begin
-  Str(E, S);
-end.
-=~ M.dpr(5) E2008 Incompatible types
-== M.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
-!! M.dpr(5) W1036
-
-### c4_write_str_bool rtl
-@@ M.dpr
-program M;
-var B: Boolean; S: string;
-begin
-  Str(B, S);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-== M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
-!! M.dpr(4) W1036
-
-### c4_write_str_char rtl
-@@ M.dpr
-program M;
-var C: Char; S: string;
-begin
-  Str(C, S);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-== M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
-!! M.dpr(4) W1036
-
 ### c4_write_str_noargs rtl
 @@ M.dpr
 program M;
@@ -2149,20 +2072,9 @@ begin
   Str(S);
   Str;
 end.
-=~ M.dpr(4) E2008 Incompatible types
+== M.dpr(4) E2008 Incompatible types
 =~ M.dpr(5) E2029 '(' expected but ';' found
 =~ M.dpr(6) E2029 Expression expected but 'END' found
-
-### c4_write_val_bad rtl
-@@ M.dpr
-program M;
-var S: string; I, E: Integer; D: Double;
-begin
-  Val(S, I); Val(I, S, E); Val(S, I, D);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-=~ M.dpr(4) E2035 Not enough actual parameters
-!! M.dpr(4) H2077
 
 ### c4_ole_named_arg_syntax_nonvariant rtl
 @@ M.dpr
@@ -2182,46 +2094,6 @@ begin
 end.
 =~ M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call
 
-### c4_intr_ord_pred_succ rtl
-@@ M.dpr
-program M;
-var B: Byte; C: Char; E: Boolean; I: Integer; L: Int64;
-begin
-  I := Ord(B); I := Ord(C); I := Ord(E); I := Ord(L);
-  B := Pred(B); C := Succ(C); E := Succ(E);
-  L := Ord(5.5);
-end.
-=~ M.dpr(6) E2008 Incompatible types
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-
-### c4_intr_ord_nonord rtl
-@@ M.dpr
-program M;
-var D: Double; S: string; P: Pointer;
-begin
-  Writeln(Ord(D));
-  Writeln(Ord(S));
-  Writeln(Ord(P));
-end.
-=~ M.dpr(4) E2008 Incompatible types
-=~ M.dpr(5) E2008 Incompatible types
-=~ M.dpr(6) E2008 Incompatible types
-!! M.dpr(4) W1036
-!! M.dpr(6) W1036
-
-### c4_intr_abs_sqr rtl
-@@ M.dpr
-program M;
-var I: Integer; D: Double; L: Int64; B: Byte; S: string;
-begin
-  I := Abs(I); D := Abs(D); L := Abs(L); I := Abs(B); D := Sqr(D); I := Sqr(I); L := Sqr(I); B := Sqr(B);
-  Abs(S);
-end.
-=~ M.dpr(5) E2008 Incompatible types
-!! M.dpr(4) H2077
-
 ### c4_intr_abs_result rtl
 @@ M.dpr
 program M;
@@ -2237,31 +2109,6 @@ end.
 == M.dpr(6) H2077 Value assigned to 'I' never used
 =~ M.dpr(6) W1036 Variable 'W' might not have been initialized
 == M.dpr(7) H2077 Value assigned to 'W' never used
-
-### c4_intr_odd rtl
-@@ M.dpr
-program M;
-var I: Integer; D: Double; B: Boolean;
-begin
-  B := Odd(I); B := Odd(D); B := Odd(5); B := Odd(Byte(5));
-end.
-=~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(4) H2077
-
-### c4_intr_lowhigh rtl
-@@ M.dpr
-program M;
-var A: array[1..3] of Integer; D: array of Integer; S: string; I: Integer; E: Boolean;
-begin
-  I := Low(A); I := High(A); I := Low(D); I := High(D); I := High(S); I := Low(S); I := Low(Integer); I := High(Byte); E := High(Boolean);
-  I := High(5);
-  I := High(Double);
-end.
-=~ M.dpr(6) E2008 Incompatible types
-!! M.dpr(2) H2164
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
 
 ### c4_intr_sizeof rtl
 @@ M.dpr
@@ -2294,17 +2141,6 @@ end.
 !! M.dpr(5) H2077
 !! M.dpr(6) H2077
 
-### c4_intr_length rtl
-@@ M.dpr
-program M;
-var S: string; A: array[0..3] of Integer; D: array of Integer; I: Integer; P: PChar;
-begin
-  I := Length(S); I := Length(A); I := Length(D); I := Length('abc'); I := Length(P); I := Length(I);
-end.
-=~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(2) H2164
-!! M.dpr(4) H2077
-
 ### c4_intr_pos_copy rtl
 @@ M.dpr
 program M;
@@ -2335,24 +2171,8 @@ end.
 == M.dpr(5) E2064 Left side cannot be assigned to
 == M.dpr(6) E2064 Left side cannot be assigned to
 == M.dpr(7) E2064 Left side cannot be assigned to
-=~ M.dpr(8) E2008 Incompatible types
+== M.dpr(8) E2008 Incompatible types
 =~ M.dpr(9) E2029 ')' expected but ',' found
-
-### c4_intr_round_trunc rtl
-@@ M.dpr
-program M;
-var D: Double; I: Integer; L: Int64; B: Byte; S: string;
-begin
-  I := Round(D); L := Round(D); I := Trunc(D); L := Trunc(D); B := Round(D); D := Round(D);
-  I := Round(S);
-  I := Round(I);
-  I := Trunc(5);
-end.
-=~ M.dpr(5) E2008 Incompatible types
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-!! M.dpr(7) H2077
 
 ### c4_intr_move_fill rtl
 @@ M.dpr
@@ -2363,25 +2183,8 @@ begin
   FillChar(A, 'x', 0);
   Move(A, B);
 end.
-=~ M.dpr(5) E2008 Incompatible types
-=~ M.dpr(6) E2035 Not enough actual parameters
-!! M.dpr(4) W1036
-
-### c4_intr_setlength rtl
-@@ M.dpr
-program M;
-var S: string; D: array of Integer; A: array[0..3] of Integer; I: Integer; Sh: string[5];
-begin
-  SetLength(S, 5); SetLength(D, 5); SetLength(D, I); SetLength(Sh, 3);
-  SetLength(A, 5);
-  SetLength(I, 5);
-  SetLength(S, 'a');
-  SetLength(S);
-end.
 == M.dpr(5) E2008 Incompatible types
-=~ M.dpr(6) E2008 Incompatible types
-=~ M.dpr(7) E2008 Incompatible types
-=~ M.dpr(8) E2035 Not enough actual parameters
+=~ M.dpr(6) E2035 Not enough actual parameters
 
 ### c4_intr_setlength_multi rtl
 @@ M.dpr
@@ -2392,18 +2195,6 @@ begin
   SetLength(D, 2, 3, 4);
 end.
 =~ M.dpr(5) E2029 ')' expected but ',' found
-
-### c4_intr_exit_halt rtl
-@@ M.dpr
-program M;
-function F: Integer; begin Exit(5); end;
-procedure P; begin Exit; Exit(5); end;
-begin
-  Halt; Halt(1);
-  Halt('a');
-end.
-== M.dpr(3) E2025 Procedure cannot have a result type
-=~ M.dpr(6) E2008 Incompatible types
 
 ### c4_intr_default rtl
 @@ M.dpr
@@ -2430,18 +2221,8 @@ begin
   S := Concat(1, 2);
   S := Concat;
 end.
-=~ M.dpr(5) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2029 '(' expected but ';' found
-
-### c4_intr_ptr rtl
-@@ M.dpr
-program M;
-var P: Pointer;
-begin
-  P := Ptr(5); P := Ptr('a');
-end.
-=~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(4) H2077
 
 ### c4_intr_result_types_misc rtl
 @@ M.dpr

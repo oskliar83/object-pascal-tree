@@ -5426,6 +5426,84 @@ begin
 end.
 == r05_methods_49.dpr(29) E2036 Variable required
 
+### r01_simple_48
+@@ r01_simple_48.dpr
+program r01_simple_48;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := High(P);
+end.
+== r01_simple_48.dpr(5) E2008 Incompatible types
+
+### r05_methods_04
+@@ r05_methods_04.dpr
+program r05_methods_04;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R.SetX(1, 2);
+end.
+== r05_methods_04.dpr(29) E2034 Too many actual parameters
+
+### r05_methods_06
+@@ r05_methods_06.dpr
+program r05_methods_06;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.GetX(1);
+end.
+== r05_methods_06.dpr(29) E2034 Too many actual parameters
+
 ### r05_methods_03
 @@ r05_methods_03.dpr
 program r05_methods_03;

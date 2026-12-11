@@ -4193,6 +4193,155 @@ begin
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
 
+### s13_chars_32
+@@ s13_chars_32.dpr
+program s13_chars_32;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := Ord(S);
+end.
+== s13_chars_32.dpr(4) E2008 Incompatible types
+
+### s13_chars_34
+@@ s13_chars_34.dpr
+program s13_chars_34;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  I := Ord('ab');
+end.
+== s13_chars_34.dpr(4) E2008 Incompatible types
+
+### s18b_helper_gen_11
+@@ s18b_helper_gen_11.dpr
+program s18b_helper_gen_11;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  B := Integer.TryParse('5');
+end.
+== s18b_helper_gen_11.dpr(5) E2035 Not enough actual parameters
+
+### s23_strcmp_misc_15
+@@ s23_strcmp_misc_15.dpr
+program s23_strcmp_misc_15;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(S);
+end.
+== s23_strcmp_misc_15.dpr(5) E2035 Not enough actual parameters
+
+### s23_strcmp_misc_16
+@@ s23_strcmp_misc_16.dpr
+program s23_strcmp_misc_16;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(S, 'a');
+end.
+== s23_strcmp_misc_16.dpr(5) E2008 Incompatible types
+
+### s23_strcmp_misc_25
+@@ s23_strcmp_misc_25.dpr
+program s23_strcmp_misc_25;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  S := Copy(S, 'a', 2);
+end.
+== s23_strcmp_misc_25.dpr(5) E2008 Incompatible types
+
+### s23_strcmp_misc_26
+@@ s23_strcmp_misc_26.dpr
+program s23_strcmp_misc_26;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Delete(S, 1);
+end.
+== s23_strcmp_misc_26.dpr(5) E2035 Not enough actual parameters
+
+### s24_str_fn_04
+@@ s24_str_fn_04.dpr
+program s24_str_fn_04;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(S, S);
+end.
+== s24_str_fn_04.dpr(5) E2008 Incompatible types
+== s24_str_fn_04.dpr(5) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### s24_str_fn_07
+@@ s24_str_fn_07.dpr
+program s24_str_fn_07;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Val(S, I);
+end.
+== s24_str_fn_07.dpr(5) E2035 Not enough actual parameters
+
+### s24_str_fn_08
+@@ s24_str_fn_08.dpr
+program s24_str_fn_08;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Val('1', S, I);
+end.
+== s24_str_fn_08.dpr(5) E2008 Incompatible types
+
+### s24_str_fn_10
+@@ s24_str_fn_10.dpr
+program s24_str_fn_10;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Length(I);
+end.
+== s24_str_fn_10.dpr(5) E2008 Incompatible types
+
+### s24_str_fn_19
+@@ s24_str_fn_19.dpr
+program s24_str_fn_19;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Chr(S);
+end.
+== s24_str_fn_19.dpr(5) E2008 Incompatible types
+
+### s24_str_fn_20
+@@ s24_str_fn_20.dpr
+program s24_str_fn_20;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Ord(S);
+end.
+== s24_str_fn_20.dpr(5) E2008 Incompatible types
+
+### s24_str_fn_32
+@@ s24_str_fn_32.dpr
+program s24_str_fn_32;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(I);
+end.
+== s24_str_fn_32.dpr(5) E2035 Not enough actual parameters
+
+### s24_str_fn_35
+@@ s24_str_fn_35.dpr
+program s24_str_fn_35;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  SetString(S, 'a', 1);
+end.
+== s24_str_fn_35.dpr(5) E2008 Incompatible types
+
 ### s20_ucs4_11
 @@ s20_ucs4_11.dpr
 program s20_ucs4_11;

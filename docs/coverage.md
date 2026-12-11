@@ -689,6 +689,20 @@ not:
   level's. An argument the rule cannot type (`High` of an expression it
   has no type for) is no constant.
 
+### 4.11.5 The kind of an intrinsic's argument, and its count
+- an argument of an intrinsic of the spec's table (`Ord`, `Length`, `Reset`,
+  `Val`, `Include` ...) whose category the slot refuses is E2008, the first
+  such argument only; a count below the table's minimum is E2035 (`Copy(S)` /
+  `SetLength(S)` only over a string), `Reset(T, 1)` of a Text or a typed
+  file E2034, `Str` with a precision over a non-real value E2034. Not judged:
+  an argument typed loosely or by a binding not sure, a set constructor, a
+  named string constant (it may be one character), a procedural value, a
+  record but for `Low` / `High`, and a call under an unopened `with`.
+  System routines that are no intrinsics (`Move`, `IOResult`, `Flush`)
+  are not counted in a program without a `uses` clause, nor is `Slice`.
+- dcc ends a routine's body at `Str`'s E2034; PasTree goes on, so a later
+  error of that body is a row dcc does not print.
+
 ## 4.12 Operator overloading (cross-reference)
 - an operator on a record operand is typed by the `class operator` it
   calls (RecordOperatorX, 9.3.1): the arithmetic, logical and unary ones,
@@ -846,6 +860,16 @@ about (each one dcc's own once the body is cut down to the variable).
   type, the Self of a helper call.
 
 ## 06-routines.md
+
+### 6.2.5 The count of arguments against one routine
+- a method, a nested routine or one named through its unit, not overloaded,
+  is E2034 / E2035 with more arguments than parameters or fewer than the
+  ones with no default - only when every argument a parameter takes surely
+  converts to it (dcc's E2010 comes first) and the receiver's type is sure.
+  Not judged: a generic or varargs routine, an open-array parameter, an
+  untyped or helper receiver, a call under an unopened `with`, a bare name
+  in an expression (`I := F`), a procedural value or event, a default array
+  property's call.
 
 ### 6.2.6 Open array & `array of const` parameters
 - `P(1..3)` is no range for dcc: the constant `1` is E2192 at the `..`,

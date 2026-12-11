@@ -23450,6 +23450,26 @@ constructor TB.Create; begin end;
 end.
 == u.pas(3) F2613 Unit 'MissingU' not found.
 
+### c12_inherited_too_many_args
+@@ p.dpr
+program prg;
+type
+  TB = class
+    procedure P(A: Integer);
+  end;
+  TD = class(TB)
+    procedure P(A: Integer);
+  end;
+procedure TB.P(A: Integer); begin end;
+procedure TD.P(A: Integer);
+begin
+  inherited P(A, 2);
+end;
+
+begin
+end.
+== p.dpr(12) E2034 Too many actual parameters
+
 ### c13_event_param_list_differs
 @@ p.dpr
 program prg;

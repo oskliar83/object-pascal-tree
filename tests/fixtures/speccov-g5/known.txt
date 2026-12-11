@@ -323,26 +323,6 @@ begin
 end.
 =~ p.dpr(11) E2096 Method identifier expected
 
-### c12_inherited_too_many_args
-@@ p.dpr
-program prg;
-type
-  TB = class
-    procedure P(A: Integer);
-  end;
-  TD = class(TB)
-    procedure P(A: Integer);
-  end;
-procedure TB.P(A: Integer); begin end;
-procedure TD.P(A: Integer);
-begin
-  inherited P(A, 2);
-end;
-
-begin
-end.
-=~ p.dpr(12) E2034 Too many actual parameters
-
 ### c12_abstract_final
 @@ p.dpr
 program prg;
