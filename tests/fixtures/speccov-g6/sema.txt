@@ -19,11 +19,11 @@ class procedure TA.C4; begin Self.I; end;
 class function TA.C5: Integer; begin Result := F + 1; end;
 begin
 end.
-=~ P.dpr(13) E2124 Instance member 'F' inaccessible here
+== P.dpr(13) E2124 Instance member 'F' inaccessible here
 =~ P.dpr(14) E2124 Instance member 'F' inaccessible here
 =~ P.dpr(15) E2076 This form of method call only allowed for class methods or constructor
 =~ P.dpr(16) E2076 This form of method call only allowed for class methods or constructor
-=~ P.dpr(17) E2124 Instance member 'F' inaccessible here
+== P.dpr(17) E2124 Instance member 'F' inaccessible here
 
 ### s1511_recordclassmethod
 @@ P.dpr
@@ -2698,7 +2698,7 @@ var
   C: TG<>;
 begin
 end.
-=~ P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
+== P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
 =~ P.dpr(6) E2003 Undeclared identifier: 'TG'
 =~ P.dpr(7) E2007 Constant or type identifier expected
 !! P.dpr(7) E2029
@@ -2711,7 +2711,7 @@ type
 var A: TPlain<Integer>;
 begin
 end.
-=~ P.dpr(4) E2003 Undeclared identifier: 'TPlain<>'
+== P.dpr(4) E2003 Undeclared identifier: 'TPlain<>'
 
 ### s1611_generic_empty_params
 @@ P.dpr
@@ -2743,7 +2743,7 @@ type
 var A: TFoo; B: TFoo<Integer>; C: TFoo<Integer, string>; D: TFoo<Integer, string, Byte>;
 begin
 end.
-=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo<,,>'
+== P.dpr(6) E2003 Undeclared identifier: 'TFoo<,,>'
 
 ### s1612_arity_same_name_same_arity
 @@ P.dpr

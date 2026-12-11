@@ -12719,6 +12719,9 @@ begin
       (DiagSites(LM, 'E2003') = '48:13') and
       // the attribute classes' constructors have no bodies here (E2065)
       (Length(LM.Diags) - DiagCount(LM, 'E2065') = 21));
+    // ...ten E2065 rows, one per constructor, as dcc says them (6.1.2).
+    Ok('attrctor: the constructors without a body are E2065 once each',
+      DiagCount(LM, 'E2065') = 10);
     // The constructor the attribute calls: the own unit's, by its overload.
     LBound := False;
     for var LPair in LM.CallTargetX do

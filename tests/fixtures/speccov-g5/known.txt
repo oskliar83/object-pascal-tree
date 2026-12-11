@@ -167,23 +167,6 @@ begin
 end.
 =~ p.dpr(12) E2007 Constant or type identifier expected
 
-### c11_self_class_method_instance_member
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    class procedure CM;
-  end;
-class procedure TA.CM;
-begin
-  FX := 1;
-end;
-
-begin
-end.
-=~ p.dpr(9) E2124 Instance member 'FX' inaccessible here
-
 ### c11_self_static_method
 @@ p.dpr
 program prg;

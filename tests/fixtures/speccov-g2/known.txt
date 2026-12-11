@@ -464,24 +464,6 @@ end.
 == M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
 =~ M.dpr(3) E2029 Type expected but 'BEGIN' found
 
-### c3_var_type_not_type rtl
-@@ M.dpr
-program M;
-const K = 5;
-var A: K;
-begin
-end.
-=~ M.dpr(3) E2029 '..' expected but ';' found
-
-### c3_var_type_is_var rtl
-@@ M.dpr
-program M;
-var X: Integer; A: X;
-begin
-end.
-=~ M.dpr(2) E2007 Constant or type identifier expected
-!! M.dpr(2) H2164
-
 ### c3_var_init_multi_names rtl
 @@ M.dpr
 program M;
@@ -512,14 +494,6 @@ var O: TObject = nil;
 begin
 end.
 =~ M.dpr(3) E2026 Constant expression expected
-
-### c3_inline_no_type_no_init rtl
-@@ M.dpr
-program M;
-begin
-  var I;
-end.
-=~ M.dpr(3) E2029 ':' expected but ';' found
 
 ### c3_inline_infer_proc rtl
 @@ M.dpr
@@ -597,16 +571,6 @@ end.
 =~ M.dpr(6) E2029 'END' expected but end of file found
 !! M.dpr(4) E2029
 !! M.dpr(5) E2029
-
-### c3_inline_var_name_is_var_type rtl
-@@ M.dpr
-program M;
-begin
-  var T := 5;
-  var T2: T;
-end.
-=~ M.dpr(4) E2622 Type identifier expected
-!! M.dpr(3) H2077
 
 ### c3_inline_init_overload_ambiguous rtl
 @@ M.dpr
@@ -853,15 +817,6 @@ end.
 =~ M.dpr(6) E2029 'END' expected but end of file found
 !! M.dpr(4) E2029
 !! M.dpr(5) E2029
-
-### c3_const_as_type rtl
-@@ M.dpr
-program M;
-const A = 5;
-var X: A;
-begin
-end.
-=~ M.dpr(3) E2029 '..' expected but ';' found
 
 ### c3_rs_typed rtl
 @@ M.dpr
@@ -1458,21 +1413,6 @@ begin
   S := Integer('a');
 end.
 =~ M.dpr(5) E2089 Invalid typecast
-
-### c4_cast_function_call_not_cast rtl
-@@ M.dpr
-program M;
-function F(X: Integer): Integer; begin Result := X; end;
-var I: Integer;
-begin
-  I := F(5);
-  I := F(5, 6);
-  I := F();
-  I := F;
-end.
-== M.dpr(6) E2034 Too many actual parameters
-== M.dpr(7) E2035 Not enough actual parameters
-=~ M.dpr(8) E2035 Not enough actual parameters
 
 ### c4_is_not_op_double rtl
 @@ M.dpr

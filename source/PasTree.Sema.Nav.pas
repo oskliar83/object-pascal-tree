@@ -2082,6 +2082,12 @@ begin
     if (LM.RefMap[LNode] = NIL_SYM) and not LM.ExtRefMap.ContainsKey(LNode) then
     begin
       LQUid := FProj.QualifierUnitAt(AMid, LNode, LMatchNode);
+      // An UNRESOLVED trailing member (`ErrOther.Nope`) has no binding
+      // either, and the climb finds the qualifier before it: the token past
+      // the qualifier keeps its own span (an E2003 underlined `Nope`, not
+      // the unit name before it).
+      if (LQUid >= 0) and (LVis > LM.Tree.Nodes[LMatchNode].LastToken) then
+        LQUid := -1;
       if LQUid >= 0 then
       begin
         LSpanFirstVis := LM.Tree.NodeLeftmostVis(LMatchNode);

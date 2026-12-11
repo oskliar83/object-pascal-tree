@@ -551,16 +551,6 @@ begin
 end.
 =~ p01_typed_34.dpr(5) E2010 Incompatible types: 'Double' and 'Pointer'
 
-### p01_typed_86
-@@ p01_typed_86.dpr
-program p01_typed_86;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  Po := AllocMem;
-end.
-=~ p01_typed_86.dpr(5) E2035 Not enough actual parameters
-
 ### p01b_ptr_math_35
 @@ p01b_ptr_math_35.dpr
 program p01b_ptr_math_35;
@@ -1124,40 +1114,6 @@ begin
 end.
 =~ r05_methods_10.dpr(29) E2035 Not enough actual parameters
 
-### r05_methods_12
-@@ r05_methods_12.dpr
-program r05_methods_12;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  R := TR.Make;
-end.
-=~ r05_methods_12.dpr(29) E2035 Not enough actual parameters
-
 ### r05_methods_26
 @@ r05_methods_26.dpr
 program r05_methods_26;
@@ -1260,15 +1216,6 @@ procedure TR.P; begin end;
 begin
 end.
 =~ r05l_method_errors.dpr(4) E2004 Identifier redeclared: 'TR.P'
-
-### r05q_static_self
-@@ r05q_static_self.dpr
-program r05q_static_self;
-type TR = record X: Integer; class function F: Integer; static; end;
-class function TR.F: Integer; begin Result := X; end;
-begin
-end.
-=~ r05q_static_self.dpr(3) E2124 Instance member 'X' inaccessible here
 
 ### r05r_static_self
 @@ r05r_static_self.dpr

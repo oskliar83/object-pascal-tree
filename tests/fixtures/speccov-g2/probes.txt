@@ -13547,3 +13547,61 @@ begin
 end.
 == M.dpr(5) E2008 Incompatible types
 == M.dpr(6) E2029 '(' expected but ';' found
+
+### c3_var_type_not_type rtl
+@@ M.dpr
+program M;
+const K = 5;
+var A: K;
+begin
+end.
+== M.dpr(3) E2029 '..' expected but ';' found
+
+### c3_var_type_is_var rtl
+@@ M.dpr
+program M;
+var X: Integer; A: X;
+begin
+end.
+== M.dpr(2) E2007 Constant or type identifier expected
+
+### c3_inline_no_type_no_init rtl
+@@ M.dpr
+program M;
+begin
+  var I;
+end.
+== M.dpr(3) E2029 ':' expected but ';' found
+
+### c3_const_as_type rtl
+@@ M.dpr
+program M;
+const A = 5;
+var X: A;
+begin
+end.
+== M.dpr(3) E2029 '..' expected but ';' found
+
+### c4_cast_function_call_not_cast rtl
+@@ M.dpr
+program M;
+function F(X: Integer): Integer; begin Result := X; end;
+var I: Integer;
+begin
+  I := F(5);
+  I := F(5, 6);
+  I := F();
+  I := F;
+end.
+== M.dpr(6) E2034 Too many actual parameters
+== M.dpr(7) E2035 Not enough actual parameters
+== M.dpr(8) E2035 Not enough actual parameters
+
+### c3_inline_var_name_is_var_type rtl
+@@ M.dpr
+program M;
+begin
+  var T := 5;
+  var T2: T;
+end.
+== M.dpr(4) E2622 Type identifier expected

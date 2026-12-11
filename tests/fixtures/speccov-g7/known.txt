@@ -4,6 +4,24 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
+### z_program_two_semis codes=E2029 rtl |,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure P;
+begin
+029 |=
+end;
+begin
+end.
+
+== p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
+=~ p.dpr(10) E2029 Expression expected but 'END' found
+
 ### o_no_colon_type codes=E2029 rtl
 @@ p.dpr
 program pg;
@@ -1441,54 +1459,6 @@ end.
 =~ p.dpr(3) E2003 Undeclared identifier: 'NoSuchConst'
 =~ p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
 
-### z_const_noeq codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-const A = 1;
-procedure PP; begin const B; end;
-begin
-end.
-
-=~ p.dpr(8) E2029 '=' expected but ';' found
-
-### z_const_noeq2 codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-procedure PP; begin try const B; finally end; end;
-begin
-end.
-
-=~ p.dpr(7) E2029 '=' expected but ';' found
-
-### z_program_two_semis codes=E2029 rtl |,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065
-@@ p.dpr
-program pg;
-type
-  TA = class(TCustomAttribute) end;
-  TB = class(TCustomAttribute) end;
-  TRect2 = record X: Integer; end;
-var G, I: Integer;
-procedure P;
-begin
-029 |=
-end;
-begin
-end.
-
-== p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
-=~ p.dpr(10) E2029 Expression expected but 'END' found
-!! p.dpr(9) (syntax)
-
 ### z_attr_colon_align codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
 @@ p.dpr
 program pg;
@@ -1522,7 +1492,6 @@ end.
 
 == p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
 =~ p.dpr(10) E2029 Expression expected but 'END' found
-!! p.dpr(9) (syntax)
 
 ### z_dup_semi_after_impl_end codes=E2029 rtl |,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065
 @@ p.dpr
@@ -1542,7 +1511,6 @@ end.
 
 == p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
 =~ p.dpr(10) E2029 Expression expected but 'END' found
-!! p.dpr(9) (syntax)
 
 ### var_2 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
 @@ p.dpr

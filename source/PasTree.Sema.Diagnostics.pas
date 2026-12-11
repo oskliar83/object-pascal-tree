@@ -341,6 +341,7 @@ const
     'could not be analyzed: %s)';
   SE2034_TooManyActualParams  = 'E2034 Too many actual parameters';
   SE2035_NotEnoughActualParams = 'E2035 Not enough actual parameters';
+  SE2066_MissingOperatorOrSemicolon = 'E2066 Missing operator or semicolon';
   SE2026_ConstantExpected = 'E2026 Constant expression expected';
   // Constant folding and case labels (4.2.1, 5.3.2; dcc64 37.0 wording).
   SE2098_DivisionByZero = 'E2098 Division by zero';

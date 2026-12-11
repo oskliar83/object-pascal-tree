@@ -886,13 +886,13 @@ const
      Source: 'const K: TArr<Integer>= nil;';
      Expected: 'Block(InlineConst#init(Ident''K''#name TypeArgs(' +
        'Ident''TArr'' Ident''Integer'') NilLit))'; ExpectDiags: 0),
-    // Invalid (dcc: E2029) and taken without a diagnostic, as the author
-    // types it: the names still say what they are - read by position, Y
+    // Invalid: dcc's `E2029 ':' expected but ';' found` at the `;`, the one
+    // row (3.1.3); the names still say what they are - read by position, Y
     // would be the initializer of `var X := Y`.
     (Section: '3.1.3'; Name: 'F19 recovery: names with neither type nor value';
      Source: 'var X, Y;';
      Expected: 'Block(InlineVar(Ident''X''#name Ident''Y''#name))';
-     ExpectDiags: 0),
+     ExpectDiags: 1),
 
     // ---- F2, F11 (the parser-fidelity plan): a directive is a node. An
     // anonymous method's before its body; an inline var's or const's
@@ -1008,7 +1008,9 @@ const
      Source: 'type S ='#10'procedure P;';
      Expected: 'TypeSec(TypeDecl(Ident''S'' Error)) ' +
        'Routine''procedure''(Ident''P''#name)';
-     ExpectDiags: 2),
+     // One row at the `procedure`, as dcc's one (its E2070 there): the
+     // `;` expected at the same position is not said again.
+     ExpectDiags: 1),
     (Section: '6.6.1'; Name: 'recovery: a real procedural type still parses';
      Source: 'type S = procedure stdcall;';
      Expected: 'TypeSec(TypeDecl(Ident''S'' ProcType(Directive''stdcall'')))';
@@ -4383,7 +4385,7 @@ begin
       'end.'#13#10,
       'Unit(Ident''U'' InterfaceSec(ConstSec''const''(ConstDecl(' +
       'Ident''C'' Error))) ImplementationSec(Routine''procedure''(' +
-      'Ident''P''#name RoutineBody(Block))))', 2),
+      'Ident''P''#name RoutineBody(Block))))', 1),   // dcc's one E2029
     StrayEndCase('B14 A1-02: ...and a routine''s begin',
       'unit U;'#13#10'interface'#13#10'implementation'#13#10 +
       'procedure P;'#13#10'var V: Integer ='#13#10'begin'#13#10 +
@@ -4392,7 +4394,7 @@ begin
       'ImplementationSec(Routine''procedure''(Ident''P''#name ' +
       'RoutineBody(VarSec''var''(VarDecl(Ident''V''#name ' +
       'Ident''Integer'' Error)) Block(Assign(Ident''V'' ' +
-      'IntLit''1''))))))', 2),
+      'IntLit''1''))))))', 1),   // one row at the `begin`, as dcc's E2195
     StrayEndCase('B14 A1-02: ...and the block''s end',
       'unit U;'#13#10'interface'#13#10'implementation'#13#10 +
       'procedure P;'#13#10'begin'#13#10'  X :='#13#10'end;'#13#10 +

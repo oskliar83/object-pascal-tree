@@ -7864,3 +7864,13 @@ end.
 == p07b_file_decls.dpr(20) E2155 Type 'AnsiString' needs finalization - not allowed in file type
 == p07b_file_decls.dpr(25) E2002 File type not allowed here
 == p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type
+
+### p01_typed_86
+@@ p01_typed_86.dpr
+program p01_typed_86;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  Po := AllocMem;
+end.
+== p01_typed_86.dpr(5) E2035 Not enough actual parameters

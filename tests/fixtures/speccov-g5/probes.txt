@@ -23752,3 +23752,20 @@ begin
 end.
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.F'
+
+### c11_self_class_method_instance_member
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    class procedure CM;
+  end;
+class procedure TA.CM;
+begin
+  FX := 1;
+end;
+
+begin
+end.
+== p.dpr(9) E2124 Instance member 'FX' inaccessible here
