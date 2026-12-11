@@ -51918,6 +51918,359 @@ var
       unreadable ancestry, a generic or varargs routine, a constructor named
       bare in a method (E2382) and a call in an unopened `with` stay silent.
       dcc64 37.0, 2026-11-26 (local/sa10-2026-11/probes/b B1-B3). }
+    { A name that reads only as the head of a call, written where a value
+      is read: a type that is no class or interface (04 sec. 4.10, a cast
+      with no argument) or an intrinsic that takes one (4.11,
+      PasIntrinsicNeedsParens). dcc parses either as a call and stops at the
+      token after the name: `E2029 '(' expected but X found` there, X as
+      dcc quotes it - in a value (`I := T`, `T = T`, `(T)`, `T + 1`), on
+      the left of `:=`, as a statement, a condition, a `with` target, a
+      constant's or a variable's initializer, under `@` and as an argument
+      (`P(T)`, `Ord(T)`, `Length(T)`). Not a type as an argument of
+      SizeOf / TypeInfo / TypeHandle / Default / High / Low / GetTypeKind /
+      IsManagedType / HasWeakRef / NameOf / TypeOf, nor anything as
+      NameOf's; not the right side of `is` / `as` (E2015), nor a type
+      assigned to a `type of` variable (15.2.2) - an assignment target of
+      an unknown type keeps quiet too. One row a statement: dcc reads on as
+      a cast, and what follows is its recovery. dcc64 37.0, 2026-12-11. }
+    var
+      LParenStmt: Integer;   // CheckNeedsParens' last row's statement
+
+    procedure EmitNeedsParens(N: Integer);
+    var
+      LTok, LStmt: Integer;
+    begin
+      LTok := LM.Tree.Nodes[N].LastToken + 1;
+      if (LTok <= 0) or (LTok > High(LM.Tree.Source.Visible)) then
+        Exit;
+      LStmt := N;
+      while (LStmt <> NIL_NODE) and not (LM.Tree.Nodes[LStmt].Kind in
+            [nkAssign, nkExprStmt, nkIfStmt, nkWhileStmt, nkRepeatStmt,
+             nkWithStmt, nkCaseStmt, nkForStmt, nkForInStmt, nkConstDecl,
+             nkVarDecl, nkInlineVar, nkInlineConst, nkRaiseStmt, nkAttribute]) do
+        LStmt := LM.Tree.Nodes[LStmt].Parent;
+      if (LStmt <> NIL_NODE) and (LM.Tree.Nodes[LStmt].Kind = nkAttribute) then
+        Exit;   // an attribute's argument: a constructor's (19.3)
+      if (LStmt <> NIL_NODE) and (LStmt = LParenStmt) then
+        Exit;
+      LParenStmt := LStmt;
+      EmitAtToken(LM, N, LTok, 'E2029', Format(SE2029_Expected,
+        ['''(''', DccTokenText(LM, LTok)]));
+    end;
+
+    // 1: NameOf (any name); 2: an intrinsic that takes a type and reads a
+    // designator; 3: New / Dispose (a type, or a pointer and a constructor);
+    // 0: none of these.
+    function TypeArgIntrinsic(const ANameLower: string): Integer;
+    begin
+      if ANameLower = 'nameof' then
+        Result := 1
+      else if (ANameLower = 'sizeof') or (ANameLower = 'typeinfo') or
+         (ANameLower = 'typehandle') or (ANameLower = 'default') or
+         (ANameLower = 'high') or (ANameLower = 'low') or
+         (ANameLower = 'gettypekind') or (ANameLower = 'ismanagedtype') or
+         (ANameLower = 'hasweakref') or (ANameLower = 'typeof') then
+        Result := 2
+      else if (ANameLower = 'new') or (ANameLower = 'dispose') then
+        Result := 3   // a pointer type in the function form
+      else
+        Result := 0;
+    end;
+
+    procedure CheckNeedsParens(N: Integer);
+    var
+      LKid, LCtx, LMid, LSym, LCallee, LCMid, LCSym: Integer;
+      LIntr: Boolean;
+      LX: TSemaXType;
+    begin
+      LKid := N;
+      LCtx := LM.Tree.Nodes[N].Parent;
+      while (LCtx <> NIL_NODE) and (LM.Tree.Nodes[LCtx].Kind = nkParen) do
+      begin
+        LKid := LCtx;
+        LCtx := LM.Tree.Nodes[LCtx].Parent;
+      end;
+      if LCtx = NIL_NODE then
+        Exit;
+      // the position first: no lookup for a name in any other
+      case LM.Tree.Nodes[LCtx].Kind of
+        nkAssign, nkBinaryOp, nkUnaryOp, nkExprStmt:
+          ;
+        nkIfStmt, nkWhileStmt:
+          if LM.Tree.Nodes[LCtx].FirstChild <> LKid then
+            Exit;
+        nkWithStmt:
+          if LM.Tree.Nodes[LKid].NextSibling = NIL_NODE then
+            Exit;   // the body
+        nkCall:
+          if LM.Tree.Nodes[LCtx].FirstChild = LKid then
+            Exit;   // the head: a call or a cast
+        nkConstDecl, nkVarDecl:
+          if (LM.Tree.Nodes[LKid].FirstToken <= 0) or
+             (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LKid].FirstToken - 1) <>
+              tkEqual) then
+            Exit;   // the name or the type, not the initializer
+      else
+        Exit;
+      end;
+      if not TargetSym(N, LMid, LSym) then
+        Exit;
+      case FModels[LMid].Symbols[LSym].Kind of
+        skRoutine:
+          begin
+            if not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) or
+               not PasIntrinsicNeedsParens(
+                 FModels[LMid].Symbols[LSym].NameLower) then
+              Exit;
+            LIntr := True;
+          end;
+        skType, skBuiltinType:
+          begin
+            LX := XPlain(LMid, LSym);
+            if not (XCatOf(CanonTypeX(LX)) in [tcInteger, tcFloat, tcBoolean,
+                tcChar, tcString, tcPointer, tcEnum, tcSet, tcArray, tcRecord,
+                tcClassOf, tcVariant, tcFile]) then
+              Exit;
+            LIntr := False;
+          end;
+      else
+        Exit;
+      end;
+      case LM.Tree.Nodes[LCtx].Kind of
+        nkBinaryOp:
+          if (LKid <> LM.Tree.Nodes[LCtx].FirstChild) and
+             (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCtx].Aux) in
+              [tkIs, tkAs]) then
+            Exit;
+        nkAssign:
+          if not LIntr and (LKid <> LM.Tree.Nodes[LCtx].FirstChild) then
+          begin
+            LX := GetX(LM.Tree.Nodes[LCtx].FirstChild);
+            if not XValid(LX) or (XCatOf(CanonTypeX(LX)) in
+                [tcUnknown, tcClassOf]) then
+              Exit;
+          end;
+        nkCall:
+          begin
+            LCallee := LM.Tree.Nodes[LCtx].FirstChild;
+            if not TargetSym(LCallee, LCMid, LCSym) then
+              Exit;
+            if FModels[LCMid].Symbols[LCSym].Kind in [skType, skBuiltinType]
+            then
+              Exit;   // an argument of a cast: the cast's own verdicts
+            if sfBuiltin in FModels[LCMid].Symbols[LCSym].Flags then
+              case TypeArgIntrinsic(FModels[LCMid].Symbols[LCSym].NameLower) of
+                1:
+                  Exit;
+                2, 3:
+                  if not LIntr then
+                    Exit;
+              end;
+          end;
+      end;
+      if not LIntr and (LM.Tree.Nodes[LCtx].Kind in [nkBinaryOp, nkUnaryOp])
+      then
+      begin
+        // inside an argument of an intrinsic that reads a type: its own
+        // verdict (`SizeOf(Integer + 1)`, CheckCallShape)
+        LKid := LCtx;
+        LCtx := LM.Tree.Nodes[LCtx].Parent;
+        while (LCtx <> NIL_NODE) and (LM.Tree.Nodes[LCtx].Kind in
+              [nkBinaryOp, nkUnaryOp, nkParen]) do
+        begin
+          LKid := LCtx;
+          LCtx := LM.Tree.Nodes[LCtx].Parent;
+        end;
+        if (LCtx <> NIL_NODE) and (LM.Tree.Nodes[LCtx].Kind = nkCall) and
+           (LM.Tree.Nodes[LCtx].FirstChild <> LKid) and
+           TargetSym(LM.Tree.Nodes[LCtx].FirstChild, LCMid, LCSym) and
+           (sfBuiltin in FModels[LCMid].Symbols[LCSym].Flags) and
+           (TypeArgIntrinsic(FModels[LCMid].Symbols[LCSym].NameLower) > 0) then
+          Exit;
+      end;
+      if InUntypedWith(N) or not NameBindingSure(AId, N) or
+         not LIntr and not TypeVerdictSureX(XPlain(LMid, LSym)) then
+        Exit;
+      EmitNeedsParens(N);
+    end;
+
+    { The parenthesised part of a cast or an intrinsic, as dcc parses it
+      (04 sec. 4.10, 4.11; dcc64 37.0, 2026-12-11) - each `E2029` at the
+      token it stands at:
+      - a cast takes one argument: `T()` is `Expression expected but ')'
+        found`, `T(A, B)` `')' expected but ',' found` at the comma;
+      - an intrinsic takes at most PasIntrinsicMaxArgs, SetLength one more
+        than its array's dimensions (a string one): the comma after the
+        last is `')' expected but ',' found`;
+      - one that takes a type (TypeArgIntrinsic) reads a designator: an
+        operator after it is `')' expected but 'op' found` (`SizeOf(I +
+        1)`, `NameOf(A and B)`) - not after a parenthesis or a prefix
+        operator (`SizeOf((I + 1))`, `SizeOf(-I)`: another verdict, or
+        none).
+      Never inside an attribute: its arguments are a constructor's. }
+    procedure EmitCallShape(N, ATok: Integer; const AExpected: string);
+    var
+      LUp: Integer;
+    begin
+      LUp := N;
+      while LUp <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LUp].Kind = nkAttribute then
+          Exit;
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      end;
+      EmitAtToken(LM, N, ATok, 'E2029', Format(SE2029_Expected,
+        [AExpected, DccTokenText(LM, ATok)]));
+    end;
+
+    // The dynamic dimensions of the dynamic array type AX (canonical): its
+    // element's, nested, written in place or named; -1 where an element
+    // cannot be followed.
+    function DynArrayDims(AX: TSemaXType): Integer;
+    var
+      LElem: TSemaXType;
+      LDef, LNode, LCount, LKid, LSym, LDepth: Integer;
+      LDM: TPasSemaModel;
+    begin
+      Result := 0;
+      for LDepth := 1 to 64 do
+      begin
+        if not IsDynArrayTypeX(AX) then
+          Exit;
+        Inc(Result);
+        LElem := ArrayElemX(AX);
+        if XValid(LElem) then
+        begin
+          AX := CanonTypeX(LElem);
+          Continue;
+        end;
+        // an element written in place: its nodes
+        LDM := FModels[AX.UnitId];
+        LDef := TypeDefNodeOf(AX.UnitId, AX.Sym);
+        if (LDef = NIL_NODE) or (LDM.Tree.Nodes[LDef].Kind <> nkArrayType) then
+          Exit(-1);
+        LNode := LDM.Tree.Nodes[LDef].FirstChild;
+        while (LNode <> NIL_NODE) and
+              (LDM.Tree.Nodes[LNode].Kind = nkArrayType) do
+        begin
+          LCount := 0;
+          LKid := LDM.Tree.Nodes[LNode].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            Inc(LCount);
+            LKid := LDM.Tree.Nodes[LKid].NextSibling;
+          end;
+          if (LDM.Tree.Nodes[LNode].Aux = 1) or (LCount <> 1) then
+            Exit;   // static, or of const: no dimension of SetLength's
+          Inc(Result);
+          LNode := LDM.Tree.Nodes[LNode].FirstChild;
+        end;
+        if (LNode = NIL_NODE) or (LDM.Tree.Nodes[LNode].Kind <> nkIdent) or
+           (LNode > High(LDM.RefMap)) then
+          Exit(-1);
+        LSym := LDM.RefMap[LNode];
+        if LSym = NIL_SYM then
+          Exit(-1);
+        AX := CanonTypeX(XPlain(AX.UnitId, LSym));
+      end;
+      Result := -1;
+    end;
+
+    procedure CheckCallShape(N: Integer);
+    var
+      LHead, LMid, LSym, LArg, LCount, LMax, LTok, LKind: Integer;
+      LCast: Boolean;
+      LX: TSemaXType;
+    begin
+      LHead := LM.Tree.Nodes[N].FirstChild;
+      if (LHead = NIL_NODE) or
+         not (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) or
+         not TargetSym(LHead, LMid, LSym) then
+        Exit;
+      LKind := 0;
+      case FModels[LMid].Symbols[LSym].Kind of
+        skType, skBuiltinType:
+          begin
+            LCast := True;
+            LMax := 1;
+          end;
+        skRoutine:
+          begin
+            if not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
+              Exit;
+            LCast := False;
+            LMax := PasIntrinsicMaxArgs(FModels[LMid].Symbols[LSym].NameLower);
+            LKind := TypeArgIntrinsic(FModels[LMid].Symbols[LSym].NameLower);
+            if (LMax < 0) and
+               (FModels[LMid].Symbols[LSym].NameLower = 'setlength') then
+            begin
+              LArg := LM.Tree.Nodes[LHead].NextSibling;
+              if LArg = NIL_NODE then
+                Exit;
+              LX := CanonTypeX(GetX(LArg));
+              if XCatOf(LX) = tcString then
+                LMax := 2
+              else if IsDynArrayTypeX(LX) and TypeVerdictSureX(LX) then
+              begin
+                LMax := DynArrayDims(LX);
+                if LMax > 0 then
+                  Inc(LMax);
+              end;
+            end;
+          end;
+      else
+        Exit;
+      end;
+      LArg := LM.Tree.Nodes[LHead].NextSibling;
+      LCount := 0;
+      while LArg <> NIL_NODE do
+      begin
+        Inc(LCount);
+        if LCount = LMax then
+          Break;
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      end;
+      if LCast and (LCount = 0) then
+      begin
+        LTok := LM.Tree.Nodes[LHead].LastToken + 2;
+        if (LTok <= High(LM.Tree.Source.Visible)) and
+           (LM.Tree.Source.VisibleKind(LTok - 1) = tkLParen) and
+           (LM.Tree.Source.VisibleKind(LTok) = tkRParen) and
+           (LM.Tree.Nodes[N].LastToken = LTok) and
+           NameBindingSure(AId, LHead) and not InUntypedWith(N) then
+          EmitCallShape(N, LTok, 'Expression');
+        Exit;
+      end;
+      if (LMax > 0) and (LCount = LMax) and (LArg <> NIL_NODE) and
+         (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) then
+      begin
+        LTok := LM.Tree.Nodes[LArg].LastToken + 1;
+        if (LTok <= High(LM.Tree.Source.Visible)) and
+           (LM.Tree.Source.VisibleKind(LTok) = tkComma) and
+           NameBindingSure(AId, LHead) and not InUntypedWith(N) then
+          EmitCallShape(N, LTok, ''')''');
+        Exit;
+      end;
+      if not (LKind in [1, 2]) then
+        Exit;
+      // a designator, then an operator
+      LArg := LM.Tree.Nodes[LHead].NextSibling;
+      if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].Kind <> nkBinaryOp) then
+        Exit;
+      while LM.Tree.Nodes[LArg].Kind = nkBinaryOp do
+      begin
+        LArg := LM.Tree.Nodes[LArg].FirstChild;
+        if LArg = NIL_NODE then
+          Exit;
+      end;
+      if LM.Tree.Nodes[LArg].Kind in [nkUnaryOp, nkParen] then
+        Exit;
+      LTok := LM.Tree.Nodes[LArg].LastToken + 1;
+      if (LTok <= High(LM.Tree.Source.Visible)) and
+         NameBindingSure(AId, LHead) and not InUntypedWith(N) then
+        EmitCallShape(N, LTok, ''')''');
+    end;
+
     procedure CheckBareCall(N: Integer);
     var
       LExpr, LHead, LMid, LSym, LScope, LCand, LDef, LMs, LHm, LHs: Integer;
@@ -56548,6 +56901,7 @@ var
     LStrRecMemo := nil;
     LStrClsVals := nil;
     LStrClsCount := 0;
+    LParenStmt := NIL_NODE;
     // The attributes dcc drops (W1074 / W1025): it reads nothing inside them
     // (spec 19.3.7), so no check below runs over their nodes - `[MaxInt + 1]`
     // is no E2099, `[Zork(1 div 0)]` no E2098. By token range: the walk asks
@@ -56616,6 +56970,7 @@ var
           begin
             CheckWriteOnlyRead(N);
             CheckNestedToRef(N);
+            CheckNeedsParens(N);
           end;
         nkBinaryOp:
           begin
@@ -56647,6 +57002,7 @@ var
             CheckVarArgs(N);
             CheckSetLengthOpen(N);
             CheckIntrinsicArgs(N);
+            CheckCallShape(N);
             CheckExitValue(N);
             if LStrWarn then
               StrCheckCall(N);

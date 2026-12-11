@@ -4009,3 +4009,67 @@ begin
   Inc(D);
 end.
 == a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
+
+### a02_multi_24
+@@ a02_multi_24.dpr
+program a02_multi_24;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  I := Length(A, 1);
+end.
+== a02_multi_24.dpr(6) E2029 ')' expected but ',' found
+
+### a02_multi_27
+@@ a02_multi_27.dpr
+program a02_multi_27;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  I := High(A, 2);
+end.
+== a02_multi_27.dpr(6) E2029 ')' expected but ',' found
+
+### a03_dyn_02
+@@ a03_dyn_02.dpr
+program a03_dyn_02;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  SetLength(D, 5, 6);
+end.
+== a03_dyn_02.dpr(5) E2029 ')' expected but ',' found
+
+### a03_dyn_44
+@@ a03_dyn_44.dpr
+program a03_dyn_44;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  I := Length(DD, 1);
+end.
+== a03_dyn_44.dpr(5) E2029 ')' expected but ',' found
+
+### a05_arrays_of_arrays_09
+@@ a05_arrays_of_arrays_09.dpr
+program a05_arrays_of_arrays_09;
+type TM = array[0..1] of array of Integer; TN = array of array[0..1] of Integer;
+  TP = array[0..1] of ^Integer; TQ = array of PInteger; TR = array of TArray<Integer>;
+  TSet = array of set of Byte; TRec = array of record X: Integer; end;
+var M: TM; N: TN; P: TP; Q: TQ; R: TR; I: Integer; Z: TSet; Y: TRec;
+begin
+  SetLength(N, 3, 3);
+end.
+== a05_arrays_of_arrays_09.dpr(7) E2029 ')' expected but ',' found
+
+### a10_misc_stmts_32
+@@ a10_misc_stmts_32.dpr
+program a10_misc_stmts_32;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  Swap(A[0], A[1]);
+end.
+== a10_misc_stmts_32.dpr(5) E2029 ')' expected but ',' found

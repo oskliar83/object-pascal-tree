@@ -4192,3 +4192,13 @@ begin
   B := C.IsLetter(1);
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
+
+### s24_str_fn_17
+@@ s24_str_fn_17.dpr
+program s24_str_fn_17;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Concat;
+end.
+== s24_str_fn_17.dpr(5) E2029 '(' expected but ';' found

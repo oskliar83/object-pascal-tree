@@ -6964,3 +6964,193 @@ begin
   Dispose(PRV, Done);
 end.
 == p04_dispose2_rec.dpr(13) E2019 Object type required
+
+### p02_untyped_63
+@@ p02_untyped_63.dpr
+program p02_untyped_63;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned;
+end.
+== p02_untyped_63.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_63.dpr(5) E2029 '(' expected but ';' found
+
+### p02_untyped_64
+@@ p02_untyped_64.dpr
+program p02_untyped_64;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  B := Assigned(P, Q);
+end.
+== p02_untyped_64.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_64.dpr(5) E2029 ')' expected but ',' found
+
+### p04_new_dispose_23
+@@ p04_new_dispose_23.dpr
+program p04_new_dispose_23;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New;
+end.
+== p04_new_dispose_23.dpr(6) E2029 '(' expected but ';' found
+=? p04_new_dispose_23.dpr(7) E2029 Identifier expected but 'END' found
+
+### p04_new_dispose_27
+@@ p04_new_dispose_27.dpr
+program p04_new_dispose_27;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  Dispose;
+end.
+== p04_new_dispose_27.dpr(6) E2029 '(' expected but ';' found
+
+### p04_new_dispose_31
+@@ p04_new_dispose_31.dpr
+program p04_new_dispose_31;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  P := New;
+end.
+== p04_new_dispose_31.dpr(6) E2029 '(' expected but ';' found
+=? p04_new_dispose_31.dpr(7) E2029 Identifier expected but 'END' found
+
+### p05_addr_50
+@@ p05_addr_50.dpr
+program p05_addr_50;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Pointer;
+end.
+== p05_addr_50.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_50.dpr(13) E2036 Variable required
+
+### p05_addr_51
+@@ p05_addr_51.dpr
+program p05_addr_51;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Integer;
+end.
+== p05_addr_51.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_51.dpr(13) E2036 Variable required
+
+### p05_addr_52
+@@ p05_addr_52.dpr
+program p05_addr_52;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @TR;
+end.
+== p05_addr_52.dpr(12) E2029 '(' expected but ';' found
+=? p05_addr_52.dpr(13) E2036 Variable required
+
+### p05_addr_57
+@@ p05_addr_57.dpr
+program p05_addr_57;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Length;
+end.
+== p05_addr_57.dpr(12) E2029 '(' expected but ';' found
+
+### p05_addr_58
+@@ p05_addr_58.dpr
+program p05_addr_58;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Inc;
+end.
+== p05_addr_58.dpr(12) E2029 '(' expected but ';' found
+
+### p05_addr_59
+@@ p05_addr_59.dpr
+program p05_addr_59;
+type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
+procedure TR.M; begin end;
+class procedure TR.CM; begin end;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure Pn(I: Integer); begin end;
+function Fn: Integer; begin Result := 0; end;
+var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
+const K = 5;
+begin
+  P := @Ord;
+end.
+== p05_addr_59.dpr(12) E2029 '(' expected but ';' found
+
+### p06_untyped_params_25
+@@ p06_untyped_params_25.dpr
+program p06_untyped_params_25;
+type TR = record X: Integer; end;
+var I: Integer; S: string; R: TR; A: array[0..2] of Integer; P: Pointer; D: array of Integer;
+procedure PV(var X); begin end;
+procedure PC(const X); begin end;
+procedure PO(out X); begin end;
+begin
+  PC(TR);
+end.
+== p06_untyped_params_25.dpr(8) E2029 '(' expected but ')' found
+=? p06_untyped_params_25.dpr(9) E2036 Variable required
+
+### p06_untyped_params_26
+@@ p06_untyped_params_26.dpr
+program p06_untyped_params_26;
+type TR = record X: Integer; end;
+var I: Integer; S: string; R: TR; A: array[0..2] of Integer; P: Pointer; D: array of Integer;
+procedure PV(var X); begin end;
+procedure PC(const X); begin end;
+procedure PO(out X); begin end;
+begin
+  PC(Integer);
+end.
+== p06_untyped_params_26.dpr(8) E2029 '(' expected but ')' found
+=? p06_untyped_params_26.dpr(9) E2036 Variable required

@@ -738,32 +738,6 @@ end;
 begin end.
 =~ c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'
 
-### c565_halt_two_args -H-
-@@ c565_halt_two_args.dpr
-program c565_halt_two_args;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  Halt(1, 2);
-end;
-begin end.
-=~ c565_halt_two_args.dpr(20) E2029 ')' expected but ',' found
-
 ### c565_halt_string -H-
 @@ c565_halt_string.dpr
 program c565_halt_string;
@@ -789,87 +763,6 @@ begin
 end;
 begin end.
 =~ c565_halt_string.dpr(20) E2008 Incompatible types
-
-### c571_record_type_name -H- first
-@@ c571_record_type_name.dpr
-program c571_record_type_name;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with TRec do X := 1;
-end;
-begin end.
-=~ c571_record_type_name.dpr(34) E2029 '(' expected but 'DO' found
-
-### c571_string_member -H-
-@@ c571_string_member.dpr
-program c571_string_member;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with S do Writeln(Length);
-end;
-begin end.
-== c571_string_member.dpr(34) E2018 Record, object or class type required
-=~ c571_string_member.dpr(34) E2029 '(' expected but ')' found
 
 ### c564_goto_out_managed_typed -H- rtl
 @@ c564_goto_out_managed_typed.dpr
