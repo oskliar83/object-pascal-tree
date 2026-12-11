@@ -863,7 +863,7 @@ begin
   O := C.Create('x');
 end.
 =~ P.dpr(10) E2035 Not enough actual parameters
-=~ P.dpr(11) E2034 Too many actual parameters
+== P.dpr(11) E2034 Too many actual parameters
 =~ P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
 
 ### s1522_typeof_ok

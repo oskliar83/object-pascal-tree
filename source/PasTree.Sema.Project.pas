@@ -3689,6 +3689,104 @@ var
   // Shared stateless comparer (interface-refcounted; see initialization).
   GInstanceComparer: IEqualityComparer<TSemaInstance>;
 
+{ What each argument slot of an intrinsic takes (spec 4.11.5): the kind of a
+  slot names the classes of types dcc refuses there with E2008 (CheckAssigns'
+  IntrinsicKindArgs reads them). ikNone: the slot is not judged. MinArgs:
+  fewer arguments than this are E2035 once the given ones passed (0: none
+  checked - too few is the parser's E2029 there). Sorted by Name: looked up
+  by binary search. }
+const
+  ikNone = 0; ikInt = 1; ikOrd = 2; ikNum = 3; ikRound = 4; ikBound = 5;
+  ikLen = 6; ikAssigned = 7; ikAnyFile = 8; ikText = 9; ikNonText = 10;
+  ikStrSrc = 12; ikStrVar = 13; ikConcat = 14;
+  ikStrNum = 15; ikStrDest = 16; ikValDest = 17; ikValCode = 18; ikBuf = 19;
+  ikSetVar = 20; ikSetElem = 21; ikIncTarget = 22; ikFillValue = 23;
+  ikLnFile = 24;
+
+type
+  TIntrinsicSlots = record
+    Name: string;
+    Slots: array[0..2] of Byte;
+    MinArgs: Byte;
+  end;
+
+const
+  CIntrinsicSlots: array[0..51] of TIntrinsicSlots = (
+    (Name: 'abs'; Slots: (ikNum, ikNone, ikNone); MinArgs: 0),
+    (Name: 'append'; Slots: (ikText, ikNone, ikNone); MinArgs: 0),
+    (Name: 'assign'; Slots: (ikAnyFile, ikStrSrc, ikNone); MinArgs: 2),
+    (Name: 'assigned'; Slots: (ikAssigned, ikNone, ikNone); MinArgs: 0),
+    (Name: 'assignfile'; Slots: (ikAnyFile, ikStrSrc, ikNone); MinArgs: 2),
+    (Name: 'blockread'; Slots: (ikNonText, ikNone, ikInt); MinArgs: 3),
+    (Name: 'blockwrite'; Slots: (ikNonText, ikNone, ikInt); MinArgs: 3),
+    (Name: 'chr'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'close'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'closefile'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'concat'; Slots: (ikConcat, ikNone, ikNone); MinArgs: 0),
+    (Name: 'copy'; Slots: (ikStrVar, ikInt, ikInt); MinArgs: 0),
+    (Name: 'dec'; Slots: (ikIncTarget, ikInt, ikNone); MinArgs: 0),
+    (Name: 'delete'; Slots: (ikStrVar, ikInt, ikInt); MinArgs: 3),
+    (Name: 'eof'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'eoln'; Slots: (ikText, ikNone, ikNone); MinArgs: 0),
+    (Name: 'erase'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'exclude'; Slots: (ikSetVar, ikSetElem, ikNone); MinArgs: 2),
+    (Name: 'filepos'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'filesize'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'fillchar'; Slots: (ikNone, ikInt, ikFillValue); MinArgs: 3),
+    (Name: 'halt'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'hi'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'high'; Slots: (ikBound, ikNone, ikNone); MinArgs: 0),
+    (Name: 'inc'; Slots: (ikIncTarget, ikInt, ikNone); MinArgs: 0),
+    (Name: 'include'; Slots: (ikSetVar, ikSetElem, ikNone); MinArgs: 2),
+    (Name: 'insert'; Slots: (ikNone, ikNone, ikInt); MinArgs: 3),
+    (Name: 'length'; Slots: (ikLen, ikNone, ikNone); MinArgs: 0),
+    (Name: 'lo'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'low'; Slots: (ikBound, ikNone, ikNone); MinArgs: 0),
+    (Name: 'odd'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'ord'; Slots: (ikOrd, ikNone, ikNone); MinArgs: 0),
+    (Name: 'pred'; Slots: (ikOrd, ikNone, ikNone); MinArgs: 0),
+    (Name: 'ptr'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'readln'; Slots: (ikLnFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'rename'; Slots: (ikAnyFile, ikStrSrc, ikNone); MinArgs: 2),
+    (Name: 'reset'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'rewrite'; Slots: (ikAnyFile, ikNone, ikNone); MinArgs: 0),
+    (Name: 'round'; Slots: (ikRound, ikNone, ikNone); MinArgs: 0),
+    (Name: 'seek'; Slots: (ikNonText, ikInt, ikNone); MinArgs: 2),
+    (Name: 'seekeof'; Slots: (ikText, ikNone, ikNone); MinArgs: 0),
+    (Name: 'seekeoln'; Slots: (ikText, ikNone, ikNone); MinArgs: 0),
+    (Name: 'setlength'; Slots: (ikStrVar, ikInt, ikInt); MinArgs: 0),
+    (Name: 'setstring'; Slots: (ikStrDest, ikBuf, ikInt); MinArgs: 3),
+    (Name: 'settextbuf'; Slots: (ikText, ikNone, ikInt); MinArgs: 2),
+    (Name: 'sqr'; Slots: (ikNum, ikNone, ikNone); MinArgs: 0),
+    (Name: 'str'; Slots: (ikStrNum, ikStrDest, ikNone); MinArgs: 2),
+    (Name: 'succ'; Slots: (ikOrd, ikNone, ikNone); MinArgs: 0),
+    (Name: 'swap'; Slots: (ikInt, ikNone, ikNone); MinArgs: 0),
+    (Name: 'trunc'; Slots: (ikRound, ikNone, ikNone); MinArgs: 0),
+    (Name: 'truncate'; Slots: (ikNonText, ikNone, ikNone); MinArgs: 0),
+    (Name: 'val'; Slots: (ikStrSrc, ikValDest, ikValCode); MinArgs: 3));
+
+// The index in CIntrinsicSlots of the intrinsic named ANameLower; -1 for a
+// name not in the table.
+function FindIntrinsicSlots(const ANameLower: string): Integer;
+var
+  LLo, LHi, LMid, LCmp: Integer;
+begin
+  LLo := 0;
+  LHi := High(CIntrinsicSlots);
+  while LLo <= LHi do
+  begin
+    LMid := (LLo + LHi) shr 1;
+    LCmp := CompareStr(CIntrinsicSlots[LMid].Name, ANameLower);
+    if LCmp = 0 then
+      Exit(LMid);
+    if LCmp < 0 then
+      LLo := LMid + 1
+    else
+      LHi := LMid - 1;
+  end;
+  Result := -1;
+end;
+
 function TSymIdentityComparer.Equals(const Left,
   Right: TSymIdentity): Boolean;
 begin
@@ -44027,7 +44125,7 @@ var
     function ConvVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
       ASrcX: TSemaXType; out ACode, AMsg, ANote: string): Boolean;
     var
-      LSrcName: string;
+      LSrcName, LDstName: string;
       LDc, LSc, LDstX, LSrcX: TSemaXType;
     begin
       Result := False;
@@ -44104,6 +44202,21 @@ var
       if AnonValueX(LDstX) and (AnonValueX(LSrcX) or
          LM.AnonTypeSyms.ContainsKey(PeelParens(LM.Tree, ASrc))) then
       begin
+        // Two arrays dcc names apart are E2010 naming both (`array[0..1]
+        // of Integer` and `array[0..2] of Integer`, `array of Integer` and
+        // `array of Byte`); two pointers are E2008 always (8.1.1).
+        if (XCatOf(LDstX) = tcArray) and (XCatOf(LSrcX) = tcArray) then
+        begin
+          LDstName := XTypeText(LDstX);
+          LSrcName := XTypeText(LSrcX);
+          if (LDstName <> '') and (LSrcName <> '') and
+             (LDstName <> LSrcName) then
+          begin
+            ACode := 'E2010';
+            AMsg := Format(SE2010_IncompatibleTypes, [LDstName, LSrcName]);
+            Exit;
+          end;
+        end;
         ACode := 'E2008';
         AMsg := SE2008_IncompatibleTypes;
         Exit;
@@ -49876,6 +49989,23 @@ var
         Result := XValid(LX) and (XCatOf(CanonTypeX(LX)) = tcFile);
       end;
 
+      // A generic's instance as the element, written in place or named
+      // through an alias (`file of TArray<Integer>`, `file of TH` for `TH
+      // = TG<Byte>`), is E2002 whatever it holds; one inside a record or
+      // an array is not (dcc64 37.0, 2026-12-11).
+      function GenericElem(ANode: Integer): Boolean;
+      var
+        LX: TSemaXType;
+      begin
+        Result := False;
+        if not (LM.Tree.Nodes[ANode].Kind in [nkIdent, nkMember,
+           nkTypeArgs]) then
+          Exit;
+        LX := CanonTypeX(ResolveTypeExpr(AId, ANode, False));
+        Result := XValid(LX) and (LX.Inst <> NIL_INST) and
+          (GenericParamCount(LX.UnitId, LX.Sym) > 0);
+      end;
+
       // The result type of routine or procedural type AHead: its child
       // written after a `:`.
       function ResultTypeNode(AHead: Integer): Integer;
@@ -49923,7 +50053,7 @@ var
               LElem := LM.Tree.Nodes[N].FirstChild;
               if LElem = NIL_NODE then
                 Continue;
-              if IsFileTypeNode(LElem) then
+              if IsFileTypeNode(LElem) or GenericElem(LElem) then
                 EmitAt(LM, LElem, 'E2002', SE2002_FileTypeNotAllowed)
               else if IsManagedTypeNode(AId, LElem, NIL_INST, 0) then
                 EmitAt(LM, LElem, 'E2155', Format(SE2155_NeedsFinalization,
@@ -50893,6 +51023,360 @@ var
         EmitAt(LM, LSize, 'E2008', SE2008_IncompatibleTypes);
     end;
 
+    { The kind of file ANode is (10.2.1): 1 a Text, 2 a typed file (`file of
+      T`), 3 an untyped one; 0 no file, or one this check cannot read. A
+      variable's type written in place (`var F: file of Integer`) is read
+      from its declaration. }
+    function FileKindOf(ANode: Integer): Integer;
+    var
+      LCore, LMid, LSym, LTn, LDef: Integer;
+      LX: TSemaXType;
+    begin
+      Result := 0;
+      LCore := PeelParens(LM.Tree, ANode);
+      if LCore = NIL_NODE then
+        Exit;
+      if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+         TargetSym(LCore, LMid, LSym) and
+         (FModels[LMid].Symbols[LSym].Kind in [skVar, skField, skParam]) then
+      begin
+        LTn := FModels[LMid].Symbols[LSym].TypeNode;
+        if (LTn <> NIL_NODE) and
+           (FModels[LMid].Tree.Nodes[LTn].Kind = nkFileType) then
+        begin
+          if FModels[LMid].Tree.Nodes[LTn].FirstChild <> NIL_NODE then
+            Exit(2);
+          Exit(3);
+        end;
+      end;
+      LX := GetX(LCore);
+      if not XValid(LX) then
+        Exit;
+      LX := CanonTypeX(LX);
+      if XCatOf(LX) <> tcFile then
+        Exit;
+      if FModels[LX.UnitId].Symbols[LX.Sym].Kind = skType then
+      begin
+        LDef := TypeDefNodeOf(LX.UnitId, LX.Sym);
+        if (LDef = NIL_NODE) or
+           (FModels[LX.UnitId].Tree.Nodes[LDef].Kind <> nkFileType) then
+          Exit;
+        if FModels[LX.UnitId].Tree.Nodes[LDef].FirstChild <> NIL_NODE then
+          Exit(2);
+        Exit(3);
+      end;
+      if (FModels[LX.UnitId].Symbols[LX.Sym].NameLower = 'text') or
+         (FModels[LX.UnitId].Symbols[LX.Sym].NameLower = 'textfile') then
+        Result := 1;
+    end;
+
+    { The sure class of the argument ANode of the intrinsic call AStmt, for
+      IntrinsicKindArgs: False where nothing may be said - a set constructor
+      (its type is the slot's), a type (ABound: a type is a value of Low /
+      High), a procedural value (a function's is called first, 4.11.2), a
+      record (an `Implicit` operator may take it), a type read loosely or a
+      binding that is not sure. AX: the canonical type (invalid for nil). }
+    function IntrinsicArgCat(AStmt, ANode: Integer; ABound: Boolean;
+      out ACat: TSemaTypeCat; out AX: TSemaXType): Boolean;
+    var
+      LCore, LMid, LSym: Integer;
+    begin
+      Result := False;
+      AX := XNil;
+      ACat := tcUnknown;
+      LCore := PeelParens(LM.Tree, ANode);
+      if (LCore = NIL_NODE) or LM.HasDiagAt(ANode) or LM.HasDiagAt(LCore) then
+        Exit;
+      case LM.Tree.Nodes[LCore].Kind of
+        nkNilLit:
+          begin
+            ACat := tcNil;
+            Exit(True);
+          end;
+        nkSetCtor, nkFormattedArg, nkError, nkMissing, nkAmbiguous:
+          Exit;
+      end;
+      // A one-character literal is a Char (`Ord('a')`, `Succ('a')`), as
+      // the operators read it.
+      if IsCharLiteralExpr(LM.Tree, LCore) then
+      begin
+        ACat := tcChar;
+        Exit(True);
+      end;
+      if IsTypeDesignator(LCore) then
+      begin
+        if not ABound or
+           not (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) or
+           not TargetSym(LCore, LMid, LSym) or
+           not (FModels[LMid].Symbols[LSym].Kind in [skType, skBuiltinType]) then
+          Exit;
+        AX := XPlain(LMid, LSym);
+      end
+      else
+      begin
+        AX := GetX(LCore);
+        if not XValid(AX) then
+          AX := InlineTypeX(LCore);
+        if not XValid(AX) then
+        begin
+          // A file variable of a type written in place types as nothing.
+          if FileKindOf(LCore) in [2, 3] then
+          begin
+            ACat := tcFile;
+            Result := NameBindingSure(AId, LCore);
+          end;
+          Exit;
+        end;
+        if Unreliable(AStmt, LCore, AX) then
+          Exit;
+      end;
+      if not TypeVerdictSureX(AX) then
+        Exit;
+      AX := CanonTypeX(AX);
+      if not XValid(AX) or OpenX(AX) then
+        Exit;
+      ACat := XCatOf(AX);
+      if (ACat in [tcUnknown, tcProc]) or ((ACat = tcRecord) and not ABound) then
+        Exit;
+      // A string constant of one character may be a Char: not judged.
+      if (ACat = tcString) and
+         (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+         TargetSym(LCore, LMid, LSym) and
+         (FModels[LMid].Symbols[LSym].Kind = skConst) then
+        Exit;
+      Result := NameBindingSure(AId, LCore);
+    end;
+
+    { The verdict of IntrinsicKindArgs on one slot: does dcc refuse a value
+      of class ACat (type AX, node ANode) there with E2008? The classes of
+      each kind are the dcc64 37.0 matrix of spec 4.11.5. }
+    function IntrinsicSlotRefuses(AKind: Integer; ACat: TSemaTypeCat;
+      const AX: TSemaXType; ANode: Integer): Boolean;
+
+      function CharPtr: Boolean;
+      var
+        LP: TSemaXType;
+      begin
+        LP := PointeeX(AX);
+        Result := XValid(LP) and (XCatOf(CanonTypeX(LP)) = tcChar);
+      end;
+
+      function CharArr: Boolean;
+      var
+        LE: TSemaXType;
+      begin
+        Result := False;
+        if not IsStaticArrayX(AX) then
+          Exit;
+        LE := ArrayElemX(AX);
+        Result := XValid(LE) and (XCatOf(CanonTypeX(LE)) = tcChar);
+      end;
+
+      function NamesConstant: Boolean;
+      var
+        LCore, LMid, LSym: Integer;
+      begin
+        LCore := PeelParens(LM.Tree, ANode);
+        Result := (LCore <> NIL_NODE) and
+          (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+          TargetSym(LCore, LMid, LSym) and
+          (FModels[LMid].Symbols[LSym].Kind in [skConst, skEnumValue]);
+      end;
+
+    var
+      LFile: Integer;
+    begin
+      case AKind of
+        ikInt:
+          Result := ACat in [tcFloat, tcChar, tcBoolean, tcEnum, tcString,
+            tcPointer, tcNil, tcSet, tcArray, tcClass, tcInterface, tcClassOf,
+            tcVariant, tcFile];
+        ikOrd:
+          Result := ACat in [tcFloat, tcString, tcPointer, tcNil, tcSet,
+            tcArray, tcClass, tcInterface, tcClassOf, tcVariant, tcFile];
+        ikNum:
+          Result := ACat in [tcChar, tcBoolean, tcEnum, tcString, tcPointer,
+            tcNil, tcSet, tcArray, tcClass, tcInterface, tcClassOf, tcFile];
+        ikRound:
+          Result := ACat in [tcChar, tcBoolean, tcEnum, tcString, tcPointer,
+            tcNil, tcSet, tcArray, tcClassOf, tcFile];
+        ikBound:
+          Result := ACat in [tcFloat, tcPointer, tcNil, tcSet, tcRecord,
+            tcClass, tcInterface, tcClassOf, tcFile];
+        ikLen:
+          Result := (ACat in [tcInteger, tcFloat, tcBoolean, tcEnum, tcNil,
+            tcSet, tcRecord, tcClass, tcInterface, tcClassOf, tcFile]) or
+            ((ACat = tcPointer) and not CharPtr);
+        ikAssigned:
+          Result := ((ACat in [tcInteger, tcFloat, tcChar, tcBoolean, tcEnum,
+            tcString, tcSet, tcVariant, tcFile]) or
+            ((ACat = tcArray) and IsStaticArrayX(AX))) and not NamesConstant;
+        ikAnyFile:
+          Result := ACat <> tcFile;
+        ikText, ikNonText:
+          if ACat <> tcFile then
+            Result := True
+          else
+          begin
+            LFile := FileKindOf(ANode);
+            case AKind of
+              ikText: Result := LFile in [2, 3];
+            else
+              Result := LFile = 1;
+            end;
+          end;
+        ikStrSrc:
+          Result := (ACat in [tcInteger, tcFloat, tcBoolean, tcEnum, tcNil,
+            tcSet, tcClass, tcInterface, tcClassOf, tcFile]) or
+            ((ACat = tcPointer) and not CharPtr) or
+            ((ACat = tcArray) and not CharArr);
+        ikStrVar:
+          Result := (ACat in [tcInteger, tcFloat, tcBoolean, tcEnum, tcNil,
+            tcSet, tcClass, tcInterface, tcClassOf, tcFile]) or
+            ((ACat = tcPointer) and not CharPtr);
+        ikConcat:
+          Result := ACat in [tcInteger, tcFloat, tcBoolean, tcEnum, tcSet,
+            tcInterface, tcClassOf, tcFile];
+        ikStrNum:
+          Result := ACat in [tcChar, tcBoolean, tcEnum, tcString, tcPointer,
+            tcNil, tcSet, tcArray, tcClass, tcInterface, tcClassOf, tcFile];
+        ikStrDest:
+          Result := (ACat in [tcInteger, tcFloat, tcBoolean, tcEnum, tcNil,
+            tcSet, tcClass, tcInterface, tcClassOf, tcFile]) or
+            ((ACat = tcPointer) and not CharPtr) or
+            ((ACat = tcArray) and not CharArr);
+        ikValDest:
+          Result := ACat in [tcChar, tcBoolean, tcEnum, tcString, tcPointer,
+            tcNil, tcSet, tcArray, tcClass, tcInterface, tcClassOf, tcVariant,
+            tcFile];
+        ikValCode:
+          Result := ACat in [tcFloat, tcChar, tcBoolean, tcEnum, tcString,
+            tcPointer, tcNil, tcSet, tcArray, tcClass, tcInterface, tcClassOf,
+            tcVariant, tcFile];
+        ikBuf:
+          Result := (ACat in [tcInteger, tcFloat, tcChar, tcBoolean, tcEnum,
+            tcString, tcSet, tcClass, tcInterface, tcClassOf, tcVariant,
+            tcFile]) or ((ACat = tcPointer) and not CharPtr) or
+            ((ACat = tcArray) and not CharArr);
+        ikSetVar:
+          Result := ACat in [tcInteger, tcFloat, tcChar, tcBoolean, tcEnum,
+            tcString, tcPointer, tcNil, tcArray, tcClassOf, tcVariant, tcFile];
+        ikSetElem, ikFillValue:
+          Result := ACat in [tcFloat, tcString, tcPointer, tcNil, tcSet,
+            tcArray, tcClass, tcInterface, tcClassOf, tcVariant, tcFile];
+        // Readln's first argument may be a variable to read into: only a
+        // file of another kind than Text is refused.
+        ikLnFile:
+          Result := (ACat = tcFile) and (FileKindOf(ANode) in [2, 3]);
+        ikIncTarget:
+          Result := (ACat in [tcSet, tcClassOf, tcFile]) or
+            ((ACat = tcArray) and IsStaticArrayX(AX));
+      else
+        Result := False;
+      end;
+    end;
+
+    { The argument classes of the intrinsics of CIntrinsicSlots (spec
+      4.11.5; dcc64 37.0, 2026-12-11): the first argument of a class its
+      slot refuses is E2008 Incompatible types, the one row of the call;
+      when every argument given passes, fewer than the intrinsic needs is
+      E2035, and two more shapes are E2034 - a precision on a value of no
+      real type in `Str(I:5:2, S)`, and a record size given to `Reset` /
+      `Rewrite` of a Text or a typed file. A static array of no characters
+      in SetLength / Copy / Delete is judged by the checks below. True when
+      a row was emitted. }
+    function IntrinsicKindArgs(N: Integer; const AName: string): Boolean;
+    var
+      LIdx, LArg, LPos, LCount, LKind, LVal: Integer;
+      LCat: TSemaTypeCat;
+      LX: TSemaXType;
+      LBad, LStrFirst: Boolean;
+    begin
+      Result := False;
+      LIdx := FindIntrinsicSlots(AName);
+      if LIdx < 0 then
+        Exit;
+      LArg := CallFirstArg(LM.Tree, N);
+      LPos := 0;
+      LCount := 0;
+      LStrFirst := False;
+      LBad := False;
+      while LArg <> NIL_NODE do
+      begin
+        case LM.Tree.Nodes[LArg].Kind of
+          nkError, nkMissing, nkAmbiguous:
+            Exit;   // the parser's, or no count
+        end;
+        Inc(LCount);
+        if LPos <= 2 then
+          LKind := CIntrinsicSlots[LIdx].Slots[LPos]
+        else
+          LKind := ikNone;
+        // Only Concat's first argument is judged here (the others are
+        // E2010 against it).
+        if LKind <> ikNone then
+        begin
+          LVal := LArg;
+          // `Str(X:W:D, S)`: the value is the formatted argument's first.
+          if (LM.Tree.Nodes[LArg].Kind = nkFormattedArg) and (LPos = 0) and
+             (LKind = ikStrNum) then
+            LVal := LM.Tree.Nodes[LArg].FirstChild;
+          if (LVal <> NIL_NODE) and
+             IntrinsicArgCat(N, LVal, LKind = ikBound, LCat, LX) then
+          begin
+            if LPos = 0 then
+              LStrFirst := LCat = tcString;
+            if IntrinsicSlotRefuses(LKind, LCat, LX, LVal) then
+            begin
+              EmitAt(LM, LVal, 'E2008', SE2008_IncompatibleTypes);
+              Exit(True);
+            end;
+            if (LKind = ikStrNum) and (LVal <> LArg) and
+               (LM.Tree.Nodes[LM.Tree.Nodes[LVal].NextSibling].NextSibling <>
+                NIL_NODE) and
+               (LCat in [tcInteger, tcChar, tcBoolean, tcEnum, tcString]) then
+            begin
+              // A precision on a value of no real type (4.11.2).
+              EmitAt(LM, LArg, 'E2034', SE2034_TooManyActualParams);
+              Exit(True);
+            end;
+          end
+          else
+            LBad := True;   // not known: no count verdict either
+        end;
+        if AName = 'concat' then
+          Break;
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+        Inc(LPos);
+      end;
+      if AName = 'concat' then
+        Exit;
+      // The count, once the arguments given passed.
+      if (CIntrinsicSlots[LIdx].MinArgs > 0) and (LCount > 0) and
+         (LCount < CIntrinsicSlots[LIdx].MinArgs) then
+      begin
+        if LBad then
+          Exit;
+        EmitAt(LM, N, 'E2035', SE2035_NotEnoughActualParams);
+        Exit(True);
+      end;
+      // `Copy(S)` / `SetLength(S)` of a string (a dynamic array's `Copy(A)`
+      // is whole, its `SetLength(A)` E2246).
+      if ((AName = 'copy') or (AName = 'setlength')) and (LCount = 1) and
+         LStrFirst then
+      begin
+        EmitAt(LM, N, 'E2035', SE2035_NotEnoughActualParams);
+        Exit(True);
+      end;
+      if ((AName = 'reset') or (AName = 'rewrite')) and (LCount = 2) and
+         (FileKindOf(CallFirstArg(LM.Tree, N)) in [1, 2]) and
+         NameBindingSure(AId, PeelParens(LM.Tree, CallFirstArg(LM.Tree, N))) then
+      begin
+        EmitAt(LM, N, 'E2034', SE2034_TooManyActualParams);
+        Exit(True);
+      end;
+    end;
+
     procedure CheckIntrinsicArgs(N: Integer);
     var
       LHead, LMid, LSym, LArg, LAMid, LASym: Integer;
@@ -50948,6 +51432,9 @@ var
         CheckHeapIntrinsic(N, LName);
         Exit;
       end;
+      if NameBindingSure(AId, LHead) and not InUntypedWith(N) and
+         not LM.HasDiagAt(N) and IntrinsicKindArgs(N, LName) then
+        Exit;
       // The intrinsics' own checks rest on the head binding the intrinsic:
       // a missing unit, or an ancestor with no source, may declare a routine
       // of the name (`Read(B, 4)` in a method of a control). Asked of
@@ -51674,6 +52161,144 @@ var
           ShapeArgs(AHead, AMid, ASym, LPars);
       end;
 
+      { 6.1.2, 6.2.5: the count of arguments against the one routine the
+        call binds - no overload set's (the gate above) - where CheckCalls
+        does not measure it: a method, a routine nested in another, a
+        unit-level one named through its unit. More arguments than
+        parameters is E2034, fewer than the ones with no default E2035, at
+        the call (dcc64 37.0, 2026-12-11: `R.SetX(1, 2)`, `R.GetX(1)`,
+        `inherited P(A, 2)`), once every argument a parameter takes surely
+        converts - dcc's E2010 comes first. Not judged: a list a syntax error cut or that
+        holds an argument nothing counted (16.3.1), a callee reached through
+        `with` or a binding that is not sure - for a member, a receiver
+        typed loosely or whose type's ancestry is not known. True when a
+        row was emitted. }
+      function CountArgs(AHead, AMid, ASym: Integer): Boolean;
+      var
+        LArg, LCount, LReq, LTot, LRecv, LRecvMid, LRecvSym, LI,
+          LPDecl: Integer;
+        LByRef: Boolean;
+        LPars: TArray<Integer>;
+        LRx, LAx, LPx: TSemaXType;
+        LOm: TPasSemaModel;
+      begin
+        Result := False;
+        LOm := FModels[AMid];
+        // A unit-level routine named alone is CheckCalls'.
+        if (LM.Tree.Nodes[AHead].Kind = nkIdent) and
+           (LOm.Symbols[ASym].Scope <> NIL_SCOPE) and
+           (LOm.Scopes[LOm.Symbols[ASym].Scope].Kind in
+             [sckUnit, sckImplementation]) then
+          Exit;
+        if LOm.Symbols[ASym].MemberScope = NIL_SCOPE then
+          Exit;
+        // A class constructor or destructor is no name a lookup finds
+        // (`Finalize(X)` in a class with `class destructor Finalize` is the
+        // intrinsic; dcc64 37.0, 2026-12-11).
+        if IsClassCtorDtorSym(AMid, ASym) then
+          Exit;
+        LCount := 0;
+        LArg := CallFirstArg(LM.Tree, N);
+        while LArg <> NIL_NODE do
+        begin
+          if LM.Tree.Nodes[LArg].Kind in [nkError, nkMissing, nkAmbiguous,
+             nkFormattedArg] then
+            Exit;
+          Inc(LCount);
+          LArg := LM.Tree.Nodes[LArg].NextSibling;
+        end;
+        LPars := ParamSymsMemo(AMid, ASym);
+        LTot := Length(LPars);
+        LReq := 0;
+        while (LReq < LTot) and
+              not (sfHasDefault in LOm.Symbols[LPars[LReq]].Flags) do
+          Inc(LReq);
+        if (LCount <= LTot) and (LCount >= LReq) then
+          Exit;
+        if InUntypedWith(N) or LM.HasDiagAt(N) or LM.HasDiagAt(AHead) or
+           not NameBindingSure(AId, AHead) then
+          Exit;
+        // dcc types the arguments against the parameters first: one of
+        // another type is E2010 and no count is given (`O.SetX('a', 2)`,
+        // `O.M('a')`). So every argument a parameter takes must surely
+        // convert, and every one beyond them must be typed.
+        LArg := CallFirstArg(LM.Tree, N);
+        LI := 0;
+        while LArg <> NIL_NODE do
+        begin
+          LAx := GetX(LArg);
+          if LM.HasDiagAt(LArg) or not XValid(LAx) or
+             Unreliable(N, LArg, LAx) or not TypeVerdictSureX(LAx) then
+            Exit;
+          if LI < LTot then
+          begin
+            LPDecl := LOm.Symbols[LPars[LI]].DeclNode;
+            while (LPDecl <> NIL_NODE) and
+                  (LOm.Tree.Nodes[LPDecl].Kind <> nkParam) do
+              LPDecl := LOm.Tree.Nodes[LPDecl].Parent;
+            if LPDecl = NIL_NODE then
+              Exit;
+            LByRef := LOm.Tree.Nodes[LPDecl].Flags * [nfVar, nfOut] <> [];
+            if LOm.Symbols[LPars[LI]].TypeNode = NIL_NODE then
+            begin
+              // An untyped parameter: any value, a variable when by
+              // reference.
+              if LByRef and not VarDesignator(LArg) then
+                Exit;
+            end
+            else
+            begin
+              if LOm.Tree.Nodes[LOm.Symbols[LPars[LI]].TypeNode].Kind =
+                 nkArrayType then
+                Exit;   // an open array: its own rules
+              LPx := DeclTypeX(AMid, LPars[LI]);
+              if not XValid(LPx) or not TypeVerdictSureX(LPx) then
+                Exit;
+              if LByRef then
+              begin
+                if not VarDesignator(LArg) or
+                   not XSameType(CanonTypeX(LPx), CanonTypeX(LAx)) then
+                  Exit;
+              end
+              else if not (XConvX(LPx, LAx) in [scIdentical, scImplicit]) then
+                Exit;
+            end;
+          end;
+          Inc(LI);
+          LArg := LM.Tree.Nodes[LArg].NextSibling;
+        end;
+        if LM.Tree.Nodes[AHead].Kind = nkMember then
+        begin
+          LRecv := PeelParens(LM.Tree, LM.Tree.Nodes[AHead].FirstChild);
+          if LRecv = NIL_NODE then
+            Exit;
+          if IsTypeDesignator(LRecv) then
+          begin
+            if not TargetSym(LRecv, LRecvMid, LRecvSym) then
+              Exit;
+            // A unit's name: the routine is the unit's own.
+            if FModels[LRecvMid].Symbols[LRecvSym].Kind in [skType,
+               skBuiltinType] then
+              LRx := XPlain(LRecvMid, LRecvSym)
+            else
+              LRx := XNil;
+          end
+          else
+          begin
+            LRx := GetX(LRecv);
+            if not XValid(LRx) or Unreliable(N, LRecv, LRx) then
+              Exit;
+          end;
+          if XValid(LRx) and not TypeVerdictSureX(LRx) then
+            Exit;
+        end;
+        if LCount > LTot then
+          EmitAt(LM, N, 'E2034', SE2034_TooManyActualParams)
+        else
+          EmitAt(LM, N, 'E2035', SE2035_NotEnoughActualParams);
+        Result := True;
+      end;
+
     var
       LHead, LMid, LSym, LArg: Integer;
       LS: ^TSemaSymbol;   // no copy: a symbol is a managed record
@@ -51688,6 +52313,8 @@ var
          (LS.Flags * [sfBuiltin, sfOverload, sfOverloadDirective,
           sfOverrideDirective, sfVarArgs] <> []) or
          (GenericParamCount(LMid, LSym) > 0) then
+        Exit;
+      if CountArgs(LHead, LMid, LSym) then
         Exit;
       LArg := CallFirstArg(LM.Tree, N);
       if LArg = NIL_NODE then

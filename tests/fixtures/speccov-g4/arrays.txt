@@ -4009,3 +4009,65 @@ begin
   Inc(D);
 end.
 == a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
+
+### a03_dyn_06
+@@ a03_dyn_06.dpr
+program a03_dyn_06;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  SetLength(D, 'a');
+end.
+== a03_dyn_06.dpr(5) E2008 Incompatible types
+
+### a03_dyn_07
+@@ a03_dyn_07.dpr
+program a03_dyn_07;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  SetLength(D, 1.5);
+end.
+== a03_dyn_07.dpr(5) E2008 Incompatible types
+
+### a03_dyn_09
+@@ a03_dyn_09.dpr
+program a03_dyn_09;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  SetLength(I, 3);
+end.
+== a03_dyn_09.dpr(5) E2008 Incompatible types
+
+### a03_dyn_53
+@@ a03_dyn_53.dpr
+program a03_dyn_53;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  B := Assigned(SA);
+end.
+== a03_dyn_53.dpr(5) E2008 Incompatible types
+
+### a10_misc_stmts_20
+@@ a10_misc_stmts_20.dpr
+program a10_misc_stmts_20;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  Inc(A);
+end.
+== a10_misc_stmts_20.dpr(5) E2008 Incompatible types
+
+### a09_assign_compat_06
+@@ a09_assign_compat_06.dpr
+program a09_assign_compat_06;
+type TA = array[0..2] of Integer; TB = array[0..2] of Integer; TC = array[0..2] of Byte;
+var A: TA; B: TB; C: TC; X: array[0..2] of Integer; Y: array[0..2] of Integer; Z: array[0..2] of Integer;
+  I, J: array[0..2] of Integer; K: array[0..1] of Integer;
+procedure P(const A: TA); begin end;
+begin
+  I := K;
+end.
+== a09_assign_compat_06.dpr(7) E2010 Incompatible types: 'array[0..2] of Integer' and 'array[0..1] of Integer'
