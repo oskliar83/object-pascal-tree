@@ -1712,3 +1712,19 @@ var G: Integer;
 procedure P(A: Integer = G); begin end;
 begin end.
 == c625_default_nonconst.dpr(3) E2026 Constant expression expected
+
+### c612_forward_unsatisfied -H-
+@@ c612_forward_unsatisfied.dpr
+program c612_forward_unsatisfied;
+procedure Q; forward;
+begin end.
+== c612_forward_unsatisfied.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
+
+### c612_forward_nested_unsatisfied -H-
+@@ c612_forward_nested_unsatisfied.dpr
+program c612_forward_nested_unsatisfied;
+procedure Outer;
+  procedure A; forward;
+begin end;
+begin end.
+== c612_forward_nested_unsatisfied.dpr(3) E2065 Unsatisfied forward or external declaration: 'A'

@@ -1,0 +1,662 @@
+; spec coverage g7: probes and the rows dcc 37.0 printed for them
+; (the pastree-lsp diagnostics audit, 2026-12-11)
+
+### a_e2065_forward codes=E2065 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+  Shown;
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TK = class
+    procedure Done;
+    procedure NeverWritten;
+    procedure Abs; virtual; abstract;
+  end;
+  TG<T> = class
+    procedure GM;
+  end;
+procedure Shown;
+procedure NeverWritten;
+implementation
+procedure Tmp; forward;
+procedure TK.Done; begin end;
+procedure Shown; begin end;
+end.
+
+== u.pas(6) E2065 Unsatisfied forward or external declaration: 'TK.NeverWritten'
+== u.pas(10) E2065 Unsatisfied forward or external declaration: 'u.TG<T>.GM'
+== u.pas(13) E2065 Unsatisfied forward or external declaration: 'NeverWritten'
+== u.pas(15) E2065 Unsatisfied forward or external declaration: 'Tmp'
+
+### a_e2065_satisfied codes=E2065 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+  Shown;
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TK = class
+    procedure Done;
+    class procedure &Register;
+  end;
+procedure Shown; forward;
+procedure Twice(A: Integer); overload;
+procedure Twice(const S: string); overload;
+implementation
+procedure Loc; forward;
+procedure Loc; begin end;
+procedure TK.Done; begin Loc; end;
+class procedure TK.&Register; begin end;
+procedure Shown; begin end;
+procedure Twice(A: Integer); begin end;
+procedure Twice(const S: string); begin end;
+end.
+
+
+### a_type_kinds codes=E2007,E2029,E2005 rtl
+@@ p.dpr
+program pg;
+const
+  Limit = 5;
+  Typed: Integer = 3;
+type
+  TE = (eA, eB);
+var
+  G: Integer;
+  V1: Limit;
+  V2: G;
+  V3: eA;
+  V4: Typed;
+procedure P(A: Integer; B: G);
+begin
+end;
+procedure Q(B: Limit);
+begin
+end;
+begin
+end.
+
+== p.dpr(9) E2029 '..' expected but ';' found
+== p.dpr(10) E2007 Constant or type identifier expected
+== p.dpr(11) E2029 '..' expected but ';' found
+== p.dpr(12) E2007 Constant or type identifier expected
+== p.dpr(13) E2005 'G' is not a type identifier
+== p.dpr(16) E2005 'Limit' is not a type identifier
+
+### a_class_side codes=E2124,E2233 rtl
+@@ p.dpr
+program pg;
+type
+  TK = class
+    FSide: Integer;
+    class var CV: Integer;
+    property Side: Integer read FSide;
+    class procedure C;
+    class function D: Integer;
+    procedure M;
+  end;
+class procedure TK.C;
+begin
+  CV := 1;
+  FSide := 1;
+end;
+class function TK.D: Integer;
+begin
+  Result := Side;
+end;
+procedure TK.M;
+begin
+  FSide := Side;
+end;
+begin
+end.
+
+== p.dpr(14) E2124 Instance member 'FSide' inaccessible here
+== p.dpr(18) E2233 Property 'Side' inaccessible here
+
+### a_h2077_exit_in_try codes=H2077 rtl
+@@ p.dpr
+program pg;
+procedure Use(I: Integer); begin end;
+function C: Boolean; begin Result := True; end;
+function F1: Integer; var B: Integer; begin B := 1; try Exit(0); Use(B); finally end; Result := 1; end;
+function F2: Integer; var B: Integer; begin B := 1; try Halt; Use(B); finally end; Result := 1; end;
+function F3: Integer; var B: Integer; begin B := 1; Exit(0); Use(B); Result := 1; end;
+function F5: Integer; var B: Integer; begin B := 1; try Exit(0); Use(B); except end; Result := 1; end;
+function F6: Integer; var B: Integer; begin B := 1; try Exit(0); finally end; Use(B); Result := 1; end;
+function F8: Integer; var B: Integer; begin B := 1; try if C then Exit(0); Use(B); finally end; Result := 1; end;
+function F9: Integer; var B: Integer; begin B := 1; try Use(2); Exit(0); Use(B); finally Use(3); end; Result := 1; end;
+function H1: Integer; var B: Integer; begin B := 1; try Halt; Use(B); finally Use(3); end; Result := 1; end;
+function H2: Integer; var B: Integer; begin B := 1; try begin Exit(0); Use(B); end; finally end; Result := 1; end;
+begin
+  F1; F2; F3; F5; F6; F8; F9; H1; H2;
+end.
+
+== p.dpr(4) H2077 Value assigned to 'F1' never used
+== p.dpr(5) H2077 Value assigned to 'F2' never used
+== p.dpr(5) H2077 Value assigned to 'B' never used
+== p.dpr(6) H2077 Value assigned to 'F3' never used
+== p.dpr(6) H2077 Value assigned to 'B' never used
+== p.dpr(8) H2077 Value assigned to 'F6' never used
+== p.dpr(8) H2077 Value assigned to 'B' never used
+== p.dpr(10) H2077 Value assigned to 'F9' never used
+== p.dpr(10) H2077 Value assigned to 'B' never used
+== p.dpr(11) H2077 Value assigned to 'H1' never used
+== p.dpr(12) H2077 Value assigned to 'H2' never used
+
+### a_e2004_intf_twin codes=E2004,E2267,E2254 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+function F(A: Integer): Integer;
+implementation
+function F(A: Integer): Integer; begin Result := A; end;
+function F(B: Integer): Integer; begin Result := B; end;
+end.
+
+== u.pas(6) E2004 Identifier redeclared: 'F'
+
+### a_e2267_intf_overload codes=E2004,E2267,E2254 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+function F(A: Integer): Integer;
+implementation
+function F(A: Integer): Integer; begin Result := A; end;
+function F(const S: string): Integer; begin Result := 0; end;
+end.
+
+== u.pas(6) E2267 Previous declaration of 'F' was not marked with the 'overload' directive
+
+### a_e2034_overload_count codes=E2034,E2035,E2250 rtl
+@@ p.dpr
+program pg;
+procedure Ovl(A: Integer); overload; begin end;
+procedure Ovl(const A: string); overload; begin end;
+begin
+  Ovl(1, 2);
+  Ovl(1.5);
+end.
+
+== p.dpr(5) E2034 Too many actual parameters
+== p.dpr(6) E2250 There is no overloaded version of 'Ovl' that can be called with these arguments
+
+### a_routine_value codes=E2035,E2010 rtl
+@@ p.dpr
+program pg;
+type TF = function(A: Integer): Integer;
+function Tw(A: Integer): Integer; begin Result := A; end;
+function Td(A: Integer = 1): Integer; begin Result := A; end;
+procedure Pr(A: Integer); begin end;
+var N: Integer; S: string; V: Variant; P: Pointer; F: TF; D: Double; B: Boolean;
+begin
+  N := Tw;
+  S := Tw;
+  V := Tw;
+  P := Tw;
+  F := Tw;
+  N := Td;
+  D := Tw;
+  B := Tw = 1;
+  N := Pr(1);
+  S := Pr(1);
+  V := Pr(1);
+  P := Pr(1);
+  N := Tw + 1;
+  if Tw > 0 then ;
+end.
+
+== p.dpr(8) E2035 Not enough actual parameters
+== p.dpr(9) E2035 Not enough actual parameters
+== p.dpr(10) E2035 Not enough actual parameters
+== p.dpr(11) E2035 Not enough actual parameters
+== p.dpr(14) E2035 Not enough actual parameters
+== p.dpr(15) E2035 Not enough actual parameters
+== p.dpr(16) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== p.dpr(17) E2010 Incompatible types: 'string' and 'procedure, untyped pointer or untyped parameter'
+== p.dpr(18) E2010 Incompatible types: 'Variant' and 'procedure, untyped pointer or untyped parameter'
+== p.dpr(19) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+== p.dpr(20) E2035 Not enough actual parameters
+== p.dpr(21) E2035 Not enough actual parameters
+
+### a_call_args codes=E2010 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Classes;
+type
+  TE = (e1, e2); TF = (f1, f2);
+  IFoo = interface ['{9A1F2C3D-1111-2222-3333-444455556666}'] procedure X; end;
+  TFoo = class(TInterfacedObject, IFoo) procedure X; end;
+procedure TFoo.X; begin end;
+procedure PS(const S: string); begin end;
+procedure PP(P: PChar); begin end;
+procedure PD(D: Double); begin end;
+procedure PI(I: Integer); begin end;
+procedure PB(B: Byte); begin end;
+procedure PO(O: TObject); begin end;
+procedure PIn(I: IFoo); begin end;
+procedure PE(E: TE); begin end;
+procedure PC(C: Char); begin end;
+procedure PSL(S: TStrings); begin end;
+procedure PBool(B: Boolean); begin end;
+var S: string; I: Integer; F: TFoo; O: TObject; L: TStringList; C: Char; D: Double; B: Boolean; I64: Int64; A: AnsiString; V: Variant;
+begin
+  PS('x'); PS(C); PS(A); PP('lit'); PP(nil); PD(I); PI(I64); PB(I); PO(F); PIn(F); PSL(L); PS(V); PI(V); PC(#65);
+  PS(I);
+  PI(D);
+  PI(S);
+  PE(f1);
+  PE(1);
+  PC(S);
+  PBool(I);
+  PI(B);
+  PO(I);
+  PD(S);
+  PI(1.5);
+  PB(I > 0);
+end.
+
+== p.dpr(22) E2010 Incompatible types: 'string' and 'Integer'
+== p.dpr(23) E2010 Incompatible types: 'Integer' and 'Double'
+== p.dpr(24) E2010 Incompatible types: 'Integer' and 'string'
+== p.dpr(25) E2010 Incompatible types: 'TE' and 'TF'
+== p.dpr(26) E2010 Incompatible types: 'TE' and 'Integer'
+== p.dpr(27) E2010 Incompatible types: 'Char' and 'string'
+== p.dpr(28) E2010 Incompatible types: 'Boolean' and 'Integer'
+== p.dpr(29) E2010 Incompatible types: 'Integer' and 'Boolean'
+== p.dpr(30) E2010 Incompatible types: 'TObject' and 'Integer'
+== p.dpr(31) E2010 Incompatible types: 'Double' and 'string'
+== p.dpr(32) E2010 Incompatible types: 'Integer' and 'Double'
+== p.dpr(33) E2010 Incompatible types: 'Byte' and 'Boolean'
+
+### a_in_elements codes=E2010,E1012 rtl
+@@ p.dpr
+program pg;
+type TE = (e1, e2); TF = (f1, f2); TS = set of TE;
+var N: Integer; C: Char; E: TE; B: Boolean; S: TS; W: Byte; A: AnsiChar;
+begin
+  if N in ['a', 'b'] then ;
+  if C in [1, 2] then ;
+  if E in [f1] then ;
+  if N in [1..5] then ;
+  if C in ['a'..'z'] then ;
+  if B in [1] then ;
+  if E in S then ;
+  if W in [1, 300] then ;
+  if A in ['a', 'b'] then ;
+  if N in [e1] then ;
+  if C in [N] then ;
+  if N in [C] then ;
+  if 'a' in [1] then ;
+  if E in [e1, f1] then ;
+  if N in [] then ;
+end.
+
+== p.dpr(5) E2010 Incompatible types: 'Integer' and 'AnsiChar'
+== p.dpr(6) E2010 Incompatible types: 'Char' and 'Integer'
+== p.dpr(7) E2010 Incompatible types: 'TE' and 'TF'
+== p.dpr(10) E2010 Incompatible types: 'Boolean' and 'Integer'
+== p.dpr(12) E1012 Constant expression violates subrange bounds
+== p.dpr(14) E2010 Incompatible types: 'Integer' and 'TE'
+== p.dpr(15) E2010 Incompatible types: 'Char' and 'Integer'
+== p.dpr(16) E2010 Incompatible types: 'Integer' and 'AnsiChar'
+== p.dpr(17) E2010 Incompatible types: 'Char' and 'Integer'
+== p.dpr(18) E2010 Incompatible types: 'TE' and 'TF'
+
+### a_non_callable codes=E2066 rtl
+@@ p.dpr
+program pg;
+type TE = (e1, e2); TR = record X: Integer; end; TS = set of TE; TP = procedure(A: Integer);
+const K = 5; KS = 'abc';
+var N: Integer; D: Double; B: Boolean; C: Char; S: string; E: TE; R: TR; St: TS; P: Pointer; V: Variant; X: Integer; Pr: TP;
+procedure Q(A: Integer); begin end;
+begin
+  Pr := Q;
+  Pr(1);
+  N(1);
+  D(1);
+  B(1);
+  C(1);
+  S(1);
+  E(1);
+  R(1);
+  St(1);
+  P(1);
+  K(1);
+  KS(1);
+  X := N(1);
+  V(1);
+  N();
+end.
+
+== p.dpr(9) E2066 Missing operator or semicolon
+== p.dpr(10) E2066 Missing operator or semicolon
+== p.dpr(11) E2066 Missing operator or semicolon
+== p.dpr(12) E2066 Missing operator or semicolon
+== p.dpr(13) E2066 Missing operator or semicolon
+== p.dpr(14) E2066 Missing operator or semicolon
+== p.dpr(15) E2066 Missing operator or semicolon
+== p.dpr(16) E2066 Missing operator or semicolon
+== p.dpr(17) E2066 Missing operator or semicolon
+== p.dpr(18) E2066 Missing operator or semicolon
+== p.dpr(19) E2066 Missing operator or semicolon
+== p.dpr(20) E2066 Missing operator or semicolon
+== p.dpr(21) E2066 Missing operator or semicolon
+== p.dpr(22) E2066 Missing operator or semicolon
+
+### a_generic_arity codes=E2003 rtl
+@@ p.dpr
+program pg;
+type
+  TBox<T> = class F: T; end;
+  TPair<A, B> = record X: A; Y: B; end;
+  TB2 = TBox<Integer, Integer>;
+var
+  Z: TBox<Integer, Integer>;
+  Q: TPair<Integer>;
+  Ok: TBox<Integer>;
+  Ok2: TPair<Integer, Byte>;
+begin
+  Z := nil; Ok := nil; Ok2.X := 1;
+end.
+
+== p.dpr(5) E2003 Undeclared identifier: 'TBox<,>'
+== p.dpr(7) E2003 Undeclared identifier: 'TBox<,>'
+== p.dpr(8) E2003 Undeclared identifier: 'TPair<>'
+
+### a_member_semicolon codes=E2029 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TK = class
+    procedure A; virtual
+    procedure B;
+  end;
+implementation
+procedure TK.A; begin end;
+procedure TK.B; begin end;
+end.
+
+== u.pas(6) E2029 ';' expected but 'PROCEDURE' found
+
+### a_member_semicolon_field codes=E2029,E2169 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TK = class
+    procedure A; virtual
+    F: Integer;
+  end;
+implementation
+procedure TK.A; begin end;
+end.
+
+== u.pas(6) E2029 ';' expected but identifier 'F' found
+
+### a_unit_semicolon_ok codes=E2029 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+procedure A; deprecated
+procedure B; stdcall
+procedure C;
+implementation
+procedure A; begin end;
+procedure B; begin end;
+procedure C; begin end;
+end.
+
+
+### a_assign_equals codes=E2029,E2015,E2014 rtl
+@@ p.dpr
+program pg;
+var N: Integer; B: Boolean;
+begin
+  N = 1;
+  B := N = 1;
+end.
+
+== p.dpr(4) E2029 ':=' expected but '=' found
+
+### a_inline_no_type codes=E2029 rtl
+@@ p.dpr
+program pg;
+procedure P;
+begin
+  var Q;
+end;
+procedure R;
+begin
+  const C: Integer;
+end;
+begin
+end.
+
+== p.dpr(4) E2029 ':' expected but ';' found
+== p.dpr(8) E2029 '=' expected but ';' found
+
+### a_type_colon codes=E2029,E1030,E2003 rtl
+@@ p.dpr
+program pg;
+type
+  TTmp: Integer;
+  TNext = Integer;
+var N: TNext;
+begin
+  N := 1;
+end.
+
+== p.dpr(3) E2029 '=' expected but ':' found
+
+### a_class_no_end codes=E2029,E1030,W1074,E2003,E2004 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+type
+  TTmp = class X: Integer;
+  TOther = class
+    procedure M;
+  end;
+implementation
+procedure TOther.M;
+var I: Integer;
+begin
+  I := 1;
+  if I > 0 then I := 2;
+end;
+procedure Free;
+begin
+  Writeln('x');
+end;
+end.
+
+== u.pas(5) E2029 ',' or ':' expected but '=' found
+== u.pas(8) E2029 'END' expected but 'IMPLEMENTATION' found
+== u.pas(9) E2029 ';' expected but '.' found
+
+### a_var_statement codes=E2029,E2003,E2004 rtl
+@@ p.dpr
+program pg;
+uses u;
+begin
+end.
+@@ u.pas
+unit u;
+interface
+implementation
+procedure Tmp; var A: Integer; A := 1; end;
+procedure Other; begin end;
+end.
+
+== u.pas(4) E2004 Identifier redeclared: 'A'
+
+### z_const_noeq codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+const A = 1;
+procedure PP; begin const B; end;
+begin
+end.
+
+== p.dpr(8) E2029 '=' expected but ';' found
+
+### z_const_noeq2 codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+procedure PP; begin try const B; finally end; end;
+begin
+end.
+
+== p.dpr(7) E2029 '=' expected but ';' found
+
+### f_freeandnil_int codes=E2033,E2010,E2250,E2036,E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure P;
+var O: TObject; SL: TStringList;
+begin
+FreeAndNil(5);
+end;
+begin
+end.
+
+== p.dpr(44) E2010 Incompatible types: 'TObject' and 'Integer'
+
+### v_constref_int codes=E2033,E2010,E2250,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
+@@ p.dpr
+program pg;
+uses System.SysUtils, System.Types, System.Classes;
+type
+  TRec = record X: Integer; end;
+  TRecS = record S: string; end;
+  TRecI = record I: IInterface; end;
+  TRecW = record [weak] I: IInterface; end;
+  TRecU = record [unsafe] I: IInterface; end;
+  TRecUS = record [unsafe] S: string; end;
+  TRecWO = record [weak] O: TObject; end;
+  TRecCV = record class var CV: string; X: Integer; end;
+  TRecSh = record S: ShortString; end;
+  TRecNest = record Inner: TRecS; end;
+  TRecArr = record A: array of Integer; end;
+  TRecStat = record A: array[0..1] of string; end;
+  TRecInl = record Inner: record S: string end; end;
+  TRecInit = record class operator Initialize(out D: TRecInit); end;
+  TRecFin = record class operator Finalize(var D: TRecFin); end;
+  TRecAssign = record class operator Assign(var D: TRecAssign; const [ref] S: TRecAssign); end;
+  TObj = object S: string; end;
+  TObjP = object X: Integer; end;
+  TRef = reference to procedure;
+  TGenDyn<T> = array of T;
+  TStrAlias = type string;
+  TShortAlias = type ShortString;
+  TProcPlain = procedure;
+  TMeth = procedure of object;
+  TArrOfRec = array[0..1] of TRecS;
+  TArrOfRecPlain = array[0..1] of TRec;
+  TDynInt = TArray<Integer>;
+  TS20 = string[20];
+  TVarArr = array[0..1] of Variant;
+  TCls = class end;
+  TClsRef = class of TCls;
+  IIntf = interface end;
+  TEnum = (eA, eB);
+  TSetE = set of TEnum;
+class operator TRecInit.Initialize(out D: TRecInit); begin end;
+class operator TRecFin.Finalize(var D: TRecFin); begin end;
+class operator TRecAssign.Assign(var D: TRecAssign; const [ref] S: TRecAssign); begin end;
+procedure Take(const [ref] X: TObject); begin end;
+procedure PP; begin Take(5); end;
+begin
+end.
+
+== p.dpr(42) E2010 Incompatible types: 'TObject' and 'Integer'

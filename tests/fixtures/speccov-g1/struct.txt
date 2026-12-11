@@ -433,8 +433,6 @@ interface
 implementation
 
 ### unit-forward-unsatisfied
-known: semerr
-bug: 22-unit-interface-errors
 kind: unit
 dcc: E2065
 ---

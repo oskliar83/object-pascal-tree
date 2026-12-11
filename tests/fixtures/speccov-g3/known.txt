@@ -104,72 +104,6 @@ end;
 begin end.
 =~ c511_funcptr_assign_nomatch.dpr(27) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 
-### c512_p1_wrongtype -H-
-@@ c512_p1_wrongtype.dpr
-program c512_p1_wrongtype;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  P1('a');
-end;
-begin end.
-=~ c512_p1_wrongtype.dpr(27) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c512_var_call_stmt -H-
-@@ c512_var_call_stmt.dpr
-program c512_var_call_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  I();
-end;
-begin end.
-=~ c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
-
 ### c512_undeclared_member -H-
 @@ c512_undeclared_member.dpr
 program c512_undeclared_member;
@@ -1020,13 +954,6 @@ end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
 
-### c612_forward_unsatisfied -H-
-@@ c612_forward_unsatisfied.dpr
-program c612_forward_unsatisfied;
-procedure Q; forward;
-begin end.
-=~ c612_forward_unsatisfied.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
-
 ### c612_forward_function_wrong_place -H-
 @@ c612_forward_function_wrong_place.dpr
 program c612_forward_function_wrong_place;
@@ -1093,15 +1020,6 @@ begin end.
 =~ c612_new_noarg_overload_unmarked.dpr(3) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
 !! c612_new_noarg_overload_unmarked.dpr(4) E2254
 
-### c612_forward_nested_unsatisfied -H-
-@@ c612_forward_nested_unsatisfied.dpr
-program c612_forward_nested_unsatisfied;
-procedure Outer;
-  procedure A; forward;
-begin end;
-begin end.
-=~ c612_forward_nested_unsatisfied.dpr(3) E2065 Unsatisfied forward or external declaration: 'A'
-
 ### c612_forward_default_other_value -H-
 @@ c612_forward_default_other_value.dpr
 program c612_forward_default_other_value;
@@ -1139,7 +1057,7 @@ procedure Q;
 implementation
 end.
 =~ c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
-=~ U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
+== U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
 
 ### c61_params_modifier_out_const -H-
 @@ c61_params_modifier_out_const.dpr
@@ -1258,19 +1176,6 @@ procedure TC.M(A: Integer); begin end;
 begin end.
 =~ c632_overload_method_dup.dpr(2) E2065 Unsatisfied forward or external declaration: 'TC.M'
 == c632_overload_method_dup.dpr(2) E2252 Method 'M' with identical parameters already exists
-
-### c632_overload_cross_scope_hides -H-
-@@ c632_overload_cross_scope_hides.dpr
-program c632_overload_cross_scope_hides;
-procedure P(A: Integer); overload; begin end;
-procedure Outer;
-  procedure P(A: string); begin end;
-begin
-  P('a');
-  P(1);
-end;
-begin end.
-=~ c632_overload_cross_scope_hides.dpr(7) E2010 Incompatible types: 'string' and 'Integer'
 
 ### c64_inline_asm -H-
 @@ c64_inline_asm.dpr

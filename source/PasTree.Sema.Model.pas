@@ -4653,6 +4653,32 @@ var
 
   function Unread(AFile, AStart: Integer): Boolean; forward;
 
+  // A row at one of the names the declaration ADecl declares.
+  function NameReported(ADecl: Integer): Boolean;
+  var
+    LKid: Integer;
+  begin
+    LKid := Tree.Nodes[ADecl].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if (nfName in Tree.Nodes[LKid].Flags) and HasDiagAt(LKid) then
+        Exit(True);
+      LKid := Tree.Nodes[LKid].NextSibling;
+    end;
+    Result := False;
+  end;
+
+  // A lexer diagnostic of file AFile at offset AStart.
+  function LexRowAt(AFile, AStart: Integer): Boolean;
+  var
+    LRow: Integer;
+  begin
+    for LRow := 0 to High(Tree.Source.Files[AFile].Diagnostics) do
+      if Tree.Source.Files[AFile].Diagnostics[LRow].Start = AStart then
+        Exit(True);
+    Result := False;
+  end;
+
   // B.5.1: after a literal with no exponent digit (the lexer's E2053) dcc
   // reports no syntax error on the rest of its line - `if B then I :=
   // 2else I := 3;` is the E2053 alone (dcc64 37.0, 2026-12-02). The parser
@@ -4774,6 +4800,19 @@ begin
       Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start, LLine, LCol);
     if AfterBadNumber(LVis.FileId, LLine,
          Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start) then
+      Continue;
+    // One position is reported once (spec 5): the lexer's row at the token
+    // - `N := 1 ? 2` is the E2038 alone, no `';' expected` beside it
+    // (dcc32 37.0, 2026-12-11).
+    if LexRowAt(LVis.FileId,
+       Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start) then
+      Continue;
+    // A declaration's first error ends it (spec 5): a name redeclared in it
+    // (the resolver's E2004, already here) is the row, not the `:` missing
+    // after it - `var A: Integer; A := 1;` is the E2004 alone.
+    if (ADiags[LIdx].Node >= 0) and (ADiags[LIdx].Node <= High(Tree.Nodes)) and
+       (Tree.Nodes[ADiags[LIdx].Node].Kind = nkVarDecl) and
+       NameReported(ADiags[LIdx].Node) then
       Continue;
     if ADiags[LIdx].Code <> '' then
       AddDiag(MakeDiag(ADiags[LIdx].Code, ADiags[LIdx].Code + ' ' +

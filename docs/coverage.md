@@ -349,6 +349,11 @@ Reported at parity with dcc 37.0 over the probe set
 
 ## 03-variables-constants.md
 
+### 3.1.1 A kind that is no type in a type position (E2029 / E2007 / E2005)
+- judged for the type of a variable, a field, a parameter and an inline
+  variable written as a name; an array's element type, a pointer's target
+  and a generic argument are not.
+
 ### 3.1.3 Inline variables & type inference
 - `var X := Expr` / `const C = Expr` in a body and a `for var I := From`
   counter are typed from the initializer at the PROJECT level (CrossType);
@@ -470,7 +475,8 @@ H2164 is reported at parity with dcc for the probed shapes
 - the pairs whose code depends on the two types are not judged: two sets
   of different bases, two enumerations, two unrelated classes or
   interfaces, a typed pointer beside an object, an ordinal beside a set of
-  another base under `in` (dcc's E2010 naming the element and the base);
+  another base under `in` (dcc's E2010 naming the element and the base;
+  judged only against a `[...]` constructor, CheckInElems);
   nor a procedure compared (its code depends on where the value goes), two
   `[...]` under `*` / `-` (E2015), nor a ShortString beside anything but
   a number, a Boolean or an enumeration.
@@ -855,6 +861,14 @@ about (each one dcc's own once the body is cut down to the variable).
   (`P(I + 1 ..3)` is dcc's E2010). dcc skips the rest of the block after
   such a cut; PasTree goes on.
 
+### 6.1.2 Forward and interface declarations never implemented (E2065)
+- judged by name, not by parameter list: any heading of the name completes
+  the declaration, so an overload left without a body beside an
+  implemented one is not reported, nor dcc's E2065 after an E2037
+  heading. Not judged in a light unit, a compiled unit's text, a module
+  whose text is not certain (an include not found, a guessed `$IF`, a
+  syntax error), nor for a type local to a routine.
+
 ### 6.3.1 The `overload` directive
 - two routines with one parameter list are E2004, `overload` or not
   (CheckDeclRules' CheckOverloadTwins), only where every slot's type resolves - an inline
@@ -995,6 +1009,16 @@ about (each one dcc's own once the body is cut down to the variable).
   target whose type is not surely bound, and for a name that is the first
   segment of a longer designator (`Create.Free`).
 
+### 6.3.4 An argument of a non-overloaded call (E2010)
+- CheckCallArgs judges one routine alone with an argument count it takes,
+  a value or `const` parameter at a time: not an open array, a `var` /
+  `out` / untyped parameter, nor a parameter of record, Variant,
+  procedural, array, file or interface type (dcc32 and dcc64 differ over
+  an object passed for an interface). The first argument that fails is the
+  row. The type names in the message follow PasTree's spelling: an alias
+  reads as written (`PChar` where dcc says 'PWideChar') and a type of
+  another unit is not unit-qualified.
+
 ### 6.4.1 Inline calls that are not expanded (H2443, H2445)
 
 Implemented with hints on (`docs/hints-and-warnings.md`). dcc's decision
@@ -1037,7 +1061,18 @@ is said only where both are certain. Rows dcc says and PasTree does not:
   ancestry that does not resolve, one a helper's routine of the name joins
   (it may fit), and a constructor called on a class (`TC.Create;`, dcc's
   E2035) - the name binds to a parameterless ancestor's `Create` the class
-  hides. A name in an operator or an assignment (`I := F`) is not judged.
+  hides.
+- a routine's name as a value (CheckRoutineValue): `N := Twice;` (E2035)
+  and `N := Proc;` (E2010 naming 'procedure, untyped pointer or untyped
+  parameter') are judged on an assignment's right side and a binary
+  operator's bare operand, for one routine alone: not an overloaded one,
+  a builtin, an override (its parameterless overload may sit in the
+  ancestor), a generic one; and not where the target is procedural or of
+  no known type. An argument (`P(Twice)`) is not judged.
+- `N(1);` over a value (CheckNonCallable, E2066) is judged for a variable,
+  parameter, field or constant of an ordinal, real, string, set, record,
+  pointer or Variant type; a class, an interface or a procedural value is
+  not (a default property or the call itself may stand).
 ### 6.9 Nested routines
 - E2094 is judged where E2555 is: a nested routine as an assignment's whole
   source or as a bare argument whose parameter is read. Against an `of
@@ -1431,6 +1466,10 @@ these differences:
 
 ## 15-class-mechanics-helpers.md
 
+### 15.1.1 Class methods (E2124, E2233)
+- an instance field or property named in a class method is judged as a
+  bare name; `Self.F` (the same row for dcc) is not.
+
 ### 15.2.1 `class of` types
 - member/constructor access through a metaclass value is not typed by the
   intra-unit pass: a unit analyzed without the project passes binds no member
@@ -1446,6 +1485,10 @@ these differences:
   the caret.
 
 ## 16-generics.md
+
+### 16.1.2 A generic of another arity (E2003 'TBox<,>')
+- judged where type arguments are written; a bare generic name with no
+  arguments (`W: TBox` beside `TBox<T>` only) is not.
 
 ### 16.3.1 Generic instantiation syntax
 - there is no intra-unit instantiation - members of

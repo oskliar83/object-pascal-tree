@@ -12716,7 +12716,11 @@ begin
       DiagSites(LM, 'E2026') + ']', DiagSites(LM, 'E2026') =
       '43:12 44:16 45:15 47:20');
     Ok('attrctor: an undeclared argument is its E2003 alone',
-      (DiagSites(LM, 'E2003') = '48:13') and (Length(LM.Diags) = 21));
+      (DiagSites(LM, 'E2003') = '48:13') and (Length(LM.Diags) = 31));
+    // ...of which ten are the E2065 of the constructors the program never
+    // implements, as dcc says them (6.1.2).
+    Ok('attrctor: the constructors without a body are E2065',
+      DiagCount(LM, 'E2065') = 10);
     // The constructor the attribute calls: the own unit's, by its overload.
     LBound := False;
     for var LPair in LM.CallTargetX do

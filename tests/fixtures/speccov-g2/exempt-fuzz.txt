@@ -4,7 +4,3 @@
 ; EXACTLY <count> times - fewer is a fix (lower the count, or delete the line at
 ; 0), more a regression or a new input. SPECCOV_EXEMPT_SPLIT=1 prints the
 ; lines a run met, in this format.
-g2-03 | s_casts | InlineConst owns | 1 | inline `const X := 1` (g2 bug 03)
-g2-03 | s_hints | InlineConst owns | 1 | inline `const X := 1` (g2 bug 03)
-g2-03 | s_inline | InlineConst owns | 1 | inline `const X := 1` (g2 bug 03)
-g2-03 | s_inline2 | InlineConst owns | 5 | inline `const X := 1` (g2 bug 03)

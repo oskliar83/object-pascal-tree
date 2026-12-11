@@ -129,6 +129,14 @@ type
     // `;` (see ParseProcTypeExpr). Read and cleared by ParseTypeExpr on entry,
     // like FEqEndsBound.
     FProcTail: Boolean;
+    // A routine's declaration part being read (ParseRoutineBody), and the
+    // body that part abandoned: a statement met where a declaration stands
+    // (ParseVarSection) has said its one error and skipped to the next
+    // routine, so neither the missing `begin` nor the `;` after it is said.
+    FRoutineDecls: Integer;
+    FBodyLost: Boolean;
+    // The index in FDiags of that one error (-1: none was said there).
+    FLostDiag: Integer;
     // Set for the right side of a type declaration only, the one place a
     // `reference to` type may be written (17.1.1). Read and cleared by
     // ParseTypeExpr on entry.
@@ -340,6 +348,7 @@ type
     function ParseArgList(ACall: Integer): Integer;
     // statements
     function ParseStatement: Integer;
+    function AssignableShape(ANode: Integer): Boolean;
     function ParseLabelTarget: Integer;
     function ParseBlockUntil(ABlock: Integer;
       const ATerminators: array of TPasTokenKind): Integer;
@@ -1262,7 +1271,9 @@ begin
     else
       ErrorDirective('E1030', False);
   end
-  else
+  // One position is reported once (spec 5): a structure left unclosed at a
+  // section word has said its `end` there.
+  else if not AtReported then
     ErrorExpected('";"');
 end;
 
@@ -2875,6 +2886,8 @@ begin
 end;
 
 function TPasParser.ParseInlineVar(AConst: Boolean): Integer;
+var
+  LNamed: Boolean;
 begin
   // 3.1.3: statement-position var/const with optional type & initializer.
   if AConst then
@@ -2888,7 +2901,8 @@ begin
   // E2029 and the name went undeclared (spec audit g6 A06).
   if CurKind = tkLBracket then
     FB.Adopt(Result, ParseAttrGroups);
-  if CurKind = tkIdentifier then
+  LNamed := CurKind = tkIdentifier;
+  if LNamed then
   begin
     FB.Adopt(Result, AddName);
     Next;
@@ -2899,6 +2913,20 @@ begin
   end
   else
     Error('name expected');
+  // 3.1.3: an inline variable has a type or a value, a constant a value:
+  // `var Q;` is `E2029 ':' expected but ';' found` at the `;` (dcc32 37.0,
+  // 2026-12-11), `var Q = 1` too (`',' or ':'`), `const C;` the same with
+  // '='. Not after a name already
+  // reported missing.
+  if LNamed and not AtReported and
+     not (CurKind in [tkColon, tkAssign]) and
+     not (AConst and (CurKind = tkEqual)) then
+  begin
+    if AConst then
+      ErrorFound('"="')
+    else
+      ErrorFound('":"');
+  end;
   if CurKind = tkColon then
   begin
     Next;
@@ -2928,7 +2956,14 @@ begin
   // (dcc64 37.0).
   if AConst and (CurKind = tkAssign) then
     ErrorFound('"="');
-  if (CurKind = tkAssign) or (AConst and (CurKind = tkEqual)) then
+  // A typed one wants its value as well: `const C: Integer;` is the same
+  // E2029 (dcc32 37.0, 2026-12-11).
+  if AConst and LNamed and not (CurKind in [tkEqual, tkAssign]) and
+     not AtReported then
+    ErrorFound('"="');
+  // `var Q = 1`, reported above: its value is read all the same.
+  if (CurKind = tkAssign) or ((AConst or AtReported) and
+     (CurKind = tkEqual)) then
   begin
     // The last child is the initializer (Aux 1): with one name and one child
     // after it, nothing else tells `var X: K` from `var X := K`.
@@ -2952,6 +2987,16 @@ begin
     Result := FB.AddNode(nkEmptyStmt, NIL_NODE, FPos)
   else
     Result := ParseStatement;
+end;
+
+// A designator an assignment could stand on: a name, a member, an element,
+// a dereference, any of them in parentheses - no call, no literal.
+function TPasParser.AssignableShape(ANode: Integer): Boolean;
+begin
+  while (ANode <> NIL_NODE) and (FB.Kind(ANode) = nkParen) do
+    ANode := FB.FirstChild(ANode);
+  Result := (ANode <> NIL_NODE) and
+    (FB.Kind(ANode) in [nkIdent, nkMember, nkIndex, nkDeref]);
 end;
 
 function TPasParser.ParseStatement: Integer;
@@ -3145,6 +3190,21 @@ begin
   end
   else
   begin
+    // `N = 1;`: a designator compared where it is assigned is `E2029 ':='
+    // expected but '=' found` at the `=` - a variable, a field, an element,
+    // a dereference, a parenthesized one; another comparison is the
+    // analysis' E2014, and a call's own errors come first for dcc
+    // (`F(1) = 2` is E2034), so a call is left to them (5.1.1, dcc32 37.0,
+    // 2026-12-11). Not where the statement only follows an error said at
+    // the token before it (`begin ... until G = 2;`: the `until` is the
+    // one row, spec 5).
+    if (LExpr <> NIL_NODE) and (FB.Kind(LExpr) = nkBinaryOp) and
+       not ((FDiagCount > 0) and
+            (FDiags[FDiagCount - 1].VisIndex >= LStart - 1)) and
+       (FB.AuxOf(LExpr) >= 0) and (FB.AuxOf(LExpr) <= FLast) and
+       (VisKind(FB.AuxOf(LExpr)) = tkEqual) and
+       AssignableShape(FB.FirstChild(LExpr)) then
+      ErrorAt(FB.AuxOf(LExpr), '":=" expected, found "="');
     LNode := FB.AddNode(nkExprStmt, NIL_NODE, LStart);
     FB.Adopt(LNode, LExpr);
     FB.SetLast(LNode, FPos - 1);
@@ -4424,6 +4484,13 @@ begin
     // list (cov-g4 r02n).
     if (CurKind = tkBegin) and (PeekKind(1) <> tkColon) then
       Break;
+    // A section word likewise: `implementation` (or `initialization`,
+    // `finalization`) inside a body never closed is `E2029 'END' expected
+    // but 'IMPLEMENTATION' found`, and dcc reads the section from there -
+    // the routines below are not members of the type (11.1.1, dcc64 37.0,
+    // 2026-12-11). Read as members they were some 250 rows.
+    if CurKind in [tkImplementation, tkInitialization, tkFinalization] then
+      Break;
     // Visibility sections (11.2.1), incl. strict and legacy automated.
     // A bare visibility word in member position IS a section marker: a
     // field genuinely named `private` must be written `&private`, and the
@@ -4600,6 +4667,8 @@ begin
           if ((FMemberBody = 2) or (LAfterMember and (FMemberBody = 1))) and
              ErrorBetween(FB.FirstTokenOf(AOwner), LBodyTok) then
             // the field list is read, unreported
+          // The method's missing ';' before the field: that E2029 alone.
+          else if AtReported then
           else if FMemberBody = 2 then
             ErrorCode('E2599', 'Field definition not allowed in helper type',
               NIL_NODE)
@@ -6011,11 +6080,20 @@ begin
     if CurKind = tkSemicolon then
       Next
     else if not IsDirectiveWord then
+    begin
       // dcc tolerates a missing ';' after the LAST directive in a run -
       // both between directives (`platform deprecated`) and before the
       // next declaration or body (`procedure P; platform deprecated`
-      // followed directly by `procedure`/`begin`; user corpus, verified).
+      // followed directly by `procedure`/`begin`; user corpus, verified) -
+      // outside a type. In a class, record, object, helper or interface
+      // body it is `E2029 ';' expected but 'PROCEDURE' found` at the next
+      // member, the `end`, a section word or a field (11.1.3; dcc32 37.0,
+      // 2026-12-11: `procedure A; virtual`, `overload`, `deprecated`,
+      // `stdcall`, `inline`, `virtual; abstract`). Nothing is consumed.
+      if (FMemberBody > 0) and not AtReported then
+        ErrorFound('";"');
       Break;
+    end;
   end;
   // 14.1.1 / 11.2.1: after an interface method's `;` dcc reads any name as
   // one more directive of it - a field's (`procedure P; F: Integer;`), a
@@ -6209,7 +6287,10 @@ begin
   if not LNoBody and AAllowBody then
   begin
     FB.Adopt(Result, ParseRoutineBody(LNameVis));
-    Expect(tkSemicolon, '";"');
+    if FBodyLost then
+      FBodyLost := False
+    else
+      Expect(tkSemicolon, '";"');
   end;
   FB.SetLast(Result, FPos - 1);
 end;
@@ -6227,7 +6308,7 @@ end;
 
 function TPasParser.ParseRoutineBody(ANameVis: Integer): Integer;
 var
-  LBlock: Integer;
+  LBlock, LSaved: Integer;
 begin
   // 6.x + B.12: local declarations then begin..end or asm..end.
   // tkEnd in the terminators bounds the damage when a header unexpectedly
@@ -6239,7 +6320,19 @@ begin
   if not EnterGuard then
     Exit(GuardSkip);
   Result := FB.AddNode(nkRoutineBody, NIL_NODE, FPos);
-  ParseDeclSections(Result, True, [tkBegin, tkAsm, tkEnd]);
+  // An anonymous method's declarations are no routine's for that
+  // recovery: skipping to the next routine would take the enclosing
+  // statement and routine with it.
+  LSaved := FRoutineDecls;
+  if ANameVis = NIL_NODE then
+    FRoutineDecls := 0
+  else
+    Inc(FRoutineDecls);
+  try
+    ParseDeclSections(Result, True, [tkBegin, tkAsm, tkEnd]);
+  finally
+    FRoutineDecls := LSaved;
+  end;
   if CurKind = tkAsm then
   begin
     LBlock := FB.AddNode(nkAsmStmt, NIL_NODE, FPos);
@@ -6256,6 +6349,19 @@ begin
     Expect(tkEnd, '"end"');
     FB.SetLast(LBlock, FPos - 1);
     FB.Adopt(Result, LBlock);
+  end
+  else if FBodyLost then
+  begin
+    // ParseVarSection said the one error of this routine, at dcc's
+    // position; its text names the routine whose `begin` is missing,
+    // as ReportNoBody does (audit B2-06).
+    if (FLostDiag >= 0) and (FLostDiag < FDiagCount) then
+      if ANameVis = NIL_NODE then
+        FDiags[FLostDiag].Msg := '"begin" expected (anonymous method)'
+      else
+        FDiags[FLostDiag].Msg := '"begin" expected (routine ' +
+          FSrc.VisibleText(ANameVis) + ')';
+    FLostDiag := -1;
   end
   else
     // ANameVis is the routine's name token, passed in: the field it was
@@ -6640,6 +6746,22 @@ begin
     // Recovery, see AtDeclHead: a declaration cut short before its `=` or
     // its type is closed as it is and the cursor is left on what follows.
     LHasEq := Expect(tkEqual, '"="');
+    // `TTmp: Integer;` - a declaration written as a variable's: the one
+    // E2029 at the `:`, and dcc leaves the declaration there (spec 5, "An
+    // error ends the construct"; dcc32 37.0, 2026-12-11). Read as a type
+    // it was two more rows, one of them E1030 at the type's name.
+    if not LHasEq and (CurKind = tkColon) then
+    begin
+      while not (CurKind in [tkSemicolon, tkEndOfFile, tkImplementation,
+            tkInitialization, tkFinalization, tkBegin, tkType, tkVar,
+            tkThreadvar, tkConst, tkResourcestring]) do
+        Next;
+      FB.SetLast(LDecl, FPos - 1);
+      FB.Adopt(Result, LDecl);
+      if CurKind = tkSemicolon then
+        Next;
+      Continue;
+    end;
     if (not LHasEq and (AtDeclHead or AtSectionBoundary)) or
        (LHasEq and AtDeclHead([tkEqual, tkColon])) then
     begin
@@ -6858,6 +6980,33 @@ begin
     ParseMoreNames(LDecl, False, 'name expected');
     // Recovery, see AtDeclHead.
     LHasColon := Expect(tkColon, '":"');
+    // A statement where a routine's declarations stand - `var A: Integer;
+    // A := 1; end;`, the `begin` forgotten: dcc says the one `',' or ':'
+    // expected` (or, before it, the E2004 of a redeclared name) and reads
+    // nothing more of the routine; the next routine is checked as before
+    // (spec 5, "An error ends the construct"; dcc32 37.0, 2026-12-11). Read
+    // as declarations, the statements were six rows more.
+    if not LHasColon and (FRoutineDecls > 0) and (FMemberBody = 0) and
+       (CurKind in [tkAssign, tkLParen, tkDot, tkCaret]) then
+    begin
+      FLostDiag := -1;
+      if AtReported then
+      begin
+        FDiags[FDiagCount - 1].Node := LDecl;
+        FLostDiag := FDiagCount - 1;
+      end;
+      while not (CurKind in [tkProcedure, tkFunction, tkConstructor,
+            tkDestructor, tkBegin, tkImplementation, tkInitialization,
+            tkFinalization, tkEndOfFile]) and
+            not ((CurKind = tkEnd) and (PeekKind(1) = tkDot)) and
+            not ((CurKind = tkClass) and (PeekKind(1) in [tkProcedure,
+            tkFunction, tkConstructor, tkDestructor])) do
+        Next;
+      FB.SetLast(LDecl, FPos - 1);
+      FB.Adopt(Result, LDecl);
+      FBodyLost := CurKind <> tkBegin;
+      Break;
+    end;
     if (not LHasColon and (AtDeclHead or AtSectionBoundary)) or
        (LHasColon and AtDeclHead([tkColon])) then
     begin
@@ -6979,7 +7128,7 @@ var
   LResume: TPasTokenKind;   // the section kind a stray declaration resumes
 begin
   LResume := tkType;
-  while not (AtAny(ATerminators) or (CurKind = tkEndOfFile)) do
+  while not (AtAny(ATerminators) or (CurKind = tkEndOfFile) or FBodyLost) do
     case CurKind of
       tkType:
         begin

@@ -685,3 +685,16 @@ type TC = class constructor Create; inline; end;
 constructor TC.Create; begin end;
 begin end.
 == c64_inline_ctor.dpr(2) E2442 Inline directive not allowed in constructor or destructor
+
+### c632_overload_cross_scope_hides -H-
+@@ c632_overload_cross_scope_hides.dpr
+program c632_overload_cross_scope_hides;
+procedure P(A: Integer); overload; begin end;
+procedure Outer;
+  procedure P(A: string); begin end;
+begin
+  P('a');
+  P(1);
+end;
+begin end.
+== c632_overload_cross_scope_hides.dpr(7) E2010 Incompatible types: 'string' and 'Integer'
