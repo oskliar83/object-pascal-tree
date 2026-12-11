@@ -31,7 +31,7 @@ g7-03 | decl 3 | : I5.own: | 3 | own tokens after a recovery the parser does not
 g7-03 | decl 30 | : I5.own: | 7 | own tokens after a recovery the parser does not report
 g7-03 | decl 31 | : I5.own: | 1 | own tokens after a recovery the parser does not report
 g7-03 | decl 32 | : I5.own: | 69 | own tokens after a recovery the parser does not report
-g7-03 | decl 33 | : I5.own: | 13 | own tokens after a recovery the parser does not report
+g7-03 | decl 33 | : I5.own: | 15 | own tokens after a recovery the parser does not report
 g7-03 | decl 34 | : I5.own: | 24 | own tokens after a recovery the parser does not report
 g7-03 | decl 35 | : I5.own: | 24 | own tokens after a recovery the parser does not report
 g7-03 | decl 36 | : I5.own: | 4 | own tokens after a recovery the parser does not report
@@ -65,9 +65,9 @@ g7-03 | decl 68 | : I5.own: | 4 | own tokens after a recovery the parser does no
 g7-03 | decl 69 | : I5.own: | 5 | own tokens after a recovery the parser does not report
 g7-03 | decl 7 | : I5.own: | 1 | own tokens after a recovery the parser does not report
 g7-03 | decl 70 | : I5.own: | 4 | own tokens after a recovery the parser does not report
-g7-03 | decl 71 | : I5.own: | 16 | own tokens after a recovery the parser does not report
+g7-03 | decl 71 | : I5.own: | 15 | own tokens after a recovery the parser does not report
 g7-03 | decl 72 | : I5.own: | 5 | own tokens after a recovery the parser does not report
-g7-03 | decl 73 | : I5.own: | 13 | own tokens after a recovery the parser does not report
+g7-03 | decl 73 | : I5.own: | 11 | own tokens after a recovery the parser does not report
 g7-03 | decl 8 | : I5.own: | 1 | own tokens after a recovery the parser does not report
 g7-03 | decl 80 | : I5.own: | 1 | own tokens after a recovery the parser does not report
 g7-03 | decl 9 | : I5.own: | 6 | own tokens after a recovery the parser does not report

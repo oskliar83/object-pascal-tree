@@ -23450,6 +23450,23 @@ constructor TB.Create; begin end;
 end.
 == u.pas(3) F2613 Unit 'MissingU' not found.
 
+### c11_header_nested_short
+@@ p.dpr
+program prg;
+type
+  TOu = class
+    type
+      TI = class
+        procedure IX;
+      end;
+  end;
+procedure TI.IX; begin end;
+
+begin
+end.
+== p.dpr(9) E2029 ';' expected but '.' found
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
+
 ### c12_inherited_too_many_args
 @@ p.dpr
 program prg;

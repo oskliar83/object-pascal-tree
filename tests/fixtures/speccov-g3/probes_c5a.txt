@@ -3272,6 +3272,65 @@ end;
 begin end.
 == c511_addr_to_int.dpr(27) E2010 Incompatible types: 'Integer' and 'Pointer'
 
+### c512_var_call_stmt -H-
+@@ c512_var_call_stmt.dpr
+program c512_var_call_stmt;
+type
+  TE = (e1, e2, e3, e4);
+  TSet = set of TE;
+  TC = class
+    FA: Integer;
+    property RO: Integer read FA;
+    property WO: Integer write FA;
+    property RW: Integer read FA write FA;
+    procedure M;
+    class procedure CM; static;
+  end;
+  TDyn = array of Integer;
+procedure TC.M; begin end;
+class procedure TC.CM; begin end;
+procedure P0; begin end;
+procedure P1(A: Integer); begin end;
+function F0: Integer; begin Result := 1; end;
+var
+  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
+  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
+  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
+  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
+const KI = 3; KS = 'ab'; KC1 = 'a';
+procedure Q;
+begin
+  I();
+end;
+begin end.
+== c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
+
+### c532_double_semi -H-
+@@ c532_double_semi.dpr
+program c532_double_semi;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ;; else S := 'a' end;
+end;
+begin end.
+== c532_double_semi.dpr(20) E2029 Expression expected but ';' found
+
 ### c512_p1_wrongtype -H-
 @@ c512_p1_wrongtype.dpr
 program c512_p1_wrongtype;

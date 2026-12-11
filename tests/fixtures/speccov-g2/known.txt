@@ -382,14 +382,6 @@ end.
 =~ M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2008 Incompatible types
 
-### c2_alias_distinct_non_type rtl
-@@ M.dpr
-program M;
-type TI = type 5;
-begin
-end.
-=~ M.dpr(2) E2029 Identifier expected but number found
-
 ### c2_alias_distinct_with_arg rtl
 @@ M.dpr
 program M;
@@ -444,26 +436,6 @@ begin
   A := B;
 end.
 =~ M.dpr(4) E2010 Incompatible types: ':1' and ':2'
-
-### c2_compat_assign_type_name rtl
-@@ M.dpr
-program M;
-type T = Integer;
-var I: Integer;
-begin
-  I := T;
-end.
-=~ M.dpr(5) E2029 '(' expected but ';' found
-!! M.dpr(5) H2077
-
-### c2_compat_assign_to_type_name rtl
-@@ M.dpr
-program M;
-type T = Integer;
-begin
-  T := 1;
-end.
-=~ M.dpr(4) E2029 '(' expected but ':=' found
 
 ### c2_compat_assign_self_default rtl
 @@ M.dpr
@@ -531,14 +503,6 @@ begin
 end.
 =~ M.dpr(3) E2195 Cannot initialize local variables
 !! M.dpr(5) W1036
-
-### c3_var_init_dynarray rtl
-@@ M.dpr
-program M;
-var A: array of Integer = (1, 2);
-begin
-end.
-=~ M.dpr(2) E2029 ')' expected but ',' found
 
 ### c3_var_init_class rtl
 @@ M.dpr
@@ -820,14 +784,6 @@ begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
 
-### c3_const_typed_array_dyn rtl
-@@ M.dpr
-program M;
-const A: array of Integer = (1, 2);
-begin
-end.
-=~ M.dpr(2) E2029 ')' expected but ',' found
-
 ### c3_const_typed_array_wrong_elem rtl
 @@ M.dpr
 program M;
@@ -836,14 +792,6 @@ begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
 
-### c3_const_typed_array_empty rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Integer = ();
-begin
-end.
-=~ M.dpr(2) E2029 Expression expected but ')' found
-
 ### c3_const_typed_array_string_long rtl
 @@ M.dpr
 program M;
@@ -851,15 +799,6 @@ const A: array[0..1] of Char = 'abc';
 begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Char' and 'string'
-
-### c3_const_typed_record_positional rtl
-@@ M.dpr
-program M;
-type R = record X, Y: Integer; end;
-const C: R = (1, 2);
-begin
-end.
-=~ M.dpr(3) E2029 ')' expected but number found
 
 ### c3_const_typed_record_wrong_type rtl
 @@ M.dpr
@@ -903,15 +842,6 @@ begin
 end.
 =~ M.dpr(2) E2071 This type cannot be initialized
 
-### c3_const_arg_missing_semicolon rtl
-@@ M.dpr
-program M;
-const A = 1
-begin
-end.
-=~ M.dpr(3) E2066 Missing operator or semicolon
-!! M.dpr(3) E2029
-
 ### c3_const_keyword_name rtl
 @@ M.dpr
 program M;
@@ -932,16 +862,6 @@ var X: A;
 begin
 end.
 =~ M.dpr(3) E2029 '..' expected but ';' found
-
-### c3_const_type_as_value rtl
-@@ M.dpr
-program M;
-type T = Integer;
-const A = T;
-begin
-end.
-=~ M.dpr(3) E2029 '(' expected but ';' found
-=~ M.dpr(4) E2066 Missing operator or semicolon
 
 ### c3_rs_typed rtl
 @@ M.dpr
@@ -979,15 +899,6 @@ begin
 end.
 == M.dpr(2) E2029 '=' expected but ';' found
 =~ M.dpr(3) E2029 Expression expected but 'BEGIN' found
-
-### c3_rs_missing_semicolon rtl
-@@ M.dpr
-program M;
-resourcestring R1 = 'a'
-begin
-end.
-=~ M.dpr(3) E2066 Missing operator or semicolon
-!! M.dpr(3) E2029
 
 ### c3_rs_is_identifier rtl
 @@ M.dpr
@@ -1071,26 +982,6 @@ begin
 end.
 =~ M.dpr(2) E2007 Constant or type identifier expected
 !! M.dpr(2) H2164
-
-### c3_scope_qualified_shadowed_call rtl
-@@ M.dpr
-program M;
-var Length: Integer;
-begin
-  Length := Length('abc');
-end.
-=~ M.dpr(4) E2066 Missing operator or semicolon
-!! M.dpr(4) H2077
-
-### c3_scope_proc_vs_var_same_name_call rtl
-@@ M.dpr
-program M;
-var Writeln: Integer;
-begin
-  Writeln('x');
-end.
-=~ M.dpr(4) E2066 Missing operator or semicolon
-!! M.dpr(4) W1036
 
 ### c3_scope_type_used_as_var_decl_in_proc rtl
 @@ M.dpr
@@ -1256,19 +1147,6 @@ end.
 =~ M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
 !! M.dpr(5) H2077
 
-### c4_rel_type_name rtl
-@@ M.dpr
-program M;
-var Z: Boolean;
-begin
-  Z := Integer = Integer;
-  Z := TObject = TObject;
-end.
-=~ M.dpr(4) E2029 '(' expected but '=' found
-=~ M.dpr(5) E2066 Missing operator or semicolon
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-
 ### c4_rel_in_not rtl
 @@ M.dpr
 program M;
@@ -1396,28 +1274,6 @@ end.
 =~ M.dpr(6) E2010 Incompatible types: 'Procedure' and 'Pointer'
 !! M.dpr(6) H2077
 
-### c4_ptr_addr_of_type rtl
-@@ M.dpr
-program M;
-var P: Pointer;
-begin
-  P := @Integer;
-end.
-=~ M.dpr(4) E2029 '(' expected but ';' found
-=~ M.dpr(5) E2036 Variable required
-!! M.dpr(4) H2077
-
-### c4_ptr_addr_function rtl
-@@ M.dpr
-program M;
-var P: Pointer;
-begin
-  P := Addr(P);
-  P := Addr(Integer);
-end.
-=~ M.dpr(5) E2029 '(' expected but ')' found
-=~ M.dpr(6) E2036 Variable required
-
 ### c4_ptr_addr_label rtl
 @@ M.dpr
 program M;
@@ -1468,15 +1324,6 @@ begin
 end.
 == M.dpr(2) E2004 Identifier redeclared: 'M'
 =~ M.dpr(4) E2008 Incompatible types
-
-### c4_ptr_nil_assigned_noarg rtl
-@@ M.dpr
-program M;
-begin
-  if Assigned then ;
-end.
-=~ M.dpr(3) E2029 '(' expected but 'THEN' found
-=~ M.dpr(6) E2029 Statement expected but end of file found
 
 ### c4_ptr_cast_proc rtl
 @@ M.dpr
@@ -1601,36 +1448,6 @@ begin
 end.
 =~ M.dpr(5) E2197 Constant object cannot be passed as var parameter
 
-### c4_cast_typename_expr rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := Integer;
-end.
-=~ M.dpr(4) E2029 '(' expected but ';' found
-!! M.dpr(4) H2077
-
-### c4_cast_no_arg rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := Integer();
-end.
-=~ M.dpr(4) E2029 Expression expected but ')' found
-!! M.dpr(4) H2077
-
-### c4_cast_two_args rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := Integer(1, 2);
-end.
-=~ M.dpr(4) E2029 ')' expected but ',' found
-!! M.dpr(4) H2077
-
 ### c4_cast_shadowed_type rtl
 @@ M.dpr
 program M;
@@ -1676,29 +1493,11 @@ begin
   Writeln(NameOf(5));
   Writeln(NameOf('a'));
 end.
-=~ M.dpr(4) E2029 ')' expected but '+' found
+== M.dpr(4) E2029 ')' expected but '+' found
+; dcc reads no more of the block once it stopped at the ')' of line 4 - its
+; recovery, which the spec leaves out (5, "An error ends the construct")
 !! M.dpr(5) E2372
 !! M.dpr(6) E2372
-
-### c4_nameof_no_arg rtl
-@@ M.dpr
-program M;
-begin
-  Writeln(NameOf());
-  Writeln(NameOf);
-end.
-=~ M.dpr(3) E2029 Expression expected but ')' found
-=~ M.dpr(4) E2029 '(' expected but ')' found
-
-### c4_nameof_two_args rtl
-@@ M.dpr
-program M;
-var I, J: Integer;
-begin
-  Writeln(NameOf(I, J));
-end.
-=~ M.dpr(4) E2029 ')' expected but ',' found
-!! M.dpr(2) H2164
 
 ### c4_write_width_on_set rtl
 @@ M.dpr
@@ -1753,8 +1552,8 @@ begin
   Str;
 end.
 == M.dpr(4) E2008 Incompatible types
-=~ M.dpr(5) E2029 '(' expected but ';' found
-=~ M.dpr(6) E2029 Expression expected but 'END' found
+== M.dpr(5) E2029 '(' expected but ';' found
+=? M.dpr(6) E2029 Expression expected but 'END' found
 
 ### c4_ole_named_arg_syntax_nonvariant rtl
 @@ M.dpr
@@ -1790,23 +1589,6 @@ end.
 =~ M.dpr(6) W1036 Variable 'W' might not have been initialized
 == M.dpr(7) H2077 Value assigned to 'W' never used
 
-### c4_intr_sizeof rtl
-@@ M.dpr
-program M;
-var I: Integer; S: string; A: array[0..3] of Integer; R: record X: Integer; end;
-const N = SizeOf(I) + SizeOf(S) + SizeOf(A) + SizeOf(R) + SizeOf(Integer) + SizeOf(string) + SizeOf(Pointer) + SizeOf(TObject) + SizeOf(Extended);
-var B: array[0..N] of Byte;
-begin
-  B[0] := 0;
-  I := SizeOf(5);
-  I := SizeOf('abc');
-  I := SizeOf;
-  I := SizeOf(I, I);
-end.
-=~ M.dpr(10) E2029 ')' expected but ',' found
-=~ M.dpr(9) E2029 '(' expected but ';' found
-!! M.dpr(2) H2164
-
 ### c4_intr_sizeof_expr rtl
 @@ M.dpr
 program M;
@@ -1816,10 +1598,10 @@ begin
   I := SizeOf(Integer + 1);
   I := SizeOf(Writeln);
 end.
-=~ M.dpr(4) E2029 ')' expected but '+' found
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
+== M.dpr(4) E2029 ')' expected but '+' found
+; dcc reads no more of the block once it stopped at the ')' of line 4 - its
+; recovery, which the spec leaves out
+!! M.dpr(5) E2029
 
 ### c4_intr_pos_copy rtl
 @@ M.dpr
@@ -1852,7 +1634,10 @@ end.
 == M.dpr(6) E2064 Left side cannot be assigned to
 == M.dpr(7) E2064 Left side cannot be assigned to
 == M.dpr(8) E2008 Incompatible types
-=~ M.dpr(9) E2029 ')' expected but ',' found
+== M.dpr(9) E2029 ')' expected but ',' found
+; dcc reads no more of the block once it stopped at the ')' of line 9 - its
+; recovery, which the spec leaves out
+!! M.dpr(10) E2029
 
 ### c4_intr_move_fill rtl
 @@ M.dpr
@@ -1866,32 +1651,6 @@ end.
 == M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2035 Not enough actual parameters
 
-### c4_intr_setlength_multi rtl
-@@ M.dpr
-program M;
-var D: array of array of Integer;
-begin
-  SetLength(D, 2, 3);
-  SetLength(D, 2, 3, 4);
-end.
-=~ M.dpr(5) E2029 ')' expected but ',' found
-
-### c4_intr_default rtl
-@@ M.dpr
-program M;
-var I: Integer; S: string; D: Double; O: TObject;
-begin
-  I := Default(Integer); S := Default(string); D := Default(Double); O := Default(TObject);
-  I := Default(S);
-  I := Default;
-  I := Default(5);
-  I := Default(string);
-end.
-== M.dpr(5) E2537 DEFAULT standard function expects a type identifier
-=~ M.dpr(6) E2029 '(' expected but ';' found
-== M.dpr(7) E2537 DEFAULT standard function expects a type identifier
-== M.dpr(8) E2010 Incompatible types: 'Integer' and 'string'
-
 ### c4_intr_concat_str rtl
 @@ M.dpr
 program M;
@@ -1902,7 +1661,7 @@ begin
   S := Concat;
 end.
 == M.dpr(5) E2008 Incompatible types
-=~ M.dpr(6) E2029 '(' expected but ';' found
+== M.dpr(6) E2029 '(' expected but ';' found
 
 ### c4_intr_result_types_misc rtl
 @@ M.dpr

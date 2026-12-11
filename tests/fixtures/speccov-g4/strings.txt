@@ -4193,6 +4193,25 @@ begin
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
 
+### s24_str_fn_17
+@@ s24_str_fn_17.dpr
+program s24_str_fn_17;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := Concat;
+end.
+== s24_str_fn_17.dpr(5) E2029 '(' expected but ';' found
+
+### s19_str_lit_29
+@@ s19_str_lit_29.dpr
+program s19_str_lit_29;
+var S: string; C: Char;
+begin
+  S := 'a' 'b';
+end.
+== s19_str_lit_29.dpr(4) E2066 Missing operator or semicolon
+
 ### s16_pchar_58
 @@ s16_pchar_58.dpr
 program s16_pchar_58;

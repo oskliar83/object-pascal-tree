@@ -71,39 +71,6 @@ begin end.
 =~ c511_chain.dpr(27) E2064 Left side cannot be assigned to
 !! c511_chain.dpr(27) E2029
 
-### c512_var_call_stmt -H-
-@@ c512_var_call_stmt.dpr
-program c512_var_call_stmt;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  I();
-end;
-begin end.
-=~ c512_var_call_stmt.dpr(27) E2066 Missing operator or semicolon
-
 ### c531_cond_proc -H-
 @@ c531_cond_proc.dpr
 program c531_cond_proc;
@@ -226,32 +193,6 @@ begin end.
 =~ c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
 =~ c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression
 
-### c532_double_semi -H-
-@@ c532_double_semi.dpr
-program c532_double_semi;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of 1: ;; else S := 'a' end;
-end;
-begin end.
-=~ c532_double_semi.dpr(20) E2029 Expression expected but ';' found
-
 ### c532_no_end -H- first
 @@ c532_no_end.dpr
 program c532_no_end;
@@ -285,33 +226,6 @@ program c541_const_decl;
 const K = if True then 1 else 2;
 begin end.
 =~ c541_const_decl.dpr(2) E2026 Constant expression expected
-
-### c541_no_then -H- first
-@@ c541_no_then.dpr
-program c541_no_then;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  I := if BO 1 else 2;
-end;
-begin end.
-=~ c541_no_then.dpr(20) E2066 Missing operator or semicolon
-!! c541_no_then.dpr(20) E2029
 
 ### c541_set_array_target -H- rtl
 @@ c541_set_array_target.dpr
@@ -456,113 +370,6 @@ begin
 end;
 begin end.
 =~ c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'
-
-### c565_halt_two_args -H-
-@@ c565_halt_two_args.dpr
-program c565_halt_two_args;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  Halt(1, 2);
-end;
-begin end.
-=~ c565_halt_two_args.dpr(20) E2029 ')' expected but ',' found
-
-### c571_record_type_name -H- first
-@@ c571_record_type_name.dpr
-program c571_record_type_name;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with TRec do X := 1;
-end;
-begin end.
-=~ c571_record_type_name.dpr(34) E2029 '(' expected but 'DO' found
-
-### c571_string_member -H-
-@@ c571_string_member.dpr
-program c571_string_member;
-type
-  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
-  PRec = ^TRec;
-  TSub = record Z: Integer; end;
-  TOuter = record Sub: TSub; Mid: TSub; end;
-  TBase = class
-    FA: Integer;
-    class var CV: Integer;
-    class procedure Tick;
-    procedure Go;
-  end;
-  TDer = class(TBase)
-    Name: string;
-  end;
-  TBaseRef = class of TBase;
-  TArr = array[0..1] of TRec;
-  TDyn = array of TRec;
-  TProp = class
-    FR: TRec;
-    property PR: TRec read FR write FR;
-    function GetR(I: Integer): TRec;
-    property Items[I: Integer]: TRec read GetR; default;
-  end;
-class procedure TBase.Tick; begin end;
-procedure TBase.Go; begin end;
-function TProp.GetR(I: Integer): TRec; begin end;
-function GetRec: TRec; begin end;
-var
-  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
-  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
-procedure Q;
-begin
-  with S do Writeln(Length);
-end;
-begin end.
-== c571_string_member.dpr(34) E2018 Record, object or class type required
-=~ c571_string_member.dpr(34) E2029 '(' expected but ')' found
 
 ### c564_goto_out_managed_typed -H- rtl
 @@ c564_goto_out_managed_typed.dpr
@@ -868,13 +675,6 @@ procedure H(A: Integer; B: Integer = 0); overload; begin end;
 procedure H(A: string); overload; begin end;
 begin H(1, 2,); end.
 =~ c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters
-
-### c625_default_index_trailing -H- first
-@@ c625_default_index_trailing.dpr
-program c625_default_index_trailing;
-var X: array[0..1, 0..1] of Integer;
-begin X[0,] := 1; end.
-=~ c625_default_index_trailing.dpr(3) E2029 Expression expected but ']' found
 
 ### c626_open_array_cast_other -H-
 @@ c626_open_array_cast_other.dpr

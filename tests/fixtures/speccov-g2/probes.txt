@@ -12493,6 +12493,239 @@ begin
 end.
 == M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
 
+### c2_compat_assign_type_name rtl
+@@ M.dpr
+program M;
+type T = Integer;
+var I: Integer;
+begin
+  I := T;
+end.
+== M.dpr(5) E2029 '(' expected but ';' found
+
+### c2_compat_assign_to_type_name rtl
+@@ M.dpr
+program M;
+type T = Integer;
+begin
+  T := 1;
+end.
+== M.dpr(4) E2029 '(' expected but ':=' found
+
+### c3_const_type_as_value rtl
+@@ M.dpr
+program M;
+type T = Integer;
+const A = T;
+begin
+end.
+== M.dpr(3) E2029 '(' expected but ';' found
+=? M.dpr(4) E2066 Missing operator or semicolon
+
+### c4_rel_type_name rtl
+@@ M.dpr
+program M;
+var Z: Boolean;
+begin
+  Z := Integer = Integer;
+  Z := TObject = TObject;
+end.
+== M.dpr(4) E2029 '(' expected but '=' found
+=? M.dpr(5) E2066 Missing operator or semicolon
+
+### c4_ptr_addr_of_type rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := @Integer;
+end.
+== M.dpr(4) E2029 '(' expected but ';' found
+=? M.dpr(5) E2036 Variable required
+
+### c4_ptr_addr_function rtl
+@@ M.dpr
+program M;
+var P: Pointer;
+begin
+  P := Addr(P);
+  P := Addr(Integer);
+end.
+== M.dpr(5) E2029 '(' expected but ')' found
+=? M.dpr(6) E2036 Variable required
+
+### c4_ptr_nil_assigned_noarg rtl
+@@ M.dpr
+program M;
+begin
+  if Assigned then ;
+end.
+== M.dpr(3) E2029 '(' expected but 'THEN' found
+=? M.dpr(6) E2029 Statement expected but end of file found
+
+### c4_cast_typename_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer;
+end.
+== M.dpr(4) E2029 '(' expected but ';' found
+
+### c4_cast_no_arg rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer();
+end.
+== M.dpr(4) E2029 Expression expected but ')' found
+
+### c4_cast_two_args rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := Integer(1, 2);
+end.
+== M.dpr(4) E2029 ')' expected but ',' found
+
+### c4_nameof_two_args rtl
+@@ M.dpr
+program M;
+var I, J: Integer;
+begin
+  Writeln(NameOf(I, J));
+end.
+== M.dpr(4) E2029 ')' expected but ',' found
+
+### c4_intr_sizeof rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string; A: array[0..3] of Integer; R: record X: Integer; end;
+const N = SizeOf(I) + SizeOf(S) + SizeOf(A) + SizeOf(R) + SizeOf(Integer) + SizeOf(string) + SizeOf(Pointer) + SizeOf(TObject) + SizeOf(Extended);
+var B: array[0..N] of Byte;
+begin
+  B[0] := 0;
+  I := SizeOf(5);
+  I := SizeOf('abc');
+  I := SizeOf;
+  I := SizeOf(I, I);
+end.
+== M.dpr(10) E2029 ')' expected but ',' found
+== M.dpr(9) E2029 '(' expected but ';' found
+
+### c4_intr_setlength_multi rtl
+@@ M.dpr
+program M;
+var D: array of array of Integer;
+begin
+  SetLength(D, 2, 3);
+  SetLength(D, 2, 3, 4);
+end.
+== M.dpr(5) E2029 ')' expected but ',' found
+
+### c4_intr_default rtl
+@@ M.dpr
+program M;
+var I: Integer; S: string; D: Double; O: TObject;
+begin
+  I := Default(Integer); S := Default(string); D := Default(Double); O := Default(TObject);
+  I := Default(S);
+  I := Default;
+  I := Default(5);
+  I := Default(string);
+end.
+== M.dpr(5) E2537 DEFAULT standard function expects a type identifier
+== M.dpr(6) E2029 '(' expected but ';' found
+== M.dpr(7) E2537 DEFAULT standard function expects a type identifier
+== M.dpr(8) E2010 Incompatible types: 'Integer' and 'string'
+
+### c3_scope_qualified_shadowed_call rtl
+@@ M.dpr
+program M;
+var Length: Integer;
+begin
+  Length := Length('abc');
+end.
+== M.dpr(4) E2066 Missing operator or semicolon
+
+### c3_scope_proc_vs_var_same_name_call rtl
+@@ M.dpr
+program M;
+var Writeln: Integer;
+begin
+  Writeln('x');
+end.
+== M.dpr(4) E2066 Missing operator or semicolon
+
+### c3_const_arg_missing_semicolon rtl
+@@ M.dpr
+program M;
+const A = 1
+begin
+end.
+== M.dpr(3) E2066 Missing operator or semicolon
+
+### c3_rs_missing_semicolon rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a'
+begin
+end.
+== M.dpr(3) E2066 Missing operator or semicolon
+
+### c2_alias_distinct_non_type rtl
+@@ M.dpr
+program M;
+type TI = type 5;
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but number found
+
+### c3_var_init_dynarray rtl
+@@ M.dpr
+program M;
+var A: array of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_const_typed_array_dyn rtl
+@@ M.dpr
+program M;
+const A: array of Integer = (1, 2);
+begin
+end.
+== M.dpr(2) E2029 ')' expected but ',' found
+
+### c3_const_typed_array_empty rtl
+@@ M.dpr
+program M;
+const A: array[0..1] of Integer = ();
+begin
+end.
+== M.dpr(2) E2029 Expression expected but ')' found
+
+### c3_const_typed_record_positional rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+const C: R = (1, 2);
+begin
+end.
+== M.dpr(3) E2029 ')' expected but number found
+
+### c4_nameof_no_arg rtl
+@@ M.dpr
+program M;
+begin
+  Writeln(NameOf());
+  Writeln(NameOf);
+end.
+== M.dpr(3) E2029 Expression expected but ')' found
+== M.dpr(4) E2029 '(' expected but ')' found
+
 ### c2_enum_inc_dec rtl
 @@ M.dpr
 program M;

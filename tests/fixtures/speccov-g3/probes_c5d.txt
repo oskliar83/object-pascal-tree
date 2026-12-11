@@ -1734,3 +1734,84 @@ begin
 end;
 begin end.
 == c571_nontarget_rhs_first.dpr(6) E2018 Record, object or class type required
+
+### c571_record_type_name -H- first
+@@ c571_record_type_name.dpr
+program c571_record_type_name;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with TRec do X := 1;
+end;
+begin end.
+== c571_record_type_name.dpr(34) E2029 '(' expected but 'DO' found
+
+### c571_string_member -H-
+@@ c571_string_member.dpr
+program c571_string_member;
+type
+  TRec = record X: Integer; Y: Integer; S: string; Result: string; end;
+  PRec = ^TRec;
+  TSub = record Z: Integer; end;
+  TOuter = record Sub: TSub; Mid: TSub; end;
+  TBase = class
+    FA: Integer;
+    class var CV: Integer;
+    class procedure Tick;
+    procedure Go;
+  end;
+  TDer = class(TBase)
+    Name: string;
+  end;
+  TBaseRef = class of TBase;
+  TArr = array[0..1] of TRec;
+  TDyn = array of TRec;
+  TProp = class
+    FR: TRec;
+    property PR: TRec read FR write FR;
+    function GetR(I: Integer): TRec;
+    property Items[I: Integer]: TRec read GetR; default;
+  end;
+class procedure TBase.Tick; begin end;
+procedure TBase.Go; begin end;
+function TProp.GetR(I: Integer): TRec; begin end;
+function GetRec: TRec; begin end;
+var
+  R: TRec; P: PRec; Ob: TBase; D: TDer; SA: TArr; DA: TDyn; O: TOuter; Pr: TProp; BR: TBaseRef;
+  I: Integer; S: string; V: Variant; Sub: TSub; Z: Integer;
+procedure Q;
+begin
+  with S do Writeln(Length);
+end;
+begin end.
+== c571_string_member.dpr(34) E2018 Record, object or class type required
+== c571_string_member.dpr(34) E2029 '(' expected but ')' found

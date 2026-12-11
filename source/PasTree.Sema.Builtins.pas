@@ -67,6 +67,21 @@ type
 function PasBuiltinSignature(const ANameLower: string;
   out ASig: TPasBuiltinSig): Boolean;
 
+{ True for an intrinsic that cannot be named without its parentheses: one
+  that takes an argument, but `Write` / `Read` (bare, a statement that
+  writes or reads nothing) and `Slice` (E2193 first). Anywhere else such a
+  name is `E2029 '(' expected but X found` at the token after it - a
+  statement, a value, an argument, under `@` (04 sec. 4.11; dcc64 37.0,
+  2026-12-11). }
+function PasIntrinsicNeedsParens(const ANameLower: string): Boolean;
+
+{ The most arguments an intrinsic's parentheses hold, -1 where it has no
+  fixed bound here (Write, Concat, the file routines, New, Dispose, Exit,
+  SetLength - whose bound is its array's dimensions plus one). A comma after
+  the last one is `E2029 ')' expected but ',' found` at that comma (04 sec.
+  4.11; dcc64 37.0, 2026-12-11, one argument a line). }
+function PasIntrinsicMaxArgs(const ANameLower: string): Integer;
+
 { The seeded names that denote ONE type, as a group - `Cardinal`, `LongWord` and
   (through System.pas's `UInt32 = Cardinal`) `UInt32` are the same type, not
   three compatible ones. Returns the group for a name that is in one, and just
@@ -665,6 +680,58 @@ begin
     ASig := Default(TPasBuiltinSig);
 end;
 
+function PasIntrinsicNeedsParens(const ANameLower: string): Boolean;
+var
+  LIdx: Integer;
+begin
+  Result := GSigIndex.TryGetValue(ANameLower, LIdx) and
+    CIntrinsics[LIdx].HasArgs and (ANameLower <> 'write') and
+    (ANameLower <> 'read') and (ANameLower <> 'slice');
+end;
+
+var
+  GMaxArgs: TDictionary<string, Integer>;
+
+procedure BuildMaxArgs;
+const
+  // dcc64 37.0 (2026-12-11): the line of the first comma it refused, with
+  // one argument a line. The rest have no fixed bound or answered with a
+  // type error first.
+  CMax: array[0..58] of record N: string; M: Integer; end = (
+    (N: 'abs'; M: 1), (N: 'addr'; M: 1), (N: 'assigned'; M: 1),
+    (N: 'atomiccmpexchange128'; M: 4), (N: 'atomicdecrement'; M: 2),
+    (N: 'atomicexchange'; M: 2), (N: 'atomicincrement'; M: 2),
+    (N: 'blockread'; M: 4), (N: 'blockwrite'; M: 4), (N: 'chr'; M: 1),
+    (N: 'copy'; M: 3), (N: 'dec'; M: 2), (N: 'default'; M: 1), (N: 'dispose'; M: 2),
+    (N: 'delete'; M: 3), (N: 'fillchar'; M: 3), (N: 'finalize'; M: 2),
+    (N: 'freemem'; M: 2), (N: 'getmem'; M: 2), (N: 'gettypekind'; M: 1),
+    (N: 'halt'; M: 1), (N: 'hasweakref'; M: 1), (N: 'hi'; M: 1),
+    (N: 'high'; M: 1), (N: 'inc'; M: 2), (N: 'initialize'; M: 2),
+    (N: 'insert'; M: 3), (N: 'isconstvalue'; M: 1),
+    (N: 'ismanagedtype'; M: 1), (N: 'length'; M: 1), (N: 'lo'; M: 1),
+    (N: 'low'; M: 1), (N: 'muldivint64'; M: 4), (N: 'nameof'; M: 1), (N: 'new'; M: 2),
+    (N: 'odd'; M: 1), (N: 'ord'; M: 1), (N: 'pred'; M: 1),
+    (N: 'ptr'; M: 2), (N: 'reallocmem'; M: 2), (N: 'round'; M: 1),
+    (N: 'runerror'; M: 1), (N: 'seek'; M: 2), (N: 'setstring'; M: 3),
+    (N: 'settextbuf'; M: 3), (N: 'sizeof'; M: 1), (N: 'slice'; M: 2),
+    (N: 'sqr'; M: 1), (N: 'succ'; M: 1), (N: 'swap'; M: 1),
+    (N: 'trunc'; M: 1), (N: 'typehandle'; M: 1), (N: 'typeinfo'; M: 1),
+    (N: 'typeof'; M: 1), (N: 'val'; M: 3), (N: 'vararrayredim'; M: 2),
+    (N: 'varcast'; M: 3), (N: 'varclear'; M: 1), (N: 'varcopy'; M: 2));
+var
+  LIdx: Integer;
+begin
+  GMaxArgs := TDictionary<string, Integer>.Create(Length(CMax) * 2);
+  for LIdx := 0 to High(CMax) do
+    GMaxArgs.AddOrSetValue(CMax[LIdx].N, CMax[LIdx].M);
+end;
+
+function PasIntrinsicMaxArgs(const ANameLower: string): Integer;
+begin
+  if not GMaxArgs.TryGetValue(ANameLower, Result) then
+    Result := -1;
+end;
+
 function PasIntrinsicResultText(AShape: TPasIntrinsicResult): string;
 begin
   case AShape of
@@ -973,11 +1040,13 @@ initialization
   BuildSeedClasses;
   BuildSeedTemplates;
   BuildSigIndex;
+  BuildMaxArgs;
   BuildIntrResult;
 
 finalization
   GIntrFold.Free;
   GIntrResult.Free;
   GSigIndex.Free;
+  GMaxArgs.Free;
 
 end.
