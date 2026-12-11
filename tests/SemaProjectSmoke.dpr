@@ -21535,6 +21535,104 @@ begin
   end;
 end;
 
+// 3.1.3 / 5.4.1 / 2.2.5 / 9.1.2 (audit 2026-12-11, dcc32 / dcc64 37.0):
+// a real value infers an Extended - a Currency keeps its type on Win64 -,
+// two integer branches meet by their ranges (`if B then 1 else 2` a
+// ShortInt), Default(Word) is an integer constant (Integer), `nil` a
+// Pointer; a subrange past 32 bits is 8 bytes, `end align 16` sets the
+// record's alignment, and an alias of an instantiated generic class has the
+// generic's InstanceSize.
+procedure TestAuditInference;
+const
+  // name, Win32, Win64
+  cWant: array[0..13] of array[0..2] of string = (
+    ('xd', 'Extended', 'Extended'), ('xsi', 'Extended', 'Extended'),
+    ('xcu', 'Extended', 'Currency'), ('xdef', 'Extended', 'Extended'),
+    ('xif12', 'ShortInt', 'ShortInt'), ('xif1300', 'SmallInt', 'SmallInt'),
+    ('xif2002', 'Byte', 'Byte'), ('xifm1', 'SmallInt', 'SmallInt'),
+    ('xifb300', 'SmallInt', 'SmallInt'), ('xifcm1', 'Int64', 'Int64'),
+    ('xifbyte', 'Byte', 'Byte'), ('xdefw', 'Integer', 'Integer'),
+    ('xnil', 'Pointer', 'Pointer'), ('xii', 'Integer', 'Integer'));
+var
+  LDir, LGot: string;
+  LMid, LSym: Integer;
+  LSize: Int64;
+  LMin: Boolean;
+  LM: TPasSemaModel;
+begin
+  LDir := FreshDir('pastree_sema_auditinfer');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10'type TObject = class end;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'AuInf.pas'),
+    'unit AuInf;'#10'interface'#10'type'#10 +
+    '  TS = 0..4294967296;'#10 +
+    '  TA = record B: Byte; I: Integer; end align 16;'#10 +
+    '  TAP = packed record B: Byte; end align 16;'#10 +
+    '  TGen<T> = class B: Byte; Value: T; end;'#10 +
+    '  TGI = TGen<Int64>;'#10 +
+    'procedure P;'#10'implementation'#10 +
+    'procedure P;'#10'var D: Double; Si: Single; Cu: Currency; Bo: Boolean;'#10 +
+    '  B: Byte; C: Cardinal; I: Integer;'#10 +
+    'begin'#10 +
+    '  var XD := D;'#10'  var XSi := Si;'#10'  var XCu := Cu;'#10 +
+    '  var XDef := Default(Double);'#10 +
+    '  var XIf12 := if Bo then 1 else 2;'#10 +
+    '  var XIf1300 := if Bo then 1 else 300;'#10 +
+    '  var XIf2002 := if Bo then 200 else 2;'#10 +
+    '  var XIfM1 := if Bo then -1 else 200;'#10 +
+    '  var XIfB300 := if Bo then B else 300;'#10 +
+    '  var XIfCM1 := if Bo then C else -1;'#10 +
+    '  var XIfByte := if Bo then Byte(1) else 2;'#10 +
+    '  var XDefW := Default(Word);'#10 +
+    '  var XNil := nil;'#10 +
+    '  var XII := if Bo then I else 1;'#10 +
+    'end;'#10'end.'#10);
+  for var LPlat in [pfWin32, pfWin64] do
+  begin
+    GProj := TPasSemaProject.Create(LPlat, [LDir], []);
+    try
+      GProj.AnalyzeDirectory(LDir);
+      LMid := MidByName('auinf');
+      Ok('audit inference: the unit has a model', LMid >= 0);
+      if LMid < 0 then
+        Continue;
+      LM := GProj.Model(LMid);
+      for var LRow := 0 to High(cWant) do
+      begin
+        LGot := '?';
+        for var LS := 0 to LM.SymCount - 1 do
+          if (LM.Symbols[LS].Kind = skVar) and
+             (LM.Symbols[LS].NameLower = cWant[LRow][0]) then
+          begin
+            var LX := GProj.DeclTypeX(LMid, LS);
+            if XValid(LX) then
+              LGot := GProj.XTypeText(LX);
+          end;
+        Ok(Format('audit inference: %s on platform %d is %s (got %s)',
+          [cWant[LRow][0], Ord(LPlat), cWant[LRow][1 + Ord(LPlat = pfWin64)],
+           LGot]), LGot = cWant[LRow][1 + Ord(LPlat = pfWin64)]);
+      end;
+      LSym := LM.Resolve(LM.InterfaceScope, 'ts');
+      Ok('audit sizes: SizeOf(0..4294967296) is 8',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 8));
+      LSym := LM.Resolve(LM.InterfaceScope, 'ta');
+      Ok('audit sizes: a record `end align 16` is 16',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 16));
+      LSym := LM.Resolve(LM.InterfaceScope, 'tap');
+      Ok('audit sizes: a packed record keeps its size under `end align 16`',
+        GProj.TypeSizeOf(LMid, LSym, LSize) and (LSize = 1));
+      LSym := LM.Resolve(LM.InterfaceScope, 'tgi');
+      Ok('audit sizes: TGen<Int64>''s alias has the instance size 20 / 32',
+        GProj.TypeInstanceSize(LMid, LSym, LSize, LMin) and not LMin and
+        (LSize = 20 + 12 * Ord(LPlat = pfWin64)));
+    finally
+      GProj.Free;
+    end;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
 { Batch 3 / 5 of the coverage round (dcc64 37.0, 2026-12-02; spec 3.3.2, 5,
   11.2.1, 12.2.5, 13.1.1, 16, 4.2.1), under DccErrorCut and -members: an
   undeclared name is entered as an error symbol - its later uses are silent,
@@ -28638,6 +28736,7 @@ begin
   TestIfTypedConstOtherUnit;
   TestSa5Exprs;
   TestCascadeCodes;
+  TestAuditInference;
 
   if GCounter.Finish('SemaProjectSmoke') then
     ExitCode := 1;

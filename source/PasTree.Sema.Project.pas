@@ -6125,6 +6125,25 @@ begin
        not OracleOpenSubst(AMid, ASym, 0, LSubst) then
       Exit;
     LDef := TypeDefNodeOf(AMid, ASym);
+    // An alias of an instantiated generic class (`TGI = TGen<Int64>`): the
+    // generic's own class body, its parameters bound to the actuals.
+    if (LDef <> NIL_NODE) and
+       (FModels[AMid].Tree.Nodes[LDef].Kind = nkTypeArgs) then
+    begin
+      var LGMid, LGSym: Integer;
+      var LInner: TPasSubst;
+      if not OracleBindGeneric(AMid, LDef, 0, nil, LGMid, LGSym, LInner) then
+        Exit;
+      LDef := TypeDefNodeOf(LGMid, LGSym);
+      if (LDef = NIL_NODE) or
+         (FModels[LGMid].Tree.Nodes[LDef].Kind <> nkClassType) or
+         (FModels[LGMid].Tree.Nodes[LDef].Aux = 1) or
+         not OracleClassLayout(LGMid, LDef, 1, LInner, LBytes, LAlign) then
+        Exit;
+      AMinimum := FOracleMinimum;
+      ABytes := Trunc(LBytes);
+      Exit(True);
+    end;
     if (LDef = NIL_NODE) or
        (FModels[AMid].Tree.Nodes[LDef].Kind <> nkClassType) or
        (FModels[AMid].Tree.Nodes[LDef].Aux = 1) or
@@ -6714,6 +6733,7 @@ function TPasSemaProject.OracleRecordLayout(AMid, ADefNode, ADepth: Integer;
 var
   LM: TPasSemaModel;
   LChild, LCap, LMaxAlign, LOffset: Integer;
+  LClause: Integer;    // a record's `end align N`, 0 for none
   LLeading: Boolean;   // still in the leading run of type references
 
   // One `A, B: T;` declaration, placed at LOffset. Shared by the record body
@@ -6738,6 +6758,21 @@ var
         Exit(False);
     end;
     Result := True;
+  end;
+
+  // A record's `end align N` operand ANode (9.1.2): the last child of a
+  // record type, a constant of 1, 2, 4, 8 or 16 (E2573 otherwise), into
+  // LClause. False for anything else, which refuses the layout.
+  function AlignClause(ANode: Integer): Boolean;
+  var
+    LNum: Double;
+  begin
+    Result := (LM.Tree.Nodes[ADefNode].Kind = nkRecordType) and
+      (LM.Tree.Nodes[ANode].NextSibling = NIL_NODE) and
+      OracleConstExpr(AMid, ANode, ADepth + 1, LNum) and
+      ((LNum = 1) or (LNum = 2) or (LNum = 4) or (LNum = 8) or (LNum = 16));
+    if Result then
+      LClause := Trunc(LNum);
   end;
 
   // Every declaration in a `var` section.
@@ -6777,6 +6812,7 @@ begin
   // inherits its alignment; a record always starts at zero.
   LOffset := AStart;
   LMaxAlign := AStartAlign;
+  LClause := 0;
   LLeading := True;
   LChild := LM.Tree.Nodes[ADefNode].FirstChild;
   while LChild <> NIL_NODE do
@@ -6788,10 +6824,11 @@ begin
         // The heritage list, which the caller already placed (an object's
         // ancestor; a class's ancestor and interfaces) - only the LEADING
         // run is one. A name after the members is a record's `end align
-        // CAl` operand, which sets the alignment (spec 9.1.2) and is not
-        // modelled: refused like a literal operand, where it used to be
-        // laid out as if the clause were absent (audit B3-16).
-        if not LLeading then
+        // CAl` operand (AlignClause).
+        if not LLeading and not AlignClause(LChild) then
+          Exit;
+      nkIntLit, nkParen, nkBinaryOp, nkCall:
+        if not AlignClause(LChild) then
           Exit;
       nkVarDecl:
         if not PlaceOneDecl(LChild) then
@@ -6837,6 +6874,11 @@ begin
   // members are class vars, methods or constants is 0 bytes (dcc-probed).
   // Every unrecognised child above exits, so reaching here means the walk
   // really did understand the whole body.
+  // `end align N` REPLACES the own alignment, up or down - `record A: Byte;
+  // end align 16` is 16, `record A: Int64; end align 4` stays 8 - unless the
+  // record is packed (9.1.2, step 4).
+  if (LClause > 0) and not (nfPacked in LM.Tree.Nodes[ADefNode].Flags) then
+    LMaxAlign := LClause;
   if not OracleAlignUp(LOffset, LMaxAlign) then
     Exit;
   ABytes := LOffset;
@@ -7510,6 +7552,13 @@ begin
         else if ((LNum >= 0) and (LNum2 <= 4294967295.0)) or
                 ((LNum >= -2147483648.0) and (LNum2 <= 2147483647.0)) then
           ABytes := 4
+        // Wider bounds are an Int64-sized subrange: `0..4294967296` and
+        // `0..$1FFFFFFFF` are 8 bytes (2.2.5; dcc32 / dcc64 37.0,
+        // 2026-12-11). The bounds are Doubles, exact below 2^53; past that
+        // the walk refuses rather than round a bound into range.
+        else if (LNum >= -9007199254740992.0) and
+                (LNum2 <= 9007199254740992.0) then
+          ABytes := 8
         else
           Exit(False);
         AAlign := Trunc(ABytes);
@@ -42697,8 +42746,8 @@ var
       (LAmbig) is refused - the first-wins type is right for the call node's
       own chained members often enough to keep, but not to DECLARE a variable
       with (`var ARect := Grid.ClientToScreen(LPt)` picked the TPoint
-      overload over the TRect one with an untyped argument);
-    - `nil`. }
+      overload over the TRect one with an untyped argument).
+    `nil` infers a Pointer (3.1.3). }
   function InferInitX(AInit: Integer): TSemaXType;
   var
     LLit, LMid, LSym: Integer;
@@ -42710,6 +42759,10 @@ var
       Exit;
     if IsSignedLiteral(AId, AInit, LLit, LNeg) then
       Exit(LiteralTypeX(AId, LLit, LNeg));
+    // `var P := nil` is a Pointer: `P := @I` and `PI := P` compile after it
+    // (3.1.3; dcc64 37.0).
+    if LM.Tree.Nodes[PeelParens(LM.Tree, AInit)].Kind = nkNilLit then
+      Exit(BuiltinX(AId, 'pointer'));
     case LM.Tree.Nodes[AInit].Kind of
       nkParen:
         Exit(InferInitX(LM.Tree.Nodes[AInit].FirstChild));
@@ -42808,9 +42861,12 @@ var
                (LM.Tree.Nodes[LM.Tree.Nodes[LKid].NextSibling].NextSibling <>
                 NIL_NODE) then
               Exit;
+            // Default(T) of an integer type is a constant too: `var X :=
+            // Default(Word)` is an Integer (dcc32 / dcc64 37.0, 2026-12-11).
             if LM.Tree.NodeTextEquals(LKid, 'low') or
                LM.Tree.NodeTextEquals(LKid, 'high') or
-               LM.Tree.NodeTextEquals(LKid, 'sizeof') then
+               LM.Tree.NodeTextEquals(LKid, 'sizeof') or
+               LM.Tree.NodeTextEquals(LKid, 'default') then
               Result := TargetSym(LM.Tree.Nodes[LKid].NextSibling, LMid, LCSym) and
                 (FModels[LMid].Symbols[LCSym].Kind in [skType, skBuiltinType])
             else
@@ -42858,6 +42914,25 @@ var
             if (LBaseName = 'byte') or (LBaseName = 'shortint') or
                (LBaseName = 'word') or (LBaseName = 'smallint') then
               LX0 := BuiltinX(AId, 'integer');
+          end;
+        end;
+        // A real value infers an Extended, whatever real type it was: `var X
+        // := D` over a Double, a Single, a Real, `Now` (a TDateTime), `Arr[0]`
+        // of an `array of Single`, `Default(Double)` - SizeOf(X) is 10 on
+        // Win32. Where Extended is Double-sized a Currency and a Comp keep
+        // their own type (`var X := Cu` is a Currency on Win64, an Extended
+        // on Win32), as a Currency literal does (3.1.3; dcc32 / dcc64 37.0,
+        // 2026-12-11).
+        if (ATo = NIL_NODE) and (XCatOf(LX0) = tcFloat) then
+        begin
+          var LBase := StorageBaseX(LX0);
+          if not FInfo.Is64Bit or not XValid(LBase) or
+             ((FModels[LBase.UnitId].Symbols[LBase.Sym].NameLower <> 'currency') and
+              (FModels[LBase.UnitId].Symbols[LBase.Sym].NameLower <> 'comp')) then
+          begin
+            var LExt := BuiltinX(AId, 'extended');
+            if XValid(LExt) then
+              LX0 := LExt;
           end;
         end;
         if ATo <> NIL_NODE then
@@ -69262,6 +69337,18 @@ begin
     Exit(AE);
   if not XValid(LT) or not XValid(LE) then
     Exit;
+  // An untyped integer constant in a branch is read by its value's range
+  // even beside one of the same type: `if B then 1 else 2` is a ShortInt,
+  // not the Integer both literals type as (InlineIfAnswer; 5.4.1).
+  if (LcT = tcInteger) and (LcE = tcInteger) then
+  begin
+    var LFT := OpFactsX(AMid, AThen, LT);
+    var LFE := OpFactsX(AMid, AElse, LE);
+    if (LFT.IntConst and not (LFT.Rank in [1, 2])) or
+       (LFE.IntConst and not (LFE.Rank in [1, 2])) then
+      Exit(OpAnswerX(AMid, InlineIfAnswer(LFT, LFE, False, FInfo.Is64Bit),
+        LT, LE, False));
+  end;
   if XSameType(LT, LE) then
     Exit(AT);
   if (LcT = tcClass) and (LcE = tcClass) then
