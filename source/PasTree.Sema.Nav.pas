@@ -5322,6 +5322,10 @@ var
     LDirs: TPasOvDirs;
   begin
     Result := False;
+    // A class constructor or destructor is never called by name (sec.
+    // 15.1.5): it is not one of the set, and it hides nothing.
+    if FProj.IsClassCtorDtorSym(AMid, ARoutineSym) then
+      Exit;
     LAM := FProj.Model(AMid);
     LDecl := LAM.Symbols[ARoutineSym].DeclNode;
     if LDecl = NIL_NODE then

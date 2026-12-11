@@ -272,6 +272,13 @@ type
       name): then BoundSym is the family's head, not a selection, and a
       host that must pick one overload has to do its own arity match. }
     BoundExact: Boolean;
+    { The member of Targets the caret's call is a call OF, -1 when none is:
+      the analysis's choice over the arguments of a closed call
+      (BoundExact), otherwise the overload the arguments typed so far fit
+      best (ArgTypedOverload; the caret's own argument counts once it types
+      as something), the first declared winning a tie (6.3.1). A host showing signature help makes it the active one;
+      counting parameters picks Mix(A, B: Integer) for Mix(1, 'x') (0.255.20). }
+    ActiveTarget: Integer;
   end;
 
   { Per-model caret queries and candidate collection. Build one per model
@@ -653,7 +660,8 @@ type
       out AMid, ASym, ACtx: Integer): Boolean;
     function IsResultRoutine(AMid, ASym: Integer): Boolean;
     function ArgTypedOverload(AMid, ASym, ACtx, ACall,
-      ADepth: Integer; ACaretArg: Integer = -1): Integer;
+      ADepth: Integer; ACaretArg: Integer = -1;
+      AScoreCaret: Boolean = False): Integer;
     function ArgValueX(const ARef: TPasComplTypeRef): TSemaXType;
     function ArrayArgOf(ACore: Integer; const ARef: TPasComplTypeRef;
       ADepth: Integer): TPasArrayArg;
@@ -920,6 +928,7 @@ type
     function EnclosingStructSym(AScope: Integer): Integer;
     property Model: TPasSemaModel read FModel;
   end;
+
 
 implementation
 
@@ -2501,9 +2510,11 @@ end;
   at least as many arguments as are written - more may follow - and the
   analysis's own choice, made over the unfinished call, is not kept. ACall
   may then be NIL_NODE (a parse broken around the caret): nothing is scored
-  and the first overload taking ACaretArg + 1 arguments wins. }
+  and the first overload taking ACaretArg + 1 arguments wins. AScoreCaret
+  scores the caret's argument too when it is written and typed (`Mix(I, S|`,
+  signature help); a name half typed, which types as nothing, is not. }
 function TPasCompletion.ArgTypedOverload(AMid, ASym, ACtx, ACall,
-  ADepth: Integer; ACaretArg: Integer): Integer;
+  ADepth: Integer; ACaretArg: Integer; AScoreCaret: Boolean): Integer;
 var
   LM: TPasSemaModel;
   LCands, LParams, LCores: TArray<Integer>;
@@ -2539,6 +2550,14 @@ var
     LSym := FModel.RefMap[LName];
     if LSym <> NIL_SYM then
       Result := PasTree.Sema.Types.ArgHeadKind(FModel.Symbols[LSym]);
+  end;
+
+  // The caret's argument is written and types as something (AScoreCaret).
+  function CaretArgTyped(ANode: Integer): Boolean;
+  begin
+    Result := not (FModel.Tree.Nodes[ANode].Kind in
+      [nkMissing, nkAmbiguous, nkError]) and
+      XValid(ArgValueX(DesignatorType(ANode, ADepth + 1)));
   end;
 
 begin
@@ -2608,7 +2627,17 @@ begin
     var LScope := FModel.Symbols[ASym].Scope;
     if (LBound <> NIL_SYM) and (FModel.Symbols[LBound].Kind = skRoutine) and
        (FModel.Symbols[LBound].NameLower = LName) then
-      LCur := LBound
+    begin
+      // From the head of the set the binding belongs to: Phase 1 may have
+      // bound the name to a later member, and the chain only runs forward.
+      LCur := LBound;
+      if FModel.Symbols[LBound].Scope <> NIL_SCOPE then
+      begin
+        var LHead := FModel.FindLocal(FModel.Symbols[LBound].Scope, LName);
+        if (LHead <> NIL_SYM) and (FModel.Symbols[LHead].Kind = skRoutine) then
+          LCur := LHead;
+      end;
+    end
     else if LScope <> NIL_SCOPE then
       LCur := FModel.FindLocal(LScope, LName);
   end;
@@ -2656,7 +2685,8 @@ begin
     begin
       // A call being written: the caret's own argument, and one the parse
       // left missing or ambiguous, is not scored.
-      if (ACaretArg >= 0) and ((LCount = ACaretArg) or
+      if (ACaretArg >= 0) and (((LCount = ACaretArg) and
+           not (AScoreCaret and CaretArgTyped(LNode))) or
          (FModel.Tree.Nodes[LNode].Kind in [nkMissing, nkAmbiguous])) then
       begin
         LSkip[LCount] := True;
@@ -9927,14 +9957,57 @@ var
   LTS: TPasTokenStream;
   LOffset, LRaw, LPrev, LArgs, LDepth, LSteps, LCaretRaw: Integer;
   LVis, LNode, LDesig, LOpen: Integer;
-  LMid, LSym, LCtx, LCallNode: Integer;
+  LMid, LSym, LCtx, LCallNode, LSel, LIdx: Integer;
   LResolved, LFound: Boolean;
+
+  // The call is written whole: its last token is its own `)`, and every
+  // argument up to the caret's is there (`Mix('s', |)` is not).
+  function CallClosed(ACall, AArgs: Integer): Boolean;
+  var
+    LLast, LArg, LCount: Integer;
+  begin
+    Result := False;
+    if ACall = NIL_NODE then
+      Exit;
+    LLast := FModel.Tree.Nodes[ACall].LastToken;
+    if (LLast < 0) or (FModel.Tree.Source.Visible[LLast].FileId <> 0) or
+       (LTS.Tokens[FModel.Tree.Source.Visible[LLast].TokenIndex].Kind <>
+        tkRParen) then
+      Exit;
+    LCount := 0;
+    LArg := CallFirstArg(FModel.Tree, ACall);
+    while LArg <> NIL_NODE do
+    begin
+      if FModel.Tree.Nodes[LArg].Kind in [nkMissing, nkError, nkAmbiguous] then
+        Exit;
+      Inc(LCount);
+      LArg := FModel.Tree.Nodes[LArg].NextSibling;
+    end;
+    Result := LCount > AArgs;
+  end;
+
+  // The routine has a parameter for argument AArg (0-based).
+  function TakesArg(AMid, ASym, AArg: Integer): Boolean;
+  var
+    LReq, LTot: Integer;
+    LVariadic: Boolean;
+  begin
+    if AMid >= 0 then
+      Result := FProj.RoutineArity(AMid, ASym, LReq, LTot, LVariadic) and
+        (LVariadic or (LTot > AArg))
+    else
+      Result := (FModel.Symbols[ASym].Kind = skRoutine) and
+        ((sfVarArgs in FModel.Symbols[ASym].Flags) or
+         (Length(OverlayParams(ASym)) > AArg));
+  end;
+
 begin
   Result := False;
   AInfo := Default(TPasCallInfo);
   AInfo.CallNode := NIL_NODE;
   AInfo.BoundMid := -1;
   AInfo.BoundSym := NIL_SYM;
+  AInfo.ActiveTarget := -1;
   if not CaretOffset(ALine, ACol, LOffset) then
     Exit;
   if LOffset = 0 then
@@ -10100,6 +10173,27 @@ begin
     AInfo.BoundMid := LMid;
     AInfo.BoundSym := LSym;
     AddCallTargets(LMid, LSym, LCtx, AInfo);
+    // The analysis chose over the arguments of a CLOSED call; one still
+    // being typed (`Mix(|`, its parse running on into the next statement)
+    // was bound over whatever the parse made of it.
+    if AInfo.BoundExact and CallClosed(LCallNode, LArgs) then
+      LSel := LSym
+    else
+    begin
+      LSel := ArgTypedOverload(LMid, LSym, LCtx, LCallNode, 0, LArgs, True);
+      // Nothing fit, and the callee it kept cannot take the caret's
+      // argument: no choice - the host's own rule stands.
+      if (LSel = LSym) and not TakesArg(LMid, LSel, LArgs) then
+        LSel := NIL_SYM;
+    end;
+    for LIdx := 0 to High(AInfo.Targets) do
+      if (AInfo.Targets[LIdx].Sym = LSel) and
+         ((AInfo.Targets[LIdx].Mid = LMid) or
+          ((AInfo.Targets[LIdx].Mid < 0) and (LMid < 0))) then
+      begin
+        AInfo.ActiveTarget := LIdx;
+        Break;
+      end;
   end;
   Result := True;
 end;

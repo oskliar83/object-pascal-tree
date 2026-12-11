@@ -5653,6 +5653,7 @@ const
     '  TR = class(TQ) procedure Foo; overload; override; end;'#10 +
     '  TO1 = object procedure M; virtual; end;'#10 +
     '  TO2 = object(TO1) procedure M; virtual; end;'#10 +
+    '  TCc = class class constructor Create; constructor Create(A: Integer); end;'#10 +
     'function UG(A: Integer): Integer; overload;'#10 +
     'function UG: Integer; overload;'#10 +
     'implementation'#10 +
@@ -5845,6 +5846,11 @@ begin
         IntToStr(LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul'))) + ']',
         (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ug')) = 2) and
         (LNav.OverloadCount(LMid, UnitRoutine(LMid, 'ul')) = 3));
+      // A class constructor is called by nobody (15.1.5): no member of
+      // the set, and the constructor beside it is one signature.
+      Ok('ovidx: a class constructor is not counted [' +
+        IntToStr(LNav.OverloadCount(LMid, Meth(LMid, 'tcc', 'create', 1))) +
+        ']', LNav.OverloadCount(LMid, Meth(LMid, 'tcc', 'create', 1)) = 1);
       Ok('ovidx: no count for a type', LNav.OverloadCount(LMid,
         TypeSym(LMid, 'ta')) = 0);
     finally
