@@ -5119,6 +5119,12 @@ begin
         else
           ADeclared := False;
       end
+      else if (LLower = 'system') or (LLower = 'sysinit') or
+              (UnitNamedBy(AId, LLower) >= 0) then
+        // A unit's name declares, bare too: `Declared(System)`, `Declared(
+        // SysInit)`, a used unit's, the unit's own (dcc32 / dcc64 37.0,
+        // 2026-12-11).
+        ADeclared := True
       else
       begin
         ADeclared := DeclaredOutside(AId, LLower);
@@ -5612,7 +5618,8 @@ begin
   while LChild <> NIL_NODE do
   begin
     if LM.Tree.Nodes[LChild].Kind in [nkIdent, nkMember, nkIntLit, nkRealLit,
-       nkStrLit, nkUnaryOp, nkBinaryOp, nkParen, nkCall] then
+       nkStrLit, nkCaretChar, nkUnaryOp, nkBinaryOp, nkParen, nkCall,
+       nkSetCtor] then
       LInit := LChild;
     LChild := LM.Tree.Nodes[LChild].NextSibling;
   end;
@@ -5800,8 +5807,23 @@ end;
 function TPasSemaProject.OracleSizeOf(AMid, ASym, ADepth: Integer;
   out ABytes: Double): Boolean;
 var
-  LAlign: Integer;
+  LAlign, LType: Integer;
 begin
+  // A variable's and a typed constant's: their declared type's (`SizeOf(CArr)
+  // = 12` of `CArr: array[0..2] of Integer`, `SizeOf(V) = 4` of an Integer;
+  // 1.3.8, dcc32 / dcc64 37.0, 2026-12-11). A true constant's is by its
+  // value, which CondEval reads from the const question.
+  if (FModels[AMid].Symbols[ASym].Kind = skVar) or
+     ((FModels[AMid].Symbols[ASym].Kind = skConst) and
+      ConstDeclIsTyped(FModels[AMid].Tree,
+        FModels[AMid].Symbols[ASym].DeclNode)) then
+  begin
+    ABytes := 0;
+    LType := OracleDeclaredType(AMid, ASym);
+    Result := (LType <> NIL_NODE) and (ADepth <= 8) and
+      OracleFieldLayout(AMid, LType, ADepth + 1, nil, ABytes, LAlign);
+    Exit;
+  end;
   Result := OracleLayout(AMid, ASym, ADepth, nil, ABytes, LAlign);
 end;
 
@@ -8152,6 +8174,15 @@ begin
             AValue.BoolParen := AValue.BoolBare;
           end;
         end;
+        Exit;
+      end;
+      // A routine is no constant either: its name - a call's callee
+      // included (`Int(C) = 1`, `UpCase('a') = 'A'`) - reads like a name
+      // declared nowhere (1.3.8; dcc32 / dcc64 37.0, 2026-12-11).
+      if (AQuery = sqConstValue) and
+         (FModels[LMid].Symbols[LSym].Kind = skRoutine) then
+      begin
+        AValue.NoSymbol := True;
         Exit;
       end;
       Result := OracleAnswer(AQuery, LMid, LSym, 0, AValue);

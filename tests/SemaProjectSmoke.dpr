@@ -25411,9 +25411,11 @@ begin
     '{$ENDIF}'#10 +
     // (b) SizeOf of a layout tier 1 refuses.
     '{$IF SizeOf(TMixed) > 8}'#10'procedure PB; begin end;'#10'{$ENDIF}'#10 +
-    // (c) a function CondEval has no case for at all -- the callee is named
-    //     so the report can say what it choked on.
-    '{$IF Ord(KStr[1]) > 64}'#10'procedure PC; begin end;'#10'{$ENDIF}'#10 +
+    // (c) a callee CondEval has no case for at all (a cast to a record type)
+    //     -- the callee is named so the report can say what it choked on.
+    //     (`Ord(KStr[1])` served here until the fold learned dcc's answer
+    //     for an indexed string constant: False, decided - 1.3.8.)
+    '{$IF TExBase(1) > 64}'#10'procedure PC; begin end;'#10'{$ENDIF}'#10 +
     // (d) an expression that does not parse: PPBAD, the source's own bug.
     '{$IF 3 +}'#10'procedure PE; begin end;'#10'{$ENDIF}'#10 +
     'end.'#10);
@@ -25429,7 +25431,7 @@ begin
       DiagHasText(LEx, 'PPIF', 'SizeOf(TMixed)'));
     Ok('1.3.2 filter: an unrecognized FUNCTION reports, naming the callee -- '
       + 'it records no question, so a naive "nothing open" test would have '
-      + 'silenced it', DiagHasText(LEx, 'PPIF', 'Ord()'));
+      + 'silenced it', DiagHasText(LEx, 'PPIF', 'TExBase()'));
     Ok('1.3.2 filter: a malformed conditional is PPBAD, not PPIF',
       DiagHasText(LEx, 'PPBAD', '3 +') and (DiagCount(LEx, 'PPBAD') = 1));
     Ok('1.3.2 filter: exactly the two undecidable guards report, no more',
