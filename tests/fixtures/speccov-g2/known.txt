@@ -1118,15 +1118,6 @@ end.
 =~ M.dpr(3) E2029 '(' expected but ';' found
 =~ M.dpr(4) E2066 Missing operator or semicolon
 
-### c3_const_unit_value rtl
-@@ M.dpr
-program M;
-const A = System;
-begin
-end.
-=~ M.dpr(2) E2029 '.' expected but ';' found
-!! M.dpr(2) E2003
-
 ### c3_rs_length rtl
 @@ M.dpr
 program M;
@@ -1940,7 +1931,6 @@ begin
 end.
 == M.dpr(2) E2004 Identifier redeclared: 'M'
 =~ M.dpr(4) E2008 Incompatible types
-!! M.dpr(2) E2003
 
 ### c4_ptr_nil_assigned_noarg rtl
 @@ M.dpr
@@ -2207,20 +2197,6 @@ begin
 end.
 =~ M.dpr(4) E2029 ')' expected but ',' found
 !! M.dpr(2) H2164
-
-### c4_nameof_qualified rtl
-@@ M.dpr
-program M;
-uses System.SysUtils;
-begin
-  Writeln(NameOf(System.SysUtils.IntToStr));
-  Writeln(NameOf(System.SysUtils));
-  Writeln(NameOf(System));
-end.
-=~ M.dpr(5) E2029 '.' expected but ')' found
-=~ M.dpr(6) E2029 '.' expected but ')' found
-!! M.dpr(5) E2003
-!! M.dpr(6) E2003
 
 ### c4_write_width_on_set rtl
 @@ M.dpr

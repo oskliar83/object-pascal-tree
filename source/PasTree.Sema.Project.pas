@@ -1578,6 +1578,10 @@ type
     function UnitNamedBy(AId: Integer; const AText: string): Integer;
     function UsesNamed(AM: TPasSemaModel; const AText: string): Integer;
     function UnknownAccessor(AModel: TPasSemaModel; ANode: Integer): Boolean;
+    function RedeclaredTypePart(AModel: TPasSemaModel; ANode: Integer): Boolean;
+    function UnitValueToken(AId: Integer; AModel: TPasSemaModel; ANode: Integer;
+      out ATop: Integer): Integer;
+    procedure CheckUnitValue(AId: Integer; AModel: TPasSemaModel; ANode: Integer);
     { AStray: the caller is CheckRecordDecls' reading of a line after a
       variant part (9.1.3), which alone reports that line's labels - the
       passes that resolve them skip them (dcc drops all but some).
@@ -1679,6 +1683,9 @@ type
       out ADirs: TPasMethodDirs; out AAbstract, AFinal,
       AStatic: Integer): Boolean;
     function SameMethodSig(AMid, ASym, BMid, BSym: Integer): TPasSigMatch;
+    function RoutineConvCode(AMid, ASym: Integer): Integer;
+    function HResultPlace(AMid, ASym: Integer): Boolean;
+    function ImplAnswers(AIMid, AIMeth, ACMid, ACSym: Integer): Boolean;
     function ClassTypeInfoX(const AX: TSemaXType; ADepth: Integer;
       AHint: Boolean = False): Integer;
     function ClassMFlag(AModel: TPasSemaModel; ASym, ADef: Integer): Boolean;
@@ -11763,6 +11770,162 @@ begin
   Result := QuotedStr(Result);
 end;
 
+// 1.2.3: a unit qualifier written as a value or a type - the dotted chain
+// ANode belongs to (up to ANode when it is a member, then on through every
+// enclosing `.`) spells a unit the module can qualify with (UnitNamedBy: an
+// entry as written, System, SysInit, the module itself) or the leading
+// segments of a dotted entry or of the module's own dotted name, and no dot
+// follows it. Answers the token after the chain - where dcc says `E2029 '.'
+// expected` - and the chain's node in ATop; -1 when ANode is no such name.
+function TPasSemaProject.UnitValueToken(AId: Integer; AModel: TPasSemaModel;
+  ANode: Integer; out ATop: Integer): Integer;
+var
+  LUp, LIdx: Integer;
+  LText: string;
+  LHit: Boolean;
+begin
+  Result := -1;
+  ATop := ANode;
+  LUp := AModel.Tree.Nodes[ATop].Parent;
+  if (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LUp].Kind = nkMember) and
+     (AModel.Tree.Nodes[LUp].FirstChild <> ATop) then
+  begin
+    ATop := LUp;
+    LUp := AModel.Tree.Nodes[ATop].Parent;
+  end;
+  while (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LUp].Kind = nkMember) and
+        (AModel.Tree.Nodes[LUp].FirstChild = ATop) do
+  begin
+    ATop := LUp;
+    LUp := AModel.Tree.Nodes[ATop].Parent;
+  end;
+  LText := AModel.Tree.DottedText(ATop);
+  if LText = '' then
+    Exit;
+  LHit := UnitNamedBy(AId, LText) >= 0;
+  if not LHit then
+  begin
+    LText := LText + '.';
+    LHit := SameText(Copy(AModel.UnitNameLower, 1, Length(LText)), LText);
+    for LIdx := 0 to High(AModel.UsesList) do
+      if not LHit then
+        LHit := SameText(Copy(AModel.UsesList[LIdx].NameFull, 1,
+          Length(LText)), LText);
+  end;
+  if not LHit then
+    Exit;
+  Result := AModel.Tree.Nodes[ATop].LastToken + 1;
+  if Result > High(AModel.Tree.Source.Visible) then
+    Result := -1;
+end;
+
+// A name bound to a `uses` entry and read as a value or a type (1.2.3):
+// E2029 `'.' expected` where dcc says it, behind the sure-binding gate - an
+// inherited member or a with target's could take the name.
+procedure TPasSemaProject.CheckUnitValue(AId: Integer; AModel: TPasSemaModel;
+  ANode: Integer);
+var
+  LTok, LTop: Integer;
+begin
+  LTok := UnitValueToken(AId, AModel, ANode, LTop);
+  if (LTok >= 0) and not AModel.HasDiagAt(LTop) and
+     NameBindingSure(AId, ANode) then
+    EmitAtToken(AModel, LTop, LTok, 'E2029', Format(SE2029_Expected,
+      ['''.''', DccTokenText(AModel, LTok)]));
+end;
+
+// 3.3.1: dcc reads nothing of what a REDECLARED declaration declares its
+// name as - a variable's or field's type, a type declaration's right side, an
+// inline variable's type and value, a routine's parameter types - so no name
+// there is undeclared: is ANode in such a part of a declaration whose name
+// already has its E2004? (A typed variable's initializer and a routine's
+// body are read; a constant's value is read before its name is entered.)
+function TPasSemaProject.RedeclaredTypePart(AModel: TPasSemaModel;
+  ANode: Integer): Boolean;
+var
+  LChild, LUp: Integer;
+
+  function HasE2004(ADecl: Integer; AFirstOnly: Boolean): Boolean;
+  var
+    LKid, LIdx: Integer;
+  begin
+    LKid := AModel.Tree.Nodes[ADecl].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if (AFirstOnly and (LKid = AModel.Tree.Nodes[ADecl].FirstChild)) or
+         (nfName in AModel.Tree.Nodes[LKid].Flags) then
+        for LIdx := 0 to AModel.DiagCount - 1 do
+          if (AModel.Diags[LIdx].DeclNode = LKid) and
+             (AModel.Diags[LIdx].Code = 'E2004') then
+            Exit(True);
+      if AFirstOnly then
+        Break;
+      LKid := AModel.Tree.Nodes[LKid].NextSibling;
+    end;
+    Result := False;
+  end;
+
+  // The child LChild of ADecl is the declaration's first child after its
+  // names: the type of `A, B: T = V`.
+  function IsTypeChild(ADecl: Integer): Boolean;
+  var
+    LKid: Integer;
+  begin
+    LKid := AModel.Tree.Nodes[ADecl].FirstChild;
+    while (LKid <> NIL_NODE) and ((nfName in AModel.Tree.Nodes[LKid].Flags) or
+          (AModel.Tree.Nodes[LKid].Kind = nkAttrGroup)) do
+      LKid := AModel.Tree.Nodes[LKid].NextSibling;
+    Result := LKid = LChild;
+  end;
+
+begin
+  Result := False;
+  LChild := ANode;
+  LUp := AModel.Tree.Nodes[ANode].Parent;
+  while LUp <> NIL_NODE do
+  begin
+    case AModel.Tree.Nodes[LUp].Kind of
+      nkVarDecl:
+        if IsTypeChild(LUp) and HasE2004(LUp, False) then
+          Exit(True);
+      nkInlineVar:
+        if not (nfName in AModel.Tree.Nodes[LChild].Flags) and
+           HasE2004(LUp, False) then
+          Exit(True);
+      nkTypeDecl:
+        if (LChild <> AModel.Tree.Nodes[LUp].FirstChild) and
+           HasE2004(LUp, True) then
+          Exit(True);
+      nkConstDecl:
+        // A typed constant's type: the second of three children.
+        if (LChild <> AModel.Tree.Nodes[LUp].FirstChild) and
+           (LChild = AModel.Tree.Nodes[AModel.Tree.Nodes[LUp].FirstChild].NextSibling) and
+           (AModel.Tree.Nodes[LChild].NextSibling <> NIL_NODE) and
+           (AModel.Tree.Nodes[AModel.Tree.Nodes[LChild].NextSibling].Kind <>
+            nkDirective) and
+           HasE2004(LUp, True) then
+          Exit(True);
+      nkRoutine:
+        begin
+          // Not a method of a struct's declaration: dcc reads its heading
+          // (`F: Integer; procedure F(X: TNope)` is E2003 and E2065).
+          if (AModel.Tree.Nodes[LChild].Kind = nkParams) and
+             not (AModel.Tree.Nodes[AModel.Tree.Nodes[LUp].Parent].Kind in
+               [nkClassType, nkObjectType, nkRecordType, nkInterfaceType,
+                nkHelperType, nkVisibility]) and
+             HasE2004(LUp, False) then
+            Exit(True);
+          Exit;
+        end;
+      nkRoutineBody, nkBlock, nkAnonMethod, nkInterfaceSec,
+      nkImplementationSec, nkProgram, nkUnit, nkLibrary:
+        Exit;
+    end;
+    LChild := LUp;
+    LUp := AModel.Tree.Nodes[LUp].Parent;
+  end;
+end;
+
 procedure TPasSemaProject.EmitE2003(AModel: TPasSemaModel; ANode: Integer;
   AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False;
   AE2412: Boolean = False);
@@ -11837,6 +12000,8 @@ begin
     Exit;
   if UnknownAccessor(AModel, ANode) then
     Exit;
+  if RedeclaredTypePart(AModel, ANode) then
+    Exit;
   // The name after an `inherited` outside any method: the E2075 of the
   // word is the row (CheckFlowExits, 12.1.2).
   begin
@@ -11881,6 +12046,36 @@ begin
      (AModel.Tree.Nodes[ANode].Parent = LTop) and
      AttrClassPrefix(AId, AModel, LTop, ANode) then
     Exit;
+  // A resolution clause's target is matched when the class is complete: its
+  // E2003 stands at the class's `class` word (14.2.2).
+  begin
+    var LClause := AModel.Tree.Nodes[ANode].Parent;
+    if not AE2018 and not AE2412 and (LClause <> NIL_NODE) and
+       (AModel.Tree.Nodes[LClause].Kind = nkMethodResolution) and
+       (AModel.Tree.Nodes[LClause].FirstChild <> ANode) and
+       not (nfName in AModel.Tree.Nodes[ANode].Flags) and
+       (AModel.Tree.Nodes[LClause].Parent <> NIL_NODE) and
+       (AModel.Tree.Nodes[AModel.Tree.Nodes[LClause].Parent].Kind = nkClassType) then
+    begin
+      EmitAtToken(AModel, ANode,
+        AModel.Tree.Nodes[AModel.Tree.Nodes[LClause].Parent].FirstToken, 'E2003',
+        Format(SE2003_UndeclaredIdentifier, [AModel.Tree.NodeText(ANode)]));
+      Exit;
+    end;
+  end;
+  // A unit qualifier as a value or a type: E2029, not undeclared (1.2.3).
+  if not AE2018 and not AE2412 and (AId >= 0) then
+  begin
+    var LUnitTop: Integer;
+    var LTok := UnitValueToken(AId, AModel, ANode, LUnitTop);
+    if LTok >= 0 then
+    begin
+      if not AModel.HasDiagAt(LUnitTop) then
+        EmitAtToken(AModel, LUnitTop, LTok, 'E2029', Format(SE2029_Expected,
+          ['''.''', DccTokenText(AModel, LTok)]));
+      Exit;
+    end;
+  end;
   if AE2412 then
     EmitAt(AModel, ANode, 'E2412', SE2412_CreateExpected)
   else if AE2018 then
@@ -16411,6 +16606,30 @@ var
       Result := -1;
     end;
 
+    // 14.2.2: the clause's target - the class's method of that name - must
+    // match the interface method AIMid.AIMeth as 14.2.1 matches; one of
+    // another signature is `E2003` for the target (at the class).
+    procedure CheckClauseTarget(AClause, AIMid, AIMeth: Integer);
+    var
+      LTgt, LK, LTMid, LTSym, LTCtx: Integer;
+    begin
+      LTgt := NIL_NODE;
+      LK := LM.Tree.Nodes[AClause].FirstChild;
+      while LK <> NIL_NODE do
+      begin
+        if (KindOf(LK) = nkIdent) and not (nfName in LM.Tree.Nodes[LK].Flags) then
+          LTgt := LK;
+        LK := LM.Tree.Nodes[LK].NextSibling;
+      end;
+      if (LTgt = NIL_NODE) or (LTgt = LM.Tree.Nodes[AClause].FirstChild) or
+         LM.HasDiagAt(LTgt) or UnknownAncestryX(LClassX) then
+        Exit;
+      if FindMemberX(AId, LClassX, LM.Tree.NodeNameLower(LTgt), LTMid, LTSym,
+           LTCtx) and (FModels[LTMid].Symbols[LTSym].Kind = skRoutine) and
+         not ImplAnswers(AIMid, AIMeth, LTMid, LTSym) then
+        EmitE2003(LM, LTgt, AId);
+    end;
+
     // A class definition's resolution clauses, their method names.
     procedure CollectResNames(AMid, ADefNode: Integer);
     var
@@ -16519,9 +16738,14 @@ var
                   EmitE2003(LM, LMeth, AId);
               end
               else
+              begin
                 LResNames.Add(LM.Tree.NodeNameLower(LMeth));
+                CheckClauseTarget(LC, LMMid, LMSym);
+              end;
             end
-            else
+            // An interface named that is no type (its E2003): the clause maps
+            // nothing, the method is still due (14.2.2).
+            else if not LM.HasDiagAt(LIfc) then
               LResNames.Add(LM.Tree.NodeNameLower(LMeth));
           end;
         end
@@ -16748,10 +16972,17 @@ var
                           skField, skVar, skConst, skType, skProperty:
                             ;   // a field named so implements nothing
                           skRoutine:
+                          begin
                             // A `class` method alone implements nothing.
                             LMissing := FModels[LMMid].IsClassRoutine(LMSym) and
                               (FModels[LMMid].Symbols[LMSym].NextOverload =
                                 NIL_SYM);
+                            // Nor one of another signature (14.2.1).
+                            if not LMissing and (LS <= High(FModels[LJ.UnitId].RefMap)) and
+                               (FModels[LJ.UnitId].RefMap[LS] <> NIL_SYM) then
+                              LMissing := not ImplAnswers(LJ.UnitId,
+                                FModels[LJ.UnitId].RefMap[LS], LMMid, LMSym);
+                          end;
                         else
                           LMissing := False;
                         end;
@@ -19210,6 +19441,110 @@ begin
     end;
     LDir := AModel.Tree.Nodes[LDir].NextSibling;
   end;
+end;
+
+{ 14.2.1: a routine's calling convention by its meaning - 0 register (the
+  default, written or not), 1 stdcall (winapi too), 2 cdecl, 3 pascal, 4
+  safecall; -1 when the routine has no node. }
+function TPasSemaProject.RoutineConvCode(AMid, ASym: Integer): Integer;
+var
+  LM: TPasSemaModel;
+  LDir: Integer;
+begin
+  LM := FModels[AMid];
+  LDir := RoutineNodeOf(LM, ASym);
+  if LDir = NIL_NODE then
+    Exit(-1);
+  Result := 0;
+  LDir := LM.Tree.Nodes[LDir].FirstChild;
+  while LDir <> NIL_NODE do
+  begin
+    if LM.Tree.Nodes[LDir].Kind = nkDirective then
+      if LM.Tree.NodeTextEquals(LDir, 'stdcall') or
+         LM.Tree.NodeTextEquals(LDir, 'winapi') then
+        Exit(1)
+      else if LM.Tree.NodeTextEquals(LDir, 'cdecl') then
+        Exit(2)
+      else if LM.Tree.NodeTextEquals(LDir, 'pascal') then
+        Exit(3)
+      else if LM.Tree.NodeTextEquals(LDir, 'safecall') then
+        Exit(4);
+    LDir := LM.Tree.Nodes[LDir].NextSibling;
+  end;
+end;
+
+// Has the routine a parameter or a result of type HRESULT - a place where
+// Integer may stand for it in the matching (14.2.1)?
+function TPasSemaProject.HResultPlace(AMid, ASym: Integer): Boolean;
+
+  function IsOne(const AX: TSemaXType): Boolean;
+  var
+    LX: TSemaXType;
+  begin
+    if not XValid(AX) then
+      Exit(False);
+    LX := CanonTypeX(AX);
+    Result := XValid(LX) and
+      (FModels[LX.UnitId].Symbols[LX.Sym].NameLower = 'hresult');
+  end;
+
+begin
+  if (FModels[AMid].RoutineHead(ASym) = rhFunction) and
+     IsOne(SymDeclTypeX(AMid, ASym)) then
+    Exit(True);
+  for var LPar in XParamSyms(AMid, ASym) do
+    if IsOne(SymDeclTypeX(AMid, LPar)) then
+      Exit(True);
+  Result := False;
+end;
+
+{ 14.2.1: may a method of the class's set of the name (ACMid.ACSym and the
+  overloads chained after it) implement the interface method AIMid.AIMeth?
+  False only when each is sure not to: its signature differs (SameMethodSig)
+  or its calling convention does, or it is a `class` method. True - no
+  verdict - for an interface method with overloads, a set marked
+  `overload` (an ancestor's method may answer), a type not compared, and
+  an HRESULT place (Integer may stand for it). }
+function TPasSemaProject.ImplAnswers(AIMid, AIMeth, ACMid,
+  ACSym: Integer): Boolean;
+var
+  LIm, LCm: TPasSemaModel;
+  LCand, LGuard, LConv: Integer;
+begin
+  Result := True;
+  LIm := FModels[AIMid];
+  LCm := FModels[ACMid];
+  if (LIm.Symbols[AIMeth].Kind <> skRoutine) or
+     (LIm.Symbols[AIMeth].NextOverload <> NIL_SYM) or
+     (sfOverload in LIm.Symbols[AIMeth].Flags) or
+     HResultPlace(AIMid, AIMeth) then
+    Exit;
+  LConv := RoutineConvCode(AIMid, AIMeth);
+  if LConv < 0 then
+    Exit;
+  LCand := ACSym;
+  LGuard := 0;
+  while LCand <> NIL_SYM do
+  begin
+    Inc(LGuard);
+    if (LGuard > 64) or (LCm.Symbols[LCand].Kind <> skRoutine) or
+       (sfOverloadDirective in LCm.Symbols[LCand].Flags) then
+      Exit;
+    if not LCm.IsClassRoutine(LCand) then
+    begin
+      if HResultPlace(ACMid, LCand) then
+        Exit;
+      case SameMethodSig(AIMid, AIMeth, ACMid, LCand) of
+        msUnknown:
+          Exit;
+        msYes:
+          if RoutineConvCode(ACMid, LCand) = LConv then
+            Exit;
+      end;
+    end;
+    LCand := LCm.Symbols[LCand].NextOverload;
+  end;
+  Result := False;
 end;
 
 { Are the routines ASym of model AMid and BSym of model BMid one signature,
@@ -41275,6 +41610,10 @@ var
                 end;
               skType, skBuiltinType, skGenericParam:
                 SetXAt(N, XPlain(AId, LSym));
+              // A used unit's name as a value (1.2.3): E2029.
+              skUnitRef:
+                if (LProbe = nil) and (LM.Symbols[LSym].DeclNode <> N) then
+                  CheckUnitValue(AId, LM, N);
             end
           else if ExtOf(N, LExt) then
             case FModels[LExt.UnitId].Symbols[LExt.Sym].Kind of

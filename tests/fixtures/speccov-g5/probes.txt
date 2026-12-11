@@ -23489,3 +23489,99 @@ begin
   O.Free;
 end.
 == p.dpr(8) E2003 Undeclared identifier: 'Free'
+
+### c14_impl_param_mode
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure B(const S: string);
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure B(S: string);
+  end;
+procedure TA.B(S: string); begin end;
+
+begin
+end.
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.B
+
+### c14_impl_calling_conv
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure S; stdcall;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure S;
+  end;
+procedure TA.S; begin end;
+
+begin
+end.
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.S
+
+### c14_impl_result_type
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A(X: Integer): Integer;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A(X: Integer): Int64;
+  end;
+function TA.A(X: Integer): Int64; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impl_proc_vs_func
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A: Integer;
+  end;
+function TA.A: Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_res_no_target
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure IFoo.A = Nope;
+  end;
+
+begin
+end.
+== p.dpr(6) E2003 Undeclared identifier: 'Nope'
+
+### c14_res_signature_mismatch_only
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A(X: Integer);
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure A2(X: string);
+    procedure IFoo.A = A2;
+  end;
+procedure TA.A2(X: string); begin end;
+
+begin
+end.
+== p.dpr(6) E2003 Undeclared identifier: 'A2'
