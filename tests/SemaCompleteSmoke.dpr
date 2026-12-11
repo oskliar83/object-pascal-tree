@@ -1292,7 +1292,9 @@ const
     'interface'#10 +
     'uses extexp;'#10 +
     'type'#10 +
-    '  TLocalEnum = (leOne, leTwo);'#10;
+    '  TLocalEnum = (leOne, leTwo);'#10 +
+    '  TAnimalCls = class of TAnimal;'#10 +
+    '  TIntProcT = procedure(A: Integer);'#10;
   EXP_HEAD_B =
     'implementation'#10 +
     'procedure LocalProc;'#10'begin'#10'end;'#10 +
@@ -1668,6 +1670,189 @@ begin
     CONV_VARS + AVars + 'begin'#10 + '  ' + ALine + #10 + PROJ_TAIL;
 end;
 
+const
+  // The member tails of the pastree-lsp audit (2026-12-11, completion-members
+  // L4, L6-L8, L10-L12): each shape dcc 37 compiles, listed from a used unit
+  // and from the edited one.
+  TAILS_EXT =
+    'unit exttl;'#10 +
+    'interface'#10 +
+    'type'#10 +
+    '  TShapeT = class'#10 +
+    '  public'#10 +
+    '    Area: Integer;'#10 +
+    '    constructor Create;'#10 +
+    '    procedure Draw;'#10 +
+    '  end;'#10 +
+    '  TSubT = class(TShapeT)'#10 +
+    '  public'#10 +
+    '    Extra: Integer;'#10 +
+    '  end;'#10 +
+    '  TFacT = reference to function: TShapeT;'#10 +
+    '  TBoxT<T> = class'#10 +
+    '  public'#10 +
+    '    FValue: T;'#10 +
+    '    function Get: T;'#10 +
+    '    class function Wrap(const AValue: T): TBoxT<T>;'#10 +
+    '  end;'#10 +
+    '  TStampT = record Tick: Integer; end;'#10 +
+    '  TToolsT = class'#10 +
+    '  public'#10 +
+    '    class function Pick<T>(const A, B: T): T;'#10 +
+    '    class function MakeBox<T>(const A: T): TBoxT<T>;'#10 +
+    '  end;'#10 +
+    '  TIntArrT = array of Integer;'#10 +
+    '  TIntArrH = record helper for TIntArrT function Count: Integer; end;'#10 +
+    '  TPlainT = (ptOne, ptTwo);'#10 +
+    'implementation'#10 +
+    'constructor TShapeT.Create;'#10'begin'#10'end;'#10 +
+    'procedure TShapeT.Draw;'#10'begin'#10'end;'#10 +
+    'function TBoxT<T>.Get: T;'#10'begin'#10'end;'#10 +
+    'class function TBoxT<T>.Wrap(const AValue: T): TBoxT<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'class function TToolsT.Pick<T>(const A, B: T): T;'#10 +
+    'begin'#10'  Result := A;'#10'end;'#10 +
+    'class function TToolsT.MakeBox<T>(const A: T): TBoxT<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'function TIntArrH.Count: Integer;'#10'begin'#10'  Result := 0;'#10 +
+    'end;'#10 +
+    'end.'#10;
+  TAILS_HEAD =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses exttl;'#10 +
+    'type'#10 +
+    '  TLocFac = reference to function: TShapeT;'#10 +
+    '  TLocMode = (lmOne, lmTwo);'#10 +
+    '  TLocArr = array of Integer;'#10 +
+    '  TLocArrH = record helper for TLocArr function LocCount: Integer; end;'#10 +
+    '  TLocH = class helper for TShapeT procedure BaseHelp; end;'#10 +
+    '  TLocH2 = class helper(TLocH) for TShapeT procedure SubHelp; end;'#10 +
+    '  TLocItem<T: TShapeT> = class procedure Work; end;'#10 +
+    '  TLocAnimal = class Legs: Integer; end;'#10 +
+    '  TLocBox<T> = class'#10 +
+    '  public'#10 +
+    '    FValue: T;'#10 +
+    '    class function Wrap(const AValue: T): TLocBox<T>;'#10 +
+    '  end;'#10 +
+    '  TLocAH = class helper for TLocAnimal procedure ABase; end;'#10 +
+    '  TLocAH2 = class helper(TLocAH) for TLocAnimal procedure ASub; end;'#10 +
+    'implementation'#10 +
+    'function TLocArrH.LocCount: Integer;'#10'begin'#10'  Result := 0;'#10 +
+    'end;'#10 +
+    'procedure TLocH.BaseHelp;'#10'begin'#10'end;'#10 +
+    'procedure TLocH2.SubHelp;'#10'begin'#10'  //SELF'#10'end;'#10 +
+    'procedure TLocItem<T>.Work;'#10'begin'#10'  //ITEM'#10'end;'#10 +
+    'procedure TLocAH.ABase;'#10'begin'#10'end;'#10 +
+    'class function TLocBox<T>.Wrap(const AValue: T): TLocBox<T>;'#10 +
+    'begin'#10'  Result := nil;'#10'end;'#10 +
+    'procedure TLocAH2.ASub;'#10'begin'#10'  //ASELF'#10'end;'#10 +
+    'procedure P;'#10 +
+    'var'#10 +
+    '  Fac: TFacT;'#10 +
+    '  LFac: TLocFac;'#10 +
+    '  Shape: TShapeT;'#10 +
+    '  Sub: TSubT;'#10 +
+    '  Arr: TIntArrT;'#10 +
+    '  LArr: TLocArr;'#10 +
+    '  Stamps: array of TStampT;'#10 +
+    '  Animal: TLocAnimal;'#10 +
+    'begin'#10 +
+    '  var Anon := function: TShapeT'#10 +
+    '    begin'#10 +
+    '      Result := nil;'#10 +
+    '    end;'#10 +
+    '  //HERE'#10 +
+    'end;'#10 +
+    'end.'#10;
+
+// ATyped (with its `|`) put on the //HERE line (or AAt's) of TAILS_HEAD.
+procedure TailCase(const ATitle, ATyped, AHas, AHasNot: string;
+  const AAt: string = '//HERE');
+var
+  LOk: Boolean;
+  LWhy: string;
+begin
+  ProjCase(StringReplace(TAILS_HEAD, AAt, ATyped, []));
+  LOk := GHit;
+  LWhy := '';
+  for var LW in AHas.Split([',']) do
+    if (LW <> '') and not Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' missing ' + LW;
+    end;
+  for var LW in AHasNot.Split([',']) do
+    if (LW <> '') and Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' listed ' + LW;
+    end;
+  GCounter.Ok('tails: ' + ATitle, LOk,
+    procedure
+    var
+      LNames: string;
+    begin
+      LNames := '';
+      for var LIt in GItems do
+        if Length(LNames) < 200 then
+          LNames := LNames + ' ' + LIt.Name;
+      Writeln('    ctx=', Ord(GCtx), ' rows=', Length(GItems), ':', LWhy,
+        ' |', LNames);
+    end);
+end;
+
+procedure TailsCases;
+begin
+  GDir := TPath.Combine(TPath.GetTempPath, 'pastree_complete_smoke_tails');
+  if TDirectory.Exists(GDir) then
+    TDirectory.Delete(GDir, True);
+  TDirectory.CreateDirectory(GDir);
+  TFile.WriteAllText(TPath.Combine(GDir, 'exttl.pas'), TAILS_EXT);
+  TFile.WriteAllText(TPath.Combine(GDir, 'mainu.pas'), TAILS_HEAD);
+  GProj := TPasSemaProject.Create(pfWin32, [GDir], []);
+  GProjMid := GProj.AnalyzeProject(TPath.Combine(GDir, 'mainu.pas'));
+  GCounter.Ok('tails mini-project analyzed', GProjMid >= 0);
+  // L6: a call of a method reference, written or implied (6.6.1).
+  TailCase('used unit''s method reference called', 'Fac().|', 'Area,Draw', '');
+  TailCase('used unit''s method reference auto-called', 'Fac.|', 'Area,Draw', '');
+  TailCase('own method reference called', 'LFac().|', 'Area,Draw', '');
+  TailCase('own method reference auto-called', 'LFac.|', 'Area,Draw', '');
+  TailCase('anonymous method called', 'Anon().|', 'Area,Draw', '');
+  TailCase('anonymous method auto-called', 'Anon.|', 'Area,Draw', '');
+  // L7: a generic method's type argument inferred from its arguments.
+  TailCase('inferred type argument', 'TToolsT.Pick(Shape, Shape).|',
+    'Area,Draw', '');
+  TailCase('inferred type argument, chained', 'TToolsT.MakeBox(Sub).FValue.|',
+    'Area,Draw,Extra', '');
+  // L8: a class function on a specialization.
+  TailCase('class function on a specialization',
+    'TBoxT<TStampT>.Wrap(Stamps[0]).FValue.|', 'Tick', '');
+  TailCase('class function on a specialization of an own type',
+    'TLocBox<TStampT>.Wrap(Stamps[0]).FValue.|', 'Tick', '');
+  // L10: a record helper for a dynamic array.
+  TailCase('dynamic-array helper of a used unit', 'Arr.|', 'Count', '');
+  TailCase('dynamic-array helper of the own unit', 'LArr.|', 'LocCount', '');
+  // L11: the ancestor helper of a helper declared in the same unit.
+  TailCase('inherited helper, same unit', 'Shape.|', 'SubHelp,BaseHelp', '');
+  TailCase('inside the descendant helper', 'Self.|', 'SubHelp,BaseHelp', '',
+    '//SELF');
+  TailCase('inherited helper of an own class', 'Animal.|', 'ASub,ABase,Legs', '');
+  TailCase('inside the descendant helper of an own class', 'Self.|',
+    'ASub,ABase,Legs', '', '//ASELF');
+  // L12: the own unit's plain enumeration values.
+  TailCase('own unit''s enumeration values', 'mainu.|', 'lmOne,lmTwo', '');
+  // E2568: no constructor constraint, no `T.Create`.
+  TailCase('T.Create needs the constructor constraint', 'T.|', '', 'Create',
+    '//ITEM');
+  GComp.Free;
+  GComp := nil;
+  GProj.Free;
+  GProj := nil;
+  GProjMid := -1;
+  TDirectory.Delete(GDir, True);
+end;
+
 begin
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN32']);
@@ -1882,7 +2067,8 @@ begin
   DotCase('var V := B.|;', 'CF');
   DotCase('ImplVar := Ord(Assigned(B.|));', 'CF');
   DotCase('M.Over(TBase(B).|);', 'CF');
-  DotCase('Writeln(B.|);');
+  // Write / Writeln take no procedure (dcc E2054).
+  DotCase('Writeln(B.|);', 'CF');
 
   // Instance of the OWN class: own members + bridged inherited ones.
   ProjCase(PROJ_HEAD + '  M.|'#10 + PROJ_TAIL);
@@ -4670,10 +4856,11 @@ begin
     'ExtReset');
   ExpCase('I := Arr[|];', 'I,ExtCount', '', '', 'ExtReset');
   ExpCase('ExtSet := [|];', 'clRed,C,ExtColor', '', 'shSquare,I', 'ExtReset');
-  // `in` as the set operator is no for-in.
+  // `in` as the set operator is no for-in: a set ranks, no procedure
+  // (dcc E2015).
   ProjCase(EXP_HEAD_A + EXP_HEAD_B + '  if C in | then;'#10 + PROJ_TAIL);
   GCounter.Ok('expected type: the set operator `in` is no for-in',
-    Has('ExtReset'));
+    Has('ExtSet') and not Has('ExtReset'));
   // ======== property accessors (pastree-lsp COMPLETION.md) ================
   // `read |`: a field of the property's type and a getter returning it fit
   // 0 (a non-static class function too); the same shapes of another type,
@@ -5113,12 +5300,36 @@ begin
     GCounter.Ok(StringReplace(LDo, #10, ' ', []) + ' lists the target''s members',
       Has('FieldW') and Has('R'));
   end;
+  // Contexts L9 (pastree-lsp audit 2026-12-11): expected types at the
+  // positions that ranked nothing. A class-reference target: the classes it
+  // refers to (dcc 37: E2010 for a procedure there).
+  ExpRoutines('RC := |', 'procedure P;'#10'var'#10'  RC: TAnimalCls;'#10 +
+    'begin'#10'  RC := |'#10'end;'#10, 'RC,TAnimal', 'TDog', 'ExtCount,ExtColor',
+    'ExtReset');
+  // Overloads no written argument tells apart rank the first argument by
+  // each one's type.
+  ExpCase('ExtTake(|);', 'C,A', 'D', 'I', 'ExtReset');
+  ExpRoutines('own overloads (|', 'procedure Ov(A: Integer; B: TColor2); overload;'#10 +
+    'begin'#10'end;'#10'procedure Ov(const A: string; B: Boolean); overload;'#10 +
+    'begin'#10'end;'#10'procedure P;'#10'var'#10'  I: Integer;'#10'  S: string;'#10 +
+    '  C: TColor2;'#10'begin'#10'  Ov(|'#10'end;'#10, 'I,S,ExtStr', '', 'C', 'ExtReset');
+  // A call through a procedural variable takes its type's parameters.
+  ExpRoutines('NV(|', 'procedure P;'#10'var'#10'  NV: TIntProcT;'#10 +
+    '  I: Integer;'#10'  C: TColor2;'#10'begin'#10'  NV(|'#10'end;'#10, 'I', '',
+    'C', 'ExtReset');
+  // Write / Writeln take values of any type, never a procedure (E2054).
+  ExpCase('Writeln(|);', '', '', '', 'ExtReset,LocalProc');
+  ExpCase('Writeln(I, |);', '', '', '', 'ExtReset,LocalProc');
+  // A bare `in`: a set of the left operand's type.
+  ExpCase('if C in | then;', 'ExtSet', '', 'I', 'ExtReset');
   GComp.Free;
   GComp := nil;
   GProj.Free;
   GProj := nil;
   GProjMid := -1;
   TDirectory.Delete(GDir, True);
+
+  TailsCases;
 
   if GCounter.Finish('SemaCompleteSmoke') then
     ExitCode := 1;

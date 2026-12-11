@@ -204,6 +204,10 @@ type
       `^T` resolves to T for the implicit deref (`P.X`), and this keeps the
       level an explicit `P^` or a `P[I]` takes. }
     ViaPointer: Boolean;
+    { An anonymous method literal of the overlay (nkAnonMethod) the value
+      is: `var Anon := function: T ...` has no type symbol to name, and its
+      call - written or implied (6.6.1) - is typed from this node. }
+    ProcNode: Integer;
   end;
 
   { The display signature of a routine or a procedural value - see
@@ -460,6 +464,11 @@ type
     // ranks first, one whose element only converts next.
     FExpectEnum: Boolean;
     FEnumElem: TSemaXType;
+    // The right side of a bare `in` (`if C in |`): a set whose element is
+    // FSetElem - the left operand's type, XNil where it cannot be typed -
+    // ranks first, one whose element only converts next (MatchOf's SetFit).
+    FExpectSet: Boolean;
+    FSetElem: TSemaXType;
     // A value typecast to a class, an interface, a pointer, a class
     // reference or a procedural type (`TFoo(|`, `PChar(|`): that category,
     // tcUnknown otherwise - a family, FExpect stays XNil and MatchOf asks
@@ -671,6 +680,9 @@ type
       const AKinds: array of TPasNodeKind): TPasNodeKind;
     function AggregateTypeOf(AAggNode, ADepth: Integer): TPasComplTypeRef;
     function OverlayStructDef(AOvSym: Integer): Integer;
+    function OverlayProcNode(const ARef: TPasComplTypeRef): Integer;
+    function ProcCallResult(const ARef: TPasComplTypeRef; ACalled: Boolean;
+      ADepth: Integer): TPasComplTypeRef;
     function OverlayHeritageRef(AOvSym, ADepth: Integer): TPasComplTypeRef;
     function ProjectTypeDef(const AX: TSemaXType): Integer;
     function ArrayElemRef(AMid, ADef, ACtx,
@@ -696,6 +708,8 @@ type
     function IsProcedureValue(ACore, ADepth: Integer): Boolean;
     function IsConstValue(ANode, ADepth: Integer): Boolean;
     function OwnModelRoutine(AOvSym: Integer): Integer;
+    function InferredCallType(AMid, ASym, ACtx, ACall,
+      ADepth: Integer): TPasComplTypeRef;
     function WrittenCallType(AMid, ASym, ACtx, ACallee,
       ADepth: Integer): TPasComplTypeRef;
     function WrittenMethodFrame(AMid, ASym, ACtx, ATypeArgs,
@@ -729,6 +743,9 @@ type
     function HeaderQualifierStruct(const AInfo: TPasCaretInfo): Integer;
     function IsRecordAggregate(AAggNode: Integer;
       AAnchor: TPasTokenKind): Boolean;
+    function OverlayMemberSink(ABucket: TPasComplBucket): TPasSymEnumProc;
+    procedure CollectHelperAncestors(AHelper: Integer;
+      ABucket: TPasComplBucket);
     procedure CollectOverlayChain(AOvSym: Integer; AIncludeOwn: Boolean;
       ABucket: TPasComplBucket);
     procedure CollectProjectMembers(const AX: TSemaXType;
@@ -766,6 +783,8 @@ type
     function ArgExpectAt(ARaw, AScope: Integer): TPasComplTypeRef;
     procedure ArgTiedAlts(AModel: TPasSemaModel; AMid, ACtx, AArg: Integer;
       const AFirst: TSemaXType);
+    procedure OverlayTiedAlts(AArg: Integer; const AFirst: TPasComplTypeRef);
+    function ProcValueArgExpect(ADesig, AArg: Integer): TPasComplTypeRef;
     procedure RankPass;
     function ArgVarShapeFit(const AX: TSemaXType;
       AOv: Integer): TPasComplMatch;
@@ -817,6 +836,8 @@ type
     function NamedClassX(const AKey: string): TSemaXType;
     function TypePosAdmits(ACat: TSemaTypeCat): Boolean;
     function IsClassRefValue(AMid, ASym, ACtx: Integer): Boolean;
+    function ClassRefDeclX(ANode: Integer): TSemaXType;
+    function SymClassRefX(AMid, ASym: Integer): TSemaXType;
     function TypeItemX(const AItem: TPasComplItem;
       out ACat: TSemaTypeCat): TSemaXType;
     function TypePosFit(const AItem: TPasComplItem): TPasComplMatch;
@@ -1331,12 +1352,13 @@ begin
   Result.ArrSkip := 0;
   Result.ArrCtx := NIL_INST;
   Result.ViaPointer := False;
+  Result.ProcNode := NIL_NODE;
 end;
 
 function ComplValid(const ARef: TPasComplTypeRef): Boolean;
 begin
   Result := XValid(ARef.X) or (ARef.OvSym <> NIL_SYM) or (ARef.UnitMid >= 0) or
-    (ARef.ArrNode <> NIL_NODE);
+    (ARef.ArrNode <> NIL_NODE) or (ARef.ProcNode <> NIL_NODE);
 end;
 
 // An anonymous array definition as a type reference (see ArrNode).
@@ -2100,7 +2122,7 @@ var
   LKind: TPasNodeKind;
   LKey: string;
   LCallee: TPasComplTypeRef;
-  LRes, LCached: TSemaXType;
+  LCached: TSemaXType;
 begin
   Result := ComplNilRef;
   if (ANode = NIL_NODE) or (ADepth > 16) then
@@ -2232,6 +2254,26 @@ begin
           Result := WrittenCallType(LMid, LSym, LCtx, LFirst, ADepth + 1);
           if ComplValid(Result) then
             Exit;
+          // `Name(...)` of a generic method: in the frame its arguments make.
+          Result := InferredCallType(LMid, LSym, LCtx, ANode, ADepth + 1);
+          if ComplValid(Result) then
+            Exit;
+          // A method of a GENERIC type of the edited unit called through a
+          // specialization (`TBox<Integer>.Wrap(1)`): the overlay symbol
+          // knows no frame, the project-space walk of the qualifier does - its
+          // twin's member, in the frame the type arguments make (members L8).
+          if (LMid < 0) and
+             (FModel.Tree.Nodes[PeelParens(FModel.Tree, LFirst)].Kind =
+              nkMember) and
+             (FModel.Symbols[LSym].Scope <> NIL_SCOPE) and
+             (FModel.Scopes[FModel.Symbols[LSym].Scope].StructSym <> NIL_SYM) and
+             (sfGeneric in FModel.Symbols[
+               FModel.Scopes[FModel.Symbols[LSym].Scope].StructSym].Flags) then
+          begin
+            LCallee := DesignatorType(LFirst, ADepth + 1);
+            if XValid(LCallee.X) and not LCallee.IsTypeRef then
+              Exit(LCallee);
+          end;
           // Both answer a routine by its result as a VALUE (ValueOfTypeRef:
           // a class reference stays class side).
           if LMid < 0 then
@@ -2263,14 +2305,11 @@ begin
         end;
         Result := LCallee;
         // A callee that is a VALUE of a procedural type: calling it takes
-        // the result type (parameterless-func values were already unwrapped
-        // at the symbol, so this only fires for real proc-type values).
-        if XValid(Result.X) and (FProj <> nil) then
-        begin
-          LRes := FProj.ProcResultX(Result.X);
-          if XValid(LRes) then
-            Result.X := LRes;
-        end;
+        // the result type - a method reference or an anonymous method of
+        // the edited unit too (`LFac().`, `Anon().`; members L6).
+        LCallee := ProcCallResult(Result, True, ADepth + 1);
+        if ComplValid(LCallee) then
+          Result := LCallee;
       end;
     nkTypeArgs:
       begin
@@ -2287,6 +2326,9 @@ begin
         end;
         Result := ResolveTypeRefNode(ANode, ADepth);
       end;
+    nkAnonMethod:
+      // An anonymous method is a value of its own procedural type.
+      Result.ProcNode := ANode;
     nkDeref:
       begin
         Result := PointeeTypeOf(DesignatorType(LFirst, ADepth + 1),
@@ -3049,6 +3091,61 @@ begin
   end;
 end;
 
+{ A generic method called WITHOUT its type arguments - `TTools.Pick(A, B)`:
+  they are inferred from the arguments' types (16.5.1; the analysis's
+  InferMethodFrame, which binds a parameter typed as one of the routine's own
+  type parameters, or an open array of one), and the call types in that
+  frame. Without it the result stayed the open T (members L7). ACall: the
+  nkCall; a nil ref when an argument is untyped or nothing binds. }
+function TPasCompletion.InferredCallType(AMid, ASym, ACtx, ACall,
+  ADepth: Integer): TPasComplTypeRef;
+var
+  LArg, LFrame: Integer;
+  LRef: TPasComplTypeRef;
+  LX: TSemaXType;
+  LArgs: TArray<TSemaXType>;
+begin
+  Result := ComplNilRef;
+  if (FProj = nil) or (ADepth > 16) or (ACall = NIL_NODE) or
+     (FModel.Tree.Nodes[ACall].Kind <> nkCall) then
+    Exit;
+  if AMid < 0 then
+  begin
+    AMid := FProjMid;
+    ASym := OwnModelRoutine(ASym);
+  end;
+  if (AMid < 0) or (ASym = NIL_SYM) or
+     (FProj.GenericParamCount(AMid, ASym) = 0) then
+    Exit;
+  LArgs := nil;
+  LArg := FModel.Tree.Nodes[FModel.Tree.Nodes[ACall].FirstChild].NextSibling;
+  while LArg <> NIL_NODE do
+  begin
+    LRef := DesignatorType(LArg, ADepth + 1);
+    if LRef.IsTypeRef then
+      Exit;
+    LX := LRef.X;
+    if not XValid(LX) then
+      LX := OwnModelTypeX(LRef.OvSym);
+    if not XValid(LX) then
+      Exit;
+    LArgs := LArgs + [LX];
+    LArg := FModel.Tree.Nodes[LArg].NextSibling;
+  end;
+  // No call model: the open-array reading of an argument node is the
+  // analysis's, and these nodes are the overlay's.
+  LFrame := FProj.InferMethodFrame(AMid, ASym, LArgs, ACtx);
+  if LFrame = NIL_INST then
+    Exit;
+  LX := FProj.SubstX(FProj.SubstX(FProj.SymDeclTypeX(AMid, ASym), ACtx, 0),
+    LFrame, 0);
+  if XValid(LX) then
+  begin
+    Result.X := LX;
+    Result := ValueOfTypeRef(Result, ADepth + 1);
+  end;
+end;
+
 { A generic method called with its type arguments WRITTEN - `TUtil.FirstOf<
   TCust>(AD)`, `Node.GetData<TItem>`: they are the answer and nothing is
   inferred (16.5.1), so the call types in the frame they make - the routine
@@ -3304,6 +3401,14 @@ begin
   end;
   if ABase.PendingUnit <> '' then
     Exit;
+  // The call writing a parameterless function value makes (CollectMembers).
+  if OverlayProcNode(ABase) <> NIL_NODE then
+  begin
+    LCur := ProcCallResult(ABase, False, ADepth + 1);
+    if not ComplValid(LCur) or (OverlayProcNode(LCur) <> NIL_NODE) then
+      Exit;
+    Exit(MemberSymOf(LCur, AKey, ADepth + 1, AMid, ASym, ACtx));
+  end;
   LCur := ABase;
   for LHop := 1 to 64 do
   begin
@@ -3667,6 +3772,88 @@ end;
 function TPasCompletion.OverlayStructDef(AOvSym: Integer): Integer;
 begin
   Result := TPasSemaProject.TypeDefNodeIn(FModel, AOvSym);
+end;
+
+// The overlay procedural type (nkProcType) or anonymous method (nkAnonMethod)
+// a VALUE ref is of; NIL_NODE for anything else.
+function TPasCompletion.OverlayProcNode(const ARef: TPasComplTypeRef): Integer;
+begin
+  Result := NIL_NODE;
+  if ARef.IsTypeRef then
+    Exit;
+  if ARef.ProcNode <> NIL_NODE then
+    Exit(ARef.ProcNode);
+  if ARef.OvSym = NIL_SYM then
+    Exit;
+  Result := OverlayStructDef(ARef.OvSym);
+  if (Result <> NIL_NODE) and
+     not (FModel.Tree.Nodes[Result].Kind in [nkProcType, nkAnonMethod]) then
+    Result := NIL_NODE;
+end;
+
+{ The value a CALL of a procedural value takes: its result type. ACalled is an
+  explicit call (`Fac().`); without it the call is the one writing a
+  parameterless function value's name makes (6.6.1, `Fac.`), which a
+  parameter the caller must supply forbids. A procedure type, or a value that
+  is none, answers ComplNilRef. Project-space values are the analysis's
+  (ProcResultX); overlay ones are read off their node the same way. }
+function TPasCompletion.ProcCallResult(const ARef: TPasComplTypeRef;
+  ACalled: Boolean; ADepth: Integer): TPasComplTypeRef;
+var
+  LNode, LChild, LParam, LKid, LAfter: Integer;
+begin
+  Result := ComplNilRef;
+  if ARef.IsTypeRef or (ADepth > 16) then
+    Exit;
+  LNode := OverlayProcNode(ARef);
+  if LNode = NIL_NODE then
+  begin
+    if (ARef.OvSym = NIL_SYM) and (ARef.ArrNode = NIL_NODE) and
+       XValid(ARef.X) and (FProj <> nil) then
+    begin
+      Result.X := FProj.ProcResultX(ARef.X, ACalled);
+      if XValid(Result.X) then
+        Result := ValueOfTypeRef(Result, ADepth + 1);
+    end;
+    Exit;
+  end;
+  LChild := FModel.Tree.Nodes[LNode].FirstChild;
+  if (LChild = NIL_NODE) or
+     (FModel.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]) then
+    Exit;
+  if FModel.Tree.Nodes[LChild].Kind = nkParams then
+  begin
+    // Every parameter defaulted still lets the name be written bare
+    // (AllParamsDefaulted's rule: a default is a second child after the
+    // names).
+    if not ACalled then
+    begin
+      LParam := FModel.Tree.Nodes[LChild].FirstChild;
+      while LParam <> NIL_NODE do
+      begin
+        if FModel.Tree.Nodes[LParam].Kind = nkParam then
+        begin
+          LAfter := 0;
+          LKid := FModel.Tree.Nodes[LParam].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            if not (nfName in FModel.Tree.Nodes[LKid].Flags) and
+               (FModel.Tree.Nodes[LKid].Kind <> nkAttrGroup) then
+              Inc(LAfter);
+            LKid := FModel.Tree.Nodes[LKid].NextSibling;
+          end;
+          if LAfter < 2 then
+            Exit;
+        end;
+        LParam := FModel.Tree.Nodes[LParam].NextSibling;
+      end;
+    end;
+    LChild := FModel.Tree.Nodes[LChild].NextSibling;
+    if (LChild = NIL_NODE) or
+       (FModel.Tree.Nodes[LChild].Kind in [nkDirective, nkRoutineBody]) then
+      Exit;
+  end;
+  Result := ValueOfTypeRef(ResolveTypeRefNode(LChild, ADepth + 1), ADepth + 1);
 end;
 
 { The symbol a designator names, for the nkIndex rule below: an overlay
@@ -4524,10 +4711,16 @@ end;
 procedure TPasCompletion.CollectProjectMembers(const AX: TSemaXType;
   ABucket: TPasComplBucket);
 var
-  LSaveOwn: Boolean;
+  LSaveOwn, LNoCtor: Boolean;
 begin
   if (FProj = nil) or not XValid(AX) then
     Exit;
+  // A type parameter without the `constructor` constraint creates nothing:
+  // `T.Create` is E2568 even when its class constraint declares Create
+  // (16.4.1; generics L4).
+  LNoCtor := not FValueBase and
+    (ProjModel(AX.UnitId, 'NoCtor').Symbols[AX.Sym].Kind = skGenericParam) and
+    not FProj.ParamHasCtorConstraint(AX);
   // The flag is PER BASE, not per request. Left set, the first own-unit base
   // walk legalized plain `protected` on every unrelated foreign base walked
   // after it in the same request.
@@ -4552,6 +4745,8 @@ begin
         if FPropsOnly and
            (ProjModel(AMid, 'PropsOnly').Symbols[ASym].Kind <> skProperty) then
           Exit;
+        if LNoCtor and FProj.IsConstructorSym(AMid, ASym) then
+          Exit;
         if MemberVisible(AMid, ASym) and
            (not FClassSide or
             ClassSideMember(ProjModel(AMid, 'CollectProjMembers'), ASym)) then
@@ -4570,10 +4765,73 @@ end;
 // first hop that leaves the buffer continues in project space.
 // AIncludeOwn = False skips the FIRST scope - the caller already enumerated
 // it through the caret's scope chain (a method body's joined member scope).
+// The filter every overlay member walk adds its members through.
+function TPasCompletion.OverlayMemberSink(
+  ABucket: TPasComplBucket): TPasSymEnumProc;
+begin
+  Result :=
+    procedure(ASym, AScopeOfSym: Integer)
+    begin
+      // Class constructors / destructors and class operators are AddSym's
+      // to refuse, as for every other walk.
+      if FFieldsOnly and (FModel.Symbols[ASym].Kind <> skField) then
+        Exit;
+      if FValueBase and (FModel.Symbols[ASym].Kind = skEnumValue) then
+        Exit;
+      if FPropsOnly and (FModel.Symbols[ASym].Kind <> skProperty) then
+        Exit;
+      if not OverlayMemberVisible(ASym) then
+        Exit;
+      if not FClassSide or ClassSideMember(FModel, ASym) then
+        AddSym(-1, ASym, NIL_INST, ABucket);
+    end;
+end;
+
+{ The members of an overlay helper's ANCESTOR helpers (`class helper(TBase)
+  for T`, 15.3.2): they apply wherever the helper does. The resolver joins
+  the helper alone into its type (JoinHelperScopes), so the walk climbs the
+  leading run of the helper's declaration - every reference but the last,
+  which is the extended type. A project-space ancestor ends the climb with
+  its members (members L11). }
+procedure TPasCompletion.CollectHelperAncestors(AHelper: Integer;
+  ABucket: TPasComplBucket);
+var
+  LHop, LDef, LChild, LNext: Integer;
+  LRef: TPasComplTypeRef;
+begin
+  for LHop := 1 to 16 do
+  begin
+    if AHelper = NIL_SYM then
+      Exit;
+    LDef := OverlayStructDef(AHelper);
+    if (LDef = NIL_NODE) or (FModel.Tree.Nodes[LDef].Kind <> nkHelperType) then
+      Exit;
+    LChild := PasSkipAttrGroups(FModel.Tree, FModel.Tree.Nodes[LDef].FirstChild);
+    if (LChild = NIL_NODE) or
+       not (FModel.Tree.Nodes[LChild].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+      Exit;
+    LNext := FModel.Tree.Nodes[LChild].NextSibling;
+    if (LNext = NIL_NODE) or
+       not (FModel.Tree.Nodes[LNext].Kind in [nkIdent, nkMember, nkTypeArgs]) then
+      Exit;   // the extended type alone: no ancestor
+    LRef := ResolveTypeRefNode(LChild, 0);
+    if LRef.OvSym = NIL_SYM then
+    begin
+      if XValid(LRef.X) then
+        CollectProjectMembers(LRef.X, ABucket);
+      Exit;
+    end;
+    AHelper := LRef.OvSym;
+    if FModel.Symbols[AHelper].MemberScope <> NIL_SCOPE then
+      FModel.EnumScopeDeep(FModel.Symbols[AHelper].MemberScope,
+        OverlayMemberSink(ABucket), 0, FCaretVis);
+  end;
+end;
+
 procedure TPasCompletion.CollectOverlayChain(AOvSym: Integer;
   AIncludeOwn: Boolean; ABucket: TPasComplBucket);
 var
-  LDepth, LScope: Integer;
+  LDepth, LScope, LShadow: Integer;
   LRef: TPasComplTypeRef;
   LInclude, LSaveOwn: Boolean;
 begin
@@ -4592,22 +4850,15 @@ begin
     begin
       LScope := FModel.Symbols[AOvSym].MemberScope;
       if LScope <> NIL_SCOPE then
-        FModel.EnumScopeDeep(LScope,
-          procedure(ASym, AScopeOfSym: Integer)
-          begin
-            // Class constructors / destructors and class operators are
-            // AddSym's to refuse, as for every other walk.
-            if FFieldsOnly and (FModel.Symbols[ASym].Kind <> skField) then
-              Exit;
-            if FValueBase and (FModel.Symbols[ASym].Kind = skEnumValue) then
-              Exit;
-            if FPropsOnly and (FModel.Symbols[ASym].Kind <> skProperty) then
-              Exit;
-            if not OverlayMemberVisible(ASym) then
-              Exit;
-            if not FClassSide or ClassSideMember(FModel, ASym) then
-              AddSym(-1, ASym, NIL_INST, ABucket);
-          end, 0, FCaretVis);
+      begin
+        FModel.EnumScopeDeep(LScope, OverlayMemberSink(ABucket), 0,
+          FCaretVis);
+        // The helper active here and, either way, a helper's ancestors.
+        CollectHelperAncestors(AOvSym, ABucket);
+        LShadow := FModel.ActiveShadow(FModel.Scopes[LScope], FCaretVis);
+        if LShadow <> NIL_SCOPE then
+          CollectHelperAncestors(FModel.Scopes[LShadow].StructSym, ABucket);
+      end;
     end;
     LInclude := True;
     LRef := OverlayHeritageRef(AOvSym, 0);
@@ -4616,6 +4867,13 @@ begin
       AOvSym := LRef.OvSym;
       Continue;
     end;
+    // A type with no members of its own and no heritage - an array, a
+    // simple type - has its helpers from the analysis, through its last-good
+    // twin: a record helper for a dynamic array of this unit (members L10)
+    // is joined to no scope here.
+    if not XValid(LRef.X) and
+       (FModel.Symbols[AOvSym].MemberScope = NIL_SCOPE) then
+      LRef.X := OwnModelTypeX(AOvSym);
     CollectProjectMembers(LRef.X, ABucket);
     Exit;
   end;
@@ -4663,6 +4921,7 @@ procedure TPasCompletion.CollectMembers(const ABase: TPasComplTypeRef;
   ABucket: TPasComplBucket);
 var
   LScope, LIdx, LSym: Integer;
+  LRes: TPasComplTypeRef;
 begin
   if ABase.UnitMid >= 0 then
   begin
@@ -4674,6 +4933,7 @@ begin
       for LScope := 0 to FModel.Scopes.Count - 1 do
         if (LScope = FModel.InterfaceScope) or
            (FModel.Scopes[LScope].Kind = sckImplementation) then
+        begin
           for LIdx := 0 to FModel.Scopes[LScope].Symbols.Count - 1 do
           begin
             LSym := FModel.Scopes[LScope].Symbols[LIdx];
@@ -4682,6 +4942,20 @@ begin
                 not FModel.DeclaredAfter(LSym, FCaretVis)) then
               AddSym(-1, LSym, NIL_INST, ABucket);
           end;
+          // An unscoped enumeration's values are the unit's own names too,
+          // reached through the section's Additional joins as in
+          // CollectUnitInterface (`CmExpr.pmOne` compiles; members L12).
+          for LIdx := 0 to High(FModel.Scopes[LScope].Additional) do
+            if FModel.Scopes[FModel.Scopes[LScope].Additional[LIdx]].Kind =
+               sckEnum then
+              FModel.EnumScopeDeep(FModel.Scopes[LScope].Additional[LIdx],
+                procedure(ASym, AScopeOfSym: Integer)
+                begin
+                  if (FCaretVis < 0) or
+                     not FModel.DeclaredAfter(ASym, FCaretVis) then
+                    AddSym(-1, ASym, NIL_INST, ABucket);
+                end);
+        end;
     end
     else
     begin
@@ -4703,6 +4977,16 @@ begin
   end
   else
   begin
+    // A parameterless function value of the edited unit's procedural type
+    // is called by writing it (6.6.1): `LFac.` lists its result's members
+    // (members L6). A project-space one is EnumMembersX's.
+    if OverlayProcNode(ABase) <> NIL_NODE then
+    begin
+      LRes := ProcCallResult(ABase, False, 0);
+      if ComplValid(LRes) and (OverlayProcNode(LRes) = NIL_NODE) then
+        CollectMembers(LRes, ABucket);
+      Exit;
+    end;
     if ABase.OvSym <> NIL_SYM then
       CollectOverlayChain(ABase.OvSym, True, ABucket)
     else if XValid(ABase.X) then
@@ -6742,6 +7026,16 @@ begin
     end;
     Exit;
   end;
+  // A bare `in` (`if C in |`): a set of the left operand's type (5.2.1,
+  // E2015 for a scalar or a procedure there); `in [|` is BracketExpect's.
+  if LTS.Tokens[LOp].Kind = tkIn then
+  begin
+    FExpectSet := True;
+    FSetElem := RefValueX(OperatorLeftType(LOp, True), LEnd);
+    if XValid(FSetElem) then
+      FSetElem := FProj.CanonTypeX(FSetElem);
+    Exit;
+  end;
   // A `for` bound after `to` / `downto` expects the counter's type, as the
   // first bound does: typed through the loop's `:=` (ForAssignOf).
   if LTS.Tokens[LOp].Kind in [tkTo, tkDownto] then
@@ -6822,7 +7116,7 @@ begin
   FArgNoProcs := True;
   FArgByRef := False;
   FArgOpenElem := ComplNilRef;
-  if FExpectOrdinal or FExpectEnum or (FCastRef <> tcUnknown) or
+  if FExpectOrdinal or FExpectEnum or FExpectSet or (FCastRef <> tcUnknown) or
      (FCastValue <> tcUnknown) or FExpectAddr then
     Exit;
   case RefCatOf(AOuter) of
@@ -7412,7 +7706,12 @@ begin
         FConstOnly := True;
     end
     else
+    begin
+      // A class-reference VALUE (`RefVar := |`) expects its own type; a
+      // type name expects nothing.
       Result := ComplNilRef;
+      Result.X := ClassRefDeclX(LNode);
+    end;
   end;
 end;
 
@@ -8138,9 +8437,17 @@ begin
       CastExpect(LMid, LSym);
     Exit;
   end;
-  if not SymModelOf(LMid, 'ArgExpectAt', LM) or
-     (LM.Symbols[LSym].Kind <> skRoutine) then
+  if not SymModelOf(LMid, 'ArgExpectAt', LM) then
     Exit;
+  // A call through a procedural value (`P(|`, `Obj.OnEvent(|`): the
+  // parameter of its type's signature.
+  if LM.Symbols[LSym].Kind <> skRoutine then
+  begin
+    if LM.Symbols[LSym].Kind in [skVar, skParam, skField, skConst,
+       skProperty] then
+      Result := ProcValueArgExpect(LDesig, LArgs);
+    Exit;
+  end;
   if sfBuiltin in LM.Symbols[LSym].Flags then
   begin
     var LSig: TPasBuiltinSig;
@@ -8172,6 +8479,13 @@ begin
       end;
       Exit;
     end;
+    // `Write(|`, `Writeln(|`, `Read(|`, `Readln(|`: any value of a
+    // simple type, or a file first - never a procedure (E2054).
+    if (LM.Symbols[LSym].NameLower = 'write') or
+       (LM.Symbols[LSym].NameLower = 'writeln') or
+       (LM.Symbols[LSym].NameLower = 'read') or
+       (LM.Symbols[LSym].NameLower = 'readln') then
+      FArgNoProcs := True;
     if not PasBuiltinSignature(LM.Symbols[LSym].NameLower, LSig) or
        not BuiltinParamAt(LSig.Params, LArgs, LByRef, LType) then
       Exit;
@@ -8237,7 +8551,11 @@ begin
     Result := ResolveTypeRefNode(LTypeNode, 0);
     if ComplValid(Result) and ((Result.OvSym = NIL_SYM) or
        (FModel.Symbols[Result.OvSym].Kind <> skGenericParam)) then
-      Exit(ValueOfTypeRef(Result, 0));
+    begin
+      Result := ValueOfTypeRef(Result, 0);
+      OverlayTiedAlts(LArgs, Result);
+      Exit;
+    end;
     Result := ComplNilRef;
   end;
   // A generic parameter's type (`Max<T>(|`) is none to rank by; anything
@@ -8314,6 +8632,112 @@ begin
   end;
   if Length(LAlts) > 1 then
     FExpectAlts := LAlts;
+end;
+
+{ ArgTiedAlts for a family of the buffer's own (ArgTypedOverload's AMid
+  -1): each tied overload's parameter AArg resolved over the buffer's nodes
+  (ResolveTypeRefNode) and taken to project space as RefValueX takes the
+  chosen one's (AFirst, a value reference). `Over(|` over Over(Integer, ..)
+  and Over(const string, ..) ranked a string "does not fit" (contexts
+  arg.overload.first-open-to-both). The same limits: each alike by value or
+  by reference, a typed parameter, no open array, no generic parameter. }
+procedure TPasCompletion.OverlayTiedAlts(AArg: Integer;
+  const AFirst: TPasComplTypeRef);
+const
+  MAX_ALTS = 16;
+var
+  LAlts: TArray<TSemaXType>;
+  LParams: TArray<Integer>;
+  LPar, LTypeNode, LOv: Integer;
+  LRef: TPasComplTypeRef;
+  LX: TSemaXType;
+  LSeen: Boolean;
+begin
+  FExpectAlts := nil;
+  if (Length(FArgTied) < 2) or (FProj = nil) then
+    Exit;
+  LX := RefValueX(AFirst, LOv);
+  if not XValid(LX) then
+    Exit;
+  LAlts := [LX];
+  for var LCand in FArgTied do
+  begin
+    LParams := OverlayParams(LCand);
+    if AArg > High(LParams) then
+      Exit;
+    LPar := LParams[AArg];
+    if (ParamIsByRef(FModel, LPar) <> FArgByRef) or
+       ParamIsUntyped(FModel, LPar) then
+      Exit;
+    LTypeNode := FModel.Symbols[LPar].TypeNode;
+    if (LTypeNode = NIL_NODE) or
+       (FModel.Tree.Nodes[LTypeNode].Kind = nkArrayType) then
+      Exit;
+    LRef := ResolveTypeRefNode(LTypeNode, 0);
+    if not ComplValid(LRef) or ((LRef.OvSym <> NIL_SYM) and
+       (FModel.Symbols[LRef.OvSym].Kind = skGenericParam)) then
+      Exit;
+    LX := RefValueX(ValueOfTypeRef(LRef, 0), LOv);
+    if not XValid(LX) then
+      Exit;
+    LSeen := False;
+    for var LHad in LAlts do
+      if FProj.XSameType(LHad, LX) then
+      begin
+        LSeen := True;
+        Break;
+      end;
+    if not LSeen then
+    begin
+      if Length(LAlts) >= MAX_ALTS then
+        Exit;
+      LAlts := LAlts + [LX];
+    end;
+  end;
+  if Length(LAlts) > 1 then
+    FExpectAlts := LAlts;
+end;
+
+{ The type argument AArg expects in a call through a procedural value -
+  a variable, a field, a parameter, a property of procedural type
+  (`LProc(|`): the parameter of the type's signature (ProcTypeSigX), as
+  ArgExpectAt reads a routine's - `var` / `out` sets FArgByRef; an
+  untyped, an open-array or a generic parameter's type expects none and
+  sets FArgNoProcs. A value of no procedural type is no call: ComplNilRef. }
+function TPasCompletion.ProcValueArgExpect(ADesig,
+  AArg: Integer): TPasComplTypeRef;
+var
+  LOv, LPar, LTypeNode: Integer;
+  LX: TSemaXType;
+  LSig: TPasProcSig;
+  LM: TPasSemaModel;
+  LOpenArr, LOfConst: Boolean;
+begin
+  Result := ComplNilRef;
+  if FProj = nil then
+    Exit;
+  LX := RefValueX(DesignatorType(ADesig, 0), LOv);
+  if not XValid(LX) or not FProj.ProcTypeSigX(LX, LSig) or
+     (AArg > High(LSig.Params)) or
+     not SymModelOf(LSig.Mid, 'ProcValueArgExpect', LM, False) then
+    Exit;
+  LPar := LSig.Params[AArg];
+  FArgByRef := ParamIsByRef(LM, LPar);
+  LTypeNode := LM.Symbols[LPar].TypeNode;
+  if ParamIsUntyped(LM, LPar) or ((LTypeNode <> NIL_NODE) and
+     (LM.Tree.Nodes[LTypeNode].Kind = nkArrayType)) then
+  begin
+    FArgNoProcs := True;
+    Exit;
+  end;
+  LX := FProj.ParamFitTypeX(LSig.Mid, LPar, LSig.Inst, LOpenArr, LOfConst);
+  if not XValid(LX) then
+    Exit;
+  if ProjModel(LX.UnitId, 'ProcValueArgExpect').Symbols[LX.Sym].Kind =
+     skGenericParam then
+    FArgNoProcs := True
+  else
+    Result.X := LX;
 end;
 
 { The operand of a value typecast to the type (AMid, ASym) - `Int64(|`,
@@ -9157,6 +9581,7 @@ var
   LM: TPasSemaModel;
   LSelf: Boolean;
   LSelfItem: TPasComplItem;
+  LDist: Integer;
 
   // An implicit conversion of a value of type AX: cmCompatible, except an
   // untyped Pointer where a class, an interface, a class reference, a
@@ -9282,6 +9707,42 @@ var
           Result := cmCompatible;
       else
         Result := cmLeads;
+      end;
+      Exit;
+    end;
+    if FProj.XCatOf(LC) in NOTHING_TO_REACH then
+      Result := cmOther
+    else
+      Result := cmLeads;
+  end;
+
+  // The right side of a bare `in` (FExpectSet): a set whose element is the
+  // left operand's type fits first, one whose element converts to it next,
+  // any set where the left side has no type; a set of another element is
+  // wrong, as is any other scalar (E2015); a value with members leads.
+  function SetFit(const AX: TSemaXType): TPasComplMatch;
+  var
+    LC, LElem: TSemaXType;
+    LFrom: Integer;
+  begin
+    if not XValid(AX) then
+      Exit(cmLeads);
+    LC := FProj.CanonTypeX(AX);
+    if FProj.XCatOf(LC) = tcSet then
+    begin
+      LFrom := FProjMid;
+      if LFrom < 0 then
+        LFrom := LC.UnitId;
+      LElem := FProj.ForInElementOfX(LFrom, LC);
+      if not XValid(FSetElem) or not XValid(LElem) then
+        Exit(cmCompatible);
+      case FProj.XConvX(FSetElem, FProj.CanonTypeX(LElem)) of
+        scIdentical:
+          Result := cmExact;
+        scImplicit:
+          Result := cmCompatible;
+      else
+        Result := cmOther;
       end;
       Exit;
     end;
@@ -9587,6 +10048,38 @@ begin
     end;
     if (AItem.Sym = NIL_SYM) or not XValid(FExpect) then
       Exit;
+    // A class's name where a class reference is expected names one: its
+    // class and the class's descendants fit, nearest first; another class
+    // is E2010 (contexts L9).
+    if FExpectCat = tcClassOf then
+    begin
+      if AItem.Mid >= 0 then
+        LX := XPlain(AItem.Mid, AItem.Sym)
+      else
+        LX := OwnModelTypeX(AItem.Sym);
+      if XValid(LX) then
+        LX := FProj.CanonTypeX(LX);
+      if not XValid(LX) or (FProj.XCatOf(LX) <> tcClass) then
+        Exit;
+      LDist := -1;
+      case FProj.XDescentDistX(LX,
+        FProj.CanonTypeX(FProj.ClassRefTargetX(FExpect)), LDist) of
+        xdYes:
+          if LDist = 0 then
+            Result := cmExact
+          else
+          begin
+            Result := cmCompatible;
+            if LDist < CConvDistVariant then
+              FConvOut := LDist
+            else
+              FConvOut := CConvDistVariant - 1;
+          end;
+        xdNo:
+          Result := cmOther;
+      end;
+      Exit;
+    end;
     // A builtin type the overlay seeds (`string`, `Integer`) is judged as
     // its System twin; a type the overlay itself declares has none.
     if AItem.Mid < 0 then
@@ -9686,6 +10179,11 @@ begin
       end;
     end;
   end;
+  // A class-reference value is typed as its class, class side - against a
+  // class-reference type it is that type (contexts L9).
+  if not XValid(LX) and (LOv = NIL_SYM) and not LSelf and
+     (FExpectCat = tcClassOf) then
+    LX := SymClassRefX(AItem.Mid, AItem.Sym);
   // An intrinsic has no declaration to type it: its result is the table's
   // fixed one (`Assigned` a Boolean, `SizeOf` an Integer), if any.
   if not XValid(LX) and (LOv = NIL_SYM) and (AItem.Kind = skRoutine) then
@@ -9789,6 +10287,19 @@ begin
         Exit(cmOther);
     end;
     Exit(EnumFit(LX));
+  end;
+  if FExpectSet then
+  begin
+    // A type the overlay alone declares has no project type: its category.
+    if not XValid(LX) and (LOv <> NIL_SYM) and
+       (FModel.Symbols[LOv].TypeCat <> tcUnknown) then
+    begin
+      if FModel.Symbols[LOv].TypeCat = tcSet then
+        Exit(cmCompatible);
+      if FModel.Symbols[LOv].TypeCat in NOTHING_TO_REACH then
+        Exit(cmOther);
+    end;
+    Exit(SetFit(LX));
   end;
   if FExpectOrdinal then
   begin
@@ -11607,6 +12118,54 @@ begin
   end;
 end;
 
+{ The class-reference TYPE (`class of TFoo`) the value designator ANode is
+  declared with - DesignatorType answers such a value as its class, class
+  side, which is what a member walk wants and not what an assignment to it
+  expects (`RefVar := |`: the classes, contexts L9). XNil for any other. }
+function TPasCompletion.ClassRefDeclX(ANode: Integer): TSemaXType;
+var
+  LMid, LSym: Integer;
+begin
+  Result := XNil;
+  if (FProj <> nil) and DesignatorSymOf(ANode, 0, LMid, LSym) then
+    Result := SymClassRefX(LMid, LSym);
+end;
+
+// The same for a symbol: a value or a function's result (AMid -1 the
+// overlay's).
+function TPasCompletion.SymClassRefX(AMid, ASym: Integer): TSemaXType;
+const
+  VALUES = [skVar, skParam, skField, skConst, skProperty, skRoutine];
+var
+  LRef: TPasComplTypeRef;
+begin
+  Result := XNil;
+  if (FProj = nil) or (ASym = NIL_SYM) then
+    Exit;
+  if AMid < 0 then
+  begin
+    if not (FModel.Symbols[ASym].Kind in VALUES) then
+      Exit;
+    if FIsProjectModel then
+      Result := FProj.SymDeclTypeX(FProjMid, ASym)
+    else if FModel.Symbols[ASym].TypeNode <> NIL_NODE then
+    begin
+      LRef := ResolveTypeRefNode(FModel.Symbols[ASym].TypeNode, 0);
+      if LRef.ArrNode <> NIL_NODE then
+        Exit;
+      Result := LRef.X;
+      if not XValid(Result) then
+        Result := OwnModelTypeX(LRef.OvSym);
+    end;
+  end
+  else if ProjModel(AMid, 'SymClassRefX').Symbols[ASym].Kind in VALUES then
+    Result := FProj.SymDeclTypeX(AMid, ASym);
+  if XValid(Result) then
+    Result := FProj.CanonTypeX(Result);
+  if XValid(Result) and (FProj.XCatOf(Result) <> tcClassOf) then
+    Result := XNil;
+end;
+
 // A value whose type is a class reference (`O is AClass`, `O as AClass`;
 // a function returning one too).
 function TPasCompletion.IsClassRefValue(AMid, ASym, ACtx: Integer): Boolean;
@@ -12224,6 +12783,8 @@ begin
   FCompare := False;
   FExpectEnum := False;
   FEnumElem := XNil;
+  FExpectSet := False;
+  FSetElem := XNil;
   FCastRef := tcUnknown;
   FCastValue := tcUnknown;
   FCastX := XNil;
@@ -12458,7 +13019,8 @@ begin
         FArgNoProcs := True;
     end;
     FNoProcedures := not (FExpectCat in [tcUnknown, tcProc]) or FArgNoProcs or
-      FExpectOrdinal or FConstOnly or FExpectEnum or (FCastRef <> tcUnknown) or
+      FExpectOrdinal or FConstOnly or FExpectEnum or FExpectSet or
+      (FCastRef <> tcUnknown) or
       (FCastValue <> tcUnknown) or FExpectAddr or FExpectWith or FExpectRaise;
   end;
   case FContext of
@@ -12635,7 +13197,7 @@ begin
     end;
   end;
   if XValid(FExpect) or (FExpectOv <> NIL_SYM) or FExpectOrdinal or
-     FExpectEnum or (FCastRef <> tcUnknown) or (FCastValue <> tcUnknown) or
+     FExpectEnum or FExpectSet or (FCastRef <> tcUnknown) or (FCastValue <> tcUnknown) or
      FExpectAddr or FExpectWith or FExpectRaise or
      FTypeRank or FPropRank or FInhRank or FArgIncDec or FArgSetLen or
      FArgAssigned or (FHeritage <> nkError) then
