@@ -1638,7 +1638,13 @@ const
     '  var LT := GT;'#10 +                     // 34
     '  LT.Value := 1;'#10 +                    // 35  Value col 6
     'end;'#10 +                                // 36
-    'end.'#10;                                 // 37
+    // An UNRESOLVED member after a unit qualifier: its E2003 is drawn
+    // over its own token, not over the qualifier.
+    'procedure S;'#10 +                        // 37
+    'begin'#10 +                               // 38
+    '  System.NOPE_MARK := 1;'#10 +            // 39  System col 3, NOPE_MARK col 10
+    'end;'#10 +                                // 40
+    'end.'#10;                                 // 41
 
   { PasModuleOutline fixture: every declaration shape the outline lists (a
     class with fields, methods, properties; a generic record; a distinct
@@ -6983,8 +6989,15 @@ begin
       // Namespace, NavD) must NOT be false "undeclared identifier" E2003s -
       // that was the actual bug report (nav didn't work at all for these,
       // and the qualifier itself was flagged as undeclared).
-      Ok('qualified expr qualifiers: no false E2003',
-        DiagCount(GProj.Model(GMidB), 'E2003') = 0);
+      Ok('qualified expr qualifiers: no false E2003 (the one is line 39''s)',
+        (DiagCount(GProj.Model(GMidB), 'E2003') = 1) and
+        (GProj.Model(GMidB).Diags[0].Line = 39));
+      // The unresolved trailing member keeps its own span: the editor
+      // underlines `NOPE_MARK`, not `System` (QualifierUnitAt finds the
+      // qualifier before it, which is no reason to widen it).
+      Ok('unresolved member span: NOPE_MARK is its own token',
+        GNav.IdentAt(GMidB, 39, 12, {out} LIdent) and
+        (LIdent.RawToken = LIdent.RawTokenTo) and (LIdent.ColFrom = 10));
 
       // ---- The false-E2003 taxonomy from the real demo project ----
       // Inherited members from a CROSS-UNIT ancestor, unqualified in a
