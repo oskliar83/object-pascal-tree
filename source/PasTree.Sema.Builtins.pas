@@ -697,19 +697,19 @@ const
   // dcc64 37.0 (2026-12-11): the line of the first comma it refused, with
   // one argument a line. The rest have no fixed bound or answered with a
   // type error first.
-  CMax: array[0..56] of record N: string; M: Integer; end = (
+  CMax: array[0..58] of record N: string; M: Integer; end = (
     (N: 'abs'; M: 1), (N: 'addr'; M: 1), (N: 'assigned'; M: 1),
     (N: 'atomiccmpexchange128'; M: 4), (N: 'atomicdecrement'; M: 2),
     (N: 'atomicexchange'; M: 2), (N: 'atomicincrement'; M: 2),
     (N: 'blockread'; M: 4), (N: 'blockwrite'; M: 4), (N: 'chr'; M: 1),
-    (N: 'copy'; M: 3), (N: 'dec'; M: 2), (N: 'default'; M: 1),
+    (N: 'copy'; M: 3), (N: 'dec'; M: 2), (N: 'default'; M: 1), (N: 'dispose'; M: 2),
     (N: 'delete'; M: 3), (N: 'fillchar'; M: 3), (N: 'finalize'; M: 2),
     (N: 'freemem'; M: 2), (N: 'getmem'; M: 2), (N: 'gettypekind'; M: 1),
     (N: 'halt'; M: 1), (N: 'hasweakref'; M: 1), (N: 'hi'; M: 1),
     (N: 'high'; M: 1), (N: 'inc'; M: 2), (N: 'initialize'; M: 2),
     (N: 'insert'; M: 3), (N: 'isconstvalue'; M: 1),
     (N: 'ismanagedtype'; M: 1), (N: 'length'; M: 1), (N: 'lo'; M: 1),
-    (N: 'low'; M: 1), (N: 'muldivint64'; M: 4), (N: 'nameof'; M: 1),
+    (N: 'low'; M: 1), (N: 'muldivint64'; M: 4), (N: 'nameof'; M: 1), (N: 'new'; M: 2),
     (N: 'odd'; M: 1), (N: 'ord'; M: 1), (N: 'pred'; M: 1),
     (N: 'ptr'; M: 2), (N: 'reallocmem'; M: 2), (N: 'round'; M: 1),
     (N: 'runerror'; M: 1), (N: 'seek'; M: 2), (N: 'setstring'; M: 3),

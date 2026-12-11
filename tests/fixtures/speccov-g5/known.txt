@@ -95,23 +95,6 @@ end.
 =~ p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
 
-### c11_header_nested_short
-@@ p.dpr
-program prg;
-type
-  TOu = class
-    type
-      TI = class
-        procedure IX;
-      end;
-  end;
-procedure TI.IX; begin end;
-
-begin
-end.
-=~ p.dpr(9) E2029 ';' expected but '.' found
-== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
-
 ### c11_method_no_body
 @@ p.dpr
 program prg;

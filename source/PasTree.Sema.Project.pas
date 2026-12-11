@@ -11754,6 +11754,16 @@ end;
 function TPasSemaProject.DccTokenText(AModel: TPasSemaModel;
   ATok: Integer): string;
 begin
+  // a literal by its kind, as dcc names it (`number found`, `real constant
+  // found`, `string constant found`; dcc64 37.0)
+  case AModel.Tree.Source.VisibleKind(ATok) of
+    tkIntLiteral:
+      Exit('number');
+    tkRealLiteral:
+      Exit('real constant');
+    tkStringLiteral, tkMultilineString:
+      Exit('string constant');
+  end;
   Result := AModel.Tree.Source.VisibleText(ATok);
   if AModel.Tree.Source.VisibleKind(ATok) = tkIdentifier then
     Exit('identifier ' + QuotedStr(Result));
@@ -52195,12 +52205,21 @@ var
       parser reads the value and stops at the `(` - E2066 Missing operator
       or semicolon. A procedural value (a procedure, method or reference
       type) is a call; a class reference, an untyped or unread type gives
-      no verdict. }
+      no verdict. Nor does a bare name bound to a struct's member: in a
+      nested type's method an earlier bare use in the unit makes the name a
+      used unit's routine or an intrinsic, past the outer type's member (03
+      sec. 3.3.2, lookup history: `Default(T)` beside an outer `class
+      property Default`), which the binding here does not follow. }
     procedure CheckValueCall(N, AHead, AMid, ASym: Integer);
     var
       LX: TSemaXType;
       LTok: Integer;
     begin
+      if (LM.Tree.Nodes[AHead].Kind = nkIdent) and
+         (FModels[AMid].Symbols[ASym].Scope <> NIL_SCOPE) and
+         (FModels[AMid].Scopes[FModels[AMid].Symbols[ASym].Scope].Kind =
+          sckStruct) then
+        Exit;
       LTok := LM.Tree.Nodes[AHead].LastToken + 1;
       if (LTok > High(LM.Tree.Source.Visible)) or
          (LM.Tree.Source.VisibleKind(LTok) <> tkLParen) then
@@ -52214,6 +52233,42 @@ var
          not NameBindingSure(AId, AHead) or InUntypedWith(N) then
         Exit;
       EmitValueCall(N, LTok);
+    end;
+
+    { New's and Dispose's second argument names the pointee's constructor or
+      destructor (11.5): dcc's parser reads an identifier there -
+      `New(P, 1)`, `New(P, nil)`, `New(P, (1))`, `P := New(PR, 'a')` are
+      `E2029 Identifier expected but X found`, `Dispose(P, 1)` is `')'
+      expected but number found`, at the argument's first token (dcc64
+      37.0, 2026-12-11). True when the row is given. }
+    function CheckNewSecondArg(N, AHead: Integer; ANew: Boolean): Boolean;
+    var
+      LArg, LTok, LKid: Integer;
+    begin
+      Result := False;
+      LArg := LM.Tree.Nodes[AHead].NextSibling;
+      if LArg <> NIL_NODE then
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      if LArg = NIL_NODE then
+        Exit;
+      // the argument's leftmost token: a call node starts at its `(`
+      LTok := LM.Tree.Nodes[LArg].FirstToken;
+      LKid := LM.Tree.Nodes[LArg].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LKid].FirstToken < LTok then
+          LTok := LM.Tree.Nodes[LKid].FirstToken;
+        LKid := LM.Tree.Nodes[LKid].FirstChild;
+      end;
+      if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) or
+         (LM.Tree.Source.VisibleKind(LTok) = tkIdentifier) or
+         not NameBindingSure(AId, AHead) or InUntypedWith(N) then
+        Exit;
+      if ANew then
+        EmitCallShape(N, LTok, 'Identifier')
+      else
+        EmitCallShape(N, LTok, ''')''');
+      Result := True;
     end;
 
     procedure CheckCallShape(N: Integer);
@@ -52241,6 +52296,9 @@ var
             LCast := False;
             LMax := PasIntrinsicMaxArgs(FModels[LMid].Symbols[LSym].NameLower);
             LKind := TypeArgIntrinsic(FModels[LMid].Symbols[LSym].NameLower);
+            if (LKind = 3) and CheckNewSecondArg(N, LHead,
+               FModels[LMid].Symbols[LSym].NameLower = 'new') then
+              Exit;
             if (LMax < 0) and
                (FModels[LMid].Symbols[LSym].NameLower = 'setlength') then
             begin

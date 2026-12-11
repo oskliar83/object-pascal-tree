@@ -449,14 +449,6 @@ end.
 =~ M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2008 Incompatible types
 
-### c2_alias_distinct_non_type rtl
-@@ M.dpr
-program M;
-type TI = type 5;
-begin
-end.
-=~ M.dpr(2) E2029 Identifier expected but number found
-
 ### c2_alias_distinct_with_arg rtl
 @@ M.dpr
 program M;

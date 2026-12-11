@@ -276,6 +276,7 @@ type
     function AtReported: Boolean;
     function ExpectDeclEnd: Boolean;
     function ExpectInitEnd(AInit, AAfter: Integer): Boolean;
+    procedure CheckClassOfTarget;
     // Rare reports with a built text, kept out of the hot routines they
     // belong to for the same reason (ParseAttrGroups, ParseTypeExpr,
     // ParseRoutineBody).
@@ -1300,6 +1301,28 @@ begin
     MissingSeparator('";"', NIL_NODE, True)
   else
     ErrorExpected('";"');
+end;
+
+{ The target of `class of` / `type of` (15.2, 15.2.2) is a type NAME: a
+  keyword type (`class of string`, `type of file`) is `E2029 Identifier
+  expected`, generic arguments written in place (`class of TG<Integer>`,
+  `type of TList<Integer>`) `';' expected but '<' found` - an alias of the
+  instance is the way (dcc64 37.0, 2026-12-02 / 2026-11-29). The target is
+  read on either way. }
+procedure TPasParser.CheckClassOfTarget;
+var
+  LIdx: Integer;
+begin
+  if CurKind in [tkString, tkFile] then
+  begin
+    ErrorFound('identifier');
+    Exit;
+  end;
+  LIdx := FPos;
+  while (LIdx <= FLast) and (VisKind(LIdx) in [tkIdentifier, tkDot]) do
+    Inc(LIdx);
+  if (LIdx > FPos) and (LIdx <= FLast) and (VisKind(LIdx) = tkLess) then
+    ErrorAt(LIdx, '";" expected, found "<"');
 end;
 
 { TPasParser - expressions --------------------------------------------------- }
@@ -3844,6 +3867,7 @@ begin
           LNode := FB.AddNode(nkClassOf, NIL_NODE, FPos);
           Next;
           Next;
+          CheckClassOfTarget;
           FB.Adopt(LNode, ParseTypeRef);
           FB.SetLast(LNode, FPos - 1);
           Exit(LNode);
@@ -6703,7 +6727,10 @@ begin
       if CurKind = tkInterface then
         Next
       else
+      begin
+        CheckClassOfTarget;
         FB.Adopt(LTypeOf, ParseTypeRef);
+      end;
       FB.SetLast(LTypeOf, FPos - 1);
       FB.Adopt(LDecl, LTypeOf);
     end
@@ -6711,9 +6738,15 @@ begin
     begin
       if CurKind = tkType then
       begin
-        // Distinct alias: T = type Base (2.5.1).
+        // Distinct alias: T = type Base (2.5.1). Base is a TypeName (02
+        // umbrella): `type 5`, `type (A, B)`, `type ^Integer`, `type array
+        // of Byte`, `type class end` are `E2029 Identifier expected but X
+        // found`; `string` and `file` are names here (dcc64 37.0,
+        // 2026-12-11). The type is read on.
         FB.SetAux(LDecl, 1);
         Next;
+        if not (CurKind in [tkIdentifier, tkString, tkFile]) then
+          ErrorFound('identifier');
       end;
       // `TFn = function: T; stdcall;` - the run after the `;` is the
       // procedural type's (see ParseProcTypeExpr).
@@ -6938,6 +6971,12 @@ begin
     end
     else if CurKind = tkEqual then
     begin
+      // A struct's `var` / `class var` / `class threadvar` takes no
+      // initializer: `class var X: Integer = 5` is `E2029 ';' expected
+      // but '=' found` (a field's too; 3.1 / 11.x, dcc64 37.0, 2026-12-11).
+      // Read on.
+      if AClassVar or AInStruct then
+        ErrorFound('";"');
       Next;
       LInit := ParseConstInitializer(True);
       LAfter := FPos;

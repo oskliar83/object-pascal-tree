@@ -164,6 +164,7 @@ type
     function GenericListText(AGen: Integer): string;
     function HasResultType(ARoutine: Integer): Boolean;
     procedure ReportNoResultType(ANameNode: Integer);
+    procedure CheckImplQualifier(ANode, AScope, AFirst, AArity: Integer);
     procedure ReportNotCompletelyDefined(ANode, ASym: Integer);
     procedure ReportOpenForwards(ASection: Integer);
     { A parameter list's names, each nkParam declared into AScope, which is
@@ -1462,6 +1463,63 @@ begin
     LKid := FTree.Nodes[LKid].NextSibling;
   end;
   Result := False;
+end;
+
+{ 6.1 / 11.1.3 (dcc64 37.0, 2026-12-11): a `procedure X.M` header reads
+  X.M as a method's only when X names a struct type of this unit visible
+  where the header stands, at its written arity: otherwise `procedure X` is
+  a plain procedure and the `.` is `E2029 ';' expected but '.' found` -
+  an undeclared X, another unit's type (`procedure TObject.Foo`), a type
+  nested in a class (`procedure TInner.M` for `TOuter.TInner`), a generic
+  written without its parameters (`procedure TG.M` for `TG<T>`). Only for
+  the word `procedure` (a `function` is E2023, `class procedure` and a
+  constructor E2003, a name of another kind E2004 - the module's own name
+  or a used unit's among them) and only where the `.` directly follows the
+  name, with no unread include before the header. }
+procedure TPasSemaResolver.CheckImplQualifier(ANode, AScope, AFirst,
+  AArity: Integer);
+var
+  LCand, LTok, LFileId, LLine, LCol, LIdx: Integer;
+  LVis: TPasVisibleToken;
+  LName: string;
+
+  function NamesUnit(const AUnitLower: string): Boolean;
+  begin
+    Result := (AUnitLower = LName) or
+      AUnitLower.StartsWith(LName + '.');
+  end;
+
+begin
+  LTok := FTree.Nodes[ANode].FirstToken;
+  if (LTok < 1) or (LTok > High(FTree.Source.Visible)) or
+     (LTok >= FEnumsUncertainFrom) or
+     (FTree.Source.VisibleKind(LTok) <> tkProcedure) or
+     (FTree.Source.VisibleKind(LTok - 1) = tkClass) then
+    Exit;
+  LName := NodeNameLower(AFirst);
+  if NamesUnit(FModel.UnitNameLower) then
+    Exit;
+  for LIdx := 0 to High(FModel.UsesList) do
+    if NamesUnit(PasFoldName(FModel.UsesList[LIdx].NameFull)) then
+      Exit;
+  LTok := FTree.Nodes[AFirst].LastToken + 1;
+  if (LTok > High(FTree.Source.Visible)) or
+     (FTree.Source.VisibleKind(LTok) <> tkDot) then
+    Exit;
+  LCand := FModel.Resolve(AScope, NodeKey(AFirst));
+  if LCand <> NIL_SYM then
+  begin
+    if (FModel.Symbols[LCand].Kind <> skType) or (AArity <> 0) or
+       (GenericArityOfSym(LCand) = 0) or
+       (ArityOnChain(FModel.Symbols[LCand].NextOverload, 0) <> NIL_SYM) then
+      Exit;
+  end;
+  LVis := FTree.Source.Visible[LTok];
+  LFileId := LVis.FileId;
+  FTree.Source.Files[LVis.FileId].OffsetToLineCol(
+    FTree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start, LLine, LCol);
+  FModel.AddDiag(MakeDiag('E2029', Format(SE2029_Expected, ['''' + ';' + '''',
+    '''' + '.' + '''']), AFirst, LFileId, LLine, LCol));
 end;
 
 procedure TPasSemaResolver.ReportNoResultType(ANameNode: Integer);
@@ -3129,6 +3187,8 @@ begin
     end;
     if (LTy <> NIL_SYM) and LArityOk and (LNameNode <> NIL_NODE) then
       CheckImplHeaderMember(LTy, LNameNode);
+    if (LTy = NIL_SYM) or not LArityOk then
+      CheckImplQualifier(ANode, AScope, LQualIdents[0], LQualArity[0]);
   end;
   if (LNameNode <> NIL_NODE) and not LQualified then
   begin

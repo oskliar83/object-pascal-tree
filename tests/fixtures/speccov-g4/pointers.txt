@@ -7154,3 +7154,79 @@ begin
 end.
 == p06_untyped_params_26.dpr(8) E2029 '(' expected but ')' found
 =? p06_untyped_params_26.dpr(9) E2036 Variable required
+
+### p01_typed_69
+@@ p01_typed_69.dpr
+program p01_typed_69;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  New(P, 1);
+end.
+== p01_typed_69.dpr(5) E2029 Identifier expected but number found
+
+### p04_new_dispose_04
+@@ p04_new_dispose_04.dpr
+program p04_new_dispose_04;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 0);
+end.
+== p04_new_dispose_04.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_05
+@@ p04_new_dispose_05.dpr
+program p04_new_dispose_05;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 1);
+end.
+== p04_new_dispose_05.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_06
+@@ p04_new_dispose_06.dpr
+program p04_new_dispose_06;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(PV1, 2);
+end.
+== p04_new_dispose_06.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_07
+@@ p04_new_dispose_07.dpr
+program p04_new_dispose_07;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(P, 0);
+end.
+== p04_new_dispose_07.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_08
+@@ p04_new_dispose_08.dpr
+program p04_new_dispose_08;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(P, 1);
+end.
+== p04_new_dispose_08.dpr(6) E2029 Identifier expected but number found
+
+### p04_new_dispose_29
+@@ p04_new_dispose_29.dpr
+program p04_new_dispose_29;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  Dispose(P, 1);
+end.
+== p04_new_dispose_29.dpr(6) E2029 ')' expected but number found

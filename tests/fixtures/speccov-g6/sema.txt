@@ -204,7 +204,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '=' found
+== P.dpr(4) E2029 ';' expected but '=' found
 
 ### s1513_class_property_accessors
 @@ P.dpr
@@ -684,7 +684,7 @@ type
   TMeta = class of TG<Integer>;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1521_classref_of_alias_of_instance
 @@ P.dpr
@@ -801,7 +801,7 @@ type
   T3 = class of string;
 begin
 end.
-=~ P.dpr(6) E2029 Identifier expected but 'STRING' found
+== P.dpr(6) E2029 Identifier expected but 'STRING' found
 =? P.dpr(7) E2029 ';' expected but 'BEGIN' found
 =? P.dpr(4) E2021 Class type required
 =? P.dpr(5) E2021 Class type required
@@ -947,7 +947,7 @@ type
   T1 = type of string;
 begin
 end.
-=~ P.dpr(3) E2029 Identifier expected but 'STRING' found
+== P.dpr(3) E2029 Identifier expected but 'STRING' found
 =? P.dpr(4) E2029 ';' expected but 'BEGIN' found
 
 ### s1522_typeof_array
@@ -967,7 +967,7 @@ type
   T1 = type of TList<Integer>;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1522_typeof_classref
 @@ P.dpr
@@ -2877,7 +2877,7 @@ type
 procedure TFoo.Clear; begin end;
 begin
 end.
-=~ P.dpr(6) E2029 ';' expected but '.' found
+== P.dpr(6) E2029 ';' expected but '.' found
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
 
 ### s1621_generic_method_ok
@@ -3241,7 +3241,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2029 ';' expected but '<' found
+== P.dpr(4) E2029 ';' expected but '<' found
 
 ### s1631_class_of_bare_in_generic
 @@ P.dpr

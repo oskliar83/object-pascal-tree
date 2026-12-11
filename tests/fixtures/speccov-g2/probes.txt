@@ -12673,3 +12673,11 @@ resourcestring R1 = 'a'
 begin
 end.
 == M.dpr(3) E2066 Missing operator or semicolon
+
+### c2_alias_distinct_non_type rtl
+@@ M.dpr
+program M;
+type TI = type 5;
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but number found
