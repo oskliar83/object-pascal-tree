@@ -2454,9 +2454,20 @@ begin
   // B2-30: never the edited unit itself or System in a uses clause.
   ProjCase(StringReplace(PROJ_HEAD, 'uses exta, exth;', 'uses exta, exth, |;',
     []) + PROJ_TAIL);
-  GCounter.Ok('B49 uses | offers no own unit and no System',
-    GHit and (GCtx = ccUses) and Has('exta') and not Has('mainu') and
-    not Has('System'));
+  // ... nor a unit the clause already names (contexts L2, dcc 37: E2004).
+  GCounter.Ok('B49 uses | offers no own unit, no System, no used unit',
+    GHit and (GCtx = ccUses) and not Has('exta') and not Has('exth') and
+    not Has('mainu') and not Has('System'));
+  // The item being typed is not "already named": it is the name sought.
+  ProjCase(StringReplace(PROJ_HEAD, 'uses exta, exth;', 'uses exth, ext|;',
+    []) + PROJ_TAIL);
+  GCounter.Ok('B49 uses ext| still offers the unused exta',
+    GHit and (GCtx = ccUses) and Has('exta') and not Has('exth'));
+  // ... and the implementation's clause skips the interface's units too.
+  ProjCase(StringReplace(PROJ_HEAD, 'implementation', 'implementation'#10 +
+    'uses |;', []) + PROJ_TAIL);
+  GCounter.Ok('B49 implementation uses | skips the interface''s units',
+    GHit and (GCtx = ccUses) and not Has('exta') and not Has('exth'));
   // B2-32: the unit qualifying itself reaches its implementation names.
   ProjCase(PROJ_HEAD + '  mainu.|'#10 + PROJ_TAIL);
   GCounter.Ok('B49 mainu.| lists the implementation var and the types',

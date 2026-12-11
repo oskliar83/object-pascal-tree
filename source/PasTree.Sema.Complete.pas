@@ -730,7 +730,7 @@ type
     procedure CollectLabels(const AInfo: TPasCaretInfo);
     procedure CollectUsesImports(AInterfaceOnly: Boolean);
     procedure CollectUnitInterface(AUid: Integer; ABucket: TPasComplBucket);
-    procedure CollectUnitNames;
+    procedure CollectUnitNames(const AInfo: TPasCaretInfo);
     procedure AddContextKeywords(const AInfo: TPasCaretInfo);
     // expected-type ranking
     procedure ResetOperandState;
@@ -5248,43 +5248,87 @@ end;
 // the project's cached search-path scan fills in the rest. Both name sets
 // are full dotted names; loaded models win the dedup (they carry a real
 // model id where a path-scanned name has none).
-procedure TPasCompletion.CollectUnitNames;
+// A dotted name's span as one name: `Cm . Dotted.Lib` spaced or broken
+// over lines reads `Cm.Dotted.Lib`.
+function CollapseName(const AText: string): string;
 var
-  LIdx, LRoot: Integer;
+  LCh: Char;
+begin
+  Result := '';
+  for LCh in AText do
+    if not CharInSet(LCh, [#9, #10, #13, ' ']) then
+      Result := Result + LCh;
+end;
+
+procedure TPasCompletion.CollectUnitNames(const AInfo: TPasCaretInfo);
+var
+  LIdx, LRoot, LNode, LCaretItem: Integer;
   LName, LKey, LOwn: string;
   LM: TPasSemaModel;
+  LSkip: TDictionary<string, Byte>;
 begin
   if FProj = nil then
     Exit;
   // Never a candidate (audit B2-30): the edited unit itself (F2092), the
   // implicit System and SysInit (`uses System` is E2004), and a program,
-  // library or package (F2047) - only units can be used.
+  // library or package (F2047) - only units can be used. Nor a unit either
+  // clause of the module already names (contexts L2, members L13, dcc 37:
+  // E2004 for a second `uses` of one unit, in the same clause or across
+  // the interface and the implementation) - the item at the caret aside,
+  // which is the name being typed.
   LOwn := FModel.UnitNameLower;
-  for LIdx := 0 to FProj.ModelCount - 1 do
-    if LIdx <> FProjMid then
+  LSkip := TDictionary<string, Byte>.Create;
+  try
+    LSkip.AddOrSetValue(LOwn, 0);
+    LSkip.AddOrSetValue('system', 0);
+    LSkip.AddOrSetValue('sysinit', 0);
+    LCaretItem := UpChainNode(AInfo.Node, nkUsesItem);
+    for LNode := 0 to High(FModel.Tree.Nodes) do
+      if (FModel.Tree.Nodes[LNode].Kind = nkUsesItem) and
+         (LNode <> LCaretItem) and
+         (FModel.Tree.Nodes[LNode].FirstChild <> NIL_NODE) and
+         (FModel.Tree.Nodes[FModel.Tree.Nodes[LNode].Parent].Aux <> 1) then
+        LSkip.AddOrSetValue(PasNameKey(CollapseName(FModel.Tree.NodeSpanText(
+          FModel.Tree.Nodes[LNode].FirstChild))), 0);
+    for LIdx := 0 to FProj.ModelCount - 1 do
+      if LIdx <> FProjMid then
+      begin
+        LM := FProj.Model(LIdx);
+        LName := ChangeFileExt(ExtractFileName(FProj.ModelFile(LIdx)), '');
+        // A program, library or package is never used - a demoted one too,
+        // and its name never comes back through the path scan.
+        if SameText(ExtractFileExt(FProj.ModelFile(LIdx)), '.dpr') or
+           SameText(ExtractFileExt(FProj.ModelFile(LIdx)), '.dpk') then
+        begin
+          LSkip.AddOrSetValue(PasNameKey(LName), 0);
+          Continue;
+        end;
+        if (LM = nil) or (LM.Tree.Nodes = nil) then
+          Continue;
+        LRoot := LM.Tree.Nodes[0].FirstChild;
+        if (LRoot <> NIL_NODE) and (LM.Tree.Nodes[LRoot].Kind in
+           [nkProgram, nkLibrary, nkPackage]) then
+        begin
+          LSkip.AddOrSetValue(PasNameKey(LName), 0);
+          Continue;
+        end;
+        LKey := PasNameKey(LName);
+        if LSkip.ContainsKey(LKey) then
+          Continue;
+        AddItem(LName, LKey, skUnitRef, cbUnitName, LIdx, NIL_SYM, NIL_INST);
+      end;
+    // Mid = -1 for a path-scanned name: there is no model to point at. A
+    // cbUnitName item's identity is its NAME either way - nothing resolves
+    // these rows further.
+    for LName in FProj.SearchPathUnitNames do
     begin
-      LM := FProj.Model(LIdx);
-      if (LM = nil) or (LM.Tree.Nodes = nil) then
-        Continue;
-      LRoot := LM.Tree.Nodes[0].FirstChild;
-      if (LRoot <> NIL_NODE) and (LM.Tree.Nodes[LRoot].Kind in
-         [nkProgram, nkLibrary, nkPackage]) then
-        Continue;
-      LName := ChangeFileExt(ExtractFileName(FProj.ModelFile(LIdx)), '');
       LKey := PasNameKey(LName);
-      if (LKey = LOwn) or (LKey = 'system') or (LKey = 'sysinit') then
+      if LSkip.ContainsKey(LKey) then
         Continue;
-      AddItem(LName, LKey, skUnitRef, cbUnitName, LIdx, NIL_SYM, NIL_INST);
+      AddItem(LName, LKey, skUnitRef, cbUnitName, -1, NIL_SYM, NIL_INST);
     end;
-  // Mid = -1 for a path-scanned name: there is no model to point at. A
-  // cbUnitName item's identity is its NAME either way - nothing resolves
-  // these rows further.
-  for LName in FProj.SearchPathUnitNames do
-  begin
-    LKey := PasNameKey(LName);
-    if (LKey = LOwn) or (LKey = 'system') or (LKey = 'sysinit') then
-      Continue;
-    AddItem(LName, LKey, skUnitRef, cbUnitName, -1, NIL_SYM, NIL_INST);
+  finally
+    LSkip.Free;
   end;
 end;
 
@@ -12262,7 +12306,7 @@ begin
           CollectNamespaceChildren(LRef.PendingUnit);
       end;
     ccUses:
-      CollectUnitNames;
+      CollectUnitNames(LInfo);
     ccInherited:
       begin
         // The ancestor of the innermost enclosing struct, instance side -
