@@ -1594,6 +1594,9 @@ type
       ANode: Integer): Boolean;
     procedure EnterErrorSymbols(AModel: TPasSemaModel);
     procedure CutCascadeRows(AModel: TPasSemaModel);
+    { DccErrorCut: the W1058 dcc says beside an operator's E2010 / E2008
+      (spec 4.2.2): AddErrorCastLoss. }
+    procedure AddErrorCastLoss(AModel: TPasSemaModel);
     function UnknownAncestryX(const AX: TSemaXType): Boolean;
     { The sure-binding gates: the unit, the bare names, the unit and the
       bare names together, the type chain. See the bodies. }
@@ -9128,6 +9131,7 @@ begin
   begin
     if FDccErrorCut then
     begin
+      AddErrorCastLoss(FModels[LIdx]);
       CutCascadeRows(FModels[LIdx]);
       EnterErrorSymbols(FModels[LIdx]);
     end;
@@ -12064,6 +12068,125 @@ end;
     as a field name, `:` expected) - no E2003 there;
   - a class whose method resolution clause did not parse is not checked
     against its interfaces: no E2291. }
+{ DccErrorCut: what dcc says beside an operator it cannot apply (spec 4.2.2,
+  dcc64 / dcc32 37.0, 2026-12-11). Before it reports E2010 / E2008
+  Incompatible types for a `+` or a comparison whose LEFT operand is a
+  UnicodeString, a WideString, a Char / WideChar or a Variant, the compiler
+  tries the left operand as a ShortString and says W1058 Implicit string cast
+  with potential data loss from 'string' ('WideString', 'Variant') to
+  'ShortString' on the same line (`S + I`, `S = nil`, `C = 65`; not `S * 2`
+  nor `S - 1`, not an E2015, not an AnsiString or a ShortString on the left).
+  An artifact of the compiler's failure path, beside an error: said only for
+  a comparison with a compiler's log. Idempotent - TrimAllDiags may run more
+  than once. }
+procedure TPasSemaProject.AddErrorCastLoss(AModel: TPasSemaModel);
+var
+  LIdx, LCount, LN, LTok, LK, LFile, LLine, LCol, LMid: Integer;
+  LX: TSemaXType;
+  LName, LFrom: string;
+  LDup: Boolean;
+
+  function PeelTo(ANode: Integer): Integer;
+  begin
+    Result := ANode;
+    while (Result <> NIL_NODE) and
+          (AModel.Tree.Nodes[Result].Kind = nkParen) do
+      Result := AModel.Tree.Nodes[Result].FirstChild;
+  end;
+
+begin
+  if (AModel = nil) or (AModel.Tree.Nodes = nil) or
+     not (roWarnings in AModel.ReportOptions) then
+    Exit;
+  LMid := FModels.IndexOf(AModel);
+  LCount := AModel.DiagCount;
+  for LIdx := 0 to LCount - 1 do
+  begin
+    if ((AModel.Diags[LIdx].Code <> 'E2010') and
+        (AModel.Diags[LIdx].Code <> 'E2008')) or
+       (AModel.Diags[LIdx].Severity <> svError) then
+      Continue;
+    LN := AModel.Diags[LIdx].DeclNode;
+    if (LN < 0) or (LN >= Length(AModel.Tree.Nodes)) then
+      Continue;
+    // The operator: the row's own node, an assignment's value, or the
+    // operator an operand stands in.
+    if AModel.Tree.Nodes[LN].Kind = nkAssign then
+    begin
+      LN := AModel.Tree.Nodes[LN].FirstChild;
+      if LN <> NIL_NODE then
+        LN := PeelTo(AModel.Tree.Nodes[LN].NextSibling);
+    end
+    else if (AModel.Tree.Nodes[LN].Kind <> nkBinaryOp) and
+            (AModel.Tree.Nodes[LN].Parent <> NIL_NODE) and
+            (AModel.Tree.Nodes[AModel.Tree.Nodes[LN].Parent].Kind =
+              nkBinaryOp) then
+      LN := AModel.Tree.Nodes[LN].Parent;
+    if (LN = NIL_NODE) or (AModel.Tree.Nodes[LN].Kind <> nkBinaryOp) or
+       (nfNegated in AModel.Tree.Nodes[LN].Flags) then
+      Continue;
+    LTok := AModel.Tree.Nodes[LN].Aux;
+    if not (AModel.Tree.Source.VisibleTextEquals(LTok, '+') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '=') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '<>') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '<') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '>') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '<=') or
+       AModel.Tree.Source.VisibleTextEquals(LTok, '>=')) then
+      Continue;
+    LK := AModel.Tree.Nodes[LN].FirstChild;
+    while (LK <> NIL_NODE) and (AModel.Tree.Nodes[LK].Kind = nkParen) do
+      LK := AModel.Tree.Nodes[LK].FirstChild;
+    if LK = NIL_NODE then
+      Continue;
+    // A constant converts at compile time (7.3.2): `'a' + I` says no
+    // W1058.
+    if (AModel.Tree.Nodes[LK].Kind in [nkStrLit, nkCaretChar, nkIntLit]) or
+       ((AModel.Tree.Nodes[LK].Kind = nkIdent) and
+        (LK <= High(AModel.RefMap)) and (AModel.RefMap[LK] <> NIL_SYM) and
+        (AModel.Symbols[AModel.RefMap[LK]].Kind = skConst) and
+        (AModel.Symbols[AModel.RefMap[LK]].TypeNode = NIL_NODE)) then
+      Continue;
+    if not AModel.ExprTypeX.TryGetValue(LK, LX) then
+    begin
+      LX := XNil;
+      if (LMid >= 0) and (LK <= High(AModel.ExprType)) and
+         (AModel.ExprType[LK] <> NIL_SYM) then
+        LX := XPlain(LMid, AModel.ExprType[LK]);
+    end;
+    if not XValid(LX) then
+      Continue;
+    LX := CanonTypeX(LX);
+    if not XValid(LX) or (FModels[LX.UnitId] = nil) or
+       (FModels[LX.UnitId].Symbols[LX.Sym].Kind <> skBuiltinType) then
+      Continue;
+    LName := FModels[LX.UnitId].Symbols[LX.Sym].NameLower;
+    if (LName = 'string') or (LName = 'unicodestring') or (LName = 'char') or
+       (LName = 'widechar') then
+      LFrom := 'string'
+    else if LName = 'widestring' then
+      LFrom := 'WideString'
+    else if LName = 'variant' then
+      LFrom := 'Variant'
+    else
+      Continue;
+    if not TokenLineCol(AModel, LTok, LFile, LLine, LCol) then
+      Continue;
+    LDup := False;
+    for LK := 0 to AModel.DiagCount - 1 do
+      if (AModel.Diags[LK].Code = 'W1058') and
+         (AModel.Diags[LK].Line = LLine) and (AModel.Diags[LK].Col = LCol) and
+         (AModel.Diags[LK].FileId = LFile) then
+      begin
+        LDup := True;
+        Break;
+      end;
+    if not LDup then
+      EmitWarnAtToken(AModel, LN, LTok, LTok, 'W1058',
+        Format(SW1058_ImplicitStringCastLoss, [LFrom, 'ShortString']));
+  end;
+end;
+
 procedure TPasSemaProject.CutCascadeRows(AModel: TPasSemaModel);
 var
   LDrop: TArray<Boolean>;
@@ -12160,7 +12283,8 @@ begin
   for LIdx := 0 to AModel.DiagCount - 1 do
     if (AModel.Diags[LIdx].Code = 'E2010') or
        (AModel.Diags[LIdx].Code = 'E2003') or
-       (AModel.Diags[LIdx].Code = 'E2291') then
+       (AModel.Diags[LIdx].Code = 'E2291') or
+       (AModel.Diags[LIdx].Code = 'W1074') then
     begin
       LAny := True;
       Break;
@@ -12171,6 +12295,30 @@ begin
   SetLength(LDrop, AModel.DiagCount);
   for LIdx := 0 to AModel.DiagCount - 1 do
   begin
+    if AModel.Diags[LIdx].Code = 'W1074' then
+    begin
+      // An attribute read where dcc's parser stopped: `file[0..1] of
+      // Byte` is `';' expected but '[' found` at the `[` and no attribute
+      // (spec 1.3.6). An error inside the brackets keeps it (`[type:
+      // Zork]`: W1074 and the E2029 at `type`).
+      LNode := AModel.Diags[LIdx].DeclNode;
+      while (LNode >= 0) and (LNode <= High(AModel.Tree.Nodes)) and
+            (AModel.Tree.Nodes[LNode].Kind <> nkAttrGroup) do
+        LNode := AModel.Tree.Nodes[LNode].Parent;
+      if (LNode < 0) or (LNode > High(AModel.Tree.Nodes)) or
+         not TokenLineCol(AModel, AModel.Tree.Nodes[LNode].FirstToken, LF,
+           L1, C1) then
+        Continue;
+      for LOther := 0 to AModel.DiagCount - 1 do
+        if IsSyntax(LOther) and (AModel.Diags[LOther].FileId = LF) and
+           (AModel.Diags[LOther].Line = L1) and
+           (AModel.Diags[LOther].Col = C1) then
+        begin
+          Drop(LIdx);
+          Break;
+        end;
+      Continue;
+    end;
     LNode := AModel.Diags[LIdx].DeclNode;
     if (LNode < 0) or (LNode > High(AModel.Tree.Nodes)) then
       Continue;
@@ -25396,6 +25544,11 @@ var
     fmSelfKnown = 256;
     fmCondKnown = 512;    // CondOf / ForRange of the node, in the two bits
     fmCondShift = 10;     // above (the answer is asked on every walk)
+    // What a store in place makes of a variable (TFlowVar.Shape, spec 5.8.3).
+    vsInc = 1;        // Inc / Dec of it is made in place: any ordinal, a pointer
+    vsRanged = 2;     // ... but not under {$R+}: an enumeration, a Boolean, a subrange
+    vsShort = 4;      // a whole number of 1 or 2 bytes: `V := V + X` reads under {$R+} / {$Q+}
+    vsChar = 8;       // a character: `V := Succ(V)` reads under {$R+}
     // A condition (CondOf).
     cdRuntime = 0;
     cdTrue = 1;
@@ -25410,6 +25563,7 @@ var
       IsFloat: Boolean;
       IsRef: Boolean;     // a pointer, a class, a class reference
       Narrow: Boolean;    // a whole number of 32 bits or fewer, a character, a pointer
+      Shape: Byte;        // vsInc .. vsChar: how a store in place treats it
       Global: Boolean;
       Poison: Boolean;
       Refs: Integer;
@@ -25524,7 +25678,7 @@ var
     // - lower case; '' for anything else.
     function BuiltinIdent(ANode: Integer): string;
     var
-      LSym, LBase: Integer;
+      LSym, LBase, LMid: Integer;
     begin
       Result := '';
       if KindOf(ANode) = nkMember then
@@ -25545,6 +25699,11 @@ var
            LM.Tree.NodeTextEquals(ANode, 'assert') or
            LM.Tree.NodeTextEquals(ANode, 'inc') or
            LM.Tree.NodeTextEquals(ANode, 'dec') then
+          Exit(LM.Tree.NodeNameLower(ANode));
+        // `System.Writeln`: the name bound to the System unit's own routine.
+        if BoundAt(ANode, LMid, LSym) and (LMid <> AId) and
+           (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
+           (FModels[LMid].Symbols[LSym].Kind = skRoutine) then
           Exit(LM.Tree.NodeNameLower(ANode));
       end;
       if KindOf(ANode) <> nkIdent then
@@ -25694,7 +25853,7 @@ var
     // 0 no variable the analysis numbers; 1 judged; 2 judged for W1036
     // alone (a method pointer); 3 numbered, its type not known here.
     function ClassOfSym(ASym: Integer; out AFloat, ARef,
-      ANarrow: Boolean): Integer;
+      ANarrow: Boolean; out AShape: Byte): Integer;
     var
       LX: TSemaXType;
       LT: TPasSemaModel;
@@ -25706,6 +25865,7 @@ var
       AFloat := False;
       ARef := False;
       ANarrow := False;
+      AShape := 0;
       LType := LM.Symbols[ASym].TypeNode;
       if (LM.Symbols[ASym].TypeSym <> NIL_SYM) and
          (LM.Symbols[LM.Symbols[ASym].TypeSym].Kind = skGenericParam) then
@@ -25716,11 +25876,16 @@ var
       if LType <> NIL_NODE then
         case KindOf(LType) of
           nkSubrange, nkEnumType:
-            Exit(1);
+            begin
+              AShape := vsInc or vsRanged;
+              Exit(1);
+            end;
           nkPointerType, nkClassOf:
             begin
               ARef := True;
               ANarrow := KindOf(LType) = nkPointerType;
+              if ANarrow then
+                AShape := vsInc;
               Exit(1);
             end;
           nkProcType:
@@ -25767,7 +25932,15 @@ var
               AFloat := True;
               Exit(1);
             end;
-          tcUnknown, tcProc, tcNil:
+          tcNil:
+            begin
+              // `var P := nil;` declares a Pointer (dcc64 37.0).
+              ARef := True;
+              ANarrow := True;
+              AShape := vsInc;
+              Exit(1);
+            end;
+          tcUnknown, tcProc:
             Exit(3);
         else
           Exit(0);
@@ -25790,14 +25963,27 @@ var
             ANarrow := not LFacts.HasRange and
               ((LFacts.Rank in [1..3]) or
                (LT.Symbols[LX.Sym].TypeCat = tcChar));
+            // Inc / Dec go in place for a whole number of any size.
+            AShape := vsInc;
+            if LFacts.HasRange then
+              AShape := AShape or vsRanged
+            else if LT.Symbols[LX.Sym].TypeCat = tcChar then
+              AShape := AShape or vsChar
+            else if LFacts.Rank in [1, 2] then
+              AShape := AShape or vsShort;
             Result := 1;
           end;
         tcBoolean, tcEnum:
-          Result := 1;
+          begin
+            AShape := vsInc or vsRanged;
+            Result := 1;
+          end;
         tcPointer, tcClass, tcClassOf:
           begin
             ARef := True;
             ANarrow := LT.Symbols[LX.Sym].TypeCat = tcPointer;
+            if ANarrow then
+              AShape := vsInc;
             Result := 1;
           end;
         tcFloat:
@@ -25887,6 +26073,7 @@ var
     var
       LDecl, LSec, LUp, LType, LCls, LC: Integer;
       LFloat, LRef, LNarrow, LByRef, LResult, LGlobal, LParam: Boolean;
+      LShape: Byte;
     begin
       LFlowIdx[ASym] := -1;
       NoteSeen(ASym);
@@ -25940,10 +26127,18 @@ var
                   begin
                     // In an initialization part or a main block; never in a
                     // finalization part.
-                    if not (LFKind in [ckInit, ckMain]) or
-                       ((LType <> NIL_NODE) and
-                        (LM.Tree.Nodes[LType].NextSibling <> NIL_NODE)) then
+                    // An initialized variable is not (a hint directive
+                    // after the type is no value: `V: Integer deprecated`).
+                    if not (LFKind in [ckInit, ckMain]) then
                       Exit;
+                    if LType <> NIL_NODE then
+                    begin
+                      LC := LM.Tree.Nodes[LType].NextSibling;
+                      while KindOf(LC) = nkDirective do
+                        LC := LM.Tree.Nodes[LC].NextSibling;
+                      if LC <> NIL_NODE then
+                        Exit;
+                    end;
                     LGlobal := True;
                   end
                   else
@@ -25976,7 +26171,7 @@ var
       else
         Exit;
       end;
-      LCls := ClassOfSym(ASym, LFloat, LRef, LNarrow);
+      LCls := ClassOfSym(ASym, LFloat, LRef, LNarrow, LShape);
       if LCls = 0 then
         Exit;
       if (LCls = 3) or LByRef or (LResult and (LCls <> 1)) then
@@ -25991,6 +26186,7 @@ var
       LVars[LVarN].IsFloat := LFloat;
       LVars[LVarN].IsRef := LRef;
       LVars[LVarN].Narrow := LNarrow;
+      LVars[LVarN].Shape := LShape;
       LVars[LVarN].Global := LGlobal;
       LVars[LVarN].Poison := False;
       LVars[LVarN].Refs := 0;
@@ -26519,7 +26715,11 @@ var
                 Exit(frPoison);
             end
             else if not (LT.Symbols[LSym].TypeCat in [tcInteger, tcBoolean,
-                 tcChar, tcPointer, tcEnum, tcClass, tcClassOf, tcFloat]) then
+                 tcChar, tcPointer, tcEnum, tcClass, tcClassOf, tcFloat]) and
+                 // A pointer cast to a dynamic array is its value: `D :=
+                 // TD(P)` reads P (dcc64 37.0, 2026-12-11).
+                 not (LVars[AVar].IsRef and
+                   IsDynArrayTypeX(CanonTypeX(XPlain(LMid, LSym)))) then
               Exit(frPoison);
             LUp := ParentOf(ACall);
             Result := frRead;
@@ -26638,6 +26838,9 @@ var
             if not LNested and (LM.Tree.Nodes[LNode].Aux = 1) then
             begin
               LKid := Kid(LNode);
+              // `var [Weak] X := ...`: the attributes come first.
+              while KindOf(LKid) = nkAttrGroup do
+                LKid := Sib(LKid);
               if (KindOf(LKid) = nkIdent) and (LKid <= High(LM.RefMap)) then
               begin
                 LSym := LM.RefMap[LKid];
@@ -27179,10 +27382,22 @@ var
                 if (LWord = 'ord') or (LWord = 'chr') or (LWord = 'odd') or
                    (LWord = 'succ') or (LWord = 'pred') or (LWord = 'sqr') or
                    (LWord = 'lo') or (LWord = 'hi') or (LWord = 'swap') or
-                   (LWord = 'length') or (LWord = 'assigned') or
+                   (LWord = 'assigned') or
                    (LWord = 'sizeof') or (LWord = 'high') or
                    (LWord = 'low') then
                   // a value
+                else if LWord = 'length' then
+                begin
+                  // Of a string or an array a value; of a PChar (the RTL's
+                  // StrLen) or a character (made a string first) a call
+                  // (dcc64 37.0, 2026-12-11).
+                  case CatOfExpr(Sib(Kid(LNode))) of
+                    tcPointer, tcChar:
+                      LOne := 1;
+                    tcUnknown:
+                      LOne := 2;
+                  end;
+                end
                 else if LWord = 'abs' then
                 begin
                   if CatOfExpr(Sib(Kid(LNode))) <> tcInteger then
@@ -27473,6 +27688,7 @@ var
       LA, LB, LL, LR, LArg: Integer;
       LBit: TFlowSet;
       LWord: string;
+      LShape: Byte;
 
       // The size in bytes and the sign of a whole number type by its
       // builtin's name; 0 for any other.
@@ -27557,6 +27773,24 @@ var
           (AWider and (LSizeC > LSizeV));
       end;
 
+      // Does the checking switch at the statement ANode make its operation
+      // AWord ('+', 'shl', 'succ', ..) read the variable it stores into?
+      function CheckedInPlace(ANode: Integer; const AWord: string;
+        AShort: Boolean): Boolean;
+      var
+        LTok: Integer;
+        LStep: Boolean;
+      begin
+        LTok := LM.Tree.Nodes[ANode].FirstToken;
+        LStep := (AWord = 'succ') or (AWord = 'pred');
+        if LM.Tree.Source.RangeChecksAt(LTok) and (LStep or (AWord = '+') or
+           (AWord = '-') or (AWord = '*') or (AWord = 'div') or
+           (AWord = 'mod') or (AWord = 'shl') or (AWord = 'shr')) then
+          Exit(True);
+        Result := AShort and LM.Tree.Source.OverflowChecksAt(LTok) and
+          (LStep or (AWord = '+') or (AWord = '-') or (AWord = '*'));
+      end;
+
       function IsVar(AExpr: Integer; AWider: Boolean = True): Boolean;
       begin
         repeat
@@ -27580,13 +27814,16 @@ var
         Exit(LMark[ANode] and fmSelf <> 0);
       Result := False;
       LBit := TFlowSet.Bit(AIdx);
-      if LVars[AIdx].Narrow then
+      LShape := LVars[AIdx].Shape;
+      if LVars[AIdx].Narrow or (LShape and vsInc <> 0) then
         case LM.Tree.Nodes[ANode].Kind of
           nkExprStmt:
             begin
-              // Inc(V[, X]) / Dec(V[, X])
+              // Inc(V[, X]) / Dec(V[, X]): of any ordinal, but a range-checked
+              // enumeration, Boolean or subrange is read (dcc64 / dcc32 37.0).
               LA := Kid(ANode);
-              if KindOf(LA) = nkCall then
+              if (KindOf(LA) = nkCall) and not ((LShape and vsRanged <> 0) and
+                 LM.Tree.Source.RangeChecksAt(LM.Tree.Nodes[ANode].FirstToken)) then
               begin
                 LArg := Sib(Kid(LA));
                 if LArg <> NIL_NODE then
@@ -27595,6 +27832,7 @@ var
               end;
             end;
           nkAssign:
+            if LVars[AIdx].Narrow then
             begin
               LA := Kid(ANode);
               LB := NIL_NODE;
@@ -27633,6 +27871,13 @@ var
                     IsVar(LArg, False);
                 end;
               end;
+              // A checked store back into fewer than 4 bytes reads the
+              // variable: under {$R+} `+ - * div mod shl shr`, Succ / Pred;
+              // under {$Q+} `+ - *` and Succ / Pred of a whole number. Read
+              // at the statement (dcc64 / dcc32 37.0, 2026-12-11).
+              if Result and (LShape and (vsShort or vsChar) <> 0) then
+                Result := not CheckedInPlace(ANode, LWord,
+                  LShape and vsShort <> 0);
             end;
         end;
       LMark[ANode] := LMark[ANode] or fmSelfKnown;
@@ -27844,6 +28089,630 @@ var
       end;
     end;
 
+    // The range of the ordinal type AX: False for a type that is none or not
+    // known. AU64: it is UInt64 (AHi then stands for High(Int64)).
+    function OrdRange(const AX: TSemaXType; out ALo, AHi: Int64;
+      out AU64: Boolean): Boolean;
+    var
+      LFacts: TSemaOrdFacts;
+      LName: string;
+    begin
+      ALo := 0;
+      AHi := 0;
+      AU64 := False;
+      if not XValid(AX) then
+        Exit(False);
+      LFacts := OrdFactsX(AId, NIL_NODE, AX);
+      if LFacts.HasRange then
+      begin
+        ALo := LFacts.Lo;
+        AHi := LFacts.Hi;
+        Exit(True);
+      end;
+      Result := True;
+      LName := LFacts.Builtin;
+      if (LName = 'nativeint') or (LName = 'nativeuint') then
+        if FPlatform = pfWin32 then
+          LName := Copy(LName, 7, 1) + '32'
+        else
+          LName := Copy(LName, 7, 1) + '64';
+      if (LName = 'byte') or (LName = 'uint8') or (LName = 'ansichar') then
+        AHi := 255
+      else if (LName = 'shortint') or (LName = 'int8') then
+      begin
+        ALo := -128;
+        AHi := 127;
+      end
+      else if (LName = 'word') or (LName = 'uint16') or (LName = 'char') or
+              (LName = 'widechar') then
+        AHi := 65535
+      else if (LName = 'smallint') or (LName = 'int16') then
+      begin
+        ALo := -32768;
+        AHi := 32767;
+      end
+      else if (LName = 'integer') or (LName = 'longint') or
+              (LName = 'int32') or (LName = 'fixedint') or (LName = 'i32') then
+      begin
+        ALo := Low(Integer);
+        AHi := High(Integer);
+      end
+      else if (LName = 'cardinal') or (LName = 'longword') or
+              (LName = 'uint32') or (LName = 'fixeduint') or
+              (LName = 'u32') then
+        AHi := High(Cardinal)
+      else if (LName = 'int64') or (LName = 'i64') then
+      begin
+        ALo := Low(Int64);
+        AHi := High(Int64);
+      end
+      else if (LName = 'uint64') or (LName = 'u64') then
+      begin
+        AHi := High(Int64);
+        AU64 := True;
+      end
+      else
+        Result := False;
+    end;
+
+    // Does the store ANode of the variable AIdx, its right side AValue, make
+    // a run-time check that may raise (spec 5.8.3)? 0: none; 1: it does - the
+    // store is code, as one with a call; 2: it may. {$Q+} checks an integer
+    // `+ - *` and a unary `-`; {$R+} a value stored into an ordinal whose
+    // range does not hold the value's type. Both read at the statement.
+    function CheckedKind(ANode, AIdx, AValue: Integer): Integer;
+    var
+      LTok: Integer;
+      LSrc, LDst: TSemaXType;
+      LSLo, LSHi, LDLo, LDHi, LInt: Int64;
+      LSU, LDU, LSOk, LDOk: Boolean;
+
+      function Overflows(AExpr: Integer): Integer;
+      var
+        LKid, LSub: Integer;
+        LInt2: Int64;
+      begin
+        Result := 0;
+        if AExpr = NIL_NODE then
+          Exit;
+        case KindOf(AExpr) of
+          nkAnonMethod:
+            Exit;
+          nkBinaryOp, nkUnaryOp:
+            if ((KindOf(AExpr) = nkUnaryOp) and
+                LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[AExpr].Aux,
+                  '-')) or
+               ((KindOf(AExpr) = nkBinaryOp) and
+                (LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[AExpr].Aux,
+                   '+') or
+                 LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[AExpr].Aux,
+                   '-') or
+                 LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[AExpr].Aux,
+                   '*'))) then
+              case CatOfExpr(AExpr) of
+                tcInteger:
+                  if not FoldInt(AId, AExpr, 0, LInt2) then
+                    Exit(1);
+                tcUnknown:
+                  Result := 2;
+              end;
+          nkCall:
+            // Succ / Pred of a whole number step with a check.
+            if (BuiltinIdent(Kid(AExpr)) = 'succ') or
+               (BuiltinIdent(Kid(AExpr)) = 'pred') then
+              case CatOfExpr(AExpr) of
+                tcInteger:
+                  if not FoldInt(AId, AExpr, 0, LInt2) then
+                    Exit(1);
+                tcUnknown:
+                  Result := 2;
+              end;
+        end;
+        LKid := Kid(AExpr);
+        while LKid <> NIL_NODE do
+        begin
+          LSub := Overflows(LKid);
+          if LSub = 1 then
+            Exit(1);
+          if LSub = 2 then
+            Result := 2;
+          LKid := Sib(LKid);
+        end;
+      end;
+
+    begin
+      Result := 0;
+      if AValue = NIL_NODE then
+        Exit;
+      LTok := LM.Tree.Nodes[ANode].FirstToken;
+      if LM.Tree.Source.OverflowChecksAt(LTok) then
+      begin
+        Result := Overflows(AValue);
+        if Result = 1 then
+          Exit;
+      end;
+      if not LM.Tree.Source.RangeChecksAt(LTok) or
+         (LVars[AIdx].Shape and vsInc = 0) or
+         FoldInt(AId, AValue, 0, LInt) then
+        Exit;
+      while KindOf(AValue) = nkParen do
+        AValue := Kid(AValue);
+      // Succ / Pred of any ordinal step with a range check.
+      if (KindOf(AValue) = nkCall) and
+         ((BuiltinIdent(Kid(AValue)) = 'succ') or
+          (BuiltinIdent(Kid(AValue)) = 'pred')) then
+        Exit(1);
+      LDst := CanonTypeX(SymDeclTypeX(AId, LVars[AIdx].Sym));
+      LSrc := Default(TSemaXType);
+      if not LM.ExprTypeX.TryGetValue(AValue, LSrc) and
+         (AValue >= 0) and (AValue <= High(LM.ExprType)) and
+         (LM.ExprType[AValue] <> NIL_SYM) then
+        LSrc := XPlain(AId, LM.ExprType[AValue]);
+      if XValid(LSrc) then
+        LSrc := CanonTypeX(LSrc);
+      LDOk := OrdRange(LDst, LDLo, LDHi, LDU);
+      LSOk := OrdRange(LSrc, LSLo, LSHi, LSU);
+      if not (LDOk and LSOk) then
+      begin
+        // A value of no ordinal type (a real, a pointer) is no range check.
+        if XValid(LSrc) and not (TypeCatOfX(LSrc) in [tcInteger, tcChar,
+           tcEnum, tcBoolean, tcUnknown]) then
+          Exit;
+        Exit(2);
+      end;
+      if (LSLo < LDLo) or (LSHi > LDHi) or (LSU and not LDU) or
+         (LDU and (LSLo < 0)) then
+        Result := 1;
+    end;
+
+    // ---- dcc's common subexpressions (spec 5.8.3) ----
+
+    function Unparen(ANode: Integer): Integer;
+    begin
+      Result := ANode;
+      while KindOf(Result) = nkParen do
+        Result := Kid(Result);
+    end;
+
+    // The judged variable the identifier ANode names, -1 for none.
+    function JudgedAt(ANode: Integer): Integer;
+    var
+      LSym: Integer;
+    begin
+      Result := -1;
+      if (KindOf(ANode) <> nkIdent) or (ANode > High(LM.RefMap)) then
+        Exit;
+      LSym := LM.RefMap[ANode];
+      if (LSym = NIL_SYM) or (LSym >= Length(LFlowIdx)) then
+        Exit;
+      Result := LFlowIdx[LSym] - 1;
+      if (Result >= 0) and (LJudged and TFlowSet.Bit(Result) = 0) then
+        Result := -1;
+    end;
+
+    // Is the operator of ABinOp one of the integer operators that widen a
+    // narrow operand (AArith) or a comparison?
+    function OpClass(ABinOp: Integer): Integer;
+    var
+      LTok: Integer;
+    begin
+      Result := 0;
+      LTok := LM.Tree.Nodes[ABinOp].Aux;
+      if LM.Tree.Source.VisibleTextEquals(LTok, '+') or
+         LM.Tree.Source.VisibleTextEquals(LTok, '-') or
+         LM.Tree.Source.VisibleTextEquals(LTok, '*') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'div') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'mod') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'and') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'or') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'xor') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'shl') or
+         LM.Tree.Source.VisibleTextEquals(LTok, 'shr') then
+        Result := 1
+      else if LM.Tree.Source.VisibleTextEquals(LTok, '=') or
+              LM.Tree.Source.VisibleTextEquals(LTok, '<>') or
+              LM.Tree.Source.VisibleTextEquals(LTok, '<') or
+              LM.Tree.Source.VisibleTextEquals(LTok, '>') or
+              LM.Tree.Source.VisibleTextEquals(LTok, '<=') or
+              LM.Tree.Source.VisibleTextEquals(LTok, '>=') then
+        Result := 2;
+    end;
+
+    // The range of the type of the expression ANode; False when it has no
+    // ordinal type known.
+    function ExprRange(ANode: Integer; out ALo, AHi: Int64;
+      out AU64: Boolean): Boolean;
+    var
+      LX: TSemaXType;
+      LInt: Int64;
+    begin
+      if FoldInt(AId, ANode, 0, LInt) then
+      begin
+        ALo := LInt;
+        AHi := LInt;
+        AU64 := False;
+        Exit(True);
+      end;
+      LX := Default(TSemaXType);
+      if not LM.ExprTypeX.TryGetValue(ANode, LX) and (ANode >= 0) and
+         (ANode <= High(LM.ExprType)) and (LM.ExprType[ANode] <> NIL_SYM) then
+        LX := XPlain(AId, LM.ExprType[ANode]);
+      if XValid(LX) then
+        LX := CanonTypeX(LX);
+      Result := OrdRange(LX, ALo, AHi, AU64);
+    end;
+
+    // How the operation around the identifier ANode widens it before it is
+    // used: 0 not at all, 1 to 32 bits (a variable of 1 or 2 bytes as an
+    // operand of an integer operator, or compared with a value it cannot
+    // hold), 2 to 64 bits (a 32-bit variable beside a 64-bit operand or one
+    // of the other sign). dcc loads the widened value once for the body.
+    function WidenOf(ANode: Integer): Integer;
+    var
+      LOp, LOther, LCls: Integer;
+      LLo, LHi, LOLo, LOHi: Int64;
+      LU, LOU, LSmall, LOSmall: Boolean;
+    begin
+      Result := 0;
+      LOp := ParentOf(ANode);
+      while KindOf(LOp) = nkParen do
+        LOp := ParentOf(LOp);
+      if (KindOf(LOp) <> nkBinaryOp) or
+         (nfNegated in LM.Tree.Nodes[LOp].Flags) then
+        Exit;
+      LCls := OpClass(LOp);
+      if LCls = 0 then
+        Exit;
+      LOther := Kid(LOp);
+      if Unparen(LOther) = ANode then
+        LOther := Sib(LOther);
+      if (LOther = NIL_NODE) or not ExprRange(ANode, LLo, LHi, LU) or
+         not ExprRange(LOther, LOLo, LOHi, LOU) then
+        Exit;
+      LSmall := (LLo >= -32768) and (LHi <= 65535);
+      // 64 bits: beside a 64-bit operand, or a 32-bit one of the other sign.
+      LOSmall := not LOU and (LOLo >= Low(Integer)) and
+        (LOHi <= High(Cardinal));
+      if not LOSmall or
+         ((LLo < 0) and (LOLo >= 0) and (LOHi > High(Integer))) or
+         ((LLo >= 0) and (LHi > High(Integer)) and (LOLo < 0)) then
+        if not LU and (LLo >= Low(Integer)) and (LHi <= High(Cardinal)) then
+          Exit(2);
+      if not LSmall then
+        Exit;
+      if LCls = 1 then
+        Exit(1);
+      // A comparison widens only for a value it cannot hold.
+      if (LOLo < LLo) or (LOHi > LHi) then
+        Result := 1;
+    end;
+
+    // Do the expressions A and B compute the same value the same way
+    // (dcc's common subexpression)? Names by their symbol, constants by
+    // their value; parentheses are no code.
+    function SameExpr(A, B: Integer): Boolean;
+    var
+      LKa, LKb, LMa, LSa, LMb, LSb: Integer;
+      LIa, LIb, LZa, LZb: Int64;
+    begin
+      A := Unparen(A);
+      B := Unparen(B);
+      if (A = NIL_NODE) or (B = NIL_NODE) then
+        Exit(A = B);
+      if FoldInt(AId, A, 0, LIa) then
+        Exit(FoldInt(AId, B, 0, LIb) and (LIa = LIb));
+      if KindOf(A) <> KindOf(B) then
+        Exit(False);
+      case KindOf(A) of
+        nkIdent:
+          Exit((A <= High(LM.RefMap)) and (B <= High(LM.RefMap)) and
+            (LM.RefMap[A] <> NIL_SYM) and (LM.RefMap[A] = LM.RefMap[B]));
+        nkBinaryOp, nkUnaryOp:
+          if not LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[B].Aux,
+               LM.Tree.Source.VisibleText(LM.Tree.Nodes[A].Aux)) or
+             ((nfNegated in LM.Tree.Nodes[A].Flags) <>
+              (nfNegated in LM.Tree.Nodes[B].Flags)) then
+            Exit(False);
+        nkCall:
+          // Two casts of one value to types of one size are one load
+          // (`Int64(P)` and `UInt64(P)`, `PInteger(P)` and `PByte(P)`).
+          if BoundAt(Kid(A), LMa, LSa) and BoundAt(Kid(B), LMb, LSb) and
+             (FModels[LMa].Symbols[LSa].Kind in [skType, skBuiltinType]) and
+             (FModels[LMb].Symbols[LSb].Kind in [skType, skBuiltinType]) and
+             ((LMa <> LMb) or (LSa <> LSb)) then
+            Exit(CastTypeSize(LMa, LSa, LZa) and
+              CastTypeSize(LMb, LSb, LZb) and (LZa = LZb) and
+              (LZa <= 8) and (Sib(Kid(A)) <> NIL_NODE) and
+              (Sib(Sib(Kid(A))) = NIL_NODE) and
+              (Sib(Sib(Kid(B))) = NIL_NODE) and
+              SameExpr(Sib(Kid(A)), Sib(Kid(B))));
+        nkDeref, nkMember:
+          ;
+      else
+        Exit(False);
+      end;
+      LKa := Kid(A);
+      LKb := Kid(B);
+      while (LKa <> NIL_NODE) and (LKb <> NIL_NODE) do
+      begin
+        if not SameExpr(LKa, LKb) then
+          Exit(False);
+        LKa := Sib(LKa);
+        LKb := Sib(LKb);
+      end;
+      Result := LKa = LKb;
+    end;
+
+    // Is the store ANode, dead, its right side AValue making no call, still
+    // code because a later statement computes a part of AValue again and
+    // dcc keeps the part where it is first computed (spec 5.8.3; dcc64 37.0,
+    // 2026-12-11)? A part: an operation, a cast, an intrinsic, the pointer
+    // a dereference or a member of a class goes through, a variable widened
+    // by its operator (WidenOf) - not a bare name or a constant. Later: a
+    // statement after it in its own list - in a block or a branch of an
+    // `if` too, not in a condition - with no store of the part's variables
+    // between. Not followed into a loop, a `case`, a `try`, a `with`; a
+    // store inside a loop is not judged.
+    function SharedLater(ANode, AValue: Integer): Boolean;
+    const
+      MAX_KEYS = 16;
+    var
+      LKeys: array[0..MAX_KEYS - 1] of Integer;   // the node of the part
+      LKind: array[0..MAX_KEYS - 1] of Byte;      // 0 itself, 1 through it, 2/3 widened
+      LMask: TFlowSet;
+      LKeyN, LUp: Integer;
+      LSelf: TFlowSet;
+      LFound, LStop, LNarrowT: Boolean;
+
+      // Are the names under ANode all judged variables or types?
+      function AllJudged(ANode2: Integer): Boolean;
+      var
+        LKid, LMid, LSym: Integer;
+      begin
+        if KindOf(ANode2) = nkIdent then
+        begin
+          if JudgedAt(ANode2) >= 0 then
+            Exit(True);
+          // A type named by a cast, an intrinsic's name.
+          Exit((BuiltinIdent(ANode2) <> '') or
+            (BoundAt(ANode2, LMid, LSym) and
+             (FModels[LMid].Symbols[LSym].Kind in [skType,
+               skBuiltinType])));
+        end;
+        if KindOf(ANode2) = nkMember then
+          Exit(AllJudged(Kid(ANode2)));
+        Result := True;
+        LKid := Kid(ANode2);
+        while Result and (LKid <> NIL_NODE) do
+        begin
+          Result := AllJudged(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      function RefBase(ANode2: Integer): Boolean;
+      var
+        LIdx: Integer;
+      begin
+        LIdx := JudgedAt(Unparen(ANode2));
+        Result := (LIdx >= 0) and LVars[LIdx].IsRef;
+      end;
+
+      procedure AddKey(ANode2: Integer; AKind: Byte);
+      begin
+        // A part that reads the store's own target is computed from the
+        // old value (`I := Sqr(I); L := Sqr(I);` share nothing).
+        if (LKeyN >= MAX_KEYS) or (UsesMask(ANode2) and LSelf <> 0) then
+          Exit;
+        LKeys[LKeyN] := ANode2;
+        LKind[LKeyN] := AKind;
+        LMask := LMask or UsesMask(ANode2);
+        Inc(LKeyN);
+      end;
+
+      procedure Collect(ANode2: Integer);
+      var
+        LKid, LW: Integer;
+        LInt: Int64;
+      begin
+        case KindOf(ANode2) of
+          nkIdent:
+            if JudgedAt(ANode2) >= 0 then
+            begin
+              LW := WidenOf(ANode2);
+              if LW > 0 then
+                AddKey(ANode2, LW + 1);
+            end;
+          nkBinaryOp, nkUnaryOp, nkCall:
+            if not FoldInt(AId, ANode2, 0, LInt) and AllJudged(ANode2) and
+               not ((KindOf(ANode2) = nkUnaryOp) and
+                 LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[ANode2].Aux,
+                   '@')) and
+               // A comparison is no value dcc keeps.
+               not ((KindOf(ANode2) = nkBinaryOp) and (OpClass(ANode2) = 2)) then
+              AddKey(ANode2, 0);
+          nkDeref:
+            if AllJudged(Kid(ANode2)) then
+              AddKey(Kid(ANode2), 1);
+          nkMember:
+            if RefBase(Kid(ANode2)) then
+              AddKey(Kid(ANode2), 1);
+          nkAnonMethod:
+            Exit;
+        end;
+        LKid := Kid(ANode2);
+        while LKid <> NIL_NODE do
+        begin
+          Collect(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      // Does the expression ANode2 compute one of the parts?
+      procedure Match(ANode2: Integer);
+      var
+        LK, LKid: Integer;
+      begin
+        if LFound or (ANode2 = NIL_NODE) or (KindOf(ANode2) = nkAnonMethod) then
+          Exit;
+        for LK := 0 to LKeyN - 1 do
+          if not LNarrowT or (LKind[LK] = 1) then
+          case LKind[LK] of
+            0:
+              if (KindOf(ANode2) = KindOf(LKeys[LK])) and
+                 SameExpr(ANode2, LKeys[LK]) then
+              begin
+                LFound := True;
+                Exit;
+              end;
+            1:
+              if ((KindOf(ANode2) = nkDeref) or
+                  ((KindOf(ANode2) = nkMember) and RefBase(Kid(ANode2)))) and
+                 SameExpr(Kid(ANode2), LKeys[LK]) then
+              begin
+                LFound := True;
+                Exit;
+              end;
+          else
+            if (KindOf(ANode2) = nkIdent) and SameExpr(ANode2, LKeys[LK]) and
+               (WidenOf(ANode2) + 1 = LKind[LK]) then
+            begin
+              LFound := True;
+              Exit;
+            end;
+          end;
+        LKid := Kid(ANode2);
+        while LKid <> NIL_NODE do
+        begin
+          Match(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      // The judged variables the statement ANode2 stores.
+      function Stores(ANode2: Integer): TFlowSet;
+      var
+        LKid, LIdx: Integer;
+      begin
+        Result := 0;
+        if KindOf(ANode2) = nkAnonMethod then
+          Exit;
+        if (KindOf(ANode2) = nkIdent) and (ANode2 <= High(LRole)) and
+           (LRole[ANode2] in [frStore, frModify, frForVar, frPoison]) then
+        begin
+          LIdx := JudgedAt(ANode2);
+          if LIdx >= 0 then
+            Result := TFlowSet.Bit(LIdx);
+        end;
+        LKid := Kid(ANode2);
+        while LKid <> NIL_NODE do
+        begin
+          Result := Result or Stores(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      // Follow the statement ANode2; LStop once the parts are no longer
+      // computed alike past it.
+      procedure Visit(ANode2: Integer);
+      var
+        LKid, LIdx: Integer;
+      begin
+        if LFound or LStop or (ANode2 = NIL_NODE) then
+          Exit;
+        case KindOf(ANode2) of
+          nkEmptyStmt:
+            ;
+          nkAssign, nkExprStmt, nkInlineVar, nkInlineConst:
+            begin
+              if KindOf(ANode2) = nkAssign then
+              begin
+                // The pointer a store goes through is loaded for the
+                // store, not shared with a read (`C := P^; P^ := 'a';`).
+                LKid := Kid(ANode2);
+                if KindOf(LKid) in [nkDeref, nkMember] then
+                begin
+                  LKid := Kid(LKid);
+                  while LKid <> NIL_NODE do
+                  begin
+                    Match(LKid);
+                    LKid := Sib(LKid);
+                  end;
+                end
+                else
+                  Match(LKid);
+                // A store into 1 or 2 bytes computes its value in that
+                // width: no part of a 32-bit computation is shared
+                // (`I := B shl 8; W := B shl 8;`); the pointer it reads
+                // through is.
+                LIdx := JudgedAt(Kid(ANode2));
+                LNarrowT := (LIdx >= 0) and
+                  (LVars[LIdx].Shape and (vsShort or vsChar) <> 0);
+                Match(Sib(Kid(ANode2)));
+                LNarrowT := False;
+              end
+              else
+                Match(ANode2);
+              if not LFound and (Stores(ANode2) and LMask <> 0) then
+                LStop := True;
+            end;
+          nkBlock:
+            begin
+              LKid := Kid(ANode2);
+              while not (LFound or LStop) and (LKid <> NIL_NODE) do
+              begin
+                Visit(LKid);
+                LKid := Sib(LKid);
+              end;
+            end;
+          nkIfStmt:
+            begin
+              LKid := Sib(Kid(ANode2));
+              while not (LFound or LStop) and (LKid <> NIL_NODE) do
+              begin
+                Visit(LKid);
+                LKid := Sib(LKid);
+              end;
+              if not LFound and (Stores(ANode2) and LMask <> 0) then
+                LStop := True;
+            end;
+        else
+          LStop := True;
+        end;
+      end;
+
+    begin
+      Result := False;
+      // A statement of the body's own list, or of a block in it.
+      LUp := ParentOf(ANode);
+      if not (KindOf(LUp) in [nkBlock, nkInitSec, nkFinalSec]) then
+        Exit;
+      while KindOf(LUp) = nkBlock do
+        LUp := ParentOf(LUp);
+      if not (KindOf(LUp) in [nkRoutineBody, nkAnonMethod, nkInitSec,
+         nkFinalSec, nkProgram, nkLibrary]) then
+        Exit;
+      LKeyN := 0;
+      LMask := 0;
+      LSelf := 0;
+      LUp := JudgedAt(Unparen(Kid(ANode)));
+      if LUp >= 0 then
+        LSelf := TFlowSet.Bit(LUp);
+      Collect(AValue);
+      if LKeyN = 0 then
+        Exit;
+      LFound := False;
+      LStop := False;
+      LNarrowT := False;
+      LUp := Sib(ANode);
+      while not (LFound or LStop) and (LUp <> NIL_NODE) do
+      begin
+        Visit(LUp);
+        LUp := Sib(LUp);
+      end;
+      Result := LFound;
+    end;
+
     // A store of the variable AIdx by the statement ANode, its right side
     // AValue reading AUses.
     function LiveStore(ANode, ATarget, AIdx, AValue: Integer; AUses,
@@ -27876,6 +28745,12 @@ var
         LKind := 0
       else
         LKind := RhsKind(AValue);
+      // A run-time check in the store is code, as a call is (5.8.3).
+      if (LKind = 0) and not APure then
+        LKind := CheckedKind(ANode, AIdx, AValue);
+      // A part of it dcc computes again later keeps it (5.8.3).
+      if (LKind = 0) and not APure and SharedLater(ANode, AValue) then
+        LKind := 1;
       // A store of Result that is dead because the body's end is read as
       // never reached may still be code (`repeat if C then Continue; ..
       // Exit; until D; Result := V;` keeps the read of V): no verdict on
@@ -28358,6 +29233,8 @@ var
           if LM.Tree.Nodes[ANode].Aux = 1 then
           begin
             LA := Kid(ANode);
+            while KindOf(LA) = nkAttrGroup do
+              LA := Sib(LA);
             LD := LM.Tree.LastChild(ANode);
             LIdx := -1;
             if (KindOf(LA) = nkIdent) and (LA <= High(LM.RefMap)) and
@@ -29347,6 +30224,8 @@ var
           if LM.Tree.Nodes[ANode].Aux = 1 then
           begin
             LA := Kid(ANode);
+            while KindOf(LA) = nkAttrGroup do
+              LA := Sib(LA);
             LD := LM.Tree.LastChild(ANode);
             LIdx := -1;
             if (KindOf(LA) = nkIdent) and (LA <= High(LM.RefMap)) and
@@ -46003,6 +46882,9 @@ var
       LRC: Integer;
       LRightFirst: Boolean;
       LOther: ^TStrVal;
+      LSB: TSemaSetBase;
+      LSH, LSE: TSemaXType;
+      LSMid, LSSym: Integer;
     begin
       if (LM.Tree.Nodes[N].Aux < 0) or
          (LM.Tree.Nodes[N].Aux > High(LM.Tree.Source.Visible)) then
@@ -46058,6 +46940,41 @@ var
                   [Ord(LRV.Text[1])]));
             end;
             LIdx := LM.Tree.Nodes[LIdx].NextSibling;
+          end;
+        end;
+        // W1050 is the reduction to a set of byte characters: no row when
+        // the right side is no such set (`C in S` over a string is E2015,
+        // `'a' in S` over a `set of Byte` E2010 - alone; spec 2.4.1).
+        LRX := GetX(LR);
+        if XValid(LRX) then
+        begin
+          LRX := CanonTypeX(LRX);
+          if not (XCatOf(LRX) in [tcSet, tcUnknown]) then
+            Exit;
+          if (XCatOf(LRX) = tcSet) and SetBaseX(LRX, LSB, LSH, LSE) and
+             not (LSB.Cat in [tcChar, tcUnknown]) then
+            Exit;
+        end;
+        // A variable of a set type written in place (`S: set of Byte`).
+        LSMid := AId;
+        LSSym := NIL_SYM;
+        if (LRC <> NIL_NODE) and (LRC <= High(LM.RefMap)) then
+          LSSym := LM.RefMap[LRC];
+        if (LSSym <> NIL_SYM) and (LM.Tree.Nodes[LRC].Kind = nkIdent) and
+           (FModels[LSMid].Symbols[LSSym].Kind in [skVar, skField]) then
+        begin
+          LIdx := FModels[LSMid].Symbols[LSSym].TypeNode;
+          if (LIdx <> NIL_NODE) and
+             (FModels[LSMid].Tree.Nodes[LIdx].Kind = nkSetType) then
+          begin
+            LIdx := FModels[LSMid].Tree.Nodes[LIdx].FirstChild;
+            if (LIdx <> NIL_NODE) and (FModels[LSMid].Tree.Nodes[LIdx].Kind in
+                 [nkIdent, nkMember]) then
+            begin
+              LSH := CanonTypeX(ResolveTypeExpr(LSMid, LIdx));
+              if XValid(LSH) and not (XCatOf(LSH) in [tcChar, tcUnknown]) then
+                Exit;
+            end;
           end;
         end;
         LLV := StrValueOf(LL, 0);
@@ -56246,10 +57163,22 @@ var
         end;
 
         function BoundOf(ANode: Integer; out AV: Int64): Boolean;
+        var
+          LBig: Boolean;
         begin
           Result := ConstAt(ANode) and (Fold(ANode, AV) or
             OrdinalNodeValue(LM.Tree, ANode, 0, LOrdNames, AV) or
             ManagedFold(ANode, 0, AV));
+          // A literal above High(Int64) is read as the Int64 of its bits:
+          // W1012, but for 2^63 itself (spec 2.2.5; `0..$FFFFFFFFFFFFFFFF`
+          // is W1012 and E2011).
+          if not Result and IntBigLit(ANode, AV, LBig) then
+          begin
+            Result := True;
+            if LBig and (AV <> Low(Int64)) and LIntWarn then
+              StrEmit(ANode, StrTokAfter(ANode), 'W1012',
+                SW1012_ConstViolatesBounds);
+          end;
         end;
 
       begin
@@ -68966,6 +69895,7 @@ begin
   begin
     if FDccErrorCut then
     begin
+      AddErrorCastLoss(FModels[LId]);
       CutCascadeRows(FModels[LId]);
       EnterErrorSymbols(FModels[LId]);
     end;
@@ -68975,6 +69905,7 @@ begin
   begin
     if FDccErrorCut then
     begin
+      AddErrorCastLoss(FModels[LId]);
       CutCascadeRows(FModels[LId]);
       EnterErrorSymbols(FModels[LId]);
     end;

@@ -831,11 +831,12 @@ about (each one dcc's own once the body is cut down to the variable).
   labels the checks did not read; a `goto` into a nested `begin .. end`
   over the inline variable it declares (dcc: at the main block's `end.`
   line, as for a jump over a top-level one).
-- **H2077 / W1036 and the optimizer**: where a later statement computes
-  the same subexpression (`A shl 2`, `P^`, `PInteger(Q)^`, a widening),
-  dcc's optimizer keeps the read of a dead store's right side and its
-  W1036 stays (5.8.3); `A + 1` then `A + 2` keeps nothing. Not modelled:
-  a wrong model would add rows dcc does not say.
+- **H2077 / W1036 and the optimizer**: a later statement computing the
+  same subexpression keeps the read of a dead store's right side (5.8.3),
+  modelled for the statements after the store in its own list. Not
+  modelled: a part shared with or inside a loop (dcc reports those reads
+  at the routine's `end`), and dcc's odd keeps (`I := PA - PA` over a
+  PAnsiChar into an Integer; `C := UpCase(C)`, an inline RTL call kept).
 - **W1037**: of two loops that reach one read from outside their
   statements dcc reports each at its `for` line, PasTree the last; a row
   dcc prints twice (a read inside a later loop, a body with `Continue`, a

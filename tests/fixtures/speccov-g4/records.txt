@@ -5425,3 +5425,14 @@ begin
   I := @R.SetX;
 end.
 == r05_methods_49.dpr(29) E2036 Variable required
+
+### r01_simple_46
+@@ r01_simple_46.dpr
+program r01_simple_46;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  S := N.Name + P;
+end.
+== r01_simple_46.dpr(5) E2010 Incompatible types: 'string' and 'TP'
+== r01_simple_46.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'

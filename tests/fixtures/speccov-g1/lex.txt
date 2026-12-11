@@ -418,7 +418,6 @@ dcc: ok
 type T = $FFFFFFFFFFFFFFFF..0;
 
 ### int-subrange-low-exceeds-high
-known: semerr
 bug: 11-literal-range-errors
 visible: ?
 dcc: E2011

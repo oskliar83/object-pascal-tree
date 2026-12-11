@@ -87,21 +87,6 @@ begin
 end.
 =~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'T1'
 
-### c2_enum_inc_dec rtl
-@@ M.dpr
-program M;
-type TE = (a, b, c);
-var E: TE;
-begin
-  Inc(E);
-  Dec(E, 2);
-  E := Succ(E);
-end.
-=~ M.dpr(5) H2077 Value assigned to 'E' never used
-=~ M.dpr(6) H2077 Value assigned to 'E' never used
-== M.dpr(7) H2077 Value assigned to 'E' never used
-!! M.dpr(5) W1036
-
 ### c2_enum_cmp_other_enum rtl
 @@ M.dpr
 program M;
@@ -171,30 +156,9 @@ var D: TD;
 begin
   D := 1;
 end.
-=~ M.dpr(2) E2011 Low bound exceeds high bound
-=~ M.dpr(2) W1012 Constant expression violates subrange bounds
+== M.dpr(2) E2011 Low bound exceeds high bound
+== M.dpr(2) W1012 Constant expression violates subrange bounds
 =~ M.dpr(5) E1012 Constant expression violates subrange bounds
-!! M.dpr(5) H2077
-
-### c2_sub_bounds_uint64_neg rtl
-@@ M.dpr
-program M;
-type TD = -1..18446744073709551615;
-begin
-end.
-=~ M.dpr(2) W1012 Constant expression violates subrange bounds
-
-### c2_sub_inc_overflow rtl
-@@ M.dpr
-program M;
-type TD = 0..9;
-var D: TD;
-begin
-  D := 9;
-  Inc(D);
-end.
-=~ M.dpr(5) H2077 Value assigned to 'D' never used
-=~ M.dpr(6) H2077 Value assigned to 'D' never used
 
 ### c2_sub_of_alias rtl
 @@ M.dpr
@@ -293,7 +257,6 @@ begin
   if 'a' in S then ;
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Char' and 'Byte'
-!! M.dpr(4) W1050
 
 ### c2_set_in_enum_wrong rtl
 @@ M.dpr
@@ -304,16 +267,6 @@ begin
   if c in S then ;
 end.
 =~ M.dpr(5) E2010 Incompatible types: 'T2' and 'T1'
-
-### c2_set_in_string rtl
-@@ M.dpr
-program M;
-var S: string; C: Char;
-begin
-  if C in S then ;
-end.
-== M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) W1050
 
 ### c2_set_include_exclude rtl
 @@ M.dpr
@@ -493,16 +446,6 @@ end.
 == M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
 =~ M.dpr(2) E2029 '=' expected but ';' found
 
-### c2_alias_hint_var rtl
-@@ M.dpr
-program M;
-var V: Integer deprecated;
-begin
-  V := 1;
-end.
-=~ M.dpr(4) H2077 Value assigned to 'V' never used
-== M.dpr(4) W1000 Symbol 'V' is deprecated
-
 ### c2_compat_proc rtl
 @@ M.dpr
 program M;
@@ -681,14 +624,6 @@ begin
 end.
 =~ M.dpr(3) E2029 ':' expected but ';' found
 
-### c3_inline_infer_nil rtl
-@@ M.dpr
-program M;
-begin
-  var P := nil;
-end.
-=~ M.dpr(3) H2077 Value assigned to 'P' never used
-
 ### c3_inline_infer_proc rtl
 @@ M.dpr
 program M;
@@ -767,14 +702,6 @@ end.
 =~ M.dpr(4) E2026 Constant expression expected
 !! M.dpr(3) H2077
 
-### c3_inline_var_attr rtl
-@@ M.dpr
-program M;
-begin
-  var [Weak] X := TObject.Create;
-end.
-=~ M.dpr(3) H2077 Value assigned to 'X' never used
-
 ### c3_inline_var_keyword_name rtl
 @@ M.dpr
 program M;
@@ -818,30 +745,6 @@ begin
   P^ := 1;
 end.
 =~ M.dpr(7) E2015 Operator not applicable to this operand type
-
-### c3_inline_infer_arith rtl
-@@ M.dpr
-program M;
-var A: Byte; B: Word; C: Integer; D: Cardinal; E: Int64;
-begin
-  var X1 := A + A;
-  var X2 := A + B;
-  var X3 := C + D;
-  var X4 := D + D;
-  var X5 := E + D;
-  X1 := 300;
-  X3 := 5000000000;
-  Writeln(X1, X2, X3, X4, X5);
-end.
-== M.dpr(4) H2077 Value assigned to 'X1' never used
-=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
-== M.dpr(5) W1036 Variable 'B' might not have been initialized
-== M.dpr(6) H2077 Value assigned to 'X3' never used
-== M.dpr(6) W1024 Combining signed and unsigned types - widened both operands
-=~ M.dpr(6) W1036 Variable 'C' might not have been initialized
-=~ M.dpr(6) W1036 Variable 'D' might not have been initialized
-== M.dpr(8) W1036 Variable 'E' might not have been initialized
-!! M.dpr(7) W1036
 
 ### c3_abs_address_const rtl
 @@ M.dpr
@@ -1278,17 +1181,6 @@ end.
 =~ M.dpr(2) E2007 Constant or type identifier expected
 !! M.dpr(2) H2164
 
-### c3_scope_qualified_system_name rtl
-@@ M.dpr
-program M;
-var X: System.Integer;
-begin
-  System.Writeln(X);
-  X := System.Length('abc');
-end.
-=~ M.dpr(4) W1036 Variable 'X' might not have been initialized
-=~ M.dpr(5) H2077 Value assigned to 'X' never used
-
 ### c3_scope_qualified_shadowed_call rtl
 @@ M.dpr
 program M;
@@ -1369,20 +1261,6 @@ end.
 =~ M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
 !! M.dpr(3) H2164
 
-### c4_prec_shl_with_mul rtl
-@@ M.dpr
-program M;
-var I, A: Integer;
-begin
-  I := A shl 2 + 1;
-  I := 1 + A shl 2;
-  I := A * 2 shl 1;
-end.
-== M.dpr(4) H2077 Value assigned to 'I' never used
-=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
-== M.dpr(5) H2077 Value assigned to 'I' never used
-== M.dpr(6) H2077 Value assigned to 'I' never used
-
 ### c4_prec_in_vs_and rtl
 @@ M.dpr
 program M;
@@ -1396,53 +1274,6 @@ end.
 !! M.dpr(4) H2077
 !! M.dpr(5) H2077
 !! M.dpr(6) H2077
-
-### c4_prec_caret rtl
-@@ M.dpr
-program M;
-var P: PInteger; I: Integer;
-begin
-  I := P^ + 1;
-  I := -P^;
-  I := P^ * P^;
-end.
-== M.dpr(4) H2077 Value assigned to 'I' never used
-=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
-== M.dpr(5) H2077 Value assigned to 'I' never used
-== M.dpr(6) H2077 Value assigned to 'I' never used
-
-### c4_prec_caret_chain rtl
-@@ M.dpr
-program M;
-type PP = ^PInteger;
-var P: PP; I: Integer;
-begin
-  I := P^^;
-  I := P^^ + 1;
-end.
-== M.dpr(5) H2077 Value assigned to 'I' never used
-=~ M.dpr(5) W1036 Variable 'P' might not have been initialized
-== M.dpr(6) H2077 Value assigned to 'I' never used
-
-### c4_arith_string_plus_int rtl
-@@ M.dpr
-program M;
-var S: string; I: Integer;
-begin
-  S := S + I;
-end.
-== M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
-=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### c4_arith_char_plus_int rtl
-@@ M.dpr
-program M;
-var C: Char; I: Integer;
-begin
-  C := C + 1;
-end.
-== M.dpr(4) E2008 Incompatible types
-=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### c4_arith_char_plus_char rtl
 @@ M.dpr
@@ -1475,35 +1306,6 @@ begin
 end.
 =~ M.dpr(5) E2008 Incompatible types
 !! M.dpr(5) H2077
-
-### c4_bit_mixed_widths rtl
-@@ M.dpr
-program M;
-var A: Byte; B: Word; C: Cardinal; I: Integer; L: Int64; U: UInt64;
-begin
-  I := A and B; I := A or I; C := C and I; L := C and L; U := U and L; L := I xor C;
-  A := A and 255; A := A and 256; A := A or $FFFF;
-end.
-== M.dpr(4) H2077 Value assigned to 'L' never used
-== M.dpr(4) H2077 Value assigned to 'U' never used
-== M.dpr(4) W1024 Combining signed and unsigned types - widened both operands
-=~ M.dpr(4) W1036 Variable 'A' might not have been initialized
-=~ M.dpr(4) W1036 Variable 'B' might not have been initialized
-=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
-=~ M.dpr(4) W1036 Variable 'L' might not have been initialized
-== M.dpr(5) H2077 Value assigned to 'A' never used
-
-### c4_rel_int_char rtl
-@@ M.dpr
-program M;
-var I: Integer; C: Char; X: Boolean;
-begin
-  X := I = C;
-  X := C = 65;
-end.
-== M.dpr(4) E2008 Incompatible types
-== M.dpr(5) E2008 Incompatible types
-=~ M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### c4_rel_ptr_nil_order rtl
 @@ M.dpr
@@ -1594,16 +1396,6 @@ end.
 =~ M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
 !! M.dpr(5) H2077
 
-### c4_rel_variant rtl
-@@ M.dpr
-program M;
-var V: Variant; Z: Boolean;
-begin
-  Z := V = 1; Z := V = 'a'; Z := V < 2.5; Z := V = nil; Z := V = V;
-end.
-== M.dpr(4) E2008 Incompatible types
-=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
-
 ### c4_rel_type_name rtl
 @@ M.dpr
 program M;
@@ -1616,56 +1408,6 @@ end.
 =~ M.dpr(5) E2066 Missing operator or semicolon
 !! M.dpr(4) H2077
 !! M.dpr(5) H2077
-
-### c4_rel_const_decided_hint rtl
-@@ M.dpr
-program M;
-var B: Byte; Z: Boolean;
-begin
-  Z := B > 255; Z := B >= 0; Z := B < 0; Z := B <= 255; Z := B = 300; Z := B <> 300; Z := B < 256;
-end.
-== M.dpr(4) H2077 Value assigned to 'Z' never used
-== M.dpr(4) W1021 Comparison always evaluates to False
-== M.dpr(4) W1022 Comparison always evaluates to True
-=~ M.dpr(4) W1036 Variable 'B' might not have been initialized
-
-### c4_rel_const_decided_signed rtl
-@@ M.dpr
-program M;
-var S: ShortInt; Z: Boolean;
-begin
-  Z := S > 127; Z := S >= -128; Z := S < -128; Z := S <= 127; Z := S = 200; Z := S > 200;
-end.
-== M.dpr(4) H2077 Value assigned to 'Z' never used
-== M.dpr(4) W1021 Comparison always evaluates to False
-== M.dpr(4) W1022 Comparison always evaluates to True
-== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
-=~ M.dpr(4) W1036 Variable 'S' might not have been initialized
-
-### c4_rel_const_decided_card rtl
-@@ M.dpr
-program M;
-var C: Cardinal; Z: Boolean;
-begin
-  Z := C >= 0; Z := C < 0; Z := C = -1; Z := C > -1;
-end.
-== M.dpr(4) H2077 Value assigned to 'Z' never used
-== M.dpr(4) W1021 Comparison always evaluates to False
-== M.dpr(4) W1022 Comparison always evaluates to True
-== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
-=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
-
-### c4_rel_sign_mismatch rtl
-@@ M.dpr
-program M;
-var I: Integer; C: Cardinal; Z: Boolean;
-begin
-  Z := I < C; Z := I = C; Z := C > I;
-end.
-== M.dpr(4) H2077 Value assigned to 'Z' never used
-== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
-=~ M.dpr(4) W1036 Variable 'C' might not have been initialized
-=~ M.dpr(4) W1036 Variable 'I' might not have been initialized
 
 ### c4_rel_in_not rtl
 @@ M.dpr
@@ -1698,16 +1440,6 @@ begin
   S := S + ['a'];
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Byte' and 'AnsiChar'
-
-### c4_str_concat_dynarray_char rtl
-@@ M.dpr
-program M;
-var S: string; A: array of Char;
-begin
-  S := S + A;
-end.
-== M.dpr(4) E2010 Incompatible types: 'string' and 'array of Char'
-=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### c4_str_concat_string_to_char rtl
 @@ M.dpr
@@ -1889,22 +1621,6 @@ end.
 =~ M.dpr(5) E2017 Pointer type required
 !! M.dpr(5) W1036
 
-### c4_ptr_deref_record_ptr rtl
-@@ M.dpr
-program M;
-type PR = ^R; R = record X: Integer; end;
-var P: PR; I: Integer;
-begin
-  I := P^.X;
-  I := P.X;
-  P^.X := 1;
-  P.X := 1;
-end.
-== M.dpr(5) H2077 Value assigned to 'I' never used
-=~ M.dpr(5) W1036 Variable 'P' might not have been initialized
-== M.dpr(6) H2077 Value assigned to 'I' never used
-!! M.dpr(7) W1036
-
 ### c4_ptr_deref_nil rtl
 @@ M.dpr
 program M;
@@ -1922,17 +1638,6 @@ begin
   ^;
 end.
 =~ M.dpr(4) E2014 Statement expected, but expression of type 'Char' found
-
-### c4_ptr_nil_compare rtl
-@@ M.dpr
-program M;
-var I: Integer; D: Double; C: Char; B: Boolean;
-begin
-  B := I = nil; B := D = nil; B := C = nil;
-end.
-== M.dpr(4) E2008 Incompatible types
-== M.dpr(4) E2015 Operator not applicable to this operand type
-=~ M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### c4_ptr_nil_assigned_nonptr rtl
 @@ M.dpr
@@ -1963,19 +1668,6 @@ begin
 end.
 =~ M.dpr(3) E2029 '(' expected but 'THEN' found
 =~ M.dpr(6) E2029 Statement expected but end of file found
-
-### c4_ptr_int64_cast rtl
-@@ M.dpr
-program M;
-var P: Pointer; L: Int64; U: UInt64; C: Cardinal;
-begin
-  L := Int64(P); U := UInt64(P); C := Cardinal(P); P := Pointer(L); P := Pointer(C);
-end.
-== M.dpr(4) H2077 Value assigned to 'C' never used
-== M.dpr(4) H2077 Value assigned to 'L' never used
-== M.dpr(4) H2077 Value assigned to 'P' never used
-== M.dpr(4) H2077 Value assigned to 'U' never used
-=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
 
 ### c4_ptr_cast_proc rtl
 @@ M.dpr
@@ -2139,18 +1831,6 @@ begin
 end.
 =~ M.dpr(4) E2029 ')' expected but ',' found
 !! M.dpr(4) H2077
-
-### c4_cast_chain_index rtl
-@@ M.dpr
-program M;
-var P: Pointer; I: Integer;
-begin
-  I := PInteger(P)^;
-  I := PIntegerArray(P)^[1];
-end.
-== M.dpr(4) H2077 Value assigned to 'I' never used
-=~ M.dpr(4) W1036 Variable 'P' might not have been initialized
-== M.dpr(5) H2077 Value assigned to 'I' never used
 
 ### c4_cast_shadowed_type rtl
 @@ M.dpr
@@ -2513,6 +2193,7 @@ end.
 =~ M.dpr(4) E2008 Incompatible types
 !! M.dpr(2) H2164
 !! M.dpr(4) H2077
+!! M.dpr(4) W1036
 
 ### c4_intr_pos_copy rtl
 @@ M.dpr
@@ -2562,6 +2243,7 @@ end.
 !! M.dpr(5) H2077
 !! M.dpr(6) H2077
 !! M.dpr(7) H2077
+!! M.dpr(4) W1036
 
 ### c4_intr_move_fill rtl
 @@ M.dpr

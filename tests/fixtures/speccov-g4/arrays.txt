@@ -4009,3 +4009,13 @@ begin
   Inc(D);
 end.
 == a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
+
+### a03_dyn_56
+@@ a03_dyn_56.dpr
+program a03_dyn_56;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := TD(P);
+end.
+== a03_dyn_56.dpr(5) W1036 Variable 'P' might not have been initialized

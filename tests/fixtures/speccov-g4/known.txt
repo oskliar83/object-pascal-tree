@@ -348,16 +348,6 @@ begin
 end.
 =~ a03_dyn_53.dpr(5) E2008 Incompatible types
 
-### a03_dyn_56
-@@ a03_dyn_56.dpr
-program a03_dyn_56;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := TD(P);
-end.
-=~ a03_dyn_56.dpr(5) W1036 Variable 'P' might not have been initialized
-
 ### a03_dyn_68
 @@ a03_dyn_68.dpr
 program a03_dyn_68;
@@ -2255,16 +2245,6 @@ end.
 == p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type
 !! p07b_file_decls.dpr(25) E2155
 
-### p07g_file_syntax
-@@ p07g_file_syntax.dpr
-program p07g_file_syntax;
-type T = file[0..1] of Byte;
-begin
-end.
-== p07g_file_syntax.dpr(2) E2029 ';' expected but '[' found
-== p07g_file_syntax.dpr(2) E2029 '=' expected but ';' found
-!! p07g_file_syntax.dpr(2) W1074
-
 ### p07i_file_syntax
 @@ p07i_file_syntax.dpr
 program p07i_file_syntax;
@@ -2352,17 +2332,6 @@ begin
 end.
 =~ r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
 !! r01_simple_28.dpr(5) W1036
-
-### r01_simple_46
-@@ r01_simple_46.dpr
-program r01_simple_46;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  S := N.Name + P;
-end.
-== r01_simple_46.dpr(5) E2010 Incompatible types: 'string' and 'TP'
-=~ r01_simple_46.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 
 ### r01_simple_47
 @@ r01_simple_47.dpr
@@ -3891,16 +3860,6 @@ begin
 end.
 =~ s13_chars_40.dpr(4) W1036 Variable 'AC' might not have been initialized
 
-### s13_chars_41
-@@ s13_chars_41.dpr
-program s13_chars_41;
-var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
-begin
-  C := C + 1;
-end.
-=~ s13_chars_41.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-== s13_chars_41.dpr(4) E2008 Incompatible types
-
 ### s13_chars_42
 @@ s13_chars_42.dpr
 program s13_chars_42;
@@ -3921,76 +3880,6 @@ begin
 end.
 =~ s14_conv_all_26.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
 =~ s14_conv_all_26.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'T1252'
-
-### s15_str_ops_04
-@@ s15_str_ops_04.dpr
-program s15_str_ops_04;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  S := S + I;
-end.
-== s15_str_ops_04.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
-=~ s15_str_ops_04.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s15_str_ops_20
-@@ s15_str_ops_20.dpr
-program s15_str_ops_20;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  I := S + 1;
-end.
-== s15_str_ops_20.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
-=~ s15_str_ops_20.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s15_str_ops_21
-@@ s15_str_ops_21.dpr
-program s15_str_ops_21;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := S = 1;
-end.
-== s15_str_ops_21.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
-=~ s15_str_ops_21.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s15_str_ops_22
-@@ s15_str_ops_22.dpr
-program s15_str_ops_22;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := S = nil;
-end.
-== s15_str_ops_22.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
-=~ s15_str_ops_22.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s15_str_ops_23
-@@ s15_str_ops_23.dpr
-program s15_str_ops_23;
-var S, T: string; I: Integer; C: Char; B: Boolean;
-begin
-  B := S <> nil;
-end.
-== s15_str_ops_23.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
-=~ s15_str_ops_23.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s16_pchar_58
-@@ s16_pchar_58.dpr
-program s16_pchar_58;
-var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
-  I: Integer; C: Char; PB: PByte;
-begin
-  I := Length(P);
-end.
-=~ s16_pchar_58.dpr(5) W1036 Variable 'P' might not have been initialized
-
-### s16_pchar_61
-@@ s16_pchar_61.dpr
-program s16_pchar_61;
-var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
-  I: Integer; C: Char; PB: PByte;
-begin
-  I := Length(PA);
-end.
-=~ s16_pchar_61.dpr(5) W1036 Variable 'PA' might not have been initialized
 
 ### s17_chararray_03
 @@ s17_chararray_03.dpr
@@ -4305,28 +4194,6 @@ end.
 == s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
 =~ s22_codepage_b.dpr(3) E2029 Type expected but 'BEGIN' found
 
-### s23_strcmp_misc_08
-@@ s23_strcmp_misc_08.dpr
-program s23_strcmp_misc_08;
-uses System.SysUtils;
-var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
-begin
-  B := S > nil;
-end.
-== s23_strcmp_misc_08.dpr(5) E2010 Incompatible types: 'string' and 'Pointer'
-=~ s23_strcmp_misc_08.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
-### s23_strcmp_misc_09
-@@ s23_strcmp_misc_09.dpr
-program s23_strcmp_misc_09;
-uses System.SysUtils;
-var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
-begin
-  B := W = nil;
-end.
-== s23_strcmp_misc_09.dpr(5) E2010 Incompatible types: 'WideString' and 'Pointer'
-=~ s23_strcmp_misc_09.dpr(5) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
-
 ### s23_strcmp_misc_14
 @@ s23_strcmp_misc_14.dpr
 program s23_strcmp_misc_14;
@@ -4509,16 +4376,6 @@ begin
   UniqueString(I);
 end.
 =~ s24_str_fn_23.dpr(5) E2250 There is no overloaded version of 'UniqueString' that can be called with these arguments
-
-### s24_str_fn_25
-@@ s24_str_fn_25.dpr
-program s24_str_fn_25;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  I := Length(C);
-end.
-=~ s24_str_fn_25.dpr(5) W1036 Variable 'C' might not have been initialized
 
 ### s24_str_fn_30
 @@ s24_str_fn_30.dpr
