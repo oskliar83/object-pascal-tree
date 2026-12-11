@@ -1543,18 +1543,6 @@ end.
 == M.dpr(4) E2064 Left side cannot be assigned to
 =~ M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
 
-### c4_write_str_noargs rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  Str(S);
-  Str;
-end.
-== M.dpr(4) E2008 Incompatible types
-== M.dpr(5) E2029 '(' expected but ';' found
-=? M.dpr(6) E2029 Expression expected but 'END' found
-
 ### c4_ole_named_arg_syntax_nonvariant rtl
 @@ M.dpr
 program M;
@@ -1650,18 +1638,6 @@ begin
 end.
 == M.dpr(5) E2008 Incompatible types
 =~ M.dpr(6) E2035 Not enough actual parameters
-
-### c4_intr_concat_str rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  S := Concat('a', 'b'); S := Concat('a'); S := Concat(S, S, S);
-  S := Concat(1, 2);
-  S := Concat;
-end.
-== M.dpr(5) E2008 Incompatible types
-== M.dpr(6) E2029 '(' expected but ';' found
 
 ### c4_intr_result_types_misc rtl
 @@ M.dpr

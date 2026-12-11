@@ -12403,6 +12403,40 @@ var
       Result := AModel.Tree.Nodes[Result].FirstChild;
   end;
 
+  // Operand ANode is a string or a character: a literal, or a value of a
+  // predefined string or character type.
+  function StringSide(ANode: Integer): Boolean;
+  var
+    LSX: TSemaXType;
+    LSName: string;
+  begin
+    Result := False;
+    ANode := PeelTo(ANode);
+    if ANode = NIL_NODE then
+      Exit;
+    if AModel.Tree.Nodes[ANode].Kind in [nkStrLit, nkCaretChar] then
+      Exit(True);
+    if not AModel.ExprTypeX.TryGetValue(ANode, LSX) then
+    begin
+      if (LMid < 0) or (ANode > High(AModel.ExprType)) or
+         (AModel.ExprType[ANode] = NIL_SYM) then
+        Exit;
+      LSX := XPlain(LMid, AModel.ExprType[ANode]);
+    end;
+    if not XValid(LSX) then
+      Exit;
+    LSX := CanonTypeX(LSX);
+    if not XValid(LSX) or (FModels[LSX.UnitId] = nil) or
+       (FModels[LSX.UnitId].Symbols[LSX.Sym].Kind <> skBuiltinType) then
+      Exit;
+    LSName := FModels[LSX.UnitId].Symbols[LSX.Sym].NameLower;
+    Result := (LSName = 'string') or (LSName = 'unicodestring') or
+      (LSName = 'widestring') or (LSName = 'ansistring') or
+      (LSName = 'shortstring') or (LSName = 'rawbytestring') or
+      (LSName = 'utf8string') or (LSName = 'char') or
+      (LSName = 'widechar') or (LSName = 'ansichar');
+  end;
+
 begin
   if (AModel = nil) or (AModel.Tree.Nodes = nil) or
      not (roWarnings in AModel.ReportOptions) then
@@ -12455,6 +12489,11 @@ begin
         (LK <= High(AModel.RefMap)) and (AModel.RefMap[LK] <> NIL_SYM) and
         (AModel.Symbols[AModel.RefMap[LK]].Kind = skConst) and
         (AModel.Symbols[AModel.RefMap[LK]].TypeNode = NIL_NODE)) then
+      Continue;
+    // A string or a character on the RIGHT too: the operator applies, the
+    // row is not its own but the statement's (`C := C + C`, a string for a
+    // Char), and dcc says no W1058 beside it.
+    if StringSide(AModel.Tree.Nodes[LK].NextSibling) then
       Continue;
     if not AModel.ExprTypeX.TryGetValue(LK, LX) then
     begin
