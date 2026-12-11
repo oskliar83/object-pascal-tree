@@ -11456,6 +11456,7 @@ end.
 == M.dpr(6) E2015 Operator not applicable to this operand type
 
 ; 4.1.1: the operand classes an operator refuses and the code of each (cov2 ops, dcc64 37.0, 2026-12-02).
+
 ### o6_str_beside_nontext rtl
 @@ M.dpr
 program M;
@@ -12491,6 +12492,320 @@ begin
   P := @(S - I);
 end.
 == M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+
+### c2_enum_inc_dec rtl
+@@ M.dpr
+program M;
+type TE = (a, b, c);
+var E: TE;
+begin
+  Inc(E);
+  Dec(E, 2);
+  E := Succ(E);
+end.
+== M.dpr(5) H2077 Value assigned to 'E' never used
+== M.dpr(6) H2077 Value assigned to 'E' never used
+== M.dpr(7) H2077 Value assigned to 'E' never used
+
+### c2_sub_bounds_uint64_neg rtl
+@@ M.dpr
+program M;
+type TD = -1..18446744073709551615;
+begin
+end.
+== M.dpr(2) W1012 Constant expression violates subrange bounds
+
+### c2_sub_inc_overflow rtl
+@@ M.dpr
+program M;
+type TD = 0..9;
+var D: TD;
+begin
+  D := 9;
+  Inc(D);
+end.
+== M.dpr(5) H2077 Value assigned to 'D' never used
+== M.dpr(6) H2077 Value assigned to 'D' never used
+
+### c2_set_in_string rtl
+@@ M.dpr
+program M;
+var S: string; C: Char;
+begin
+  if C in S then ;
+end.
+== M.dpr(4) E2015 Operator not applicable to this operand type
+
+### c2_alias_hint_var rtl
+@@ M.dpr
+program M;
+var V: Integer deprecated;
+begin
+  V := 1;
+end.
+== M.dpr(4) H2077 Value assigned to 'V' never used
+== M.dpr(4) W1000 Symbol 'V' is deprecated
+
+### c3_inline_infer_nil rtl
+@@ M.dpr
+program M;
+begin
+  var P := nil;
+end.
+== M.dpr(3) H2077 Value assigned to 'P' never used
+
+### c3_inline_var_attr rtl
+@@ M.dpr
+program M;
+begin
+  var [Weak] X := TObject.Create;
+end.
+== M.dpr(3) H2077 Value assigned to 'X' never used
+
+### c3_scope_qualified_system_name rtl
+@@ M.dpr
+program M;
+var X: System.Integer;
+begin
+  System.Writeln(X);
+  X := System.Length('abc');
+end.
+== M.dpr(4) W1036 Variable 'X' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'X' never used
+
+### c4_prec_shl_with_mul rtl
+@@ M.dpr
+program M;
+var I, A: Integer;
+begin
+  I := A shl 2 + 1;
+  I := 1 + A shl 2;
+  I := A * 2 shl 1;
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+== M.dpr(4) W1036 Variable 'A' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_prec_caret rtl
+@@ M.dpr
+program M;
+var P: PInteger; I: Integer;
+begin
+  I := P^ + 1;
+  I := -P^;
+  I := P^ * P^;
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+== M.dpr(4) W1036 Variable 'P' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_prec_caret_chain rtl
+@@ M.dpr
+program M;
+type PP = ^PInteger;
+var P: PP; I: Integer;
+begin
+  I := P^^;
+  I := P^^ + 1;
+end.
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(5) W1036 Variable 'P' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_rel_const_decided_hint rtl
+@@ M.dpr
+program M;
+var B: Byte; Z: Boolean;
+begin
+  Z := B > 255; Z := B >= 0; Z := B < 0; Z := B <= 255; Z := B = 300; Z := B <> 300; Z := B < 256;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+== M.dpr(4) W1036 Variable 'B' might not have been initialized
+
+### c4_rel_const_decided_signed rtl
+@@ M.dpr
+program M;
+var S: ShortInt; Z: Boolean;
+begin
+  Z := S > 127; Z := S >= -128; Z := S < -128; Z := S <= 127; Z := S = 200; Z := S > 200;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+== M.dpr(4) W1036 Variable 'S' might not have been initialized
+
+### c4_rel_const_decided_card rtl
+@@ M.dpr
+program M;
+var C: Cardinal; Z: Boolean;
+begin
+  Z := C >= 0; Z := C < 0; Z := C = -1; Z := C > -1;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1021 Comparison always evaluates to False
+== M.dpr(4) W1022 Comparison always evaluates to True
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+== M.dpr(4) W1036 Variable 'C' might not have been initialized
+
+### c4_ptr_deref_record_ptr rtl
+@@ M.dpr
+program M;
+type PR = ^R; R = record X: Integer; end;
+var P: PR; I: Integer;
+begin
+  I := P^.X;
+  I := P.X;
+  P^.X := 1;
+  P.X := 1;
+end.
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(5) W1036 Variable 'P' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'I' never used
+
+### c4_ptr_int64_cast rtl
+@@ M.dpr
+program M;
+var P: Pointer; L: Int64; U: UInt64; C: Cardinal;
+begin
+  L := Int64(P); U := UInt64(P); C := Cardinal(P); P := Pointer(L); P := Pointer(C);
+end.
+== M.dpr(4) H2077 Value assigned to 'C' never used
+== M.dpr(4) H2077 Value assigned to 'L' never used
+== M.dpr(4) H2077 Value assigned to 'P' never used
+== M.dpr(4) H2077 Value assigned to 'U' never used
+== M.dpr(4) W1036 Variable 'P' might not have been initialized
+
+### c4_cast_chain_index rtl
+@@ M.dpr
+program M;
+var P: Pointer; I: Integer;
+begin
+  I := PInteger(P)^;
+  I := PIntegerArray(P)^[1];
+end.
+== M.dpr(4) H2077 Value assigned to 'I' never used
+== M.dpr(4) W1036 Variable 'P' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'I' never used
+
+### c3_inline_infer_arith rtl
+@@ M.dpr
+program M;
+var A: Byte; B: Word; C: Integer; D: Cardinal; E: Int64;
+begin
+  var X1 := A + A;
+  var X2 := A + B;
+  var X3 := C + D;
+  var X4 := D + D;
+  var X5 := E + D;
+  X1 := 300;
+  X3 := 5000000000;
+  Writeln(X1, X2, X3, X4, X5);
+end.
+== M.dpr(4) H2077 Value assigned to 'X1' never used
+== M.dpr(4) W1036 Variable 'A' might not have been initialized
+== M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'X3' never used
+== M.dpr(6) W1024 Combining signed and unsigned types - widened both operands
+== M.dpr(6) W1036 Variable 'C' might not have been initialized
+== M.dpr(6) W1036 Variable 'D' might not have been initialized
+== M.dpr(8) W1036 Variable 'E' might not have been initialized
+
+### c4_arith_string_plus_int rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer;
+begin
+  S := S + I;
+end.
+== M.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+== M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_arith_char_plus_int rtl
+@@ M.dpr
+program M;
+var C: Char; I: Integer;
+begin
+  C := C + 1;
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_rel_int_char rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Char; X: Boolean;
+begin
+  X := I = C;
+  X := C = 65;
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(5) E2008 Incompatible types
+== M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_rel_variant rtl
+@@ M.dpr
+program M;
+var V: Variant; Z: Boolean;
+begin
+  Z := V = 1; Z := V = 'a'; Z := V < 2.5; Z := V = nil; Z := V = V;
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(4) W1058 Implicit string cast with potential data loss from 'Variant' to 'ShortString'
+
+### c4_rel_sign_mismatch rtl
+@@ M.dpr
+program M;
+var I: Integer; C: Cardinal; Z: Boolean;
+begin
+  Z := I < C; Z := I = C; Z := C > I;
+end.
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1023 Comparing signed and unsigned types - widened both operands
+== M.dpr(4) W1036 Variable 'C' might not have been initialized
+== M.dpr(4) W1036 Variable 'I' might not have been initialized
+
+### c4_str_concat_dynarray_char rtl
+@@ M.dpr
+program M;
+var S: string; A: array of Char;
+begin
+  S := S + A;
+end.
+== M.dpr(4) E2010 Incompatible types: 'string' and 'array of Char'
+== M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_ptr_nil_compare rtl
+@@ M.dpr
+program M;
+var I: Integer; D: Double; C: Char; B: Boolean;
+begin
+  B := I = nil; B := D = nil; B := C = nil;
+end.
+== M.dpr(4) E2008 Incompatible types
+== M.dpr(4) E2015 Operator not applicable to this operand type
+== M.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### c4_bit_mixed_widths rtl
+@@ M.dpr
+program M;
+var A: Byte; B: Word; C: Cardinal; I: Integer; L: Int64; U: UInt64;
+begin
+  I := A and B; I := A or I; C := C and I; L := C and L; U := U and L; L := I xor C;
+  A := A and 255; A := A and 256; A := A or $FFFF;
+end.
+== M.dpr(4) H2077 Value assigned to 'L' never used
+== M.dpr(4) H2077 Value assigned to 'U' never used
+== M.dpr(4) W1024 Combining signed and unsigned types - widened both operands
+== M.dpr(4) W1036 Variable 'A' might not have been initialized
+== M.dpr(4) W1036 Variable 'B' might not have been initialized
+== M.dpr(4) W1036 Variable 'C' might not have been initialized
+== M.dpr(4) W1036 Variable 'L' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'A' never used
 
 ### c2_real_succ rtl
 @@ M.dpr

@@ -6965,6 +6965,15 @@ begin
 end.
 == p04_dispose2_rec.dpr(13) E2019 Object type required
 
+### p07g_file_syntax
+@@ p07g_file_syntax.dpr
+program p07g_file_syntax;
+type T = file[0..1] of Byte;
+begin
+end.
+== p07g_file_syntax.dpr(2) E2029 ';' expected but '[' found
+== p07g_file_syntax.dpr(2) E2029 '=' expected but ';' found
+
 ### p01_typed_66
 @@ p01_typed_66.dpr
 program p01_typed_66;

@@ -504,7 +504,9 @@ type
     // a unit). Read through AssertionsAt / OptimizationAt, by the flow
     // analysis alone (hints and warnings on). Bit 2 is complete Boolean
     // evaluation ($B, off at the start), read through BoolEvalAt by the
-    // inline hints.
+    // inline hints; bits 3 and 4 range and overflow checking ($R, $Q, off
+    // at the start), read through RangeChecksAt / OverflowChecksAt where a
+    // statement changes a variable in place (spec 5.8.3).
     FlowEvents: TArray<TPasStateEvent>;
     // {$APPTYPE} directives taken, ascending by VisIndex - see
     // TPasAppTypeEvent. Retained across DemoteText (it is not text).
@@ -577,6 +579,11 @@ type
     // An `and` / `or` reads it at the token after its operands (H2445's
     // row line, spec 6.4.1).
     function BoolEvalAt(AVisIndex: Integer): Boolean;
+    // Are range checks ($R+) / overflow checks ($Q+) on at visible token
+    // AVisIndex? A statement that changes a variable in place reads them at
+    // its own first token (spec 5.8.3).
+    function RangeChecksAt(AVisIndex: Integer): Boolean;
+    function OverflowChecksAt(AVisIndex: Integer): Boolean;
     // The last {$APPTYPE} taken before visible position AVisIndex: False
     // when there is none, else AConsole says which.
     function AppTypeBefore(AVisIndex: Integer; out AConsole: Boolean): Boolean;
@@ -1268,6 +1275,16 @@ end;
 function TPasPreprocessed.BoolEvalAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(FlowEvents, AVisIndex, 3) and 4 <> 0;   // {$B+}
+end;
+
+function TPasPreprocessed.RangeChecksAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 8 <> 0;   // {$R+}
+end;
+
+function TPasPreprocessed.OverflowChecksAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(FlowEvents, AVisIndex, 3) and 16 <> 0;  // {$Q+}
 end;
 
 function TPasPreprocessed.WarnSeqAt(AVisIndex: Integer): Integer;
@@ -2000,7 +2017,8 @@ begin
   if FSemaSwitches <> PAS_SEMA_SWITCH_DEFAULT then
     Journal(FSwitchEvents, FSemaSwitches);
   FFlowSwitches := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
-    (Ord(FOpt.Switches['B']) shl 2);
+    (Ord(FOpt.Switches['B']) shl 2) or (Ord(FOpt.Switches['R']) shl 3) or
+    (Ord(FOpt.Switches['Q']) shl 4);
   if FFlowSwitches <> 3 then
     Journal(FFlowEvents, FFlowSwitches);
   FLiveAsm := False;
@@ -2754,7 +2772,8 @@ begin
     Journal(FSwitchEvents, LMask);
   end;
   LMask := Ord(FOpt.Switches['C']) or (Ord(FOpt.Switches['O']) shl 1) or
-    (Ord(FOpt.Switches['B']) shl 2);
+    (Ord(FOpt.Switches['B']) shl 2) or (Ord(FOpt.Switches['R']) shl 3) or
+    (Ord(FOpt.Switches['Q']) shl 4);
   if LMask <> FFlowSwitches then
   begin
     FFlowSwitches := LMask;

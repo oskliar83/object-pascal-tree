@@ -4193,6 +4193,118 @@ begin
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
 
+### s16_pchar_58
+@@ s16_pchar_58.dpr
+program s16_pchar_58;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := Length(P);
+end.
+== s16_pchar_58.dpr(5) W1036 Variable 'P' might not have been initialized
+
+### s16_pchar_61
+@@ s16_pchar_61.dpr
+program s16_pchar_61;
+var P: PChar; PA: PAnsiChar; PW: PWideChar; S: string; AN: AnsiString; A: array[0..9] of Char; AA: array[0..9] of AnsiChar;
+  I: Integer; C: Char; PB: PByte;
+begin
+  I := Length(PA);
+end.
+== s16_pchar_61.dpr(5) W1036 Variable 'PA' might not have been initialized
+
+### s24_str_fn_25
+@@ s24_str_fn_25.dpr
+program s24_str_fn_25;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := Length(C);
+end.
+== s24_str_fn_25.dpr(5) W1036 Variable 'C' might not have been initialized
+
+### s13_chars_41
+@@ s13_chars_41.dpr
+program s13_chars_41;
+var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
+begin
+  C := C + 1;
+end.
+== s13_chars_41.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+== s13_chars_41.dpr(4) E2008 Incompatible types
+
+### s15_str_ops_04
+@@ s15_str_ops_04.dpr
+program s15_str_ops_04;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  S := S + I;
+end.
+== s15_str_ops_04.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+== s15_str_ops_04.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s15_str_ops_20
+@@ s15_str_ops_20.dpr
+program s15_str_ops_20;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  I := S + 1;
+end.
+== s15_str_ops_20.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+== s15_str_ops_20.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s15_str_ops_21
+@@ s15_str_ops_21.dpr
+program s15_str_ops_21;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S = 1;
+end.
+== s15_str_ops_21.dpr(4) E2010 Incompatible types: 'string' and 'Integer'
+== s15_str_ops_21.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s15_str_ops_22
+@@ s15_str_ops_22.dpr
+program s15_str_ops_22;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S = nil;
+end.
+== s15_str_ops_22.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+== s15_str_ops_22.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s15_str_ops_23
+@@ s15_str_ops_23.dpr
+program s15_str_ops_23;
+var S, T: string; I: Integer; C: Char; B: Boolean;
+begin
+  B := S <> nil;
+end.
+== s15_str_ops_23.dpr(4) E2010 Incompatible types: 'string' and 'Pointer'
+== s15_str_ops_23.dpr(4) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s23_strcmp_misc_08
+@@ s23_strcmp_misc_08.dpr
+program s23_strcmp_misc_08;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := S > nil;
+end.
+== s23_strcmp_misc_08.dpr(5) E2010 Incompatible types: 'string' and 'Pointer'
+== s23_strcmp_misc_08.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s23_strcmp_misc_09
+@@ s23_strcmp_misc_09.dpr
+program s23_strcmp_misc_09;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  B := W = nil;
+end.
+== s23_strcmp_misc_09.dpr(5) E2010 Incompatible types: 'WideString' and 'Pointer'
+== s23_strcmp_misc_09.dpr(5) W1058 Implicit string cast with potential data loss from 'WideString' to 'ShortString'
+
 ### s13_chars_32
 @@ s13_chars_32.dpr
 program s13_chars_32;
