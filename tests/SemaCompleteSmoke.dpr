@@ -16,6 +16,7 @@ uses
   System.IOUtils,
   System.Math,
   System.StrUtils,
+  System.Generics.Collections,
   PasTree.Types in '..\source\PasTree.Types.pas',
   PasTree.Lexer in '..\source\PasTree.Lexer.pas',
   PasTree.SourceManager in '..\source\PasTree.SourceManager.pas',
@@ -1088,6 +1089,9 @@ const
     '  TBag = class function GetEnumerator: TBagEnum; end;'#10 +
     // A helper of an ordinal type with GetEnumerator: dcc 37 still rejects
     // `for X in S` (E2430).
+    // A literal integer's helper is its value-sized type's (3.2.1).
+    '  TSiH = record helper for ShortInt function SiTwice: ShortInt; end;'#10 +
+    '  TSmH = record helper for SmallInt function SmTwice: SmallInt; end;'#10 +
     '  TShapeH = record helper for TShape2'#10 +
     '    function GetEnumerator: TBagEnum;'#10 +
     '  end;'#10 +
@@ -1458,6 +1462,57 @@ begin
     procedure
     begin
       Writeln('    ctx=', Ord(GCtx), ':', LWhy);
+    end);
+end;
+
+function ShortIntLit(const AText, AWant: string): TPair<string, string>;
+begin
+  Result := TPair<string, string>.Create(AText, AWant);
+end;
+
+{ A list made of exactly these rows (pastree-lsp audit 2026-12-11): every
+  declared name listed is one of ANames, every keyword one of AWords, and
+  each of both is listed (comma lists; AWords '*' leaves keywords alone). }
+procedure ListIs(const ATitle, ANames, AWords: string);
+var
+  LOk: Boolean;
+  LWhy: string;
+
+  function InList(const AName, AList: string): Boolean;
+  begin
+    Result := False;
+    for var LW in AList.Split([',']) do
+      if SameText(LW, AName) then
+        Exit(True);
+  end;
+
+begin
+  LOk := GHit;
+  LWhy := '';
+  for var LIt in GItems do
+    if LIt.Bucket = cbKeyword then
+    begin
+      if (AWords <> '*') and not InList(LIt.Name, AWords) then
+      begin
+        LOk := False;
+        LWhy := LWhy + ' keyword ' + LIt.Name;
+      end;
+    end
+    else if not InList(LIt.Name, ANames) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' name ' + LIt.Name;
+    end;
+  for var LW in (ANames + ',' + AWords).Split([',']) do
+    if (LW <> '') and (LW <> '*') and not Has(LW) then
+    begin
+      LOk := False;
+      LWhy := LWhy + ' missing ' + LW;
+    end;
+  GCounter.Ok(Format('list: %s', [ATitle]), LOk,
+    procedure
+    begin
+      Writeln('    ctx=', Ord(GCtx), ' rows=', Length(GItems), ':', LWhy);
     end);
 end;
 
@@ -1925,8 +1980,20 @@ begin
     '|'#10 +
     'implementation'#10 +
     'end.'#10);
-  GCounter.Ok('interface: uses imports visible', Has('ExtProc'));
-  GCounter.Ok('interface: declaration keywords', Has('type'));
+  // (A declaration's start lists keywords alone since the pastree-lsp audit
+  // 2026-12-11: the imports are checked at a type.)
+  ProjCase(
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses exta;'#10 +
+    'var V: |'#10 +
+    'implementation'#10 +
+    'end.'#10);
+  GCounter.Ok('interface: uses imports visible', Has('TBase'));
+  ProjCase('unit mainu;'#10'interface'#10'uses exta;'#10'|'#10 +
+    'implementation'#10'end.'#10);
+  GCounter.Ok('interface: declaration keywords', Has('type') and
+    not Has('ExtProc'));
 
   // --- type position --------------------------------------------------------
   ProjCase(PROJ_HEAD + '  var X: |'#10 + PROJ_TAIL);
@@ -2831,6 +2898,10 @@ begin
   CfCase('LIST', '  Self.Get.|', 'Free', '');
   CfCase('LIST', '  Get.|', 'Free', '');
   CfCase('BOX', '  V.|', 'BaseVirt', 'BaseProt');
+  // Members L4: a type parameter names its constraint's class side (dcc 37:
+  // an instance field through T E2096, an instance method E2076).
+  CfCase('BOX', '  T.|', 'KC', 'BaseVirt');
+  CfCase('BOX', '  T.|', 'TNest', 'BaseF');
   CfCase('U', '  V.|', '', 'Free');
   // ... and through a member of a generic ancestor of the same unit, its
   // frame applied (0.107.0 re-probe: `Self.First.` in TObjectList<T>).
@@ -2861,9 +2932,10 @@ begin
   // 6. A member's start in a class declaration: keywords, no names.
   CfCase('DECL', '    |', 'procedure', 'TCfBase');
   CfCase('DECL', '    pro|', 'property', 'Probe');
-  // ... but after `procedure` an interface may stand (`procedure IFoo.M =
-  // DoM;`, 14.2.2).
-  CfCase('DECL', '    procedure |', 'TCfBase', '');
+  // ... and after `procedure` a new method's name: no class (pastree-lsp
+  // audit 2026-12-11) - an interface of the class's own heritage list only
+  // (`procedure IFoo.M = DoM;`, 14.2.2), which TUseGen has none of.
+  CfCase('DECL', '    procedure |', '', 'TCfBase');
   // A later type of the same section: a class reference's target only.
   CfCase('TSEC', '  TLaterRef = class of |;', 'TOwnFoo', '');
   CfCase('TSEC', '  TRecX = record X: |; end;', 'TCfBase', 'TOwnFoo');
@@ -4791,6 +4863,168 @@ begin
   // mini-project has not - LspClientSmoke checks them).
   FitCase('A := | (a narrower target)', ConvSrc('A := |;'), 'A', cmExact);
   FitCase('A := | (a descendant)', ConvSrc('A := |;'), 'D', cmCompatible);
+  // ======== pastree-lsp audit 2026-12-11 =================================
+  // Contexts L1: where a NEW name is declared no declared name is listed -
+  // only the keywords that may stand there instead.
+  ProjCase(EXP_HEAD_A + 'var'#10'  GOld: Integer;'#10'  GN|'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a global variable''s name', '', 'type,var,const,procedure,' +
+    'function,implementation,resourcestring,threadvar,exports');
+  ProjCase(EXP_HEAD_A + 'const'#10'  C1 = 1;'#10'  CN|'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('a constant''s name', '', '*');
+  ProjCase(EXP_HEAD_A + '  TN|'#10'implementation'#10'end.'#10);
+  ListIs('a type''s name', '', '*');
+  ProjCase(EXP_HEAD_A + 'procedure PN|'#10'implementation'#10'end.'#10);
+  ListIs('a routine''s name in the interface', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(|'#10'implementation'#10'end.'#10);
+  ListIs('a first parameter''s name', '', 'const,var,out');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(A: Integer; |'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('a next parameter''s name', '', 'const,var,out');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(const |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after const', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(out |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after out', '', '');
+  ProjCase(EXP_HEAD_A + 'procedure PNew(A, |'#10'implementation'#10'end.'#10);
+  ListIs('a parameter''s name after a comma', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew = (enA, en|'#10'implementation'#10'end.'#10);
+  ListIs('an enumeration value''s name', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew<TA, |'#10'implementation'#10'end.'#10);
+  ListIs('a type parameter''s name', '', '');
+  ProjCase(EXP_HEAD_A + '  TNew<TA: class, |> = class end;'#10'implementation'#10 +
+    'end.'#10);
+  KwCheck('a constraint after a comma is no name', 'record,constructor', '');
+  ProjCase(EXP_HEAD_A + '  TNew = class'#10'    property PN|'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a property''s name', '', '');
+  // ... but an ancestor's property may be redeclared (`property P;`).
+  ProjCase(EXP_HEAD_A + '  TOwnA = class'#10'  private'#10'    FV: Integer;'#10 +
+    '  public'#10'    property PA: Integer read FV;'#10'  end;'#10 +
+    '  TNew = class(TOwnA)'#10'  published'#10'    property |'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a property''s name redeclaring an ancestor''s', 'PA', '');
+  ProjCase(EXP_HEAD_A + '  TNew = class'#10'    procedure |'#10'  end;'#10 +
+    'implementation'#10'end.'#10);
+  ListIs('a method''s name in a class body', '', '');
+  ProjCase(EXP_HEAD_A + '  IOwnA = interface procedure M; end;'#10 +
+    '  IOwnB = interface procedure N; end;'#10 +
+    '  TNew = class(TInterfacedObject, IOwnA)'#10'    procedure |'#10 +
+    '  end;'#10'implementation'#10'end.'#10);
+  ListIs('a method resolution clause''s interface', 'IOwnA', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var'#10 +
+    '  LA: Integer;'#10'  LN|'#10'begin'#10'end;'#10'end.'#10);
+  ListIs('a local variable''s name', '', '*');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var'#10 +
+    '  LA, |'#10'begin'#10'end;'#10'end.'#10);
+  ListIs('a name list''s next name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  for var LN|'#10'end;'#10'end.'#10);
+  ListIs('a for loop''s inline variable', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  var LN|'#10'end;'#10'end.'#10);
+  ListIs('an inline variable''s name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10 +
+    '  const |'#10'end;'#10'end.'#10);
+  ListIs('an inline constant''s name', '', '');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'label |'#10'end.'#10);
+  ListIs('a label''s name', '', '');
+  // `procedure |` at the implementation's level may qualify a method: the
+  // unit's own classes and records, nothing else.
+  ProjCase(EXP_HEAD_A + '  TOwnC = class procedure M; end;'#10 +
+    '  TOwnR = record X: Integer; end;'#10'  IOwn = interface end;'#10 +
+    'var'#10'  GOwn: Integer;'#10'implementation'#10'procedure |'#10'end.'#10);
+  ListIs('a routine''s name in the implementation', 'TOwnC,TOwnR', '');
+  // ... and the interface's or a `forward`'s routine no heading completes
+  // yet (6.1.2) - a completed one again is E2004.
+  ProjCase(EXP_HEAD_A + 'procedure PDone;'#10'procedure PTodo;'#10 +
+    'function FTodo: Integer;'#10'implementation'#10 +
+    'procedure PDone;'#10'begin'#10'end;'#10'procedure PFwd; forward;'#10 +
+    'procedure PImpl;'#10'begin'#10'end;'#10'procedure |'#10'end.'#10);
+  ListIs('a routine''s name implementing a declaration', 'PTodo,FTodo,PFwd', '');
+  // A declaration part lists keywords alone (contexts L5): the interface
+  // section no begin / initialization / label / end, `uses` only after
+  // `interface`; the implementation no second `implementation`.
+  ProjCase(EXP_HEAD_A + 'var'#10'  GOwn: Integer;'#10'|'#10'implementation'#10 +
+    'end.'#10);
+  ListIs('the interface section', '', 'type,var,const,procedure,function,' +
+    'implementation,resourcestring,threadvar,exports');
+  ProjCase('unit mainu;'#10'interface'#10'|'#10'implementation'#10'end.'#10);
+  KwCheck('uses right after interface', 'uses', 'begin');
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10'end;'#10 +
+    '|'#10'end.'#10);
+  ListIs('the implementation section', '', 'type,var,const,procedure,' +
+    'function,constructor,destructor,initialization,finalization,end,' +
+    'begin,resourcestring,threadvar,label,class,exports');
+  // `procedure Bad(;` is a broken heading, not an empty parameter: the list
+  // stays error-tolerant.
+  ProjCase(EXP_HEAD_A + 'procedure Bad(;'#10'|'#10'implementation'#10'end.'#10);
+  GCounter.Ok('a broken heading keeps the scope', Has('TLocalEnum'));
+  // Members L1 / L9, contexts L7: right at a number's end nothing is
+  // written but more of it; `5.` is a member of the integer 5, which dcc
+  // types by value (3.2.1: 5 a ShortInt, 300 and -200 SmallInts) - its
+  // helper binds, nothing in scope is listed.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var I: Integer;'#10 +
+    'begin'#10'  I := 12|'#10'end;'#10'end.'#10);
+  GCounter.Ok('nothing at a number''s end', Length(GItems) = 0);
+  for var LNum in [ShortIntLit('5.|', 'SiTwice'), ShortIntLit('(5).|', 'SiTwice'),
+    ShortIntLit('(300).|', 'SmTwice'), ShortIntLit('(-200).|', 'SmTwice'),
+    ShortIntLit('(40000).|', '')] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10 +
+      'procedure P;'#10'var I: Integer;'#10'begin'#10'  I := ' + LNum.Key +
+      #10'end;'#10'end.'#10);
+    ListIs(LNum.Key + ' takes its value-sized helper', LNum.Value, '');
+  end;
+  // Contexts L3, members L5: a class method sees no instance member (dcc
+  // E2124 / E2076 / E2233), a static one no constructor (E2382) and no Self
+  // (E2003).
+  for var LBody in ['class procedure TCm.CM;', 'class procedure TCm.SM;'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TCm = class'#10'    FInst: Integer;'#10 +
+      '    class var CV: Integer;'#10'    procedure IM;'#10 +
+      '    class procedure CM;'#10'    class procedure SM; static;'#10 +
+      '    constructor Create;'#10'  end;'#10'implementation'#10 +
+      LBody + #10'begin'#10'  |'#10'end;'#10'end.'#10);
+    GCounter.Ok(LBody + ' lists the class side',
+      Has('CV') and Has('CM') and not Has('FInst') and not Has('IM') and
+      (Has('Create') = (LBody = 'class procedure TCm.CM;')));
+  end;
+  ProjCase(EXP_HEAD_A + '  TCm = class'#10'    FInst: Integer;'#10 +
+    '    class var CV: Integer;'#10'    class procedure SM; static;'#10 +
+    '  end;'#10'implementation'#10'class procedure TCm.SM;'#10'begin'#10 +
+    '  Self.|'#10'end;'#10'end.'#10);
+  GCounter.Ok('Self. in a static method lists nothing', Length(GItems) = 0);
+  // Members L2: an ancestor's strict protected member is reached through an
+  // expression of exactly the caret's class, never through the ancestor's
+  // (E2362) - in its own unit too.
+  for var LDot in ['B.|', 'Self.|'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TSb = class'#10'  strict protected'#10 +
+      '    FSp: Integer;'#10'  public'#10'    FPub: Integer;'#10'  end;'#10 +
+      '  TSd = class(TSb)'#10'    procedure M(B: TSb);'#10'  end;'#10 +
+      'implementation'#10'procedure TSd.M(B: TSb);'#10'begin'#10'  ' + LDot +
+      #10'end;'#10'end.'#10);
+    GCounter.Ok('strict protected through ' + LDot,
+      Has('FPub') and (Has('FSp') = (LDot = 'Self.|')));
+  end;
+  // Members L3: an enumeration value is no member of a value (E2003 /
+  // E2018), only of the type.
+  for var LDot in ['E.|', 'leOne.|', 'TLocalEnum.|'] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+      'var E: TLocalEnum;'#10'begin'#10'  ' + LDot + #10'end;'#10'end.'#10);
+    GCounter.Ok('enumeration values after ' + LDot,
+      Has('leTwo') = (LDot = 'TLocalEnum.|'));
+  end;
+  // Members L4: a type parameter names its constraint's class side (E2076
+  // for an instance method through T).
+  // Contexts L12: a constraint never names its own parameter (E2510), an
+  // earlier one it may.
+  ProjCase(EXP_HEAD_A + '  TNew<TA: class; TB: |> = class end;'#10 +
+    'implementation'#10'end.'#10);
+  GCounter.Ok('a constraint names an earlier parameter, not its own',
+    Has('TA') and not Has('TB'));
   GComp.Free;
   GComp := nil;
   GProj.Free;
