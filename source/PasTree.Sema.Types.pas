@@ -6326,26 +6326,75 @@ const
     High(Word), High(Integer), High(Cardinal), High(Int64));
   CAns: array[0..6] of TSemaOpAnswer = (oaShortInt, oaByte, oaSmallInt,
     oaWord, oaInteger, oaCardinal, oaInt64);
-  CRank: array[0..6] of Integer = (1, 1, 2, 2, 3, 3, 4);
-  CUns: array[0..6] of Boolean = (False, True, False, True, False, True,
-    False);
 var
-  LRL, LRR, LIdx: Integer;
-  LLU, LRU: Boolean;
-  LLo, LHi: Int64;
+  LIdx: Integer;
+  LLo, LHi, LLo2, LHi2: Int64;
 
-  procedure Cover(ARank: Integer; AUns: Boolean);
+  // The range branch AF stands for; False for one only a UInt64 holds.
+  // A variable or a typed constant (`Byte(1)`, Rank 1 or 2) has its type's
+  // range; an untyped constant - a literal, a folded operator, a true
+  // constant typed by its value - the range of the type its VALUE takes:
+  // a negative one the narrowest signed type's, a non-negative one
+  // `0..High` of the narrowest signed type holding it, or the unsigned
+  // type between (128..255 Byte, 32768..65535 Word).
+  function BranchRange(const AF: TSemaOpFacts; out ALo, AHi: Int64): Boolean;
   var
-    LI: Integer;
+    LV: Int64;
   begin
-    for LI := 0 to 6 do
-      if (CRank[LI] = ARank) and (CUns[LI] = AUns) then
+    Result := True;
+    if AF.IntConst and not (AF.Rank in [1, 2]) then
+    begin
+      LV := AF.IntValue;
+      if AF.Unsigned and (AF.Rank = 4) and (LV < 0) then
+        Exit(False);   // past High(Int64): a UInt64 value
+      if LV < 0 then
       begin
-        if CLo[LI] < LLo then
-          LLo := CLo[LI];
-        if CHi[LI] > LHi then
-          LHi := CHi[LI];
+        AHi := High(ShortInt);
+        if LV >= Low(ShortInt) then
+          ALo := Low(ShortInt)
+        else if LV >= Low(SmallInt) then
+        begin
+          ALo := Low(SmallInt);
+          AHi := High(SmallInt);
+        end
+        else if LV >= Low(Integer) then
+        begin
+          ALo := Low(Integer);
+          AHi := High(Integer);
+        end
+        else
+        begin
+          ALo := Low(Int64);
+          AHi := High(Int64);
+        end;
+        Exit;
       end;
+      ALo := 0;
+      if LV <= High(ShortInt) then
+        AHi := High(ShortInt)
+      else if LV <= High(Byte) then
+        AHi := High(Byte)
+      else if LV <= High(SmallInt) then
+        AHi := High(SmallInt)
+      else if LV <= High(Word) then
+        AHi := High(Word)
+      else if LV <= High(Integer) then
+        AHi := High(Integer)
+      else if LV <= High(Cardinal) then
+        AHi := High(Cardinal)
+      else
+        AHi := High(Int64);
+      Exit;
+    end;
+    case AF.Rank of
+      1: if AF.Unsigned then LIdx := 1 else LIdx := 0;
+      2: if AF.Unsigned then LIdx := 3 else LIdx := 2;
+      4: if AF.Unsigned then Exit(False) else LIdx := 6;
+    else
+      if AF.Unsigned then LIdx := 5 else LIdx := 4;   // rankless: Integer
+    end;
+    ALo := CLo[LIdx];
+    AHi := CHi[LIdx];
   end;
 
 begin
@@ -6366,14 +6415,17 @@ begin
   end;
   if (AL.Cat = tcInteger) and (AR.Cat = tcInteger) then
   begin
-    OpShape(AL, AR, LRL, LLU);
-    OpShape(AR, AL, LRR, LRU);
-    if ((LRL = 4) and LLU) or ((LRR = 4) and LRU) then
+    // The branches meet in the narrowest type holding both ranges
+    // (BranchRange): `if B then 1 else 2` is a ShortInt (0..127), `200 else
+    // 2` a Byte, `-1 else 200` a SmallInt, `1 else 300` a SmallInt
+    // (0..32767), `40000 else 0` a Word, `W else -1` an Integer, `C else
+    // -1` an Int64 (5.4.1; dcc32 / dcc64 37.0, 2026-12-11).
+    if not BranchRange(AL, LLo, LHi) or not BranchRange(AR, LLo2, LHi2) then
       Exit(oaUInt64);
-    LLo := 0;
-    LHi := 0;
-    Cover(LRL, LLU);
-    Cover(LRR, LRU);
+    if LLo2 < LLo then
+      LLo := LLo2;
+    if LHi2 > LHi then
+      LHi := LHi2;
     for LIdx := 0 to 6 do
       if (CLo[LIdx] <= LLo) and (CHi[LIdx] >= LHi) then
         Exit(CAns[LIdx]);
@@ -9037,6 +9089,17 @@ begin
     Exit(WeakAliasEnd(LE));
   if (LT = NIL_SYM) or (LE = NIL_SYM) then
     Exit;
+  // An untyped integer constant is read by its value's range even beside a
+  // branch of the same type: `if B then 1 else 2` is a ShortInt
+  // (InlineIfAnswer; 5.4.1).
+  if (CatOf(LT) = tcInteger) and (CatOf(LE) = tcInteger) then
+  begin
+    var LFT := OpFacts(LT, LThen);
+    var LFE := OpFacts(LE, LElse);
+    if (LFT.IntConst and not (LFT.Rank in [1, 2])) or
+       (LFE.IntConst and not (LFE.Rank in [1, 2])) then
+      Exit(OpSym(InlineIfAnswer(LFT, LFE, False, FIs64), LT, LE, False));
+  end;
   LSame := WeakAliasEnd(LT) = WeakAliasEnd(LE);
   if LSame then
     Exit(WeakAliasEnd(LT));
