@@ -360,6 +360,33 @@ const
     '  Arr: TArr;'#10 +
     '  PB: PBase;'#10 +
     'begin'#10;
+  MIX_HEAD =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'implementation'#10 +
+    'function Mix(A: Integer): string; overload; begin end;'#10 +
+    'function Mix(A, B: Integer): string; overload; begin end;'#10 +
+    'function Mix(A: Integer; const B: string): string; overload; begin end;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; overload; begin end;'#10 +
+    'function Mix(A: Double; B: Boolean): string; overload; begin end;'#10 +
+    'procedure P;'#10 +
+    'var S: string; I: Integer;'#10 +
+    'begin'#10;
+  MIXI_HEAD =                       // the overloads in the interface
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'function Mix(A: Integer): string; overload;'#10 +
+    'function Mix(A, B: Integer): string; overload;'#10 +
+    'function Mix(A: Integer; const B: string): string; overload;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; overload;'#10 +
+    'implementation'#10 +
+    'function Mix(A: Integer): string; begin end;'#10 +
+    'function Mix(A, B: Integer): string; begin end;'#10 +
+    'function Mix(A: Integer; const B: string): string; begin end;'#10 +
+    'function Mix(const A: string; B: Integer; C: Double): string; begin end;'#10 +
+    'procedure P;'#10 +
+    'var S: string; I: Integer;'#10 +
+    'begin'#10;
   PROJ_TAIL =
     'end;'#10 +
     'end.'#10;
@@ -2344,6 +2371,42 @@ begin
   CallCase(PROJ_HEAD + '  B.Over(Integer(|'#10 + PROJ_TAIL);
   GCounter.Ok('a cast steps out to the call',
     GHit and (TargetsNamed('Over') = 2));
+
+  // The active overload (TPasCallInfo.ActiveTarget, 0.255.20): what the
+  // call binds to over its arguments, or for a call still being typed the
+  // overload the arguments so far fit best - not the first one with enough
+  // parameters (6.3.1).
+  CallCase(MIX_HEAD + '  S := Mix(1, ''two|'');'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, a complete call: the analysis''s choice',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIX_HEAD + '  S := Mix(''s'', |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
+  CallCase(MIX_HEAD + '  S := Mix(1.5, |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: a real first',
+    GHit and (GCall.ActiveTarget = 4));
+  CallCase(MIX_HEAD + '  S := Mix(I, S|'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, typed: variables Integer, string',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIX_HEAD + '  S := Mix(|'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, no argument yet: the first',
+    GHit and (GCall.ActiveTarget = 0));
+  // Closed, but the caret's argument not written yet: not the analysis's
+  // choice over `Mix('s', )`.
+  CallCase(MIX_HEAD + '  S := Mix(''s'', |);'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, closed, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
+  CallCase(MIX_HEAD + '  S := Mix(1.5, |);'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, closed, typed: a real first',
+    GHit and (GCall.ActiveTarget = 4));
+  // Declared in the interface, bodies below: the binding and the targets
+  // are the same identities.
+  CallCase(MIXI_HEAD + '  Writeln(Mix(I, |''two''));'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, interface set, a closed call',
+    GHit and (GCall.ActiveTarget = 2));
+  CallCase(MIXI_HEAD + '  S := Mix(''s'', |'#10 + PROJ_TAIL);
+  GCounter.Ok('ActiveTarget, interface set, typed: a string first',
+    GHit and (GCall.ActiveTarget = 3));
 
   // A helper method on an UNTYPED constant or a literal. The constant has no
   // type node, so the overlay typed it as nothing and `CStr.Substring(` had no

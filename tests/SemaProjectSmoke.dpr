@@ -14306,6 +14306,87 @@ begin
   end;
 end;
 
+{ An overloaded name as a procedural VALUE binds by the target's signature
+  (6.3.3; dcc32 37.0, 2026-12-11 - each overload returned its own number and
+  the exe printed which ran): `LI := Pick` / `LS := Pick` for a plain and a
+  `reference to` target and a procedural parameter (`TakeS(Pick)`), the
+  overload whose signature meets it, also `MS := C.M` for an `of object`
+  target, across the
+  uses (PvA declares a set, the program one more); `LI := @Take` takes the
+  first declared (`@` is an untyped Pointer; over a set spanning units it
+  is E2607). Each overload's result type
+  names it: p1:tri is Pick(Integer), p1:trs Pick(string) (PvA's), p1:trc
+  the program's Pick(Char) and Take(Char), whose Take(Integer) shows p1 (a
+  result type of another unit is not named). }
+procedure TestProcTargetOverloads;
+var
+  LDir: string;
+begin
+  LDir := FreshDir('pastree_sema_procovl');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10 +
+    'type TObject = class constructor Create; end;'#10 +
+    'implementation'#10'constructor TObject.Create; begin end;'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'PvA.pas'),
+    'unit PvA;'#10'interface'#10'type'#10 +
+    '  TRI = record I: Integer; end;'#10 +
+    '  TRS = record S: Integer; end;'#10 +
+    'function Pick(A: Integer): TRI; overload;'#10 +
+    'function Pick(const A: string): TRS; overload;'#10 +
+    'implementation'#10 +
+    'function Pick(A: Integer): TRI; begin end;'#10 +
+    'function Pick(const A: string): TRS; begin end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'PvP.dpr'),
+    'program PvP;'#10'uses PvA;'#10'type'#10 +
+    '  TRC = record C: Integer; end;'#10 +
+    '  TIntFunc = function(A: Integer): TRI;'#10 +
+    '  TStrFunc = function(const A: string): TRS;'#10 +
+    '  TStrRef = reference to function(const A: string): TRS;'#10 +
+    '  TRD = record D: Integer; end;'#10 +
+    '  TStrMeth = function(const A: string): TRD of object;'#10 +
+    '  TC = class'#10 +
+    '    function M(A: Integer): TRC; overload;'#10 +
+    '    function M(const A: string): TRD; overload;'#10 +
+    '  end;'#10 +
+    'function TC.M(A: Integer): TRC; begin end;'#10 +
+    'function TC.M(const A: string): TRD; begin end;'#10 +
+    'procedure TakeS(F: TStrFunc); begin end;'#10 +
+    'function Pick(A: Char): TRC; overload; begin end;'#10 +
+    'function Take(A: Char): TRC; overload; begin end;'#10 +
+    'function Take(A: Integer): TRI; overload; begin end;'#10 +
+    'var LI: TIntFunc; LS: TStrFunc; RS: TStrRef; MS: TStrMeth; C: TC;'#10 +
+    'begin'#10 +
+    '  LI := Pick;'#10 +
+    '  LS := Pick;'#10 +
+    '  RS := Pick;'#10 +
+    '  TakeS(Pick);'#10 +
+    '  MS := C.M;'#10 +
+    '  LI := Take;'#10 +
+    '  LI := @Take;'#10 +
+    '  Pick(1);'#10 +
+    'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'PvP.dpr'));
+    var LP := ModelByName('pvp');
+    Ok('procovl: Pick for a TIntFunc, a TStrFunc, a reference to the string' +
+      ' one and a TStrFunc parameter is that overload, Pick(1) the Integer one [' +
+      BoundRoutines(LP, 'Pick') + ']', BoundRoutines(LP, 'Pick') =
+      'p1:tri p1:trs p1:trs p1:trs p1:tri');
+    Ok('procovl: C.M for a TStrMeth (of object) is M(const A: string), after the' +
+      ' two implementation headings [' +
+      BoundRoutines(LP, 'M') + ']', BoundRoutines(LP, 'M') = '- - p1:trd');   // the two TC.M headings bind nothing
+    Ok('procovl: Take for a TIntFunc is Take(Integer), @Take the first' +
+      ' declared [' + BoundRoutines(LP, 'Take') + ']',
+      BoundRoutines(LP, 'Take') = 'p1 p1:trc');
+  finally
+    GProj.Free;
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 // dcc's ranking of number and string conversions (ConvRank, spec 6.3.1;
 // local/type-conv-2026-11/n1): each pair declares the overload dcc does NOT
 // pick first, and only the picked one's result has `.W` - a wrong binding is
@@ -28459,6 +28540,7 @@ begin
   TestValueOverloads;
   TestCallPositionOverloads;
   TestStatementValueOverloads;
+  TestProcTargetOverloads;
   TestConvRanking;
   TestImplicitRanking;
   TestRefConvRanking;
