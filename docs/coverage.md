@@ -71,23 +71,21 @@ of less work, not a gap in following the language; its consequences are in
   own `.dcu` was built with. No corpus shows a difference: the one case that
   looked like it (`CPP_ABI_ADJUST`, 24 on Win64) is defined by System.pas
   itself, and PasTree's wrong value there was a stale read, fixed (F25).
-- a `$IF` computes integers exactly in 64 bits, a real in Double - which is
-  every target's real but dcc32's, whose 80-bit Extended tells apart what a
-  Double rounds alike (`9007199254740993 * 1.0 = 9007199254740992` is False
-  on dcc32, True here and on dcc64). An overflow wraps in 64 bits, where
-  dcc wraps a narrower constant in its own type (`High(Integer) + 1 > 0` is
-  False for dcc, True here) - dcc refuses every such guard (E2099).
+- a `$IF` computes a real in Double - which is every target's real but
+  dcc32's, whose 80-bit Extended tells apart what a Double rounds alike
+  (`9007199254740993 * 1.0 = 9007199254740992` is False on dcc32, True here
+  and on dcc64); `0.1 + 0.2 = 0.3`, True for both compilers, is False here.
+  Integers fold in dcc's widths (spec 1.3.8), with their E2099 / E2098.
 - `High` / `Low` in a `$IF` of a true constant (its narrow type's bound,
   3.2.1: `High(CI) = 127` with `const CI = 5`), of `ShortString` and of a
   dynamic array stay a guess.
-- of a `$IF` expression's errors only E2029 (it does not parse) and E2012
-  (a value that is no Boolean, when no declared constant reached it) are
-  reported. A dereference (`{$IF C^}`, dcc's E2017) and `is`
+- of a `$IF` expression's errors only E2029 (it does not parse), E2012
+  (a value that is no Boolean, when no declared constant reached it) and a
+  fold's E2099 / E2098 are reported: not E2008 (`True = 1`, taken here
+  where dcc takes the other branch), E2089 (a real cast to an integer type)
+  or the W1021 / W1022 of a comparison whose result its types decide. A dereference (`{$IF C^}`, dcc's E2017) and `is`
   (`{$IF C is TObject}`, E2015) report nothing; the branch is decided as
   before.
-- `{$IFOPT}`'s digit forms (`{$IFOPT A8}`, `{$IFOPT D1}`, `{$IFOPT Z4}`)
-  compile, but which branch dcc takes for them follows no rule the probes
-  found (spec 1.3.2): they are never taken here.
 - CONSOLE follows the MAIN program only: `AnalyzeDirectory` has none, so
   there every unit and program sees CONSOLE exactly when the host's
   `ConsoleTarget` (-CC) is set, whatever a `.dpr` in the directory says; a

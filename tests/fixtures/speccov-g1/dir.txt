@@ -538,6 +538,43 @@ dcc: ok
 {$IFOPT YD}{$ENDIF}{$IFOPT A16X}{$ENDIF}{$IFOPT Z4,R+}{$ENDIF}
 const A=1;
 
+### ifopt-digit-forms-start-state
+visible: 1 3 5 7
+dcc: ok
+---
+{$IFOPT A8}const M1=1;{$ENDIF}
+{$IFOPT A0}const M2=1;{$ENDIF}
+{$IFOPT Z1}const M3=1;{$ENDIF}
+{$IFOPT Z4}const M4=1;{$ENDIF}
+{$IFOPT D2}const M5=1;{$ENDIF}
+{$IFOPT D1}const M6=1;{$ENDIF}
+{$IFOPT YD}const M7=1;{$ENDIF}
+
+### ifopt-digit-forms-test-the-value
+visible: 1 3 5 7 9
+dcc: ok
+---
+{$A4}{$IFOPT A4}const M1=1;{$ENDIF}
+{$IFOPT A8}const M2=1;{$ENDIF}
+{$A16}{$IFOPT A16}const M3=1;{$ENDIF}
+{$IFOPT A1}const M4=1;{$ENDIF}
+{$Z4}{$IFOPT Z4}const M5=1;{$ENDIF}
+{$IFOPT Z1}const M6=1;{$ENDIF}
+{$Z1}{$IFOPT Z16}const M7=1;{$ENDIF}
+{$D1}{$IFOPT D2}const M8=1;{$ENDIF}
+{$IFOPT D1}const M9=1;{$ENDIF}
+
+### ifopt-digit-forms-off-and-long-forms
+visible: 1 3 4 6
+dcc: ok
+---
+{$D-}{$IFOPT D0}const M1=1;{$ENDIF}
+{$Y+}{$IFOPT YD}const M2=1;{$ENDIF}
+{$IFOPT Y+}const M3=1;{$ENDIF}
+{$DEFINITIONINFO ON}{$IFOPT YD}const M4=1;{$ENDIF}
+{$ALIGN OFF}{$IFOPT A8}const M5=1;{$ENDIF}
+{$IFOPT A1}const M6=1;{$ENDIF}
+
 ### ifopt-digit-not-in-table-z3
 visible: ?
 dcc: E1030

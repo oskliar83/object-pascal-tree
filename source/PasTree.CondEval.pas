@@ -56,6 +56,15 @@ unit PasTree.CondEval;
   pass, and for a name that exists but whose value we cannot fold, the False
   guess stands and the taint below records the open question - the two cases
   must not be confused: the first is dcc parity, the second is a finding.
+
+  The VALUES fold as dcc folds a constant (spec 1.3.8): an integer is typed
+  by its value (Integer, Cardinal, Int64, UInt64) unless a cast or an
+  intrinsic fixed it (Typed / TypeSize), two 32-bit operands compute in 32
+  bits, and a fold error (E2099 / E2098) rides along in FoldErr to the
+  directive's error row while the branch is still taken by the wrapped value.
+  Set constants are cvSet, a Boolean constant is a Boolean, and the functions
+  dcc does not fold (Int, Frac, Sqrt, a user function) read as an
+  unresolved name.
 }
 
 interface
@@ -66,8 +75,18 @@ uses
   PasTree.Preprocessor;
 
 type
-  TPasCondKind = (cvBool, cvNum, cvStr);
+  // cvSet: a set of ordinals 0..255 - a set constructor, a set constant, a
+  // set operator's result (`3 in CSet`, `CSet + [5]`, `CSet <= [1, 2, 3]`).
+  TPasCondKind = (cvBool, cvNum, cvStr, cvSet);
 
+  TPasCondSet = TPasSymbolSet;
+
+const
+  // TPasCondValue.FoldErr: the error dcc reports for a fold (4.2.1, 1.3.8).
+  CF_OVERFLOW = 1;    // E2099 Overflow in conversion or arithmetic operation
+  CF_DIVZERO = 2;     // E2098 Division by zero
+
+type
   TPasCondValue = record
     Kind: TPasCondKind;
     Bool: Boolean;
@@ -108,6 +127,23 @@ type
     // parenthesized.
     BoolSym: Boolean;
     ParenBool: Boolean;
+    // An integer's TYPE, as dcc folds it (4.2.1, 1.3.8): Narrow is a 32-bit
+    // one - Integer, or Cardinal when Unsigned - and an operator over two of
+    // them computes in 32 bits (`MaxInt + 1` overflows, `1 shl 31` is
+    // negative, `$FFFFFFFF + 1` is 0); not Narrow is Int64, or UInt64 when
+    // Unsigned. A value is typed by its VALUE (MkInt) - a literal, a
+    // constant, a parenthesized operator - unless a typecast or an intrinsic
+    // fixed its type (Typed: `Int64(1)`, `Trunc(X)`), which parentheses keep.
+    Narrow: Boolean;
+    Typed: Boolean;
+    // SizeOf of a Typed value: the cast's type (`SizeOf(Byte(1)) = 1`), Int64
+    // for Trunc / Round, Integer for Length / SizeOf, Extended for a real
+    // literal and Pi; 0 = by value (SizeOfValue).
+    TypeSize: Integer;
+    // CF_OVERFLOW / CF_DIVZERO: the fold's error, which dcc reports while the
+    // directive still takes a branch by the wrapped value.
+    FoldErr: Integer;
+    SetBits: TPasCondSet;
   end;
 
   // One `Defined(X)` argument's span, relative to the expression text
@@ -237,8 +273,9 @@ begin
   Result.Bool := AValue;
 end;
 
-// An integer: the bits of an Int64, or of a UInt64 when AUnsigned.
-function MkInt(AValue: Int64; AUnsigned: Boolean = False): TPasCondValue;
+// An integer of a 64-bit type, whatever its value: the bits of an Int64, or
+// of a UInt64 when AUnsigned.
+function MkIntW(AValue: Int64; AUnsigned: Boolean = False): TPasCondValue;
 begin
   Result := Default(TPasCondValue);
   Result.Kind := cvNum;
@@ -249,6 +286,53 @@ begin
     Result.Num := UInt64(AValue)
   else
     Result.Num := AValue;
+end;
+
+// An integer of a 32-bit type: Integer, or Cardinal when AUnsigned. AValue
+// is in the type's range (the caller wrapped it).
+function MkInt32(AValue: Int64; AUnsigned: Boolean): TPasCondValue;
+begin
+  Result := MkIntW(AValue);
+  Result.Narrow := True;
+  Result.Unsigned := AUnsigned;
+end;
+
+// An integer typed by its VALUE, as a literal or a folded constant is (4.2.1,
+// 3.2.1): Integer when it fits one, Cardinal above that, Int64, then UInt64
+// (AUnsigned: AValue holds a UInt64's bits).
+function MkInt(AValue: Int64; AUnsigned: Boolean = False): TPasCondValue;
+begin
+  if AUnsigned and (AValue < 0) then
+    Exit(MkIntW(AValue, True));
+  if (AValue >= Low(Integer)) and (AValue <= High(Integer)) then
+    Result := MkInt32(AValue, False)
+  else if (AValue > 0) and (AValue <= High(Cardinal)) then
+    Result := MkInt32(AValue, True)
+  else
+    Result := MkIntW(AValue);
+end;
+
+// AValue retyped by its value - an operator's result read through
+// parentheses (`(-2147483648) - 1` is an Integer overflow where
+// `-2147483648 - 1` is Int64 arithmetic; dcc32 / dcc64 37.0, 2026-12-11).
+function CondByValue(const AValue: TPasCondValue): TPasCondValue;
+begin
+  Result := AValue;
+  if not AValue.IsInt or AValue.Typed or
+     (AValue.Unsigned and not AValue.Narrow and (AValue.Int < 0)) then
+    Exit;
+  Result := MkInt(AValue.Int);
+  Result.Guessed := AValue.Guessed;
+  Result.FoldErr := AValue.FoldErr;
+end;
+
+// The value with its type fixed: a typecast's or an intrinsic's result
+// (TPasCondValue.Typed, TypeSize).
+function CondTyped(const AValue: TPasCondValue; ASize: Integer): TPasCondValue;
+begin
+  Result := AValue;
+  Result.Typed := True;
+  Result.TypeSize := ASize;
 end;
 
 // A real: computed in Double.
@@ -373,16 +457,24 @@ begin
   end;
 end;
 
-{ Integer arithmetic as dcc folds it in a `$IF` (1.3.2; dcc64 37.0 and
-  dcc32, PasTree local/probe-cov-preproc I1-I3): 64 bits, exact. An
-  operation is UNSIGNED - UInt64 arithmetic, a UInt64 result - when an
-  operand is a UInt64 and the other is no negative signed value; a negative
-  signed value meeting a UInt64 makes it signed over the UInt64's bits (dcc's
-  W1073: `-1 + $FFFFFFFFFFFFFFFF = -2`); two signed operands are signed. A
-  comparison is exact whatever the types. A result past its type's range is
-  dcc's E2099 - code dcc refuses - and wraps here, as dcc's own value does.
-  The overflow checks are off for these routines alone: the wrap is the
-  arithmetic, and a host's checked build must not turn it into a raise. }
+{ Integer arithmetic as dcc folds it in a `$IF` (4.2.1, 1.3.8; dcc32 and
+  dcc64 37.0, 2026-12-11, local/ifeval), by the operands' TYPES
+  (TPasCondValue.Narrow):
+  - two 32-bit operands compute in 32 bits: two Integers in Integer
+    (`MaxInt + 1 < 0`, `100000 * 100000` wraps), a Cardinal and no negative
+    Integer in Cardinal (`$FFFFFFFF + 1 = 0`, `Cardinal(1) - 2` wraps);
+    a Cardinal and a negative Integer meet in Int64 (`-1 + 4294967295 =
+    4294967294`, dcc's W1024);
+  - anything else computes in 64 bits, exact: UNSIGNED - UInt64 arithmetic,
+    a UInt64 result - when an operand is a UInt64 and the other is no
+    negative signed value; a negative signed value meeting a UInt64 makes it
+    signed over the UInt64's bits (dcc's W1073: `-1 + $FFFFFFFFFFFFFFFF =
+    -2`); otherwise Int64.
+  A comparison is exact whatever the types. A result past its type's range
+  is dcc's E2099 (FoldErr CF_OVERFLOW) and wraps, as dcc's own value does
+  and the directive takes its branch by it. The overflow checks are off for
+  these routines alone: the wrap is the arithmetic, and a host's checked
+  build must not turn it into a raise. }
 {$IFOPT Q+}{$DEFINE CE_RESTORE_Q}{$OVERFLOWCHECKS OFF}{$ENDIF}
 {$IFOPT R+}{$DEFINE CE_RESTORE_R}{$RANGECHECKS OFF}{$ENDIF}
 
@@ -390,6 +482,12 @@ end;
 function CondIntIsBig(const AValue: TPasCondValue): Boolean;
 begin
   Result := AValue.Unsigned and (AValue.Int < 0);
+end;
+
+// A UInt64 operand (a Cardinal is a 32-bit one).
+function CondIsU64(const AValue: TPasCondValue): Boolean;
+begin
+  Result := AValue.Unsigned and not AValue.Narrow;
 end;
 
 // -1, 0 or 1: L against R by value, exactly.
@@ -416,23 +514,120 @@ begin
     Result := 0;
 end;
 
-function CondIntArith(AOp: TPasTokenKind; const L, R: TPasCondValue;
+// The 32-bit fold of two Narrow operands; False when they meet in Int64
+// instead (a Cardinal and a negative Integer) or for a zero divisor.
+function CondInt32Arith(AOp: TPasTokenKind; const L, R: TPasCondValue;
   out AValue: TPasCondValue): Boolean;
 var
   LUnsigned: Boolean;
+  LExact: Int64;
+  LU: UInt64;
+begin
+  Result := False;
+  LUnsigned := L.Unsigned or R.Unsigned;
+  if LUnsigned and ((L.Int < 0) or (R.Int < 0)) then
+    Exit;
+  if (AOp in [tkDiv, tkMod]) and (R.Int = 0) then
+    Exit;
+  case AOp of
+    tkPlus: LExact := L.Int + R.Int;
+    tkMinus: LExact := L.Int - R.Int;
+    tkStar:
+      begin
+        // Two Cardinals reach 2^64 - 2^33 + 1: multiply unsigned.
+        LU := UInt64(L.Int) * UInt64(R.Int);
+        if LUnsigned then
+        begin
+          AValue := MkInt32(Int64(LU and $FFFFFFFF), True);
+          if LU > $FFFFFFFF then
+            AValue.FoldErr := CF_OVERFLOW;
+          Exit(True);
+        end;
+        LExact := L.Int * R.Int;
+      end;
+    tkDiv: LExact := L.Int div R.Int;
+    tkMod: LExact := L.Int mod R.Int;
+    tkAnd: LExact := L.Int and R.Int;
+    tkOr: LExact := L.Int or R.Int;
+    tkXor: LExact := L.Int xor R.Int;
+  else
+    Exit;
+  end;
+  Result := True;
+  // `Low(Integer) div -1` and `mod -1` are E2099, both folded to 0 (`= 0`
+  // is True, `- 1 = -1`), as dcc does for Low(Int64).
+  if not LUnsigned and (AOp in [tkDiv, tkMod]) and (R.Int = -1) and
+     (L.Int = Low(Integer)) then
+  begin
+    AValue := MkInt32(0, False);
+    AValue.FoldErr := CF_OVERFLOW;
+    Exit;
+  end;
+  if LUnsigned then
+  begin
+    AValue := MkInt32(LExact and $FFFFFFFF, True);
+    if (LExact < 0) or (LExact > High(Cardinal)) then
+      AValue.FoldErr := CF_OVERFLOW;
+  end
+  else if (LExact < Low(Integer)) or (LExact > High(Integer)) then
+  begin
+    // + - * wrap to 32 bits.
+    AValue := MkInt32(Integer(LExact), False);
+    AValue.FoldErr := CF_OVERFLOW;
+  end
+  else
+    AValue := MkInt32(LExact, False);
+end;
+
+function CondIntArith(AOp: TPasTokenKind; const L, R: TPasCondValue;
+  out AValue: TPasCondValue): Boolean;
+var
+  LUnsigned, LMixed, LOver: Boolean;
   LBits: UInt64;
 begin
+  if L.Narrow and R.Narrow then
+  begin
+    if CondInt32Arith(AOp, L, R, AValue) then
+      Exit(True);
+    if (AOp in [tkDiv, tkMod]) and (R.Int = 0) then
+      Exit(False);
+  end;
   Result := True;
-  LUnsigned := (L.Unsigned or R.Unsigned) and
-    not ((not L.Unsigned and (L.Int < 0)) or (not R.Unsigned and (R.Int < 0)));
+  LOver := False;
+  LMixed := (CondIsU64(L) or CondIsU64(R)) and
+    ((not CondIsU64(L) and (L.Int < 0)) or (not CondIsU64(R) and (R.Int < 0)));
+  LUnsigned := (CondIsU64(L) or CondIsU64(R)) and not LMixed;
   case AOp of
-    tkPlus: LBits := UInt64(L.Int) + UInt64(R.Int);
-    tkMinus: LBits := UInt64(L.Int) - UInt64(R.Int);
+    tkPlus:
+      begin
+        LBits := UInt64(L.Int) + UInt64(R.Int);
+        if LUnsigned then
+          LOver := LBits < UInt64(L.Int)
+        else if not LMixed then
+          LOver := ((L.Int xor R.Int) >= 0) and ((L.Int xor Int64(LBits)) < 0);
+      end;
+    tkMinus:
+      begin
+        LBits := UInt64(L.Int) - UInt64(R.Int);
+        if LUnsigned then
+          LOver := UInt64(L.Int) < UInt64(R.Int)
+        else if not LMixed then
+          LOver := ((L.Int xor R.Int) < 0) and ((L.Int xor Int64(LBits)) < 0);
+      end;
     tkStar:
       if LUnsigned then
-        LBits := UInt64(L.Int) * UInt64(R.Int)
+      begin
+        LBits := UInt64(L.Int) * UInt64(R.Int);
+        LOver := (L.Int <> 0) and (LBits div UInt64(L.Int) <> UInt64(R.Int));
+      end
       else
+      begin
         LBits := UInt64(L.Int * R.Int);
+        if not LMixed and (L.Int <> 0) then
+          LOver := ((L.Int = -1) and (R.Int = Low(Int64))) or
+            ((R.Int = -1) and (L.Int = Low(Int64))) or
+            (Int64(LBits) div L.Int <> R.Int);
+      end;
     tkDiv, tkMod:
       begin
         if R.Int = 0 then
@@ -446,8 +641,14 @@ begin
         end
         else if R.Int = -1 then
         begin
-          // Low(Int64) div -1 traps on the CPU whatever the switches say.
-          if AOp = tkDiv then
+          // Low(Int64) div -1 (and mod -1) traps on the CPU whatever the
+          // switches say; dcc reports E2099 and folds both to 0.
+          if L.Int = Low(Int64) then
+          begin
+            LBits := 0;
+            LOver := True;
+          end
+          else if AOp = tkDiv then
             LBits := 0 - UInt64(L.Int)
           else
             LBits := 0;
@@ -467,48 +668,119 @@ begin
           LBits := UInt64(L.Int) or UInt64(R.Int)
         else
           LBits := UInt64(L.Int) xor UInt64(R.Int);
-        LUnsigned := L.Unsigned or R.Unsigned;
+        LUnsigned := CondIsU64(L) or CondIsU64(R);
       end;
   else
     Exit(False);
   end;
-  AValue := MkInt(Int64(LBits), LUnsigned);
+  AValue := MkIntW(Int64(LBits), LUnsigned);
+  if LOver then
+    AValue.FoldErr := CF_OVERFLOW;
 end;
 
-// Unary minus: of a UInt64 up to 2^63 a signed value (`-$8000000000000000 =
-// Low(Int64)`), past it a wrapped UInt64 (dcc's E2099: `-$FFFFFFFFFFFFFFFF
-// = 1`); of a signed value signed.
+// Unary minus: of an Integer an Integer (`-Low(Integer)` overflows), of a
+// Cardinal an Int64 (`-2147483648 - 1 = -2147483649`); of a UInt64 up to
+// 2^63 a signed value (`-$8000000000000000 = Low(Int64)`), past it a wrapped
+// UInt64 (dcc's E2099: `-$FFFFFFFFFFFFFFFF = 1`); of an Int64 an Int64.
 function CondIntNegate(const AValue: TPasCondValue): TPasCondValue;
 begin
-  Result := MkInt(Int64(0 - UInt64(AValue.Int)),
+  if AValue.Narrow and not AValue.Unsigned then
+  begin
+    if AValue.Int = Low(Integer) then
+    begin
+      Result := MkInt32(Low(Integer), False);
+      Result.FoldErr := CF_OVERFLOW;
+    end
+    else
+      Result := MkInt32(-AValue.Int, False);
+    Exit;
+  end;
+  if AValue.Narrow then
+    Exit(MkIntW(-AValue.Int));
+  Result := MkIntW(Int64(0 - UInt64(AValue.Int)),
     CondIntIsBig(AValue) and (AValue.Int <> Low(Int64)));
+  if Result.Unsigned or (not AValue.Unsigned and (AValue.Int = Low(Int64))) then
+    Result.FoldErr := CF_OVERFLOW;
 end;
 
-// Abs keeps the type: `Abs(Low(Int64))` is Low(Int64) for dcc.
+// Abs keeps the type: `Abs(Low(Int64))` is Low(Int64) for dcc, and
+// `Abs(Low(Integer))` Low(Integer), neither with a diagnostic.
 function CondIntAbs(const AValue: TPasCondValue): TPasCondValue;
 begin
   if AValue.Unsigned or (AValue.Int >= 0) then
     Result := AValue
+  else if AValue.Narrow then
+    Result := MkInt32(Integer(0 - UInt32(AValue.Int)), False)
   else
-    Result := MkInt(Int64(0 - UInt64(AValue.Int)));
+    Result := MkIntW(Int64(0 - UInt64(AValue.Int)));
 end;
 
-// shl / shr over the left operand's 64 bits and type; shr is logical.
-function CondIntShift(const L: TPasCondValue; ALeft: Boolean;
-  ACount: Integer): TPasCondValue;
+// `not` of an integer, in its type: `not 0 = -1`, `not $FFFFFFFF = 0` (a
+// Cardinal), `not $FFFFFFFFFFFFFFFF = 0`.
+function CondIntNot(const AValue: TPasCondValue): TPasCondValue;
 begin
-  if ALeft then
-    Result := MkInt(Int64(UInt64(L.Int) shl ACount), L.Unsigned)
+  if AValue.Narrow and AValue.Unsigned then
+    Result := MkInt32(Int64(not UInt32(AValue.Int)), True)
+  else if AValue.Narrow then
+    Result := MkInt32(not AValue.Int, False)
   else
-    Result := MkInt(Int64(UInt64(L.Int) shr ACount), L.Unsigned);
+    Result := MkIntW(not AValue.Int, AValue.Unsigned);
 end;
 
-// Succ / Pred of an integer, in its type.
+// shl / shr over the left operand's type and width - 32 bits for an Integer
+// or a Cardinal, 64 otherwise - the count masked to the width as the CPU
+// does (`1 shl 33 = 2`, `1 shl -1 < 0`, `Int64(1) shl 64 = 1`); shr is
+// logical (`-1 shr 1 = $7FFFFFFF`). No E2099.
+function CondIntShift(const L: TPasCondValue; ALeft: Boolean;
+  ACount: Int64): TPasCondValue;
+var
+  LCount: Integer;
+  L32: UInt32;
+begin
+  if L.Narrow then
+  begin
+    LCount := ACount and 31;
+    L32 := UInt32(L.Int);
+    if ALeft then
+      L32 := L32 shl LCount
+    else
+      L32 := L32 shr LCount;
+    if L.Unsigned then
+      Result := MkInt32(L32, True)
+    else
+      Result := MkInt32(Integer(L32), False);
+  end
+  else
+  begin
+    LCount := ACount and 63;
+    if ALeft then
+      Result := MkIntW(Int64(UInt64(L.Int) shl LCount), L.Unsigned)
+    else
+      Result := MkIntW(Int64(UInt64(L.Int) shr LCount), L.Unsigned);
+  end;
+end;
+
+// Succ / Pred of an integer, in its type (`Succ(MaxInt)` overflows).
 function CondIntStep(const AValue: TPasCondValue; ADelta: Integer):
   TPasCondValue;
+var
+  LExact: Int64;
 begin
-  Result := MkInt(Int64(UInt64(AValue.Int) + UInt64(Int64(ADelta))),
-    AValue.Unsigned);
+  if not AValue.Narrow then
+    Result := MkIntW(Int64(UInt64(AValue.Int) + UInt64(Int64(ADelta))),
+      AValue.Unsigned)
+  else
+  begin
+    LExact := AValue.Int + ADelta;
+    if AValue.Unsigned then
+      Result := MkInt32(LExact and $FFFFFFFF, True)
+    else
+      Result := MkInt32(Integer(LExact), False);
+    if LExact <> Result.Int then
+      Result.FoldErr := CF_OVERFLOW;
+  end;
+  Result.Typed := AValue.Typed;
+  Result.TypeSize := AValue.TypeSize;
 end;
 
 {$IFDEF CE_RESTORE_Q}{$OVERFLOWCHECKS ON}{$UNDEF CE_RESTORE_Q}{$ENDIF}
@@ -518,6 +790,14 @@ function CondOfSymbolValue(const AValue: TPasSymbolValue): TPasCondValue;
 begin
   if AValue.IsStr then
     Result := MkStr(AValue.Str)
+  else if AValue.IsSet then
+  begin
+    Result := Default(TPasCondValue);
+    Result.Kind := cvSet;
+    Result.SetBits := AValue.SetBits;
+  end
+  else if AValue.IsBool then
+    Result := MkBool(AValue.Int <> 0)
   else if AValue.IsInt then
     Result := MkInt(AValue.Int, AValue.Unsigned)
   else if AValue.IsReal then
@@ -541,6 +821,13 @@ begin
     ASym.IsInt := True;
     ASym.Int := Ord(AValue.Bool);
   end;
+  // The kind travels too: a Boolean constant read back is a Boolean (`not
+  // CFlag` is the Boolean `not`), a set constant a set (`3 in CSet`).
+  ASym.IsBool := AValue.Kind = cvBool;
+  ASym.IsSet := AValue.Kind = cvSet;
+  ASym.SetBits := AValue.SetBits;
+  if ASym.IsSet then
+    ASym.IsInt := False;
 end;
 
 // Token text -> number. Handles what the LEXER can hand us: decimal, real,
@@ -966,9 +1253,6 @@ begin
     AAlign := 1;
 end;
 
-// A shift count dcc would accept: a clean (unguessed) whole number in 0..63.
-// Anything else refuses, which leaves the expression a guess rather than
-// inventing a value.
 { Trunc that cannot raise. Every integer operator below folds through a Double
   (a `$IF` literal too big for Int64 lands there via TryStrToFloat), and
   RTL Trunc raises EInvalidOp outside Int64 range - which would kill the whole
@@ -984,67 +1268,86 @@ begin
     ANum := Trunc(AValue);
 end;
 
-function CondShiftCount(const AValue: TPasCondValue; out ACount: Integer):
+// A shift count: a clean (unguessed) integer, masked to the left operand's
+// width by CondIntShift (dcc: `1 shl 33 = 2`, `1 shl -1 < 0`). Anything else
+// refuses, which leaves the expression a guess rather than inventing a value.
+function CondShiftCount(const AValue: TPasCondValue; out ACount: Int64):
   Boolean;
-var
-  LNum: Double;
 begin
   ACount := 0;
-  if AValue.Guessed or (AValue.Kind = cvStr) then
-    Exit(False);
-  LNum := CondAsNum(AValue);
-  Result := (LNum >= 0) and (LNum <= 63) and (Frac(LNum) = 0);
+  Result := not AValue.Guessed and (AValue.Kind = cvNum) and AValue.IsInt;
   if Result then
-    ACount := Trunc(LNum);
+    ACount := AValue.Int;
 end;
 
 { An ordinal type-cast in a constant expression - `Byte(UnsignedBit shl 5)`,
   `NativeUInt(1)`, FastMM4's whole const block. dcc folds these; without them a
   cast reads as an unknown function call and poisons every constant downstream
-  of it. Only the INTEGRAL builtins cast here: they are the ones whose result
-  is a number a `$IF` can compare. Truncation is real (a cast to Byte wraps),
-  so the folded value matches dcc rather than approximating it. }
+  of it. The builtin ordinal types cast here: an integer one gives a number,
+  a character one a character (`Char(65) = 'A'`), a Boolean one a Boolean;
+  the operand is a number, a Boolean or one character (`Byte('A') = 65`;
+  dcc32 / dcc64 37.0, 2026-12-11). Truncation is real (a cast to Byte wraps),
+  so the folded value matches dcc rather than approximating it, and the
+  result has the cast's type (TPasCondValue.Typed): an integer type below 32
+  bits computes as an Integer, Cardinal as a Cardinal, the 64-bit ones in 64
+  bits. }
 function PasBuiltinCast(const AName: string; const ATarget: TPasBuiltinTarget;
   const AValue: TPasCondValue; out AResult: TPasCondValue): Boolean;
 var
   LBytes, LBits: Integer;
-  LSigned: Boolean;
+  LSigned, LChar: Boolean;
   LRaw: Int64;
   LMask: UInt64;
 begin
   AResult := MkInt(0);
   Result := False;
-  if AValue.Kind = cvStr then
+  if (AValue.Kind = cvSet) or
+     ((AValue.Kind = cvStr) and (Length(AValue.Str) <> 1)) then
     Exit;
   // A cast to a Boolean type is the truth of its operand (1.3.8; dcc64
   // 37.0, 2026-11-29: `{$IF Boolean(1)}` is taken, `{$IF Boolean(0)}` not).
   if SameText(AName, 'Boolean') or SameText(AName, 'ByteBool') or
      SameText(AName, 'WordBool') or SameText(AName, 'LongBool') then
   begin
-    AResult := MkBool(CondAsNum(AValue) <> 0);
+    if AValue.Kind = cvStr then
+      AResult := MkBool(AValue.Str[1] <> #0)
+    else
+      AResult := MkBool(CondAsNum(AValue) <> 0);
     Exit(True);
   end;
   LSigned := False;
-  if SameText(AName, 'Byte') or SameText(AName, 'AnsiChar') then
+  LChar := False;
+  if SameText(AName, 'Byte') or SameText(AName, 'UInt8') then
     LBytes := 1
-  else if SameText(AName, 'ShortInt') then
+  else if SameText(AName, 'AnsiChar') then
+  begin
+    LBytes := 1;
+    LChar := True;
+  end
+  else if SameText(AName, 'ShortInt') or SameText(AName, 'Int8') then
   begin
     LBytes := 1;
     LSigned := True;
   end
-  else if SameText(AName, 'Word') or SameText(AName, 'WideChar') or
-          SameText(AName, 'Char') then
+  else if SameText(AName, 'Word') or SameText(AName, 'UInt16') then
     LBytes := 2
-  else if SameText(AName, 'SmallInt') then
+  else if SameText(AName, 'WideChar') or SameText(AName, 'Char') then
+  begin
+    LBytes := 2;
+    LChar := True;
+  end
+  else if SameText(AName, 'SmallInt') or SameText(AName, 'Int16') then
   begin
     LBytes := 2;
     LSigned := True;
   end
-  else if SameText(AName, 'Cardinal') then
+  else if SameText(AName, 'Cardinal') or SameText(AName, 'UInt32') or
+          SameText(AName, 'FixedUInt') then
     LBytes := 4
   else if SameText(AName, 'LongWord') then
     LBytes := ATarget.LongBytes
-  else if SameText(AName, 'Integer') then
+  else if SameText(AName, 'Integer') or SameText(AName, 'Int32') or
+          SameText(AName, 'FixedInt') then
   begin
     LBytes := 4;
     LSigned := True;
@@ -1074,13 +1377,15 @@ begin
   // An integer casts by its bits. A real outside Int64 has no bit pattern
   // to mask - refuse rather than let Trunc raise (see CondTryTrunc):
   // `{$IF Byte(1E300) = 0}` is a guess.
-  if AValue.IsInt then
+  if AValue.Kind = cvStr then
+    LRaw := Ord(AValue.Str[1])
+  else if AValue.IsInt then
     LRaw := AValue.Int
   else if not CondTryTrunc(CondAsNum(AValue), LRaw) then
     Exit;
   LBits := LBytes * 8;
   if LBits >= 64 then
-    AResult := MkInt(LRaw, not LSigned)
+    AResult := MkIntW(LRaw, not LSigned)
   else
   begin
     LMask := (UInt64(1) shl LBits) - 1;
@@ -1089,8 +1394,12 @@ begin
     // would read the bits back.
     if LSigned and ((UInt64(LRaw) and (UInt64(1) shl (LBits - 1))) <> 0) then
       LRaw := LRaw - Int64(LMask) - 1;
-    AResult := MkInt(LRaw);
+    if LChar then
+      AResult := MkStr(Char(LRaw))
+    else
+      AResult := MkInt32(LRaw, not LSigned and (LBits = 32));
   end;
+  AResult := CondTyped(AResult, LBytes);
   Result := True;
 end;
 
@@ -1255,13 +1564,25 @@ begin
   end;
 end;
 
-// Ord, Chr, Succ, Pred, Abs and Odd over a CLEAN argument, as dcc folds
-// them in `$IF` (1.3.2, local/probe-b59 P1, P2). False when AName is none of
-// them or the argument has no such value.
+{ The intrinsics a constant folds (3.2.1) over a CLEAN argument, as dcc
+  folds them in `$IF` (1.3.8; local/probe-b59 P1, P2; dcc32 / dcc64 37.0,
+  2026-12-11, local/ifeval):
+  - Ord, Chr, Succ, Pred, Abs, Odd;
+  - Trunc and Round of a number, an Int64 (Round to the even neighbour:
+    `Round(2.5) = 2`, `Round(-2.5) = -2`);
+  - Hi and Lo, a byte of the value (`Hi($1234) = $12`, `Lo(-1) = 255`), and
+    Swap, the low word's bytes swapped and the rest dropped (`Swap($123456) =
+    $5634`);
+  - Sqr of an integer, in its type; of a real it is no constant (E2026 in
+    a declaration) and the `$IF` aborts to True (`Sqr(1.5) = 3` is taken).
+  False when AName is none of them or the argument has no such value. }
 function CondFoldIntrinsic(const AName: string; const AArg: TPasCondValue;
   out AValue: TPasCondValue): Boolean;
+const
+  P63 = 9223372036854775808.0;   // 2^63
 var
   LOrd: Int64;
+  LNum: Double;
 begin
   Result := False;
   if SameText(AName, 'Ord') then
@@ -1274,6 +1595,9 @@ begin
     else if CondOrdinal(AArg, LOrd) then
     begin
       AValue := MkInt(LOrd);
+      // Of a character a Word (3.2.1).
+      if AArg.Kind = cvStr then
+        AValue := CondTyped(AValue, 2);
       Result := True;
     end;
   end
@@ -1336,6 +1660,52 @@ begin
       AValue := MkBool(Odd(LOrd));
       Result := True;
     end;
+  end
+  else if SameText(AName, 'Trunc') or SameText(AName, 'Round') then
+  begin
+    if AArg.Kind <> cvNum then
+      Exit;
+    if AArg.IsInt then
+      AValue := MkIntW(AArg.Int, AArg.Unsigned and not AArg.Narrow)
+    else
+    begin
+      LNum := AArg.Num;
+      // Out of Int64, or NaN: no answer (Trunc / Round would raise).
+      if not ((LNum > -P63) and (LNum < P63)) then
+        Exit;
+      if SameText(AName, 'Trunc') then
+        AValue := MkIntW(Trunc(LNum))
+      else
+        AValue := MkIntW(Round(LNum));
+    end;
+    AValue := CondTyped(AValue, 8);
+    Result := True;
+  end
+  else if SameText(AName, 'Hi') or SameText(AName, 'Lo') or
+          SameText(AName, 'Swap') then
+  begin
+    if not ((AArg.Kind = cvNum) and AArg.IsInt) then
+      Exit;
+    if SameText(AName, 'Hi') then
+      AValue := CondTyped(MkInt((UInt64(AArg.Int) shr 8) and $FF), 1)
+    else if SameText(AName, 'Lo') then
+      AValue := CondTyped(MkInt(UInt64(AArg.Int) and $FF), 1)
+    else
+      AValue := CondTyped(MkInt(((UInt64(AArg.Int) and $FF) shl 8) or
+        ((UInt64(AArg.Int) shr 8) and $FF)), 2);
+    Result := True;
+  end
+  else if SameText(AName, 'Sqr') then
+  begin
+    if AArg.Kind <> cvNum then
+      Exit;
+    if AArg.IsInt then
+      Result := CondIntArith(tkStar, AArg, AArg, AValue)
+    else
+    begin
+      AValue := MkAbortTrue;
+      Result := True;
+    end;
   end;
 end;
 
@@ -1349,7 +1719,85 @@ begin
   Result := SameText(AName, 'Ord') or SameText(AName, 'Chr') or
     SameText(AName, 'Succ') or SameText(AName, 'Pred') or
     SameText(AName, 'Abs') or SameText(AName, 'Odd') or
+    SameText(AName, 'Trunc') or SameText(AName, 'Round') or
+    SameText(AName, 'Hi') or SameText(AName, 'Lo') or
+    SameText(AName, 'Swap') or SameText(AName, 'Sqr') or
     PasBuiltinCast(AName, ATarget, MkNum(0), LDummy);
+end;
+
+// SizeOf of a value whose TYPE is fixed (TypeSize) or follows from it (3.2.1:
+// a constant is typed by its value): an integer by the narrowest type that
+// holds it (`SizeOf(300) = 2`, `SizeOf(-1) = 1`), a Boolean 1, a character
+// a Char, a string a pointer, a set by the bytes its elements span (1, 2, 4,
+// 8, then whole bytes; `[]` is 32), a real AReal - Extended for a literal,
+// by the Currency rule for a constant (SizeOfConst). dcc32 / dcc64 37.0,
+// 2026-12-11. False for no such value.
+function CondSizeOfValue(const AValue: TPasCondValue;
+  const ATarget: TPasBuiltinTarget; AReal: Integer; out ASize: Integer):
+  Boolean;
+var
+  LLo, LHi, LBytes: Integer;
+  LV: Int64;
+begin
+  Result := True;
+  ASize := 0;
+  if AValue.TypeSize > 0 then
+  begin
+    ASize := AValue.TypeSize;
+    Exit;
+  end;
+  case AValue.Kind of
+    cvBool: ASize := 1;
+    cvStr:
+      if Length(AValue.Str) = 1 then
+        ASize := 2
+      else
+        ASize := ATarget.PointerBytes;
+    cvSet:
+      begin
+        LLo := -1;
+        LHi := -1;
+        for LBytes := 0 to 255 do
+          if Byte(LBytes) in AValue.SetBits then
+          begin
+            if LLo < 0 then
+              LLo := LBytes;
+            LHi := LBytes;
+          end;
+        if LLo < 0 then
+          ASize := 32
+        else
+        begin
+          LBytes := LHi div 8 - LLo div 8 + 1;
+          if LBytes <= 2 then
+            ASize := LBytes
+          else if LBytes <= 4 then
+            ASize := 4
+          else if LBytes <= 8 then
+            ASize := 8
+          else
+            ASize := LBytes;
+        end;
+      end;
+  else
+    if not AValue.IsInt then
+      ASize := AReal
+    else if CondIntIsBig(AValue) then
+      ASize := 8
+    else
+    begin
+      LV := AValue.Int;
+      if (LV >= -128) and (LV <= 255) then
+        ASize := 1
+      else if (LV >= -32768) and (LV <= 65535) then
+        ASize := 2
+      else if (LV >= Low(Integer)) and (LV <= High(Cardinal)) then
+        ASize := 4
+      else
+        ASize := 8;
+    end;
+  end;
+  Result := ASize > 0;
 end;
 
 function EvalCondNode(const ATree: TPasTree; ANode: Integer;
@@ -1467,19 +1915,94 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     end;
   end;
 
+  // An oracle question that records nothing: True with the answer in AAns;
+  // when False, AAns still carries the oracle's flags (NoSymbol, ...).
+  function TryAsk(AQuery: TPasSymbolQuery; const AName: string;
+    out AAns: TPasSymbolValue): Boolean;
+  begin
+    AAns := Default(TPasSymbolValue);
+    Result := Assigned(ACtx.OnSymbol) and
+      ACtx.OnSymbol(AQuery, AName, ACtx.DirPos, AAns);
+    if Result then
+      ACtx.Answered := True;
+  end;
+
+  // A callee's name: an identifier, or one System qualifies - a unit-
+  // qualified intrinsic is the intrinsic (`System.SizeOf(Integer) = 4`;
+  // dcc32 / dcc64 37.0, 2026-12-11). '' for anything else.
+  function CalleeName(ACallee: Integer): string;
+  begin
+    Result := '';
+    case ATree.Nodes[ACallee].Kind of
+      nkIdent: Result := ATree.NodeText(ACallee);
+      nkMember:
+        begin
+          Result := ATree.DottedText(ACallee);
+          if Result.StartsWith('System.', True) and
+             (Pos('.', Result, Length('System.') + 1) = 0) then
+            Result := Copy(Result, Length('System.') + 1, MaxInt)
+          else
+            Result := '';
+        end;
+    end;
+  end;
+
+  // SizeOf(Name) of a name that is no builtin type: a type's size (the
+  // oracle's sqSizeOfType - a variable's and a typed constant's too, their
+  // declared type's), else a true constant's by its value (3.2.1: `SizeOf(C)`
+  // of `C = 7` is 1, of `C = 'abc'` a pointer, of `C = 1.5` - a Currency
+  // constant - 8; dcc32 / dcc64 37.0, 2026-12-11). Unanswered: the recorded
+  // question and a guessed 0.
+  function SizeOfName(const AName: string): TPasCondValue;
+  var
+    LAns: TPasSymbolValue;
+    LVal: TPasCondValue;
+    LSize, LReal: Integer;
+  begin
+    if Assigned(ACtx.OnSymbol) then
+    begin
+      if TryAsk(sqSizeOfType, AName, LAns) then
+        Exit(CondTyped(MkNum(LAns.Num), 4));
+      // SizeOf of a type that exists NOWHERE is 4 for dcc (1.3.8).
+      if LAns.NoSymbol then
+        Exit(CondTyped(MkNum(4), 4));
+      if TryAsk(sqConstValue, AName, LAns) then
+      begin
+        LVal := CondOfSymbolValue(LAns);
+        LReal := ACtx.Target.ExtendedBytes;
+        if (LVal.Kind = cvNum) and not LVal.IsInt and
+           (Abs(LVal.Num) < 922337203685477.0) and
+           (Frac(LVal.Num * 10000) = 0) then
+          LReal := 8;
+        if CondSizeOfValue(LVal, ACtx.Target, LReal, LSize) then
+          Exit(CondTyped(MkNum(LSize), 4));
+      end;
+    end;
+    Result := AskSymbol(sqSizeOfType, AName, MkNum(0));
+    // The constant's question too: it is what makes the unit a second-pass
+    // candidate when AName is a constant (RunDeclaredPass asks it again).
+    if not Assigned(ACtx.OnSymbol) then
+      AddUnknown(sqConstValue, AName);
+  end;
+
   function EvalCall(ACallNode: Integer): TPasCondValue;
   var
     LCallee, LArg: Integer;
-    LName, LArgName: string;
+    LName, LArgName, LText: string;
     LKnown: Boolean;
     LSize: Double;
+    LSz: Integer;
+    LOrd: Int64;
     LArgVal: TPasCondValue;
+    LAns: TPasSymbolValue;
   begin
     Result := MkGuess;
     LCallee := ATree.Nodes[ACallNode].FirstChild;
-    if (LCallee = NIL_NODE) or (ATree.Nodes[LCallee].Kind <> nkIdent) then
+    if LCallee = NIL_NODE then
       Exit;
-    LName := ATree.NodeText(LCallee);
+    LName := CalleeName(LCallee);
+    if LName = '' then
+      Exit;
     LArg := ATree.Nodes[LCallee].NextSibling;
     if LArg = NIL_NODE then
       Exit;
@@ -1516,25 +2039,42 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     begin
       if (ATree.Nodes[LArg].Kind = nkIdent) and
          PasBuiltinSizeOf(ATree.NodeText(LArg), ACtx.Target, LSize) then
-        Result := MkNum(LSize)
+        Exit(CondTyped(MkNum(LSize), 4));
+      LText := '';
+      if ATree.Nodes[LArg].Kind = nkIdent then
+        LText := ATree.NodeText(LArg);
+      if (ATree.Nodes[LArg].Kind in [nkIdent, nkMember]) and
+         not SameText(LText, 'True') and not SameText(LText, 'False') and
+         not SameText(LText, 'Pi') then
+      begin
+        // A user type's size, or a constant's: the oracle's question;
+        // guessed 0 (like the old evaluator) when nobody answers.
+        LArgName := ATree.DottedText(LArg);
+        if LArgName <> '' then
+          Exit(SizeOfName(LArgName));
+      end;
+      // An instantiation goes to the oracle as its text - its head and
+      // each actual a name, qualified or not, or an instantiation again:
+      // `TPair<Byte, Int64>`, `UC.TPair<Byte, TPair<Byte, Int64>>` (audit
+      // E2-25; 9.1.2).
+      if ATree.DottedText(LArg) = '' then
+        LArgName := InstanceText(LArg, 0)
+      else
+        LArgName := '';
+      if LArgName <> '' then
+        Exit(AskSymbol(sqSizeOfType, LArgName, MkNum(0)));
+      // A value - a literal, a cast, an intrinsic, a set: the size of its
+      // type (`SizeOf(300) = 2`, `SizeOf('ab')` a pointer, `SizeOf(1.5)` an
+      // Extended, `SizeOf(Trunc(1.5)) = 8`; dcc32 / dcc64 37.0, 2026-12-11).
+      LArgVal := EvalCondNode(ATree, LArg, ACtx);
+      if CondIsClean(LArgVal) and
+         CondSizeOfValue(LArgVal, ACtx.Target, ACtx.Target.ExtendedBytes,
+           LSz) then
+        Result := CondTyped(MkNum(LSz), 4)
       else
       begin
-        // A user type's size: the oracle's question; guessed 0 (like the
-        // old evaluator) when nobody answers.
-        LArgName := ATree.DottedText(LArg);
-        // An instantiation goes to the oracle as its text - its head and
-        // each actual a name, qualified or not, or an instantiation again:
-        // `TPair<Byte, Int64>`, `UC.TPair<Byte, TPair<Byte, Int64>>` (audit
-        // E2-25; 9.1.2).
-        if LArgName = '' then
-          LArgName := InstanceText(LArg, 0);
-        if LArgName <> '' then
-          Result := AskSymbol(sqSizeOfType, LArgName, MkNum(0))
-        else
-        begin
-          Result := MkNum(0);
-          Result.Guessed := True;
-        end;
+        Result := MkNum(0);
+        Result.Guessed := True;
       end;
     end
     else if SameText(LName, 'Length') then
@@ -1551,6 +2091,8 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
         if CondStrOfNode(ATree, LArg, LArgName) then
           Result := MkNum(Length(LArgName));
       end;
+      if not Result.Guessed and (Result.Kind = cvNum) then
+        Result := CondTyped(Result, 4);
     end
     else if SameText(LName, 'High') or SameText(LName, 'Low') then
     begin
@@ -1573,10 +2115,38 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       LArgName := ATree.DottedText(LArg);
       if LArgName = '' then
         Exit;
+      // Of a string CONSTANT: Low is its first index, High no constant -
+      // the `$IF` aborts to True (`High(CStr) = 4` is taken; dcc32 / dcc64
+      // 37.0, 2026-12-11).
+      if Assigned(ACtx.OnSymbol) and
+         not TryAsk(sqHighOf, LArgName, LAns) and not LAns.NoSymbol and
+         TryAsk(sqConstValue, LArgName, LAns) and LAns.IsStr then
+      begin
+        if SameText(LName, 'High') then
+          Exit(MkAbortTrue);
+        Exit(MkNum(1 - Ord(ACtx.ZeroBasedStrings)));
+      end;
       if SameText(LName, 'High') then
         Result := AskSymbol(sqHighOf, LArgName, MkNum(0))
       else
         Result := AskSymbol(sqLowOf, LArgName, MkNum(0));
+      // A string constant's question too (SizeOfName's reason).
+      if not Assigned(ACtx.OnSymbol) then
+        AddUnknown(sqConstValue, LArgName);
+    end
+    else if SameText(LName, 'Concat') then
+    begin
+      // Concat of string constants is one (3.2.1): `Concat('a', 'b') = 'ab'`.
+      LText := '';
+      while LArg <> NIL_NODE do
+      begin
+        LArgVal := EvalCondNode(ATree, LArg, ACtx);
+        if not CondIsClean(LArgVal) or (LArgVal.Kind <> cvStr) then
+          Exit(MkGuess);
+        LText := LText + LArgVal.Str;
+        LArg := ATree.Nodes[LArg].NextSibling;
+      end;
+      Result := MkStr(LText);
     end
     else
     begin
@@ -1593,10 +2163,45 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
         Exit;
       if CondIsClean(LArgVal) then
       begin
-        if CondFoldIntrinsic(LName, LArgVal, Result) then
+        if CondFoldIntrinsic(LName, LArgVal, Result) or
+           PasBuiltinCast(LName, ACtx.Target, LArgVal, Result) then
+        begin
+          if Result.FoldErr = 0 then
+            Result.FoldErr := LArgVal.FoldErr;
           Exit;
-        if PasBuiltinCast(LName, ACtx.Target, LArgVal, Result) then
-          Exit;
+        end;
+      end;
+      if Assigned(ACtx.OnSymbol) and
+         (ATree.Nodes[LCallee].Kind in [nkIdent, nkMember]) then
+      begin
+        LArgName := ATree.DottedText(LCallee);
+        // A cast to a user's ordinal type - an enumeration, a subrange, a
+        // character subrange - is the operand's ordinal read as that type:
+        // `TSmall(2) = smC`, `TCh(98) = 'b'`, unchecked (`TSub(9) = 9`;
+        // dcc32 / dcc64 37.0, 2026-12-11). The type's High says which.
+        if CondIsClean(LArgVal) and CondOrdinal(LArgVal, LOrd) and
+           TryAsk(sqHighOf, LArgName, LAns) then
+        begin
+          if LAns.IsStr then
+          begin
+            if (LOrd < 0) or (LOrd > $FFFF) then
+              Exit(MkGuess);
+            Exit(MkStr(Char(LOrd)));
+          end;
+          if LAns.IsBool then
+            Exit(MkBool(LOrd <> 0));
+          Exit(MkInt(LOrd));
+        end;
+        // A callee that is no constant - a function (`Int`, `Frac`,
+        // `Sqrt`, `UpCase`, the program's own), or a name declared nowhere -
+        // reads like an unresolvable name (1.3.8): `Int(CFlt) = 2` aborts to
+        // True, `UpCase('a') <> 'A'` is False (dcc32 / dcc64 37.0,
+        // 2026-12-11).
+        if not TryAsk(sqConstValue, LArgName, LAns) then
+          if LAns.UnknownPrefix then
+            Exit(MkNoAbortErr)
+          else if LAns.NoSymbol then
+            Exit(MkUndef);
       end;
       Result := MkGuess;
       // Anything else (Ord(x), a unit function, ...) stays a guess - but the
@@ -1605,6 +2210,54 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       // "no open questions" would call it verified.
       AddUnknown(sqConstValue, LName + '()');
     end;
+  end;
+
+  // A set constructor's value (cvSet): its elements and ranges, ordinals
+  // 0..255. An element in a numeric position aborts like an operand; one
+  // with no clean ordinal in range leaves a guess.
+  function EvalSetCtor(ASetNode: Integer): TPasCondValue;
+  var
+    LElem, LLoNode: Integer;
+    LLo, LHi, LIdx: Int64;
+    LLoVal, LHiVal, LAbort: TPasCondValue;
+    LOpen: Boolean;
+  begin
+    Result := Default(TPasCondValue);
+    Result.Kind := cvSet;
+    LOpen := False;
+    LElem := ATree.Nodes[ASetNode].FirstChild;
+    while LElem <> NIL_NODE do
+    begin
+      if ATree.Nodes[LElem].Kind in [nkRange, nkSubrange] then
+      begin
+        LLoNode := ATree.Nodes[LElem].FirstChild;
+        LLoVal := EvalCondNode(ATree, LLoNode, ACtx);
+        if LLoNode <> NIL_NODE then
+          LHiVal := EvalCondNode(ATree, ATree.Nodes[LLoNode].NextSibling, ACtx)
+        else
+          LHiVal := MkGuess;
+      end
+      else
+      begin
+        LLoVal := EvalCondNode(ATree, LElem, ACtx);
+        LHiVal := LLoVal;
+      end;
+      if CondNumericPosition(LLoVal, LAbort) or
+         CondNumericPosition(LHiVal, LAbort) then
+        Exit(LAbort);
+      if CondIsClean(LLoVal) and CondIsClean(LHiVal) and
+         CondOrdinal(LLoVal, LLo) and CondOrdinal(LHiVal, LHi) and
+         (LLo >= 0) and (LHi <= 255) then
+      begin
+        for LIdx := LLo to LHi do
+          Include(Result.SetBits, Byte(LIdx));
+      end
+      else
+        LOpen := True;
+      LElem := ATree.Nodes[LElem].NextSibling;
+    end;
+    if LOpen then
+      Result := MkGuess;
   end;
 
   function EvalRel(AOp: TPasTokenKind; const L, R: TPasCondValue):
@@ -1636,6 +2289,24 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       // to copy, so no UnknownSymbols reached the stream, no
       // ppIfNeedsSemantics was emitted, and the second-pass question simply
       // vanished.
+      Result.Guessed := L.Guessed or R.Guessed;
+      Exit;
+    end;
+    // Two sets compare as sets: equal, unequal, subset `<=`, superset `>=`
+    // (`CSet <= [1, 2, 3]`; dcc32 / dcc64 37.0, 2026-12-11). Anything else
+    // with a set is no comparison.
+    if (L.Kind = cvSet) or (R.Kind = cvSet) then
+    begin
+      if (L.Kind <> cvSet) or (R.Kind <> cvSet) then
+        Exit(MkGuess);
+      case AOp of
+        tkEqual: Result := MkBool(L.SetBits = R.SetBits);
+        tkNotEqual: Result := MkBool(L.SetBits <> R.SetBits);
+        tkLessEqual: Result := MkBool(L.SetBits <= R.SetBits);
+        tkGreaterEqual: Result := MkBool(L.SetBits >= R.SetBits);
+      else
+        Exit(MkGuess);
+      end;
       Result.Guessed := L.Guessed or R.Guessed;
       Exit;
     end;
@@ -1809,11 +2480,11 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
     Result.Guessed := not LFound and LOpen;
   end;
 
-  function CombineBinary(ABinNode: Integer;
+  function CombineBinaryCore(ABinNode: Integer;
     const L, R: TPasCondValue): TPasCondValue;
   var
     LOp: TPasTokenKind;
-    LShift: Integer;
+    LShift, LOrd: Int64;
     LLeft, LRight: Int64;   // CondTryTrunc's answers - see there
   begin
     Result := MkGuess;
@@ -1902,7 +2573,37 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       Exit;
 
     if LOp = tkIn then
+    begin
+      // Over a set VALUE - a set constant, a set operator's result
+      // (`3 in CSet`, `5 in CSet + [5]`); a set constructor written in place
+      // keeps EvalIn's reading of its open elements.
+      if (R.Kind = cvSet) and CondIsClean(R) and CondIsClean(L) and
+         CondOrdinal(L, LOrd) then
+      begin
+        Result := MkBool((LOrd >= 0) and (LOrd <= 255) and
+          (Byte(LOrd) in R.SetBits));
+        Exit;
+      end;
       Exit(EvalIn(ABinNode, L));
+    end;
+
+    // Sets: `+` the union, `-` the difference, `*` the intersection.
+    if (L.Kind = cvSet) or (R.Kind = cvSet) then
+    begin
+      if (L.Kind = cvSet) and (R.Kind = cvSet) and
+         (LOp in [tkPlus, tkMinus, tkStar]) then
+      begin
+        Result := L;
+        case LOp of
+          tkPlus: Result.SetBits := L.SetBits + R.SetBits;
+          tkMinus: Result.SetBits := L.SetBits - R.SetBits;
+        else
+          Result.SetBits := L.SetBits * R.SetBits;
+        end;
+        Result.Guessed := L.Guessed or R.Guessed;
+      end;
+      Exit;
+    end;
 
     // Strings concatenate (`'ab' + 'cd' = 'abcd'`, a constant `'10.' + '5'`);
     // any other arithmetic on a string is dcc's E2008 - a guess, never the
@@ -1924,13 +2625,32 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
        (LOp in [tkPlus, tkMinus, tkStar, tkDiv, tkMod]) then
     begin
       if not CondIntArith(LOp, L, R, Result) then
-        Exit(MkGuess);   // division by zero
+      begin
+        // `div` / `mod` by zero: dcc's E2098, and the value 0 the directive
+        // takes its branch by (`CI div 0 = 0` is taken; dcc32 / dcc64 37.0,
+        // 2026-12-11).
+        if not (LOp in [tkDiv, tkMod]) or (R.Int <> 0) then
+          Exit(MkGuess);
+        Result := MkInt(0);
+        Result.FoldErr := CF_DIVZERO;
+      end;
     end
     else if (LOp in [tkShl, tkShr]) and L.IsInt then
     begin
       if not CondShiftCount(R, LShift) then
         Exit;
       Result := CondIntShift(L, LOp = tkShl, LShift);
+    end
+    else if (LOp = tkSlash) and (CondAsNum(R) = 0) then
+    begin
+      // A real division by zero is an infinity, of the dividend's sign
+      // (`1 / 0 > 0`, `-1 / 0 < 0`); 0 / 0 is no value.
+      if CondAsNum(L) > 0 then
+        Result := MkReal(Infinity)
+      else if CondAsNum(L) < 0 then
+        Result := MkReal(NegInfinity)
+      else
+        Exit;
     end
     else if LOp = tkPlus then
       Result := MkReal(CondAsNum(L) + CondAsNum(R))
@@ -1951,6 +2671,30 @@ function EvalCondNode(const ATree: TPasTree; ANode: Integer;
       // be an integer at all - a guess, never a crash.
       Exit;
     Result.Guessed := L.Guessed or R.Guessed;
+  end;
+
+  // CombineBinaryCore, and the fold's error (TPasCondValue.FoldErr): the
+  // operator's own - only over two clean operands, a guessed 0 divides
+  // nothing - else an operand's, the right one's unless the left settled
+  // an `and` / `or` alone (dcc never reads it).
+  function CombineBinary(ABinNode: Integer;
+    const L, R: TPasCondValue): TPasCondValue;
+  var
+    LOp: TPasTokenKind;
+    LShort: Boolean;
+  begin
+    Result := CombineBinaryCore(ABinNode, L, R);
+    if (Result.FoldErr <> 0) and not (CondIsClean(L) and CondIsClean(R)) then
+      Result.FoldErr := 0;
+    if Result.FoldErr <> 0 then
+      Exit;
+    LOp := ATree.Source.VisibleKind(ATree.Nodes[ABinNode].Aux);
+    LShort := (L.Kind = cvBool) and CondIsClean(L) and
+      (((LOp = tkAnd) and not L.Bool) or ((LOp = tkOr) and L.Bool));
+    if L.FoldErr <> 0 then
+      Result.FoldErr := L.FoldErr
+    else if not LShort then
+      Result.FoldErr := R.FoldErr;
   end;
 
 var
@@ -1978,6 +2722,10 @@ begin
         else if SameText(LText, 'CompilerVersion') or
                 SameText(LText, 'RTLVersion') then
           Result := MkReal(ACtx.CompilerVersion)
+        // Pi is an intrinsic constant, an Extended (3.2.1; `Pi > 3`,
+        // `SizeOf(Pi)` 10 on Win32 - dcc32 / dcc64 37.0, 2026-12-11).
+        else if SameText(LText, 'Pi') then
+          Result := CondTyped(MkReal(Pi), ACtx.Target.ExtendedBytes)
         else
           // Any other bare name is a CONSTANT only semantics could resolve
           // (`$IF GenericVariants`, System.VarUtils) - the oracle's
@@ -1997,6 +2745,8 @@ begin
         if SameText(LText, 'System.CompilerVersion') or
            SameText(LText, 'System.RTLVersion') then
           Result := MkReal(ACtx.CompilerVersion)
+        else if SameText(LText, 'System.Pi') then
+          Result := CondTyped(MkReal(Pi), ACtx.Target.ExtendedBytes)
         else if LText <> '' then
           Result := AskSymbol(sqConstValue, LText, MkBool(False));
       end;
@@ -2009,6 +2759,9 @@ begin
         // (dcc64 37.0; see BoolSym).
         if Result.BoolSym then
           Result.Bool := Result.ParenBool;
+        // An operator's integer result is typed by its value once
+        // parenthesized; a cast's keeps its type (CondByValue).
+        Result := CondByValue(Result);
       end;
     nkUnaryOp:
       begin
@@ -2040,9 +2793,9 @@ begin
         if (LOpKind = tkNot) and (LVal.Kind = cvNum) then
         begin
           // Bitwise on an integer, in its type: `not 0 = -1` (audit E2-22),
-          // `not $FFFFFFFFFFFFFFFF = 0`.
+          // `not $FFFFFFFF = 0`, `not $FFFFFFFFFFFFFFFF = 0` (CondIntNot).
           if LVal.IsInt then
-            Result := MkInt(not LVal.Int, LVal.Unsigned);
+            Result := CondIntNot(LVal);
         end
         else if LOpKind = tkNot then
           Result := MkBool(not CondAsBool(LVal))
@@ -2053,11 +2806,33 @@ begin
         else if LOpKind = tkPlus then
           Result := LVal;
         Result.Guessed := Result.Guessed or LVal.Guessed;
+        if Result.FoldErr = 0 then
+          Result.FoldErr := LVal.FoldErr;
       end;
     nkBinaryOp:
       Result := EvalBinary(ANode);
     nkCall:
       Result := EvalCall(ANode);
+    nkSetCtor:
+      Result := EvalSetCtor(ANode);
+    nkIndex:
+      begin
+        // An indexed constant is not read: a string constant's `CStr[1]` is
+        // the error token, False against anything (`CStr[1] = 'a'` and
+        // `CStr[1] <> 'a'` both take the ELSE branch); a typed constant's
+        // or a variable's element aborts like the name itself (`CArr[1] = 5`
+        // is taken). dcc32 / dcc64 37.0, 2026-12-11.
+        LChild := ATree.Nodes[ANode].FirstChild;
+        if LChild = NIL_NODE then
+          Exit;
+        LVal := EvalCondNode(ATree, LChild, ACtx);
+        if CondNumericPosition(LVal, Result) then
+          Exit;
+        if CondIsClean(LVal) and (LVal.Kind = cvStr) then
+          Result := MkNoAbortErr
+        else
+          Result := MkGuess;
+      end;
     // Everything else: a designator only semantics could resolve - a guess.
   end;
 end;
@@ -2178,6 +2953,12 @@ begin
       Exit(ADiags[0].Code + ' ' + ADiags[0].Msg);
     Exit('E2029 ' + ADiags[0].Msg);
   end;
+  // A fold's own error, reported while the directive still takes a branch
+  // (1.3.8; `MaxInt + 1 > MaxInt`, `CI div 0 = 0`).
+  if AValue.FoldErr = CF_OVERFLOW then
+    Exit('E2099 Overflow in conversion or arithmetic operation');
+  if AValue.FoldErr = CF_DIVZERO then
+    Exit('E2098 Division by zero');
   if CondIsClean(AValue) and (AValue.Kind <> cvBool) then
     Result := 'E2012 Type of expression must be BOOLEAN';
 end;
