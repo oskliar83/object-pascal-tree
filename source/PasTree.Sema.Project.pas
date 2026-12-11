@@ -1670,7 +1670,8 @@ type
     // which dcc refuses (E2510) and then reads as no constraint (20.6.1).
     function ConstraintsOfParamX(const AParam: TSemaXType;
       ACtorOnly: Boolean = False;
-      ADropRefused: Boolean = False): TArray<TSemaXType>;
+      ADropRefused: Boolean = False;
+      ACtorWord: Boolean = False): TArray<TSemaXType>;
     function RoutineNameOfParam(AMid, ANode: Integer): string;
     function InterfaceConstraintFails(const AArg: TSemaXType;
       ACat: TSemaTypeCat; const AIntf: TSemaXType): Boolean;
@@ -1963,11 +1964,6 @@ type
       const AArg: TPasSetArg): Integer;
     // The element type of an array type - see the implementation.
     function ArrayElemX(const AX: TSemaXType): TSemaXType;
-    // ACallMid / AArgNodes: the call site's model and argument nodes, read
-    // only for an open-array parameter (its element type binds T).
-    function InferMethodFrame(AMid, ASym: Integer;
-      const AArgTypes: TArray<TSemaXType>; ACtx: Integer;
-      ACallMid: Integer = -1; const AArgNodes: TArray<Integer> = nil): Integer;
     function ExplicitMethodFrame(AId, AMid, ASym, ATypeArgs,
       ACtx: Integer): Integer;
     // SubstX past its early answers - see there.
@@ -2016,6 +2012,15 @@ type
     procedure FinishCrossRun;
     function Demotable(AIdx: Integer): Boolean;
   public
+    { Does the generic parameter AParam carry the `constructor` constraint?
+      Without it `T.Create` is E2568 whatever its class constraint declares
+      (16.4.1; dcc 37 probed with `T: TBase` and `T: class`). }
+    function ParamHasCtorConstraint(const AParam: TSemaXType): Boolean;
+    // 16.5.1 inference (public for completion). ACallMid / AArgNodes: the call
+    // site's model and argument nodes, read only for an open-array parameter.
+    function InferMethodFrame(AMid, ASym: Integer;
+      const AArgTypes: TArray<TSemaXType>; ACtx: Integer;
+      ACallMid: Integer = -1; const AArgNodes: TArray<Integer> = nil): Integer;
     // The nkGenericParams node of the type or method declaration ASym of LM
     // (NIL_NODE when it declares none), and the number of parameters it
     // declares - the arity, without building the idents' array.
@@ -14165,9 +14170,17 @@ end;
   (16 sec. 16.4.1 puts them on the declaration, once). The body is also where nearly
   every use of a constrained parameter lives, so the group is searched first and
   the DECLARING type's same-named parameter second. }
+function TPasSemaProject.ParamHasCtorConstraint(
+  const AParam: TSemaXType): Boolean;
+begin
+  Result := XValid(AParam) and
+    (FModels[AParam.UnitId].Symbols[AParam.Sym].Kind = skGenericParam) and
+    (Length(ConstraintsOfParamX(AParam, False, False, True)) > 0);
+end;
+
 function TPasSemaProject.ConstraintsOfParamX(
   const AParam: TSemaXType; ACtorOnly: Boolean;
-  ADropRefused: Boolean): TArray<TSemaXType>;
+  ADropRefused: Boolean; ACtorWord: Boolean): TArray<TSemaXType>;
 var
   LM: TPasSemaModel;
   LDecl, LGroup, LStruct, LIdx, LScope, LMethod: Integer;
@@ -14255,6 +14268,15 @@ var
   var
     LClass: TSemaXType;
   begin
+    // ACtorWord: [AParam] itself when the group holds `constructor`, with
+    // or without other constraints (ParamHasCtorConstraint).
+    if ACtorWord then
+    begin
+      Result := nil;
+      if HasKind(ANodes, 'constructor', PasTree.Types.tkConstructor) then
+        Result := [AParam];
+      Exit;
+    end;
     if ACtorOnly then
     begin
       Result := nil;
