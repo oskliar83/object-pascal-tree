@@ -15152,6 +15152,20 @@ var
       Result := XNil;
   end;
 
+  // TypeAt and NamesTypeParam over one ResolveTypeExpr: AParam is
+  // NamesTypeParam's answer.
+  function TypeAtParam(N: Integer; out AParam: Boolean): TSemaXType;
+  begin
+    Result := ResolveTypeExpr(AId, N);
+    AParam := XValid(Result) and
+      (FModels[Result.UnitId].Symbols[Result.Sym].Kind = skGenericParam);
+    if XValid(Result) then
+      Result := CanonTypeX(Result);
+    if XValid(Result) and
+       (FModels[Result.UnitId].Symbols[Result.Sym].Kind = skGenericParam) then
+      Result := XNil;
+  end;
+
   function SameSym(const A, B: TSemaXType): Boolean;
   begin
     Result := XValid(A) and XValid(B) and (A.UnitId = B.UnitId) and
@@ -15467,23 +15481,25 @@ var
   { 14.1.1 / 16.3: what an interface body may not hold. }
   procedure CheckInterfaceBody(ADef: Integer);
   var
-    LC, LPrev: Integer;
+    LC: Integer;
+    LKind: TPasNodeKind;
+    LPrevRoutine: Boolean;   // the member before LC is a method
   begin
     LC := LM.Tree.Nodes[ADef].FirstChild;
-    LPrev := NIL_NODE;
+    LPrevRoutine := False;
     while LC <> NIL_NODE do
     begin
+      LKind := LM.Tree.Nodes[LC].Kind;
       // Right after a method the word is read as one more directive of it:
       // the parser's E2070 stands there (14.1.1), not these.
-      if (LPrev <> NIL_NODE) and (KindOf(LPrev) = nkRoutine) and
-         (KindOf(LC) in [nkVisibility, nkVarDecl]) then
+      if LPrevRoutine and (LKind in [nkVisibility, nkVarDecl]) then
       begin
-        LPrev := LC;
+        LPrevRoutine := False;
         LC := LM.Tree.Nodes[LC].NextSibling;
         Continue;
       end;
-      LPrev := LC;
-      case KindOf(LC) of
+      LPrevRoutine := LKind = nkRoutine;
+      case LKind of
         nkVisibility:
           EmitAt(LM, LC, 'E2210', Format('E2210 ''%s'' directive not ' +
             'allowed in in interface type', [LowerCase(LM.Tree.Source.
@@ -15767,7 +15783,7 @@ var
     LSeenAt: TArray<Integer>;
     LDefM: TPasSemaModel;
     LCat: TSemaTypeCat;
-    LDup: Boolean;
+    LDup, LParam: Boolean;
     LName: string;
   begin
     LItem := PasHeritageRef(LM.Tree, ADef);
@@ -15775,16 +15791,16 @@ var
       Exit;
     if KindOf(ADef) = nkInterfaceType then
     begin
-      LX := TypeAt(LItem);
+      LX := TypeAtParam(LItem, LParam);
       LCat := XCatOf(LX);
-      if NamesTypeParam(LItem) or (XValid(LX) and (LCat <> tcUnknown) and
+      if LParam or (XValid(LX) and (LCat <> tcUnknown) and
          not IsIntfLikeX(LX) and TypeSureAt(LItem)) then
         EmitAt(LM, LItem, 'E2205', SE2205_InterfaceTypeRequired);
       Exit;
     end;
-    LAnc := TypeAt(LItem);
+    LAnc := TypeAtParam(LItem, LParam);
     LCat := XCatOf(LAnc);
-    if NamesTypeParam(LItem) or (XValid(LAnc) and (LCat <> tcUnknown) and
+    if LParam or (XValid(LAnc) and (LCat <> tcUnknown) and
        (LCat <> tcClass) and TypeSureAt(LItem)) then
     begin
       EmitAt(LM, LItem, 'E2021', SE2021_ClassTypeRequired);
@@ -15798,9 +15814,9 @@ var
           (KindOf(LItem) in [nkIdent, nkMember, nkTypeArgs]) do
     begin
       LLast := LItem;
-      LX := TypeAt(LItem);
+      LX := TypeAtParam(LItem, LParam);
       LCat := XCatOf(LX);
-      if NamesTypeParam(LItem) or (XValid(LX) and (LCat <> tcUnknown) and
+      if LParam or (XValid(LX) and (LCat <> tcUnknown) and
          not IsIntfLikeX(LX) and TypeSureAt(LItem)) then
         EmitAt(LM, LItem, 'E2205', SE2205_InterfaceTypeRequired)
       else if XValid(LX) and (LCat <> tcUnknown) and IsIntfLikeX(LX) then
@@ -16700,10 +16716,7 @@ var
                 end;
                 if LS <> NIL_NODE then
                 begin
-                  LName := FModels[LJ.UnitId].Tree.NodeText(LS);
                   LKey := FModels[LJ.UnitId].Tree.NodeNameLower(LS);
-                  if LName.StartsWith('&') then
-                    Delete(LName, 1, 1);
                   var LDoneKey := '';
                   if LResNames.IndexOf(LKey) < 0 then
                     LDoneKey := IntToStr(LJ.UnitId) + '.' + IntToStr(LJ.Sym) +
@@ -16739,10 +16752,17 @@ var
                           LMissing := False;
                         end;
                     end;
+                    // The method's written name only for the row: a type
+                    // library's interface has hundreds.
                     if LMissing then
+                    begin
+                      LName := FModels[LJ.UnitId].Tree.NodeText(LS);
+                      if LName.StartsWith('&') then
+                        Delete(LName, 1, 1);
                       EmitAt(LM, DeclNameNode(ADef), 'E2291', Format(
                         'E2291 Missing implementation of interface method ' +
                         '%s.%s', [LIName, LName]));
+                    end;
                   end;
                 end;
               end;
@@ -17358,8 +17378,9 @@ var
     (E2231, one per property, naming the first). }
   procedure CheckDispinterface(ADef: Integer);
   var
-    LC, LHer, LD, LTok: Integer;
+    LC, LHer, LD, LTok, LLen: Integer;
     LGuid: Boolean;
+    LText: PChar;
   begin
     LHer := NIL_NODE;
     LGuid := False;
@@ -17393,14 +17414,22 @@ var
             LD := LM.Tree.Nodes[LC].FirstChild;
             while LD <> NIL_NODE do
             begin
-              if KindOf(LD) = nkPropSpec then
+              // The spec's word compared in place, one slice: a type
+              // library's properties are thousands, each with a `dispid`.
+              if LM.Tree.Nodes[LD].Kind = nkPropSpec then
               begin
-                var LWord := LowerCase(LM.Tree.Source.VisibleText(
-                  LM.Tree.Nodes[LD].FirstToken));
-                if (LWord = 'read') or (LWord = 'write') then
+                LM.Tree.Source.VisibleSlice(LM.Tree.Nodes[LD].FirstToken,
+                  LText, LLen);
+                if SliceEqualsWord(LText, LLen, 'read') then
                 begin
-                  EmitAt(LM, LD, 'E2231', Format('E2231 ''%s'' directive ' +
-                    'not allowed in dispinterface type', [LWord]));
+                  EmitAt(LM, LD, 'E2231', 'E2231 ''read'' directive not ' +
+                    'allowed in dispinterface type');
+                  Break;
+                end;
+                if SliceEqualsWord(LText, LLen, 'write') then
+                begin
+                  EmitAt(LM, LD, 'E2231', 'E2231 ''write'' directive not ' +
+                    'allowed in dispinterface type');
                   Break;
                 end;
               end;
@@ -17649,19 +17678,15 @@ var
     LCtorMemo := LCtorMemo + [LRow];
   end;
 
-  // One slice per name; its length tells most names apart before any
-  // text compare.
-  function SelfCtorNamed(N: Integer): Boolean;
+  // A name's slice, read once by the pass's node loop - whose length and
+  // first-letter masks tell most names apart before any text compare - is
+  // one of LSelfCtors' names.
+  function SelfCtorNamed(AText: PChar; ALen: Integer): Boolean;
   var
-    LText: PChar;
-    LLen, LIdx: Integer;
+    LIdx: Integer;
   begin
-    LM.Tree.NodeSlice(N, LText, LLen);
-    if (LLen <= 0) or (LLen > 63) or
-       (LSelfLens and (UInt64(1) shl LLen) = 0) then
-      Exit(False);
     for LIdx := 0 to High(LSelfCtors) do
-      if SliceEqualsWord(LText, LLen, LSelfCtors[LIdx]) then
+      if SliceEqualsWord(AText, ALen, LSelfCtors[LIdx]) then
         Exit(True);
     Result := False;
   end;
@@ -17843,19 +17868,8 @@ var
   var
     LUp, LKid, LNames, LLast, LBodyNode, LStruct, LDecl: Integer;
     LHeadTok, ARoutine, LIdx: Integer;
+    LHeadKind: TPasTokenKind;
   begin
-    // A name: judged when the method entered last holds it and it is named
-    // like one of its type's constructors (a text compare, no lookup).
-    if KindOf(N) = nkIdent then
-    begin
-      if (LSelfRoutine <> NIL_NODE) and
-         (LM.Tree.Nodes[N].FirstToken <= LSelfEnd) and
-         (LM.Tree.Nodes[N].FirstToken >=
-          LM.Tree.Nodes[LSelfRoutine].FirstToken) and
-         not (nfName in LM.Tree.Nodes[N].Flags) and SelfCtorNamed(N) then
-        SelfCtorJudge(N, LSelfRoutine);
-      Exit;
-    end;
     // A routine: entered when it is a method's implementation at the unit's
     // level with a body, of a type with instance constructors; the names
     // after it, in node order, are its own while their tokens are.
@@ -17892,22 +17906,21 @@ var
       Exit;
     LSelfStatic := False;
     LSelfClassSide := LM.Tree.Nodes[ARoutine].Aux = 1;
+    // The head words are reserved: the token kind is the text.
+    LHeadKind := LM.Tree.Source.VisibleKind(LHeadTok);
     if LSelfClassSide then
     begin
       // A class method: judged only when its declaration says `static` -
       // asked at its first name that could be a constructor.
-      if not (LM.Tree.Source.VisibleTextEquals(LHeadTok, 'procedure') or
-              LM.Tree.Source.VisibleTextEquals(LHeadTok, 'function')) or
+      if not (LHeadKind in [tkProcedure, tkFunction]) or
          (LM.Symbols[LStruct].MemberScope = NIL_SCOPE) then
         Exit;
       LSelfStaticKnown := False;
       LSelfStruct := LStruct;
       LSelfLast := LLast;
     end
-    else if not (LM.Tree.Source.VisibleTextEquals(LHeadTok, 'procedure') or
-                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'function') or
-                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'destructor') or
-                 LM.Tree.Source.VisibleTextEquals(LHeadTok, 'constructor')) then
+    else if not (LHeadKind in [tkProcedure, tkFunction, tkDestructor,
+                 tkConstructor]) then
       Exit;
     // Per struct, once while its methods follow each other: no names for a
     // helper or a struct whose ancestry has no source (not judged).
@@ -17944,8 +17957,110 @@ var
     LSelfEnd := LM.Tree.Nodes[ARoutine].LastToken;
   end;
 
+  // A routine's children in one walk: an nkGenericParams among them
+  // (CheckGenericRoutine judges only one), an `inline` directive (CheckInline
+  // only one). True when either is there.
+  function RoutineMarks(ARoutine: Integer; out AGenParams,
+    AInline: Boolean): Boolean;
+  var
+    LKid, LTok: Integer;
+  begin
+    AGenParams := False;
+    AInline := False;
+    LKid := LM.Tree.Nodes[ARoutine].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      case LM.Tree.Nodes[LKid].Kind of
+        nkGenericParams:
+          AGenParams := True;
+        // `inline` is a reserved word: its token kind is its text.
+        nkDirective:
+          if not AInline then
+          begin
+            LTok := LM.Tree.Nodes[LKid].FirstToken;
+            AInline := (LTok >= 0) and
+              (LTok <= High(LM.Tree.Source.Visible)) and
+              (LM.Tree.Source.VisibleKind(LTok) = tkInline);
+          end;
+      end;
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+    Result := AGenParams or AInline;
+  end;
+
+  // A struct body's methods in one walk: a constructor or destructor among
+  // them (CheckClassCtors judges only those), a `message` directive
+  // (CheckMessageIds reads only those) - so the two, with their managed
+  // locals, are entered only where there is something to judge.
+  procedure StructMarks(ADef: Integer; out ACtorDtor, AMessage: Boolean);
+  var
+    LKid, LDir, LTok: Integer;
+  begin
+    ACtorDtor := False;
+    AMessage := False;
+    LKid := LM.Tree.Nodes[ADef].FirstChild;
+    while LKid <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LKid].Kind = nkRoutine then
+      begin
+        // HeadIs' words are reserved: the token kind is the text.
+        if not ACtorDtor then
+        begin
+          LTok := LM.Tree.Nodes[LKid].FirstToken;
+          ACtorDtor := LM.Tree.Source.VisibleKind(LTok) in [tkConstructor,
+            tkDestructor];
+        end;
+        if not AMessage then
+        begin
+          LDir := LM.Tree.Nodes[LKid].FirstChild;
+          while LDir <> NIL_NODE do
+          begin
+            if (LM.Tree.Nodes[LDir].Kind = nkDirective) and
+               LM.Tree.NodeTextEquals(LDir, 'message') then
+            begin
+              AMessage := True;
+              Break;
+            end;
+            LDir := LM.Tree.Nodes[LDir].NextSibling;
+          end;
+        end;
+        if ACtorDtor and AMessage then
+          Exit;
+      end;
+      LKid := LM.Tree.Nodes[LKid].NextSibling;
+    end;
+  end;
+
+  // The callee word the call rules start from, one slice for both: 1 for
+  // `New` / `Dispose` (CheckNewDispose judges only those), 2 for `High`
+  // (CheckHighString), 0 for any other call - its rules' frames never
+  // entered.
+  function CallWord(ACall: Integer): Integer;
+  var
+    LCallee, LLen: Integer;
+    LText: PChar;
+  begin
+    Result := 0;
+    LCallee := LM.Tree.Nodes[ACall].FirstChild;
+    if (LCallee = NIL_NODE) or (LM.Tree.Nodes[LCallee].Kind <> nkIdent) then
+      Exit;
+    LM.Tree.NodeSlice(LCallee, LText, LLen);
+    case LLen of
+      3:
+        if SliceEqualsWord(LText, LLen, 'New') then
+          Result := 1;
+      7:
+        if SliceEqualsWord(LText, LLen, 'Dispose') then
+          Result := 1;
+      4:
+        if SliceEqualsWord(LText, LLen, 'High') then
+          Result := 2;
+    end;
+  end;
+
 var
   LNode: Integer;
+  LGenParams, LInline, LCtorDtor, LMessage: Boolean;
 begin
   LM := FModels[AId];
   LResolved := UnitBindingSure(AId);
@@ -17979,8 +18094,15 @@ begin
         CheckGenericTypeDecl(LNode);
       nkRoutine:
         begin
-          CheckGenericRoutine(LNode);
-          CheckInline(LNode);
+          // One look at the children for both rules' own first test: type
+          // parameters after some name, an `inline` directive.
+          if RoutineMarks(LNode, LGenParams, LInline) then
+          begin
+            if LGenParams then
+              CheckGenericRoutine(LNode);
+            if LInline then
+              CheckInline(LNode);
+          end;
           if LResolved then
             CheckSelfCtors(LNode);
         end;
@@ -17990,11 +18112,14 @@ begin
            (LM.Tree.Nodes[LNode].FirstToken >= LSelfStart) then
         begin
           LM.Tree.NodeSlice(LNode, LSelfText, LSelfLen);
-          // The letter's case bit falls out with `and 31`.
+          // The letter's case bit falls out with `and 31`; the slice is
+          // CheckSelfCtors' name test, read once.
           if (LSelfLen > 0) and (LSelfLen <= 63) and
              (LSelfLens and (UInt64(1) shl LSelfLen) <> 0) and
-             (LSelfFirst and (UInt32(1) shl (Ord(LSelfText^) and 31)) <> 0) then
-            CheckSelfCtors(LNode);
+             (LSelfFirst and (UInt32(1) shl (Ord(LSelfText^) and 31)) <> 0) and
+             not (nfName in LM.Tree.Nodes[LNode].Flags) and
+             SelfCtorNamed(LSelfText, LSelfLen) then
+            SelfCtorJudge(LNode, LSelfRoutine);
         end;
       nkClassType:
         if not PasIsForwardStruct(LM.Tree, LNode) then
@@ -18009,10 +18134,13 @@ begin
                 'methods cannot have type parameters');
             LC := LM.Tree.Nodes[LC].NextSibling;
           end;
-          CheckClassCtors(LNode);
+          StructMarks(LNode, LCtorDtor, LMessage);
+          if LCtorDtor then
+            CheckClassCtors(LNode);
           if LResolved then
           begin
-            CheckMessageIds(LNode);
+            if LMessage then
+              CheckMessageIds(LNode);
             CheckHeritage(LNode);
             CheckClassInterfaces(LNode);
           end;
@@ -18020,7 +18148,9 @@ begin
       nkRecordType:
         begin
           CheckVariantFields(LNode);
-          CheckClassCtors(LNode);
+          StructMarks(LNode, LCtorDtor, LMessage);
+          if LCtorDtor then
+            CheckClassCtors(LNode);
         end;
       nkVarDecl:
         if LResolved then
@@ -18052,10 +18182,12 @@ begin
           CheckExportsItem(LNode);
       nkCall:
         if LResolved then
-        begin
-          CheckNewDispose(LNode);
-          CheckHighString(LNode);
-        end;
+          case CallWord(LNode) of
+            1:
+              CheckNewDispose(LNode);
+            2:
+              CheckHighString(LNode);
+          end;
       nkIntLit:
         if IntLitTooLarge(LNode) then
           EmitAt(LM, LNode, 'E2102', 'E2102 Integer constant too large');
