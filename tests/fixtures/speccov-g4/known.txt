@@ -50,17 +50,6 @@ end.
 =~ a01c_decl_real.dpr(2) E2029 '(' expected but ';' found
 =~ a01c_decl_real.dpr(3) E2066 Missing operator or semicolon
 
-### a01u_decl_inline_record
-@@ a01u_decl_inline_record.dpr
-program a01u_decl_inline_record;
-type T = array[0..1] of record A: Integer; end;
-var X: T;
-begin
-  X[0].A := 1;
-  X[0].B := 1;
-end.
-=~ a01u_decl_inline_record.dpr(6) E2003 Undeclared identifier: 'B'
-
 ### a01v_decl_proc_elem
 @@ a01v_decl_proc_elem.dpr
 program a01v_decl_proc_elem;
@@ -681,18 +670,6 @@ begin
 end.
 =~ a05_arrays_of_arrays_16.dpr(7) E1012 Constant expression violates subrange bounds
 
-### a05_arrays_of_arrays_18
-@@ a05_arrays_of_arrays_18.dpr
-program a05_arrays_of_arrays_18;
-type TM = array[0..1] of array of Integer; TN = array of array[0..1] of Integer;
-  TP = array[0..1] of ^Integer; TQ = array of PInteger; TR = array of TArray<Integer>;
-  TSet = array of set of Byte; TRec = array of record X: Integer; end;
-var M: TM; N: TN; P: TP; Q: TQ; R: TR; I: Integer; Z: TSet; Y: TRec;
-begin
-  Y[0].Z := 1;
-end.
-=~ a05_arrays_of_arrays_18.dpr(7) E2003 Undeclared identifier: 'Z'
-
 ### a06_const_arrays_17
 @@ a06_const_arrays_17.dpr
 program a06_const_arrays_17;
@@ -940,17 +917,6 @@ begin
 end.
 =~ p01_typed_18.dpr(5) E2015 Operator not applicable to this operand type
 !! p01_typed_18.dpr(5) W1036
-
-### p01_typed_24
-@@ p01_typed_24.dpr
-program p01_typed_24;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  R^.Y := 1;
-end.
-=~ p01_typed_24.dpr(5) E2003 Undeclared identifier: 'Y'
-!! p01_typed_24.dpr(5) W1036
 
 ### p01_typed_29
 @@ p01_typed_29.dpr
@@ -2123,17 +2089,6 @@ end.
 == p07_files_150.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_150.dpr(5) E2018 Record, object or class type required
 
-### p07_files_151
-@@ p07_files_151.dpr
-program p07_files_151;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  FT.Foo := 1;
-end.
-== p07_files_151.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_151.dpr(5) E2018 Record, object or class type required
-
 ### p07_files_152
 @@ p07_files_152.dpr
 program p07_files_152;
@@ -2300,16 +2255,6 @@ end.
 =~ p07j_file_ok.dpr(13) E2033 Types of actual and formal var parameters must be identical: file and Text
 =~ p07j_file_ok.dpr(17) E2033 Types of actual and formal var parameters must be identical: Text and file
 
-### r01_simple_02
-@@ r01_simple_02.dpr
-program r01_simple_02;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  P.Z := 1;
-end.
-=~ r01_simple_02.dpr(5) E2003 Undeclared identifier: 'Z'
-
 ### r01_simple_05
 @@ r01_simple_05.dpr
 program r01_simple_05;
@@ -2320,27 +2265,6 @@ begin
 end.
 == r01_simple_05.dpr(5) E2003 Undeclared identifier: 'X'
 !! r01_simple_05.dpr(5) E2029
-
-### r01_simple_09
-@@ r01_simple_09.dpr
-program r01_simple_09;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  N.P.Q := 1;
-end.
-=~ r01_simple_09.dpr(5) E2003 Undeclared identifier: 'Q'
-
-### r01_simple_25
-@@ r01_simple_25.dpr
-program r01_simple_25;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  PP.Z := 1;
-end.
-=~ r01_simple_25.dpr(5) E2003 Undeclared identifier: 'Z'
-!! r01_simple_25.dpr(5) W1036
 
 ### r01_simple_28
 @@ r01_simple_28.dpr
@@ -2432,39 +2356,6 @@ end.
 == r02y_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
 == r02y_decl_errors.dpr(3) E2037 Declaration of 'X' differs from previous declaration
 =~ r02y_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.X'
-
-### r04_variant_06
-@@ r04_variant_06.dpr
-program r04_variant_06;
-type
-  TV = record
-    Kind: Byte;
-    case Integer of
-      0: (I: Integer);
-      1: (S: Single; B: Byte);
-      2: (A: array[0..3] of Byte);
-      3: ();
-  end;
-  TV2 = record
-    case Tag: Boolean of
-      True: (X: Integer);
-      False: (Y: Double);
-  end;
-  TV3 = record
-    case Boolean of
-      False, True: (X: Integer);
-  end;
-  TE = (ea, eb, ec);
-  TV4 = record
-    case E: TE of
-      ea: (A: Integer);
-      eb, ec: (B: Double);
-  end;
-var V: TV; V2: TV2; V4: TV4; I: Integer;
-begin
-  V.X := 1;
-end.
-=~ r04_variant_06.dpr(28) E2003 Undeclared identifier: 'X'
 
 ### r04f_variant_errors
 @@ r04f_variant_errors.dpr
@@ -2885,19 +2776,6 @@ type TA = record X: Integer; end; TB = record(TA, TA) Y: Integer; end;
 begin
 end.
 =~ r06c_inherit.dpr(2) E2029 'END' expected but '(' found
-
-### r06e_helper
-@@ r06e_helper.dpr
-program r06e_helper;
-type TR = record X: Integer; end;
-  TH = record helper for TR procedure P; end;
-procedure TH.P; begin X := 1; end;
-var R: TR;
-begin
-  R.P;
-  R.Q;
-end.
-=~ r06e_helper.dpr(8) E2003 Undeclared identifier: 'Q'
 
 ### r06f_helper
 @@ r06f_helper.dpr
@@ -4058,36 +3936,6 @@ begin
 end.
 =~ s17_chararray_40.dpr(6) E2010 Incompatible types: 'TAA' and 'string'
 
-### s18_helpers_02
-@@ s18_helpers_02.dpr
-program s18_helpers_02;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := S.Foo;
-end.
-=~ s18_helpers_02.dpr(5) E2003 Undeclared identifier: 'Foo'
-
-### s18_helpers_13
-@@ s18_helpers_13.dpr
-program s18_helpers_13;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := S.Length.Foo;
-end.
-=~ s18_helpers_13.dpr(5) E2003 Undeclared identifier: 'Foo'
-
-### s18_helpers_16
-@@ s18_helpers_16.dpr
-program s18_helpers_16;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := string.Foo;
-end.
-=~ s18_helpers_16.dpr(5) E2018 Record, object or class type required
-
 ### s18_helpers_17
 @@ s18_helpers_17.dpr
 program s18_helpers_17;
@@ -4139,16 +3987,6 @@ begin
 end.
 =~ s18_helpers_28.dpr(5) E2250 There is no overloaded version of 'Format' that can be called with these arguments
 
-### s18_helpers_35
-@@ s18_helpers_35.dpr
-program s18_helpers_35;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  S := S.ToString;
-end.
-=~ s18_helpers_35.dpr(5) E2003 Undeclared identifier: 'ToString'
-
 ### s18_helpers_36
 @@ s18_helpers_36.dpr
 program s18_helpers_36;
@@ -4168,46 +4006,6 @@ begin
   B := S.EndsWith(1);
 end.
 =~ s18_helpers_41.dpr(5) E2250 There is no overloaded version of 'EndsWith' that can be called with these arguments
-
-### s18_helpers_48
-@@ s18_helpers_48.dpr
-program s18_helpers_48;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := S.High;
-end.
-=~ s18_helpers_48.dpr(5) E2003 Undeclared identifier: 'High'
-
-### s18_helpers_49
-@@ s18_helpers_49.dpr
-program s18_helpers_49;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := S.Low;
-end.
-=~ s18_helpers_49.dpr(5) E2003 Undeclared identifier: 'Low'
-
-### s18b_helper_gen_04
-@@ s18b_helper_gen_04.dpr
-program s18b_helper_gen_04;
-uses System.SysUtils;
-var I: Integer; D: Double; B: Boolean; S: string;
-begin
-  I := I.Foo;
-end.
-=~ s18b_helper_gen_04.dpr(5) E2003 Undeclared identifier: 'Foo'
-
-### s18b_helper_gen_09
-@@ s18b_helper_gen_09.dpr
-program s18b_helper_gen_09;
-uses System.SysUtils;
-var I: Integer; D: Double; B: Boolean; S: string;
-begin
-  I := Integer.Foo;
-end.
-=~ s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required
 
 ### s18b_helper_gen_11
 @@ s18b_helper_gen_11.dpr

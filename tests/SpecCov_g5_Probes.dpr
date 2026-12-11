@@ -251,6 +251,7 @@ begin
       LProj.SwitchStart := PasStartOptState([]);
       LProj.ReportOptions := [roWarnings, roHints];
       LProj.ReportVisibility := True;   // E2361 / E2362 are opt-in
+      LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.DccErrorCut := GetEnvironmentVariable('G5NOCUT') = '';
       LProj.AnalyzeProject(TPath.Combine(LDir, LProbe.Files[0].Key));
       if GetEnvironmentVariable('G5DEBUG') = LProbe.Name then

@@ -94,6 +94,7 @@ begin
       LProj.SwitchStart := PasStartOptState(LProbe.Switches);
       LProj.ReportOptions := [roWarnings];
       LProj.DccErrorCut := True;
+      LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.CodePage := 1252;
       LProj.AnalyzeProject(LRoot);
       LDiff := SpecProbeDiff(LProbe, ProjectRows(LProj));

@@ -1465,6 +1465,7 @@ var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Poi
 begin
   D := TD.Foo;
 end.
+== a03_dyn_88.dpr(5) E2412 CREATE expected
 
 ### a03_dyn_93
 @@ a03_dyn_93.dpr
@@ -4009,3 +4010,26 @@ begin
   Inc(D);
 end.
 == a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
+
+### a01u_decl_inline_record
+@@ a01u_decl_inline_record.dpr
+program a01u_decl_inline_record;
+type T = array[0..1] of record A: Integer; end;
+var X: T;
+begin
+  X[0].A := 1;
+  X[0].B := 1;
+end.
+== a01u_decl_inline_record.dpr(6) E2003 Undeclared identifier: 'B'
+
+### a05_arrays_of_arrays_18
+@@ a05_arrays_of_arrays_18.dpr
+program a05_arrays_of_arrays_18;
+type TM = array[0..1] of array of Integer; TN = array of array[0..1] of Integer;
+  TP = array[0..1] of ^Integer; TQ = array of PInteger; TR = array of TArray<Integer>;
+  TSet = array of set of Byte; TRec = array of record X: Integer; end;
+var M: TM; N: TN; P: TP; Q: TQ; R: TR; I: Integer; Z: TSet; Y: TRec;
+begin
+  Y[0].Z := 1;
+end.
+== a05_arrays_of_arrays_18.dpr(7) E2003 Undeclared identifier: 'Z'

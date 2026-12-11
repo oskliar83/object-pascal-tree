@@ -227,6 +227,8 @@ const
     'E2018 Record, object or class type required';
   // The two-argument New / Dispose over a pointer to no object (20.7.1).
   SE2467_RecordObjectRequired = 'E2467 Record or object type required';
+  // A name other than Create after a dynamic array TYPE (8.2.3).
+  SE2412_CreateExpected = 'E2412 CREATE expected';
   SE2019_ObjectTypeRequired = 'E2019 Object type required';
   SE2064_LeftSideCannotBeAssigned = 'E2064 Left side cannot be assigned to';
   // An instance member through a class-reference value (15.2.1): a field and

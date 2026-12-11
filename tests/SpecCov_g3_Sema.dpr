@@ -158,6 +158,7 @@ begin
       LProj.SwitchStart := PasStartOptState(LProbe.Switches);
       LProj.ReportOptions := [roWarnings, roHints];
       LProj.DccErrorCut := True;
+      LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.CodePage := 1252;
       if LProbe.HasWord('rtl') then
         LProj.LightPaths := SpecRtlDirs;

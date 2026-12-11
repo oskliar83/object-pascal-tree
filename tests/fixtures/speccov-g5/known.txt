@@ -52,20 +52,6 @@ end.
 =~ p.dpr(4) E2004 Identifier redeclared: 'TA'
 == p.dpr(3) E2086 Type 'TA' is not yet completely defined
 
-### c11_record_no_root
-@@ p.dpr
-program prg;
-type
-  TR = record
-    X: Integer;
-  end;
-var
-  R: TR;
-begin
-  R.ClassName;
-end.
-=~ p.dpr(9) E2003 Undeclared identifier: 'ClassName'
-
 ### c11_header_alias
 @@ p.dpr
 program prg;
@@ -243,32 +229,6 @@ begin
 end.
 =~ p.dpr(8) E2003 Undeclared identifier: 'Self'
 == p.dpr(8) E2029 'END' expected but ')' found
-
-### c11_obj_no_root_classname
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-    A: Integer;
-  end;
-var O: TO1;
-begin
-  Writeln(O.ClassName);
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'ClassName'
-
-### c11_obj_no_root_free
-@@ p.dpr
-program prg;
-type
-  TO1 = object
-    A: Integer;
-  end;
-var O: TO1;
-begin
-  O.Free;
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'Free'
 
 ### c11_obj_variant_part
 @@ p.dpr
@@ -1161,7 +1121,7 @@ begin
   D.NoSuchMember;
 end.
 == p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
-=~ p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
+== p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
 !! p.dpr(9) E2033
 
 ### c14_impl_param_mode

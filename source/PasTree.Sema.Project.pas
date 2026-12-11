@@ -1584,7 +1584,8 @@ type
       AE2018: the member's qualifier has no members at all - the same
       gates, the row `E2018 Record, object or class type required`. }
     procedure EmitE2003(AModel: TPasSemaModel; ANode: Integer;
-      AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False);
+      AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False;
+      AE2412: Boolean = False);
     function AttrClassPrefix(AId: Integer; AModel: TPasSemaModel;
       AName, ATail: Integer): Boolean;
     { A visible token as dcc quotes the one it found: `identifier 'X'` for a
@@ -11763,7 +11764,8 @@ begin
 end;
 
 procedure TPasSemaProject.EmitE2003(AModel: TPasSemaModel; ANode: Integer;
-  AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False);
+  AId: Integer = -1; AStray: Boolean = False; AE2018: Boolean = False;
+  AE2412: Boolean = False);
 var
   LStruct, LAttr: Integer;
   LSilent: Boolean;
@@ -11879,7 +11881,9 @@ begin
      (AModel.Tree.Nodes[ANode].Parent = LTop) and
      AttrClassPrefix(AId, AModel, LTop, ANode) then
     Exit;
-  if AE2018 then
+  if AE2412 then
+    EmitAt(AModel, ANode, 'E2412', SE2412_CreateExpected)
+  else if AE2018 then
     EmitAt(AModel, ANode, 'E2018', SE2018_RecordObjectClassRequired)
   else
     EmitAt(AModel, ANode, 'E2003', Format(SE2003_UndeclaredIdentifier,
@@ -11888,7 +11892,7 @@ begin
   // `[System.Undeclared]`, `[ThisUnit.Undeclared]` - is the E2003 and also
   // the W1074 naming that segment (19.3.4; dcc64 37.0, cov-g7
   // r_dotted_system_undeclared, r_dotted_thisunit).
-  if LInAttrName and not AE2018 then
+  if LInAttrName and not AE2018 and not AE2412 then
     EmitUnknownAttr(AModel, LUp, Format(SW1074_UnknownCustomAttributeName,
       [AModel.Tree.NodeText(ANode)]));
 end;
@@ -38299,6 +38303,42 @@ var
   // and the dynamic-array pseudo-constructor then does not apply.
   function IsTypeDesignator(N: Integer): Boolean; forward;
 
+  // A member read through parentheses or a value cast of a NAME - `(X).Hex`,
+  // `Integer(X).Hex`, `Integer(R.F).Hex`: dcc carries the helper of a
+  // variable or field declared in another unit through them (15.3.4), by a
+  // rule this analysis does not model - no member verdict there.
+  function CastedNameBase(ABase: Integer): Boolean;
+  var
+    LCur, LArg: Integer;
+    LStripped: Boolean;
+  begin
+    LCur := ABase;
+    LStripped := False;
+    while LCur <> NIL_NODE do
+      case LM.Tree.Nodes[LCur].Kind of
+        nkParen:
+          begin
+            LCur := LM.Tree.Nodes[LCur].FirstChild;
+            LStripped := True;
+          end;
+        nkCall:
+          begin
+            if not IsTypeDesignator(LM.Tree.Nodes[LCur].FirstChild) then
+              Break;
+            LArg := CallFirstArg(LM.Tree, LCur);
+            if (LArg = NIL_NODE) or
+               (LM.Tree.Nodes[LArg].NextSibling <> NIL_NODE) then
+              Break;
+            LCur := LArg;
+            LStripped := True;
+          end;
+      else
+        Break;
+      end;
+    Result := LStripped and (LCur <> NIL_NODE) and
+      (LM.Tree.Nodes[LCur].Kind in [nkIdent, nkMember]);
+  end;
+
   // The E2018 half of an unresolved member (see the member typing below).
   function NoMemberQualifier(ABase, AName: Integer;
     const ABX: TSemaXType): Boolean;
@@ -41501,7 +41541,8 @@ var
                   // Same absent DockForm unit, reached through a global of the
                   // form's type instead of from inside one of its methods.
                   not UnknownAncestryX(LBX) and
-                  not LM.HasDiagAt(LName) then
+                  not LM.HasDiagAt(LName) and
+                  not CastedNameBase(LBase) then
             // The one place a member reference is finally given up on: RefMap
             // and ExtRefMap are both empty and the member walk failed, with a
             // KNOWN container type (XValid) - without that last part we would
@@ -41517,9 +41558,13 @@ var
             // .Foo`: E2018; `S.Foo` under SysUtils' string helper: E2003). A
             // simple TYPE named as the qualifier is E2018 whatever its helper
             // (`string.Foo`, `Integer.Foo`; spec 15.3.3, dcc64 37.0,
-            // 2026-12-02, cov-g4 / g6).
-            EmitE2003(LM, LName, AId, False,
-              NoMemberQualifier(LBase, LName, LBX));
+            // 2026-12-02, cov-g4 / g6). After a dynamic array TYPE the name is
+            // E2412 `CREATE expected` - the pseudo-constructor's place (8.2.3).
+            if IsTypeDesignator(LBase) and IsDynArrayTypeX(LBX) then
+              EmitE2003(LM, LName, AId, False, False, True)
+            else
+              EmitE2003(LM, LName, AId, False,
+                NoMemberQualifier(LBase, LName, LBX));
         end;
 
       // `F(H < I1, I2 > (E))` (16.3.1): read as the generic call or cast, an

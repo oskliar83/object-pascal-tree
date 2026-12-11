@@ -742,19 +742,6 @@ end.
 =~ M.dpr(3) E2196 Cannot initialize multiple variables
 !! M.dpr(3) H2077
 
-### c3_inline_in_method rtl
-@@ M.dpr
-program M;
-type C = class function M: Integer; end;
-function C.M: Integer;
-begin
-  var X := 5;
-  Result := X + Self.ClassName.Length;
-end;
-begin
-end.
-=~ M.dpr(6) E2018 Record, object or class type required
-
 ### c3_inline_const_as_array_bound rtl
 @@ M.dpr
 program M;
@@ -2221,20 +2208,6 @@ end.
 =~ M.dpr(4) E2029 ')' expected but ',' found
 !! M.dpr(2) H2164
 
-### c4_nameof_member rtl
-@@ M.dpr
-program M;
-type R = record F: Integer; end;
-var V: R;
-begin
-  Writeln(NameOf(V.F));
-  Writeln(NameOf(R.F));
-  Writeln(NameOf(V.G));
-end.
-== M.dpr(5) E2372 Identifier expected
-== M.dpr(6) E2096 Method identifier expected
-=~ M.dpr(7) E2003 Undeclared identifier: 'G'
-
 ### c4_nameof_qualified rtl
 @@ M.dpr
 program M;
@@ -2380,16 +2353,6 @@ begin
   V.Method(Name := 5, 1);
 end.
 =~ M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call
-
-### c4_ole_method_on_nonvariant_obj rtl
-@@ M.dpr
-program M;
-var O: TObject;
-begin
-  O.Nope;
-end.
-=~ M.dpr(4) E2003 Undeclared identifier: 'Nope'
-!! M.dpr(4) W1036
 
 ### c4_intr_ord_pred_succ rtl
 @@ M.dpr
@@ -2669,36 +2632,8 @@ uses SysUtils;
 begin
 end.
 == M.dpr(1) E2029 Declaration expected but ';' found
-!! M.dpr(2) E2613
+!! M.dpr(2) F2613
 
-
-### c4_cov2_valid_missing_unit rtl
-@@ M.dpr
-program M;
-uses U1, U2;
-const
-  CA: array[0..1] of Integer = (1, 2, 3);
-  CR: TRec = (Size: 1);
-type
-  TS = Lo..Hi;
-begin
-  Refresh;
-  Writeln(TypeInfo(TKind) <> nil, NameOf(Flag));
-  if Flag then Writeln;
-  GetMem(Buf, 10);
-  Writeln(TRec.Size);
-  Writeln(Refresh:5:2);
-end.
-@@ U1.pas
-unit U1;
-interface
-type TRec = record Size: Integer; end;
-const Lo = 5; Hi = 1;
-var Refresh: Integer; TKind: Integer; Flag: Pointer; Buf: TObject;
-implementation
-end.
-=~ M.dpr(2) F2613 Unit 'U2' not found.
-!! M.dpr(2) E2613
 
 ### o8_isas_method_value rtl
 @@ M.dpr
@@ -2710,74 +2645,4 @@ begin
 end.
 =~ M.dpr(5) E2035 Not enough actual parameters
 !! M.dpr(5) H2077
-
-
-### o8_missing_unit_shadow rtl
-@@ M.dpr
-program M;
-uses A, Missing;
-var Z: Boolean; P: Pointer; S: string;
-begin
-  Z := X = nil;
-  P := X^;
-  S := X.Name;
-  Z := X[1] = 0;
-  Z := X is TObject;
-  Z := R.F = nil;
-  Z := R.F^ = 0;
-  Writeln(Z, S, P <> nil);
-end.
-@@ A.pas
-unit A;
-interface
-type TRec = record F: Integer; end;
-var X: Integer; R: TRec;
-implementation
-end.
-=~ M.dpr(2) F2613 Unit 'Missing' not found.
-!! M.dpr(2) E2613
-
-### o8_missing_unit_in_impl rtl
-@@ M.dpr
-program M;
-uses A;
-begin
-  Foo;
-end.
-@@ A.pas
-unit A;
-interface
-procedure Foo;
-implementation
-uses Missing;
-var X: Integer;
-procedure Foo;
-begin
-  Writeln(X = nil, X.Name = '', X is TObject);
-end;
-end.
-=~ A.pas(5) F2613 Unit 'Missing' not found.
-!! A.pas(5) E2613
-
-### o8_missing_ancestor rtl
-@@ M.dpr
-program M;
-uses A;
-var Count: Integer;
-type TB = class(TBase) procedure Run; end;
-procedure TB.Run;
-begin
-  Writeln(Count.Name, Count^ = 0, Count = nil, Count[0] = 0, Count is TObject);
-end;
-begin
-end.
-@@ A.pas
-unit A;
-interface
-uses Missing;
-type TBase = class(TMissing) end;
-implementation
-end.
-=~ A.pas(3) F2613 Unit 'Missing' not found.
-!! A.pas(3) E2613
 

@@ -4192,3 +4192,83 @@ begin
   B := C.IsLetter(1);
 end.
 == s18_helpers_20.dpr(5) E2018 Record, object or class type required
+
+### s18_helpers_02
+@@ s18_helpers_02.dpr
+program s18_helpers_02;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.Foo;
+end.
+== s18_helpers_02.dpr(5) E2003 Undeclared identifier: 'Foo'
+
+### s18_helpers_13
+@@ s18_helpers_13.dpr
+program s18_helpers_13;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.Length.Foo;
+end.
+== s18_helpers_13.dpr(5) E2003 Undeclared identifier: 'Foo'
+
+### s18_helpers_16
+@@ s18_helpers_16.dpr
+program s18_helpers_16;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := string.Foo;
+end.
+== s18_helpers_16.dpr(5) E2018 Record, object or class type required
+
+### s18_helpers_35
+@@ s18_helpers_35.dpr
+program s18_helpers_35;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.ToString;
+end.
+== s18_helpers_35.dpr(5) E2003 Undeclared identifier: 'ToString'
+
+### s18_helpers_48
+@@ s18_helpers_48.dpr
+program s18_helpers_48;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.High;
+end.
+== s18_helpers_48.dpr(5) E2003 Undeclared identifier: 'High'
+
+### s18_helpers_49
+@@ s18_helpers_49.dpr
+program s18_helpers_49;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := S.Low;
+end.
+== s18_helpers_49.dpr(5) E2003 Undeclared identifier: 'Low'
+
+### s18b_helper_gen_04
+@@ s18b_helper_gen_04.dpr
+program s18b_helper_gen_04;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  I := I.Foo;
+end.
+== s18b_helper_gen_04.dpr(5) E2003 Undeclared identifier: 'Foo'
+
+### s18b_helper_gen_09
+@@ s18b_helper_gen_09.dpr
+program s18b_helper_gen_09;
+uses System.SysUtils;
+var I: Integer; D: Double; B: Boolean; S: string;
+begin
+  I := Integer.Foo;
+end.
+== s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required

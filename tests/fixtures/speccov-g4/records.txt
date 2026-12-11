@@ -5425,3 +5425,79 @@ begin
   I := @R.SetX;
 end.
 == r05_methods_49.dpr(29) E2036 Variable required
+
+### r01_simple_02
+@@ r01_simple_02.dpr
+program r01_simple_02;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P.Z := 1;
+end.
+== r01_simple_02.dpr(5) E2003 Undeclared identifier: 'Z'
+
+### r01_simple_09
+@@ r01_simple_09.dpr
+program r01_simple_09;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  N.P.Q := 1;
+end.
+== r01_simple_09.dpr(5) E2003 Undeclared identifier: 'Q'
+
+### r01_simple_25
+@@ r01_simple_25.dpr
+program r01_simple_25;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  PP.Z := 1;
+end.
+== r01_simple_25.dpr(5) E2003 Undeclared identifier: 'Z'
+
+### r04_variant_06
+@@ r04_variant_06.dpr
+program r04_variant_06;
+type
+  TV = record
+    Kind: Byte;
+    case Integer of
+      0: (I: Integer);
+      1: (S: Single; B: Byte);
+      2: (A: array[0..3] of Byte);
+      3: ();
+  end;
+  TV2 = record
+    case Tag: Boolean of
+      True: (X: Integer);
+      False: (Y: Double);
+  end;
+  TV3 = record
+    case Boolean of
+      False, True: (X: Integer);
+  end;
+  TE = (ea, eb, ec);
+  TV4 = record
+    case E: TE of
+      ea: (A: Integer);
+      eb, ec: (B: Double);
+  end;
+var V: TV; V2: TV2; V4: TV4; I: Integer;
+begin
+  V.X := 1;
+end.
+== r04_variant_06.dpr(28) E2003 Undeclared identifier: 'X'
+
+### r06e_helper
+@@ r06e_helper.dpr
+program r06e_helper;
+type TR = record X: Integer; end;
+  TH = record helper for TR procedure P; end;
+procedure TH.P; begin X := 1; end;
+var R: TR;
+begin
+  R.P;
+  R.Q;
+end.
+== r06e_helper.dpr(8) E2003 Undeclared identifier: 'Q'

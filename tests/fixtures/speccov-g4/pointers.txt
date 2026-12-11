@@ -6964,3 +6964,24 @@ begin
   Dispose(PRV, Done);
 end.
 == p04_dispose2_rec.dpr(13) E2019 Object type required
+
+### p01_typed_24
+@@ p01_typed_24.dpr
+program p01_typed_24;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  R^.Y := 1;
+end.
+== p01_typed_24.dpr(5) E2003 Undeclared identifier: 'Y'
+
+### p07_files_151
+@@ p07_files_151.dpr
+program p07_files_151;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  FT.Foo := 1;
+end.
+== p07_files_151.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_151.dpr(5) E2018 Record, object or class type required
