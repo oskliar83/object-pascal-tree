@@ -5036,6 +5036,78 @@ begin
     'implementation'#10'end.'#10);
   GCounter.Ok('a constraint names an earlier parameter, not its own',
     Has('TA') and not Has('TB'));
+  // Contexts L5: a member's start by the structured type and the word
+  // before (dcc 37: `case` in a class E2029, `class type` E2123, `strict
+  // public` E2375, protected in a record E2184, a record destructor E2465,
+  // a visibility in an interface E2210, `static` on an instance method
+  // E2376).
+  for var LBody in [
+    TArray<string>.Create('TNew = class'#10'    |', 'private,published,end',
+      'case'),
+    TArray<string>.Create('TNew = class'#10'    class |',
+      'procedure,var,constructor,property', 'private,type,const,end'),
+    TArray<string>.Create('TNew = class'#10'    strict |', 'private,protected',
+      'public,procedure'),
+    TArray<string>.Create('TNew = record'#10'    |', 'case,public,constructor',
+      'protected,published,destructor'),
+    TArray<string>.Create('TNew = record'#10'    class |', 'operator,procedure',
+      'type'),
+    TArray<string>.Create('TNew = interface'#10'    |', 'procedure,property',
+      'private,var,constructor'),
+    TArray<string>.Create('TNew = class'#10'    procedure M; |',
+      'virtual,override,overload,procedure', 'static'),
+    TArray<string>.Create('TNew = class'#10'    class procedure M; |',
+      'static,virtual', '')] do
+  begin
+    ProjCase(EXP_HEAD_A + '  ' + LBody[0] + #10'  end;'#10'implementation'#10 +
+      'end.'#10);
+    KwCheck(StringReplace(LBody[0], #10, ' ', [rfReplaceAll]), LBody[1],
+      LBody[2]);
+  end;
+  // An asm block takes no statement word (`asm begin end` E2003); its
+  // operands are the scope's names.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var LV: Integer;'#10 +
+    'asm'#10'  |'#10'end;'#10'end.'#10);
+  KwCheck('an asm block', 'end', 'begin,while,var');
+  GCounter.Ok('an asm block lists its operands', Has('LV'));
+  // Contexts L7: right after an operand an operator or the part's closing
+  // word, never a value - on the operand's own line.
+  for var LFlow in [TPair<string, string>.Create('I := I |', 'and'),
+    TPair<string, string>.Create('if I > 0 |', 'then,and'),
+    TPair<string, string>.Create('while I > 0 |', 'do'),
+    TPair<string, string>.Create('case I |', 'of'),
+    TPair<string, string>.Create('for I := 0 |', 'to,downto'),
+    TPair<string, string>.Create('for I := 0 to 5 |', 'do')] do
+  begin
+    ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+      'var I: Integer;'#10'begin'#10'  ' + LFlow.Key + #10'end;'#10'end.'#10);
+    KwCheck(LFlow.Key, LFlow.Value, 'begin');
+    GCounter.Ok(LFlow.Key + ' lists no value', not Has('I'));
+  end;
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'begin'#10'  I := I'#10'  |'#10'end;'#10'end.'#10);
+  GCounter.Ok('an operand on the line before starts a statement', Has('I'));
+  // Contexts L11: an escaped identifier names - `&beg` is no keyword's start.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'begin'#10'  &beg|'#10'end;'#10'end.'#10);
+  KwCheck('an escaped identifier', '', 'begin,if');
+  GCounter.Ok('an escaped identifier lists the scope', Has('I'));
+  // In a routine's heading a directive's word takes its operand.
+  ProjCase(EXP_HEAD_A + 'implementation'#10'const Lib = ''x'';'#10 +
+    'procedure Q; external |'#10'end.'#10);
+  GCounter.Ok('external | lists the scope', Has('Lib'));
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
+    'var I: Integer;'#10'  J: Cardinal absolute |'#10'begin'#10'end;'#10'end.'#10);
+  GCounter.Ok('absolute | lists the scope', Has('I'));
+  // Contexts L4: right after `do` the body is the with's, nothing typed yet.
+  for var LDo in ['with R do |', 'with R do'#10'    |'] do
+  begin
+    ProjCase(EXP_HEAD_A + '  TWr = record FieldW: Integer; end;'#10 +
+      'implementation'#10'procedure P;'#10'var R: TWr;'#10'begin'#10'  ' + LDo +
+      #10'end;'#10'end.'#10);
+    GCounter.Ok(StringReplace(LDo, #10, ' ', []) + ' lists the target''s members',
+      Has('FieldW') and Has('R'));
+  end;
   GComp.Free;
   GComp := nil;
   GProj.Free;

@@ -430,6 +430,9 @@ type
     // ... and at a class's method name, the class's declaration: a method
     // resolution clause names an interface its heritage list does.
     FNewStruct: Integer;
+    // The prefix is an escaped identifier (`&beg`): it names, never a
+    // keyword (contexts L11) - AddKeywords adds none.
+    FEscaped: Boolean;
     // The routine whose heading the new name is (NewNameAt), when one.
     FNewRoutine: Integer;
     // `property |` in a class: an ancestor's property may be redeclared
@@ -619,6 +622,10 @@ type
     function IsStructMemberStart(const AInfo: TPasCaretInfo): Boolean;
     function NewNameAt(const AInfo: TPasCaretInfo): Boolean;
     function DeclPartAt(const AInfo: TPasCaretInfo): Boolean;
+    function TokenLine(ARaw: Integer): Integer;
+    function AfterOperandAt(const AInfo: TPasCaretInfo;
+      out APrev: Integer): Boolean;
+    procedure AddFlowWords(const AInfo: TPasCaretInfo);
     procedure CollectMethodQualifiers;
     procedure CollectResolutionInterfaces;
     function ValueSizedIntX(ANode: Integer): TSemaXType;
@@ -4251,6 +4258,8 @@ procedure TPasCompletion.AddKeywords(const AWords: array of string);
 var
   LIdx: Integer;
 begin
+  if FEscaped then
+    Exit;
   // The word lists are lowercase already - they are their own keys.
   for LIdx := 0 to High(AWords) do
     AddItem(AWords[LIdx], AWords[LIdx], skKeyword, cbKeyword, -1, NIL_SYM,
@@ -4972,9 +4981,18 @@ begin
     if FModel.Tree.Nodes[LWith].Kind = nkWithStmt then
     begin
       LBody := FModel.Tree.WithBody(LWith);
-      if (LBody <> NIL_NODE) and
+      // Right after `do` (contexts L4) the caret is in the body to come,
+      // whether the parser closed it with an empty statement or not.
+      var LAfterDo := (AInfo.Kind = ckFresh) and (LWith = AInfo.Node) and
+        (AInfo.RawToken >= 0) and (FModel.Tree.Source.Files[0].Tokens[
+          AInfo.RawToken].Kind = tkDo) and (LBody <> NIL_NODE);
+      // No body node at all: the last child is a target too.
+      if LAfterDo and (FModel.Tree.Nodes[LBody].FirstToken <= AInfo.VisToken)
+      then
+        LBody := NIL_NODE;
+      if LAfterDo or ((LBody <> NIL_NODE) and
          (LBody <> FModel.Tree.Nodes[LWith].FirstChild) and
-         IsDescendantNode(AInfo.Node, LBody) then
+         IsDescendantNode(AInfo.Node, LBody)) then
       begin
         LTargets := nil;
         LTarget := FModel.Tree.Nodes[LWith].FirstChild;
@@ -5904,13 +5922,105 @@ end;
   routines and keeps them; a caret in a heading's parameter list that
   NewNameAt did not take is in a broken one (`procedure Bad(;`) and keeps
   the scope, as an error-tolerant list does. }
+// The line raw token ARaw starts on, in OffsetToLineCol's numbering.
+function TPasCompletion.TokenLine(ARaw: Integer): Integer;
+var
+  LCol: Integer;
+begin
+  FModel.Tree.Source.Files[0].OffsetToLineCol(
+    FModel.Tree.Source.Files[0].Tokens[ARaw].Start, Result, LCol);
+end;
+
+// Right after an operand (the token before the prefix ends one): what
+// continues is an operator or the statement's next word, never a value.
+function TPasCompletion.AfterOperandAt(const AInfo: TPasCaretInfo;
+  out APrev: Integer): Boolean;
+var
+  LKind: TPasTokenKind;
+begin
+  Result := False;
+  if AInfo.Kind = ckIdent then
+    APrev := PrevVisibleRaw(AInfo.RawToken - 1)
+  else
+    APrev := AInfo.RawToken;
+  if APrev < 0 then
+    Exit;
+  LKind := FModel.Tree.Source.Files[0].Tokens[APrev].Kind;
+  Result := (LKind in [tkIdentifier, tkIntLiteral, tkRealLiteral,
+    tkStringLiteral, tkControlChar, tkCaretChar, tkRParen, tkRBracket,
+    tkCaret, tkNil]) and
+    ((LKind <> tkIdentifier) or (DirectiveWordBefore(AInfo, APrev) = ''));
+  // In a routine's heading a word before the caret is a directive's
+  // (`external Lib name Name`, `= Impl` of a method resolution), whose
+  // operand starts here.
+  if Result and (LKind = tkIdentifier) and
+     (UpChainKind(AInfo.Node, [nkRoutineBody, nkBlock, nkAnonMethod,
+       nkRoutine, nkMethodResolution]) in [nkRoutine, nkMethodResolution]) then
+    Result := False;
+  // `X: T absolute |` (3.1.2): the variable overlaid.
+  if Result and (LKind = tkIdentifier) and SameText(Copy(
+     FModel.Tree.Source.Files[0].Source,
+     FModel.Tree.Source.Files[0].Tokens[APrev].Start + 1,
+     FModel.Tree.Source.Files[0].Tokens[APrev].Len), 'absolute') then
+    Result := False;
+end;
+
+{ After an operand that ends a statement's part, the word that closes the
+  part (5.3, 5.5, 5.7): `then` after an if's condition, `do` after a
+  while's condition, a for's limit or collection, a with's targets, `of`
+  after a case's selector, `to` / `downto` after a for's start - each only
+  while the statement has not reached it yet. }
+procedure TPasCompletion.AddFlowWords(const AInfo: TPasCaretInfo);
+var
+  LStmt, LTok: Integer;
+  LSeen: set of TPasTokenKind;
+  LKind: TPasTokenKind;
+begin
+  case UpChainKind(AInfo.Node, [nkIfStmt, nkWhileStmt, nkCaseStmt, nkForStmt,
+    nkForInStmt, nkWithStmt, nkRepeatStmt, nkAssign, nkExprStmt, nkBlock,
+    nkAnonMethod, nkRaiseStmt]) of
+    nkIfStmt, nkWhileStmt, nkCaseStmt, nkForStmt, nkForInStmt, nkWithStmt:
+      LStmt := UpChainNode(AInfo.Node, UpChainKind(AInfo.Node, [nkIfStmt,
+        nkWhileStmt, nkCaseStmt, nkForStmt, nkForInStmt, nkWithStmt]));
+  else
+    Exit;
+  end;
+  if (LStmt = NIL_NODE) or (AInfo.VisToken < 0) then
+    Exit;
+  // The statement's own words up to the caret (a nested statement would
+  // have been the innermost one above).
+  LSeen := [];
+  for LTok := FModel.Tree.Nodes[LStmt].FirstToken to AInfo.VisToken do
+  begin
+    LKind := FModel.Tree.Source.VisibleKind(LTok);
+    if LKind in [tkThen, tkDo, tkOf, tkTo, tkDownto, tkAssign, tkIn] then
+      Include(LSeen, LKind);
+  end;
+  case FModel.Tree.Nodes[LStmt].Kind of
+    nkIfStmt:
+      if not (tkThen in LSeen) then
+        AddKeywords(['then']);
+    nkWhileStmt, nkWithStmt, nkForInStmt:
+      if not (tkDo in LSeen) then
+        AddKeywords(['do']);
+    nkCaseStmt:
+      if not (tkOf in LSeen) then
+        AddKeywords(['of']);
+    nkForStmt:
+      if LSeen * [tkTo, tkDownto] = [] then
+        AddKeywords(['to', 'downto'])
+      else if not (tkDo in LSeen) then
+        AddKeywords(['do']);
+  end;
+end;
+
 function TPasCompletion.DeclPartAt(const AInfo: TPasCaretInfo): Boolean;
 begin
   Result := False;
   if FContext <> ccStatement then
     Exit;
-  if UpChainKind(AInfo.Node, [nkExportsClause, nkParams, nkBlock]) in
-     [nkExportsClause, nkParams] then
+  if UpChainKind(AInfo.Node, [nkExportsClause, nkParams, nkBlock, nkAsmStmt]) in
+     [nkExportsClause, nkParams, nkAsmStmt] then
     Exit;
   case StatementSiteKind(AInfo) of
     nkRoutine:
@@ -6087,9 +6197,34 @@ const
   PROG_WORDS: array[0..12] of string = ('type', 'var', 'const', 'procedure',
     'function', 'constructor', 'destructor', 'begin', 'resourcestring',
     'threadvar', 'label', 'class', 'exports');
-  STRUCT_WORDS: array[0..15] of string = ('private', 'protected', 'public',
+  // A member's start, by the structured type (contexts L5, each dcc 37-
+  // probed): a class or an object no `case` (E2029, a variant part is a
+  // record's); a record no protected / published (E2184) and no destructor
+  // (E2465); an interface methods and properties alone (E2210 for a
+  // visibility, E2029 for a field section).
+  STRUCT_WORDS: array[0..14] of string = ('private', 'protected', 'public',
     'published', 'strict', 'procedure', 'function', 'constructor',
-    'destructor', 'property', 'class', 'var', 'const', 'type', 'end', 'case');
+    'destructor', 'property', 'class', 'var', 'const', 'type', 'end');
+  RECORD_WORDS: array[0..12] of string = ('private', 'public', 'strict',
+    'procedure', 'function', 'constructor', 'property', 'class', 'var',
+    'const', 'type', 'case', 'end');
+  INTF_BODY_WORDS: array[0..3] of string = ('procedure', 'function',
+    'property', 'end');
+  // After `class`: a class method, property, field section, constructor or
+  // destructor - `class const` / `class type` / `class private` are E2123,
+  // `class operator` a record's alone.
+  CLASS_SIDE_WORDS: array[0..5] of string = ('procedure', 'function',
+    'property', 'var', 'constructor', 'destructor');
+  // A method heading's directives (6.3, 12.2): `static` only after a class
+  // method's (E2376 on an instance one).
+  METHOD_DIRECTIVES: array[0..14] of string = ('virtual', 'dynamic',
+    'override', 'overload', 'abstract', 'reintroduce', 'final', 'inline',
+    'message', 'deprecated', 'platform', 'experimental', 'stdcall', 'cdecl',
+    'safecall');
+  RECORD_DIRECTIVES: array[0..4] of string = ('overload', 'inline',
+    'deprecated', 'stdcall', 'cdecl');
+  INTF_DIRECTIVES: array[0..4] of string = ('overload', 'deprecated',
+    'stdcall', 'safecall', 'cdecl');
   // An operand's first word: `nil`, `not`, `inherited`, an anonymous
   // method, an if-expression (dcc 37).
   OPERAND_WORDS: array[0..5] of string = ('nil', 'not', 'inherited',
@@ -6117,6 +6252,82 @@ var
   LPrev: Integer;
   LPrevKind: TPasTokenKind;
   LTS: TPasTokenStream;
+
+  // Visible token AVis is a member's `class` (`class procedure`, `class
+  // var`), not the type's own (`T = class`, `T = packed class`).
+  function MemberClassWord(AVis: Integer): Boolean;
+  begin
+    Result := (AVis > 0) and
+      (FModel.Tree.Source.VisibleKind(AVis) = tkClass) and
+      not (FModel.Tree.Source.VisibleKind(AVis - 1) in [tkEqual, tkPacked]);
+  end;
+
+  // A member's start in a structured type: by the type and the word before
+  // (`class |`, `strict |`, a method heading's `;`).
+  procedure AddStructWords;
+  var
+    LStruct: TPasNodeKind;
+    LHead, LVis: Integer;
+    LWord: string;
+  begin
+    LStruct := UpChainKind(AInfo.Node, [nkClassType, nkObjectType,
+      nkRecordType, nkInterfaceType, nkHelperType]);
+    LWord := '';
+    if (LPrev >= 0) and (LPrevKind = tkIdentifier) then
+      LWord := LowerCase(Copy(LTS.Source, LTS.Tokens[LPrev].Start + 1,
+        LTS.Tokens[LPrev].Len));
+    if (LPrevKind = tkClass) and MemberClassWord(FVisOfRaw[LPrev]) then
+    begin
+      AddKeywords(CLASS_SIDE_WORDS);
+      if LStruct = nkRecordType then
+        AddKeywords(['operator']);
+      Exit;
+    end;
+    if LWord = 'strict' then
+    begin
+      AddKeywords(['private']);
+      if LStruct <> nkRecordType then
+        AddKeywords(['protected']);
+      Exit;
+    end;
+    // Right after a method heading's `;`: its directives, then the next
+    // member.
+    if (LPrevKind = tkSemicolon) and (FVisOfRaw[LPrev] >= 0) then
+    begin
+      LVis := FVisOfRaw[LPrev];
+      LHead := InnermostNodeAt(LVis);
+      while (LHead <> NIL_NODE) and
+            (FModel.Tree.Nodes[LHead].Kind <> nkRoutine) and
+            (FModel.Tree.Nodes[LHead].LastToken = LVis) do
+        LHead := FModel.Tree.Nodes[LHead].Parent;
+      if (LHead <> NIL_NODE) and
+         (FModel.Tree.Nodes[LHead].Kind = nkRoutine) and
+         (FModel.Tree.Nodes[LHead].LastToken = LVis) then
+        case LStruct of
+          nkInterfaceType:
+            AddKeywords(INTF_DIRECTIVES);
+          nkRecordType:
+            AddKeywords(RECORD_DIRECTIVES);
+        else
+          AddKeywords(METHOD_DIRECTIVES);
+        end;
+      if (LHead <> NIL_NODE) and
+         (FModel.Tree.Nodes[LHead].Kind = nkRoutine) and
+         (FModel.Tree.Nodes[LHead].LastToken = LVis) and
+         (LStruct <> nkInterfaceType) and
+         (MemberClassWord(FModel.Tree.Nodes[LHead].FirstToken) or
+          MemberClassWord(FModel.Tree.Nodes[LHead].FirstToken - 1)) then
+        AddKeywords(['static']);
+    end;
+    case LStruct of
+      nkRecordType:
+        AddKeywords(RECORD_WORDS);
+      nkInterfaceType:
+        AddKeywords(INTF_BODY_WORDS);
+    else
+      AddKeywords(STRUCT_WORDS);
+    end;
+  end;
 
   // A uses clause among the module's top-level parts.
   function ModuleHasUses: Boolean;
@@ -6153,12 +6364,11 @@ begin
       // word in its directive position - `raise X at |`, a property's
       // `default |` / `index |`, `message |`, `dispid |` - is no operand:
       // the operand starts after it.
-      if (LPrevKind in [tkIdentifier, tkIntLiteral, tkRealLiteral,
-         tkStringLiteral, tkControlChar, tkCaretChar, tkRParen, tkRBracket,
-         tkCaret, tkNil]) and
-         ((LPrevKind <> tkIdentifier) or
-          (DirectiveWordBefore(AInfo, LPrev) = '')) then
-        AddKeywords(OPERATOR_WORDS)
+      if AfterOperandAt(AInfo, LPrev) then
+      begin
+        AddKeywords(OPERATOR_WORDS);
+        AddFlowWords(AInfo);
+      end
       // A `var` / `out` argument is a variable: no keyword starts one.
       else if FArgByRef then
       // A constant expression: `nil` and `not` alone - `inherited`, an
@@ -6225,6 +6435,11 @@ begin
       else
         AddKeywords(VAR_TYPE_WORDS);
     ccStatement:
+      // An asm block takes instructions, operands and `end` - no statement
+      // word (dcc 37: `asm begin end` E2003), no declaration word.
+      if UpChainKind(AInfo.Node, [nkAsmStmt]) = nkAsmStmt then
+        AddKeywords(['end'])
+      else
       begin
         // Decided by the NODE (audit A1-32): a statement list - a block, a
         // program's main block, an initialization or finalization section -
@@ -6266,7 +6481,7 @@ begin
                     AddKeywords(['uses']);
                 end;
               sckStruct:
-                AddKeywords(STRUCT_WORDS);
+                AddStructWords;
             else
               AddKeywords(STMT_WORDS);
             end;
@@ -12023,6 +12238,10 @@ begin
     Exit;
   FCaretVis := LInfo.VisToken;
   FContext := ClassifyAt(LInfo);
+  FEscaped := (LInfo.Kind = ckIdent) and (LInfo.RawToken >= 0) and
+    (FModel.Tree.Source.Files[0].Tokens[LInfo.RawToken].Len > 0) and
+    (FModel.Tree.Source.Files[0].Source[
+      FModel.Tree.Source.Files[0].Tokens[LInfo.RawToken].Start + 1] = '&');
   // A new name's position lists no declared name (NewNameAt).
   FNewName := NewNameAt(LInfo);
   if FNewName then
@@ -12379,7 +12598,13 @@ begin
       else if not FExitNoValue then
       begin
         // A declaration part takes keywords alone too (DeclPartAt).
-        if not IsStructMemberStart(LInfo) and not DeclPartAt(LInfo) then
+        // Right after an operand only an operator or the statement's next
+        // word continues (contexts L7): no value is listed - on the
+        // operand's own line; on the next one a `;` is likelier missing
+        // (or the operand is an unterminated string) and a statement starts.
+        if not IsStructMemberStart(LInfo) and not DeclPartAt(LInfo) and
+           not ((FContext = ccExpression) and AfterOperandAt(LInfo, LOv) and
+             (TokenLine(LOv) = ALine)) then
         begin
           EnsureAncestry(LInfo.Scope);
           CollectScope(LInfo);
