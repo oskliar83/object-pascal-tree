@@ -4929,9 +4929,22 @@ begin
   CollectUnitInterface(FProj.EnsureSysInitUnit, cbSystem);
 end;
 
+// A dotted name's span as one name: `Cm . Dotted.Lib` spaced or broken
+// over lines reads `Cm.Dotted.Lib`.
+function CollapseName(const AText: string): string;
+var
+  LCh: Char;
+begin
+  Result := '';
+  for LCh in AText do
+    if not CharInSet(LCh, [#9, #10, #13, ' ']) then
+      Result := Result + LCh;
+end;
+
 procedure TPasCompletion.CollectScope(const AInfo: TPasCaretInfo);
 var
   LScope, LIdx, LTarget, LBody, LWith: Integer;
+  LName: string;
   LTargets, LJoins: TArray<Integer>;
   LStructDone: TArray<Boolean>;
   LOnSym: TPasSymEnumProc;
@@ -5179,6 +5192,25 @@ begin
       CollectOverlayChain(FCaretStructs[LIdx], False, cbStructMember);
   FClassSide := False;
   FNoCtor := False;
+  // The unit's own name and System qualify too (3.3.2: `U.X` names U's X;
+  // dcc 37 compiles `OwnUnit.GVar` and `System.Inc(I)`) - beside the used
+  // units the uses clauses list.
+  if (FProj <> nil) and (FContext in [ccStatement, ccExpression]) then
+  begin
+    LIdx := NIL_NODE;
+    // Node 0 is the module; a unit's first child its (dotted) name.
+    if (Length(FModel.Tree.Nodes) > 0) and
+       (FModel.Tree.Nodes[0].Kind = nkUnit) then
+      LIdx := FModel.Tree.Nodes[0].FirstChild;
+    if LIdx <> NIL_NODE then
+    begin
+      LName := CollapseName(FModel.Tree.NodeSpanText(LIdx));
+      AddItem(LName, PasNameKey(LName), skUnitRef, cbUnitName, FProjMid,
+        NIL_SYM, NIL_INST);
+    end;
+    AddItem('System', 'system', skUnitRef, cbUnitName,
+      BridgeUnitMid('System'), NIL_SYM, NIL_INST);
+  end;
   // 4. Cross-unit names: uses (reverse, last-wins), System, SysInit.
   CollectUsesImports(LInterfaceOnly);
   // 5. Compiler seeds, last - every real declaration outranks a seed.
@@ -5266,17 +5298,6 @@ end;
 // the project's cached search-path scan fills in the rest. Both name sets
 // are full dotted names; loaded models win the dedup (they carry a real
 // model id where a path-scanned name has none).
-// A dotted name's span as one name: `Cm . Dotted.Lib` spaced or broken
-// over lines reads `Cm.Dotted.Lib`.
-function CollapseName(const AText: string): string;
-var
-  LCh: Char;
-begin
-  Result := '';
-  for LCh in AText do
-    if not CharInSet(LCh, [#9, #10, #13, ' ']) then
-      Result := Result + LCh;
-end;
 
 procedure TPasCompletion.CollectUnitNames(const AInfo: TPasCaretInfo);
 var

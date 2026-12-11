@@ -5099,6 +5099,11 @@ begin
   ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10 +
     'var I: Integer;'#10'  J: Cardinal absolute |'#10'begin'#10'end;'#10'end.'#10);
   GCounter.Ok('absolute | lists the scope', Has('I'));
+  // Contexts L10: the unit's own name and System qualify (`mainu.X`,
+  // `System.Inc(I)` compile).
+  ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'begin'#10'  |'#10 +
+    'end;'#10'end.'#10);
+  GCounter.Ok('the own unit and System qualify', Has('mainu') and Has('System'));
   // Contexts L4: right after `do` the body is the with's, nothing typed yet.
   for var LDo in ['with R do |', 'with R do'#10'    |'] do
   begin
