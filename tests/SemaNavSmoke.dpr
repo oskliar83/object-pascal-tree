@@ -739,6 +739,49 @@ const
     'end;'#10 +                                          // 27
     'end.'#10;
 
+  { A bare `inherited` (12.1.2) is a call of the ancestor's method:
+    a row of its references at the keyword, marked Implicit (no name to
+    rename); the named `inherited Sound` is an ordinary row. TPup.Sound
+    calls TDog.Sound, not TAnimal.Sound. Line 34: `TKeep<TAnimal>.Create`
+    creates a TKeep - its type argument is no creation (FindCreations). }
+  UNIT_BINH =
+    'unit NavBInh;'#10 +                                 // 1
+    'interface'#10 +                                     // 2
+    'type'#10 +                                          // 3
+    '  TAnimal = class'#10 +                             // 4
+    '    function Sound: Integer; virtual;'#10 +         // 5  Sound col 14
+    '  end;'#10 +                                        // 6
+    '  TDog = class(TAnimal)'#10 +                       // 7
+    '    function Sound: Integer; override;'#10 +        // 8
+    '  end;'#10 +                                        // 9
+    '  TPup = class(TDog)'#10 +                          // 10
+    '    function Sound: Integer; override;'#10 +        // 11
+    '  end;'#10 +                                        // 12
+    'implementation'#10 +                                // 13
+    'function TAnimal.Sound: Integer;'#10 +              // 14
+    'begin'#10 +                                         // 15
+    '  Result := 1;'#10 +                                // 16
+    'end;'#10 +                                          // 17
+    'function TDog.Sound: Integer;'#10 +                 // 18
+    'begin'#10 +                                         // 19
+    '  Result := inherited + 1;'#10 +                    // 20 inherited col 13
+    'end;'#10 +                                          // 21
+    'function TPup.Sound: Integer;'#10 +                 // 22
+    'begin'#10 +                                         // 23
+    '  Result := inherited + inherited Sound;'#10 +      // 24 col 13, Sound col 35
+    'end;'#10 +                                          // 25
+    'type'#10 +                                        // 26
+    '  TKeep<T> = class'#10 +                          // 27  TKeep col 3
+    '    constructor Create;'#10 +                     // 28
+    '  end;'#10 +                                      // 29
+    'constructor TKeep<T>.Create; begin end;'#10 +     // 30
+    'procedure Make;'#10 +                             // 31
+    'var K: TKeep<TAnimal>;'#10 +                      // 32
+    'begin'#10 +                                       // 33
+    '  K := TKeep<TAnimal>.Create;'#10 +               // 34  TKeep col 8, TAnimal col 14
+    'end;'#10 +                                        // 35
+    'end.'#10;
+
   { A method rename's FAMILY (PlanRename / RenameFamily): the methods tied to
     one by name that a rename of it alone would break - E2137 at an override
     of a renamed virtual, E2291 at a class implementing a renamed interface
@@ -6839,6 +6882,7 @@ begin
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRen.pas'), UNIT_REN);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRenP.pas'), UNIT_RENP);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRenG.pas'), UNIT_RENG);
+  TFile.WriteAllText(TPath.Combine(LDir, 'NavBInh.pas'), UNIT_BINH);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam.pas'), UNIT_FAM);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam2.pas'), UNIT_FAM2);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam3.pas'), UNIT_FAM3);
@@ -7780,6 +7824,41 @@ begin
       LHits := GNav.FindAssignments(LRTMid, LRSym);
       Ok('twins: assignments from the interface declaration',
         (Length(LHits) = 1) and HasHitAt(LHits, 'NavRenG.pas', 26, 3));
+
+      // A bare `inherited` is a reference of the ancestor's method.
+      LMidRen := GNav.ModelIdOf(TPath.Combine(LDir, 'NavBInh.pas'));
+      Ok('binh: SymbolAt TAnimal.Sound',
+        GNav.SymbolAt(LMidRen, 5, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'Sound'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('binh: TDog''s bare inherited is TAnimal.Sound''s, TPup''s are not',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavBInh.pas', 20, 13) and
+        LHits[0].Implicit);
+      Ok('binh: SymbolAt TDog.Sound',
+        GNav.SymbolAt(LMidRen, 8, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'Sound'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('binh: TPup''s bare and named inherited are TDog.Sound''s',
+        (Length(LHits) = 2) and HasHitAt(LHits, 'NavBInh.pas', 24, 13) and
+        HasHitAt(LHits, 'NavBInh.pas', 24, 35));
+      Ok('binh: SymbolAt TKeep for FindCreations',
+        GNav.SymbolAt(LMidRen, 27, 3, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'TKeep'));
+      LHits := GNav.FindCreations(LRTMid, LRSym);
+      Ok('creations: TKeep<TAnimal>.Create creates a TKeep',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavBInh.pas', 34, 8));
+      Ok('binh: SymbolAt TAnimal for FindCreations',
+        GNav.SymbolAt(LMidRen, 4, 3, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'TAnimal'));
+      LHits := GNav.FindCreations(LRTMid, LRSym);
+      Ok('creations: ... and no TAnimal, its type argument',
+        Length(LHits) = 0);
+      Ok('binh: rename of TAnimal.Sound leaves the bare inherited alone',
+        GNav.SymbolAt(LMidRen, 5, 14, {out} LRTMid, {out} LRSym,
+          {out} LRName) and
+        GNav.PlanRename(LRTMid, LRSym, 'Noise', {out} LEdits, {out} LErr) and
+        not HasEdit(LEdits, 'NavBInh.pas', 20, 13,
+          '  Result := inherited + 1;', 12, 21));
 
       // ---- Unit rename (PlanUnitRename) ----
       // NavA: its own header plus NavB's `uses` item, and the file name the

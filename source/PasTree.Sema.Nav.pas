@@ -651,6 +651,8 @@ type
       const ANameLower: string): Integer;
     function PropertyChain(ATMid, ASym: Integer): TArray<TPasExtRef>;
     function HasBareInherited(AMid, ASym: Integer): Boolean;
+    procedure AddBareInheritedHits(ATMid, ASym, AOnlyMid: Integer;
+      AHits: TList<TPasRefHit>);
     function UnitPrivate(ATMid, ASym: Integer): Boolean;
     // Find Assignments.
     function IsAssignTarget(LM: TPasSemaModel; ANode: Integer): Boolean;
@@ -2750,6 +2752,11 @@ begin
     if Length(LChain) <= 1 then
       LChain := TwinChain(ATMid, ASym);
     CollectReferencesOfAll(LChain, LHits, False, AOnlyMid);
+    // A descendant's bare `inherited` calling it: a use without the name.
+    if (ATMid >= 0) and (ATMid < FProj.ModelCount) and (ASym >= 0) and
+       (ASym < FProj.Model(ATMid).SymCount) and
+       (FProj.Model(ATMid).Symbols[ASym].Kind = skRoutine) then
+      AddBareInheritedHits(ATMid, ASym, AOnlyMid, LHits);
     for LIdx := 0 to High(LChain) do
       if ((LChain[LIdx].UnitId <> ATMid) or (LChain[LIdx].Sym <> ASym)) and
          ((AOnlyMid < 0) or (LChain[LIdx].UnitId = AOnlyMid)) and
@@ -5916,9 +5923,11 @@ var
 
   // ANode is bound to the class. Is it the QUALIFIER of a member access whose
   // member is a constructor? `TFoo<T>.Create` wraps the name in nkTypeArgs
-  // first, so one such level is stepped over. A qualified class name -
-  // `TOuter.TInner.Create`, `UnitA.TFoo.Create` - is the MEMBER side of an
-  // inner nkMember, which is the qualifier then (audit A2-26).
+  // first, so one such level is stepped over - from its HEAD alone: a type
+  // ARGUMENT (`TNamed` of `TKeeper<TNamed>.Create`) is no qualifier, and the
+  // call creates a TKeeper<TNamed> (audit, 2026-12-11). A qualified class
+  // name - `TOuter.TInner.Create`, `UnitA.TFoo.Create` - is the MEMBER side
+  // of an inner nkMember, which is the qualifier then (audit A2-26).
   // Structure only, no binding read: almost no reference passes it, so it
   // runs first (audit C1-31). LName is the member's name node then.
   function IsMemberBase(ANode: Integer): Boolean;
@@ -5927,7 +5936,11 @@ var
     LBase := ANode;
     if (LM.Tree.Nodes[LBase].Parent <> NIL_NODE) and
        (LM.Tree.Nodes[LM.Tree.Nodes[LBase].Parent].Kind = nkTypeArgs) then
+    begin
+      if LM.Tree.Nodes[LM.Tree.Nodes[LBase].Parent].FirstChild <> LBase then
+        Exit;
       LBase := LM.Tree.Nodes[LBase].Parent;
+    end;
     LName := LM.Tree.Nodes[LBase].Parent;
     if (LName <> NIL_NODE) and (LM.Tree.Nodes[LName].Kind = nkMember) and
        (LM.Tree.Nodes[LName].FirstChild <> LBase) and
@@ -9128,6 +9141,86 @@ begin
     Exit;
   end;
   Result := True;
+end;
+
+{ The bare `inherited` calls (12.1.2) that run the method (ATMid, ASym):
+  the word with no name after it, in the body of a descendant's method of
+  the same name, binds by that method's name and arity to the ancestor's
+  (TPasSemaProject.BareInheritedTarget, the binding Go To Declaration on the
+  keyword answers). It is a call written without the name, so each is a
+  hit on the keyword marked Implicit - a rename has nothing to rewrite
+  there. Only the descendants of the method's class are read, and only
+  their methods of that name whose body holds a bare `inherited`
+  (HasBareInherited). A helper's bare `inherited` is not searched. }
+procedure TPasNavigator.AddBareInheritedHits(ATMid, ASym, AOnlyMid: Integer;
+  AHits: TList<TPasRefHit>);
+var
+  LStruct: Integer;
+  LLower: string;
+  LFound: TList<TPasRefHit>;
+begin
+  if not OvStructOfMethod(ATMid, ASym, LStruct) then
+    Exit;
+  LLower := FProj.Model(ATMid).Symbols[ASym].NameLower;
+  LFound := AHits;
+  OvWalkDescendants(TypeEdges, ATMid, LStruct, oaClass,
+    function(const AParent, AKid: TPasExtRef; ADepth: Integer): Boolean
+    var
+      LM: TPasSemaModel;
+      LCache: TNavCache;
+      LDecl, LRoutine, LImpl, LFrom, LTo, LNode, LMemMid, LMemSym,
+        LCtx: Integer;
+      LHit: TPasRefHit;
+      LVisTok: TPasVisibleToken;
+      LTS: TPasTokenStream;
+    begin
+      Result := True;
+      if (AOnlyMid >= 0) and (AKid.UnitId <> AOnlyMid) then
+        Exit;
+      for var LMeth in OvMethodsNamed(AKid.UnitId, AKid.Sym, LLower) do
+      begin
+        if not HasBareInherited(AKid.UnitId, LMeth) then
+          Continue;
+        LM := FProj.Model(AKid.UnitId);
+        LCache := CacheOf(AKid.UnitId);
+        LDecl := LM.Symbols[LMeth].DeclNode;
+        LRoutine := RTEnclosingRoutine(LM, LDecl);
+        LImpl := RoutinePeerNode(AKid.UnitId, LRoutine);
+        if LImpl = NIL_NODE then
+          Continue;
+        LFrom := LM.Tree.NodeLeftmostVis(LImpl);
+        LTo := LM.Tree.Nodes[LImpl].LastToken;
+        if (LFrom < 0) or (LTo > High(LM.Tree.Source.Visible)) then
+          Continue;
+        for var LVis := LFrom to LTo - 1 do
+        begin
+          if (LM.Tree.Source.VisibleKind(LVis) <> tkInherited) or
+             (LM.Tree.Source.VisibleKind(LVis + 1) = tkIdentifier) then
+            Continue;
+          // The keyword's node, or any node of the body: only its routine
+          // ancestry is read (GotoBareInherited).
+          if not LCache.NodeOfVis.TryGetValue(LVis, LNode) then
+            LNode := RTFindChildKind(LM, LImpl, nkRoutineBody);
+          if (LNode = NIL_NODE) or
+             not FProj.BareInheritedTarget(AKid.UnitId, LNode, LMemMid,
+               LMemSym, LCtx) or
+             (LMemMid <> ATMid) or (LMemSym <> ASym) then
+            Continue;
+          LVisTok := LM.Tree.Source.Visible[LVis];
+          LTS := LM.Tree.Source.Files[LVisTok.FileId];
+          LHit := Default(TPasRefHit);
+          LHit.FilePath := LM.Tree.Source.FileNames[LVisTok.FileId];
+          LTS.OffsetToLineCol(LTS.Tokens[LVisTok.TokenIndex].Start, LHit.Line,
+            LHit.Col);
+          LHit.Snippet := LTS.LineText(LHit.Line);
+          LHit.HiFrom := LHit.Col - 1;
+          LHit.HiTo := LHit.HiFrom + LTS.Tokens[LVisTok.TokenIndex].Len;
+          LHit.Implicit := True;
+          LHit.IndexNode := LNode;
+          LFound.Add(LHit);
+        end;
+      end;
+    end);
 end;
 
 { Whether the method (AMid, ASym)'s body calls a bare `inherited` - the word
