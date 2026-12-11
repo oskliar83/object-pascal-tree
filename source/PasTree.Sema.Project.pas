@@ -52176,6 +52176,46 @@ var
       Result := -1;
     end;
 
+    procedure EmitValueCall(N, ATok: Integer);
+    var
+      LUp: Integer;
+    begin
+      LUp := N;
+      while LUp <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LUp].Kind = nkAttribute then
+          Exit;
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      end;
+      EmitAtToken(LM, N, ATok, 'E2066', 'Missing operator or semicolon');
+    end;
+
+    { A value that is not a routine, read as the head of a call (`I(1)`,
+      `O.F()`, `S := S(B)` with S a set variable; B.8, dcc64 37.0): dcc's
+      parser reads the value and stops at the `(` - E2066 Missing operator
+      or semicolon. A procedural value (a procedure, method or reference
+      type) is a call; a class reference, an untyped or unread type gives
+      no verdict. }
+    procedure CheckValueCall(N, AHead, AMid, ASym: Integer);
+    var
+      LX: TSemaXType;
+      LTok: Integer;
+    begin
+      LTok := LM.Tree.Nodes[AHead].LastToken + 1;
+      if (LTok > High(LM.Tree.Source.Visible)) or
+         (LM.Tree.Source.VisibleKind(LTok) <> tkLParen) then
+        Exit;
+      LX := CanonTypeX(GetX(AHead));
+      if not XValid(LX) or
+         not (XCatOf(LX) in [tcInteger, tcFloat, tcBoolean, tcChar,
+           tcString, tcPointer, tcEnum, tcSet, tcArray, tcRecord, tcClass,
+           tcInterface, tcVariant, tcFile]) or
+         not TypeVerdictSureX(LX) or
+         not NameBindingSure(AId, AHead) or InUntypedWith(N) then
+        Exit;
+      EmitValueCall(N, LTok);
+    end;
+
     procedure CheckCallShape(N: Integer);
     var
       LHead, LMid, LSym, LArg, LCount, LMax, LTok, LKind: Integer;
@@ -52217,6 +52257,11 @@ var
                   Inc(LMax);
               end;
             end;
+          end;
+        skVar, skConst, skField, skParam, skProperty, skEnumValue:
+          begin
+            CheckValueCall(N, LHead, LMid, LSym);
+            Exit;
           end;
       else
         Exit;

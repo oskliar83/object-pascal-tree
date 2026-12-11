@@ -4202,3 +4202,12 @@ begin
   S := Concat;
 end.
 == s24_str_fn_17.dpr(5) E2029 '(' expected but ';' found
+
+### s19_str_lit_29
+@@ s19_str_lit_29.dpr
+program s19_str_lit_29;
+var S: string; C: Char;
+begin
+  S := 'a' 'b';
+end.
+== s19_str_lit_29.dpr(4) E2066 Missing operator or semicolon

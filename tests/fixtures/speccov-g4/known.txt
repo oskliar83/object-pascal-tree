@@ -3972,7 +3972,9 @@ var S: string; C: Char;
 begin
   S := 'a' ^M 'b';
 end.
-=~ s19_str_lit_07.dpr(4) E2017 Pointer type required
+== s19_str_lit_07.dpr(4) E2017 Pointer type required
+# dcc stops after the E2017 at the `^` (read as a dereference after an operand); the `M` behind it is its recovery
+!! s19_str_lit_07.dpr(4) E2066
 
 ### s19_str_lit_10
 @@ s19_str_lit_10.dpr
@@ -4012,15 +4014,6 @@ end.
 == s19_str_lit_28.dpr(4) E2066 Missing operator or semicolon
 =~ s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
 !! s19_str_lit_28.dpr(4) E2052
-
-### s19_str_lit_29
-@@ s19_str_lit_29.dpr
-program s19_str_lit_29;
-var S: string; C: Char;
-begin
-  S := 'a' 'b';
-end.
-=~ s19_str_lit_29.dpr(4) E2066 Missing operator or semicolon
 
 ### s20_ucs4_11
 @@ s20_ucs4_11.dpr

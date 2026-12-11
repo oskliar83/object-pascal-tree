@@ -12639,3 +12639,37 @@ end.
 == M.dpr(6) E2029 '(' expected but ';' found
 == M.dpr(7) E2537 DEFAULT standard function expects a type identifier
 == M.dpr(8) E2010 Incompatible types: 'Integer' and 'string'
+
+### c3_scope_qualified_shadowed_call rtl
+@@ M.dpr
+program M;
+var Length: Integer;
+begin
+  Length := Length('abc');
+end.
+== M.dpr(4) E2066 Missing operator or semicolon
+
+### c3_scope_proc_vs_var_same_name_call rtl
+@@ M.dpr
+program M;
+var Writeln: Integer;
+begin
+  Writeln('x');
+end.
+== M.dpr(4) E2066 Missing operator or semicolon
+
+### c3_const_arg_missing_semicolon rtl
+@@ M.dpr
+program M;
+const A = 1
+begin
+end.
+== M.dpr(3) E2066 Missing operator or semicolon
+
+### c3_rs_missing_semicolon rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a'
+begin
+end.
+== M.dpr(3) E2066 Missing operator or semicolon

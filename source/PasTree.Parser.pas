@@ -258,6 +258,7 @@ type
     function CaretLetterNext: Boolean;
     function CaretWidth: Integer;
     function StringElementFollows(AIdx: Integer): Boolean;
+    function StringElementJoins(AIdx: Integer): Boolean;
     procedure SkipCaret;
     procedure SkipStringElements;
     procedure Error(const AMsg: string);
@@ -274,6 +275,7 @@ type
     procedure StraySemicolon(const AWhat: string);
     function AtReported: Boolean;
     function ExpectDeclEnd: Boolean;
+    function ExpectInitEnd(AInit, AAfter: Integer): Boolean;
     // Rare reports with a built text, kept out of the hot routines they
     // belong to for the same reason (ParseAttrGroups, ParseTypeExpr,
     // ParseRoutineBody).
@@ -1033,10 +1035,22 @@ begin
     Result := True;
 end;
 
+// Does a string element at AIdx continue the literal ending at AIdx - 1?
+// Only written against it: whitespace or a comment between two elements
+// ends the literal (`'a' 'b'`, `'a' #13`, `#13 #10`, `'a'(*x*)'b'` are
+// E2066 Missing operator or semicolon at the second; B.6.1, dcc64 37.0,
+// 2026-12-11).
+function TPasParser.StringElementJoins(AIdx: Integer): Boolean;
+begin
+  Result := (AIdx > 0) and StringElementFollows(AIdx) and
+    (FSrc.Visible[AIdx].FileId = FSrc.Visible[AIdx - 1].FileId) and
+    (FSrc.Visible[AIdx].TokenIndex = FSrc.Visible[AIdx - 1].TokenIndex + 1);
+end;
+
 procedure TPasParser.SkipStringElements;
 begin
   // Consume every adjacent string element after the first one.
-  while StringElementFollows(FPos) do
+  while StringElementJoins(FPos) do
     if CurKind = tkCaret then
       SkipCaret
     else
@@ -1262,6 +1276,28 @@ begin
     else
       ErrorDirective('E1030', False);
   end
+  else
+    ErrorExpected('";"');
+end;
+
+{ The `;` after a constant's, resource string's or variable's initializer
+  AInit, the expression ending at AAfter - 1 (05 / B.4; dcc64 37.0,
+  2026-12-11): missing before a literal, `nil`, `(` or a statement word
+  (`const A = 1` then `begin`) it is `E2066 Missing operator or
+  semicolon`, MissingSeparator's rule inside parentheses - before a name,
+  `const`, `var`, `type` or `procedure` it is `';' expected`. After a
+  typed constant's `( ... )` aggregate, or hint directives, the expression
+  is closed: `';' expected` before anything - and so where the expression
+  already stopped with a report at this token (`C: R = (X 1)`). }
+function TPasParser.ExpectInitEnd(AInit, AAfter: Integer): Boolean;
+begin
+  Result := CurKind = tkSemicolon;
+  if Result then
+    Next
+  else if (AInit <> NIL_NODE) and (FPos = AAfter) and
+          (FB.Kind(AInit) <> nkAggregate) and
+          not ((FDiagCount > 0) and (FDiags[FDiagCount - 1].VisIndex = FPos)) then
+    MissingSeparator('";"', NIL_NODE, True)
   else
     ErrorExpected('";"');
 end;
@@ -1622,7 +1658,7 @@ begin
           FH := 1;
           Exit(LNode);
         end;
-        if not StringElementFollows(FPos + CaretWidth) then
+        if not StringElementJoins(FPos + CaretWidth) then
         begin
           LNode := FB.AddNode(nkCaretChar, NIL_NODE, LStart);
           SkipCaret;
@@ -1676,16 +1712,19 @@ begin
       end;
     tkIf:
       begin
-        // Inline-if expression (5.4.1): mandatory else.
+        // Inline-if expression (5.4.1): mandatory else. A missing `then`
+        // or `else` is ExpectAfterExpr's: E2066 before a literal, `(` or a
+        // statement word (`if B 1 else 2`, `if B then 1 2`), `'THEN'
+        // expected` before a name or anything else (dcc64 37.0, 2026-12-11).
         LNode := FB.AddNode(nkInlineIf, NIL_NODE, LStart);
         Next;
         FB.Adopt(LNode, ParseExpression);
         LH := FH;
-        Expect(tkThen, '"then"');
+        ExpectAfterExpr(tkThen, '"then"');
         FB.Adopt(LNode, ParseExpression);
         if FH > LH then
           LH := FH;
-        Expect(tkElse, '"else"');
+        ExpectAfterExpr(tkElse, '"else"');
         FB.Adopt(LNode, ParseExpression);
         if LH > FH then
           FH := LH;
@@ -6715,7 +6754,7 @@ end;
 function TPasParser.ParseConstSection(AHeadless: Boolean;
   AResource: Boolean): Integer;
 var
-  LDecl, LAttrs: Integer;
+  LDecl, LAttrs, LInit, LAfter: Integer;
   LHasType, LHasEq: Boolean;
 begin
   // 3.2: const/resourcestring entries.
@@ -6793,11 +6832,13 @@ begin
       FB.Adopt(Result, LDecl);
       Continue;
     end;
-    FB.Adopt(LDecl, ParseConstInitializer(LHasType));
+    LInit := ParseConstInitializer(LHasType);
+    LAfter := FPos;
+    FB.Adopt(LDecl, LInit);
     ParseHintsOpt(LDecl);
     FB.SetLast(LDecl, FPos - 1);
     FB.Adopt(Result, LDecl);
-    if not Expect(tkSemicolon, '";"') then
+    if not ExpectInitEnd(LInit, LAfter) then
       SkipToDeclHead;
     if IsVisibilityWord then
       Break;
@@ -6808,7 +6849,7 @@ end;
 function TPasParser.ParseVarSection(AClassVar: Boolean;
   AInStruct: Boolean): Integer;
 var
-  LDecl, LAttrs: Integer;
+  LDecl, LAttrs, LInit, LAfter: Integer;
   LHasColon: Boolean;
 begin
   // 3.1: var/threadvar entries; also used for class var sections and for a
@@ -6837,6 +6878,8 @@ begin
   end;
   while CurKind in [tkIdentifier, tkLBracket] do
   begin
+    LInit := NIL_NODE;
+    LAfter := -1;
     if IsVisibilityWord then
       Break;
     // See ParseTypeSection: a group that annotates no declaration here is
@@ -6896,7 +6939,9 @@ begin
     else if CurKind = tkEqual then
     begin
       Next;
-      FB.Adopt(LDecl, ParseConstInitializer(True));
+      LInit := ParseConstInitializer(True);
+      LAfter := FPos;
+      FB.Adopt(LDecl, LInit);
     end;
     ParseHintsOpt(LDecl);
     FB.SetLast(LDecl, FPos - 1);
@@ -6906,7 +6951,12 @@ begin
     // compile (dcc64 37.0).
     if (AClassVar or AInStruct) and (CurKind = tkEnd) then
       Break;
-    if not ExpectDeclEnd then
+    if LInit <> NIL_NODE then
+    begin
+      if not ExpectInitEnd(LInit, LAfter) then
+        SkipToDeclHead;
+    end
+    else if not ExpectDeclEnd then
       SkipToDeclHead;
   end;
   FB.SetLast(Result, FPos - 1);
