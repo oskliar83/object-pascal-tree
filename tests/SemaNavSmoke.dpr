@@ -703,6 +703,42 @@ const
     'end;'#10 +                                 // 16
     'end.'#10;                                  // 11
 
+  { Header twins (TPasNavigator.HeaderTwins): a type parameter is one name
+    across the type declaration and every method heading that repeats its
+    list, a generic method's own across its two headers, a value parameter
+    across its routine's two headers - dcc32 37.0: another name in a
+    heading is E2037 (spec 16.3.5). References, assignments and rename
+    asked on any of them answer all of them. }
+  UNIT_RENG =
+    'unit NavRenG;'#10 +                                 // 1
+    'interface'#10 +                                     // 2
+    'type'#10 +                                          // 3
+    '  TGBox<T> = class'#10 +                            // 4  T col 9
+    '    procedure Put(const A: T);'#10 +                // 5  T col 28
+    '    function Get: T;'#10 +                          // 6  T col 19
+    '  end;'#10 +                                        // 7
+    '  TGT = class'#10 +                                 // 8
+    '    class function Same<U>(const A: U): U;'#10 +    // 9  U 25 37 41
+    '  end;'#10 +                                        // 10
+    'procedure Bump(var AV: Integer);'#10 +              // 11 AV col 20
+    'implementation'#10 +                                // 12
+    'procedure TGBox<T>.Put(const A: T);'#10 +           // 13 T 17 33
+    'begin'#10 +                                         // 14
+    'end;'#10 +                                          // 15
+    'function TGBox<T>.Get: T;'#10 +                     // 16 T 16 24
+    'begin'#10 +                                         // 17
+    '  Result := Default(T);'#10 +                       // 18 T col 21
+    'end;'#10 +                                          // 19
+    'class function TGT.Same<U>(const A: U): U;'#10 +    // 20 U 25 37 41
+    'begin'#10 +                                         // 21
+    '  Result := A;'#10 +                                // 22
+    'end;'#10 +                                          // 23
+    'procedure Bump(var AV: Integer);'#10 +              // 24 AV col 20
+    'begin'#10 +                                         // 25
+    '  AV := AV + 1;'#10 +                               // 26 AV 3 and 9
+    'end;'#10 +                                          // 27
+    'end.'#10;
+
   { A method rename's FAMILY (PlanRename / RenameFamily): the methods tied to
     one by name that a rename of it alone would break - E2137 at an override
     of a renamed virtual, E2291 at a class implementing a renamed interface
@@ -6802,6 +6838,7 @@ begin
   TFile.WriteAllText(TPath.Combine(LDir, 'NavGda.pas'), UNIT_GDA);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRen.pas'), UNIT_REN);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavRenP.pas'), UNIT_RENP);
+  TFile.WriteAllText(TPath.Combine(LDir, 'NavRenG.pas'), UNIT_RENG);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam.pas'), UNIT_FAM);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam2.pas'), UNIT_FAM2);
   TFile.WriteAllText(TPath.Combine(LDir, 'NavFam3.pas'), UNIT_FAM3);
@@ -7686,6 +7723,63 @@ begin
           'function Twice2(ALen: Integer): Integer; forward;', 9, 15) and
         HasEdit(LEdits, 'NavRenP.pas', 9, 10,
           'function Twice2(ALen: Integer): Integer;', 9, 15));
+
+      // Header twins (UNIT_RENG): a type's parameter, a generic method's
+      // own, a value parameter asked at its interface declaration.
+      LMidRen := GNav.ModelIdOf(TPath.Combine(LDir, 'NavRenG.pas'));
+      Ok('NavRenG model found', LMidRen >= 0);
+      Ok('twins: SymbolAt T of TGBox<T>',
+        GNav.SymbolAt(LMidRen, 4, 9, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'T'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: type parameter - every heading and its uses (7)',
+        (Length(LHits) = 7) and
+        HasHitAt(LHits, 'NavRenG.pas', 5, 28) and
+        HasHitAt(LHits, 'NavRenG.pas', 6, 19) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 17) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 33) and
+        HasHitAt(LHits, 'NavRenG.pas', 16, 16) and
+        HasHitAt(LHits, 'NavRenG.pas', 16, 24) and
+        HasHitAt(LHits, 'NavRenG.pas', 18, 21));
+      Ok('twins: type parameter rename - 8 edits, both method headings',
+        GNav.PlanRename(LRTMid, LRSym, 'TItem', {out} LEdits, {out} LErr) and
+        (Length(LEdits) = 8) and
+        HasEdit(LEdits, 'NavRenG.pas', 13, 17,
+          'procedure TGBox<TItem>.Put(const A: TItem);', 16, 21) and
+        HasEdit(LEdits, 'NavRenG.pas', 16, 16,
+          'function TGBox<TItem>.Get: TItem;', 15, 20));
+      Ok('twins: SymbolAt T of the heading TGBox<T>.Get',
+        GNav.SymbolAt(LMidRen, 16, 16, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'T'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: from a heading - the declaration and the other heading',
+        (Length(LHits) = 7) and HasHitAt(LHits, 'NavRenG.pas', 4, 9) and
+        HasHitAt(LHits, 'NavRenG.pas', 13, 17) and
+        HasHitAt(LHits, 'NavRenG.pas', 5, 28));
+      Ok('twins: SymbolAt U of Same<U>',
+        GNav.SymbolAt(LMidRen, 9, 25, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'U'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: method type parameter - its uses and the heading''s (5)',
+        (Length(LHits) = 5) and HasHitAt(LHits, 'NavRenG.pas', 20, 25) and
+        HasHitAt(LHits, 'NavRenG.pas', 20, 37) and
+        HasHitAt(LHits, 'NavRenG.pas', 20, 41));
+      Ok('twins: method type parameter rename - 6 edits',
+        GNav.PlanRename(LRTMid, LRSym, 'TArg', {out} LEdits, {out} LErr) and
+        (Length(LEdits) = 6) and
+        HasEdit(LEdits, 'NavRenG.pas', 20, 25,
+          'class function TGT.Same<TArg>(const A: TArg): TArg;', 24, 28));
+      Ok('twins: SymbolAt AV at the interface declaration',
+        GNav.SymbolAt(LMidRen, 11, 20, {out} LRTMid, {out} LRSym,
+          {out} LRName) and SameText(LRName, 'AV'));
+      LHits := GNav.FindReferences(LRTMid, LRSym);
+      Ok('twins: parameter from its interface declaration - all (3)',
+        (Length(LHits) = 3) and HasHitAt(LHits, 'NavRenG.pas', 24, 20) and
+        HasHitAt(LHits, 'NavRenG.pas', 26, 3) and
+        HasHitAt(LHits, 'NavRenG.pas', 26, 9));
+      LHits := GNav.FindAssignments(LRTMid, LRSym);
+      Ok('twins: assignments from the interface declaration',
+        (Length(LHits) = 1) and HasHitAt(LHits, 'NavRenG.pas', 26, 3));
 
       // ---- Unit rename (PlanUnitRename) ----
       // NavA: its own header plus NavB's `uses` item, and the file name the

@@ -582,6 +582,8 @@ type
     function RTParamNames(LM: TPasSemaModel;
       ARoutine: Integer): TArray<Integer>;
     function PeerDeclSym(AMid, ASym: Integer): Integer;
+    function HeaderTwins(AMid, ASym: Integer): TArray<Integer>;
+    function TwinChain(ATMid, ASym: Integer): TArray<TPasExtRef>;
     function PeerRoutineNameNode(AMid, ASym: Integer): Integer;
     function ImplQualifierNodes(AMid, ASym: Integer): TArray<Integer>;
     function UnitQualifierNodes(AMi, ATargetMid: Integer): TArray<Integer>;
@@ -2744,12 +2746,9 @@ begin
     // question on a 4,000-unit group. A symbol with no chain is a chain of
     // one link.
     LChain := PropertyChain(ATMid, ASym);
+    // Or the header twins of a parameter (HeaderTwins): one name too.
     if Length(LChain) <= 1 then
-    begin
-      SetLength(LChain, 1);
-      LChain[0].UnitId := ATMid;
-      LChain[0].Sym := ASym;
-    end;
+      LChain := TwinChain(ATMid, ASym);
     CollectReferencesOfAll(LChain, LHits, False, AOnlyMid);
     for LIdx := 0 to High(LChain) do
       if ((LChain[LIdx].UnitId <> ATMid) or (LChain[LIdx].Sym <> ASym)) and
@@ -3157,12 +3156,9 @@ begin
     // whole chain, as there: a scan per link took 8 s for a VCL property
     // republished across a 4,000-unit group (pastree-mcp F6.1).
     LChain := PropertyChain(ATMid, ASym);
+    // Or the header twins of a parameter (HeaderTwins): one name too.
     if Length(LChain) <= 1 then
-    begin
-      SetLength(LChain, 1);
-      LChain[0].UnitId := ATMid;
-      LChain[0].Sym := ASym;
-    end;
+      LChain := TwinChain(ATMid, ASym);
     CollectReferencesOfAll(LChain, LHits, {AAssignOnly} True);
     Result := LHits.ToArray;
   finally
@@ -7183,6 +7179,203 @@ begin
     end;
 end;
 
+{ Every OTHER symbol of model AMid that spells the same name as ASym by a
+  language rule, though each header declares its own: a value parameter's
+  twin in the routine's other header (PeerDeclSym), and a TYPE parameter's
+  in every heading that repeats its list - the type's declaration and each
+  `TBox<T>.M` implementing one of its methods for a type's list, the two
+  headers of the method for a generic method's own (`Same<T>`). dcc
+  requires each heading to repeat the declared names (spec 16.3.5, E2037),
+  so Find References, highlighting and Rename treat the set as one name.
+  Paired by POSITION in the list, as PeerDeclSym pairs parameters: the name
+  is what a rename changes. }
+function TPasNavigator.HeaderTwins(AMid, ASym: Integer): TArray<Integer>;
+var
+  LM: TPasSemaModel;
+  LCache: TNavCache;
+  LDecl, LGen, LOwner, LIdx, LSeg, LChild, LNameNode, LTy, LScope, LPeer,
+    LPeerName, LOuter: Integer;
+  LQual, LPeerQual: TArray<Integer>;
+
+  function Parent(ANode: Integer): Integer;
+  begin
+    Result := LM.Tree.Nodes[ANode].Parent;
+  end;
+
+  function NextSib(ANode: Integer): Integer;
+  begin
+    Result := LM.Tree.Nodes[ANode].NextSibling;
+  end;
+
+  // The names of an nkGenericParams list, flattened over its groups
+  // (`<K, V: class>` is two), as the resolver declares them.
+  function ListNames(AGen: Integer): TArray<Integer>;
+  var
+    LP, LN: Integer;
+  begin
+    Result := nil;
+    if (AGen = NIL_NODE) or (LM.Tree.Nodes[AGen].Kind <> nkGenericParams) then
+      Exit;
+    LP := LM.Tree.Nodes[AGen].FirstChild;
+    while LP <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LP].Kind = nkGenericParam then
+      begin
+        LN := LM.Tree.Nodes[LP].FirstChild;
+        while (LN <> NIL_NODE) and
+              (LM.Tree.Nodes[LN].Kind in [nkIdent, nkAttrGroup]) do
+        begin
+          if LM.Tree.Nodes[LN].Kind = nkIdent then
+            Result := Result + [LN];
+          LN := NextSib(LN);
+        end;
+      end;
+      LP := NextSib(LP);
+    end;
+  end;
+
+  procedure AddAt(AGen: Integer);
+  var
+    LNames: TArray<Integer>;
+    LSym: Integer;
+  begin
+    LNames := ListNames(AGen);
+    if (LIdx < 0) or (LIdx > High(LNames)) then
+      Exit;   // the lists disagree on arity - not this function's problem
+    if not LCache.DeclSymOfNode.TryGetValue(LNames[LIdx], LSym) or
+       (LSym = ASym) then
+      Exit;
+    for var LHave in Result do
+      if LHave = LSym then
+        Exit;
+    Result := Result + [LSym];
+  end;
+
+  // The type's declaration list, then the list after each qualifier
+  // segment naming the type in a method implementation's heading.
+  procedure AddTypeLists(AType: Integer);
+  var
+    LTypeDecl: Integer;
+  begin
+    if (AType = NIL_SYM) or (LM.Symbols[AType].DeclNode = NIL_NODE) then
+      Exit;
+    LTypeDecl := Parent(LM.Symbols[AType].DeclNode);
+    if LTypeDecl <> NIL_NODE then
+      AddAt(RTFindChildKind(LM, LTypeDecl, nkGenericParams));
+    for var LQ in ImplQualifierNodes(AMid, AType) do
+      if NextSib(LQ) <> NIL_NODE then
+        AddAt(NextSib(LQ));
+  end;
+
+begin
+  Result := nil;
+  if (AMid < 0) or (AMid >= FProj.ModelCount) then
+    Exit;
+  LM := FProj.Model(AMid);
+  if (ASym < 0) or (ASym >= LM.SymCount) then
+    Exit;
+  if LM.Symbols[ASym].Kind = skParam then
+  begin
+    LPeer := PeerDeclSym(AMid, ASym);
+    if (LPeer <> NIL_SYM) and (LPeer <> ASym) then
+      Result := [LPeer];
+    Exit;
+  end;
+  if LM.Symbols[ASym].Kind <> skGenericParam then
+    Exit;
+  LDecl := LM.Symbols[ASym].DeclNode;
+  if (LDecl = NIL_NODE) or (Parent(LDecl) = NIL_NODE) or
+     (LM.Tree.Nodes[Parent(LDecl)].Kind <> nkGenericParam) then
+    Exit;
+  LGen := Parent(Parent(LDecl));
+  if (LGen = NIL_NODE) or (LM.Tree.Nodes[LGen].Kind <> nkGenericParams) then
+    Exit;
+  LIdx := -1;
+  LQual := ListNames(LGen);
+  for var LI := 0 to High(LQual) do
+    if LQual[LI] = LDecl then
+      LIdx := LI;
+  if LIdx < 0 then
+    Exit;
+  LCache := CacheOf(AMid);
+  LOwner := Parent(LGen);
+  if LOwner = NIL_NODE then
+    Exit;
+  if LM.Tree.Nodes[LOwner].Kind <> nkRoutine then
+  begin
+    // A type declaration's own list: the type is the name before it.
+    LChild := LM.Tree.Nodes[LOwner].FirstChild;
+    while (LChild <> NIL_NODE) and (LChild <> LGen) and
+          (LM.Tree.Nodes[LChild].Kind <> nkIdent) do
+      LChild := NextSib(LChild);
+    if (LChild <> NIL_NODE) and (LChild <> LGen) and
+       LCache.DeclSymOfNode.TryGetValue(LChild, LTy) and
+       (LM.Symbols[LTy].Kind = skType) then
+      AddTypeLists(LTy);
+    Exit;
+  end;
+  // A routine heading: the segment the list follows.
+  if not RTSegments(LM, LOwner, LQual, LNameNode) then
+    Exit;
+  LSeg := NIL_NODE;
+  LChild := LM.Tree.Nodes[LOwner].FirstChild;
+  while (LChild <> NIL_NODE) and (LChild <> LGen) do
+  begin
+    if LM.Tree.Nodes[LChild].Kind = nkIdent then
+      LSeg := LChild;
+    LChild := NextSib(LChild);
+  end;
+  if LSeg = NIL_NODE then
+    Exit;
+  if LSeg = LNameNode then
+  begin
+    // The method's own list: its other header's.
+    LPeer := RoutinePeerNode(AMid, LOwner);
+    if (LPeer <> NIL_NODE) and
+       RTSegments(LM, LPeer, LPeerQual, LPeerName) then
+      AddAt(NextSib(LPeerName));
+    Exit;
+  end;
+  // A qualifier's list: the type that segment names, read back from the
+  // heading's StructSym (the innermost type) outward, as
+  // ImplQualifierNodes reads it.
+  LScope := LM.Symbols[ASym].Scope;
+  if (LScope < 0) or (LScope >= LM.Scopes.Count) then
+    Exit;
+  LTy := LM.Scopes[LScope].StructSym;
+  for var LI := High(LQual) downto 0 do
+  begin
+    if LTy = NIL_SYM then
+      Exit;
+    if LQual[LI] = LSeg then
+    begin
+      AddTypeLists(LTy);
+      Exit;
+    end;
+    LOuter := LM.Symbols[LTy].Scope;
+    if (LOuter < 0) or (LOuter >= LM.Scopes.Count) or
+       (LM.Scopes[LOuter].Kind <> sckStruct) then
+      Exit;
+    LTy := LM.Scopes[LOuter].StructSym;
+  end;
+end;
+
+{ ASym with its HeaderTwins, as the links of one name - the chain a
+  reference search runs over, as a property's redeclaration chain is. }
+function TPasNavigator.TwinChain(ATMid, ASym: Integer): TArray<TPasExtRef>;
+var
+  LLink: TPasExtRef;
+begin
+  LLink.UnitId := ATMid;
+  LLink.Sym := ASym;
+  Result := [LLink];
+  for var LTwin in HeaderTwins(ATMid, ASym) do
+  begin
+    LLink.Sym := LTwin;
+    Result := Result + [LLink];
+  end;
+end;
+
 { The OTHER header's own name node for a routine symbol, or NIL_NODE.
 
   A routine's declaration and its implementation share ONE symbol, so this
@@ -7684,12 +7877,9 @@ begin
     Exit(Default(TPasDemand));
   // The property redeclaration chain is one property (see FindReferences).
   LChain := PropertyChain(ATMid, ASym);
+  // Or the header twins of a parameter (HeaderTwins): one name too.
   if Length(LChain) <= 1 then
-  begin
-    SetLength(LChain, 1);
-    LChain[0].UnitId := ATMid;
-    LChain[0].Sym := ASym;
-  end;
+    LChain := TwinChain(ATMid, ASym);
   Result := DemandReferencesOfAll(LChain);
 end;
 
