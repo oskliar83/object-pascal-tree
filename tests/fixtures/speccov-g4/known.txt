@@ -2160,56 +2160,6 @@ end.
 == p07_files_157.dpr(5) E2003 Undeclared identifier: 'FileRec'
 =~ p07_files_157.dpr(5) E2066 Missing operator or semicolon
 
-### p07b_file_decls
-@@ p07b_file_decls.dpr
-program p07b_file_decls;
-type
-  TF1 = file of Integer;
-  TF2 = file of string;
-  TF3 = file of Pointer;
-  TF4 = file of TObject;
-  TF5 = file of array of Integer;
-  TF6 = file of record S: string; end;
-  TF7 = file of record I: Integer; end;
-  TF8 = file of array[0..3] of Byte;
-  TF9 = file of file of Byte;
-  TF10 = file of Text;
-  TF11 = file of Variant;
-  TF12 = file of IInterface;
-  TF13 = file of set of Byte;
-  TF14 = file of (ea, eb);
-  TF15 = file of Double;
-  TF16 = file of Boolean;
-  TF17 = file of Char;
-  TF18 = file of AnsiString;
-  TF19 = file of ShortString;
-  TF20 = file of string[10];
-  TF21 = file of PChar;
-  TF22 = file of procedure;
-  TF23 = file of TArray<Integer>;
-  TF24 = file of record case Integer of 0: (I: Integer); 1: (B: Byte); end;
-  TF25 = file of Int64;
-  TF26 = file of UnicodeString;
-  TF27 = file of Currency;
-  TF28 = file of TDateTime;
-  TF29 = file of Extended;
-  TF30 = file of WideChar;
-  TF31 = file of Integer;
-  TF32 = file of Integer;
-begin
-end.
-== p07b_file_decls.dpr(4) E2155 Type 'string' needs finalization - not allowed in file type
-== p07b_file_decls.dpr(7) E2155 Type 'array of Integer' needs finalization - not allowed in file type
-== p07b_file_decls.dpr(8) E2155 Type ':2' needs finalization - not allowed in file type
-== p07b_file_decls.dpr(11) E2002 File type not allowed here
-== p07b_file_decls.dpr(12) E2002 File type not allowed here
-== p07b_file_decls.dpr(13) E2155 Type 'Variant' needs finalization - not allowed in file type
-== p07b_file_decls.dpr(14) E2155 Type 'IInterface' needs finalization - not allowed in file type
-== p07b_file_decls.dpr(20) E2155 Type 'AnsiString' needs finalization - not allowed in file type
-=~ p07b_file_decls.dpr(25) E2002 File type not allowed here
-== p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type
-!! p07b_file_decls.dpr(25) E2155
-
 ### p07g_file_syntax
 @@ p07g_file_syntax.dpr
 program p07g_file_syntax;
@@ -2623,14 +2573,6 @@ begin
 end.
 =~ r05_methods_48.dpr(29) E2010 Incompatible types: 'Integer' and 'Pointer'
 
-### r05b_method_errors
-@@ r05b_method_errors.dpr
-program r05b_method_errors;
-type TR = record procedure P; end;
-begin
-end.
-=~ r05b_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
-
 ### r05e_method_errors
 @@ r05e_method_errors.dpr
 program r05e_method_errors;
@@ -2656,14 +2598,6 @@ begin
 end.
 =~ r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
 
-### r05k_method_errors
-@@ r05k_method_errors.dpr
-program r05k_method_errors;
-type TR = record procedure P; end;
-begin
-end.
-=~ r05k_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
-
 ### r05l_method_errors
 @@ r05l_method_errors.dpr
 program r05l_method_errors;
@@ -2673,25 +2607,6 @@ procedure TR.P; begin end;
 begin
 end.
 =~ r05l_method_errors.dpr(4) E2004 Identifier redeclared: 'TR.P'
-
-### r05m_method_errors
-@@ r05m_method_errors.dpr
-program r05m_method_errors;
-type TR = record procedure P; end;
-procedure TR.Q; begin end;
-begin
-end.
-== r05m_method_errors.dpr(3) E2003 Undeclared identifier: 'Q'
-=~ r05m_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
-
-### r05n_method_errors
-@@ r05n_method_errors.dpr
-program r05n_method_errors;
-type TR = record procedure P; end;
-procedure P; begin end;
-begin
-end.
-=~ r05n_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
 
 ### r05q_static_self
 @@ r05q_static_self.dpr
@@ -2750,7 +2665,7 @@ begin
   R := TR.Create;
 end.
 =~ r05w_ctor_errors.dpr(5) E2035 Not enough actual parameters
-=~ r05w_ctor_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.Create'
+== r05w_ctor_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.Create'
 
 ### r05y_ctor_result
 @@ r05y_ctor_result.dpr
@@ -2791,15 +2706,6 @@ begin
 end.
 =~ r06f_helper.dpr(6) E2018 Record, object or class type required
 !! r06f_helper.dpr(9) E2003
-
-### r06h_helper_errors
-@@ r06h_helper_errors.dpr
-program r06h_helper_errors;
-type TH = record helper for TNone procedure P; end;
-begin
-end.
-== r06h_helper_errors.dpr(2) E2003 Undeclared identifier: 'TNone'
-=~ r06h_helper_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TH.P'
 
 ### r06l_helper_errors
 @@ r06l_helper_errors.dpr
@@ -3189,22 +3095,6 @@ end.
 == r07c_op_errors.dpr(2) E2393 Invalid operator declaration
 =~ r07c_op_errors.dpr(2) E2029 ';' expected but ':' found
 
-### r07i_op_errors
-@@ r07i_op_errors.dpr
-program r07i_op_errors;
-type TV = record class operator Add(A, B: TV); end;
-begin
-end.
-=~ r07i_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
-
-### r07j_op_errors
-@@ r07j_op_errors.dpr
-program r07j_op_errors;
-type TV = record class operator Add(A, B: TV): TV; end;
-begin
-end.
-=~ r07j_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
-
 ### r07k_op_errors
 @@ r07k_op_errors.dpr
 program r07k_op_errors;
@@ -3231,15 +3121,6 @@ begin
 end.
 =~ r07l_op_ok.dpr(11) E2015 Operator not applicable to this operand type
 
-### r07m_op_errors
-@@ r07m_op_errors.dpr
-program r07m_op_errors;
-type TV = record class operator Add(A: TV; B: Integer): TV; class operator Add(A: TV; B: Integer): TV; end;
-begin
-end.
-== r07m_op_errors.dpr(2) E2252 Method 'Add' with identical parameters already exists
-=~ r07m_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
-
 ### r07n_op_errors
 @@ r07n_op_errors.dpr
 program r07n_op_errors;
@@ -3248,22 +3129,6 @@ begin
 end.
 == r07n_op_errors.dpr(2) E2517 Operator 'Negative' must take 1 parameter(s)
 =~ r07n_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Negative'
-
-### r07o_op_errors
-@@ r07o_op_errors.dpr
-program r07o_op_errors;
-type TV = record class operator Explicit(A: TV): TV; end;
-begin
-end.
-=~ r07o_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Explicit'
-
-### r07p_op_errors
-@@ r07p_op_errors.dpr
-program r07p_op_errors;
-type TV = record class operator Explicit(A: Integer): Integer; end;
-begin
-end.
-=~ r07p_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Explicit'
 
 ### r07r_ops_enum
 @@ r07r_ops_enum.dpr
@@ -3584,14 +3449,6 @@ begin
   I := Round(A);
 end.
 =~ r07s_ops_all_21.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
-
-### r08b_managed_errors
-@@ r08b_managed_errors.dpr
-program r08b_managed_errors;
-type TM = record class operator Initialize(out Dest: TM); end;
-begin
-end.
-=~ r08b_managed_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TM.Initialize'
 
 ### r08g_managed_errors
 @@ r08g_managed_errors.dpr

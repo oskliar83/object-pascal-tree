@@ -1690,6 +1690,7 @@ type
       AHint: Boolean = False): Integer;
     function ClassMFlag(AModel: TPasSemaModel; ASym, ADef: Integer): Boolean;
     procedure CheckClassDecls(AId: Integer);
+    procedure CheckUnsatisfied(AId: Integer);
     { The declaration hints and warnings of one model - W1009, W1010, W1020,
       W1029, W1055, H2269, H2365, H2509 (spec 12.2.1, 12.2.3, 12.2.4, 13.1.1,
       13.2.1, 11.3.1, 16.2.1) - see the implementation. Runs with the
@@ -3342,6 +3343,7 @@ type
 function PasFullPathKey(const APath: string; out AKey: string): Boolean;
 
 implementation
+
 
 uses
   System.Classes,   // TTask.Run's inline needs it in scope (H2443 otherwise)
@@ -12478,7 +12480,11 @@ end;
   outside that scope is none: a global after the routine, an outer
   routine's local after a nested routine that used it. Over the model's
   finished rows: the first E2003 of each name and scope stays, the others
-  go, and the first declaration after it is the E2004. }
+  go, and the first declaration after it is the E2004. A member name after
+  a dot that is E2018 - `I.Twice`, `5.Twice`, `S.Foo` over a value of no
+  structured type - is entered the same way: a later bare `Twice` in that
+  scope is no E2003 (dcc64 37.0, 2026-12-11; an E2003 after a dot, a missing
+  member of a record, enters nothing). }
 procedure TPasSemaProject.EnterErrorSymbols(AModel: TPasSemaModel);
 
   // The scope the name of ANode is entered into: the routine's or the
@@ -12573,14 +12579,21 @@ begin
   for LIdx := 0 to AModel.DiagCount - 1 do
   begin
     LNode := AModel.Diags[LIdx].DeclNode;
-    if (AModel.Diags[LIdx].Code <> 'E2003') or (LNode < 0) or
+    if ((AModel.Diags[LIdx].Code <> 'E2003') and
+        (AModel.Diags[LIdx].Code <> 'E2018')) or (LNode < 0) or
        (LNode > High(AModel.Tree.Nodes)) or
        (AModel.Tree.Nodes[LNode].Kind <> nkIdent) then
       Continue;
     LUp := AModel.Tree.Nodes[LNode].Parent;
     if (LUp <> NIL_NODE) and (AModel.Tree.Nodes[LUp].Kind = nkMember) and
        (AModel.Tree.Nodes[LUp].FirstChild <> LNode) then
-      Continue;   // a member after a dot: no name of a scope
+    begin
+      // a member after a dot: no name of a scope - unless its E2018
+      if AModel.Diags[LIdx].Code = 'E2003' then
+        Continue;
+    end
+    else if AModel.Diags[LIdx].Code = 'E2018' then
+      Continue;
     LOrder := LOrder + [LIdx];
   end;
   if LOrder = nil then
@@ -12603,6 +12616,12 @@ begin
         Continue;
       LName := LowerCase(AModel.Tree.NodeText(LNode));
       LKey := IntToStr(LOwner) + ':' + LName;
+      if AModel.Diags[LIdx].Code = 'E2018' then
+      begin
+        // Entered, the row kept, no declaration judged after it.
+        LFirst.TryAdd(LKey, LIdx);
+        Continue;
+      end;
       if LFirst.ContainsKey(LKey) then
       begin
         LDrop[LIdx] := True;
@@ -13392,6 +13411,7 @@ begin
             CheckHeadingPairs(AIds[0]);
             CheckRecordDecls(AIds[0]);
             CheckClassDecls(AIds[0]);
+            CheckUnsatisfied(AIds[0]);
             CheckLateUnitMembers(AIds[0]);
           end;
         except
@@ -13410,6 +13430,7 @@ begin
         CheckHeadingPairs(AIds[ASlot]);
         CheckRecordDecls(AIds[ASlot]);
         CheckClassDecls(AIds[ASlot]);
+        CheckUnsatisfied(AIds[ASlot]);
         CheckLateUnitMembers(AIds[ASlot]);
       end,
       function(ASlot: Integer): Integer
@@ -16606,6 +16627,30 @@ var
       Result := -1;
     end;
 
+    // Whether an ancestor of AClass declares a routine named AKey, or the
+    // ancestry cannot be read: a method of the class that hides it is then
+    // no sure verdict (dcc takes the ancestor's where it implements the
+    // interface's ancestor - the frozen client, 2026-12-11).
+    function AncestorHasRoutine(const AClass: TSemaXType;
+      const AKey: string): Boolean;
+    var
+      LDefC, LAMid, LASym, LACtx: Integer;
+      LAnc: TSemaXType;
+    begin
+      Result := True;
+      LDefC := TypeDefNodeOf(AClass.UnitId, AClass.Sym);
+      if LDefC = NIL_NODE then
+        Exit;
+      case HeritageHopX(AClass.UnitId, AClass.Sym, LDefC, LAnc) of
+        hhNone:
+          Exit(False);
+        hhBroken:
+          Exit;
+      end;
+      Result := FindMemberX(AId, LAnc, AKey, LAMid, LASym, LACtx) and
+        (FModels[LAMid].Symbols[LASym].Kind = skRoutine);
+    end;
+
     // 14.2.2: the clause's target - the class's method of that name - must
     // match the interface method AIMid.AIMeth as 14.2.1 matches; one of
     // another signature is `E2003` for the target (at the class).
@@ -16626,7 +16671,8 @@ var
         Exit;
       if FindMemberX(AId, LClassX, LM.Tree.NodeNameLower(LTgt), LTMid, LTSym,
            LTCtx) and (FModels[LTMid].Symbols[LTSym].Kind = skRoutine) and
-         not ImplAnswers(AIMid, AIMeth, LTMid, LTSym) then
+         not ImplAnswers(AIMid, AIMeth, LTMid, LTSym) and
+         not AncestorHasRoutine(LClassX, LM.Tree.NodeNameLower(LTgt)) then
         EmitE2003(LM, LTgt, AId);
     end;
 
@@ -16982,6 +17028,12 @@ var
                                (FModels[LJ.UnitId].RefMap[LS] <> NIL_SYM) then
                               LMissing := not ImplAnswers(LJ.UnitId,
                                 FModels[LJ.UnitId].RefMap[LS], LMMid, LMSym);
+                            // An ancestor holding a routine of the name may
+                            // answer still, past a method that hides it (the
+                            // ancestor implements the interface's ancestor,
+                            // frozen client): no verdict then.
+                            if LMissing and AncestorHasRoutine(LClassX, LKey) then
+                              LMissing := False;
                           end;
                         else
                           LMissing := False;
@@ -17124,6 +17176,16 @@ var
         // E2004 with or without it (local/probe-park/sa6-small E5 T, U).
         Result := LM.Symbols[ASym].Flags * [sfForward, sfGeneric,
           sfBuiltin] = [];
+    end;
+
+    // Two `forward` declarations of a scope's routine: the second is no
+    // completion, a twin is E2004 (spec 6.3.1).
+    function ForwardPair(A, B: Integer): Boolean;
+    begin
+      Result := (LM.Symbols[A].Flags * [sfForward, sfGeneric, sfBuiltin] =
+        [sfForward]) and (LM.Symbols[B].Flags * [sfForward, sfGeneric,
+        sfBuiltin] = [sfForward]) and (LM.Symbols[A].DeclNode <> NIL_NODE) and
+        (LM.Symbols[B].DeclNode <> NIL_NODE);
     end;
 
     // Both results resolved to one type.
@@ -17406,13 +17468,15 @@ var
       LB := LM.Symbols[LSym].NextOverload;
       while LB <> NIL_SYM do
       begin
-        if Candidate(LB, LMember) and
+        if (Candidate(LB, LMember) or
+            (not LMember and (sfForward in LM.Symbols[LB].Flags))) and
            not LM.HasDiagAt(LM.Symbols[LB].DeclNode) then
         begin
           LA := LSym;
           while LA <> LB do
           begin
-            if Candidate(LA, LMember) and Twins(LA, LB) then
+            if ((Candidate(LA, LMember) and Candidate(LB, LMember)) or
+                (not LMember and ForwardPair(LA, LB))) and Twins(LA, LB) then
             begin
               if LMember then
                 EmitAt(LM, LM.Symbols[LB].DeclNode, 'E2252',
@@ -19739,6 +19803,394 @@ end;
   - a `read` or `write` naming a member of the same class declared below
     the property is E2168 (a `stored` is not judged); a class property's
     accessor other than a class var or a static class method E2355. }
+{ 6.1.2, 11.1.3: `E2065 Unsatisfied forward or external declaration` -
+  a scope's `forward` routine, a unit interface's routine, or a method of a
+  class, record, object or helper this module declares, with no
+  implementation. Judged by the text alone, where no pairing can be wrong:
+  only a declaration for which the module holds NO implementation heading
+  of its name at all - `Q` for a scope's routine, `TA.M` (the heading's
+  last two segments) for a method - is reported, so an overload left out
+  beside an implemented one, or a completion whose parameters differ, is
+  not (dcc64 37.0, 2026-12-11; the message names a method by its types,
+  `TOuter.TA.M`). Not judged: `external` (an object file may hold it),
+  `abstract` (CheckClassDecls), an interface's methods, a generic type's
+  methods, and a module parsed in part or with a syntax error. }
+procedure TPasSemaProject.CheckUnsatisfied(AId: Integer);
+var
+  LM: TPasSemaModel;
+
+  function KidOf(N: Integer; AKind: TPasNodeKind): Integer;
+  begin
+    Result := LM.Tree.Nodes[N].FirstChild;
+    while (Result <> NIL_NODE) and (LM.Tree.Nodes[Result].Kind <> AKind) do
+      Result := LM.Tree.Nodes[Result].NextSibling;
+  end;
+
+  function HasWord(ARoutine: Integer; const AWord: string): Boolean;
+  var
+    LC: Integer;
+  begin
+    Result := False;
+    LC := LM.Tree.Nodes[ARoutine].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      if (LM.Tree.Nodes[LC].Kind = nkDirective) and
+         LM.Tree.NodeTextEquals(LC, AWord) then
+        Exit(True);
+      LC := LM.Tree.Nodes[LC].NextSibling;
+    end;
+  end;
+
+  // The heading's last name segment and the one before it (NIL_NODE when
+  // the name is not dotted).
+  procedure Segments(ARoutine: Integer; out ALast, APrev: Integer);
+  var
+    LC: Integer;
+  begin
+    ALast := NIL_NODE;
+    APrev := NIL_NODE;
+    LC := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[ARoutine].FirstChild);
+    while (LC <> NIL_NODE) and ((nfName in LM.Tree.Nodes[LC].Flags) or
+          (LM.Tree.Nodes[LC].Kind = nkGenericParams)) do
+    begin
+      if LM.Tree.Nodes[LC].Kind = nkIdent then
+      begin
+        APrev := ALast;
+        ALast := LC;
+      end;
+      LC := LM.Tree.Nodes[LC].NextSibling;
+    end;
+  end;
+
+  // The type declaration's name node of struct node AStruct, NIL_NODE for
+  // a struct with no name of its own or a generic one.
+  function StructName(AStruct: Integer): Integer;
+  var
+    LDecl: Integer;
+  begin
+    Result := NIL_NODE;
+    LDecl := LM.Tree.Nodes[AStruct].Parent;
+    if (LDecl = NIL_NODE) or (LM.Tree.Nodes[LDecl].Kind <> nkTypeDecl) or
+       (KidOf(LDecl, nkGenericParams) <> NIL_NODE) then
+      Exit;
+    Result := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LDecl].FirstChild);
+    if (Result <> NIL_NODE) and (LM.Tree.Nodes[Result].Kind <> nkIdent) then
+      Result := NIL_NODE;
+  end;
+
+  // `TOuter.TA` - the struct's name after the types around it.
+  function StructPath(AStruct: Integer): string;
+  var
+    LUp, LName: Integer;
+  begin
+    Result := '';
+    LUp := AStruct;
+    while LUp <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LUp].Kind in [nkClassType, nkRecordType, nkObjectType,
+         nkHelperType] then
+      begin
+        LName := StructName(LUp);
+        if LName = NIL_NODE then
+          Exit('');
+        if Result = '' then
+          Result := LM.Tree.NodeText(LName)
+        else
+          Result := LM.Tree.NodeText(LName) + '.' + Result;
+      end;
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    end;
+  end;
+
+  // The routines and struct types under N, through the declaration
+  // containers only: a statement, an expression, a const or var section
+  // declares no routine of the module (a node walk over the whole tree
+  // costs a full pass over memory).
+  procedure Collect(N: Integer; AList: TList<Integer>);
+  var
+    LC: Integer;
+  begin
+    LC := LM.Tree.Nodes[N].FirstChild;
+    while LC <> NIL_NODE do
+    begin
+      case LM.Tree.Nodes[LC].Kind of
+        nkRoutine:
+          begin
+            AList.Add(LC);
+            Collect(LC, AList);
+          end;
+        nkClassType, nkRecordType, nkObjectType, nkHelperType:
+          begin
+            AList.Add(LC);
+            Collect(LC, AList);
+          end;
+        nkInterfaceSec, nkImplementationSec, nkTypeSec, nkTypeDecl,
+        nkVisibility, nkRoutineBody:
+          Collect(LC, AList);
+      end;
+      LC := LM.Tree.Nodes[LC].NextSibling;
+    end;
+  end;
+
+  // The case-folded hash of name node N without a leading `&`: equal
+  // names give equal values, and a collision only makes a declaration
+  // look satisfied.
+  function NameHash(N: Integer): UInt64;
+  var
+    LP: PChar;
+    LLen: Integer;
+  begin
+    LM.Tree.NodeSlice(N, LP, LLen);
+    if (LLen > 0) and (LP^ = '&') then
+    begin
+      Inc(LP);
+      Dec(LLen);
+    end;
+    Result := PasFnv1a(LP, LLen, True);
+  end;
+
+  // The key of `Q.N` (a method) or of a bare N (AQual = NIL_NODE).
+  function BodyKey(AQual, N: Integer): UInt64;
+  begin
+    Result := NameHash(N);
+    if AQual <> NIL_NODE then
+      Result := Result or (NameHash(AQual) shl 32);
+  end;
+
+  // The declaration symbol the resolver linked name node N to, NIL_SYM
+  // for none.
+  function SymOf(N: Integer): Integer;
+  begin
+    Result := NIL_SYM;
+    if (N <> NIL_NODE) and (N <= High(LM.RefMap)) and (LM.RefMap[N] >= 0) and
+       (LM.RefMap[N] < LM.SymCount) then
+      Result := LM.RefMap[N];
+  end;
+
+  // An error already said within the heading (`class operator` in a
+  // class helper is E2123): the declaration is no method to want a body.
+  function HeadingHasError(ARoutine: Integer): Boolean;
+  var
+    LF, L1, C1, L2, C2: Integer;
+  begin
+    Result := False;
+    if not TokenLineCol(LM, LM.Tree.Nodes[ARoutine].FirstToken, LF, L1, C1) or
+       not TokenLineCol(LM, LM.Tree.Nodes[ARoutine].LastToken, LF, L2, C2) then
+      Exit(True);
+    for var LI := 0 to LM.DiagCount - 1 do
+      if (LM.Diags[LI].Severity = svError) and (LM.Diags[LI].FileId = LF) and
+         ((LM.Diags[LI].Line > L1) or ((LM.Diags[LI].Line = L1) and
+          (LM.Diags[LI].Col >= C1))) and
+         ((LM.Diags[LI].Line < L2) or ((LM.Diags[LI].Line = L2) and
+          (LM.Diags[LI].Col <= C2))) then
+        Exit(True);
+  end;
+
+var
+  LImpls, LStructs, LQuals: TDictionary<UInt64, Byte>;
+  LCands: TList<Integer>;
+  LNode, LUp, LLast, LPrev, LRoot, LLastTok: Integer;
+  LKey: UInt64;
+  LText: string;
+  LMethods: Boolean;
+  LDecls: TList<Integer>;
+  LBodies: TArray<Boolean>;
+  LSym, LLeft, LI: Integer;
+begin
+  LM := FModels[AId];
+  if LM.Demoted or LM.Light or not LM.AllUsesResolved or
+     (Length(LM.ParseDiags) > 0) or (LM.Tree.Nodes = nil) or
+     (Length(LM.Tree.Source.FileNames) = 0) then
+    Exit;
+  // A unit read from source alone: the text generated from a .dcu or a
+  // .dcp declares what it has no body for.
+  LText := LowerCase(ExtractFileExt(LM.Tree.Source.FileNames[0]));
+  if (LText <> '.pas') and (LText <> '.dpr') and (LText <> '.pp') and
+     (LText <> '.lpr') then
+    Exit;
+  LRoot := 0;
+  if not (LM.Tree.Nodes[LRoot].Kind in [nkUnit, nkProgram, nkLibrary]) then
+    Exit;
+  // A tree read to its end: the root spans the last token before the EOF
+  // sentinel (an interface-only parse stops at `implementation`).
+  LLastTok := High(LM.Tree.Source.Visible) - 1;
+  if (LLastTok < 0) or (LM.Tree.Nodes[LRoot].LastToken < LLastTok) or
+     ((LM.Tree.Nodes[LRoot].Kind = nkUnit) and
+      (KidOf(LRoot, nkImplementationSec) = NIL_NODE)) then
+    Exit;
+  LCands := nil;
+  LImpls := nil;
+  LStructs := nil;
+  LQuals := nil;
+  LDecls := TList<Integer>.Create;
+  try
+    Collect(LRoot, LDecls);
+    // Pass 1, by symbol: the candidates, and each declaration an
+    // implementation heading was paired with (the resolver's link on the
+    // heading's name - a unit-level routine's; a method's heading carries
+    // none). A module of routines alone ends here.
+    SetLength(LBodies, LM.SymCount);
+    for LNode in LDecls do
+    begin
+      if LM.Tree.Nodes[LNode].Kind <> nkRoutine then
+        Continue;
+      LUp := LM.Tree.Nodes[LNode].Parent;
+      if LUp = NIL_NODE then
+        Continue;
+      case LM.Tree.Nodes[LUp].Kind of
+        nkClassType, nkRecordType, nkObjectType, nkHelperType:
+          if not PasIsForwardStruct(LM.Tree, LUp) and
+             not HasWord(LNode, 'abstract') and
+             not HasWord(LNode, 'external') then
+          begin
+            if LCands = nil then
+              LCands := TList<Integer>.Create;
+            LCands.Add(LNode);
+          end;
+        nkInterfaceType:
+          ;
+        nkInterfaceSec:
+          if not HasWord(LNode, 'external') then
+          begin
+            if LCands = nil then
+              LCands := TList<Integer>.Create;
+            LCands.Add(LNode);
+          end;
+      else
+        if HasWord(LNode, 'forward') then
+        begin
+          if not HasWord(LNode, 'external') then
+          begin
+            if LCands = nil then
+              LCands := TList<Integer>.Create;
+            LCands.Add(LNode);
+          end;
+        end
+        else
+        begin
+          Segments(LNode, LLast, LPrev);
+          LSym := SymOf(LLast);
+          if LSym <> NIL_SYM then
+            LBodies[LSym] := True;
+        end;
+      end;
+    end;
+    if LCands = nil then
+      Exit;
+    LLeft := 0;
+    for LI := 0 to LCands.Count - 1 do
+    begin
+      Segments(LCands[LI], LLast, LPrev);
+      if (LLast = NIL_NODE) or (LPrev <> NIL_NODE) then
+        Continue;
+      LSym := SymOf(LLast);
+      if (LSym <> NIL_SYM) and LBodies[LSym] then
+        Continue;
+      LCands[LLeft] := LCands[LI];
+      Inc(LLeft);
+    end;
+    if LLeft = 0 then
+      Exit;
+    LCands.Count := LLeft;
+    // Pass 2, by name: the methods, and a heading the resolver did not
+    // pair (one that differs, an alias qualifier) - a body of the name
+    // satisfies the declaration. Name hashes, no strings.
+    LImpls := TDictionary<UInt64, Byte>.Create;
+    for LNode in LDecls do
+    begin
+      if LM.Tree.Nodes[LNode].Kind in [nkClassType, nkRecordType,
+         nkObjectType, nkHelperType] then
+      begin
+        LUp := LM.Tree.Nodes[LNode].Parent;
+        if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkTypeDecl) then
+        begin
+          LUp := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LUp].FirstChild);
+          if (LUp <> NIL_NODE) and (LM.Tree.Nodes[LUp].Kind = nkIdent) then
+          begin
+            if LStructs = nil then
+              LStructs := TDictionary<UInt64, Byte>.Create;
+            LStructs.AddOrSetValue(NameHash(LUp), 0);
+          end;
+        end;
+        Continue;
+      end;
+      if LM.Tree.Nodes[LNode].Kind <> nkRoutine then
+        Continue;
+      LUp := LM.Tree.Nodes[LNode].Parent;
+      if (LUp = NIL_NODE) or (LM.Tree.Nodes[LUp].Kind in [nkClassType,
+         nkRecordType, nkObjectType, nkHelperType, nkInterfaceType,
+         nkInterfaceSec]) or HasWord(LNode, 'forward') then
+        Continue;
+      Segments(LNode, LLast, LPrev);
+      if LLast = NIL_NODE then
+        Continue;
+      if LPrev = NIL_NODE then
+        LImpls.AddOrSetValue(BodyKey(NIL_NODE, LLast), 0)
+      else
+      begin
+        LImpls.AddOrSetValue(BodyKey(LPrev, LLast), 0);
+        if LQuals = nil then
+          LQuals := TDictionary<UInt64, Byte>.Create;
+        LQuals.AddOrSetValue(NameHash(LPrev), 0);
+      end;
+    end;
+    // A body qualified by a name that is no struct of the module - an
+    // alias of one (`TA = TC; procedure TA.M` is TC.M's body, 11.1), or
+    // a name this check cannot follow: no method is judged.
+    LMethods := True;
+    if LQuals <> nil then
+      for LKey in LQuals.Keys do
+        if (LStructs = nil) or not LStructs.ContainsKey(LKey) then
+        begin
+          LMethods := False;
+          Break;
+        end;
+    for LNode in LCands do
+    begin
+      Segments(LNode, LLast, LPrev);
+      if LM.HasDiagAt(LLast) then
+        Continue;
+      LUp := LM.Tree.Nodes[LNode].Parent;
+      if LM.Tree.Nodes[LUp].Kind in [nkClassType, nkRecordType, nkObjectType,
+         nkHelperType] then
+      begin
+        if not LMethods or (StructName(LUp) = NIL_NODE) then
+          Continue;
+        LKey := BodyKey(StructName(LUp), LLast);
+      end
+      else
+        LKey := BodyKey(NIL_NODE, LLast);
+      if LImpls.ContainsKey(LKey) then
+        Continue;
+      // The row's text, for the few left.
+      if LM.Tree.Nodes[LUp].Kind = nkInterfaceSec then
+        LText := LM.Tree.NodeText(LLast)
+      else if LM.Tree.Nodes[LUp].Kind in [nkClassType, nkRecordType,
+         nkObjectType, nkHelperType] then
+      begin
+        LText := StructPath(LUp);
+        if LText = '' then
+          Continue;
+        LText := LText + '.' + LM.Tree.NodeText(LLast);
+      end
+      else
+        LText := LM.Tree.NodeText(LLast);
+      if HeadingHasError(LNode) then
+        Continue;
+      // dcc names `&Register` without its escape.
+      LText := StringReplace(LText, '&', '', [rfReplaceAll]);
+      EmitAt(LM, LLast, 'E2065', Format('E2065 Unsatisfied forward or ' +
+        'external declaration: ''%s''', [LText]));
+    end;
+  finally
+    LDecls.Free;
+    LCands.Free;
+    LImpls.Free;
+    LStructs.Free;
+    LQuals.Free;
+  end;
+end;
+
 procedure TPasSemaProject.CheckClassDecls(AId: Integer);
 var
   LM: TPasSemaModel;
@@ -50282,6 +50734,40 @@ var
         end;
       end;
 
+    // A file's element that is an instance of a generic type - written
+    // `TArray<Integer>` or through an alias of one, a class, record or
+    // array alike, or a type nested in one - is E2002 before any E2155 (spec 10.2.1; dcc64 37.0,
+    // 2026-12-11). A record or static array HOLDING one is not.
+    function GenericInstanceElem(AElem: Integer): Boolean;
+    var
+      LX: TSemaXType;
+    begin
+      Result := LM.Tree.Nodes[AElem].Kind = nkTypeArgs;
+      if Result or not (LM.Tree.Nodes[AElem].Kind in [nkIdent, nkMember]) then
+        Exit;
+      LX := ResolveTypeExprNested(AId, AElem);
+      // Through aliases (`TA = TArray<Integer>`): the declared right side.
+      for var LHop := 1 to 8 do
+      begin
+        if not XValid(LX) then
+          Exit;
+        if LX.Inst <> NIL_INST then
+          Exit(True);
+        var LTN := TypeDefNodeOf(LX.UnitId, LX.Sym);
+        if (FModels[LX.UnitId].Symbols[LX.Sym].Kind <> skType) or
+           (LTN = NIL_NODE) then
+          Exit;
+        case FModels[LX.UnitId].Tree.Nodes[LTN].Kind of
+          nkTypeArgs:
+            Exit(True);
+          nkIdent, nkMember:
+            LX := ResolveTypeExprNested(LX.UnitId, LTN);
+        else
+          Exit;
+        end;
+      end;
+    end;
+
     var
       N, LType, LElem: Integer;
     begin
@@ -50307,7 +50793,7 @@ var
               LElem := LM.Tree.Nodes[N].FirstChild;
               if LElem = NIL_NODE then
                 Continue;
-              if IsFileTypeNode(LElem) then
+              if IsFileTypeNode(LElem) or GenericInstanceElem(LElem) then
                 EmitAt(LM, LElem, 'E2002', SE2002_FileTypeNotAllowed)
               else if IsManagedTypeNode(AId, LElem, NIL_INST, 0) then
                 EmitAt(LM, LElem, 'E2155', Format(SE2155_NeedsFinalization,
@@ -54007,10 +54493,11 @@ var
     LCustomAttrRead: Boolean;
 
     // Is the argument ANode a value dcc certainly folds to no constant (19.3.2:
-    // E2026)? A unit-level or local variable, a typed constant, a call of a
-    // declared routine, `@X`, and an operator over one of them. Asked only
-    // where ConstExprKind found no constant either; anything it cannot place
-    // - a type name, a resourcestring, an intrinsic over a variable - is not.
+    // E2026)? A unit-level or local variable, a typed constant, a
+    // resourcestring (3.2.3), a call of a declared routine, `@X`, `Length` of
+    // a resourcestring, and an operator over one of them. Asked only where
+    // ConstExprKind found no constant either; anything it cannot place - a
+    // type name, another intrinsic over a variable - is not.
     function CertainlyNotConst(ANode, ADepth: Integer): Boolean;
     var
       LCore, LOpd, LMid, LSym, LScope: Integer;
@@ -54050,7 +54537,9 @@ var
                 Result := True;
               skConst:
                 Result := not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
-                  (FModels[LMid].Symbols[LSym].TypeNode <> NIL_NODE);
+                  ((FModels[LMid].Symbols[LSym].TypeNode <> NIL_NODE) or
+                   IsResourceStringName(FModels[LMid].Tree,
+                     FModels[LMid].Symbols[LSym].DeclNode));
               // A function named alone is called (no procedural parameter
               // gets here).
               skRoutine:
@@ -54081,6 +54570,23 @@ var
               TargetSym(LOpd, LMid, LSym) and
               (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
               not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags);
+            // `Length(RS)` of a resourcestring: a string's length, no
+            // constant (3.2.3; dcc64 37.0, 2026-12-11).
+            if not Result and (LOpd <> NIL_NODE) and
+               (LM.Tree.Nodes[LOpd].Kind = nkIdent) and
+               TargetSym(LOpd, LMid, LSym) and
+               (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
+               (FModels[LMid].Symbols[LSym].NameLower = 'length') then
+            begin
+              LOpd := PeelParens(LM.Tree, LM.Tree.Nodes[LOpd].NextSibling);
+              Result := (LOpd <> NIL_NODE) and
+                (LM.Tree.Nodes[LOpd].NextSibling = NIL_NODE) and
+                (LM.Tree.Nodes[LOpd].Kind in [nkIdent, nkMember]) and
+                TargetSym(LOpd, LMid, LSym) and
+                (FModels[LMid].Symbols[LSym].Kind = skConst) and
+                IsResourceStringName(FModels[LMid].Tree,
+                  FModels[LMid].Symbols[LSym].DeclNode);
+            end;
           end;
       end;
     end;
@@ -56832,7 +57338,13 @@ var
                    tcBoolean, tcChar, tcString, tcEnum, tcSet]) then
                   Exit;
               end;
-              if NotConst(LVal) then
+              // A typed constant or a variable takes a resourcestring named
+              // alone (`C: string = RS` compiles), not an expression over
+              // one (`RS + 'x'`, `Length(RS)`: E2026; 3.2.3, dcc64 37.0,
+              // 2026-12-11).
+              if NotConst(LVal) and not ((LCount >= 2) and
+                 (LM.Tree.Nodes[PeelParens(LM.Tree, LVal)].Kind in [nkIdent,
+                   nkMember]) and NamesResStr(PeelParens(LM.Tree, LVal), 0)) then
                 EmitAt(LM, LVal, 'E2026', SE2026_ConstantExpected);
             end;
         end;
@@ -68366,6 +68878,7 @@ begin
     CheckHeadingPairs(Result);
     CheckRecordDecls(Result);
     CheckClassDecls(Result);
+    CheckUnsatisfied(Result);
     CheckLateUnitMembers(Result);
     // Expressions for the requested unit only.
     CrossType(Result);

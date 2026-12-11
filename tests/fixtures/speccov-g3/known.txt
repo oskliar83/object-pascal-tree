@@ -987,13 +987,6 @@ end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
 
-### c612_forward_unsatisfied -H-
-@@ c612_forward_unsatisfied.dpr
-program c612_forward_unsatisfied;
-procedure Q; forward;
-begin end.
-=~ c612_forward_unsatisfied.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
-
 ### c612_forward_function_wrong_place -H-
 @@ c612_forward_function_wrong_place.dpr
 program c612_forward_function_wrong_place;
@@ -1030,16 +1023,6 @@ procedure Q(var A: Integer); begin end;
 begin end.
 =~ c612_forward_mismatch_mode.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
 
-### c612_forward_twice -H-
-@@ c612_forward_twice.dpr
-program c612_forward_twice;
-procedure Q; forward;
-procedure Q; forward;
-procedure Q; begin end;
-begin end.
-=~ c612_forward_twice.dpr(3) E2004 Identifier redeclared: 'Q'
-!! c612_forward_twice.dpr(3) E2267
-
 ### c612_bare_header_no_such_overload -H-
 @@ c612_bare_header_no_such_overload.dpr
 program c612_bare_header_no_such_overload;
@@ -1049,25 +1032,6 @@ procedure TC.M(A: string); begin end;
 procedure TC.M; begin end;
 begin end.
 =~ c612_bare_header_no_such_overload.dpr(5) E2037 Declaration of 'M' differs from previous declaration
-
-### c612_new_noarg_overload_unmarked -H-
-@@ c612_new_noarg_overload_unmarked.dpr
-program c612_new_noarg_overload_unmarked;
-function P(A: Integer): Integer; overload; forward;
-function P: string; begin Result := 'x'; end;
-function P(A: Integer): Integer; begin Result := 1; end;
-begin end.
-=~ c612_new_noarg_overload_unmarked.dpr(3) E2254 Overloaded procedure 'P' must be marked with the 'overload' directive
-!! c612_new_noarg_overload_unmarked.dpr(4) E2254
-
-### c612_forward_nested_unsatisfied -H-
-@@ c612_forward_nested_unsatisfied.dpr
-program c612_forward_nested_unsatisfied;
-procedure Outer;
-  procedure A; forward;
-begin end;
-begin end.
-=~ c612_forward_nested_unsatisfied.dpr(3) E2065 Unsatisfied forward or external declaration: 'A'
 
 ### c612_forward_default_other_value -H-
 @@ c612_forward_default_other_value.dpr
@@ -1106,7 +1070,7 @@ procedure Q;
 implementation
 end.
 =~ c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
-=~ U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
+== U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
 
 ### c61_params_modifier_out_const -H-
 @@ c61_params_modifier_out_const.dpr
@@ -1386,12 +1350,3 @@ finalization
 end.
 =~ a.dpr(2) F2063 Could not compile used unit 'Ua.pas'
 == Ua.pas(7) E2093 Label 'L' is not declared in current procedure
-
-### c625_dflt_resstr -H-
-@@ c625_dflt_resstr.dpr
-program c625_dflt_resstr;
-var V: Integer = 1; GS: string = 'a';
-resourcestring RS = 'x';
-procedure P(A: string = RS); begin end;
-begin end.
-=~ c625_dflt_resstr.dpr(4) E2026 Constant expression expected

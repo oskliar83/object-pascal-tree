@@ -12716,7 +12716,9 @@ begin
       DiagSites(LM, 'E2026') + ']', DiagSites(LM, 'E2026') =
       '43:12 44:16 45:15 47:20');
     Ok('attrctor: an undeclared argument is its E2003 alone',
-      (DiagSites(LM, 'E2003') = '48:13') and (Length(LM.Diags) = 21));
+      (DiagSites(LM, 'E2003') = '48:13') and
+      // the attribute classes' constructors have no bodies here (E2065)
+      (Length(LM.Diags) - DiagCount(LM, 'E2065') = 21));
     // The constructor the attribute calls: the own unit's, by its overload.
     LBound := False;
     for var LPair in LM.CallTargetX do

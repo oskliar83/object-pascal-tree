@@ -1307,8 +1307,15 @@ dcc reports and PasTree does not, unless it says otherwise:
   signature cannot be compared with a candidate - a type written in place
   (`array of const`), an open type parameter, an unresolved type, a generic
   method - is not judged at all.
-- E2065 is reported only for a method whose `abstract` is no directive;
-  a method with no implementation in general is not judged. E2136 is not
+- E2065 (a declaration with no implementation) is reported only where the
+  module holds no implementation heading of the name at all: a scope's
+  `forward` routine, a unit interface's routine, a method of a class,
+  record, object or helper (CheckUnsatisfied), and a method whose
+  `abstract` is no directive. An overload left out beside an implemented
+  one, a heading whose parameters differ, an `external` routine (an object
+  file may hold it), a generic type's methods, the methods of a module
+  that qualifies a body by an alias of its type (`procedure TA.M` for
+  `TA = TC`) and a module with a syntax error are not judged. E2136 is not
   judged for an overloaded name.
 - `static` on an instance method makes dcc read it as a class method (its
   implementation `procedure TA.St` is E2037); PasTree reports the E2376

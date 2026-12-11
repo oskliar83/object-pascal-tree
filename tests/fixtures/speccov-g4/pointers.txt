@@ -6985,3 +6985,52 @@ begin
 end.
 == p07_files_151.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 == p07_files_151.dpr(5) E2018 Record, object or class type required
+
+### p07b_file_decls
+@@ p07b_file_decls.dpr
+program p07b_file_decls;
+type
+  TF1 = file of Integer;
+  TF2 = file of string;
+  TF3 = file of Pointer;
+  TF4 = file of TObject;
+  TF5 = file of array of Integer;
+  TF6 = file of record S: string; end;
+  TF7 = file of record I: Integer; end;
+  TF8 = file of array[0..3] of Byte;
+  TF9 = file of file of Byte;
+  TF10 = file of Text;
+  TF11 = file of Variant;
+  TF12 = file of IInterface;
+  TF13 = file of set of Byte;
+  TF14 = file of (ea, eb);
+  TF15 = file of Double;
+  TF16 = file of Boolean;
+  TF17 = file of Char;
+  TF18 = file of AnsiString;
+  TF19 = file of ShortString;
+  TF20 = file of string[10];
+  TF21 = file of PChar;
+  TF22 = file of procedure;
+  TF23 = file of TArray<Integer>;
+  TF24 = file of record case Integer of 0: (I: Integer); 1: (B: Byte); end;
+  TF25 = file of Int64;
+  TF26 = file of UnicodeString;
+  TF27 = file of Currency;
+  TF28 = file of TDateTime;
+  TF29 = file of Extended;
+  TF30 = file of WideChar;
+  TF31 = file of Integer;
+  TF32 = file of Integer;
+begin
+end.
+== p07b_file_decls.dpr(4) E2155 Type 'string' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(7) E2155 Type 'array of Integer' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(8) E2155 Type ':2' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(11) E2002 File type not allowed here
+== p07b_file_decls.dpr(12) E2002 File type not allowed here
+== p07b_file_decls.dpr(13) E2155 Type 'Variant' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(14) E2155 Type 'IInterface' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(20) E2155 Type 'AnsiString' needs finalization - not allowed in file type
+== p07b_file_decls.dpr(25) E2002 File type not allowed here
+== p07b_file_decls.dpr(28) E2155 Type 'string' needs finalization - not allowed in file type

@@ -272,6 +272,7 @@ type
     procedure ErrorExpected(const AWhat: string);
     procedure ErrorFound(const AWhat: string);
     procedure StraySemicolon(const AWhat: string);
+    function SkipStrayUses(AStray: Boolean): Boolean;
     function AtReported: Boolean;
     function ExpectDeclEnd: Boolean;
     // Rare reports with a built text, kept out of the hot routines they
@@ -414,6 +415,7 @@ type
     function IsDirectiveWord: Boolean; overload;
     function IsDirectiveWord(AVisIndex: Integer): Boolean; overload;
     function IsHintWord(AVisIndex: Integer): Boolean;
+    function LabelRepeatAfterGap(AFrom: Integer): Boolean;
     function IsWordAt(AVisIndex: Integer; const AWord: string): Boolean;
     function MemberDirectiveRank(AVisIndex: Integer): Integer;
     { At `class` with the word `operator` after it: an operator overload,
@@ -5168,6 +5170,25 @@ begin
   Result := False;
 end;
 
+{ 5.6.4: a label read on after a missing comma (`label L1 L2;`, the E2029
+  at L2) is declared, but one repeating a label of the list before it
+  (`label L1 L1;`) is no second declaration - no E2004 (dcc64 37.0,
+  2026-12-11), so it gets no node. AFrom: the `label` word. }
+function TPasParser.LabelRepeatAfterGap(AFrom: Integer): Boolean;
+var
+  LIdx: Integer;
+  LText: string;
+begin
+  Result := False;
+  if (FPos <= AFrom + 1) or (VisKind(FPos - 1) = tkComma) then
+    Exit;
+  LText := CurText;
+  for LIdx := AFrom + 1 to FPos - 1 do
+    if (VisKind(LIdx) = tkIdentifier) and
+       FSrc.VisibleTextEquals(LIdx, LText) then
+      Exit(True);
+end;
+
 // A hint directive (2.5.2): deprecated, platform, experimental - identifiers
 // - or the reserved word library.
 function TPasParser.IsHintWord(AVisIndex: Integer): Boolean;
@@ -6478,7 +6499,11 @@ begin
   // properties` in a class or a record body, E2599 in a helper, `E2209
   // Field declarations not allowed in interface type` in an interface, at
   // it (dcc64 37.0, 2026-12-02). The hints are read on.
-  if IsHintWord(FPos) and (FMemberBody in [1, 2, 3]) then
+  // The reserved word `library` starts no field: it is `E2029 'END'
+  // expected but 'LIBRARY' found` in every body (dcc64 37.0, 2026-12-11).
+  if (CurKind = tkLibrary) and (FMemberBody in [1, 2, 3]) then
+    ErrorFound('"end"')
+  else if IsHintWord(FPos) and (FMemberBody in [1, 2, 3]) then
   begin
     if FMemberBody = 3 then
       ErrorCode('E2209', 'Field declarations not allowed in interface type',
@@ -7048,7 +7073,10 @@ begin
             // (skLabel) and the `Foo:` / `goto Foo` references bind to it.
             // Numeric labels declare no name: an nkIntLit leaf (F16).
             if CurKind = tkIdentifier then
-              FB.Adopt(LNode, FB.AddNode(nkIdent, NIL_NODE, FPos))
+            begin
+              if not LabelRepeatAfterGap(FB.FirstTokenOf(LNode)) then
+                FB.Adopt(LNode, FB.AddNode(nkIdent, NIL_NODE, FPos));
+            end
             else
               FB.Adopt(LNode, FB.AddNode(nkIntLit, NIL_NODE, FPos));
             Next;
@@ -7146,13 +7174,31 @@ begin
   Result := False;
 end;
 
+{ A `uses` clause after a stray `;` - `program M; ;`, `interface ;`,
+  `implementation ;` - is skipped by dcc's recovery: its units are neither
+  loaded nor reported (`uses SysUtils, Nope;` there is the E2029 alone, and
+  IntToStr is then undeclared; spec B.3, dcc64 37.0, 2026-12-11). True when
+  it skipped one; no node is built. }
+function TPasParser.SkipStrayUses(AStray: Boolean): Boolean;
+begin
+  Result := AStray and (CurKind = tkUses);
+  if not Result then
+    Exit;
+  while (FPos < FLast) and not (CurKind in [tkSemicolon, tkBegin]) do
+    Next;
+  if CurKind = tkSemicolon then
+    Next;
+end;
+
 procedure TPasParser.ParseProgramBody(ARoot: Integer);
 var
   LSec: Integer;
+  LStray: Boolean;
 begin
+  LStray := CurKind = tkSemicolon;
   while CurKind = tkSemicolon do
     StraySemicolon('declaration');
-  if CurKind = tkUses then
+  if not SkipStrayUses(LStray) and (CurKind = tkUses) then
     FB.Adopt(ARoot, ParseUsesClause);
   // A library may end with a bare `end.` - no main begin-block
   // (DUnit's testXpgenLib.dpr: exports ...; end.)
@@ -7224,7 +7270,7 @@ class function TPasParser.ParseFile(const ASource: TPasPreprocessed;
 var
   LP: TPasParser;
   LRoot, LSec: Integer;
-  LIsBegin, LStopEarly, LIsRequires: Boolean;
+  LIsBegin, LStopEarly, LIsRequires, LStray: Boolean;
 begin
   // Every mode but pmFull stops early; the implementation's `uses` clause
   // is the one part pmInterfaceAndImplUses reads past the interface.
@@ -7242,9 +7288,10 @@ begin
         // interface section
         LSec := LP.FB.AddNode(nkInterfaceSec, NIL_NODE, LP.FPos);
         LP.Expect(tkInterface, '"interface"');
+        LStray := LP.CurKind = tkSemicolon;
         while LP.CurKind = tkSemicolon do
           LP.StraySemicolon('declaration');
-        if LP.CurKind = tkUses then
+        if not LP.SkipStrayUses(LStray) and (LP.CurKind = tkUses) then
           LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
         LP.ParseDeclSections(LSec, False, [tkImplementation]);
         LP.FB.SetLast(LSec, LP.FPos - 1);
@@ -7262,9 +7309,10 @@ begin
         begin
           LSec := LP.FB.AddNode(nkImplementationSec, NIL_NODE, LP.FPos);
           LP.Expect(tkImplementation, '"implementation"');
+          LStray := LP.CurKind = tkSemicolon;
           while LP.CurKind = tkSemicolon do
             LP.StraySemicolon('declaration');
-          if LP.CurKind = tkUses then
+          if not LP.SkipStrayUses(LStray) and (LP.CurKind = tkUses) then
             LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
           LP.FB.SetLast(LSec, LP.FPos - 1);
           LP.FB.Adopt(LRoot, LSec);
@@ -7274,9 +7322,10 @@ begin
           // implementation section
           LSec := LP.FB.AddNode(nkImplementationSec, NIL_NODE, LP.FPos);
           LP.Expect(tkImplementation, '"implementation"');
+          LStray := LP.CurKind = tkSemicolon;
           while LP.CurKind = tkSemicolon do
             LP.StraySemicolon('declaration');
-          if LP.CurKind = tkUses then
+          if not LP.SkipStrayUses(LStray) and (LP.CurKind = tkUses) then
             LP.FB.Adopt(LSec, LP.ParseUsesClause(True));
           repeat
             LP.ParseDeclSections(LSec, True,

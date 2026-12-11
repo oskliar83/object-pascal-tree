@@ -98,18 +98,6 @@ end.
 =~ p.dpr(9) E2029 ';' expected but '.' found
 == p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TOu.TI.IX'
 
-### c11_method_no_body
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
-
 ### c11_vis_record_automated
 @@ p.dpr
 program prg;
@@ -367,63 +355,6 @@ begin
 end.
 =~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
 
-### c12_final_virtual_ok
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure P; virtual; final;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.P'
-
-### c12_final_override_ok
-@@ p.dpr
-program prg;
-type
-  TB = class
-    procedure P; virtual;
-  end;
-  TA = class(TB)
-    procedure P; override; final;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TB.P'
-== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TA.P'
-
-### c12_message_max_ok
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message $BFFF;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c12_message_const_expr
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-const
-  WM_X = 100;
-type
-  TA = class
-    procedure Handle(var M: TMsg); message WM_X + 1;
-  end;
-
-begin
-end.
-=~ p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
 ### c12_message_nonconst
 @@ p.dpr
 program prg;
@@ -596,20 +527,6 @@ begin
   A.P := 1;
 end.
 =~ p.dpr(12) E2036 Variable required
-
-### c13_prop_platform_library
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FP: Integer;
-    property P: Integer read FP; library;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2029 'END' expected but 'LIBRARY' found
-!! p.dpr(5) E2169
 
 ### c13_prop_redecl_type_change
 @@ p.dpr
@@ -1452,20 +1369,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2147 Property 'X' does not exist in base class
-
-### s16_param_list_empty_parens_ok
-@@ p.dpr
-program prg;
-type
-  TA = class
-    procedure M();
-    function F(): Integer;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.M'
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.F'
 
 ### s16_implements_no_name
 @@ p.dpr

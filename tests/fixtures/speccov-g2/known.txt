@@ -1118,15 +1118,6 @@ end.
 =~ M.dpr(3) E2029 '(' expected but ';' found
 =~ M.dpr(4) E2066 Missing operator or semicolon
 
-### c3_rs_length rtl
-@@ M.dpr
-program M;
-resourcestring R1 = 'abc';
-const N = Length(R1);
-begin
-end.
-=~ M.dpr(3) E2026 Constant expression expected
-
 ### c3_rs_typed rtl
 @@ M.dpr
 program M;
@@ -1286,15 +1277,6 @@ begin
 end.
 =~ M.dpr(4) E2066 Missing operator or semicolon
 !! M.dpr(4) W1036
-
-### c3_scope_forward_missing_body rtl
-@@ M.dpr
-program M;
-procedure A; forward;
-begin
-  A;
-end.
-=~ M.dpr(2) E2065 Unsatisfied forward or external declaration: 'A'
 
 ### c3_scope_type_used_as_var_decl_in_proc rtl
 @@ M.dpr
@@ -2600,16 +2582,6 @@ begin
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 !! M.dpr(4) H2077
-
-### b_prog_semi2b rtl
-@@ M.dpr
-program M; ;
-uses SysUtils;
-begin
-end.
-== M.dpr(1) E2029 Declaration expected but ';' found
-!! M.dpr(2) F2613
-
 
 ### o8_isas_method_value rtl
 @@ M.dpr

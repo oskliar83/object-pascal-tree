@@ -12640,3 +12640,29 @@ begin
 end.
 == M.dpr(5) E2029 '.' expected but ')' found
 == M.dpr(6) E2029 '.' expected but ')' found
+
+### c3_scope_forward_missing_body rtl
+@@ M.dpr
+program M;
+procedure A; forward;
+begin
+  A;
+end.
+== M.dpr(2) E2065 Unsatisfied forward or external declaration: 'A'
+
+### b_prog_semi2b rtl
+@@ M.dpr
+program M; ;
+uses SysUtils;
+begin
+end.
+== M.dpr(1) E2029 Declaration expected but ';' found
+
+### c3_rs_length rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'abc';
+const N = Length(R1);
+begin
+end.
+== M.dpr(3) E2026 Constant expression expected

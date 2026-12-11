@@ -1131,7 +1131,18 @@ begin
     // says `overload`: a bare header of a declaration with parameters is
     // E2037 then, so it can only be a new parameterless overload.
     if (LRoutines = 1) and Eligible(AHead) and not LOverload then
+    begin
+      // A declaration that says `overload` is not completed by a bare
+      // header: the header is a new routine, E2254 (6.1.2; dcc64 37.0,
+      // 2026-12-11: its body does not see the declaration's parameters,
+      // and the declaration is still E2065 without a later completion).
+      if (RoutineParamNameCount(AHead) > 0) and
+         (FModel.Scopes[FModel.Symbols[AHead].Scope].Kind <> sckStruct) and
+         HasDirective(FTree.Nodes[FModel.Symbols[AHead].DeclNode].Parent,
+         'overload') then
+        Exit(NIL_SYM);
       Exit(AHead);
+    end;
     // Overloads with parameters only: a new parameterless overload when the
     // header says so; otherwise dcc's E2037 / E2254, and the head is linked
     // as before.
