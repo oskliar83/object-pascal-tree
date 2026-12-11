@@ -6323,6 +6323,84 @@ begin
   end;
 end;
 
+// PasModuleOutline, audit 2026-12-11: a forward `class;` is no row of its
+// own (11.1.1), a `reference to` type keeps the words, a detail carries no
+// comment of its source, and a `class threadvar` member says so.
+procedure TestOutlineAudit;
+var
+  LDir: string;
+  LMid: Integer;
+  LOut: TArray<TPasOutlineEntry>;
+
+  function RowOf(const AName: string; out AIdx: Integer): Boolean;
+  var
+    LRow: Integer;
+  begin
+    AIdx := -1;
+    for LRow := 0 to High(LOut) do
+      if LOut[LRow].Name = AName then
+      begin
+        AIdx := LRow;
+        Exit(True);
+      end;
+    Result := False;
+  end;
+
+var
+  LIdx, LCount: Integer;
+begin
+  LDir := TPath.Combine(TPath.GetTempPath, 'pastree_nav_olaudit');
+  if TDirectory.Exists(LDir) then
+    TDirectory.Delete(LDir, True);
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OlA.pas'),
+    'unit OlA;'#10'interface'#10'type'#10 +
+    '  TRefFn = reference to function(X: Integer): Integer;'#10 +
+    '  TNode = class;'#10 +
+    '  TNode = class'#10 +
+    '    procedure Long({c} A: Integer; // the first'#10 +
+    '      var C: Integer);'#10 +
+    '  class threadvar'#10'    FTls: Integer;'#10 +
+    '  end;'#10 +
+    '  TRec = record Inner: record {x} P, Q: Integer; (* y *) end; end;'#10 +
+    'implementation'#10 +
+    'procedure TNode.Long(A: Integer; var C: Integer); begin end;'#10 +
+    'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OlP.dpr'),
+    'program OlP;'#10'uses OlA;'#10'begin'#10'  Writeln;'#10'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin32, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'OlP.dpr'));
+    LMid := GProj.ModelIdOf(TPath.Combine(LDir, 'OlA.pas'));
+    Ok('outline audit: OlA has a model', LMid >= 0);
+    if LMid >= 0 then
+    begin
+      LOut := PasModuleOutline(GProj.Model(LMid).Tree);
+      Ok('outline audit: reference to stays in the detail',
+        RowOf('TRefFn', LIdx) and
+        (LOut[LIdx].Detail = '= reference to function(X: Integer): Integer'));
+      LCount := 0;
+      for LIdx := 0 to High(LOut) do
+        if (LOut[LIdx].Name = 'TNode') and (LOut[LIdx].Kind = okType) then
+          Inc(LCount);
+      Ok('outline audit: a forward class is no second row [' +
+        IntToStr(LCount) + ']', LCount = 1);
+      Ok('outline audit: no comment in a routine detail',
+        RowOf('Long', LIdx) and
+        (LOut[LIdx].Detail = '(A: Integer; var C: Integer)'));
+      Ok('outline audit: no comment in a field detail',
+        RowOf('Inner', LIdx) and
+        (LOut[LIdx].Detail = ': record P, Q: Integer; end'));
+      Ok('outline audit: a class threadvar member says so',
+        RowOf('FTls', LIdx) and (LOut[LIdx].Head = 'class threadvar'));
+    end;
+  finally
+    GProj.Free;
+    GProj := nil;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
 procedure TestReleasedModels;
 const
   UNIT_REL =
@@ -9738,6 +9816,7 @@ begin
   TestLintTogether;
   TestUnusedUsesAfterRows;
   TestLintLight;
+  TestOutlineAudit;
 
   if GCounter.Finish('SemaNavSmoke') then
     ExitCode := 1;
