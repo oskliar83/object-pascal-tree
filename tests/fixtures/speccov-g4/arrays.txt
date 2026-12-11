@@ -4009,3 +4009,219 @@ begin
   Inc(D);
 end.
 == a10_misc_stmts_21.dpr(5) E2064 Left side cannot be assigned to
+
+### a04_openarray_32
+@@ a04_openarray_32.dpr
+program a04_openarray_32;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  PT(D);
+end.
+== a04_openarray_32.dpr(11) E2010 Incompatible types: 'TArray<Integer>' and 'array of Integer'
+
+### a04_openarray_34
+@@ a04_openarray_34.dpr
+program a04_openarray_34;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  PT(SA);
+end.
+== a04_openarray_34.dpr(11) E2010 Incompatible types: 'TArray<Integer>' and 'array[0..2] of Integer'
+
+### a09_assign_compat_09
+@@ a09_assign_compat_09.dpr
+program a09_assign_compat_09;
+type TA = array[0..2] of Integer; TB = array[0..2] of Integer; TC = array[0..2] of Byte;
+var A: TA; B: TB; C: TC; X: array[0..2] of Integer; Y: array[0..2] of Integer; Z: array[0..2] of Integer;
+  I, J: array[0..2] of Integer; K: array[0..1] of Integer;
+procedure P(const A: TA); begin end;
+begin
+  P(B);
+end.
+== a09_assign_compat_09.dpr(7) E2010 Incompatible types: 'TA' and 'TB'
+
+### a09_assign_compat_10
+@@ a09_assign_compat_10.dpr
+program a09_assign_compat_10;
+type TA = array[0..2] of Integer; TB = array[0..2] of Integer; TC = array[0..2] of Byte;
+var A: TA; B: TB; C: TC; X: array[0..2] of Integer; Y: array[0..2] of Integer; Z: array[0..2] of Integer;
+  I, J: array[0..2] of Integer; K: array[0..1] of Integer;
+procedure P(const A: TA); begin end;
+begin
+  P(X);
+end.
+== a09_assign_compat_10.dpr(7) E2010 Incompatible types: 'TA' and 'array[0..2] of Integer'
+
+### a09_assign_compat_11
+@@ a09_assign_compat_11.dpr
+program a09_assign_compat_11;
+type TA = array[0..2] of Integer; TB = array[0..2] of Integer; TC = array[0..2] of Byte;
+var A: TA; B: TB; C: TC; X: array[0..2] of Integer; Y: array[0..2] of Integer; Z: array[0..2] of Integer;
+  I, J: array[0..2] of Integer; K: array[0..1] of Integer;
+procedure P(const A: TA); begin end;
+begin
+  P(C);
+end.
+== a09_assign_compat_11.dpr(7) E2010 Incompatible types: 'TA' and 'TC'
+
+### a03_dyn_33
+@@ a03_dyn_33.dpr
+program a03_dyn_33;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := [1.5];
+end.
+== a03_dyn_33.dpr(5) E2010 Incompatible types: 'Integer' and 'Double'
+
+### a03_dyn_34
+@@ a03_dyn_34.dpr
+program a03_dyn_34;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := ['a'];
+end.
+== a03_dyn_34.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a03_dyn_35
+@@ a03_dyn_35.dpr
+program a03_dyn_35;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := [1, 'a'];
+end.
+== a03_dyn_35.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a04_openarray_10
+@@ a04_openarray_10.dpr
+program a04_openarray_10;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  P([1.5]);
+end.
+== a04_openarray_10.dpr(11) E2010 Incompatible types: 'Integer' and 'Double'
+
+### a04_openarray_11
+@@ a04_openarray_11.dpr
+program a04_openarray_11;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  P(['a']);
+end.
+== a04_openarray_11.dpr(11) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a04_openarray_12
+@@ a04_openarray_12.dpr
+program a04_openarray_12;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  P([1, 'a']);
+end.
+== a04_openarray_12.dpr(11) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a04_openarray_22
+@@ a04_openarray_22.dpr
+program a04_openarray_22;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  PS([1]);
+end.
+== a04_openarray_22.dpr(11) E2010 Incompatible types: 'string' and 'Integer'
+
+### a01_static_44
+@@ a01_static_44.dpr
+program a01_static_44;
+type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
+  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
+  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
+var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
+begin
+  I := A[Low(A) - 1];
+end.
+== a01_static_44.dpr(7) E1012 Constant expression violates subrange bounds
+
+### a01_static_45
+@@ a01_static_45.dpr
+program a01_static_45;
+type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
+  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
+  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
+var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
+begin
+  I := A[High(A) + 1];
+end.
+== a01_static_45.dpr(7) E1012 Constant expression violates subrange bounds
+
+### a10_misc_stmts_48
+@@ a10_misc_stmts_48.dpr
+program a10_misc_stmts_48;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  A[High(A) + 1] := 1;
+end.
+== a10_misc_stmts_48.dpr(5) E1012 Constant expression violates subrange bounds
+
+### a10_misc_stmts_49
+@@ a10_misc_stmts_49.dpr
+program a10_misc_stmts_49;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  A[Low(A) - 1] := 1;
+end.
+== a10_misc_stmts_49.dpr(5) E1012 Constant expression violates subrange bounds
+
+### a10_misc_stmts_50
+@@ a10_misc_stmts_50.dpr
+program a10_misc_stmts_50;
+type TA = array[0..9] of Integer;
+var A: TA; D: array of Integer; I, J: Integer; B: Byte; W: Word;
+begin
+  A[Length(A)] := 1;
+end.
+== a10_misc_stmts_50.dpr(5) E1012 Constant expression violates subrange bounds

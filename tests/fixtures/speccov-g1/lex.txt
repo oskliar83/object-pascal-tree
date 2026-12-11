@@ -638,8 +638,6 @@ procedure Q; begin VC := C1; VC := C2; VC := C3; VC := C4; VC := C5; VS := S1; V
 const M1 = 1;
 
 ### str-string-const-not-char
-known: semerr
-bug: 15-char-vs-string-typing
 visible: ?
 dcc: E2010
 ---
@@ -647,8 +645,6 @@ const S2 = 'ab';
 var VC: Char = S2;
 
 ### str-surrogate-pair-is-string
-known: semerr
-bug: 15-char-vs-string-typing
 visible: ?
 dcc: E2010
 ---

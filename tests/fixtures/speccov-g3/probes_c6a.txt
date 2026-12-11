@@ -1712,3 +1712,34 @@ var G: Integer;
 procedure P(A: Integer = G); begin end;
 begin end.
 == c625_default_nonconst.dpr(3) E2026 Constant expression expected
+
+### c632_overload_cross_scope_hides -H-
+@@ c632_overload_cross_scope_hides.dpr
+program c632_overload_cross_scope_hides;
+procedure P(A: Integer); overload; begin end;
+procedure Outer;
+  procedure P(A: string); begin end;
+begin
+  P('a');
+  P(1);
+end;
+begin end.
+== c632_overload_cross_scope_hides.dpr(7) E2010 Incompatible types: 'string' and 'Integer'
+
+### c66_signature_mismatch -H-
+@@ c66_signature_mismatch.dpr
+program c66_signature_mismatch;
+type TP = procedure(A: Integer);
+procedure R(A: string); begin end;
+var P: TP;
+begin P := R; end.
+== c66_signature_mismatch.dpr(5) E2010 Incompatible types: 'Integer' and 'string'
+
+### c66_func_to_proc -H-
+@@ c66_func_to_proc.dpr
+program c66_func_to_proc;
+type TP = procedure(A: Integer);
+function G(A: Integer): Integer; begin Result := A; end;
+var P: TP;
+begin P := G; end.
+== c66_func_to_proc.dpr(5) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'Integer'
