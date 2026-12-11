@@ -5933,7 +5933,9 @@ begin
   finally
     GOracleHintPass := LWas;
   end;
-  if LValue.IsStr or (Abs(LValue.Num) > cExactLimit) or
+  // A set is no ordinal: `CSet = [lvLow, lvHigh]` folds for a `$IF ... in`
+  // (IsSet, 0.256.9) and read here as the number 0.
+  if LValue.IsStr or LValue.IsSet or (Abs(LValue.Num) > cExactLimit) or
      (Frac(LValue.Num) <> 0) then
     Exit;
   AValue := Trunc(LValue.Num);
@@ -6094,7 +6096,9 @@ begin
   finally
     FOracleHydrate := False;
   end;
-  if LValue.IsStr or (Abs(LValue.Num) > cExactLimit) or
+  // A set is no ordinal: `CSet = [lvLow, lvHigh]` folds for a `$IF ... in`
+  // (IsSet, 0.256.9) and read here as the number 0.
+  if LValue.IsStr or LValue.IsSet or (Abs(LValue.Num) > cExactLimit) or
      (Frac(LValue.Num) <> 0) then
     Exit;
   AValue := Trunc(LValue.Num);
