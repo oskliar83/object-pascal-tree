@@ -12332,10 +12332,15 @@ begin
   if not XValid(LX) or not XValid(LCA) or (XCatOf(LX) <> tcClass) then
     Exit;
   Result := True;
+  // Asked twice - by the attribute check and by the unresolved last segment
+  // (EmitE2003) - the verdict is one row: the second call finds it.
   if XDescent(LX, LCA) = xdYes then
-    EmitAtToken(AModel, ATail, AModel.Tree.Nodes[ATail].FirstToken - 1, 'E2029',
-      'E2029 '','' or '']'' expected but ''.'' found')
-  else
+  begin
+    if not AModel.HasDiagAt(ATail) then
+      EmitAtToken(AModel, ATail, AModel.Tree.Nodes[ATail].FirstToken - 1,
+        'E2029', 'E2029 '','' or '']'' expected but ''.'' found');
+  end
+  else if not AModel.HasDiagAt(AModel.Tree.Nodes[AName].FirstChild) then
     EmitAt(AModel, AModel.Tree.Nodes[AName].FirstChild, 'E2010',
       Format(SE2010_IncompatibleTypes, [XTypeText(LX), 'TCustomAttribute']));
 end;
@@ -34447,6 +34452,21 @@ begin
       end;
       if not LocalJudged(LSym) then
         Continue;
+      // A redeclaration - E2004 at its name - is no variable of dcc's: the
+      // first declaration is the one entered (3.3.1), so an include read
+      // twice has one variable to hint at.
+      begin
+        var LRedecl := False;
+        for var LD := 0 to LM.DiagCount - 1 do
+          if (LM.Diags[LD].DeclNode = LNode) and
+             (LM.Diags[LD].Code = 'E2004') then
+          begin
+            LRedecl := True;
+            Break;
+          end;
+        if LRedecl then
+          Continue;
+      end;
       LDecl := LM.Tree.Nodes[LNode].Parent;
       LKind := CtxOf(LDecl, LCtx);
       if LKind = ckNone then

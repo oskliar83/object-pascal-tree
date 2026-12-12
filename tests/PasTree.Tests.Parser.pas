@@ -4657,12 +4657,13 @@ begin
     // dcc: E2280 for both - dead text is scanned as Pascal, and the `{` of
     // `"{"` opens a comment that swallows the $endif. Here: the
     // preprocessor's unterminated conditional, the unterminated asm body (in
-    // the first) and the parser's errors on a unit whose rest is dead.
+    // the first) and the parser's errors on a unit whose rest is dead - one
+    // 'END' expected at the end of the file, however many blocks are open.
     AsmModeCase('F26: dead text in a live asm body is scanned as Pascal',
       'function R: Cardinal;'#13#10'asm'#13#10'  mov eax, 1'#13#10 +
       '  {$ifdef NEVER} cmp al, "{" {$endif}'#13#10'  mov eax, 2'#13#10 +
       'end;'#13#10'}'#13#10, '',
-      'asm [mov] [eax] [,] [1]', 6),
+      'asm [mov] [eax] [,] [1]', 5),
     AsmModeCase('F26: a dead asm body is scanned as Pascal',
       '{$ifdef NEVER}'#13#10'function Q: Cardinal;'#13#10'asm'#13#10 +
       '  cmp al, "{"'#13#10'end;'#13#10'{$endif}'#13#10 +

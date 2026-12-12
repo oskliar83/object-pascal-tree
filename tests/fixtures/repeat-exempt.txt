@@ -1,0 +1,6 @@
+; Rows dcc itself reports twice - the same file, line, column and message -
+; that SpecCovRepeat (the g3 and g7 suites) must not fail on. A line:
+; probe<TAB>file(line:col) message - the row as PasTree reports it.
+; Every other repeated row is a defect: two checks saying one thing, or one
+; check saying it twice. Fix the cause; a line here needs the dcc output
+; that repeats the row.

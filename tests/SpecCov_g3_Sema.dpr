@@ -37,7 +37,8 @@ uses
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
   PasTree.TestKit in 'PasTree.TestKit.pas',
-  SpecCovKit in 'SpecCovKit.pas';
+  SpecCovKit in 'SpecCovKit.pas',
+  SpecCovRepeat in 'SpecCovRepeat.pas';
 
 var
   GCounter: TPasSuiteCounter;
@@ -171,6 +172,9 @@ begin
         SpecKeys(LProbe.Extra));
       GCounter.Ok(Format('%s: dcc''s %d row(s)%s', [LProbe.Name,
         Length(LExp), LDiff]), LDiff = '');
+      LDiff := SpecRepeatDiff(LProj, LProbe.Name, LDir);
+      GCounter.Ok(Format('%s: no row reported twice%s', [LProbe.Name,
+        LDiff]), LDiff = '');
     finally
       LProj.Free;
     end;

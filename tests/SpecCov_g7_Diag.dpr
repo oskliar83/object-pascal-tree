@@ -32,7 +32,8 @@ uses
   PasTree.Sema.Model in '..\source\PasTree.Sema.Model.pas',
   PasTree.Sema.Project in '..\source\PasTree.Sema.Project.pas',
   PasTree.TestKit in 'PasTree.TestKit.pas',
-  SpecCovKit in 'SpecCovKit.pas';
+  SpecCovKit in 'SpecCovKit.pas',
+  SpecCovRepeat in 'SpecCovRepeat.pas';
 
 type
   TProbe = record
@@ -298,6 +299,9 @@ begin
         Ok(Format('%s (%s): dcc''s %d row(s)%s', [LProbe.Name,
           IfThen(LPlatform = pfWin64, 'Win64', 'Win32'), Length(LProbe.Rows),
           LDiff]), LDiff = '');
+        LDiff := SpecRepeatDiff(LProj, LProbe.Name, LDir);
+        Ok(Format('%s: no row reported twice%s', [LProbe.Name, LDiff]),
+          LDiff = '');
         LDiff := ModuleRunDiff(LProj, TPath.Combine(LDir,
           LProbe.Files[0].Key));
         Ok(Format('%s: the same rows after an edit and a module run%s',

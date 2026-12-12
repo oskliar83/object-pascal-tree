@@ -283,6 +283,7 @@ type
     procedure StraySemicolon(const AWhat: string);
     function SkipStrayUses(AStray: Boolean): Boolean;
     function AtReported: Boolean;
+    function ReportedHere(const AMsg: string): Boolean;
     function ExpectDeclEnd: Boolean;
     function ExpectInitEnd(AInit, AAfter: Integer): Boolean;
     procedure CheckClassOfTarget;
@@ -939,6 +940,11 @@ begin
   Result := CurKind = AKind;
   if Result then
     Next
+  // At the end of the file every construct still open wants its `end`:
+  // dcc says `'END' expected but end of file found` once (dcc64 37.0,
+  // 2026-12-12).
+  else if (AKind = tkEnd) and (CurKind = tkEndOfFile) and
+          ReportedHere(AWhat + ' expected') then
   else
     ErrorExpected(AWhat);
 end;
@@ -1271,6 +1277,21 @@ end;
 function TPasParser.AtReported: Boolean;
 begin
   Result := (FDiagCount > 0) and (FDiags[FDiagCount - 1].VisIndex = FPos);
+end;
+
+// Does a diagnostic with the message AMsg stand at the current token?
+function TPasParser.ReportedHere(const AMsg: string): Boolean;
+var
+  LIdx: Integer;
+begin
+  LIdx := FDiagCount - 1;
+  while (LIdx >= 0) and (FDiags[LIdx].VisIndex = FPos) do
+  begin
+    if FDiags[LIdx].Msg = AMsg then
+      Exit(True);
+    Dec(LIdx);
+  end;
+  Result := False;
 end;
 
 function TPasParser.ExpectDeclEnd: Boolean;
@@ -2696,6 +2717,7 @@ end;
 function TPasParser.ParseCaseStmt: Integer;
 var
   LNode, LSel, LLabels, LElse, LArmStart: Integer;
+  LNoArms: Boolean;
 begin
   // 5.3.2: ordinal selector; labels are const-exprs/ranges. An arm
   // (nkCaseSel) or the else block is a tree level below the statement that
@@ -2704,6 +2726,14 @@ begin
   Inc(FSpine, PAS_STMT_WEIGHT);
   Next;
   FB.Adopt(LNode, ParseExpression);
+  // A selector that failed where its `of` was due (`case ;`) is dcc's one
+  // row, `Expression expected but ';' found`: no `of` is wanted, and the
+  // `;` is passed over as an arm's (an arm read at it would repeat the
+  // row; dcc64 37.0, 2026-12-12).
+  LNoArms := (CurKind <> tkOf) and AtReported;
+  if LNoArms then
+    while CurKind = tkSemicolon do
+      Next;
   // 5.3.2: a case statement has an arm - `case K of end` and `case K of
   // else ... end` are `E2029 Expression expected but 'END' found` at the
   // word (dcc64 37.0).
@@ -2713,7 +2743,7 @@ begin
     if CurKind in [tkEnd, tkElse] then
       ErrorFound('expression');
   end
-  else
+  else if not LNoArms then
     ExpectAfterExpr(tkOf, '"of"');
   // An arm cannot start at a word that ends a statement list or starts a
   // section; and an arm that consumed nothing (a missing label before a
