@@ -173,15 +173,6 @@ begin
 end.
 =~ M.dpr(6) E2015 Operator not applicable to this operand type
 
-### c2_set_of_class rtl
-@@ M.dpr
-program M;
-var S: set of TObject;
-begin
-end.
-=~ M.dpr(2) E2001 Ordinal type required
-!! M.dpr(2) H2164
-
 ### c2_set_literal_wrong_type rtl
 @@ M.dpr
 program M;
@@ -350,17 +341,6 @@ begin
 end.
 =~ M.dpr(2) E2086 Type 'TI' is not yet completely defined
 
-### c2_alias_hint_distinct rtl
-@@ M.dpr
-program M;
-type TD = type Integer deprecated;
-var S: TD;
-begin
-  S := 1;
-end.
-== M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
-!! M.dpr(3) W1000
-
 ### c2_compat_proc rtl
 @@ M.dpr
 program M;
@@ -389,20 +369,6 @@ begin
 end.
 =~ M.dpr(3) H2077 Value assigned to 'Self' never used
 
-### c3_var_init_local rtl
-@@ M.dpr
-program M;
-procedure P;
-var X: Integer = 5;
-begin
-  Writeln(X);
-end;
-begin
-  P;
-end.
-=~ M.dpr(3) E2195 Cannot initialize local variables
-!! M.dpr(5) W1036
-
 ### c3_var_init_class rtl
 @@ M.dpr
 program M;
@@ -428,14 +394,6 @@ begin
   for var D := 1.5 to 3 do ;
 end.
 =~ M.dpr(3) E2032 For loop control variable must have ordinal type
-
-### c3_inline_as_single_stmt_else rtl
-@@ M.dpr
-program M;
-begin
-  if True then Writeln(1) else var X := 1;
-end.
-=~ M.dpr(4) H2164 Variable 'X' is declared but never used in 'M'
 
 ### c3_inline_in_expr_stmt rtl
 @@ M.dpr
@@ -645,28 +603,6 @@ end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'B'
 =~ M.dpr(2) E2004 Identifier redeclared: 'B'
 
-### c3_scope_unit_qualified_name rtl
-@@ M.dpr
-program M;
-var Integer: Integer;
-begin
-end.
-=~ M.dpr(2) E2007 Constant or type identifier expected
-!! M.dpr(2) H2164
-
-### c3_scope_type_used_as_var_decl_in_proc rtl
-@@ M.dpr
-program M;
-type T = Integer;
-procedure P;
-var T: T;
-begin
-end;
-begin
-end.
-=~ M.dpr(4) E2007 Constant or type identifier expected
-!! M.dpr(4) H2164
-
 ### c3_scope_for_var_const rtl
 @@ M.dpr
 program M;
@@ -857,17 +793,6 @@ end.
 ; dcc's recovery after the ':' expected of line 5
 !! M.dpr(5) H2077
 
-### c4_ptr_deref_proc rtl
-@@ M.dpr
-program M;
-procedure Pr; begin end;
-var Q: procedure;
-begin
-  Q^;
-end.
-=~ M.dpr(5) E2017 Pointer type required
-!! M.dpr(5) W1036
-
 ### c4_ptr_deref_nil rtl
 @@ M.dpr
 program M;
@@ -960,17 +885,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'Set'
 == M.dpr(4) E2029 Expression expected but 'ARRAY' found
 
-### c4_cast_class_to_iface rtl
-@@ M.dpr
-program M;
-type I = interface end; C = class(TInterfacedObject, I) end;
-var X: I; O: C;
-begin
-  X := I(O); O := C(X); X := O as I; O := X as C;
-end.
-=~ M.dpr(5) H2077 Value assigned to 'O' never used
-=~ M.dpr(5) W1036 Variable 'O' might not have been initialized
-
 ### c4_cast_class_to_iface_unsupported rtl
 @@ M.dpr
 program M;
@@ -1034,29 +948,6 @@ end.
 !! M.dpr(5) E2372
 !! M.dpr(6) E2372
 
-### c4_write_str_noncolon rtl
-@@ M.dpr
-program M;
-var S: string; I: Integer; D: Double;
-begin
-  Str(I:5:2, S);
-  Str(S, S);
-end.
-== M.dpr(4) E2034 Too many actual parameters
-!! M.dpr(5) E2008 Ordinal type required (dcc ends the body at Str's E2034)
-!! M.dpr(4) W1057
-!! M.dpr(5) W1057
-
-### c4_write_str_pchar rtl
-@@ M.dpr
-program M;
-var P: PChar; I: Integer;
-begin
-  Str(I, P);
-end.
-== M.dpr(4) E2064 Left side cannot be assigned to
-=~ M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
-
 ### c4_ole_named_arg_syntax_nonvariant rtl
 @@ M.dpr
 program M;
@@ -1074,22 +965,6 @@ begin
   V.Method(Name := 5, 1);
 end.
 =~ M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call
-
-### c4_intr_abs_result rtl
-@@ M.dpr
-program M;
-var I: Integer; B: Byte; W: Word;
-begin
-  B := Abs(I);
-  I := Abs(B);
-  I := Abs(W);
-  W := Abs(W);
-end.
-== M.dpr(4) H2077 Value assigned to 'B' never used
-== M.dpr(5) H2077 Value assigned to 'I' never used
-== M.dpr(6) H2077 Value assigned to 'I' never used
-=~ M.dpr(6) W1036 Variable 'W' might not have been initialized
-== M.dpr(7) H2077 Value assigned to 'W' never used
 
 ### c4_intr_sizeof_expr rtl
 @@ M.dpr

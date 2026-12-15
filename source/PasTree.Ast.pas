@@ -199,7 +199,9 @@ type
     nkParam,
     nkDirective,      // routine directive (+ optional args as children);
                       // Aux = 1 on a procedural type's first directive
-                      // after its `;` (`procedure; stdcall`, F29)
+                      // after its `;` (`procedure; stdcall`, F29); Aux =
+                      // 3 on a hint a type declaration refuses (`TP =
+                      // ^T deprecated;`, E2029 - it marks nothing, 2.5.2)
     nkPropertyDecl,   // 13.1.1: name, [index params], [type], specifiers
     nkPropSpec,       // read/write/index/stored/default/implements + expr
     nkMethodResolution, // 14.2.2: IFace.Method = ImplName

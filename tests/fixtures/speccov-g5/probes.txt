@@ -23770,6 +23770,20 @@ begin
 end.
 == p.dpr(9) E2124 Instance member 'FX' inaccessible here
 
+### c11_obj_new_record_ptr
+@@ p.dpr
+program prg;
+type
+  PR = ^TRec;
+  TRec = record
+    A: Integer;
+  end;
+var P: PR;
+begin
+  New(P, Init);
+end.
+== p.dpr(9) E2601 Procedure NEW needs constructor identifier of 'TRec', but undeclared identifier 'Init' found
+
 ### c11_obj_variant_part
 @@ p.dpr
 program prg;

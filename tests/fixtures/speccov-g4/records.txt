@@ -5676,6 +5676,7 @@ type TV = record class operator Add(A, B: TV); end;
 begin
 end.
 == r07i_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Add'
+== r07i_op_errors.dpr(2) E2023 Function needs result type
 
 ### r07j_op_errors
 @@ r07j_op_errors.dpr
@@ -5760,6 +5761,16 @@ class function TR.F: Integer; begin Result := X; end;
 begin
 end.
 == r05q_static_self.dpr(3) E2124 Instance member 'X' inaccessible here
+
+### r08g_managed_errors
+@@ r08g_managed_errors.dpr
+program r08g_managed_errors;
+type TM = record class operator Initialize(out Dest: TM): Integer; end;
+class operator TM.Initialize(out Dest: TM): Integer; begin end;
+begin
+end.
+== r08g_managed_errors.dpr(2) E2025 Procedure cannot have a result type
+== r08g_managed_errors.dpr(3) E2025 Procedure cannot have a result type
 
 ### r01_simple_49
 @@ r01_simple_49.dpr

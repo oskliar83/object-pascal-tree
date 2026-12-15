@@ -188,6 +188,9 @@ const
   SE2205_InterfaceTypeRequired = 'E2205 Interface type required';
   SE2474_RecordTypeRequired = 'E2474 Record type required';
   SE2017_PointerTypeRequired = 'E2017 Pointer type required';
+  // 7.2.1: a constant index 0 of a long string under 1-based strings.
+  SE2157_ElementZero =
+    'E2157 Element 0 inaccessible - use ''Length'' or ''SetLength''';
   // A nested routine as a plain procedural value (6.9).
   SE2094_LocalRoutineToProcVar =
     'E2094 Local procedure/function ''%s'' assigned to procedure variable';
@@ -375,8 +378,6 @@ const
   SE2093_LabelNotHere = 'E2093 Label ''%s'' is not declared in current procedure';
   SE2088_VariableNameExpected = 'E2088 Variable name expected';
   SE2194_ThreadVarInit = 'E2194 Cannot initialize thread local variables';
-  SE2196_MultiInit = 'E2196 Cannot initialize multiple variables';
-  SE2157_ElementZero = 'E2157 Element 0 inaccessible - use ''Length'' or ''SetLength''';
   // The attribute class's name as declared, unquoted (dcc64 37.0).
   SE2289_UnresolvedCustomAttribute = 'E2289 Unresolved custom attribute: %s';
   // A trailing comma in a call (`F(1,)`) with a parameter still due: dcc's

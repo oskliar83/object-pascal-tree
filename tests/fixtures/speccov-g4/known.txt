@@ -490,27 +490,6 @@ begin
 end.
 =~ p01_typed_34.dpr(5) E2010 Incompatible types: 'Double' and 'Pointer'
 
-### p01b_ptr_math_35
-@@ p01b_ptr_math_35.dpr
-program p01b_ptr_math_35;
-type PI = ^Integer; PW = ^Word;
-var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
-begin
-  I := PA - PA;
-end.
-=~ p01b_ptr_math_35.dpr(5) W1036 Variable 'PA' might not have been initialized
-
-### p02_untyped_22
-@@ p02_untyped_22.dpr
-program p02_untyped_22;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  P := @F^;
-end.
-== p02_untyped_22.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_22.dpr(5) E2017 Pointer type required
-
 ### p02_untyped_26
 @@ p02_untyped_26.dpr
 program p02_untyped_26;
@@ -589,17 +568,6 @@ begin
   P := nil^;
 end.
 =~ p03_nil_44.dpr(4) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
-
-### p04_new_dispose_24
-@@ p04_new_dispose_24.dpr
-program p04_new_dispose_24;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  New(P, P);
-end.
-!! p04_new_dispose_24.dpr(6) W1036
 
 ### p05_addr_09
 @@ p05_addr_09.dpr
@@ -1315,17 +1283,6 @@ begin
 end.
 =~ r07s_ops_all_21.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
 
-### r08g_managed_errors
-@@ r08g_managed_errors.dpr
-program r08g_managed_errors;
-type TM = record class operator Initialize(out Dest: TM): Integer; end;
-class operator TM.Initialize(out Dest: TM): Integer; begin end;
-begin
-end.
-=~ r08g_managed_errors.dpr(2) E2025 Procedure cannot have a result type
-=~ r08g_managed_errors.dpr(3) E2025 Procedure cannot have a result type
-!! r08g_managed_errors.dpr(3) W1035
-
 ### r08k_managed_self
 @@ r08k_managed_self.dpr
 program r08k_managed_self;
@@ -1400,18 +1357,6 @@ begin
   AC := UpCase(AC);
 end.
 =~ s13_chars_40.dpr(4) W1036 Variable 'AC' might not have been initialized
-
-### s14_conv_all_26 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
-@@ s14_conv_all_26.dpr
-program s14_conv_all_26;
-type T1252 = type AnsiString(1252);
-var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
-  C: Char; AC: AnsiChar; A1252: T1252;
-begin
-  A1252 := AN;
-end.
-=~ s14_conv_all_26.dpr(6) W1057 Implicit string cast from 'AnsiString' to 'string'
-=~ s14_conv_all_26.dpr(6) W1058 Implicit string cast with potential data loss from 'string' to 'T1252'
 
 ### s17_chararray_23
 @@ s17_chararray_23.dpr
@@ -1515,28 +1460,6 @@ end.
 =~ s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
 !! s19_str_lit_28.dpr(4) E2052
 
-### s21_codepage_03
-@@ s21_codepage_03.dpr
-program s21_codepage_03;
-type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
-var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
-begin
-  A := S;
-end.
-== s21_codepage_03.dpr(3) E2029 ';' expected but '(' found
-=~ s21_codepage_03.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
-
-### s23_strcmp_misc_32
-@@ s23_strcmp_misc_32.dpr
-program s23_strcmp_misc_32;
-uses System.SysUtils;
-var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
-begin
-  I := Pos(C, S);
-end.
-== s23_strcmp_misc_32.dpr(5) E2003 Undeclared identifier: 'C'
-=~ s23_strcmp_misc_32.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
 ### s24_str_fn_23
 @@ s24_str_fn_23.dpr
 program s24_str_fn_23;
@@ -1546,17 +1469,6 @@ begin
   UniqueString(I);
 end.
 =~ s24_str_fn_23.dpr(5) E2250 There is no overloaded version of 'UniqueString' that can be called with these arguments
-
-### s24_str_fn_30
-@@ s24_str_fn_30.dpr
-program s24_str_fn_30;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  Str(I:5:2, S);
-end.
-== s24_str_fn_30.dpr(5) E2034 Too many actual parameters
-!! s24_str_fn_30.dpr(5) W1057
 
 ### s24_str_fn_31
 @@ s24_str_fn_31.dpr
