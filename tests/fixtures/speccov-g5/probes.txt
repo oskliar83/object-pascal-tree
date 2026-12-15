@@ -23769,3 +23769,88 @@ end;
 begin
 end.
 == p.dpr(9) E2124 Instance member 'FX' inaccessible here
+
+### c13_prop_type_mismatch_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FB: Byte;
+    property P: Integer read FB;
+  end;
+
+begin
+end.
+== p.dpr(5) E2010 Incompatible types: 'Integer' and 'Byte'
+
+### c13_prop_redecl_type_change
+@@ p.dpr
+program prg;
+type
+  TB = class
+    FX: Integer;
+    property P: Integer read FX;
+  end;
+  TD = class(TB)
+    property P: string read FX;
+  end;
+
+begin
+end.
+== p.dpr(8) E2010 Incompatible types: 'string' and 'Integer'
+
+### c13_array_prop_default_value
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetA default 5;
+  end;
+function TA.GetA(I: Integer): Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(5) E2010 Incompatible types: 'Procedure' and 'Integer'
+
+### c13_stream_stored_nonbool_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    FN: Integer;
+    property X: Integer read FX stored FN;
+  end;
+
+begin
+end.
+== p.dpr(6) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### c13_stream_stored_nonbool_function
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    function IsX: Integer;
+    property X: Integer read FX stored IsX;
+  end;
+function TA.IsX: Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(6) E2010 Incompatible types: 'Boolean' and 'Integer'
+
+### c13_stream_default_wrong_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default 'a';
+  end;
+
+begin
+end.
+== p.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'

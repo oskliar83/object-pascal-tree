@@ -7874,3 +7874,21 @@ begin
   Po := AllocMem;
 end.
 == p01_typed_86.dpr(5) E2035 Not enough actual parameters
+
+### p03_nil_15
+@@ p03_nil_15.dpr
+program p03_nil_15;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  St := nil;
+end.
+== p03_nil_15.dpr(4) E2010 Incompatible types: 'Set' and 'Pointer'
+
+### p03_nil_32
+@@ p03_nil_32.dpr
+program p03_nil_32;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  B := nil = St;
+end.
+== p03_nil_32.dpr(4) E2008 Incompatible types

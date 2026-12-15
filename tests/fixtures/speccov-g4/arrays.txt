@@ -4420,3 +4420,43 @@ begin
   Y[0].Z := 1;
 end.
 == a05_arrays_of_arrays_18.dpr(7) E2003 Undeclared identifier: 'Z'
+
+### a06e_const
+@@ a06e_const.dpr
+program a06e_const;
+type TE = (x, y, z);
+const
+  CG: array[0..1, 0..1] of Integer = (1, 2, 3, 4);
+begin
+end.
+== a06e_const.dpr(4) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
+
+### a06f_const
+@@ a06f_const.dpr
+program a06f_const;
+type TE = (x, y, z);
+const
+  CI: array[0..1] of Integer = ('a', 'b');
+begin
+end.
+== a06f_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a06i_const
+@@ a06i_const.dpr
+program a06i_const;
+type TE = (x, y, z);
+const
+  CO: array[0..1] of Integer = [1, 2];
+begin
+end.
+== a06i_const.dpr(4) E2010 Incompatible types: 'array[0..1] of Integer' and 'Set'
+
+### a06o_const
+@@ a06o_const.dpr
+program a06o_const;
+type TE = (x, y, z);
+const
+  CW: array[0..2] of Integer = (1.5, 2, 3);
+begin
+end.
+== a06o_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Double'

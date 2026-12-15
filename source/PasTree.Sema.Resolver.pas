@@ -2482,15 +2482,17 @@ begin
     nkArrayType:
       if FTree.Nodes[AType].Aux = 1 then
         Exit;
-    nkPointerType: ;
+    nkPointerType, nkSetType: ;
   else
     Exit;
   end;
   LSym := DeclareAnonStruct(AScope, AType);
-  if KindOf(AType) = nkArrayType then
-    FModel.Symbols[LSym].TypeCat := tcArray
+  case KindOf(AType) of
+    nkArrayType: FModel.Symbols[LSym].TypeCat := tcArray;
+    nkSetType: FModel.Symbols[LSym].TypeCat := tcSet;
   else
     FModel.Symbols[LSym].TypeCat := tcPointer;
+  end;
   FModel.AnonTypeSyms.AddOrSetValue(AType, LSym);
 end;
 
@@ -3441,7 +3443,7 @@ begin
   for var LIdx := 0 to LSymCount - 1 do
     FModel.Symbols[LSyms[LIdx]].TypeNode := LType;
   NotePendingAggregate(LType);
-  if LKind = skVar then
+  if LKind in [skVar, skConst] then
     DeclareAnonValueType(AScope, LType);
   // Everything after the last NAME - the type expression and/or the
   // initializer - is ordinary content of this scope.
@@ -3614,6 +3616,9 @@ begin
           begin
             FModel.Symbols[LSym].TypeNode := LNext;
             NotePendingAggregate(LNext);
+            // An array or pointer type written in place is a type of its
+            // own, as a variable's is (8.1.1, 3.2.2).
+            DeclareAnonValueType(AScope, LNext);
             // {$J+} at the type's first token: a variable (spec 1.3.1).
             if (Length(FTree.Source.SwitchEvents) > 0) and
                FTree.Source.SwitchAt(FTree.Nodes[LNext].FirstToken, optJ) then
