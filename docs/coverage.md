@@ -290,6 +290,9 @@ line lower, at the parser, and says so with the same number:
   for an integer target is dcc's (PasIntBounds, 2.6.1); a constant typed by
   a cast or an intrinsic (`B := Word(300)`) and a literal above High(Int64)
   are judged for W1012 alone - their E1012 is not reported.
+- an untyped pointer dereferenced as the target (`U^ := X`) is E2015
+  whatever X is (10.1.2), when U binds surely and no unopened `with` may
+  rebind it.
 - `@X`, `[...]` and an untyped `U^` on the right of `:=` are judged by
   their own rule (ValueVerdict, 2.6.1) at an assignment only - not at an
   initialized declaration, an argument or `Exit(X)`; an anonymous target
@@ -465,19 +468,24 @@ H2164 is reported at parity with dcc for the probed shapes
   method of a struct whose ancestry has no source (an inherited member would
   bind it). An editor host with an incomplete search path is in that state.
 - judged by the class of each operand (CheckOpKinds); an operand of no
-  class there is not judged: a record (CheckRecordOps' own), a Variant, a
-  type name, a `reference to` value, a function value, a procedure taking
-  parameters, `Self`, a pointer to a character type of one's own, an
+  class there is not judged: a record (CheckRecordOps' own: not judged
+  while one of its declared operators of that name may take the pair, nor
+  when an `Implicit` of it meets a string), a Variant, a type name, a
+  `reference to` value, a function value whose result is no number,
+  Boolean or character (a parameterless one is called and judged by its
+  result), a procedure taking parameters, `Self`, a pointer to a character type of one's own, an
   operand typed by an overload choice or of a generic parameter's type.
 - a variable whose set or enumeration type is written in place (`var S:
-  set of Byte`, `E: (e0, e1)`) has no type here, so no operator over it is
-  judged (`S + 1`, `A < B` of two such sets: dcc's E2008).
+  set of Byte`, `E: (e0, e1)`) is judged by its class alone; the pairs
+  that need its type (two such sets, an element against its base) are not.
 - the pairs whose code depends on the two types are not judged: two sets
   of different bases, two enumerations, two unrelated classes or
   interfaces, a typed pointer beside an object, an ordinal beside a set of
   another base under `in` (dcc's E2010 naming the element and the base;
   judged only against a `[...]` constructor, CheckInElems);
-  nor a procedure compared (its code depends on where the value goes), two
+  nor two procedures compared anywhere but as the source of `:=`, an `if`
+  condition or an untyped inline `var` (the code depends on where the value
+  goes; beside `nil` or a number it is E2008 everywhere and judged), two
   `[...]` under `*` / `-` (E2015), nor a ShortString beside anything but
   a number, a Boolean or an enumeration.
 - inside an attribute's arguments and an enumeration's own value list no
@@ -703,7 +711,12 @@ not:
   file E2034, `Str` with a precision over a non-real value E2034. Not judged:
   an argument typed loosely or by a binding not sure, a set constructor, a
   named string constant (it may be one character), a procedural value, a
-  record but for `Low` / `High`, and a call under an unopened `with`.
+  record whose binding is not sure, that declares an `Implicit` or that a
+  helper is active for, and a call under an unopened `with`. The string of
+  `SetLength` / `Delete` and `Insert`'s destination that is no variable
+  (a literal, a true constant, an expression, a call, a character, a
+  character pointer, a character array, a Variant) is E2197; a typed
+  constant is not judged there (the J switch decides).
   System routines that are no intrinsics (`Move`, `IOResult`, `Flush`)
   are not counted in a program without a `uses` clause, nor is `Slice`.
 - dcc ends a routine's body at `Str`'s E2034; PasTree goes on, so a later
@@ -716,11 +729,12 @@ not:
   unit's own typer leaves them to the project's. An operator no operand
   record declares under its name and arity is E2015 (`P = P2` for a record
   with no `Equal`, `R + R` beside an E2517 `Add(A: TR)`; CheckRecordOps);
-  not reported: one a declared operator does not fit (`R + 1` beside only
-  `Add(TR, TR)`: E2015), one with a Variant operand, one on a record a
-  helper is active for or that declares an `Implicit` (`I + 1` for an
-  Implicit to Integer is E2015, `S + R` for one to string compiles - the
-  operand's type decides, spec 9.3.1), and an arithmetic operator on a
+  so is one every declared candidate of the name surely refuses (`R + 1`
+  beside only `Add(TR, TR)`). Not reported: one a candidate may fit (an
+  operand or parameter type not known), one with a Variant operand, one on
+  a record a helper is active for, one where a record's `Implicit` meets a
+  string (`S + R` for an Implicit to string compiles - the operand's type
+  decides, spec 9.3.1), and an arithmetic operator on a
   class or interface operand (E2015). Best-scoring overloads that disagree on their result
   type leave the expression untyped.
 

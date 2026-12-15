@@ -4677,3 +4677,43 @@ begin
   I := Integer.Foo;
 end.
 == s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required
+
+### s23_strcmp_misc_14
+@@ s23_strcmp_misc_14.dpr
+program s23_strcmp_misc_14;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  SetLength(P, 5);
+end.
+== s23_strcmp_misc_14.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### s23_strcmp_misc_19
+@@ s23_strcmp_misc_19.dpr
+program s23_strcmp_misc_19;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Insert(S, 'a', 1);
+end.
+== s23_strcmp_misc_19.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### s23_strcmp_misc_27
+@@ s23_strcmp_misc_27.dpr
+program s23_strcmp_misc_27;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Delete('abc', 1, 2);
+end.
+== s23_strcmp_misc_27.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### s23_strcmp_misc_28
+@@ s23_strcmp_misc_28.dpr
+program s23_strcmp_misc_28;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  Insert('a', 'b', 1);
+end.
+== s23_strcmp_misc_28.dpr(5) E2197 Constant object cannot be passed as var parameter

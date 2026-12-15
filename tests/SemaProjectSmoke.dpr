@@ -22108,7 +22108,7 @@ begin
       'var R: TR; I: TI; A: TA; Q: TQ; H: TH; N: Integer; B: Boolean;'#10 +  // 17
       'procedure L18; begin R := R + R; end;'#10 +                            // 18
       'procedure L19; begin R := -R; end;'#10 +                               // 19
-      'procedure L20; begin N := I + 1; end;'#10 +                            // 20 dcc E2015, a record with Implicit not judged
+      'procedure L20; begin N := I + 1; end;'#10 +                            // 20 dcc E2015: no Add, and an Implicit meets no string
       'procedure L21; begin B := Q = Q; end;'#10 +                            // 21
       'procedure L22; begin B := not Q; end;'#10 +                            // 22
       'procedure L23; begin N := Q * 2; end;'#10 +                            // 23
@@ -22116,8 +22116,8 @@ begin
       'begin'#10 +                                                            // 25
       'end.'#10);                                                             // 26
     Expect('recop', 'E2517', '4 5');
-    Expect('recop', 'E2015', '18 19 21 22 23');
-    Total('recop', 7);
+    Expect('recop', 'E2015', '18 19 20 21 22 23');
+    Total('recop', 8);
   finally
     FreeAndNil(GProj);
     if TDirectory.Exists(LDir) then

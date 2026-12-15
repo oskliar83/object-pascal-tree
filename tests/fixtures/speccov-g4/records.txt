@@ -5760,3 +5760,400 @@ class function TR.F: Integer; begin Result := X; end;
 begin
 end.
 == r05q_static_self.dpr(3) E2124 Instance member 'X' inaccessible here
+
+### r01_simple_47
+@@ r01_simple_47.dpr
+program r01_simple_47;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  I := Length(P);
+end.
+== r01_simple_47.dpr(5) E2008 Incompatible types
+
+### r07_ops_04
+@@ r07_ops_04.dpr
+program r07_ops_04;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := 2 * A;
+end.
+== r07_ops_04.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_05
+@@ r07_ops_05.dpr
+program r07_ops_05;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A * B;
+end.
+== r07_ops_05.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_06
+@@ r07_ops_06.dpr
+program r07_ops_06;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := A / B;
+end.
+== r07_ops_06.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_13
+@@ r07_ops_13.dpr
+program r07_ops_13;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A > B;
+end.
+== r07_ops_13.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_14
+@@ r07_ops_14.dpr
+program r07_ops_14;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A <= B;
+end.
+== r07_ops_14.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_18
+@@ r07_ops_18.dpr
+program r07_ops_18;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  C := +A;
+end.
+== r07_ops_18.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_32
+@@ r07_ops_32.dpr
+program r07_ops_32;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A and B;
+end.
+== r07_ops_32.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07_ops_33
+@@ r07_ops_33.dpr
+program r07_ops_33;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A or B;
+end.
+== r07_ops_33.dpr(32) E2015 Operator not applicable to this operand type
+
+### r07l_op_ok
+@@ r07l_op_ok.dpr
+program r07l_op_ok;
+type TV = record class operator Add(A: TV; B: Integer): TV; class operator Add(A: Integer; B: TV): TV; class operator Add(A, B: TV): TV; end;
+class operator TV.Add(A: TV; B: Integer): TV; begin end;
+class operator TV.Add(A: Integer; B: TV): TV; begin end;
+class operator TV.Add(A, B: TV): TV; begin end;
+var A: TV;
+begin
+  A := A + 1;
+  A := 1 + A;
+  A := A + A;
+  A := 1.5 + A;
+end.
+== r07l_op_ok.dpr(11) E2015 Operator not applicable to this operand type
+
+### r07r_ops_enum
+@@ r07r_ops_enum.dpr
+program r07r_ops_enum;
+type TV = record X: Integer;
+  class operator Implicit(A: TV): Integer;
+  class operator Implicit(A: TV): string;
+  class operator Implicit(A: Integer): TV;
+end;
+class operator TV.Implicit(A: TV): Integer; begin end;
+class operator TV.Implicit(A: TV): string; begin end;
+class operator TV.Implicit(A: Integer): TV; begin end;
+var V: TV; I: Integer; S: string; D: Double;
+begin
+  I := V;
+  S := V;
+  D := V;
+  V := I;
+  V := D;
+  I := V + 1;
+  V := V + V;
+end.
+== r07r_ops_enum.dpr(7) W1035 Return value of function 'TV.Implicit' might be undefined
+== r07r_ops_enum.dpr(16) E2010 Incompatible types: 'TV' and 'Double'
+== r07r_ops_enum.dpr(17) E2015 Operator not applicable to this operand type
+== r07r_ops_enum.dpr(18) E2015 Operator not applicable to this operand type
+
+### r07s_ops_all_19
+@@ r07s_ops_all_19.dpr
+program r07s_ops_all_19;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := A + 1;
+end.
+== r07s_ops_all_19.dpr(44) E2015 Operator not applicable to this operand type

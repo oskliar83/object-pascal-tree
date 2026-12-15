@@ -685,3 +685,17 @@ type TC = class constructor Create; inline; end;
 constructor TC.Create; begin end;
 begin end.
 == c64_inline_ctor.dpr(2) E2442 Inline directive not allowed in constructor or destructor
+
+### c66_nil_compare -H-
+@@ c66_nil_compare.dpr
+program c66_nil_compare;
+type TP = procedure; TF = function: Integer;
+var P: TP; F: TF;
+begin
+  if P = nil then ;
+  if Assigned(P) then ;
+  if F = nil then ;
+  if F = 0 then ;
+end.
+== c66_nil_compare.dpr(5) E2008 Incompatible types
+== c66_nil_compare.dpr(7) E2015 Operator not applicable to this operand type

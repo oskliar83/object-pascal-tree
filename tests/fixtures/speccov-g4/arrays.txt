@@ -4420,3 +4420,13 @@ begin
   Y[0].Z := 1;
 end.
 == a05_arrays_of_arrays_18.dpr(7) E2003 Undeclared identifier: 'Z'
+
+### a03_dyn_72
+@@ a03_dyn_72.dpr
+program a03_dyn_72;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := nil + nil;
+end.
+== a03_dyn_72.dpr(5) E2015 Operator not applicable to this operand type

@@ -1470,6 +1470,9 @@ type
       const AL, AR: TSemaXType): TSemaXType;
     function RecordDeclaresOperatorX(AOp: TPasTokenKind; AUnary: Boolean;
       const AOwner: TSemaXType): Boolean;
+    function RecordOpFitX(const APar, AArg: TSemaXType): Integer;
+    function RecordOperatorFitsX(AOp: TPasTokenKind; AUnary: Boolean;
+      const AL, AR: TSemaXType): Boolean;
     function UntypedInitTypeX(AMid, ANode: Integer;
       AFollowForeign: Boolean): TSemaXType;
     function InferredDeclTypeX(AMid, ASym: Integer;
@@ -2876,6 +2879,8 @@ type
       frame); False when AX is none. }
     function ProcTypeSigX(const AX: TSemaXType; out ASig: TPasProcSig): Boolean;
     function ProcBareCallable(const AX: TSemaXType): Boolean;
+    function ProcBareFuncResultX(const AX: TSemaXType): TSemaXType;
+    function RoutineBareProc(AMid, ASym: Integer): Boolean;
     function ProcSigFuncOrUnknown(const AX: TSemaXType): Boolean;
     { The signature of routine ASym of model AMid as a procedural value - a
       method `of object` unless a static class method (RoutineProcKind). }
@@ -38610,6 +38615,38 @@ begin
     (LSig.Kind in [pkPlain, pkMethod]) and (LSig.Params = nil);
 end;
 
+{ RoutineBareProc: the routine ASym of unit AMid is one procedure - not
+  overloaded, generic, intrinsic or a constructor - of no parameters, its
+  signature read. }
+function TPasSemaProject.RoutineBareProc(AMid, ASym: Integer): Boolean;
+var
+  LSig: TPasProcSig;
+begin
+  Result := False;
+  if (FModels[AMid].Symbols[ASym].Kind <> skRoutine) or
+     (FModels[AMid].Symbols[ASym].NextOverload <> NIL_SYM) or
+     (FModels[AMid].Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+      sfBuiltin] <> []) or
+     IsConstructorSym(AMid, ASym) or (GenericParamCount(AMid, ASym) > 0) then
+    Exit;
+  Result := RoutineSigX(AMid, ASym, LSig) and not LSig.IsFunc and
+    (LSig.Params = nil);
+end;
+
+{ ProcBareFuncResultX: the result type of a function of a plain or method
+  kind with no parameters - a value of it is called where an operand is read
+  (4.1.1: `F = nil` of a `function: Integer` is the Integer's E2015) - else
+  XNil. }
+function TPasSemaProject.ProcBareFuncResultX(const AX: TSemaXType): TSemaXType;
+var
+  LSig: TPasProcSig;
+begin
+  Result := XNil;
+  if ProcTypeSigX(AX, LSig) and LSig.IsFunc and
+     (LSig.Kind in [pkPlain, pkMethod]) and (LSig.Params = nil) then
+    Result := LSig.ResultX;
+end;
+
 function TPasSemaProject.ProcSigFuncOrUnknown(const AX: TSemaXType): Boolean;
 var
   LSig: TPasProcSig;
@@ -46192,6 +46229,31 @@ var
     // written in place is typed by that symbol itself (ResolveTypeExpr); one
     // of a pointer type written in place types as nothing, and this is its
     // way in.
+    // A variable or field whose set or enumeration type is written in place
+    // (`S: set of Byte`, `E: (ea, eb)`) has no type the cross pass reads;
+    // its category is still that of its type slot: tcSet / tcEnum for
+    // ACore (a name, parentheses peeled) naming one, tcUnknown else.
+    function InPlaceSetEnumCat(ACore: Integer): TSemaTypeCat;
+    var
+      LMid, LSym, LType: Integer;
+    begin
+      Result := tcUnknown;
+      if (ACore = NIL_NODE) or
+         not (LM.Tree.Nodes[ACore].Kind in [nkIdent, nkMember]) or
+         not TargetSym(ACore, LMid, LSym) or
+         not (FModels[LMid].Symbols[LSym].Kind in [skVar, skField]) then
+        Exit;
+      LType := FModels[LMid].Symbols[LSym].TypeNode;
+      if LType = NIL_NODE then
+        Exit;
+      case FModels[LMid].Tree.Nodes[LType].Kind of
+        nkSetType:
+          Result := tcSet;
+        nkEnumType:
+          Result := tcEnum;
+      end;
+    end;
+
     function InlineTypeX(ANode: Integer): TSemaXType;
     var
       LCore, LMid, LSym, LAnon: Integer;
@@ -47021,6 +47083,31 @@ var
       end;
     end;
 
+    // Is ADst `U^` of a variable, field or parameter of the untyped
+    // Pointer type, bound surely (10.1.2)?
+    function UntypedDerefTarget(ADst: Integer): Boolean;
+    var
+      LCore, LOpd: Integer;
+      LOx: TSemaXType;
+    begin
+      Result := False;
+      LCore := PeelParens(LM.Tree, ADst);
+      if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkDeref) then
+        Exit;
+      LOpd := PeelParens(LM.Tree, LM.Tree.Nodes[LCore].FirstChild);
+      if (LOpd = NIL_NODE) or
+         not (LM.Tree.Nodes[LOpd].Kind in [nkIdent, nkMember]) then
+        Exit;
+      LOx := GetX(LOpd);
+      if not XValid(LOx) then
+        Exit;
+      LOx := CanonTypeX(LOx);
+      Result := XValid(LOx) and (XCatOf(LOx) = tcPointer) and
+        (FModels[LOx.UnitId].Symbols[LOx.Sym].Kind = skBuiltinType) and
+        (FModels[LOx.UnitId].Symbols[LOx.Sym].NameLower = 'pointer') and
+        not Unreliable(ADst, LOpd, GetX(LOpd)) and NameBindingSure(AId, LOpd);
+    end;
+
     function ConvVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
       ASrcX: TSemaXType; out ACode, AMsg, ANote: string): Boolean;
     var
@@ -47055,6 +47142,17 @@ var
           (not XValid(ADstX) and InlineFileVar(ADst))) then
       begin
         if InUntypedWith(AStmt) or Unreliable(AStmt, ADst, ADstX) then
+          Exit;
+        ACode := 'E2015';
+        AMsg := SE2015_OperatorNotApplicable;
+        Exit(True);
+      end;
+      // `U^` of an untyped Pointer is assigned nothing either: E2015
+      // whatever the source (10.1.2; `U^ := 1`, `U^ := V^`).
+      if (LM.Tree.Nodes[AStmt].Kind = nkAssign) and UntypedDerefTarget(ADst)
+      then
+      begin
+        if InUntypedWith(AStmt) then
           Exit;
         ACode := 'E2015';
         AMsg := SE2015_OperatorNotApplicable;
@@ -52040,6 +52138,20 @@ var
         Result := False;
       end;
 
+      // A record's Implicit to a string type takes a string's operator
+      // against a long or short string operand AOther (not a Char, not a
+      // one-character literal; 9.3.2); beside any other operand no Implicit
+      // is used (`I + 1` for a record whose only operator is `Implicit(A:
+      // TI): Integer` is E2015). Beside a string any Implicit gives no
+      // verdict: which one converts is not told here.
+      function StrImplicitTaken(const ARec, AOtherC: TSemaXType;
+        AOther: Integer): Boolean;
+      begin
+        Result := (XCatOf(ARec) = tcRecord) and
+          (XCatOf(AOtherC) = tcString) and
+          not IsCharLiteralExpr(LM.Tree, AOther) and HasImplicit(ARec);
+      end;
+
     begin
       LTok := LM.Tree.Nodes[N].Aux;
       if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) then
@@ -52081,18 +52193,22 @@ var
          (XCatOf(LRc) in [tcUnknown, tcVariant]) or
          OpenX(LLc) or OpenX(LRc) then
         Exit;
-      if RecordDeclaresOperatorX(LOp, LUnary, LLc) or
-         (not LUnary and RecordDeclaresOperatorX(LOp, False, LRc)) then
+      // A declared operator of the token's name the operands fit is
+      // called; one they do not fit is E2015 (9.3.2).
+      if (RecordDeclaresOperatorX(LOp, LUnary, LLc) or
+          (not LUnary and RecordDeclaresOperatorX(LOp, False, LRc))) and
+         RecordOperatorFitsX(LOp, LUnary, LLc, LRc) then
         Exit;
       // A record helper's `class operator` applies too (r4): a type with a
       // helper active in the unit is not judged. Nor is a record with an
-      // `Implicit`: one to a string type takes a string's operator against
-      // a string operand (`S + R`, `'ab' + R`, `R = S` compile - not
-      // against a Char, `'a' + R` is E2015; r5), which this does not tell.
-      if ((XCatOf(LLc) = tcRecord) and (ActiveHelperOf(AId, LLc, LExt, -1) or
-          HasImplicit(LLc))) or
-         ((XCatOf(LRc) = tcRecord) and (ActiveHelperOf(AId, LRc, LExt, -1) or
-          HasImplicit(LRc))) then
+      // `Implicit` to a string type beside a string operand: it takes a
+      // string's operator (`S + R`, `'ab' + R`, `R = S` compile - not
+      // against a Char, `'a' + R` is E2015; r5).
+      if ((XCatOf(LLc) = tcRecord) and ActiveHelperOf(AId, LLc, LExt, -1)) or
+         ((XCatOf(LRc) = tcRecord) and ActiveHelperOf(AId, LRc, LExt, -1)) then
+        Exit;
+      if not LUnary and (StrImplicitTaken(LLc, LRc, LR) or
+         StrImplicitTaken(LRc, LLc, LL)) then
         Exit;
       if InUntypedWith(N) or Unreliable(N, LL, LLX) or
          (not LUnary and Unreliable(N, LR, LRX)) then
@@ -52371,6 +52487,42 @@ var
       LVerdict: Char;
       LLX, LRX: TSemaXType;
 
+      // The class of an operand the cross pass types as nothing: a set or
+      // an enumeration written in place, a variable of a procedural type
+      // written in place (`Q: procedure`), a procedure named (`Pr + 1`) -
+      // a procedure of no parameters is ocProc.
+      function InPlaceClass(ACore: Integer): Integer;
+      var
+        LMid, LSym, LType, LCount: Integer;
+        LFunc: Boolean;
+      begin
+        case InPlaceSetEnumCat(ACore) of
+          tcSet:
+            Exit(ocSet);
+          tcEnum:
+            Exit(ocEnum);
+        end;
+        Result := ocNone;
+        if not (LM.Tree.Nodes[ACore].Kind in [nkIdent, nkMember]) or
+           not TargetSym(ACore, LMid, LSym) then
+          Exit;
+        case FModels[LMid].Symbols[LSym].Kind of
+          skVar, skField:
+            begin
+              LType := FModels[LMid].Symbols[LSym].TypeNode;
+              if (LType <> NIL_NODE) and
+                 (FModels[LMid].Tree.Nodes[LType].Kind = nkProcType) and
+                 SigShapeOf(FModels[LMid], LType, LCount, LFunc) and
+                 (LCount = 0) and not LFunc and
+                 (ProcTypeKind(FModels[LMid], LType) in [pkPlain, pkMethod]) then
+                Result := ocProc;
+            end;
+          skRoutine:
+            if RoutineBareProc(LMid, LSym) then
+              Result := ocProc;
+        end;
+      end;
+
       // The class of operand ANode by its type alone (ocNone: no verdict
       // over it), AX the type read. What may still refuse the verdict - a
       // type name, an unreliable type, an unsure binding - is OperandSolid's,
@@ -52398,11 +52550,16 @@ var
         if not XValid(AX) then
           AX := InlineTypeX(ANode);
         if not XValid(AX) then
-          Exit;
+          Exit(InPlaceClass(LCore));
         LC := CanonTypeX(AX);
         if not XValid(LC) or OpenX(LC) then
           Exit;
         case XCatOf(LC) of
+          // A variable of a procedural type written in place types as the
+          // anonymous type of no category.
+          tcUnknown:
+            if InPlaceClass(LCore) = ocProc then
+              Result := ocProc;
           tcInteger:
             Result := ocInt;
           tcFloat:
@@ -52445,9 +52602,58 @@ var
               Result := ocSArr;
           tcProc:
             // One taking parameters is read as a call missing them (`A.OnClick
-            // = nil` is E2035): not probed.
+            // = nil` is E2035): not probed. A function of none is called:
+            // the class of its result, a number, a Boolean or a character.
             if ProcBareCallable(LC) then
-              Result := ocProc;
+              Result := ocProc
+            else
+            begin
+              LP := ProcBareFuncResultX(LC);
+              if XValid(LP) then
+              begin
+                LP := CanonTypeX(LP);
+                if XValid(LP) and not OpenX(LP) then
+                  case XCatOf(LP) of
+                    tcInteger: Result := ocInt;
+                    tcFloat: Result := ocReal;
+                    tcBoolean: Result := ocBool;
+                    tcChar: Result := ocChr;
+                  end;
+              end;
+            end;
+        end;
+      end;
+
+      // Two procedures compared at N: E2015 as the value of `Z := ...` and
+      // as an `if` condition, E2008 as an untyped inline variable's
+      // initializer, '?' anywhere else (4.1.1; dcc64 37.0, 2026-12-15).
+      function ProcPairPlace: Char;
+      var
+        LUp, LKid: Integer;
+      begin
+        Result := '?';
+        LUp := LM.Tree.Nodes[N].Parent;
+        if LUp = NIL_NODE then
+          Exit;
+        case LM.Tree.Nodes[LUp].Kind of
+          nkAssign:
+            if LM.Tree.Nodes[LM.Tree.Nodes[LUp].FirstChild].NextSibling = N then
+              Result := '5';
+          nkIfStmt:
+            if LM.Tree.Nodes[LUp].FirstChild = N then
+              Result := '5';
+          nkInlineVar:
+            // `var Z := Q = Q2`: the initializer, no type slot before it.
+            if (LM.Tree.Nodes[LUp].Aux = 1) and
+               (LM.Tree.Nodes[N].NextSibling = NIL_NODE) then
+            begin
+              LKid := LM.Tree.Nodes[LUp].FirstChild;
+              while (LKid <> NIL_NODE) and
+                    (nfName in LM.Tree.Nodes[LKid].Flags) do
+                LKid := LM.Tree.Nodes[LKid].NextSibling;
+              if LKid = N then
+                Result := '8';
+            end;
         end;
       end;
 
@@ -52487,9 +52693,6 @@ var
         if LRel and (((A = ocLStr) and (B = ocEnum)) or
                      ((B = ocLStr) and (A = ocEnum))) then
           Exit;
-        if (LOp = tkPlus) and (((A = ocChr) and (B in [ocPtr, ocNil])) or
-                               ((B = ocChr) and (A in [ocPtr, ocNil]))) then
-          Exit;
         // A long string beside anything but text (the reading CheckRelation,
         // CheckRecordOps and TPasSemaTyper.BinaryResult share; a
         // ShortString has no class here, a one-character literal is ocChr).
@@ -52528,6 +52731,14 @@ var
             LX := B;
             LO := A;
           end;
+          // `nil` beside `nil` or a pointer under `+`, `-` and the four
+          // orderings is E2015 - but `nil - PC` and `nil < PC` of a
+          // character pointer are taken (4.8; dcc64 37.0, 2026-12-15).
+          if (A in CPtr) and (B in CPtr) and ((A = ocNil) or (B = ocNil)) and
+             ((LOp = tkPlus) or
+              (((LOp = tkMinus) or LOrd) and (A <> ocPCh) and (B <> ocPCh)))
+          then
+            Exit('5');
           // Two pointers, a pointer and an integer under `+` / `-`:
           // CheckPointerOps'.
           if LOp = tkPlus then
@@ -52580,11 +52791,18 @@ var
           begin
             if LRel then
             begin
+              if A = ocProc then
+                Exit(ProcPairPlace);
               if (A in [ocSet, ocCRef, ocIntf]) and LOrd then
               begin
-                // `<` / `>` of two sets: CheckRelation's.
+                // `<` / `>` of two sets: E2008 (4.6) - CheckRelation's,
+                // but for a set written in place, which has no type there.
                 if (A = ocSet) and (LOp in [tkLess, tkGreater]) then
+                begin
+                  if not XValid(LLX) or not XValid(LRX) then
+                    Exit('8');
                   Exit;
+                end;
                 if A <> ocSet then
                   Exit('8');
                 Exit;
@@ -52621,10 +52839,12 @@ var
         if (LOp = tkPlus) and (A in [ocDyn, ocSArr]) and (B in [ocDyn, ocSArr])
         then
           Exit;
-        // Procedures compared: the answer depends on where the value goes
-        // (`Z := Q = Q2` E2015, `var Z := Q = Q2` E2008).
-        if LRel and ((A = ocProc) or (B = ocProc)) then
-          Exit;
+        // Two procedures compared: the answer depends on where the value
+        // goes (`Z := Q = Q2` and `if Q = Q2` E2015, `var Z := Q = Q2`
+        // E2008; elsewhere not judged). A procedure beside anything else
+        // is rule 4's E2008 (`Q = nil` too, through the pointer rule).
+        if LRel and (A = ocProc) and (B = ocProc) then
+          Exit(ProcPairPlace);
         case LOp of
           tkPlus, tkMinus, tkStar, tkSlash:
             LTaken := (A in CNum) and (B in CNum);
@@ -54360,6 +54580,7 @@ var
       out ACat: TSemaTypeCat; out AX: TSemaXType): Boolean;
     var
       LCore, LMid, LSym: Integer;
+      LExt: TPasExtRef;
     begin
       Result := False;
       AX := XNil;
@@ -54399,12 +54620,14 @@ var
           AX := InlineTypeX(LCore);
         if not XValid(AX) then
         begin
-          // A file variable of a type written in place types as nothing.
+          // A file variable of a type written in place types as nothing,
+          // so does a set or an enumeration written in place.
           if FileKindOf(LCore) in [2, 3] then
-          begin
-            ACat := tcFile;
+            ACat := tcFile
+          else
+            ACat := InPlaceSetEnumCat(LCore);
+          if ACat <> tcUnknown then
             Result := NameBindingSure(AId, LCore);
-          end;
           Exit;
         end;
         if Unreliable(AStmt, LCore, AX) then
@@ -54416,7 +54639,17 @@ var
       if not XValid(AX) or OpenX(AX) then
         Exit;
       ACat := XCatOf(AX);
-      if (ACat in [tcUnknown, tcProc]) or ((ACat = tcRecord) and not ABound) then
+      if ACat in [tcUnknown, tcProc] then
+        Exit;
+      // A record converts only through an `Implicit` it declares (9.3.3):
+      // one declaring none (its members read) is judged.
+      if (ACat = tcRecord) and not ABound and
+         ((FModels[AX.UnitId].Symbols[AX.Sym].MemberScope = NIL_SCOPE) or
+          (FModels[AX.UnitId].Scopes[FModels[AX.UnitId].Symbols[AX.Sym]
+            .MemberScope].Symbols.Count = 0) or
+          FModels[AX.UnitId].DeclaresOperator(FModels[AX.UnitId].Symbols[
+            AX.Sym].MemberScope, 'implicit') or
+          ActiveHelperOf(AId, AX, LExt, -1)) then
         Exit;
       // A string constant of one character may be a Char: not judged.
       if (ACat = tcString) and
@@ -54565,6 +54798,66 @@ var
       `Rewrite` of a Text or a typed file. A static array of no characters
       in SetLength / Copy / Delete is judged by the checks below. True when
       a row was emitted. }
+    { 4.11.5: the string argument of SetLength / Delete, Insert's
+      destination, is a `var` parameter - E2197 for a value the slot's class
+      takes but that is no string or dynamic-array variable: a character, a
+      character pointer, a character array, a Variant (a variable of one
+      too), a literal, a true constant, a property, an expression, a call
+      (dcc64 37.0, 2026-12-15). A typed constant (the J switch decides) is
+      not judged. True when a row was emitted. }
+    function StrVarArgNoVariable(N, AArg: Integer): Boolean;
+    var
+      LCore, LMid, LSym: Integer;
+      LX: TSemaXType;
+      LCat: TSemaTypeCat;
+      LNo: Boolean;
+    begin
+      Result := False;
+      if AArg = NIL_NODE then
+        Exit;
+      LCore := PeelParens(LM.Tree, AArg);
+      if (LCore = NIL_NODE) or LM.HasDiagAt(AArg) or LM.HasDiagAt(LCore) or
+         (LM.Tree.Nodes[LCore].Kind in [nkError, nkMissing, nkAmbiguous,
+          nkSetCtor, nkNilLit]) then
+        Exit;
+      LNo := False;
+      if LM.Tree.Nodes[LCore].Kind = nkStrLit then
+        LNo := True
+      else if LM.Tree.Nodes[LCore].Kind in [nkBinaryOp, nkCall] then
+        LNo := NamesNoVariable(N, LCore)
+      else if (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+         TargetSym(LCore, LMid, LSym) and
+         (FModels[LMid].Symbols[LSym].Kind in [skConst, skProperty]) then
+      begin
+        if (FModels[LMid].Symbols[LSym].Kind = skConst) and
+           (FModels[LMid].Symbols[LSym].TypeNode <> NIL_NODE) then
+          Exit;
+        LNo := NameBindingSure(AId, LCore);
+      end
+      else if LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkIndex,
+         nkDeref] then
+      begin
+        LX := GetX(LCore);
+        if not XValid(LX) or Unreliable(N, LCore, LX) then
+          Exit;
+        LX := CanonTypeX(LX);
+        if not XValid(LX) or OpenX(LX) then
+          Exit;
+        LCat := XCatOf(LX);
+        LNo := ((LCat in [tcChar, tcVariant]) or
+          ((LCat = tcPointer) and (ParConvKindX(LX) in [cnkPChar,
+            cnkPAnsiChar])) or
+          (IsStaticArrayX(LX) and XValid(ArrayElemX(LX)) and
+           (XCatOf(CanonTypeX(ArrayElemX(LX))) = tcChar))) and
+          ((LM.Tree.Nodes[LCore].Kind in [nkIndex, nkDeref]) or
+           NameBindingSure(AId, LCore));
+      end;
+      if not LNo then
+        Exit;
+      EmitAt(LM, AArg, 'E2197', SE2197_ConstObjectToVar);
+      Result := True;
+    end;
+
     function IntrinsicKindArgs(N: Integer; const AName: string): Boolean;
     var
       LIdx, LArg, LPos, LCount, LKind, LVal: Integer;
@@ -54655,6 +54948,15 @@ var
         EmitAt(LM, N, 'E2034', SE2034_TooManyActualParams);
         Exit(True);
       end;
+      // The string SetLength / Delete change and Insert's destination: a
+      // `var` parameter, so a value of a class the slot takes that is no
+      // string or dynamic-array variable is E2197 (4.11.5).
+      if not LBad and (LCount >= CIntrinsicSlots[LIdx].MinArgs) then
+        if (AName = 'setlength') or (AName = 'delete') then
+          Result := StrVarArgNoVariable(N, CallFirstArg(LM.Tree, N))
+        else if (AName = 'insert') and (CallFirstArg(LM.Tree, N) <> NIL_NODE) then
+          Result := StrVarArgNoVariable(N,
+            LM.Tree.Nodes[CallFirstArg(LM.Tree, N)].NextSibling);
     end;
 
     procedure CheckIntrinsicArgs(N: Integer);
@@ -55201,6 +55503,27 @@ var
           Result := 2;
       end;
 
+      // Is the call ACall a cast to the type APar names (canonical types
+      // the same, the head bound surely)?
+      function CastToParamType(ACall: Integer; const APar: TSemaXType): Boolean;
+      var
+        LHead, LTMid, LTSym: Integer;
+        LTo, LPc: TSemaXType;
+      begin
+        Result := False;
+        LHead := PeelParens(LM.Tree, LM.Tree.Nodes[ACall].FirstChild);
+        if (LHead = NIL_NODE) or not XValid(APar) or
+           not (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) or
+           not TargetSym(LHead, LTMid, LTSym) or
+           not (FModels[LTMid].Symbols[LTSym].Kind in [skType, skBuiltinType])
+        then
+          Exit;
+        LTo := CanonTypeX(XPlain(LTMid, LTSym));
+        LPc := CanonTypeX(APar);
+        Result := XValid(LTo) and XValid(LPc) and not OpenX(LPc) and
+          XSameType(LTo, LPc);
+      end;
+
       // The arguments that are no variable - see the block comment.
       procedure ShapeArgs(AHead, AMid, ASym: Integer;
         const APars: TArray<Integer>);
@@ -55305,6 +55628,18 @@ var
              (ParamNode(LCMid, LCSym) <> NIL_NODE) and
              (nfConst in FModels[LCMid].Tree.Nodes[
                ParamNode(LCMid, LCSym)].Flags) then
+          begin
+            EmitAt(LM, LArg, 'E2197', SE2197_ConstObjectToVar);
+            Exit;
+          end;
+          // A value cast - to another size, of an expression - to the
+          // parameter's own type is no variable (4.10: `VP(Cardinal(B))`
+          // for `var X: Cardinal`).
+          if LByRef and not LOpen and
+             (LM.Tree.Nodes[LCore].Kind = nkCall) and
+             (LOm.Symbols[APars[LPI]].TypeNode <> NIL_NODE) and
+             CastToParamType(LCore, DeclTypeX(AMid, APars[LPI])) and
+             CastNoVariable(N, LCore) then
           begin
             EmitAt(LM, LArg, 'E2197', SE2197_ConstObjectToVar);
             Exit;
@@ -70232,6 +70567,95 @@ begin
     end;
 end;
 
+{ An operand of type AArg against an operator's parameter of type APar,
+  scored as a call's argument is (9.3.2: the operands choose among the
+  overloads as in a call) - the one rule set's ArgFitCanon, ranked by the
+  operand's type (no node: a literal operand ranks as a variable of its
+  type), on ScoreCandidate's scale; -1 when it does not go there
+  (`Explicit` never converts an operand: E2015, local/type-conv-2026-11/
+  mig4/probes); 0 when either type is not known. }
+function TPasSemaProject.RecordOpFitX(const APar, AArg: TSemaXType): Integer;
+var
+  LConv: TSemaArgConv;
+  LFit, LRank: Integer;
+begin
+  if not XValid(AArg) or not XValid(APar) then
+    Exit(0);
+  LConv := ArgConvX(AArg.UnitId, NIL_NODE, AArg);
+  LFit := FConv.ArgFitCanon(AArg, APar, CanonTypeX(AArg), CanonTypeX(APar),
+    FModels[AArg.UnitId].Tree, NIL_NODE, False, False, @LConv, LRank);
+  if LFit < 0 then
+    Exit(-1);
+  Result := ScaledFit(2 * LFit, LRank);
+end;
+
+{ Does a `class operator` of the token's name and arity that an operand's
+  record (AL, AR canonical) declares take the operands? False only when
+  every such candidate surely refuses one operand (9.3.2: "a declared
+  operator the operands do not fit is E2015"); a member list or a parameter
+  list not read, a parameter or an operand of no known type, is taken as
+  fitting. }
+function TPasSemaProject.RecordOperatorFitsX(AOp: TPasTokenKind;
+  AUnary: Boolean; const AL, AR: TSemaXType): Boolean;
+var
+  LNames: TRecordOpNames;
+
+  function AnyFits(const AOwner: TSemaXType): Boolean;
+  var
+    LOm: TPasSemaModel;
+    LScope, LSym, LIdx: Integer;
+    LParams: TArray<Integer>;
+    LName: string;
+    LMatch, LRefused: Boolean;
+    LPar: TSemaXType;
+  begin
+    Result := False;
+    if not XValid(AOwner) or (XCatOf(AOwner) <> tcRecord) then
+      Exit;
+    LOm := FModels[AOwner.UnitId];
+    LScope := LOm.Symbols[AOwner.Sym].MemberScope;
+    if (LScope = NIL_SCOPE) or (LOm.Scopes[LScope].Symbols.Count = 0) then
+      Exit(True);
+    for LSym in LOm.Scopes[LScope].Symbols do
+    begin
+      if LOm.Symbols[LSym].Kind <> skRoutine then
+        Continue;
+      LMatch := False;
+      for LName in LNames do
+        if (LName <> '') and (LOm.Symbols[LSym].NameLower = LName) then
+          LMatch := True;
+      if not LMatch or (LOm.RoutineHead(LSym) <> rhOperator) then
+        Continue;
+      LParams := XParamSyms(AOwner.UnitId, LSym);
+      if Length(LParams) = 0 then
+        Exit(True);
+      if Length(LParams) <> 2 - Ord(AUnary) then
+        Continue;
+      LRefused := False;
+      for LIdx := 0 to High(LParams) do
+      begin
+        LPar := SubstX(DeclTypeX(AOwner.UnitId, LParams[LIdx]), AOwner.Inst, 0);
+        if not XValid(LPar) or OpenX(CanonTypeX(LPar)) then
+          Exit(True);
+        if LIdx = 0 then
+          LRefused := RecordOpFitX(LPar, AL) < 0
+        else
+          LRefused := RecordOpFitX(LPar, AR) < 0;
+        if LRefused then
+          Break;
+      end;
+      if not LRefused then
+        Exit(True);
+    end;
+  end;
+
+begin
+  RecordOperatorNames(AOp, AUnary, LNames);
+  if (LNames[0] = '') or not XValid(AL) or (not AUnary and not XValid(AR)) then
+    Exit(True);
+  Result := AnyFits(AL) or (not AUnary and AnyFits(AR));
+end;
+
 function TPasSemaProject.RecordOperatorX(AOp: TPasTokenKind; AUnary: Boolean;
   const AL, AR: TSemaXType): TSemaXType;
 var
@@ -70240,25 +70664,9 @@ var
   LWin: TSemaXType;
   LAgreed: Boolean;
 
-  // An operand of type AArg against a parameter of type APar, scored as a
-  // call's argument is (9.3.1: the operands choose among the overloads as
-  // in a call) - the one rule set's ArgFitCanon, ranked by the operand's
-  // type (no node: a literal operand ranks as a variable of its type), on
-  // ScoreCandidate's scale; -1 when it does not go there (`Explicit` never
-  // converts an operand: E2015, local/type-conv-2026-11/mig4/probes).
   function Fit(const APar, AArg: TSemaXType): Integer;
-  var
-    LConv: TSemaArgConv;
-    LFit, LRank: Integer;
   begin
-    if not XValid(AArg) or not XValid(APar) then
-      Exit(0);
-    LConv := ArgConvX(AArg.UnitId, NIL_NODE, AArg);
-    LFit := FConv.ArgFitCanon(AArg, APar, CanonTypeX(AArg), CanonTypeX(APar),
-      FModels[AArg.UnitId].Tree, NIL_NODE, False, False, @LConv, LRank);
-    if LFit < 0 then
-      Exit(-1);
-    Result := ScaledFit(2 * LFit, LRank);
+    Result := RecordOpFitX(APar, AArg);
   end;
 
   procedure Consider(const AOwner: TSemaXType);

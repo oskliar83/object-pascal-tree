@@ -747,20 +747,6 @@ end.
 =~ c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
 =~ c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'
 
-### c66_nil_compare -H-
-@@ c66_nil_compare.dpr
-program c66_nil_compare;
-type TP = procedure; TF = function: Integer;
-var P: TP; F: TF;
-begin
-  if P = nil then ;
-  if Assigned(P) then ;
-  if F = nil then ;
-  if F = 0 then ;
-end.
-== c66_nil_compare.dpr(5) E2008 Incompatible types
-=~ c66_nil_compare.dpr(7) E2015 Operator not applicable to this operand type
-
 ### c67_external_no_library -H-
 @@ c67_external_no_library.dpr
 program c67_external_no_library;
