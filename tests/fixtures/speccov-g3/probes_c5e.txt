@@ -328,3 +328,12 @@ begin
 end;
 begin end.
 == c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'
+
+### c564_digit_sep -H-
+@@ c564_digit_sep.dpr
+program c564_digit_sep;
+label 10, 1_0;
+begin
+  10: ;
+end.
+== c564_digit_sep.dpr(2) E2004 Identifier redeclared: '10'

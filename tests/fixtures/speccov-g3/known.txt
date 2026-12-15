@@ -299,15 +299,6 @@ end;
 begin end.
 =~ c563_exit_func_string_to_int_expr.dpr(20) E2010 Incompatible types: 'string' and 'Integer'
 
-### c564_digit_sep -H-
-@@ c564_digit_sep.dpr
-program c564_digit_sep;
-label 10, 1_0;
-begin
-  10: ;
-end.
-=~ c564_digit_sep.dpr(2) E2004 Identifier redeclared: '10'
-
 ### c564_goto_into_while -H-
 @@ c564_goto_into_while.dpr
 program c564_goto_into_while;
@@ -428,15 +419,6 @@ begin
 end.
 =~ c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
 
-### c632_overload_method_dup -H-
-@@ c632_overload_method_dup.dpr
-program c632_overload_method_dup;
-type TC = class procedure M(A: Integer); overload; procedure M(A: Integer); overload; end;
-procedure TC.M(A: Integer); begin end;
-begin end.
-=~ c632_overload_method_dup.dpr(2) E2065 Unsatisfied forward or external declaration: 'TC.M'
-== c632_overload_method_dup.dpr(2) E2252 Method 'M' with identical parameters already exists
-
 ### c64_inline_asm -H-
 @@ c64_inline_asm.dpr
 program c64_inline_asm;
@@ -481,20 +463,6 @@ begin
 end.
 == c66_nil_compare.dpr(5) E2008 Incompatible types
 =~ c66_nil_compare.dpr(7) E2015 Operator not applicable to this operand type
-
-### c67_external_no_library -H-
-@@ c67_external_no_library.dpr
-program c67_external_no_library;
-procedure X; external;
-begin end.
-=~ c67_external_no_library.dpr(2) E2065 Unsatisfied forward or external declaration: 'X'
-
-### c67_external_name_only -H-
-@@ c67_external_name_only.dpr
-program c67_external_name_only;
-procedure X; external name 'Q';
-begin end.
-=~ c67_external_name_only.dpr(2) E2065 Unsatisfied forward or external declaration: 'X'
 
 ### c67_external_repeat_name -H-
 @@ c67_external_repeat_name.dpr

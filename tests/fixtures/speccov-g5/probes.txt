@@ -23886,3 +23886,163 @@ begin
 end.
 == p.dpr(8) E2003 Undeclared identifier: 'Self'
 == p.dpr(8) E2029 'END' expected but ')' found
+
+### c11_fwd_twice
+@@ p.dpr
+program prg;
+type
+  TA = class;
+  TA = class;
+  TA = class
+  end;
+
+begin
+end.
+== p.dpr(4) E2004 Identifier redeclared: 'TA'
+== p.dpr(3) E2086 Type 'TA' is not yet completely defined
+
+### c11_obj_new_record_ptr
+@@ p.dpr
+program prg;
+type
+  PR = ^TRec;
+  TRec = record
+    A: Integer;
+  end;
+var P: PR;
+begin
+  New(P, Init);
+end.
+== p.dpr(9) E2601 Procedure NEW needs constructor identifier of 'TRec', but undeclared identifier 'Init' found
+
+### c11_obj_interface_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TO1 = object(IA)
+  end;
+
+begin
+end.
+== p.dpr(5) E2019 Object type required
+
+### c11_obj_class_ancestor
+@@ p.dpr
+program prg;
+type
+  TO1 = object(TObject)
+  end;
+
+begin
+end.
+== p.dpr(3) E2019 Object type required
+
+### c13_prop_untyped_new
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2147 Property 'P' does not exist in base class
+
+### c13_prop_redecl_nonexistent
+@@ p.dpr
+program prg;
+type
+  TB = class
+  end;
+  TD = class(TB)
+    property Nope;
+  end;
+
+begin
+end.
+== p.dpr(6) E2147 Property 'Nope' does not exist in base class
+
+### c13_prop_dup_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property P: Integer read FX;
+    property P: Integer read FX;
+  end;
+
+begin
+end.
+== p.dpr(6) E2004 Identifier redeclared: 'P'
+
+### c13_default_overloaded_one_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    function GetS(S: string): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+    property Items[S: string]: Integer read GetS;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+function TA.GetS(S: string): Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(7) E2004 Identifier redeclared: 'Items'
+
+### c14_impls_class_not_implementing
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TImpl = class(TInterfacedObject)
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FD: TImpl;
+    property D: TImpl read FD implements IFoo;
+  end;
+
+begin
+end.
+== p.dpr(8) E2291 Missing implementation of interface method IFoo.A
+
+### s16_property_missing_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2147 Property 'X' does not exist in base class
+
+### c14_impls_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure A;
+  end;
+  IB = interface
+    procedure B;
+  end;
+  TA = class(TInterfacedObject, IA, IB)
+    FI: TObject;
+    property I: TObject read FI implements IA, IB;
+  end;
+
+begin
+end.
+== p.dpr(9) E2291 Missing implementation of interface method IB.B
+== p.dpr(9) E2291 Missing implementation of interface method IA.A

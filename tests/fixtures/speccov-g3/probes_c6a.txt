@@ -1898,3 +1898,26 @@ program c625_default_pchar_string;
 procedure P(A: PChar = 'abc'); begin end;
 begin end.
 == c625_default_pchar_string.dpr(2) E2026 Constant expression expected
+
+### c632_overload_method_dup -H-
+@@ c632_overload_method_dup.dpr
+program c632_overload_method_dup;
+type TC = class procedure M(A: Integer); overload; procedure M(A: Integer); overload; end;
+procedure TC.M(A: Integer); begin end;
+begin end.
+== c632_overload_method_dup.dpr(2) E2065 Unsatisfied forward or external declaration: 'TC.M'
+== c632_overload_method_dup.dpr(2) E2252 Method 'M' with identical parameters already exists
+
+### c67_external_no_library -H-
+@@ c67_external_no_library.dpr
+program c67_external_no_library;
+procedure X; external;
+begin end.
+== c67_external_no_library.dpr(2) E2065 Unsatisfied forward or external declaration: 'X'
+
+### c67_external_name_only -H-
+@@ c67_external_name_only.dpr
+program c67_external_name_only;
+procedure X; external name 'Q';
+begin end.
+== c67_external_name_only.dpr(2) E2065 Unsatisfied forward or external declaration: 'X'

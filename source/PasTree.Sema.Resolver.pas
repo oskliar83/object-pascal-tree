@@ -165,6 +165,7 @@ type
     // collect
     procedure MarkDeclName(ANode, ASym: Integer);
     procedure ReportRedeclared(ADeclNode: Integer);
+    function PropertyMarkedDefault(ANameNode: Integer): Boolean;
     // A generic parameter list's text without blanks, `<` and `>` included.
     function GenericListText(AGen: Integer): string;
     function HasResultType(ARoutine: Integer): Boolean;
@@ -236,6 +237,7 @@ type
     procedure DeclareNamesAndType(ADecl, AScope: Integer;
       AKind: TSemaSymbolKind);
     function IsForwardTypeSym(ASym: Integer): Boolean;
+    function IsForwardTypeDecl(ADecl: Integer): Boolean;
     procedure CollectTypeDecl(ANode, AScope: Integer);
     function ResolveSkipping(AScope: Integer; const ANameLower: string;
       ASkipSym: Integer): Integer;
@@ -2005,6 +2007,26 @@ begin
     (FModel.Scopes[AScope].Kind = sckRoutine) and RoutineHolds(AScope, AKey);
 end;
 
+// Does the property whose name is ANameNode say `default;` - the array
+// property's mark, not a `default <value>` (13.1.4)?
+function TPasSemaResolver.PropertyMarkedDefault(ANameNode: Integer): Boolean;
+var
+  LKid: Integer;
+begin
+  Result := False;
+  if (ANameNode = NIL_NODE) or (FTree.Nodes[ANameNode].Parent = NIL_NODE) or
+     (KindOf(FTree.Nodes[ANameNode].Parent) <> nkPropertyDecl) then
+    Exit(True);   // not read: no verdict
+  LKid := FirstChild(FTree.Nodes[ANameNode].Parent);
+  while LKid <> NIL_NODE do
+  begin
+    if (KindOf(LKid) = nkPropSpec) and FTree.NodeTextEquals(LKid, 'default') and
+       (FirstChild(LKid) = NIL_NODE) then
+      Exit(True);
+    LKid := NextSib(LKid);
+  end;
+end;
+
 function TPasSemaResolver.DeclareSym(AScope: Integer; AKind: TSemaSymbolKind;
   ADeclNode: Integer; AOverloadOnClash: Boolean): Integer;
 begin
@@ -2061,10 +2083,15 @@ begin
   end
   else if (AKind = skProperty) and
           (FModel.Symbols[LExisting].Kind = skProperty) then
+  begin
     // Overloaded array properties: `property Item[I: Integer]: T; default;`
     // + `property Item[I: string]: T; default;` is legal (13.1.4) - keep the
-    // first registered under the name, no redeclaration.
-    FModel.AddToOrder(AScope, Result)
+    // first registered under the name, no redeclaration. Only a later
+    // declaration marked `default;` reuses the name: without it, E2004.
+    if not LOwnName and not PropertyMarkedDefault(ADeclNode) then
+      ReportRedeclared(ADeclNode);
+    FModel.AddToOrder(AScope, Result);
+  end
   else if (FModel.Symbols[LExisting].Kind = skUnitRef) and
           (AKind <> skUnitRef) then
     // A declaration legally HIDES a used unit's (leaf) name - e.g.
@@ -2307,13 +2334,22 @@ end;
   answers False. }
 function TPasSemaResolver.IsForwardTypeSym(ASym: Integer): Boolean;
 var
-  LDecl, LChild: Integer;
+  LDecl: Integer;
 begin
   Result := False;
   LDecl := FModel.Symbols[ASym].DeclNode;
   if LDecl = NIL_NODE then
     Exit;
-  LDecl := FTree.Nodes[LDecl].Parent;
+  Result := IsForwardTypeDecl(FTree.Nodes[LDecl].Parent);
+end;
+
+// Is the type declaration ADecl (an nkTypeDecl) a forward one?
+function TPasSemaResolver.IsForwardTypeDecl(ADecl: Integer): Boolean;
+var
+  LDecl, LChild: Integer;
+begin
+  Result := False;
+  LDecl := ADecl;
   if (LDecl = NIL_NODE) or (KindOf(LDecl) <> nkTypeDecl) then
     Exit;
   LChild := FirstChild(LDecl);
@@ -2428,8 +2464,10 @@ begin
     FModel.Symbols[LSym].Flags := FModel.Symbols[LSym].Flags +
       [sfCompletesForward];
     // Not a new symbol, but a declaration all the same: `type U = class; U =
-    // class end;` in unit U is two E2004, one per half.
-    if RedeclaresOwnName(AScope, skType, LName, LNameKey) then
+    // class end;` in unit U is two E2004, one per half. A forward repeated
+    // (`TA = class; TA = class;`) is E2004 at the second (11.1.1).
+    if RedeclaresOwnName(AScope, skType, LName, LNameKey) or
+       IsForwardTypeDecl(ANode) then
       ReportRedeclared(LName);
   end
   else if (LExisting <> NIL_SYM) and
@@ -6873,6 +6911,75 @@ type
   // 2026-12-02. E2003: a label of the routine set in a routine nested in it,
   // a `goto` bound to no label (a with target's field), a numeric `goto`
   // whose spelling no block around declares.
+  // 6.2: a parameter list naming one parameter twice is E2004 at the second
+  // name and, where a body follows, again at the body's first token - dcc
+  // declares the list a second time there (dcc64 37.0, 2026-12-15). Not on
+  // the heading's line, where dcc says one error.
+  // The first parameter name of AParams that repeats an earlier one of the
+  // list, the clash ReportRedeclared already flagged (FReported).
+  function RepeatedParam(AParams: Integer): Integer;
+  var
+    LParam, LName, LP2, LN2: Integer;
+  begin
+    Result := NIL_NODE;
+    LParam := FirstChild(AParams);
+    while LParam <> NIL_NODE do
+    begin
+      LName := FirstChild(LParam);
+      while (KindOf(LParam) = nkParam) and (LName <> NIL_NODE) do
+      begin
+        if (KindOf(LName) = nkIdent) and FReported[LName] then
+        begin
+          // An earlier name of the list with the same key.
+          LP2 := FirstChild(AParams);
+          while LP2 <> NIL_NODE do
+          begin
+            LN2 := FirstChild(LP2);
+            while (KindOf(LP2) = nkParam) and (LN2 <> NIL_NODE) do
+            begin
+              if LN2 = LName then
+                Break;
+              if (KindOf(LN2) = nkIdent) and
+                 SameNodeKey(NodeKey(LN2), NodeKey(LName)) then
+                Exit(LName);
+              LN2 := NextSib(LN2);
+            end;
+            if LN2 = LName then
+              Break;
+            LP2 := NextSib(LP2);
+          end;
+        end;
+        LName := NextSib(LName);
+      end;
+      LParam := NextSib(LParam);
+    end;
+  end;
+
+  procedure CheckParamDupAtBody(ARoutine: Integer);
+  var
+    LParams, LBody, LBlock, LDup: Integer;
+    LF1, LL1, LC1, LF2, LL2, LC2: Integer;
+  begin
+    if FReported = nil then
+      Exit;   // no E2004 at all
+    LParams := FindChildKind(ARoutine, nkParams);
+    LBody := FindChildKind(ARoutine, nkRoutineBody);
+    if (LParams = NIL_NODE) or (LBody = NIL_NODE) then
+      Exit;
+    LDup := RepeatedParam(LParams);
+    if LDup = NIL_NODE then
+      Exit;
+    LBlock := FTree.LastChild(LBody);
+    if (LBlock = NIL_NODE) or not (KindOf(LBlock) in [nkBlock, nkAsmStmt]) then
+      Exit;
+    NodePos(LDup, LF1, LL1, LC1);
+    NodePos(LBlock, LF2, LL2, LC2);
+    if (LF1 = LF2) and (LL1 = LL2) then
+      Exit;
+    Report(LBlock, 'E2004', Format(SE2004_IdentifierRedeclared,
+      [NodeText(LDup)]));
+  end;
+
   procedure CheckLabelTable(const AGotos, ALabels, AAsms,
     ALabelSecs: TArray<Integer>);
   var
@@ -6965,7 +7072,39 @@ type
         Result := NIL_SYM;
     end;
 
+    // 5.6.4: `label 10, 1_0;` declares one label twice - E2004 at the
+    // second, named as the first is written.
+    procedure CheckNumericDups;
+    var
+      LSeen: TArray<Integer>;
+      LSec, LKid, LPrev: Integer;
+    begin
+      LSeen := nil;
+      for LSec in ALabelSecs do
+      begin
+        LKid := FirstChild(LSec);
+        while LKid <> NIL_NODE do
+        begin
+          if KindOf(LKid) = nkIntLit then
+          begin
+            for LPrev in LSeen do
+              if (OwnerOf(LPrev) = OwnerOf(LKid)) and
+                 (NumSpelling(LPrev) = NumSpelling(LKid)) then
+              begin
+                Report(LKid, 'E2004', Format(SE2004_IdentifierRedeclared,
+                  [NodeText(LPrev)]));
+                Break;
+              end;
+            LSeen := LSeen + [LKid];
+          end;
+          LKid := NextSib(LKid);
+        end;
+      end;
+    end;
+
   begin
+    if ALabelSecs <> nil then
+      CheckNumericDups;
     if (AGotos = nil) and (ALabels = nil) then
       Exit;
     SetLength(LFirst, FModel.SymCount);
@@ -7083,6 +7222,8 @@ begin
           LLabels := LLabels + [LIdx];
       nkLabelSec:
         LLabelSecs := LLabelSecs + [LIdx];
+      nkRoutine:
+        CheckParamDupAtBody(LIdx);
       nkAsmStmt:
         begin
           if LAsmCount = Length(LAsms) then

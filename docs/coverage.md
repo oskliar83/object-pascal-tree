@@ -893,7 +893,10 @@ about (each one dcc's own once the body is cut down to the variable).
 - CheckUnsatisfied judges by name, not by parameter list: any heading of
   the name completes the declaration, so an overload left without a body
   beside an implemented one is not reported; the E2065 after a heading of
-  another parameter type is CheckHeadingDiffers'. Not judged: `external` and `abstract` routines, an
+  another parameter type is CheckHeadingDiffers'. A method repeated with
+  the same parameters (E2252) is unpaired whatever bodies the name has,
+  and an `external` with no library is E2065 in a module that links no
+  object file (`{$L}`). Not judged: other `external` and `abstract` routines, an
   interface's methods, a light unit, a text other than `.pas` / `.dpr`
   (a compiled unit's), a module with a syntax error or read in part, the
   methods of a module where a body is qualified by a name that is no struct
@@ -1484,7 +1487,9 @@ these differences:
   comparison per candidate, across generic frames). Not judged at all: a
   class whose ancestry or listed interface does not resolve, a class an
   ancestor class of which delegates any interface (`implements`), an
-  `implements` naming no interface type. The reader-type E2010 of an
+  `implements` naming no interface type. A class-typed delegate is judged
+  by name only, the outer class's methods first, and only where one
+  delegate answers the interface. The reader-type E2010 of an
   `implements` property (`property P: IFoo read FB implements IFoo` with
   `FB: IBar`) is the one accessor-type check made, and only there.
 
@@ -1637,9 +1642,10 @@ these differences:
   interface's member list with no function before its `end`, before a
   procedure, constructor or destructor with a body, on a class's type
   declaration; a plain group with nothing after it before a class's `end`.
+  A record's list is read as a class's; past its `end` only to the end of
+  its type section (a later type there is not read).
   Not read, so silent: a nested type section on the way (a class there ends
-  the walk at its own `end`), a record's list (the walk goes on past its
-  `end`), a `var` section's end, a group dangling before `implementation`,
+  the walk at its own `end`), a `var` section's end, a group dangling before `implementation`,
   a routine's `begin` or a section word at unit level, and the other
   positions (generic parameters, enumeration values, variant parts, local
   variables). dcc reports the first E2289 of a compile alone; every one is

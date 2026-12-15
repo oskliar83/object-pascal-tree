@@ -2989,7 +2989,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2147 Property 'P' does not exist in base class
+== P.dpr(5) E2147 Property 'P' does not exist in base class
 == P.dpr(5) E1030 Invalid compiler directive: 'read'
 =~ P.dpr(6) E2029 Type expected but 'END' found
 !! P.dpr(5) E2004

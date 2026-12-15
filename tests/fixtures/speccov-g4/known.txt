@@ -727,17 +727,6 @@ begin
 end.
 =~ p03_nil_46.dpr(4) E2016 Array type required
 
-### p04_new_dispose_24
-@@ p04_new_dispose_24.dpr
-program p04_new_dispose_24;
-type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
-  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
-var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
-begin
-  New(P, P);
-end.
-!! p04_new_dispose_24.dpr(6) W1036
-
 ### p05_addr_09
 @@ p05_addr_09.dpr
 program p05_addr_09;
@@ -1033,17 +1022,6 @@ end.
 == r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
 =~ r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
 
-### r02y_decl_errors
-@@ r02y_decl_errors.dpr
-program r02y_decl_errors;
-type T = record X: Integer; procedure X; end;
-procedure T.X; begin end;
-begin
-end.
-== r02y_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
-== r02y_decl_errors.dpr(3) E2037 Declaration of 'X' differs from previous declaration
-=~ r02y_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.X'
-
 ### r04f_variant_errors
 @@ r04f_variant_errors.dpr
 program r04f_variant_errors;
@@ -1199,16 +1177,6 @@ begin
 end.
 =~ r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
 
-### r05l_method_errors
-@@ r05l_method_errors.dpr
-program r05l_method_errors;
-type TR = record procedure P; end;
-procedure TR.P; begin end;
-procedure TR.P; begin end;
-begin
-end.
-=~ r05l_method_errors.dpr(4) E2004 Identifier redeclared: 'TR.P'
-
 ### r05v_ctor
 @@ r05v_ctor.dpr
 program r05v_ctor;
@@ -1270,15 +1238,6 @@ begin
 end.
 =~ r06f_helper.dpr(6) E2018 Record, object or class type required
 !! r06f_helper.dpr(9) E2003
-
-### r06l_helper_errors
-@@ r06l_helper_errors.dpr
-program r06l_helper_errors;
-type TR = class end; TH = record helper for TR procedure P; end;
-begin
-end.
-== r06l_helper_errors.dpr(2) E2474 Record type required
-=~ r06l_helper_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TH.P'
 
 ### r07_ops_04
 @@ r07_ops_04.dpr
@@ -1684,15 +1643,6 @@ begin
   A := 1.5 + A;
 end.
 =~ r07l_op_ok.dpr(11) E2015 Operator not applicable to this operand type
-
-### r07n_op_errors
-@@ r07n_op_errors.dpr
-program r07n_op_errors;
-type TV = record class operator Negative(A, B: TV): TV; end;
-begin
-end.
-== r07n_op_errors.dpr(2) E2517 Operator 'Negative' must take 1 parameter(s)
-=~ r07n_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Negative'
 
 ### r07r_ops_enum
 @@ r07r_ops_enum.dpr
