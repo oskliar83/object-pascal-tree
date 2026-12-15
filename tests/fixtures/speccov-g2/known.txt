@@ -424,14 +424,6 @@ end.
 == M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
 =~ M.dpr(3) E2029 Type expected but 'BEGIN' found
 
-### c3_var_init_multi_names rtl
-@@ M.dpr
-program M;
-var A, B: Integer = 5;
-begin
-end.
-=~ M.dpr(2) E2196 Cannot initialize multiple variables
-
 ### c3_var_init_local rtl
 @@ M.dpr
 program M;
@@ -490,24 +482,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) E2029
 
-### c3_inline_multi_names_init rtl
-@@ M.dpr
-program M;
-begin
-  var A, B := 1;
-end.
-=~ M.dpr(3) E2196 Cannot initialize multiple variables
-!! M.dpr(3) H2077
-
-### c3_inline_multi_names_typed_init rtl
-@@ M.dpr
-program M;
-begin
-  var A, B: Integer := 1;
-end.
-=~ M.dpr(3) E2196 Cannot initialize multiple variables
-!! M.dpr(3) H2077
-
 ### c3_inline_const_as_array_bound rtl
 @@ M.dpr
 program M;
@@ -541,32 +515,6 @@ begin
   var Y := P(1);
 end.
 =~ M.dpr(5) E2639 Couldn't infer variable type from procedure result
-
-### c3_abs_address_const rtl
-@@ M.dpr
-program M;
-const Addr = $2000;
-var B: Integer absolute Addr;
-begin
-end.
-=~ M.dpr(3) E2088 Variable name expected
-
-### c3_abs_to_const rtl
-@@ M.dpr
-program M;
-const K = 5;
-var B: Integer absolute K;
-begin
-end.
-=~ M.dpr(3) E2088 Variable name expected
-
-### c3_abs_to_self rtl
-@@ M.dpr
-program M;
-var B: Integer absolute B;
-begin
-end.
-=~ M.dpr(2) E2088 Variable name expected
 
 ### c3_abs_threadvar rtl
 @@ M.dpr
@@ -605,15 +553,6 @@ begin
 end.
 == M.dpr(2) E2029 ',' or ':' expected but ';' found
 =~ M.dpr(3) E2029 Type expected but 'BEGIN' found
-
-### c3_tv_absolute rtl
-@@ M.dpr
-program M;
-threadvar T: Integer;
-var A: Integer absolute T;
-begin
-end.
-=~ M.dpr(3) E2088 Variable name expected
 
 ### c3_tv_is_identifier rtl
 @@ M.dpr
@@ -1014,33 +953,7 @@ begin
   S[0] := 'a';
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
-=~ M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
-!! M.dpr(4) H2077
-
-### c4_str_index_literal rtl
-@@ M.dpr
-program M;
-var C: Char;
-begin
-  C := 'abc'[1];
-  C := 'abc'[4];
-  C := 'abc'[0];
-end.
-=~ M.dpr(6) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
-!! M.dpr(4) H2077
-!! M.dpr(5) H2077
-!! M.dpr(6) H2077
-
-### c4_str_index_const rtl
-@@ M.dpr
-program M;
-const S = 'abc';
-var C: Char;
-begin
-  C := S[1]; C := S[4]; C := S[0];
-end.
-=~ M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
-!! M.dpr(5) H2077
+== M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### c4_str_literal_newline rtl
 @@ M.dpr
@@ -1289,15 +1202,6 @@ end.
 !! M.dpr(5) E2372
 !! M.dpr(6) E2372
 
-### c4_write_width_on_set rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  Writeln(S:5);
-end.
-=~ M.dpr(4) E2054 Illegal type in Write/Writeln statement
-
 ### c4_write_in_non_write rtl
 @@ M.dpr
 program M;
@@ -1390,7 +1294,7 @@ begin
   I := Pos(1, S);
   S := Copy(5, 1, 2);
 end.
-=~ M.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
+== M.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
 == M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
 =~ M.dpr(6) E2008 Incompatible types
 !! M.dpr(6) E2010

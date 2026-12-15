@@ -491,6 +491,10 @@ type
     // {$TEXTBLOCK} state changes (a PAS_TEXTBLOCK_* value), ascending by
     // VisIndex; empty for nearly every unit - read through TextBlockAt.
     TextBlockEvents: TArray<TPasStateEvent>;
+    // {$ZEROBASEDSTRINGS} state changes, Value 1 / 0, ascending by VisIndex;
+    // empty for nearly every unit (OFF by default) - read through
+    // ZeroBasedStringsAt.
+    ZeroBasedEvents: TArray<TPasStateEvent>;
     // Names a `$IF Declared(X)` guard asked about that no one could answer,
     // in source order, deduplicated. Empty unless the unit uses that guard AND
     // the run had no OnDeclared to ask - which is the signal a caller with a
@@ -577,6 +581,8 @@ type
     // The TEXTBLOCK state in effect at AVisIndex (PAS_TEXTBLOCK_NATIVE, the
     // default): a multiline literal reads it at its own token (B.6.3).
     function TextBlockAt(AVisIndex: Integer): Integer;
+    // Is {$ZEROBASEDSTRINGS} ON at the visible token AVisIndex (7.2.1)?
+    function ZeroBasedStringsAt(AVisIndex: Integer): Boolean;
     // The minimum-enum-size in effect at AVisIndex (1 = the default).
     function MinEnumSizeAt(AVisIndex: Integer): Integer;
     // The record field-alignment CAP in effect at AVisIndex (8 = the default).
@@ -755,6 +761,7 @@ type
     FHighChar: Boolean;
     FHighCharEvents: TList<TPasStateEvent>;
     FTextBlockEvents: TList<TPasStateEvent>;
+    FZeroBasedEvents: TList<TPasStateEvent>;
     FMinEnumEvents: TList<TPasStateEvent>;
     FAlignEvents: TList<TPasStateEvent>;
     // PAS_SEMA_SWITCHES - journaled by AddOptionRef, which sees every option
@@ -867,6 +874,7 @@ type
     procedure SetScopedEnums(AValue: Boolean);
     procedure SetPointerMath(AValue: Boolean);
     procedure SetTextBlock(AValue: Integer);
+    procedure SetZeroBased(AValue: Boolean);
     procedure SetMinEnumSize(AValue: Integer);
     procedure SetAlign(AValue: Integer);
     procedure ApplyRtti(const AArg: string);
@@ -1237,6 +1245,12 @@ begin
     Result := StateAt(TextBlockEvents, AVisIndex, PAS_TEXTBLOCK_NATIVE);
 end;
 
+function TPasPreprocessed.ZeroBasedStringsAt(AVisIndex: Integer): Boolean;
+begin
+  Result := (ZeroBasedEvents <> nil) and
+    (StateAt(ZeroBasedEvents, AVisIndex, 0) <> 0);   // OFF
+end;
+
 function TPasPreprocessed.HighCharUnicodeAt(AVisIndex: Integer): Boolean;
 begin
   Result := (HighCharEvents <> nil) and
@@ -1590,6 +1604,7 @@ begin
   FPointerMathEvents := TList<TPasStateEvent>.Create;
   FHighCharEvents := TList<TPasStateEvent>.Create;
   FTextBlockEvents := TList<TPasStateEvent>.Create;
+  FZeroBasedEvents := TList<TPasStateEvent>.Create;
   FMinEnumEvents := TList<TPasStateEvent>.Create;
   FAlignEvents := TList<TPasStateEvent>.Create;
   FSwitchEvents := TList<TPasStateEvent>.Create;
@@ -1925,6 +1940,7 @@ begin
   FPointerMathEvents.Free;
   FHighCharEvents.Free;
   FTextBlockEvents.Free;
+  FZeroBasedEvents.Free;
   FMinEnumEvents.Free;
   FAlignEvents.Free;
   FSwitchEvents.Free;
@@ -2055,6 +2071,7 @@ begin
   FPointerMathEvents.Clear;
   FHighCharEvents.Clear;
   FTextBlockEvents.Clear;
+  FZeroBasedEvents.Clear;
   FHighChar := False;
   FMinEnumEvents.Clear;
   FAlignEvents.Clear;
@@ -2137,6 +2154,8 @@ begin
     Result.HighCharEvents := FHighCharEvents.ToArray;
   if FTextBlockEvents.Count > 0 then
     Result.TextBlockEvents := FTextBlockEvents.ToArray;
+  if FZeroBasedEvents.Count > 0 then
+    Result.ZeroBasedEvents := FZeroBasedEvents.ToArray;
   Result.UnresolvedDeclared := FUnresolvedDeclared.ToArray;
   Result.DeclaredAsks := FDeclaredAsks.ToArray;
   Result.UnresolvedSymbols := FUnresolvedSymbols.ToArray;
@@ -2795,6 +2814,7 @@ begin
       SetScopedEnums(LOpt.ScopedEnums);
       SetPointerMath(LOpt.PointerMath);
       SetTextBlock(LOpt.TextBlock);
+      SetZeroBased(LOpt.ZeroBasedStrings);
       SetMinEnumSize(LOpt.MinEnumSize);
       SetAlign(LOpt.Align);
       // The hints / warnings state comes back with the rest (1.3.6).
@@ -3823,10 +3843,11 @@ begin
   end
   else if AKind = lsZeroBasedStrings then
   begin
-    // Read by `{$IF Low(string) ..}` alone (EvalIfExpression's context).
+    // Read by `{$IF Low(string) ..}` (EvalIfExpression's context) and,
+    // positionally, by ZeroBasedStringsAt.
     if not TryOnOff(AArg, LOn) then
       Exit;
-    FOpt.ZeroBasedStrings := LOn;
+    SetZeroBased(LOn);
   end
   else if AKind = lsScopedEnums then
   begin
@@ -4267,6 +4288,14 @@ begin
     Exit;
   FOpt.TextBlock := AValue;
   Journal(FTextBlockEvents, AValue);
+end;
+
+procedure TPasPreprocessor.SetZeroBased(AValue: Boolean);
+begin
+  if FOpt.ZeroBasedStrings = AValue then
+    Exit;
+  FOpt.ZeroBasedStrings := AValue;
+  Journal(FZeroBasedEvents, Ord(AValue));
 end;
 
 procedure TPasPreprocessor.SetPointerMath(AValue: Boolean);

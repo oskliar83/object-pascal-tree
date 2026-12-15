@@ -488,6 +488,9 @@ H2164 is reported at parity with dcc for the probed shapes
   goes; beside `nil` or a number it is E2008 everywhere and judged), two
   `[...]` under `*` / `-` (E2015), nor a ShortString beside anything but
   a number, a Boolean or an enumeration.
+- a file operand is judged by its class (no pair taken); beside a long
+  string or an object it is not (dcc's E2010 names a `Text` as `'Text'`, the
+  other file kinds not probed).
 - inside an attribute's arguments and an enumeration's own value list no
   operator is judged.
 
@@ -496,6 +499,9 @@ H2164 is reported at parity with dcc for the probed shapes
   name, a property (an array property's base), a function value (it may be
   called), an operand typed by an overload choice or of a generic
   parameter's type, an `inherited` call, a selector inside an `asm` block.
+- indices past an array's dimensions index its element (`A[0, 0]` over an
+  `array of Integer`, E2016), read through named types and nested
+  `array of` rows; not through an instantiated generic array type.
 - a class, a class reference, an interface or a record indexed is not
   judged (the default property's E2149), nor what such an index gives
   indexed again (`A[1][2]` over a default property of two parameters is
@@ -926,6 +932,16 @@ about (each one dcc's own once the body is cut down to the variable).
   the E2267 / E2254 at that header PasTree reports it at a later header of
   the name - an interface `D(X: Integer)` with `D(X: string)` then `D(X:
   Integer)` in the implementation: dcc at the first, PasTree at the second.
+- E2250 (no candidate takes the arguments) is reported where the whole set
+  is read: the routines of the unit-level name the bare call's search meets
+  (only in a unit whose every `uses` entry is bound), a unit-qualified
+  call's own unit, or a method's set - its struct's routines and, while
+  they say `overload`, the ancestors', a helper of a type with no members
+  of its own (the string helper's `S.Replace('a')`). Not judged: a set
+  with a generic, untyped, `var` / `out` or array parameter or a
+  constructor (`UniqueString(I)`), an argument that is no plain typed value,
+  a level a helper is active for, an override, a generic struct, and a
+  call without parentheses in an expression (`S := S.Substring`).
 - a Boolean EXPRESSION (`True`, `I > 0`, `Bo and Bo2`, `not Bo`) against
   overloads for Boolean, ByteBool, WordBool and LongBool is dcc's E2251
   (spec 2.2.2: only a variable picks its own overload); the ranking takes

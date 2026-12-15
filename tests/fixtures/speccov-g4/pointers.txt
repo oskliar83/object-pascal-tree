@@ -3792,6 +3792,7 @@ const K = 5;
 begin
   P := @S[0];
 end.
+== p05_addr_29.dpr(12) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### p05_addr_30
 @@ p05_addr_30.dpr
@@ -7951,3 +7952,67 @@ begin
   B := nil = E;
 end.
 == p03_nil_34.dpr(4) E2008 Incompatible types
+
+### p03_nil_46
+@@ p03_nil_46.dpr
+program p03_nil_46;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  P := nil[0];
+end.
+== p03_nil_46.dpr(4) E2016 Array type required
+
+### p07_files_138
+@@ p07_files_138.dpr
+program p07_files_138;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  if FI = FI then ;
+end.
+== p07_files_138.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_138.dpr(5) E2008 Incompatible types
+
+### p07_files_139
+@@ p07_files_139.dpr
+program p07_files_139;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  if FT = FT then ;
+end.
+== p07_files_139.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_139.dpr(5) E2008 Incompatible types
+
+### p07_files_40
+@@ p07_files_40.dpr
+program p07_files_40;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FT, Ar);
+end.
+== p07_files_40.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_40.dpr(5) E2054 Illegal type in Write/Writeln statement
+
+### p07_files_41
+@@ p07_files_41.dpr
+program p07_files_41;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Write(FT, nil);
+end.
+== p07_files_41.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_41.dpr(5) E2054 Illegal type in Write/Writeln statement
+
+### p07_files_54
+@@ p07_files_54.dpr
+program p07_files_54;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Writeln(FI, 1);
+end.
+== p07_files_54.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_54.dpr(5) E2054 Illegal type in Write/Writeln statement

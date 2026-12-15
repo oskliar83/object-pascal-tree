@@ -4430,3 +4430,37 @@ begin
   D := nil + nil;
 end.
 == a03_dyn_72.dpr(5) E2015 Operator not applicable to this operand type
+
+### a01_static_41
+@@ a01_static_41.dpr
+program a01_static_41;
+type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
+  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
+  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
+var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
+begin
+  I := A[0, 0];
+end.
+== a01_static_41.dpr(7) E2016 Array type required
+
+### a02_multi_13
+@@ a02_multi_13.dpr
+program a02_multi_13;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  C[1, 1, 1, 1] := 1;
+end.
+== a02_multi_13.dpr(6) E2016 Array type required
+
+### a02_multi_30
+@@ a02_multi_30.dpr
+program a02_multi_30;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  I := A[0, 0, 0];
+end.
+== a02_multi_30.dpr(6) E2016 Array type required

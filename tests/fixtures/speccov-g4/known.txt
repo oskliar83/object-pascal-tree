@@ -4,18 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### a01_static_41
-@@ a01_static_41.dpr
-program a01_static_41;
-type TA = array[0..2] of Integer; TB = array[1..3] of Integer; TC = array['a'..'c'] of Integer;
-  TE = (e1, e2, e3); TD = array[TE] of Integer; TBool = array[Boolean] of Integer; TByte = array[Byte] of Integer;
-  TSub = array[e1..e2] of Integer; TNeg = array[-2..2] of Integer; TC0 = array[Char] of Byte;
-var A: TA; B: TB; C: TC; D: TD; BB: TBool; BY: TByte; SU: TSub; N: TNeg; I: Integer; E: TE;
-begin
-  I := A[0, 0];
-end.
-=~ a01_static_41.dpr(7) E2016 Array type required
-
 ### a01c_decl_real
 @@ a01c_decl_real.dpr
 program a01c_decl_real;
@@ -50,17 +38,6 @@ begin
   C[1, 1] := 1;
 end.
 =~ a02_multi_11.dpr(6) E2010 Incompatible types: 'array[0..1] of Byte' and 'Integer'
-
-### a02_multi_13
-@@ a02_multi_13.dpr
-program a02_multi_13;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  C[1, 1, 1, 1] := 1;
-end.
-=~ a02_multi_13.dpr(6) E2016 Array type required
 
 ### a02_multi_16
 @@ a02_multi_16.dpr
@@ -105,17 +82,6 @@ begin
   I := A[0];
 end.
 =~ a02_multi_29.dpr(6) E2010 Incompatible types: 'Integer' and 'array[0..2] of Integer'
-
-### a02_multi_30
-@@ a02_multi_30.dpr
-program a02_multi_30;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  I := A[0, 0, 0];
-end.
-=~ a02_multi_30.dpr(6) E2016 Array type required
 
 ### a02_multi_32
 @@ a02_multi_32.dpr
@@ -630,15 +596,6 @@ begin
 end.
 =~ p03_nil_44.dpr(4) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
 
-### p03_nil_46
-@@ p03_nil_46.dpr
-program p03_nil_46;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := nil[0];
-end.
-=~ p03_nil_46.dpr(4) E2016 Array type required
-
 ### p04_new_dispose_24
 @@ p04_new_dispose_24.dpr
 program p04_new_dispose_24;
@@ -666,39 +623,6 @@ begin
   PM := TC.M;
 end.
 =~ p05_addr_09.dpr(12) E2010 Incompatible types: 'Procedure of object' and 'Procedure'
-
-### p07_files_40
-@@ p07_files_40.dpr
-program p07_files_40;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Write(FT, Ar);
-end.
-== p07_files_40.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_40.dpr(5) E2054 Illegal type in Write/Writeln statement
-
-### p07_files_41
-@@ p07_files_41.dpr
-program p07_files_41;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Write(FT, nil);
-end.
-== p07_files_41.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_41.dpr(5) E2054 Illegal type in Write/Writeln statement
-
-### p07_files_54
-@@ p07_files_54.dpr
-program p07_files_54;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Writeln(FI, 1);
-end.
-== p07_files_54.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_54.dpr(5) E2054 Illegal type in Write/Writeln statement
 
 ### p07_files_63
 @@ p07_files_63.dpr
@@ -732,28 +656,6 @@ begin
 end.
 == p07_files_128.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_128.dpr(5) E2034 Too many actual parameters
-
-### p07_files_138
-@@ p07_files_138.dpr
-program p07_files_138;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  if FI = FI then ;
-end.
-== p07_files_138.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_138.dpr(5) E2008 Incompatible types
-
-### p07_files_139
-@@ p07_files_139.dpr
-program p07_files_139;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  if FT = FT then ;
-end.
-== p07_files_139.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_139.dpr(5) E2008 Incompatible types
 
 ### p07_files_149
 @@ p07_files_149.dpr
@@ -1094,20 +996,6 @@ end.
 =~ r05e_method_errors.dpr(2) E2167 Abstract methods must be virtual or dynamic
 =~ r05e_method_errors.dpr(3) E2136 No definition for abstract method 'P' allowed
 =~ r05e_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
-
-### r05i_method_ok
-@@ r05i_method_ok.dpr
-program r05i_method_ok;
-type TR = record procedure P; overload; procedure P(I: Integer); overload; end;
-procedure TR.P; begin end;
-procedure TR.P(I: Integer); begin end;
-var R: TR;
-begin
-  R.P;
-  R.P(1);
-  R.P('a');
-end.
-=~ r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
 
 ### r05l_method_errors
 @@ r05l_method_errors.dpr
@@ -1715,26 +1603,6 @@ begin
 end.
 =~ s18_helpers_22.dpr(5) E2250 There is no overloaded version of 'Substring' that can be called with these arguments
 
-### s18_helpers_24
-@@ s18_helpers_24.dpr
-program s18_helpers_24;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  S := S.Replace('a');
-end.
-=~ s18_helpers_24.dpr(5) E2250 There is no overloaded version of 'Replace' that can be called with these arguments
-
-### s18_helpers_27
-@@ s18_helpers_27.dpr
-program s18_helpers_27;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  S := S.PadLeft('a');
-end.
-=~ s18_helpers_27.dpr(5) E2250 There is no overloaded version of 'PadLeft' that can be called with these arguments
-
 ### s18_helpers_28
 @@ s18_helpers_28.dpr
 program s18_helpers_28;
@@ -1754,16 +1622,6 @@ begin
   S := S.ToInteger;
 end.
 =~ s18_helpers_36.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
-
-### s18_helpers_41
-@@ s18_helpers_41.dpr
-program s18_helpers_41;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  B := S.EndsWith(1);
-end.
-=~ s18_helpers_41.dpr(5) E2250 There is no overloaded version of 'EndsWith' that can be called with these arguments
 
 ### s19_str_lit_07
 @@ s19_str_lit_07.dpr
@@ -1835,17 +1693,6 @@ end.
 == s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
 =~ s22_codepage_b.dpr(3) E2029 Type expected but 'BEGIN' found
 
-### s23_strcmp_misc_23
-@@ s23_strcmp_misc_23.dpr
-program s23_strcmp_misc_23;
-uses System.SysUtils;
-var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
-begin
-  I := Pos(1, S);
-end.
-=~ s23_strcmp_misc_23.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
-== s23_strcmp_misc_23.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-
 ### s23_strcmp_misc_32
 @@ s23_strcmp_misc_32.dpr
 program s23_strcmp_misc_32;
@@ -1888,26 +1735,6 @@ begin
 end.
 =~ s24_str_fn_31.dpr(5) E2034 Too many actual parameters
 !! s24_str_fn_31.dpr(5) E2029
-
-### s24_str_fn_37
-@@ s24_str_fn_37.dpr
-program s24_str_fn_37;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  S := StringOfChar(S, 3);
-end.
-=~ s24_str_fn_37.dpr(5) E2250 There is no overloaded version of 'StringOfChar' that can be called with these arguments
-
-### s24_str_fn_39
-@@ s24_str_fn_39.dpr
-program s24_str_fn_39;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  I := CompareStr(S, 1);
-end.
-=~ s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
 
 ### c_align_record_int rtl
 @@ c_align_record_int.dpr

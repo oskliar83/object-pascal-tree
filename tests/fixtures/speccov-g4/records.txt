@@ -6157,3 +6157,17 @@ begin
   A := A + 1;
 end.
 == r07s_ops_all_19.dpr(44) E2015 Operator not applicable to this operand type
+
+### r05i_method_ok
+@@ r05i_method_ok.dpr
+program r05i_method_ok;
+type TR = record procedure P; overload; procedure P(I: Integer); overload; end;
+procedure TR.P; begin end;
+procedure TR.P(I: Integer); begin end;
+var R: TR;
+begin
+  R.P;
+  R.P(1);
+  R.P('a');
+end.
+== r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments

@@ -605,6 +605,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := S[0];
 end.
+== s11_idx_01.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_02
 @@ s11_idx_02.dpr
@@ -613,6 +614,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   S[0] := 'a';
 end.
+== s11_idx_02.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_03
 @@ s11_idx_03.dpr
@@ -629,6 +631,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := AN[0];
 end.
+== s11_idx_04.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_05
 @@ s11_idx_05.dpr
@@ -637,6 +640,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := W[0];
 end.
+== s11_idx_05.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_06
 @@ s11_idx_06.dpr
@@ -746,6 +750,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := 'abc'[0];
 end.
+== s11_idx_21.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_22
 @@ s11_idx_22.dpr
@@ -4717,3 +4722,64 @@ begin
   Insert('a', 'b', 1);
 end.
 == s23_strcmp_misc_28.dpr(5) E2197 Constant object cannot be passed as var parameter
+
+### s18_helpers_24
+@@ s18_helpers_24.dpr
+program s18_helpers_24;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Replace('a');
+end.
+== s18_helpers_24.dpr(5) E2250 There is no overloaded version of 'Replace' that can be called with these arguments
+
+### s18_helpers_27
+@@ s18_helpers_27.dpr
+program s18_helpers_27;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.PadLeft('a');
+end.
+== s18_helpers_27.dpr(5) E2250 There is no overloaded version of 'PadLeft' that can be called with these arguments
+
+### s18_helpers_41
+@@ s18_helpers_41.dpr
+program s18_helpers_41;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  B := S.EndsWith(1);
+end.
+== s18_helpers_41.dpr(5) E2250 There is no overloaded version of 'EndsWith' that can be called with these arguments
+
+### s23_strcmp_misc_23
+@@ s23_strcmp_misc_23.dpr
+program s23_strcmp_misc_23;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  I := Pos(1, S);
+end.
+== s23_strcmp_misc_23.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
+== s23_strcmp_misc_23.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
+
+### s24_str_fn_37
+@@ s24_str_fn_37.dpr
+program s24_str_fn_37;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  S := StringOfChar(S, 3);
+end.
+== s24_str_fn_37.dpr(5) E2250 There is no overloaded version of 'StringOfChar' that can be called with these arguments
+
+### s24_str_fn_39
+@@ s24_str_fn_39.dpr
+program s24_str_fn_39;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  I := CompareStr(S, 1);
+end.
+== s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
