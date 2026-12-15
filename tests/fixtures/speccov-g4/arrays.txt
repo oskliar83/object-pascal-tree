@@ -4109,6 +4109,7 @@ begin
 end.
 == a08_var_init.dpr(5) E2029 ')' expected but ',' found
 == a08_var_init.dpr(4) E2072 Number of elements (2) differs from declaration (3)
+== a08_var_init.dpr(8) E2195 Cannot initialize local variables
 
 ### a03_dyn_56
 @@ a03_dyn_56.dpr

@@ -1284,8 +1284,10 @@ begin
     nkTypeDecl, nkClassType, nkRecordType, nkObjectType, nkHelperType,
     nkClassOf, nkArrayType, nkRoutine, nkMethodResolution, nkPropertyDecl,
     nkVarDecl, nkVarSec, nkConstSec, nkForStmt, nkUsesClause, nkInlineVar,
-    nkInlineConst, nkDirective:
+    nkInlineConst:
       Result := (AAux = NIL_NODE) or (AAux = 1);
+    nkDirective:
+      Result := (AAux = NIL_NODE) or (AAux = 1) or (AAux = 3);
   else
     Result := AAux = NIL_NODE;
   end;
@@ -2247,8 +2249,14 @@ var
       // Aux 1 marks a procedural type's first directive after its `;` (F29):
       // on no other directive, and on that one always - inside the type's
       // span a `;` right before a directive is the type's own.
+      // Aux 3 marks a hint directive a type declaration refuses (2.5.2):
+      // on a hint of an nkTypeDecl alone.
       nkDirective:
-        if (LParent = NIL_NODE) or (Kind(LParent) <> nkProcType) then
+        if (LAux = 3) and ((LParent = NIL_NODE) or
+           (Kind(LParent) <> nkTypeDecl)) then
+          AReport.Add(ccAux, ANode, Site(ANode),
+            'Directive has Aux 3 outside a type declaration')
+        else if (LParent = NIL_NODE) or (Kind(LParent) <> nkProcType) then
         begin
           if LAux = 1 then
             AReport.Add(ccAux, ANode, Site(ANode),

@@ -188,6 +188,9 @@ const
   SE2205_InterfaceTypeRequired = 'E2205 Interface type required';
   SE2474_RecordTypeRequired = 'E2474 Record type required';
   SE2017_PointerTypeRequired = 'E2017 Pointer type required';
+  // 7.2.1: a constant index 0 of a long string under 1-based strings.
+  SE2157_ElementZero =
+    'E2157 Element 0 inaccessible - use ''Length'' or ''SetLength''';
   // A nested routine as a plain procedural value (6.9).
   SE2094_LocalRoutineToProcVar =
     'E2094 Local procedure/function ''%s'' assigned to procedure variable';

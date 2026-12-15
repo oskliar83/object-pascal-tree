@@ -383,7 +383,7 @@ type
     function GuidNameAhead: Boolean;
     procedure AddEmptyAttr(AGroup: Integer);
     function ParseAttrGroups: Integer;
-    procedure ParseHintsOpt(ANode: Integer);
+    procedure ParseHintsOpt(ANode: Integer; ARefused: Boolean = False);
     function ParseTypeExpr: Integer;
     function SlotEndText(ASlot: TPasTypeSlot): string;
     procedure CheckNamedType(ASlot: TPasTypeSlot);
@@ -3004,7 +3004,7 @@ end;
 
 function TPasParser.ParseInlineVar(AConst: Boolean): Integer;
 var
-  LNamed: Boolean;
+  LNamed, LMulti: Boolean;
 begin
   // 3.1.3: statement-position var/const with optional type & initializer.
   if AConst then
@@ -3019,10 +3019,12 @@ begin
   if CurKind = tkLBracket then
     FB.Adopt(Result, ParseAttrGroups);
   LNamed := CurKind = tkIdentifier;
+  LMulti := False;
   if LNamed then
   begin
     FB.Adopt(Result, AddName);
     Next;
+    LMulti := CurKind = tkComma;
     // Inline vars may declare several names: var V, S: string; (10.3+). An
     // inline const takes one (`const A, B = 5` is E2029) - read alike, for
     // the recovery.
@@ -3085,6 +3087,16 @@ begin
     // The last child is the initializer (Aux 1): with one name and one child
     // after it, nothing else tells `var X: K` from `var X := K`.
     FB.SetAux(Result, 1);
+    // 3.1.3: one name alone takes a value - `var A, B := 1;` and `var A, B:
+    // Integer := 1;` are `E2196 Cannot initialize multiple variables` at
+    // the `:=`; the value is read on (what dcc's recovery says after it -
+    // an E2066 or E2014 where the value runs onto the next line - is not
+    // followed; dcc64 37.0, 2026-12-15).
+    if LMulti and not AConst and (CurKind = tkAssign) and not AtReported then
+    begin
+      ErrorAt(FPos, 'Cannot initialize multiple variables');
+      FDiags[FDiagCount - 1].Code := 'E2196';
+    end;
     Next;
     // `var A :=` with the initializer not yet typed and the next statement
     // on the following line: ParseFactor's fallback leaves that statement's
@@ -3722,7 +3734,7 @@ begin
   FB.SetLast(Result, FPos - 1);
 end;
 
-procedure TPasParser.ParseHintsOpt(ANode: Integer);
+procedure TPasParser.ParseHintsOpt(ANode: Integer; ARefused: Boolean);
 var
   LHint: Integer;
   LMessage, LDeprecated: Boolean;
@@ -3739,6 +3751,11 @@ begin
   while IsHintWord(FPos) do
   begin
     LHint := FB.AddNode(nkDirective, NIL_NODE, FPos);
+    // A hint the declaration refuses (its E2029 said) is read and kept for
+    // the highlighter, Aux 3: it marks nothing (no W1000 at a use; dcc64
+    // 37.0, 2026-12-15).
+    if ARefused then
+      FB.SetAux(LHint, 3);
     LMessage := IsWord('deprecated');
     if LMessage and LDeprecated then
       ErrorDirective('E1030', True);
@@ -6255,9 +6272,11 @@ function TPasParser.ParseRoutine(AClassMethod, AAllowBody: Boolean): Integer;
 var
   LSeg, LGen, LRes, LProbe, LNameVis, LSemi: Integer;
   LIsOperator, LPlain, LDotted, LNoResult, LNoBody, LIsProc: Boolean;
-  LDirStart, LIdx: Integer;
+  LDirStart, LIdx, LOpName: Integer;
   LExternal: Boolean;
 begin
+  LOpName := -1;
+  LRes := NIL_NODE;
   // 6.1: [class] procedure|function|constructor|destructor|operator
   Result := FB.AddNode(nkRoutine, NIL_NODE, FPos);
   LNoResult := CurKind = tkFunction;
@@ -6280,11 +6299,13 @@ begin
   // build the same two nkIdent children otherwise.
   if LIsOperator and IsKeyword(CurKind) then
   begin
+    LOpName := FPos;
     FB.Adopt(Result, AddName);
     Next;
   end
   else if (CurKind = tkIdentifier) and (PeekKind(1) <> tkEqual) then
   begin
+    LOpName := FPos;
     LSeg := AddName;
     Next;
     FB.Adopt(Result, LSeg);
@@ -6312,6 +6333,7 @@ begin
       if (CurKind = tkIdentifier) or (LIsOperator and IsKeyword(CurKind))
       then
       begin
+        LOpName := FPos;
         FB.Adopt(Result, AddName);
         Next;
         LGen := ParseGenericParamsOpt;
@@ -6378,6 +6400,13 @@ begin
     if LIsProc then
       ReportProcResult;
     Next;
+    // 9.4.1: the lifecycle operators are procedures - `class operator
+    // Initialize(..): Integer` is E2025 at the result type's first token,
+    // in the declaration and the implementation (dcc64 37.0, 2026-12-15).
+    if LIsOperator and (LOpName >= 0) and (IsWordAt(LOpName, 'Initialize') or
+       IsWordAt(LOpName, 'Finalize') or IsWordAt(LOpName, 'Assign')) and
+       not AtReported then
+      ReportProcResult;
     FTypeSlot := tsResult;
     LRes := ParseTypeExpr;
     FB.Adopt(Result, LRes);
@@ -6417,6 +6446,18 @@ begin
   // 2026-12-02).
   if LNoResult and not LDotted and ((LNoBody and not LExternal) or
      not AAllowBody or (FMemberBody > 0)) then
+  begin
+    ErrorAt(LSemi, 'Function needs result type');
+    FDiags[FDiagCount - 1].Code := 'E2023';
+  end
+  // 9.3: every other operator is a function - `class operator Add(A, B:
+  // TR);` is E2023 at its `;`, the implementation's heading too (dcc64
+  // 37.0, 2026-12-15). Not a heading with no parameter list, which may
+  // complete a declaration.
+  else if LIsOperator and (LRes = NIL_NODE) and (LOpName >= 0) and
+     (VisKind(LOpName + 1) = tkLParen) and
+     not (IsWordAt(LOpName, 'Initialize') or IsWordAt(LOpName, 'Finalize') or
+     IsWordAt(LOpName, 'Assign')) and (VisKind(LSemi) = tkSemicolon) then
   begin
     ErrorAt(LSemi, 'Function needs result type');
     FDiags[FDiagCount - 1].Code := 'E2023';
@@ -6852,7 +6893,7 @@ end;
 function TPasParser.ParseTypeSection(AHeadless: Boolean): Integer;
 var
   LDecl, LGen, LAttrs, LTypeOf: Integer;
-  LHasEq: Boolean;
+  LHasEq, LRefused: Boolean;
 begin
   // 2.x: type name<...> = [type] TypeExpr | type of TypeRef; ...
   Result := FB.AddNode(nkTypeSec, NIL_NODE, FPos);
@@ -6968,12 +7009,14 @@ begin
     // no hint: `P = ^Integer deprecated;` is `E2029 ';' expected but
     // identifier 'deprecated' found` at the hint (`var P: ^Integer
     // deprecated;`, `S = set of Byte deprecated;` compile; dcc64 37.0,
-    // 2026-12-02). The hints are read on.
-    if IsHintWord(FPos) and ((FB.AuxOf(LDecl) = 1) or
+    // 2026-12-02). The hints are read on, and apply to nothing: a use of
+    // the type is no W1000 (dcc64 37.0, 2026-12-15).
+    LRefused := IsHintWord(FPos) and ((FB.AuxOf(LDecl) = 1) or
        ((FB.LastChild(LDecl) <> NIL_NODE) and (FB.Kind(FB.LastChild(LDecl))
-       in [nkPointerType, nkArrayType, nkClassOf]))) then
+       in [nkPointerType, nkArrayType, nkClassOf])));
+    if LRefused then
       ErrorFound('";"');
-    ParseHintsOpt(LDecl);
+    ParseHintsOpt(LDecl, LRefused);
     FB.SetLast(LDecl, FPos - 1);
     FB.Adopt(Result, LDecl);
     if not ExpectDeclEnd then
@@ -7083,7 +7126,8 @@ function TPasParser.ParseVarSection(AClassVar: Boolean;
   AInStruct: Boolean): Integer;
 var
   LDecl, LAttrs, LInit, LAfter: Integer;
-  LHasColon: Boolean;
+  LHasColon, LMulti: Boolean;
+  LSaidAt, LMark, LKeep, LDiag: Integer;
 begin
   // 3.1: var/threadvar entries; also used for class var sections and for a
   // `var` section in a record or class body (AInStruct). Those two declare
@@ -7131,6 +7175,7 @@ begin
       FB.Adopt(LDecl, LAttrs);
     FB.Adopt(LDecl, AddName);
     Next;
+    LMulti := CurKind = tkComma;
     ParseMoreNames(LDecl, False, 'name expected');
     // Recovery, see AtDeclHead.
     LHasColon := Expect(tkColon, '":"');
@@ -7205,7 +7250,42 @@ begin
       if AClassVar or AInStruct then
         ErrorFound('";"');
       Next;
+      // 3.1.2: a routine's local takes no initializer (`E2195 Cannot
+      // initialize local variables`, several names too), a global one name
+      // alone (`E2196 Cannot initialize multiple variables`) - said at the
+      // value's first token, the value read on (dcc64 37.0, 2026-12-15).
+      LSaidAt := -1;
+      if not (AClassVar or AInStruct) and not AtReported then
+      begin
+        LSaidAt := FPos;
+        if FRoutineDecls > 0 then
+        begin
+          ErrorAt(FPos, 'Cannot initialize local variables');
+          FDiags[FDiagCount - 1].Code := 'E2195';
+        end
+        else if LMulti then
+        begin
+          ErrorAt(FPos, 'Cannot initialize multiple variables');
+          FDiags[FDiagCount - 1].Code := 'E2196';
+        end
+        else
+          LSaidAt := -1;
+      end;
+      LMark := FDiagCount;
       LInit := ParseConstInitializer(True);
+      // The one row there: no value at all (`var V: Integer =` then
+      // `begin`) is dcc's E2195 alone, not an `expression expected` too.
+      if LSaidAt >= 0 then
+      begin
+        LKeep := LMark;
+        for LDiag := LMark to FDiagCount - 1 do
+          if FDiags[LDiag].VisIndex <> LSaidAt then
+          begin
+            FDiags[LKeep] := FDiags[LDiag];
+            Inc(LKeep);
+          end;
+        FDiagCount := LKeep;
+      end;
       LAfter := FPos;
       FB.Adopt(LDecl, LInit);
     end;

@@ -4212,7 +4212,9 @@ var
     LChild := Tree.Nodes[ANode].FirstChild;
     while LChild <> NIL_NODE do
     begin
-      if Tree.Nodes[LChild].Kind = nkDirective then
+      // Aux 3: a hint the declaration refused (E2029) - it marks nothing.
+      if (Tree.Nodes[LChild].Kind = nkDirective) and
+         (Tree.Nodes[LChild].Aux <> 3) then
       begin
         if Tree.NodeTextEquals(LChild, 'deprecated') then
         begin

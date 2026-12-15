@@ -13605,3 +13605,164 @@ begin
   var T2: T;
 end.
 == M.dpr(4) E2622 Type identifier expected
+
+### c2_set_of_class rtl
+@@ M.dpr
+program M;
+var S: set of TObject;
+begin
+end.
+== M.dpr(2) E2001 Ordinal type required
+
+### c2_alias_hint_distinct rtl
+@@ M.dpr
+program M;
+type TD = type Integer deprecated;
+var S: TD;
+begin
+  S := 1;
+end.
+== M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
+
+### c3_var_init_multi_names rtl
+@@ M.dpr
+program M;
+var A, B: Integer = 5;
+begin
+end.
+== M.dpr(2) E2196 Cannot initialize multiple variables
+
+### c3_var_init_local rtl
+@@ M.dpr
+program M;
+procedure P;
+var X: Integer = 5;
+begin
+  Writeln(X);
+end;
+begin
+  P;
+end.
+== M.dpr(3) E2195 Cannot initialize local variables
+
+### c3_inline_as_single_stmt_else rtl
+@@ M.dpr
+program M;
+begin
+  if True then Writeln(1) else var X := 1;
+end.
+== M.dpr(4) H2164 Variable 'X' is declared but never used in 'M'
+
+### c3_inline_multi_names_init rtl
+@@ M.dpr
+program M;
+begin
+  var A, B := 1;
+end.
+== M.dpr(3) E2196 Cannot initialize multiple variables
+
+### c3_inline_multi_names_typed_init rtl
+@@ M.dpr
+program M;
+begin
+  var A, B: Integer := 1;
+end.
+== M.dpr(3) E2196 Cannot initialize multiple variables
+
+### c3_scope_unit_qualified_name rtl
+@@ M.dpr
+program M;
+var Integer: Integer;
+begin
+end.
+== M.dpr(2) E2007 Constant or type identifier expected
+
+### c3_scope_type_used_as_var_decl_in_proc rtl
+@@ M.dpr
+program M;
+type T = Integer;
+procedure P;
+var T: T;
+begin
+end;
+begin
+end.
+== M.dpr(4) E2007 Constant or type identifier expected
+
+### c4_str_index_literal rtl
+@@ M.dpr
+program M;
+var C: Char;
+begin
+  C := 'abc'[1];
+  C := 'abc'[4];
+  C := 'abc'[0];
+end.
+== M.dpr(6) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+
+### c4_str_index_const rtl
+@@ M.dpr
+program M;
+const S = 'abc';
+var C: Char;
+begin
+  C := S[1]; C := S[4]; C := S[0];
+end.
+== M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+
+### c4_ptr_deref_proc rtl
+@@ M.dpr
+program M;
+procedure Pr; begin end;
+var Q: procedure;
+begin
+  Q^;
+end.
+== M.dpr(5) E2017 Pointer type required
+
+### c4_cast_class_to_iface rtl
+@@ M.dpr
+program M;
+type I = interface end; C = class(TInterfacedObject, I) end;
+var X: I; O: C;
+begin
+  X := I(O); O := C(X); X := O as I; O := X as C;
+end.
+== M.dpr(5) H2077 Value assigned to 'O' never used
+== M.dpr(5) W1036 Variable 'O' might not have been initialized
+
+### c4_write_str_noncolon rtl
+@@ M.dpr
+program M;
+var S: string; I: Integer; D: Double;
+begin
+  Str(I:5:2, S);
+  Str(S, S);
+end.
+== M.dpr(4) E2034 Too many actual parameters
+
+### c4_write_str_pchar rtl
+@@ M.dpr
+program M;
+var P: PChar; I: Integer;
+begin
+  Str(I, P);
+end.
+== M.dpr(4) E2064 Left side cannot be assigned to
+== M.dpr(4) W1057 Implicit string cast from 'ShortString' to 'string'
+
+### c4_intr_abs_result rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; W: Word;
+begin
+  B := Abs(I);
+  I := Abs(B);
+  I := Abs(W);
+  W := Abs(W);
+end.
+== M.dpr(4) H2077 Value assigned to 'B' never used
+== M.dpr(5) H2077 Value assigned to 'I' never used
+== M.dpr(6) H2077 Value assigned to 'I' never used
+== M.dpr(6) W1036 Variable 'W' might not have been initialized
+== M.dpr(7) H2077 Value assigned to 'W' never used

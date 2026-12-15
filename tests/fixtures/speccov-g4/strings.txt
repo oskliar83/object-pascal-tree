@@ -605,6 +605,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := S[0];
 end.
+== s11_idx_01.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_02
 @@ s11_idx_02.dpr
@@ -613,6 +614,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   S[0] := 'a';
 end.
+== s11_idx_02.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_03
 @@ s11_idx_03.dpr
@@ -629,6 +631,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := AN[0];
 end.
+== s11_idx_04.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_05
 @@ s11_idx_05.dpr
@@ -637,6 +640,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := W[0];
 end.
+== s11_idx_05.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_06
 @@ s11_idx_06.dpr
@@ -746,6 +750,7 @@ var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiCh
 begin
   C := 'abc'[0];
 end.
+== s11_idx_21.dpr(4) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### s11_idx_22
 @@ s11_idx_22.dpr
@@ -4677,3 +4682,59 @@ begin
   I := Integer.Foo;
 end.
 == s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required
+
+### s24_str_fn_30
+@@ s24_str_fn_30.dpr
+program s24_str_fn_30;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(I:5:2, S);
+end.
+== s24_str_fn_30.dpr(5) E2034 Too many actual parameters
+
+### s11_idx_zero_based
+@@ s11_idx_zero_based.dpr
+program s11_idx_zero_based;
+{$ZEROBASEDSTRINGS ON}
+const
+  K = 0;
+var
+  S: string; C: Char;
+begin
+  S := 'ab';
+  C := S[0];
+  C := S[K];
+  Writeln(C);
+end.
+
+### s14_conv_all_26 -W+IMPLICIT_STRING_CAST -W+IMPLICIT_STRING_CAST_LOSS -W+EXPLICIT_STRING_CAST -W+EXPLICIT_STRING_CAST_LOSS
+@@ s14_conv_all_26.dpr
+program s14_conv_all_26;
+type T1252 = type AnsiString(1252);
+var S: string; AN: AnsiString; WS: WideString; U8: UTF8String; RB: RawByteString; SS: ShortString;
+  C: Char; AC: AnsiChar; A1252: T1252;
+begin
+  A1252 := AN;
+end.
+
+### s21_codepage_03
+@@ s21_codepage_03.dpr
+program s21_codepage_03;
+type T1252 = type AnsiString(1252); T65001 = type AnsiString(65001);
+var A: T1252; B: T65001; S: AnsiString(437); C: AnsiString(99999999); D: AnsiString(-1);
+begin
+  A := S;
+end.
+== s21_codepage_03.dpr(3) E2029 ';' expected but '(' found
+
+### s23_strcmp_misc_32
+@@ s23_strcmp_misc_32.dpr
+program s23_strcmp_misc_32;
+uses System.SysUtils;
+var S: string; AN: AnsiString; W: WideString; SS: ShortString; P: PChar; B: Boolean; I: Integer;
+begin
+  I := Pos(C, S);
+end.
+== s23_strcmp_misc_32.dpr(5) E2003 Undeclared identifier: 'C'
+=? s23_strcmp_misc_32.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'

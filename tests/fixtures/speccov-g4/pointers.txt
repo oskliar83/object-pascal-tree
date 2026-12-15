@@ -3792,6 +3792,7 @@ const K = 5;
 begin
   P := @S[0];
 end.
+== p05_addr_29.dpr(12) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### p05_addr_30
 @@ p05_addr_30.dpr
@@ -7874,3 +7875,35 @@ begin
   Po := AllocMem;
 end.
 == p01_typed_86.dpr(5) E2035 Not enough actual parameters
+
+### p02_untyped_22
+@@ p02_untyped_22.dpr
+program p02_untyped_22;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  P := @F^;
+end.
+== p02_untyped_22.dpr(2) E2004 Identifier redeclared: 'Pr'
+== p02_untyped_22.dpr(5) E2017 Pointer type required
+
+### p04_new_dispose_24
+@@ p04_new_dispose_24.dpr
+program p04_new_dispose_24;
+type TR = record X: Integer; S: string; end; PR = ^TR; TC = class end;
+  TV = record case Integer of 0: (A: Integer); 1: (B: Byte); end; PV = ^TV;
+var P: PR; PV1: PV; PI: PInteger; PS: PString; C: TC; PC: ^TC; Ar: ^TArray<Integer>; Po: Pointer; PP: ^PR;
+begin
+  New(P, P);
+end.
+== p04_new_dispose_24.dpr(6) E2601 Procedure NEW needs constructor identifier of 'TR', but undeclared identifier 'P' found
+
+### p01b_ptr_math_35
+@@ p01b_ptr_math_35.dpr
+program p01b_ptr_math_35;
+type PI = ^Integer; PW = ^Word;
+var P, Q: PI; W: PW; PB, QB: PByte; PC: PChar; PA: PAnsiChar; U, V: Pointer; I: Integer; L: Int64; B: Boolean; C: Char;
+begin
+  I := PA - PA;
+end.
+=? p01b_ptr_math_35.dpr(5) W1036 Variable 'PA' might not have been initialized

@@ -541,6 +541,9 @@ type
     // Every live directive that changed the option state, processing order -
     // see TPasOptionRef. Retained across DemoteText too.
     OptionRefs: TArray<TPasOptionRef>;
+    // A live {$ZEROBASEDSTRINGS ON} anywhere in the unit: the switch names no
+    // letter, so it leaves no TPasOptionRef (7.2.1's E2157 is judged by it).
+    ZeroBasedSeen: Boolean;
     // The hints / warnings state the unit started in (the project's) and
     // every live directive that changed it - see TPasWarnRef; read through
     // WarnAt / MessageAt. Empty for a unit with no such directive.
@@ -771,6 +774,7 @@ type
     FIfNameRefs: TList<TPasIfNameRef>;
     FSwitchStack: TStack<TPasOptState>;
     FOptionRefs: TList<TPasOptionRef>;
+    FZeroBasedSeen: Boolean;
     FWarnRefs: TList<TPasWarnRef>;
     FMessages: TList<TPasMessageRef>;
     FRejects: TList<TPasRejectRef>;
@@ -2064,6 +2068,7 @@ begin
   FIncludeRefs.Clear;
   FIfNameRefs.Clear;
   FOptionRefs.Clear;
+  FZeroBasedSeen := False;
   FWarnRefs.Clear;
   FMessages.Clear;
   FRejects.Clear;
@@ -2149,6 +2154,7 @@ begin
   Result.IncludeRefs := FIncludeRefs.ToArray;
   Result.IfNameRefs := FIfNameRefs.ToArray;
   Result.OptionRefs := FOptionRefs.ToArray;
+  Result.ZeroBasedSeen := FZeroBasedSeen;
   Result.WarnStart := FStartState.Warn;
   if FWarnRefs.Count > 0 then
     Result.WarnRefs := FWarnRefs.ToArray
@@ -3827,6 +3833,7 @@ begin
     if not TryOnOff(AArg, LOn) then
       Exit;
     FOpt.ZeroBasedStrings := LOn;
+    FZeroBasedSeen := FZeroBasedSeen or LOn;
   end
   else if AKind = lsScopedEnums then
   begin

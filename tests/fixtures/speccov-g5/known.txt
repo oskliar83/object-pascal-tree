@@ -221,20 +221,6 @@ end.
 == p.dpr(7) E2169 Field definition not allowed after methods or properties
 == p.dpr(8) E2029 Type expected but 'END' found
 
-### c11_obj_new_record_ptr
-@@ p.dpr
-program prg;
-type
-  PR = ^TRec;
-  TRec = record
-    A: Integer;
-  end;
-var P: PR;
-begin
-  New(P, Init);
-end.
-=~ p.dpr(9) E2601 Procedure NEW needs constructor identifier of 'TRec', but undeclared identifier 'Init' found
-
 ### c11_obj_interface_list
 @@ p.dpr
 program prg;
