@@ -4683,6 +4683,38 @@ begin
 end.
 == s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required
 
+### s08_short_cast
+@@ s08_short_cast.dpr
+program s08_short_cast;
+var S: string;
+begin
+  S := string[10](S);
+end.
+== s08_short_cast.dpr(4) E2029 '(' expected but '[' found
+
+### s18_helpers_17
+@@ s18_helpers_17.dpr
+program s18_helpers_17;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  I := C.ToString.Length;
+end.
+== s18_helpers_17.dpr(5) E2018 Record, object or class type required
+=? s18_helpers_17.dpr(5) E2029 '(' expected but ';' found
+; dcc's recovery after the E2018 of the same statement
+
+### s22_codepage_b
+@@ s22_codepage_b.dpr
+program s22_codepage_b;
+var E: AnsiString(X);
+begin
+end.
+== s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
+=? s22_codepage_b.dpr(3) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the ';' expected of line 2
+
+
 ### s23_strcmp_misc_14
 @@ s23_strcmp_misc_14.dpr
 program s23_strcmp_misc_14;

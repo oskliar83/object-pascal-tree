@@ -377,8 +377,10 @@ const
      ExpectDiags: 0),
     (Section: '9.2.1'; Name: 'record-helper-ancestor';
      Source: 'type TH2 = record helper(TH) for TR procedure Q; end;';
-     Expected: 'TypeSec(TypeDecl(Ident''TH2'' HelperType#record(Ident''TH'' Ident''TR'' Routine''procedure''(Ident''Q''#name))))';
-     ExpectDiags: 0),
+     // A record helper has no ancestor: `helper` is a field (15.3.1; dcc64
+     // 37.0, 2026-12-15: E2029 ',' or ':' expected but '(' found).
+     Expected: 'TypeSec(TypeDecl(Ident''TH2'' RecordType(VarDecl(Ident''helper''#name EnumType(EnumValue(Ident''TH''))) VarDecl(Ident''TR''#name) Routine''procedure''(Ident''Q''#name))))';
+     ExpectDiags: 3),
     (Section: '9.3.1'; Name: 'class-operator-binary';
      Source: 'type TR = record class operator Add(const A, B: TR): TR; end;';
      Expected: 'TypeSec(TypeDecl(Ident''TR'' RecordType(Routine''operator''#class(Ident''Add''#name Params(Param#const(Ident''A''#name Ident''B''#name Ident''TR'')) Ident''TR''))))';

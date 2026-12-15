@@ -1,3 +1,4 @@
+
 ### c626_open_array_basic -H-
 @@ c626_open_array_basic.dpr
 program c626_open_array_basic;
@@ -685,6 +686,29 @@ type TC = class constructor Create; inline; end;
 constructor TC.Create; begin end;
 begin end.
 == c64_inline_ctor.dpr(2) E2442 Inline directive not allowed in constructor or destructor
+
+### c65_unknown_conv -H-
+@@ c65_unknown_conv.dpr
+program c65_unknown_conv;
+procedure P; fastcall; begin end;
+begin end.
+== c65_unknown_conv.dpr(2) E2070 Unknown directive: 'fastcall'
+
+### c67_external_repeat_name -H-
+@@ c67_external_repeat_name.dpr
+program c67_external_repeat_name;
+procedure X; external 'a.dll' name 'Q' name 'R';
+begin end.
+== c67_external_repeat_name.dpr(2) E1030 Invalid compiler directive: 'EXTERNAL'
+
+### c67_external_repeat_index -H-
+@@ c67_external_repeat_index.dpr
+program c67_external_repeat_index;
+procedure X; external 'a.dll' index 1 index 2;
+begin end.
+== c67_external_repeat_index.dpr(2) E1030 Invalid compiler directive: 'EXTERNAL'
+== c67_external_repeat_index.dpr(2) W1002 Symbol 'INDEX' is specific to a platform
+
 
 ### c66_nil_compare -H-
 @@ c66_nil_compare.dpr

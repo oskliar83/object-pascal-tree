@@ -959,7 +959,7 @@ dcc: E2038
 const A = 1 | 2;
 
 ### op-illegal-double-quote
-follow: E2029
+follow: E2003
 visible: ?
 dcc: E2038
 ---

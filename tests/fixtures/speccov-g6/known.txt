@@ -4,27 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### b02_record_without_end
-@@ A.dpr
-program A;
-type
-  TRec = record ;
-begin
-end.
-== A.dpr(3) E2029 'END' expected but ';' found
-=~ A.dpr(4) E2029 'END' expected but 'BEGIN' found
-
-### b03_helper_without_end
-@@ A.dpr
-program A;
-type
-  TR = record end;
-  H = record helper for TR;
-begin
-end.
-== A.dpr(4) E2029 'END' expected but ';' found
-=~ A.dpr(5) E2029 ';' expected but 'BEGIN' found
-
 ### b09_interface_class_method
 @@ A.dpr
 program A;

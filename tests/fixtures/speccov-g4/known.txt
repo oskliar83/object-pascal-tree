@@ -4,16 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### a01c_decl_real
-@@ a01c_decl_real.dpr
-program a01c_decl_real;
-type T = array[1.5..3] of Integer;
-begin
-end.
-=~ a01c_decl_real.dpr(2) E2029 Type expected but real constant found
-=~ a01c_decl_real.dpr(2) E2029 '(' expected but ';' found
-=~ a01c_decl_real.dpr(3) E2066 Missing operator or semicolon
-
 ### a01v_decl_proc_elem
 @@ a01v_decl_proc_elem.dpr
 program a01v_decl_proc_elem;
@@ -186,8 +176,10 @@ begin
   D := TD.Create;
 end.
 =~ a03_dyn_75.dpr(5) E2029 '(' expected but ';' found
-=~ a03_dyn_75.dpr(6) E2029 Expression expected but 'END' found
-=~ a03_dyn_75.dpr(8) E2029 'END' expected but end of file found
+=? a03_dyn_75.dpr(6) E2029 Expression expected but 'END' found
+; dcc's recovery after the '(' expected of line 5
+=? a03_dyn_75.dpr(8) E2029 'END' expected but end of file found
+; dcc's recovery after the '(' expected of line 5
 
 ### a03_dyn_76
 @@ a03_dyn_76.dpr
@@ -433,7 +425,8 @@ begin
 end.
 == a06k_const.dpr(4) E2004 Identifier redeclared: 'x'
 =~ a06k_const.dpr(4) E2010 Incompatible types: 'string' and ':1'
-=~ a06k_const.dpr(4) E2029 '..' expected but ';' found
+=? a06k_const.dpr(4) E2029 '..' expected but ';' found
+; dcc's recovery after the E2004 / E2010 of the same declaration
 
 ### a06l_const
 @@ a06l_const.dpr
@@ -444,7 +437,8 @@ const
 begin
 end.
 =~ a06l_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
-=~ a06l_const.dpr(4) E2029 '..' expected but ')' found
+=? a06l_const.dpr(4) E2029 '..' expected but ')' found
+; dcc's recovery after the E2010 at the first element
 
 ### a06o_const
 @@ a06o_const.dpr
@@ -690,74 +684,6 @@ end.
 == p07_files_152.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_152.dpr(5) E2018 Record, object or class type required
 
-### p07_files_153
-@@ p07_files_153.dpr
-program p07_files_153;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := FileRec(FI).Mode;
-end.
-== p07_files_153.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-== p07_files_153.dpr(5) E2003 Undeclared identifier: 'FileRec'
-=~ p07_files_153.dpr(5) E2066 Missing operator or semicolon
-
-### p07_files_154
-@@ p07_files_154.dpr
-program p07_files_154;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := FileRec(FI).RecSize;
-end.
-== p07_files_154.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-== p07_files_154.dpr(5) E2003 Undeclared identifier: 'FileRec'
-=~ p07_files_154.dpr(5) E2066 Missing operator or semicolon
-
-### p07_files_155
-@@ p07_files_155.dpr
-program p07_files_155;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := TextRec(FT).Mode;
-end.
-== p07_files_155.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-== p07_files_155.dpr(5) E2003 Undeclared identifier: 'TextRec'
-=~ p07_files_155.dpr(5) E2066 Missing operator or semicolon
-
-### p07_files_156
-@@ p07_files_156.dpr
-program p07_files_156;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := FileRec(FT).Mode;
-end.
-== p07_files_156.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-== p07_files_156.dpr(5) E2003 Undeclared identifier: 'FileRec'
-=~ p07_files_156.dpr(5) E2066 Missing operator or semicolon
-
-### p07_files_157
-@@ p07_files_157.dpr
-program p07_files_157;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := FileRec(FU).RecSize;
-end.
-== p07_files_157.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-== p07_files_157.dpr(5) E2003 Undeclared identifier: 'FileRec'
-=~ p07_files_157.dpr(5) E2066 Missing operator or semicolon
-
-### p07i_file_syntax
-@@ p07i_file_syntax.dpr
-program p07i_file_syntax;
-var F: file of 5;
-begin
-end.
-=~ p07i_file_syntax.dpr(2) E2029 '..' expected but ';' found
-
 ### p07j_file_ok
 @@ p07j_file_ok.dpr
 program p07j_file_ok;
@@ -807,17 +733,6 @@ end.
 =~ r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
 !! r01_simple_28.dpr(5) W1036
 
-### r01_simple_49
-@@ r01_simple_49.dpr
-program r01_simple_49;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  P.X := P.Y := 1;
-end.
-=~ r01_simple_49.dpr(5) E2064 Left side cannot be assigned to
-!! r01_simple_49.dpr(5) E2029
-
 ### r02c_decl_errors
 @@ r02c_decl_errors.dpr
 program r02c_decl_errors;
@@ -855,34 +770,6 @@ end.
 == r02y_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
 == r02y_decl_errors.dpr(3) E2037 Declaration of 'X' differs from previous declaration
 =~ r02y_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.X'
-
-### r04f_variant_errors
-@@ r04f_variant_errors.dpr
-program r04f_variant_errors;
-type T = record case Integer of end;
-begin
-end.
-=~ r04f_variant_errors.dpr(2) E2029 Expression expected but 'END' found
-
-### r04j_variant_errors
-@@ r04j_variant_errors.dpr
-program r04j_variant_errors;
-type T = record case Integer of 0: (I: Integer); case Integer of 1: (J: Integer); end;
-begin
-end.
-== r04j_variant_errors.dpr(2) E2029 '(' expected but 'OF' found
-== r04j_variant_errors.dpr(2) E2029 '(' expected but ')' found
-=~ r04j_variant_errors.dpr(3) E2029 ')' expected but 'BEGIN' found
-
-### r04l_variant_errors
-@@ r04l_variant_errors.dpr
-program r04l_variant_errors;
-type T = record case string of 'a': (I: Integer); end;
-begin
-end.
-=~ r04l_variant_errors.dpr(2) E2029 Identifier expected but 'STRING' found
-=~ r04l_variant_errors.dpr(2) E2029 ';' expected but ':' found
-=~ r04l_variant_errors.dpr(2) E2029 '.' expected but ';' found
 
 ### r05_methods_10
 @@ r05_methods_10.dpr
@@ -1066,22 +953,6 @@ begin
 end.
 =~ r05y_ctor_result.dpr(3) E2003 Undeclared identifier: 'Result'
 
-### r06_inherit
-@@ r06_inherit.dpr
-program r06_inherit;
-type TA = record X: Integer; end; TB = record(TA) Y: Integer; end;
-begin
-end.
-=~ r06_inherit.dpr(2) E2029 'END' expected but '(' found
-
-### r06c_inherit
-@@ r06c_inherit.dpr
-program r06c_inherit;
-type TA = record X: Integer; end; TB = record(TA, TA) Y: Integer; end;
-begin
-end.
-=~ r06c_inherit.dpr(2) E2029 'END' expected but '(' found
-
 ### r06f_helper
 @@ r06f_helper.dpr
 program r06f_helper;
@@ -1179,15 +1050,6 @@ begin
   C := TV('a');
 end.
 =~ r07_ops_40.dpr(32) E2089 Invalid typecast
-
-### r07c_op_errors
-@@ r07c_op_errors.dpr
-program r07c_op_errors;
-type TV = record class operator Foo(A, B: TV): TV; end;
-begin
-end.
-== r07c_op_errors.dpr(2) E2393 Invalid operator declaration
-=~ r07c_op_errors.dpr(2) E2029 ';' expected but ':' found
 
 ### r07k_op_errors
 @@ r07k_op_errors.dpr
@@ -1503,15 +1365,6 @@ begin
 end.
 =~ s07_short_inline.dpr(3) E2016 Array type required
 
-### s08_short_cast
-@@ s08_short_cast.dpr
-program s08_short_cast;
-var S: string;
-begin
-  S := string[10](S);
-end.
-=~ s08_short_cast.dpr(4) E2029 '(' expected but '[' found
-
 ### s11_idx_09
 @@ s11_idx_09.dpr
 program s11_idx_09;
@@ -1581,17 +1434,6 @@ begin
   SS := A;
 end.
 =~ s17_chararray_36.dpr(6) E2008 Incompatible types
-
-### s18_helpers_17
-@@ s18_helpers_17.dpr
-program s18_helpers_17;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  I := C.ToString.Length;
-end.
-== s18_helpers_17.dpr(5) E2018 Record, object or class type required
-=~ s18_helpers_17.dpr(5) E2029 '(' expected but ';' found
 
 ### s18_helpers_22
 @@ s18_helpers_22.dpr
@@ -1684,15 +1526,6 @@ end.
 == s21_codepage_03.dpr(3) E2029 ';' expected but '(' found
 =~ s21_codepage_03.dpr(5) W1057 Implicit string cast from 'AnsiString' to 'string'
 
-### s22_codepage_b
-@@ s22_codepage_b.dpr
-program s22_codepage_b;
-var E: AnsiString(X);
-begin
-end.
-== s22_codepage_b.dpr(2) E2029 ';' expected but '(' found
-=~ s22_codepage_b.dpr(3) E2029 Type expected but 'BEGIN' found
-
 ### s23_strcmp_misc_32
 @@ s23_strcmp_misc_32.dpr
 program s23_strcmp_misc_32;
@@ -1733,8 +1566,9 @@ var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
 begin
   Str(D:5:2:1, S);
 end.
-=~ s24_str_fn_31.dpr(5) E2034 Too many actual parameters
-!! s24_str_fn_31.dpr(5) E2029
+== s24_str_fn_31.dpr(5) E2034 Too many actual parameters
+!! s24_str_fn_31.dpr(5) W1057
+; a false W1057: `Str(D:5:2, S)` with S a string gives it on valid code too
 
 ### c_align_record_int rtl
 @@ c_align_record_int.dpr

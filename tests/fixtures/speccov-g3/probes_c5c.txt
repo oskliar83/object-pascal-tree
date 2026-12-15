@@ -3049,3 +3049,30 @@ begin
 end;
 begin end.
 == c565_halt_string.dpr(20) E2008 Incompatible types
+
+### c532_no_end -H- first
+@@ c532_no_end.dpr
+program c532_no_end;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q;
+begin
+  case I of 1: ;
+end;
+begin end.
+== c532_no_end.dpr(22) E2018 Record, object or class type required
+

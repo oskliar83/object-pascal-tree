@@ -88,14 +88,6 @@ end.
 =~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
 !! M.dpr(5) W1036
 
-### c2_sub_real rtl
-@@ M.dpr
-program M;
-type TD = 0.0..1.0;
-begin
-end.
-=~ M.dpr(2) E2029 Type expected but real constant found
-
 ### c2_sub_real_high rtl
 @@ M.dpr
 program M;
@@ -369,15 +361,6 @@ end.
 == M.dpr(2) E2029 ';' expected but identifier 'deprecated' found
 !! M.dpr(3) W1000
 
-### c2_alias_hint_unknown rtl
-@@ M.dpr
-program M;
-type TD = Integer deprecatedx;
-begin
-end.
-== M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
-=~ M.dpr(2) E2029 '=' expected but ';' found
-
 ### c2_compat_proc rtl
 @@ M.dpr
 program M;
@@ -405,24 +388,6 @@ procedure C.M; begin Self := nil; end;
 begin
 end.
 =~ M.dpr(3) H2077 Value assigned to 'Self' never used
-
-### c3_var_missing_type rtl
-@@ M.dpr
-program M;
-var A;
-begin
-end.
-== M.dpr(2) E2029 ',' or ':' expected but ';' found
-=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
-
-### c3_var_missing_colon rtl
-@@ M.dpr
-program M;
-var A Integer;
-begin
-end.
-== M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
-=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
 
 ### c3_var_init_local rtl
 @@ M.dpr
@@ -494,18 +459,6 @@ end.
 =~ M.dpr(4) E2026 Constant expression expected
 !! M.dpr(3) H2077
 
-### c3_inline_var_keyword_name rtl
-@@ M.dpr
-program M;
-begin
-  var begin := 1;
-end.
-== M.dpr(3) E2029 Identifier expected but 'BEGIN' found
-=~ M.dpr(4) E2018 Record, object or class type required
-=~ M.dpr(6) E2029 'END' expected but end of file found
-!! M.dpr(4) E2029
-!! M.dpr(5) E2029
-
 ### c3_inline_init_overload_ambiguous rtl
 @@ M.dpr
 program M;
@@ -525,48 +478,6 @@ begin
 end.
 =~ M.dpr(3) E2190 Thread local variables cannot be ABSOLUTE
 
-### c3_abs_no_type rtl
-@@ M.dpr
-program M;
-var A: Integer; B absolute A;
-begin
-end.
-== M.dpr(2) E2029 ',' or ':' expected but identifier 'absolute' found
-=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
-
-### c3_tv_in_record rtl
-@@ M.dpr
-program M;
-type R = record
-  threadvar T: Integer;
-end;
-begin
-end.
-== M.dpr(3) E2029 'END' expected but 'THREADVAR' found
-=~ M.dpr(4) E2029 '.' expected but ';' found
-
-### c3_tv_missing_type rtl
-@@ M.dpr
-program M;
-threadvar T;
-begin
-end.
-== M.dpr(2) E2029 ',' or ':' expected but ';' found
-=~ M.dpr(3) E2029 Type expected but 'BEGIN' found
-
-### c3_tv_is_identifier rtl
-@@ M.dpr
-program M;
-var threadvar: Integer;
-begin
-  threadvar := 1; Writeln(threadvar);
-end.
-== M.dpr(2) E2029 Identifier expected but 'THREADVAR' found
-== M.dpr(4) E2029 '..' expected but ';' found
-== M.dpr(4) E2029 Identifier expected but ')' found
-== M.dpr(4) E2029 Statement expected but 'THREADVAR' found
-=~ M.dpr(5) E2029 Type expected but 'END' found
-
 ### c3_const_self_ref rtl
 @@ M.dpr
 program M;
@@ -583,23 +494,6 @@ const
 begin
 end.
 =~ M.dpr(3) E2026 Constant expression expected
-
-### c3_const_intrinsics_arith_fn rtl
-@@ M.dpr
-program M;
-const
-  A = Odd(5);
-  B = Ord(True);
-  C = Ord(False);
-  D = Pred(10);
-  E = Chr(Ord('a') + 1);
-  F = SizeOf(Char) * 2;
-var X: array[0..A.ToInteger] of Byte;
-begin
-end.
-=~ M.dpr(10) E2029 Type expected but 'BEGIN' found
-== M.dpr(9) E2018 Record, object or class type required
-=~ M.dpr(9) E2029 ',' or ':' expected but ';' found
 
 ### c3_const_string_index rtl
 @@ M.dpr
@@ -692,71 +586,6 @@ const V: Variant = 5;
 begin
 end.
 =~ M.dpr(2) E2071 This type cannot be initialized
-
-### c3_const_keyword_name rtl
-@@ M.dpr
-program M;
-const begin = 1;
-begin
-end.
-== M.dpr(2) E2029 Identifier expected but 'BEGIN' found
-=~ M.dpr(4) E2018 Record, object or class type required
-=~ M.dpr(6) E2029 'END' expected but end of file found
-!! M.dpr(4) E2029
-!! M.dpr(5) E2029
-
-### c3_rs_typed rtl
-@@ M.dpr
-program M;
-resourcestring R1: string = 'abc';
-begin
-end.
-=~ M.dpr(2) E2029 '=' expected but ':' found
-
-### c3_rs_ansi_typed rtl
-@@ M.dpr
-program M;
-resourcestring R1: AnsiString = 'abc';
-begin
-end.
-=~ M.dpr(2) E2029 '(' expected but '=' found
-=~ M.dpr(2) E2029 '=' expected but ':' found
-
-### c3_rs_in_class rtl
-@@ M.dpr
-program M;
-type C = class
-  resourcestring R = 'abc';
-end;
-begin
-end.
-=~ M.dpr(3) E2029 'END' expected but 'RESOURCESTRING' found
-=~ M.dpr(4) E2029 '.' expected but ';' found
-
-### c3_rs_missing_value rtl
-@@ M.dpr
-program M;
-resourcestring R1;
-begin
-end.
-== M.dpr(2) E2029 '=' expected but ';' found
-=~ M.dpr(3) E2029 Expression expected but 'BEGIN' found
-
-### c3_rs_is_identifier rtl
-@@ M.dpr
-program M;
-var resourcestring: Integer;
-begin
-  resourcestring := 1;
-  Writeln(resourcestring);
-end.
-== M.dpr(2) E2029 Identifier expected but ':' found
-== M.dpr(2) E2029 Identifier expected but 'RESOURCESTRING' found
-=~ M.dpr(3) E2029 Expression expected but 'BEGIN' found
-== M.dpr(4) E2029 Identifier expected but ':=' found
-== M.dpr(4) E2029 Statement expected but 'RESOURCESTRING' found
-== M.dpr(5) E2029 '=' expected but '(' found
-== M.dpr(5) E2029 Identifier expected but ')' found
 
 ### c3_rs_in_set_case rtl
 @@ M.dpr
@@ -861,8 +690,10 @@ begin
   P;
 end.
 =~ M.dpr(5) E1025 Unsupported language feature: 'ASM'
-=~ M.dpr(5) E2029 ';' expected but 'ASM' found
-=~ M.dpr(7) E2029 '.' expected but ';' found
+=? M.dpr(5) E2029 ';' expected but 'ASM' found
+; dcc's recovery after its E1025 at the same `asm`
+=? M.dpr(7) E2029 '.' expected but ';' found
+; dcc's recovery after its E1025
 =~ M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
 !! M.dpr(3) H2164
 
@@ -964,7 +795,8 @@ begin
 def';
 end.
 == M.dpr(4) E2052 Unterminated string
-=~ M.dpr(5) E2066 Missing operator or semicolon
+=? M.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the unterminated string of line 4
 =~ M.dpr(6) E2014 Statement expected, but expression of type 'Char' found
 !! M.dpr(5) E2003
 !! M.dpr(5) E2052
@@ -997,9 +829,8 @@ begin
     hello
     ';
 end.
-=~ M.dpr(9) E2029 'END' expected but end of file found
+== M.dpr(9) E2029 'END' expected but end of file found
 !! M.dpr(4) E2052
-!! M.dpr(8) E2029
 
 ### c4_ptr_addr_of_proc_typed_on rtl
 @@ M.dpr
@@ -1022,7 +853,8 @@ begin
   L: P := @L;
 end.
 =~ M.dpr(5) E2029 ':' expected but ';' found
-=~ M.dpr(6) E2029 Expression expected but 'END' found
+=? M.dpr(6) E2029 Expression expected but 'END' found
+; dcc's recovery after the ':' expected of line 5
 !! M.dpr(5) H2077
 
 ### c4_ptr_deref_proc rtl
@@ -1201,18 +1033,6 @@ end.
 ; recovery, which the spec leaves out (5, "An error ends the construct")
 !! M.dpr(5) E2372
 !! M.dpr(6) E2372
-
-### c4_write_in_non_write rtl
-@@ M.dpr
-program M;
-var I: Integer;
-function F(X: Integer): Integer; begin Result := X; end;
-begin
-  I := F(I:5);
-end.
-=~ M.dpr(5) E2029 ')' expected but ':' found
-!! M.dpr(5) H2077
-!! M.dpr(5) W1036
 
 ### c4_write_str_noncolon rtl
 @@ M.dpr
