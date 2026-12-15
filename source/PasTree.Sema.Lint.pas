@@ -5980,7 +5980,11 @@ begin
           LC := LM.Tree.Nodes[LN].FirstChild;
           while LC <> NIL_NODE do
           begin
-            if DeclaredAt(AMid, LC, LSym) then
+            // An array, pointer or set type written in place has an unnamed
+            // symbol of its own (the resolver's): no user - the names
+            // declared beside it are.
+            if DeclaredAt(AMid, LC, LSym) and (LM.Symbols[LSym].NameLower <> '')
+            then
             begin
               var LScope := LM.Symbols[LSym].Scope;
               if (LScope >= 0) and (LScope < LM.Scopes.Count) and

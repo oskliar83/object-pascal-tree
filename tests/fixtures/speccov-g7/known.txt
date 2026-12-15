@@ -1210,51 +1210,6 @@ end.
 == p.dpr(7) E2573 Illegal value for the ALIGN directive (valid for one of 1, 2, 4, 8 or 16)
 !! p.dpr(7) W1074 Unknown custom attribute
 
-### var_3 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
-@@ p.dpr
-program pg;
-type
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TEnum = (eA, eB);
-constructor TVa.Create(V: Variant); begin end;
-const CI = 5; CS = 'abc';
-var GV: Integer;
-type [TVa(nil)] T1 = class end;
-begin
-end.
-
-=~ p.dpr(8) E2010 Incompatible types: 'Variant' and 'Pointer'
-
-### var_4 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
-@@ p.dpr
-program pg;
-type
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TEnum = (eA, eB);
-constructor TVa.Create(V: Variant); begin end;
-const CI = 5; CS = 'abc';
-var GV: Integer;
-type [TVa(TObject)] T1 = class end;
-begin
-end.
-
-=~ p.dpr(8) E2010 Incompatible types: 'Variant' and 'class of TObject'
-
-### var_8 codes=E2026,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2028,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058,E2038,E2053,E2102,E2150,E2166,E2198,E2382,E2601,E2080,E2530,E2271,E2641,E2057,E2052,E2657,E2125 rtl
-@@ p.dpr
-program pg;
-type
-  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
-  TEnum = (eA, eB);
-constructor TVa.Create(V: Variant); begin end;
-const CI = 5; CS = 'abc';
-var GV: Integer;
-type [TVa([1])] T1 = class end;
-begin
-end.
-
-=~ p.dpr(8) E2010 Incompatible types: 'Variant' and 'Set'
-
 ### m_generic_dyn codes=E2028,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065,E2011,E2668,E2008,E2064,E2086,H2243,H2244,W1000,E2058 rtl
 @@ p.dpr
 program pg;

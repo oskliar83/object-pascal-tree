@@ -36,38 +36,6 @@ end.
 !! M.dpr(8) W1036
 !! M.dpr(9) W1036
 
-### c2_enum_explicit_string rtl
-@@ M.dpr
-program M;
-type TE = (a = 'x');
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c2_enum_explicit_real rtl
-@@ M.dpr
-program M;
-type TE = (a = 1.5);
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Double'
-
-### c2_enum_explicit_char rtl
-@@ M.dpr
-program M;
-type TE = (a = 'a');
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c2_enum_explicit_enum rtl
-@@ M.dpr
-program M;
-type T1 = (x, y); T2 = (a = y);
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'T1'
-
 ### c2_enum_cmp_other_enum rtl
 @@ M.dpr
 program M;
@@ -78,38 +46,6 @@ begin
 end.
 =~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
 !! M.dpr(5) W1036
-
-### c2_sub_real_high rtl
-@@ M.dpr
-program M;
-type TD = 0..1.5;
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Int64' and 'Double'
-
-### c2_sub_string_bound rtl
-@@ M.dpr
-program M;
-type TD = 'a'..'zz';
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Char' and 'string'
-
-### c2_sub_mixed_bounds rtl
-@@ M.dpr
-program M;
-type TD = 'a'..5;
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Char' and 'Integer'
-
-### c2_sub_enum_mixed rtl
-@@ M.dpr
-program M;
-type TE = (a, b); TS = a..5;
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'TE' and 'Integer'
 
 ### c2_sub_paren_first rtl
 @@ M.dpr
@@ -141,16 +77,6 @@ begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
 
-### c2_real_const_array_bound rtl
-@@ M.dpr
-program M;
-const A = 2.5;
-var X: array[0..A] of Byte;
-begin
-end.
-=~ M.dpr(3) E2010 Incompatible types: 'Int64' and 'Comp'
-!! M.dpr(3) H2164
-
 ### c2_set_basic rtl
 @@ M.dpr
 program M;
@@ -164,94 +90,6 @@ begin
 end.
 =~ M.dpr(6) E2015 Operator not applicable to this operand type
 
-### c2_set_literal_wrong_type rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  S := ['a'];
-end.
-=~ M.dpr(4) E2008 Incompatible types
-
-### c2_set_literal_wrong_enum rtl
-@@ M.dpr
-program M;
-type T1 = (a, b); T2 = (c, d);
-var S: set of T1;
-begin
-  S := [c];
-end.
-=~ M.dpr(5) E2008 Incompatible types
-
-### c2_set_literal_mixed_enum rtl
-@@ M.dpr
-program M;
-type T1 = (a, b); T2 = (c, d);
-var S: set of T1;
-begin
-  S := [a, c];
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
-
-### c2_set_assign_other_enum rtl
-@@ M.dpr
-program M;
-type T1 = (a, b); T2 = (c, d);
-var S: set of T1; T: set of T2;
-begin
-  S := T;
-end.
-=~ M.dpr(5) E2008 Incompatible types
-
-### c2_set_in_wrong_type rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  if 'a' in S then ;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'Byte'
-
-### c2_set_in_enum_wrong rtl
-@@ M.dpr
-program M;
-type T1 = (a, b); T2 = (c, d);
-var S: set of T1;
-begin
-  if c in S then ;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'T2' and 'T1'
-
-### c2_set_include_exclude rtl
-@@ M.dpr
-program M;
-var S: set of Byte; T: set of 0..9; I: Integer; C: Char;
-begin
-  Include(S, 1); Exclude(S, 1);
-  Include(T, 5);
-  Include(T, 50);
-  Include(S, I);
-  Include(S, C);
-end.
-=~ M.dpr(8) E2010 Incompatible types: 'Byte' and 'Char'
-!! M.dpr(7) W1036
-!! M.dpr(8) W1036
-
-### c2_set_param_value rtl
-@@ M.dpr
-program M;
-type TS = set of Byte;
-procedure P(S: TS);
-begin
-  if 1 in S then ;
-end;
-begin
-  P([1, 2]);
-  P([]);
-  P(['a']);
-end.
-=~ M.dpr(10) E2010 Incompatible types: 'TS' and 'Set'
-
 ### c2_set_param_open rtl
 @@ M.dpr
 program M;
@@ -263,15 +101,6 @@ begin
 end.
 == M.dpr(2) E2029 Identifier expected but 'SET' found
 =~ M.dpr(6) E2010 Incompatible types: 'Byte' and 'Set'
-
-### c2_set_for_in_wrong_var rtl
-@@ M.dpr
-program M;
-var S: set of Byte; C: Char;
-begin
-  for C in S do ;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'Byte'
 
 ### c2_set_case_set_selector rtl
 @@ M.dpr
@@ -295,16 +124,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
 == M.dpr(4) E2029 Expression expected but 'SET' found
 =~ M.dpr(5) E2089 Invalid typecast
-
-### c2_set_cast_to_byte rtl
-@@ M.dpr
-program M;
-var S: set of 0..7; B: Byte;
-begin
-  B := Byte(S);
-  S := S(B);
-end.
-=~ M.dpr(5) E2066 Missing operator or semicolon
 
 ### c2_set_lit_to_proc_var rtl
 @@ M.dpr
@@ -405,57 +224,6 @@ const A = A + 1;
 begin
 end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'A'
-
-### c3_const_float_to_int_bound rtl
-@@ M.dpr
-program M;
-const A = 7 / 2;
-var X: array[0..A] of Byte;
-begin
-end.
-=~ M.dpr(3) E2010 Incompatible types: 'Int64' and 'Double'
-!! M.dpr(3) H2164
-
-### c3_const_typed_array_nested_flat rtl
-@@ M.dpr
-program M;
-const A: array[0..1, 0..1] of Integer = (1, 2, 3, 4);
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
-
-### c3_const_typed_array_wrong_elem rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Integer = (1, 'x');
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c3_const_typed_array_string_long rtl
-@@ M.dpr
-program M;
-const A: array[0..1] of Char = 'abc';
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'array[0..1] of Char' and 'string'
-
-### c3_const_typed_record_wrong_type rtl
-@@ M.dpr
-program M;
-type R = record X: Integer; end;
-const C: R = (X: 'a');
-begin
-end.
-=~ M.dpr(3) E2010 Incompatible types: 'Integer' and 'Char'
-
-### c3_const_typed_set_nonset rtl
-@@ M.dpr
-program M;
-const S: set of Byte = 5;
-begin
-end.
-=~ M.dpr(2) E2010 Incompatible types: 'Set' and 'Integer'
 
 ### c3_const_typed_proc_mismatch rtl
 @@ M.dpr
@@ -620,25 +388,6 @@ end.
 == M.dpr(5) H2077 Value assigned to 'Z' never used
 =~ M.dpr(5) W1036 Variable 'B' might not have been initialized
 == M.dpr(6) H2077 Value assigned to 'Z' never used
-
-### c4_set_ops_diff_enum rtl
-@@ M.dpr
-program M;
-type A = (a1, a2); B = (b1, b2);
-var S: set of A; T: set of B;
-begin
-  S := S + T;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'A' and 'B'
-
-### c4_set_ops_elem_type_mismatch rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  S := S + ['a'];
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Byte' and 'AnsiChar'
 
 ### c4_str_index rtl
 @@ M.dpr

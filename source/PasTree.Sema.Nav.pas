@@ -4136,7 +4136,11 @@ var
              (LM.Symbols[ASym].TypeNode = NIL_NODE) then
             Exit;
           LX := FProj.DeclTypeX(LMid, ASym);
-          if not XValid(LX) then
+          // A typed constant's type written in place has an unnamed symbol
+          // (the resolver's, for its compatibility checks): no detail, as
+          // before it had one.
+          if not XValid(LX) or ((LM.Symbols[ASym].Kind = skConst) and
+             (FProj.Model(LX.UnitId).Symbols[LX.Sym].NameLower = '')) then
             Exit;
           LText := FProj.XTypeText(LX);
           if (LText <> '') and (LText <> '?') then
