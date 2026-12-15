@@ -10036,16 +10036,11 @@ begin
     if (FExpectWith or FExpectRaise or FExpectNumber) and
        (AItem.Sym <> NIL_SYM) then
     begin
-      LX := XNil;
-      if AItem.Mid >= 0 then
-        LX := FProj.CanonTypeX(XPlain(AItem.Mid, AItem.Sym))
-      else if (AItem.Kind = skBuiltinType) and
-         BridgeName(FModel.Symbols[AItem.Sym].NameLower, LOv, LBridged) then
-        LX := FProj.CanonTypeX(XPlain(LOv, LBridged));
-      if XValid(LX) then
-        LCat := FProj.XCatOf(LX)
-      else
-        LCat := FModel.Symbols[AItem.Sym].TypeCat;
+      // TypeItemX, so that a type of the edited unit is read through its
+      // last-good twin: with no type of its own it was a class of unknown
+      // ancestry after `raise` - an Exception's descendant ungraded, and
+      // another class level with Exception.
+      LX := TypeItemX(AItem, LCat);
       if LCat = tcUnknown then
         Exit;
       if FExpectRaise then

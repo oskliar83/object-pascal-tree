@@ -1399,6 +1399,18 @@ type
       throwaway ATarget. }
     function GotoImplementation(AMid, ALine, ACol: Integer;
       out ATarget: TPasNavTarget): Boolean;
+    { The body of a routine that has no separate declaration - a nested
+      routine, one written in the implementation section alone, a program's
+      own - asked at the name in its header: the target GotoImplementation
+      gives for a declared one (the first statement, or the `end` of an
+      empty body), so a host leads every routine with a body to the same
+      place. False anywhere else, and for a header with no body. AFromLine /
+      AFromCol, when given, are where the jump starts in the same unit: from
+      inside the routine itself - its own header, a recursive call - there
+      is no body to go to but the one the caret is in, and the answer is
+      False. }
+    function GotoBody(AMid, ALine, ACol: Integer; out ATarget: TPasNavTarget;
+      AFromLine: Integer = 0; AFromCol: Integer = 0): Boolean;
     { Cursor anywhere inside a routine's IMPLEMENTATION (header or body) that
       has a separate declaration - a qualified method impl (TFoo.Bar) whose
       class declares Bar, or a global/nested proc completing a `forward`.
@@ -6913,6 +6925,39 @@ begin
   // The line below the 'begin' or 'asm'.
   Result := TargetFromVis(AMid, LM.Tree.Nodes[LBlockOrAsm].FirstToken, '',
     ATarget, {ANextLine} True);
+end;
+
+function TPasNavigator.GotoBody(AMid, ALine, ACol: Integer;
+  out ATarget: TPasNavTarget; AFromLine, AFromCol: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LCache: TNavCache;
+  LVis, LFromVis, LNode, LNameNode: Integer;
+  LQualIdents: TArray<Integer>;
+begin
+  Result := False;
+  if (AMid < 0) or (AMid >= FProj.ModelCount) then
+    Exit;
+  LM := FProj.Model(AMid);
+  LCache := CacheOf(AMid);
+  EnsureRoutinePairs(AMid, LCache);
+  LVis := VisAt(AMid, ALine, ACol);
+  if LVis < 0 then
+    Exit;
+  LNode := LCache.RoutineOfVis[LVis];
+  if (LNode = NIL_NODE) or not RTIsImplHeader(LM, LNode) or
+     not RTSegments(LM, LNode, LQualIdents, LNameNode) or
+     (LM.Tree.Nodes[LNameNode].FirstToken <> LVis) then
+    Exit;
+  if AFromLine > 0 then
+  begin
+    LFromVis := VisAt(AMid, AFromLine, AFromCol);
+    if (LFromVis >= 0) and (LCache.RoutineOfVis[LFromVis] = LNode) then
+      Exit;
+  end;
+  Result := RoutineBodyEntry(AMid, LM, LNode, ATarget);
+  if Result then
+    ATarget.Name := LM.Tree.NodeText(LNameNode);
 end;
 
 function TPasNavigator.GotoImplementation(AMid, ALine, ACol: Integer;
