@@ -459,8 +459,11 @@ end;
 
 function IsTrivia(AKind: TPasTokenKind): Boolean;
 begin
+  // An illegal character (the lexer's E2038) is read as if it were not
+  // there: `029 |=` NEWLINE `end` is `Expression expected but 'END' found`
+  // (B.2; dcc64 37.0, 2026-12-15) - trivia, as a comment is.
   Result := AKind in [tkWhitespace, tkCommentLine, tkCommentBrace,
-    tkCommentParen, tkDirective];
+    tkCommentParen, tkDirective, tkUnknown];
 end;
 
 function IsKeyword(AKind: TPasTokenKind): Boolean;

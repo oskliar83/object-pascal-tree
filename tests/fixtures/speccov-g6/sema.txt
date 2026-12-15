@@ -907,7 +907,6 @@ type
 begin
 end.
 == P.dpr(3) E2006 PACKED not allowed here
-!! P.dpr(3) E2029
 
 ### s1522_typeof_typeof
 @@ P.dpr
@@ -1230,8 +1229,10 @@ type
 begin
 end.
 == P.dpr(5) E2123 PROCEDURE, FUNCTION, PROPERTY, or VAR expected
-=~ P.dpr(5) E2029 'END' expected but '(' found
-=~ P.dpr(5) E2029 'END' expected but ')' found
+=? P.dpr(5) E2029 'END' expected but '(' found
+; dcc's recovery after the E2123 at `operator`
+=? P.dpr(5) E2029 'END' expected but ')' found
+; dcc's recovery after the E2123 at `operator`
 
 ### s1531_helper_field_class
 @@ P.dpr
@@ -1259,7 +1260,8 @@ procedure TH.M; begin end;
 begin
 end.
 == P.dpr(6) E2599 Field definition not allowed in helper type
-=~ P.dpr(6) E2029 'END' expected but ';' found
+=? P.dpr(6) E2029 'END' expected but ';' found
+; dcc's recovery after the E2599 at the field
 =? P.dpr(7) E2599 Field definition not allowed in helper type
 
 ### s1531_helper_var_section
@@ -1303,7 +1305,8 @@ type
 begin
 end.
 == P.dpr(4) E2508 Type parameters not allowed on this type
-=~ P.dpr(5) E2029 Declaration expected but ';' found
+=? P.dpr(5) E2029 Declaration expected but ';' found
+; dcc's recovery after the E2508: it skips the type and reads its `;` as a declaration
 
 ### s1531_helper_generic_record_helper
 @@ P.dpr
@@ -1314,7 +1317,8 @@ type
 begin
 end.
 == P.dpr(3) E2508 Type parameters not allowed on this type
-=~ P.dpr(4) E2029 Declaration expected but ';' found
+=? P.dpr(4) E2029 Declaration expected but ';' found
+; dcc's recovery after the E2508: it skips the type and reads its `;` as a declaration
 
 ### s1531_helper_in_generic
 @@ P.dpr
@@ -1328,7 +1332,8 @@ type
 begin
 end.
 =~ P.dpr(5) E2589 Helper type can not be declared in parameterized type context
-=~ P.dpr(6) E2029 'END' expected but ';' found
+=? P.dpr(6) E2029 'END' expected but ';' found
+; dcc's recovery after the E2589 at the helper
 
 ### s1531_helper_record_members
 @@ P.dpr
@@ -1455,7 +1460,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(3) E2029 ',' or ':' expected but '(' found
+== P.dpr(3) E2029 ',' or ':' expected but '(' found
 =? P.dpr(4) E2029 ',' or ':' expected but 'END' found
 
 ### s1531_helper_ancestor_ok
@@ -2492,7 +2497,8 @@ type
 begin
 end.
 == P.dpr(3) E2508 Type parameters not allowed on this type
-=~ P.dpr(3) E2029 Declaration expected but ';' found
+=? P.dpr(3) E2029 Declaration expected but ';' found
+; dcc's recovery after the E2508: it skips the type and reads its `;` as a declaration
 
 ### s1611_generic_decl_enum
 @@ P.dpr
@@ -2520,7 +2526,8 @@ type
 begin
 end.
 == P.dpr(3) E2508 Type parameters not allowed on this type
-=~ P.dpr(3) E2029 Declaration expected but ';' found
+=? P.dpr(3) E2029 Declaration expected but ';' found
+; dcc's recovery after the E2508: it skips the type and reads its `;` as a declaration
 
 ### s1611_generic_decl_classref
 @@ P.dpr
@@ -2539,7 +2546,8 @@ type
 begin
 end.
 == P.dpr(3) E2508 Type parameters not allowed on this type
-=~ P.dpr(3) E2029 Declaration expected but ';' found
+=? P.dpr(3) E2029 Declaration expected but ';' found
+; dcc's recovery after the E2508: it skips the type and reads its `;` as a declaration
 
 ### s1611_generic_decl_alias
 @@ P.dpr
@@ -2991,7 +2999,8 @@ begin
 end.
 =~ P.dpr(5) E2147 Property 'P' does not exist in base class
 == P.dpr(5) E1030 Invalid compiler directive: 'read'
-=~ P.dpr(6) E2029 Type expected but 'END' found
+=? P.dpr(6) E2029 Type expected but 'END' found
+; dcc's recovery after the type parameters of the property
 !! P.dpr(5) E2004
 !! P.dpr(5) E2029
 !! P.dpr(5) E2169
@@ -5404,7 +5413,7 @@ var X: R;
 begin
   X := procedure(A: Integer) asm end;
 end.
-=~ P.dpr(5) E2029 Declaration expected but 'ASM' found
+== P.dpr(5) E2029 Declaration expected but 'ASM' found
 =? P.dpr(5) E2226 Compilation terminated; too many errors
 
 ### s1721_literal_function_no_result
@@ -6037,3 +6046,27 @@ type
 begin
 end.
 == A.dpr(5) E2029 ')' expected but ',' found
+
+### b02_record_without_end
+@@ A.dpr
+program A;
+type
+  TRec = record ;
+begin
+end.
+== A.dpr(3) E2029 'END' expected but ';' found
+=? A.dpr(4) E2029 'END' expected but 'BEGIN' found
+; dcc's recovery after the 'END' expected of line 3
+
+### b03_helper_without_end
+@@ A.dpr
+program A;
+type
+  TR = record end;
+  H = record helper for TR;
+begin
+end.
+== A.dpr(4) E2029 'END' expected but ';' found
+=? A.dpr(5) E2029 ';' expected but 'BEGIN' found
+; dcc's recovery after the 'END' expected of line 4
+

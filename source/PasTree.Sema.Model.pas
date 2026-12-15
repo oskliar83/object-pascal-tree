@@ -4683,14 +4683,17 @@ var
   // reports no syntax error on the rest of its line - `if B then I :=
   // 2else I := 3;` is the E2053 alone (dcc64 37.0, 2026-12-02). The parser
   // keeps its rows (a parse with none is valid code to the tree checker);
-  // they are left out here. Asked per parser row only.
+  // they are left out here. Asked per parser row only. The same after an
+  // illegal character (E2038), which the parser reads as absent: `N := 1 ?
+  // 2;` is the E2038 alone (B.1; dcc64 37.0, 2026-12-15).
   function AfterBadNumber(AFile, ALine, AStart: Integer): Boolean;
   var
     LAt, LBadLine, LBadCol: Integer;
   begin
     Result := False;
     for LAt := 0 to High(Tree.Source.Files[AFile].Diagnostics) do
-      if (Tree.Source.Files[AFile].Diagnostics[LAt].Code = dcBadRealNumber) and
+      if (Tree.Source.Files[AFile].Diagnostics[LAt].Code in [dcBadRealNumber,
+          dcInvalidChar]) and
          (Tree.Source.Files[AFile].Diagnostics[LAt].Start < AStart) then
       begin
         Tree.Source.Files[AFile].OffsetToLineCol(
@@ -4698,6 +4701,18 @@ var
         if LBadLine = ALine then
           Exit(True);
       end;
+  end;
+
+  // The file AFile ends inside a comment or a directive (the lexer's E2057).
+  function EndsInComment(AFile: Integer): Boolean;
+  var
+    LAt: Integer;
+  begin
+    for LAt := 0 to High(Tree.Source.Files[AFile].Diagnostics) do
+      if Tree.Source.Files[AFile].Diagnostics[LAt].Code in
+         [dcUnterminatedComment, dcUnterminatedDirective] then
+        Exit(True);
+    Result := False;
   end;
 
   procedure PrepareTail;
@@ -4798,6 +4813,19 @@ begin
     LVis := Tree.Source.Visible[LTok];
     Tree.Source.Files[LVis.FileId].OffsetToLineCol(
       Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start, LLine, LCol);
+    // `... but end of file found` is said on the line after the file's last
+    // one - the empty line a final line break opens is the last (spec 5;
+    // dcc64 37.0, 2026-12-15).
+    // A file that ends inside a comment keeps the row at the E2057, its
+    // position (dcc says it three lines further on, B.2).
+    if (Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Kind =
+       tkEndOfFile) and not EndsInComment(LVis.FileId) then
+    begin
+      Tree.Source.Files[LVis.FileId].OffsetToLineCol(
+        Length(Tree.Source.Files[LVis.FileId].Source), LLine, LCol);
+      Inc(LLine);
+      LCol := 1;
+    end;
     if AfterBadNumber(LVis.FileId, LLine,
          Tree.Source.Files[LVis.FileId].Tokens[LVis.TokenIndex].Start) then
       Continue;
@@ -4846,6 +4874,11 @@ begin
         Continue;
       Tree.Source.Files[LFile].OffsetToLineCol(
         Tree.Source.Files[LFile].Diagnostics[LIdx].Start, LLine, LCol);
+      // Nor a lexer row behind an E2038 or E2053 on its line: `A = "x";` is
+      // one E2038 (B.2; dcc64 37.0, 2026-12-15).
+      if AfterBadNumber(LFile, LLine,
+           Tree.Source.Files[LFile].Diagnostics[LIdx].Start) then
+        Continue;
       LexDiagText(Tree.Source.Files[LFile].Diagnostics[LIdx],
         Tree.Source.Files[LFile], LLine, LCode, LMsg);
       // An unclosed comment or directive is reported where the file ends
@@ -5332,8 +5365,11 @@ begin
     LHidden := False;
     if (Diags[LIdx].Code = 'E2066') and (Diags[LIdx].DeclNode <> NIL_NODE) then
       for LOther := 0 to FDiagCount - 1 do
+        // An illegal character ends nothing: dcc reads on as if it were not
+        // there (B.1).
         if (Diags[LOther].DeclNode = NIL_NODE) and
            (Diags[LOther].Severity = svError) and
+           (Diags[LOther].Code <> 'E2038') and
            (Diags[LOther].FileId = Diags[LIdx].FileId) and
            ((Diags[LOther].Line < Diags[LIdx].Line) or
             ((Diags[LOther].Line = Diags[LIdx].Line) and

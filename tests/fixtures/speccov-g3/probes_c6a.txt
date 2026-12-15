@@ -1820,3 +1820,21 @@ type
 procedure TA.M; begin end;
 procedure TB.N; begin end;
 begin end.
+
+### c612_forward_function_wrong_place -H-
+@@ c612_forward_function_wrong_place.dpr
+program c612_forward_function_wrong_place;
+function F: Integer forward;
+function F: Integer; begin Result := 1; end;
+begin end.
+== c612_forward_function_wrong_place.dpr(2) E2070 Unknown directive: 'forward'
+== c612_forward_function_wrong_place.dpr(4) E2029 ';' expected but '.' found
+== c612_forward_function_wrong_place.dpr(6) E2029 Declaration expected but end of file found
+
+### c61_params_modifier_out_const -H-
+@@ c61_params_modifier_out_const.dpr
+program c61_params_modifier_out_const;
+procedure P(out const X: Integer); begin end;
+begin end.
+== c61_params_modifier_out_const.dpr(2) E2067 Missing parameter type
+

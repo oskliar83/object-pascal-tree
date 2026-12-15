@@ -13605,3 +13605,194 @@ begin
   var T2: T;
 end.
 == M.dpr(4) E2622 Type identifier expected
+
+### c2_sub_real rtl
+@@ M.dpr
+program M;
+type TD = 0.0..1.0;
+begin
+end.
+== M.dpr(2) E2029 Type expected but real constant found
+
+### c2_alias_hint_unknown rtl
+@@ M.dpr
+program M;
+type TD = Integer deprecatedx;
+begin
+end.
+== M.dpr(2) E1030 Invalid compiler directive: 'deprecatedx'
+=? M.dpr(2) E2029 '=' expected but ';' found
+; dcc's recovery: after the E1030 it reads the bad hint word as the next declaration's name
+
+### c3_var_missing_type rtl
+@@ M.dpr
+program M;
+var A;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but ';' found
+=? M.dpr(3) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the missing ':' of line 2
+
+### c3_var_missing_colon rtl
+@@ M.dpr
+program M;
+var A Integer;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but identifier 'Integer' found
+=? M.dpr(3) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the missing ':' of line 2
+
+### c3_inline_var_keyword_name rtl
+@@ M.dpr
+program M;
+begin
+  var begin := 1;
+end.
+== M.dpr(3) E2029 Identifier expected but 'BEGIN' found
+== M.dpr(4) E2018 Record, object or class type required
+== M.dpr(6) E2029 'END' expected but end of file found
+
+### c3_abs_no_type rtl
+@@ M.dpr
+program M;
+var A: Integer; B absolute A;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but identifier 'absolute' found
+=? M.dpr(3) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the missing ':' of line 2
+
+### c3_tv_in_record rtl
+@@ M.dpr
+program M;
+type R = record
+  threadvar T: Integer;
+end;
+begin
+end.
+== M.dpr(3) E2029 'END' expected but 'THREADVAR' found
+=? M.dpr(4) E2029 '.' expected but ';' found
+; dcc's recovery: the record ended at THREADVAR, its `end;` is read as the program's
+
+### c3_tv_missing_type rtl
+@@ M.dpr
+program M;
+threadvar T;
+begin
+end.
+== M.dpr(2) E2029 ',' or ':' expected but ';' found
+=? M.dpr(3) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the missing ':' of line 2
+
+### c3_tv_is_identifier rtl
+@@ M.dpr
+program M;
+var threadvar: Integer;
+begin
+  threadvar := 1; Writeln(threadvar);
+end.
+== M.dpr(2) E2029 Identifier expected but 'THREADVAR' found
+== M.dpr(4) E2029 '..' expected but ';' found
+== M.dpr(4) E2029 Identifier expected but ')' found
+== M.dpr(4) E2029 Statement expected but 'THREADVAR' found
+=? M.dpr(5) E2029 Type expected but 'END' found
+; dcc's recovery after the errors of lines 2 and 4
+
+### c3_const_intrinsics_arith_fn rtl
+@@ M.dpr
+program M;
+const
+  A = Odd(5);
+  B = Ord(True);
+  C = Ord(False);
+  D = Pred(10);
+  E = Chr(Ord('a') + 1);
+  F = SizeOf(Char) * 2;
+var X: array[0..A.ToInteger] of Byte;
+begin
+end.
+=? M.dpr(10) E2029 Type expected but 'BEGIN' found
+; dcc's recovery after the E2018 in the array bound of line 9
+== M.dpr(9) E2018 Record, object or class type required
+=? M.dpr(9) E2029 ',' or ':' expected but ';' found
+; dcc's recovery after the E2018 in the array bound
+
+### c3_const_keyword_name rtl
+@@ M.dpr
+program M;
+const begin = 1;
+begin
+end.
+== M.dpr(2) E2029 Identifier expected but 'BEGIN' found
+== M.dpr(4) E2018 Record, object or class type required
+== M.dpr(6) E2029 'END' expected but end of file found
+
+### c3_rs_typed rtl
+@@ M.dpr
+program M;
+resourcestring R1: string = 'abc';
+begin
+end.
+== M.dpr(2) E2029 '=' expected but ':' found
+
+### c3_rs_ansi_typed rtl
+@@ M.dpr
+program M;
+resourcestring R1: AnsiString = 'abc';
+begin
+end.
+=? M.dpr(2) E2029 '(' expected but '=' found
+; dcc's recovery after the '=' expected at the ':'
+== M.dpr(2) E2029 '=' expected but ':' found
+
+### c3_rs_in_class rtl
+@@ M.dpr
+program M;
+type C = class
+  resourcestring R = 'abc';
+end;
+begin
+end.
+== M.dpr(3) E2029 'END' expected but 'RESOURCESTRING' found
+=? M.dpr(4) E2029 '.' expected but ';' found
+; dcc's recovery: the class ended at RESOURCESTRING, its `end;` is read as the program's
+
+### c3_rs_missing_value rtl
+@@ M.dpr
+program M;
+resourcestring R1;
+begin
+end.
+== M.dpr(2) E2029 '=' expected but ';' found
+=? M.dpr(3) E2029 Expression expected but 'BEGIN' found
+; dcc's recovery after the '=' expected of line 2
+
+### c3_rs_is_identifier rtl
+@@ M.dpr
+program M;
+var resourcestring: Integer;
+begin
+  resourcestring := 1;
+  Writeln(resourcestring);
+end.
+== M.dpr(2) E2029 Identifier expected but ':' found
+== M.dpr(2) E2029 Identifier expected but 'RESOURCESTRING' found
+=? M.dpr(3) E2029 Expression expected but 'BEGIN' found
+; dcc's recovery after the errors of line 2
+== M.dpr(4) E2029 Identifier expected but ':=' found
+== M.dpr(4) E2029 Statement expected but 'RESOURCESTRING' found
+== M.dpr(5) E2029 '=' expected but '(' found
+== M.dpr(5) E2029 Identifier expected but ')' found
+
+### c4_write_in_non_write rtl
+@@ M.dpr
+program M;
+var I: Integer;
+function F(X: Integer): Integer; begin Result := X; end;
+begin
+  I := F(I:5);
+end.
+== M.dpr(5) E2029 ')' expected but ':' found
+

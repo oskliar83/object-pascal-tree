@@ -4420,3 +4420,16 @@ begin
   Y[0].Z := 1;
 end.
 == a05_arrays_of_arrays_18.dpr(7) E2003 Undeclared identifier: 'Z'
+
+### a01c_decl_real
+@@ a01c_decl_real.dpr
+program a01c_decl_real;
+type T = array[1.5..3] of Integer;
+begin
+end.
+== a01c_decl_real.dpr(2) E2029 Type expected but real constant found
+=? a01c_decl_real.dpr(2) E2029 '(' expected but ';' found
+; dcc's recovery after the real constant where a type was due
+=? a01c_decl_real.dpr(3) E2066 Missing operator or semicolon
+; dcc's recovery after the real constant where a type was due
+

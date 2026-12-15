@@ -37,40 +37,6 @@ end;
 begin end.
 =~ c511_proc_to_int.dpr(27) E2010 Incompatible types: 'Procedure' and 'Integer'
 
-### c511_chain -H-
-@@ c511_chain.dpr
-program c511_chain;
-type
-  TE = (e1, e2, e3, e4);
-  TSet = set of TE;
-  TC = class
-    FA: Integer;
-    property RO: Integer read FA;
-    property WO: Integer write FA;
-    property RW: Integer read FA write FA;
-    procedure M;
-    class procedure CM; static;
-  end;
-  TDyn = array of Integer;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure P0; begin end;
-procedure P1(A: Integer); begin end;
-function F0: Integer; begin Result := 1; end;
-var
-  I: Integer; B: Byte; W: Word; SI: ShortInt; S: string; Ch: Char; R: Double;
-  BO: Boolean; BB: ByteBool; WB: WordBool; LB: LongBool; V: Variant; E: TE;
-  I64: Int64; U64: UInt64; C: TC; PI: ^Integer; ST: TSet; D: TDyn;
-  A3: array[0..2] of Integer; PV: procedure; FV: function: Integer;
-const KI = 3; KS = 'ab'; KC1 = 'a';
-procedure Q;
-begin
-  I := B := 1;
-end;
-begin end.
-=~ c511_chain.dpr(27) E2064 Left side cannot be assigned to
-!! c511_chain.dpr(27) E2029
-
 ### c531_cond_proc -H-
 @@ c531_cond_proc.dpr
 program c531_cond_proc;
@@ -192,33 +158,6 @@ end;
 begin end.
 =~ c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
 =~ c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression
-
-### c532_no_end -H- first
-@@ c532_no_end.dpr
-program c532_no_end;
-type
-  TE = (ea, eb, ec, ed);
-  TSub = 1..10;
-  TOb = class
-    constructor Create;
-    class function CF: Integer;
-  end;
-  TRec = record Done: Integer; F: Integer; end;
-var
-  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
-  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
-  AC: AnsiChar; WC: WideChar;
-const
-  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
-constructor TOb.Create; begin end;
-class function TOb.CF: Integer; begin Result := 0; end;
-procedure Q;
-begin
-  case I of 1: ;
-end;
-begin end.
-=~ c532_no_end.dpr(22) E2018 Record, object or class type required
-!! c532_no_end.dpr(22) E2029
 
 ### c541_const_decl -H-
 @@ c541_const_decl.dpr
@@ -520,17 +459,6 @@ end;
 begin end.
 =~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
 
-### c612_forward_function_wrong_place -H-
-@@ c612_forward_function_wrong_place.dpr
-program c612_forward_function_wrong_place;
-function F: Integer forward;
-function F: Integer; begin Result := 1; end;
-begin end.
-== c612_forward_function_wrong_place.dpr(2) E2070 Unknown directive: 'forward'
-== c612_forward_function_wrong_place.dpr(4) E2029 ';' expected but '.' found
-=~ c612_forward_function_wrong_place.dpr(6) E2029 Declaration expected but end of file found
-!! c612_forward_function_wrong_place.dpr(5) E2029
-
 ### c612_forward_mismatch_params -H-
 @@ c612_forward_mismatch_params.dpr
 program c612_forward_mismatch_params;
@@ -604,14 +532,6 @@ implementation
 end.
 =~ c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
 == U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
-
-### c61_params_modifier_out_const -H-
-@@ c61_params_modifier_out_const.dpr
-program c61_params_modifier_out_const;
-procedure P(out const X: Integer); begin end;
-begin end.
-=~ c61_params_modifier_out_const.dpr(2) E2067 Missing parameter type
-!! c61_params_modifier_out_const.dpr(2) E2029
 
 ### c622_pointer_vs_typed -H-
 @@ c622_pointer_vs_typed.dpr
@@ -723,14 +643,6 @@ procedure P; inline; asm end;
 begin end.
 =~ c64_inline_asm.dpr(2) E2426 Inline function must not have asm block
 
-### c65_unknown_conv -H-
-@@ c65_unknown_conv.dpr
-program c65_unknown_conv;
-procedure P; fastcall; begin end;
-begin end.
-=~ c65_unknown_conv.dpr(2) E2070 Unknown directive: 'fastcall'
-!! c65_unknown_conv.dpr(2) E2029
-
 ### c65_proc_var_conv_mismatch -H-
 @@ c65_proc_var_conv_mismatch.dpr
 program c65_proc_var_conv_mismatch;
@@ -775,31 +687,15 @@ procedure X; external name 'Q';
 begin end.
 =~ c67_external_name_only.dpr(2) E2065 Unsatisfied forward or external declaration: 'X'
 
-### c67_external_repeat_name -H-
-@@ c67_external_repeat_name.dpr
-program c67_external_repeat_name;
-procedure X; external 'a.dll' name 'Q' name 'R';
-begin end.
-=~ c67_external_repeat_name.dpr(2) E1030 Invalid compiler directive: 'EXTERNAL'
-!! c67_external_repeat_name.dpr(2) E2029
-
-### c67_external_repeat_index -H-
-@@ c67_external_repeat_index.dpr
-program c67_external_repeat_index;
-procedure X; external 'a.dll' index 1 index 2;
-begin end.
-=~ c67_external_repeat_index.dpr(2) E1030 Invalid compiler directive: 'EXTERNAL'
-== c67_external_repeat_index.dpr(2) W1002 Symbol 'INDEX' is specific to a platform
-!! c67_external_repeat_index.dpr(2) E2029
-
 ### c67_external_with_body -H-
 @@ c67_external_with_body.dpr
 program c67_external_with_body;
 procedure X; external 'a.dll'; begin end;
 begin end.
 == c67_external_with_body.dpr(2) E2029 '.' expected but ';' found
-!! c67_external_with_body.dpr(3) E2029
-!! c67_external_with_body.dpr(4) E2029
+!! c67_external_with_body.dpr(3) E2018
+!! c67_external_with_body.dpr(5) E2029
+; dcc stops at an `end` with no `.` after it; PasTree reads on for the editor (SkipStrayEnd)
 
 ### c67_external_dependency -H-
 @@ c67_external_dependency.dpr

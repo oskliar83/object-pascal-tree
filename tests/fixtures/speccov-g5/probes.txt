@@ -23769,3 +23769,107 @@ end;
 begin
 end.
 == p.dpr(9) E2124 Instance member 'FX' inaccessible here
+
+### c11_obj_variant_part
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    case Integer of
+      0: (A: Integer);
+      1: (B: Byte);
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 'END' expected but 'CASE' found
+=? p.dpr(4) E2029 ',' or ':' expected but 'OF' found
+; dcc's recovery: after 'END' expected at CASE it reads `Integer of` as a field
+== p.dpr(5) E2029 '..' expected but ':' found
+== p.dpr(5) E2029 ',' or ':' expected but ')' found
+== p.dpr(6) E2029 'END' expected but ')' found
+
+### c13_array_prop_empty_brackets
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA: Integer;
+    property Items[]: Integer read GetA;
+  end;
+function TA.GetA: Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(5) E2029 Identifier expected but ']' found
+=? p.dpr(5) E2029 ';', ')' or '=' expected but identifier 'read' found
+; dcc's recovery after the empty index list
+== p.dpr(6) E2029 Identifier expected but 'END' found
+
+### c14_iface_guid_empty_brackets
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    []
+    procedure P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2029 Expression expected but ']' found
+
+### c14_impls_missing_iface
+@@ p.dpr
+program prg;
+type
+  TA = class(TInterfacedObject)
+    FI: TObject;
+    property I: TObject read FI implements;
+  end;
+
+begin
+end.
+== p.dpr(5) E2029 Identifier expected but ';' found
+
+### s16_semi_property_double
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX;;
+  end;
+
+begin
+end.
+== p.dpr(5) E2029 'END' expected but ';' found
+
+### s16_implements_no_name
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TA = class(TInterfacedObject, IA)
+    FI: IA;
+    property I: IA read FI implements;
+  end;
+
+begin
+end.
+== p.dpr(7) E2029 Identifier expected but ';' found
+
+### s16_stored_missing
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX stored;
+  end;
+
+begin
+end.
+== p.dpr(5) E2029 Expression expected but ';' found
+

@@ -7874,3 +7874,77 @@ begin
   Po := AllocMem;
 end.
 == p01_typed_86.dpr(5) E2035 Not enough actual parameters
+
+### p07_files_153
+@@ p07_files_153.dpr
+program p07_files_153;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := FileRec(FI).Mode;
+end.
+== p07_files_153.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_153.dpr(5) E2003 Undeclared identifier: 'FileRec'
+=? p07_files_153.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the E2003 of FileRec / TextRec, names it knows (`Zork(F).Mode` is the E2003 alone)
+
+### p07_files_154
+@@ p07_files_154.dpr
+program p07_files_154;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := FileRec(FI).RecSize;
+end.
+== p07_files_154.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_154.dpr(5) E2003 Undeclared identifier: 'FileRec'
+=? p07_files_154.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the E2003 of FileRec / TextRec, names it knows (`Zork(F).Mode` is the E2003 alone)
+
+### p07_files_155
+@@ p07_files_155.dpr
+program p07_files_155;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := TextRec(FT).Mode;
+end.
+== p07_files_155.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_155.dpr(5) E2003 Undeclared identifier: 'TextRec'
+=? p07_files_155.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the E2003 of FileRec / TextRec, names it knows (`Zork(F).Mode` is the E2003 alone)
+
+### p07_files_156
+@@ p07_files_156.dpr
+program p07_files_156;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := FileRec(FT).Mode;
+end.
+== p07_files_156.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_156.dpr(5) E2003 Undeclared identifier: 'FileRec'
+=? p07_files_156.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the E2003 of FileRec / TextRec, names it knows (`Zork(F).Mode` is the E2003 alone)
+
+### p07_files_157
+@@ p07_files_157.dpr
+program p07_files_157;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := FileRec(FU).RecSize;
+end.
+== p07_files_157.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_157.dpr(5) E2003 Undeclared identifier: 'FileRec'
+=? p07_files_157.dpr(5) E2066 Missing operator or semicolon
+; dcc's recovery after the E2003 of FileRec / TextRec, names it knows (`Zork(F).Mode` is the E2003 alone)
+
+### p07i_file_syntax
+@@ p07i_file_syntax.dpr
+program p07i_file_syntax;
+var F: file of 5;
+begin
+end.
+== p07i_file_syntax.dpr(2) E2029 '..' expected but ';' found
+

@@ -351,9 +351,11 @@ type
     function AtMemberName: Boolean;
     function MaybeNamedArg(AArg: Integer): Integer;
     function ParseArgList(ACall: Integer): Integer;
+    function FormatCallee(ACall: Integer): Integer;
     // statements
     function ParseStatement: Integer;
     function AssignableShape(ANode: Integer): Boolean;
+    procedure ChainedAssign(AAssign: Integer);
     function ParseLabelTarget: Integer;
     function ParseBlockUntil(ABlock: Integer;
       const ATerminators: array of TPasTokenKind): Integer;
@@ -1856,6 +1858,11 @@ begin
         // varargs there, and the method's type follows them (a stdcall one
         // assigned to a plain `reference to` is E2010).
         ParseDirectiveRun(LNode, True);
+        // An anonymous method's body is Pascal: `procedure(A: Integer) asm
+        // end` is `E2029 Declaration expected but 'ASM' found` (17.2.1;
+        // dcc64 37.0, 2026-12-15), read on as written.
+        if CurKind = tkAsm then
+          ErrorFound('declaration');
         // The body is a full routine body: anonymous methods may declare
         // locals - function(...): TValue var fx: Extended; begin ... end
         // (System.Bindings.EvalSys.pas) - and even nested routines.
@@ -1869,6 +1876,10 @@ begin
     tkIdentifier, tkString, tkFile:
       begin
         // tkString/tkFile: type keywords legal as cast/designator heads.
+        // `string` takes a cast's `(` only: `string[10](S)` is `E2029 '('
+        // expected but '[' found` (7.1.3; dcc64 37.0, 2026-12-15), read on.
+        if (CurKind = tkString) and (PeekKind(1) = tkLBracket) then
+          ErrorAt(FPos + 1, '"(" expected, found "["');
         LNode := FB.AddNode(nkIdent, NIL_NODE, LStart);
         Next;
         FH := 1;
@@ -2054,9 +2065,29 @@ begin
   Result := LWrap;
 end;
 
+{ What ACall's head names, for a formatted argument (4.11.2): 1 Write or
+  Writeln, 2 Str, 0 anything else - by the name as written, a unit
+  qualifier allowed. }
+function TPasParser.FormatCallee(ACall: Integer): Integer;
+var
+  LHead, LTok: Integer;
+begin
+  Result := 0;
+  LHead := FB.FirstChild(ACall);
+  if (LHead <> NIL_NODE) and (FB.Kind(LHead) = nkMember) then
+    LHead := FB.LastChild(LHead);
+  if (LHead = NIL_NODE) or (FB.Kind(LHead) <> nkIdent) then
+    Exit;
+  LTok := FB.FirstTokenOf(LHead);
+  if IsWordAt(LTok, 'write') or IsWordAt(LTok, 'writeln') then
+    Result := 1
+  else if IsWordAt(LTok, 'str') then
+    Result := 2;
+end;
+
 function TPasParser.ParseArgList(ACall: Integer): Integer;
 var
-  LArg, LWrap, LDepth, LOuterItem, LH, LArgH: Integer;
+  LArg, LWrap, LDepth, LOuterItem, LH, LArgH, LFmt: Integer;
 begin
   // At '('. FH: the height of the call's head on entry, of the call on
   // exit.
@@ -2091,7 +2122,13 @@ begin
     LArgH := FH;
     if CurKind = tkColon then
     begin
-      // Write/Str formatted argument (4.11.2): expr:width[:prec].
+      // Write/Str formatted argument (4.11.2): expr:width[:prec]. Another
+      // call takes none - `F(I:5)` is `E2029 ')' expected but ':' found`;
+      // a third part is Str's `E2034 Too many actual parameters`, Write's
+      // `',' or ')' expected` (dcc64 37.0, 2026-12-15). Read on either way.
+      LFmt := FormatCallee(ACall);
+      if LFmt = 0 then
+        ErrorExpected('")"');
       LWrap := FB.AddNode(nkFormattedArg, NIL_NODE, FPos);
       FB.Adopt(LWrap, LArg);
       Next;
@@ -2104,6 +2141,15 @@ begin
         FB.Adopt(LWrap, ParseExpression);
         if FH > LArgH then
           LArgH := FH;
+      end;
+      if (CurKind = tkColon) and (LFmt = 2) then
+      begin
+        ErrorCode('E2034', 'Too many actual parameters', NIL_NODE);
+        while CurKind = tkColon do
+        begin
+          Next;
+          FB.Adopt(LWrap, ParseExpression);
+        end;
       end;
       FB.SetLast(LWrap, FPos - 1);
       LArg := LWrap;
@@ -2600,6 +2646,16 @@ begin
     LKind := CurKind;
     if (LKind in LStop + LStray) or (LKind in [tkSemicolon, tkElse]) then
       Continue;   // the loop's head decides
+    // A `.` after a nested statement's `end` (`begin end.`, `case .. end.`
+    // in a body) is a member access on it: `E2018 Record, object or class
+    // type required` (5.2.1; dcc64 37.0, 2026-12-15).
+    if (LKind = tkDot) and (FPos > 0) and (VisKind(FPos - 1) = tkEnd) then
+    begin
+      ErrorCode('E2018', 'Record, object or class type required', NIL_NODE);
+      Next;
+      if (CurKind in LStop + LStray) or (CurKind in [tkSemicolon, tkElse]) then
+        Continue;
+    end;
     // Recovery: missing separator - resync to ';' or a terminator.
     MissingSeparator('";"', LStmt, False);
     // ...unless the token already STARTS the next statement: then the only
@@ -3116,6 +3172,16 @@ begin
     (FB.Kind(ANode) in [nkIdent, nkMember, nkIndex, nkDeref]);
 end;
 
+{ A second `:=` after an assignment's value assigns to the assignment:
+  `I := B := 1` is `E2064 Left side cannot be assigned to` at it, and the
+  rest of the statement is not read (5.1; dcc64 37.0, 2026-12-15). }
+procedure TPasParser.ChainedAssign(AAssign: Integer);
+begin
+  ErrorCode('E2064', 'Left side cannot be assigned to', AAssign);
+  while not (CurKind in BLOCK_ENDERS + [tkSemicolon, tkEndOfFile]) do
+    Next;
+end;
+
 function TPasParser.ParseStatement: Integer;
 var
   LNode, LExpr, LStart, LSpine: Integer;
@@ -3302,6 +3368,8 @@ begin
     FB.Adopt(LNode, LExpr);
     Next;
     FB.Adopt(LNode, ParseExpression);
+    if CurKind = tkAssign then
+      ChainedAssign(LNode);
     FB.SetLast(LNode, FPos - 1);
     Result := LNode;
   end
@@ -4084,9 +4152,22 @@ begin
       end;
   else
     // Constant-expression subrange: -1..1, $FF..$100, Ord(x)..Ord(y)...
+    // A real literal is no ordinal (`0.0..1.0`: E2029 Type expected but real
+    // constant found, 2.2.5).
+    if CurKind = tkRealLiteral then
+      Error('Type expected but real constant found');
+    LStart := FPos;
     LExpr := ParseExpression;
     if CurKind = tkDotDot then
       Exit(FinishSubrange(LExpr, LEqEnds));
+    // A constant where a type is read is a subrange's lower bound: `var X:
+    // 5;`, `file of 5` are E2029 '..' expected at what follows (2.2.5;
+    // dcc64 37.0, 2026-12-15). Not where a name slot reported it already.
+    if (VisKind(LStart) in [tkIntLiteral, tkStringLiteral, tkControlChar,
+       tkCaretChar, tkMinus, tkPlus]) and
+       not (LSlot in [tsParam, tsResult, tsPointer, tsProperty]) and
+       not AtReported then
+      ErrorExpected('".."');
     Result := LExpr;
   end;
   finally
@@ -4377,8 +4458,12 @@ begin
   // `helper for T` / `helper(TAncestor) for T`, of a class or a record: a
   // first field named Helper is followed by `:` or `,` (dcc64 37.0, audit
   // A1-09), and an `object` takes no helper.
+  // A record helper names no ancestor: in `record helper (TObject) for`
+  // `helper` is a field (`',' or ':' expected but '(' found`; dcc64 37.0,
+  // 2026-12-15).
   LIsHelper := IsWord('helper') and (AHeadKind in [tkClass, tkRecord]) and
-    (PeekKind(1) in [tkFor, tkLParen]);
+    ((PeekKind(1) = tkFor) or
+    ((PeekKind(1) = tkLParen) and (AHeadKind = tkClass)));
   if LIsHelper and (LAbstract or LSealed) then
     Error('"helper" expected right after "class"')
   else
@@ -4442,6 +4527,10 @@ begin
   // `class helper(TH0, TH1) for T` are `E2029 ')' expected but ',' found`
   // (dcc64 37.0). Reported, the list read on. (An object's second entry
   // is E2205, the analysis'.)
+  // A record has no heritage list: `record(TA)` is `'END' expected but '('
+  // found` (9.1; dcc64 37.0, 2026-12-15), the list read on.
+  if (CurKind = tkLParen) and (LKind = nkRecordType) and not LIsHelper then
+    ErrorFound('"end"');
   if CurKind = tkLParen then
   begin
     Next;
@@ -4511,13 +4600,19 @@ begin
   // `[Unit.SID]` the constant (local/probe-b56 G1, G2).
   if (AHeadKind in [tkInterface, tkDispinterface]) and
      (CurKind = tkLBracket) and
-     ((PeekKind(1) in [tkStringLiteral, tkLParen]) or GuidNameAhead) then
+     ((PeekKind(1) in [tkStringLiteral, tkLParen, tkRBracket]) or
+      GuidNameAhead) then
   begin
     var LGuid := FB.AddNode(nkGuid, NIL_NODE, FPos);
     FB.Adopt(Result, LGuid);
     Next;   // '['
     // F15: the expression is the clause's child - a literal's nkStrLit too.
-    FB.Adopt(LGuid, ParseExpression);
+    // `[]` holds none: `E2029 Expression expected but ']' found` (14.1.1;
+    // dcc64 37.0, 2026-12-15).
+    if CurKind = tkRBracket then
+      ErrorFound('expression')
+    else
+      FB.Adopt(LGuid, ParseExpression);
     Expect(tkRBracket, '"]"');
     // The SPAN covers the whole clause, brackets included - SetLast was
     // simply never called, so the node ended at its own '['.
@@ -4730,7 +4825,14 @@ begin
       tkType:
         FB.Adopt(AOwner, ParseTypeSection);
       tkConst, tkResourcestring:
-        FB.Adopt(AOwner, ParseConstSection);
+        begin
+          // A structured type declares no resource string: `E2029 'END'
+          // expected but 'RESOURCESTRING' found` (3.2.3; dcc64 37.0,
+          // 2026-12-15), the section read all the same.
+          if (CurKind = tkResourcestring) and not AtReported then
+            Error('"end" expected');
+          FB.Adopt(AOwner, ParseConstSection);
+        end;
       tkVar, tkThreadvar:
         begin
           // A section marker inside a class body. dcc64 37.0: a bare
@@ -4752,7 +4854,14 @@ begin
           LAfterMember := False;
         end;
       tkCase:
-        ParseVariantPart(AOwner);
+        begin
+          // A variant part is a record's alone: in an object or a class
+          // `case` is `E2029 'END' expected but 'CASE' found` (9.1.3;
+          // dcc64 37.0, 2026-12-15), the part read on.
+          if FB.Kind(AOwner) in [nkObjectType, nkClassType] then
+            ErrorFound('"end"');
+          ParseVariantPart(AOwner);
+        end;
       tkIdentifier:
         // field declaration(s) - unless `Ident =`, which no member can start
         // with: it is the NEXT type declaration, and this class body has no
@@ -4920,6 +5029,10 @@ begin
   // LABELS into fields and `(Radius: Double)` into an enum type. ParseTypeExpr
   // covers all three forms and, unlike its tkSet/tkFile branches, never
   // consumes the `of` that terminates the tag type here.
+  // The tag's type is an ordinal: `case string of` is `E2029 Identifier
+  // expected but 'STRING' found` (9.1.3; dcc64 37.0, 2026-12-15).
+  if CurKind = tkString then
+    ErrorFound('identifier');
   FB.Adopt(LPart, ParseTypeExpr);
   // No `of` yet (`case T` / `case T:` while typing): an empty variant part;
   // the fields behind it stay fields instead of becoming variant branches.
@@ -4929,6 +5042,11 @@ begin
     FB.Adopt(AOwner, LPart);
     Exit;
   end;
+  // A variant part holds one variant at least: `case Integer of end` is
+  // `E2029 Expression expected but 'END' found` (9.1.3; dcc64 37.0,
+  // 2026-12-15).
+  if CurKind = tkEnd then
+    ErrorFound('expression');
   while not (CurKind in [tkEnd, tkRParen, tkEndOfFile]) do
   begin
     // `Reserve: array...` on its own line after `case Tag: Byte of` while
@@ -5213,7 +5331,7 @@ begin
         FB.Adopt(LParam, LAttrs);
     end
     else if IsWord('out') and
-            (PeekKind(1) in [tkIdentifier, tkLBracket]) then
+            (PeekKind(1) in [tkIdentifier, tkLBracket, tkConst, tkVar]) then
     begin
       // `out` is a DIRECTIVE word, not a reserved one, so it is also a legal
       // parameter NAME: dcc accepts `procedure P(out: Integer)` and treats the
@@ -5226,6 +5344,14 @@ begin
       FB.AddFlag(LParam, nfOut);
       LByMode := True;
       Next;
+      // `out const X`: a parameter takes one mode - `E2067 Missing parameter
+      // type` (6.2.3; dcc64 37.0, 2026-12-15); the second word is passed
+      // over, the parameter read on as an `out` one.
+      if CurKind in [tkConst, tkVar] then
+      begin
+        ErrorCode('E2067', 'Missing parameter type', NIL_NODE);
+        Next;
+      end;
       LAttrs := ParseAttrGroups; // out [Ref] X, as `const [Ref] X` (dcc-probed)
       if LAttrs <> NIL_NODE then
         FB.Adopt(LParam, LAttrs);
@@ -6125,8 +6251,11 @@ begin
       begin
         if IsWord('name') then
         begin
+          // A clause once (6.7.2): `name 'Q' name 'R'` is `E1030 Invalid
+          // compiler directive: 'EXTERNAL'` (dcc64 37.0, 2026-12-15).
           if LHaveName then
-            Error('duplicate `name` in an external clause');
+            ErrorCode('E1030', 'Invalid compiler directive: ''EXTERNAL''',
+              NIL_NODE);
           LHaveName := True;
           Next;
           LValue := ParseExpression;
@@ -6136,7 +6265,8 @@ begin
         else if IsWord('index') then
         begin
           if LHaveIndex then
-            Error('duplicate `index` in an external clause');
+            ErrorCode('E1030', 'Invalid compiler directive: ''EXTERNAL''',
+              NIL_NODE);
           LHaveIndex := True;
           Next;
           LValue := ParseExpression;
@@ -6247,6 +6377,18 @@ begin
       ErrorDirective('E2070', False)
     else if PeekKind(1) = tkColon then
       ErrorAt(FPos + 1, '";" expected, found ":"');
+  end;
+  // 6.7: after a routine heading's `;` outside a type no declaration starts
+  // with a name, so dcc reads one as a directive: `procedure P; fastcall;`
+  // is `E2070 Unknown directive: 'fastcall'`, the word and its `;` read as
+  // one (dcc64 37.0, 2026-12-15).
+  while (FMemberBody = 0) and (FPos > 0) and (VisKind(FPos - 1) = tkSemicolon)
+     and (CurKind = tkIdentifier) and not IsDirectiveWord and
+     (PeekKind(1) = tkSemicolon) do
+  begin
+    ErrorDirective('E2070', False);
+    Next;
+    Next;
   end;
   Result := LIsExternal or LIsForward or LIsAbstract;
 end;
@@ -6583,6 +6725,10 @@ begin
   end
   else
     Error('property name expected');
+  // `property Items[]` names no index: `E2029 Identifier expected but ']'
+  // found` (13.1.2; dcc64 37.0, 2026-12-15).
+  if (CurKind = tkLBracket) and (PeekKind(1) = tkRBracket) then
+    ErrorAt(FPos + 1, 'Identifier expected but '']'' found');
   if CurKind = tkLBracket then
     FB.Adopt(Result, ParseParamList(tkRBracket));
   LTyped := CurKind = tkColon;
@@ -6676,8 +6822,11 @@ begin
       LCur := SpecRank(FPos, LNoArg);
       if (LRank in [1, 8]) and (LCur > 0) then
         ErrorCode('E2026', 'Constant expression expected', NIL_NODE)
-      else if (LRank = 5) and not LArgless and (CurKind = tkSemicolon) then
-        ErrorFound('expression');
+      else if (LRank in [4, 5]) and not LArgless and (CurKind = tkSemicolon) then
+        ErrorFound('expression')
+      // `implements;` names no interface (14.4.1; dcc64 37.0, 2026-12-15).
+      else if (LRank = 6) and (CurKind = tkSemicolon) then
+        ErrorFound('identifier');
       if not LArgless and (CurKind <> tkSemicolon) and
          ((LCur = 0) or not (LRank in [1, 8])) then
       begin
@@ -6737,8 +6886,13 @@ begin
       ErrorCode('E2169',
         'Field definition not allowed after methods or properties', NIL_NODE);
   end;
+  // A second `;` right after the property's own is the body's: `property X:
+  // Integer read FX;;` is `E2029 'END' expected but ';' found` there, as
+  // after a field or a method (dcc64 37.0, 2026-12-15). The `;` after a
+  // hint is the hint's.
+  LCur := FPos;
   ParseHintsOpt(Result);
-  if CurKind = tkSemicolon then
+  if (CurKind = tkSemicolon) and (FPos > LCur) then
     Next;
   FB.SetLast(Result, FPos - 1);
 end;
@@ -6912,6 +7066,14 @@ begin
       FB.Adopt(Result, LDecl);
       Continue;
     end;
+    // `packed type of X`: `E2006 PACKED not allowed here` at `type`, the
+    // metaclass read on (15.2.2; dcc64 37.0, 2026-12-15).
+    if (CurKind = tkPacked) and (PeekKind(1) = tkType) and
+       (PeekKind(2) = tkOf) then
+    begin
+      Next;
+      ErrorCode('E2006', 'PACKED not allowed here', NIL_NODE);
+    end;
     if (CurKind = tkType) and (PeekKind(1) = tkOf) then
     begin
       // `T = type of X` (15.2.2): an undocumented metaclass form, legal ONLY
@@ -7024,6 +7186,11 @@ begin
     FB.Adopt(LDecl, FB.AddNode(nkIdent, NIL_NODE, FPos));
     Next;
     LHasType := CurKind = tkColon;
+    // A resource string has no type: `R: string = 'a'` is `E2029 '='
+    // expected but ':' found` (3.2.3; dcc64 37.0, 2026-12-15). The type
+    // is read on.
+    if LHasType and (FB.AuxOf(Result) = 1) then
+      ErrorFound('"="');
     if LHasType then
     begin
       Next;
