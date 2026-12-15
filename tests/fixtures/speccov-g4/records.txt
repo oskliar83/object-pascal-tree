@@ -5760,3 +5760,48 @@ class function TR.F: Integer; begin Result := X; end;
 begin
 end.
 == r05q_static_self.dpr(3) E2124 Instance member 'X' inaccessible here
+
+### r02c_decl_errors
+@@ r02c_decl_errors.dpr
+program r02c_decl_errors;
+type T = record X: Integer; Y: T; end;
+begin
+end.
+== r02c_decl_errors.dpr(2) E2086 Type 'T' is not yet completely defined
+
+### r05r_static_self
+@@ r05r_static_self.dpr
+program r05r_static_self;
+type TR = record X: Integer; class function F: Integer; static; end;
+class function TR.F: Integer; begin Result := Self.X; end;
+begin
+end.
+== r05r_static_self.dpr(3) E2003 Undeclared identifier: 'Self'
+
+### r05t_class_method_nonstatic
+@@ r05t_class_method_nonstatic.dpr
+program r05t_class_method_nonstatic;
+type TR = record X: Integer; class function F: Integer; end;
+class function TR.F: Integer; begin Result := Self.X; end;
+begin
+end.
+== r05t_class_method_nonstatic.dpr(2) E2398 Class methods in record types must be static
+== r05t_class_method_nonstatic.dpr(3) E2003 Undeclared identifier: 'Self'
+
+### r05y_ctor_result
+@@ r05y_ctor_result.dpr
+program r05y_ctor_result;
+type TR = record X: Integer; constructor Create(A: Integer); end;
+constructor TR.Create(A: Integer); begin Result.X := A; end;
+begin
+end.
+== r05y_ctor_result.dpr(3) E2003 Undeclared identifier: 'Result'
+
+### r08k_managed_self
+@@ r08k_managed_self.dpr
+program r08k_managed_self;
+type TM = record X: Integer; class operator Initialize(out Dest: TM); end;
+class operator TM.Initialize(out Dest: TM); begin Self.X := 1; end;
+begin
+end.
+== r08k_managed_self.dpr(3) E2003 Undeclared identifier: 'Self'

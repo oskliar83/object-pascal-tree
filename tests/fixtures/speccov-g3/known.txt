@@ -220,13 +220,6 @@ begin end.
 =~ c532_no_end.dpr(22) E2018 Record, object or class type required
 !! c532_no_end.dpr(22) E2029
 
-### c541_const_decl -H-
-@@ c541_const_decl.dpr
-program c541_const_decl;
-const K = if True then 1 else 2;
-begin end.
-=~ c541_const_decl.dpr(2) E2026 Constant expression expected
-
 ### c541_set_array_target -H- rtl
 @@ c541_set_array_target.dpr
 program c541_set_array_target;
@@ -306,26 +299,6 @@ end;
 begin end.
 =~ c563_exit_func_string_to_int_expr.dpr(20) E2010 Incompatible types: 'string' and 'Integer'
 
-### c564_goto_010_only -H-
-@@ c564_goto_010_only.dpr
-program c564_goto_010_only;
-label 010;
-begin
-  goto 10;
-  010: ;
-end.
-=~ c564_goto_010_only.dpr(4) E2003 Undeclared identifier: '10'
-
-### c564_goto_05_label_5 -H-
-@@ c564_goto_05_label_5.dpr
-program c564_goto_05_label_5;
-label 5;
-begin
-  goto 05;
-  5: ;
-end.
-=~ c564_goto_05_label_5.dpr(4) E2003 Undeclared identifier: '05'
-
 ### c564_digit_sep -H-
 @@ c564_digit_sep.dpr
 program c564_digit_sep;
@@ -346,180 +319,6 @@ begin
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
 
-### c564_goto_with_field_nolabel -H-
-@@ c564_goto_with_field_nolabel.dpr
-program c564_goto_with_field_nolabel;
-type TR = record Done: Integer; end;
-var R: TR;
-begin
-  with R do goto Done;
-end.
-=~ c564_goto_with_field_nolabel.dpr(5) E2003 Undeclared identifier: 'Done'
-
-### c564_label_of_outer_in_nested -H-
-@@ c564_label_of_outer_in_nested.dpr
-program c564_label_of_outer_in_nested;
-procedure P;
-label L1;
-  procedure In1;
-  begin
-    L1: ;
-  end;
-begin
-  L1: ;
-end;
-begin end.
-=~ c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'
-
-### c564_goto_out_managed_typed -H- rtl
-@@ c564_goto_out_managed_typed.dpr
-program c564_goto_out_managed_typed;
-uses System.SysUtils;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: string;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_managed_typed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_inferred_string_var -H-
-@@ c564_goto_out_inferred_string_var.dpr
-program c564_goto_out_inferred_string_var;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X := G;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_inferred_string_var.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_inferred_concat -H-
-@@ c564_goto_out_inferred_concat.dpr
-program c564_goto_out_inferred_concat;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X := G + 'a';
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_inferred_concat.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_dynarray -H- rtl
-@@ c564_goto_out_dynarray.dpr
-program c564_goto_out_dynarray;
-uses System.SysUtils;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: TArray<Integer>;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_dynarray.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_record_managed -H-
-@@ c564_goto_out_record_managed.dpr
-program c564_goto_out_record_managed;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: TR;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_record_managed.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_variant -H-
-@@ c564_goto_out_variant.dpr
-program c564_goto_out_variant;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: Variant;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_variant.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_interface -H- rtl
-@@ c564_goto_out_interface.dpr
-program c564_goto_out_interface;
-uses System.SysUtils;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  begin
-    var X: IInterface;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_interface.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_into_managed -H- rtl
-@@ c564_goto_into_managed.dpr
-program c564_goto_into_managed;
-uses System.SysUtils;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  goto L1;
-  begin
-    var X: string;
-    L1: X := 'a';
-  end;
-end;
-begin end.
-=~ c564_goto_into_managed.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
-### c564_goto_out_in_for_body_managed -H-
-@@ c564_goto_out_in_for_body_managed.dpr
-program c564_goto_out_in_for_body_managed;
-type TR = record S: string; end;
-var G: string;
-procedure Q; label L1;
-begin
-  for var K := 1 to 2 do
-  begin
-    var S: string;
-    goto L1;
-  end;
-  L1: ;
-end;
-begin end.
-=~ c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
-
 ### c612_forward_function_wrong_place -H-
 @@ c612_forward_function_wrong_place.dpr
 program c612_forward_function_wrong_place;
@@ -530,66 +329,6 @@ begin end.
 == c612_forward_function_wrong_place.dpr(4) E2029 ';' expected but '.' found
 =~ c612_forward_function_wrong_place.dpr(6) E2029 Declaration expected but end of file found
 !! c612_forward_function_wrong_place.dpr(5) E2029
-
-### c612_forward_mismatch_params -H-
-@@ c612_forward_mismatch_params.dpr
-program c612_forward_mismatch_params;
-procedure Q(A: Integer); forward;
-procedure Q(A: string); begin end;
-begin end.
-=~ c612_forward_mismatch_params.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
-=~ c612_forward_mismatch_params.dpr(3) E2267 Previous declaration of 'Q' was not marked with the 'overload' directive
-
-### c612_forward_mismatch_result -H-
-@@ c612_forward_mismatch_result.dpr
-program c612_forward_mismatch_result;
-function Q: Integer; forward;
-function Q: string; begin end;
-begin end.
-=~ c612_forward_mismatch_result.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
-
-### c612_forward_mismatch_mode -H-
-@@ c612_forward_mismatch_mode.dpr
-program c612_forward_mismatch_mode;
-procedure Q(A: Integer); forward;
-procedure Q(var A: Integer); begin end;
-begin end.
-=~ c612_forward_mismatch_mode.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
-
-### c612_bare_header_no_such_overload -H-
-@@ c612_bare_header_no_such_overload.dpr
-program c612_bare_header_no_such_overload;
-type TC = class procedure M(A: Integer); overload; procedure M(A: string); overload; end;
-procedure TC.M(A: Integer); begin end;
-procedure TC.M(A: string); begin end;
-procedure TC.M; begin end;
-begin end.
-=~ c612_bare_header_no_such_overload.dpr(5) E2037 Declaration of 'M' differs from previous declaration
-
-### c612_forward_default_other_value -H-
-@@ c612_forward_default_other_value.dpr
-program c612_forward_default_other_value;
-procedure P(A: Integer = 1); forward;
-procedure P(A: Integer = 2); begin end;
-begin end.
-=~ c612_forward_default_other_value.dpr(3) E2037 Declaration of 'P' differs from previous declaration
-
-### c612_forward_default_added -H-
-@@ c612_forward_default_added.dpr
-program c612_forward_default_added;
-procedure P(A: Integer); forward;
-procedure P(A: Integer = 1); begin end;
-begin P; end.
-=~ c612_forward_default_added.dpr(3) E2037 Declaration of 'P' differs from previous declaration
-== c612_forward_default_added.dpr(4) E2035 Not enough actual parameters
-
-### c612_forward_default_other_string -H-
-@@ c612_forward_default_other_string.dpr
-program c612_forward_default_other_string;
-procedure P(A: string = 'a'); forward;
-procedure P(A: string = 'b'); begin end;
-begin end.
-=~ c612_forward_default_other_string.dpr(3) E2037 Declaration of 'P' differs from previous declaration
 
 ### c612_unit_interface_unsatisfied -H-
 @@ c612_unit_interface_unsatisfied.dpr
@@ -645,13 +384,6 @@ end;
 begin end.
 =~ c622_pointer_vs_typed.dpr(26) E2033 Types of actual and formal var parameters must be identical: Pointer and Pointer
 
-### c625_default_pchar_string -H-
-@@ c625_default_pchar_string.dpr
-program c625_default_pchar_string;
-procedure P(A: PChar = 'abc'); begin end;
-begin end.
-=~ c625_default_pchar_string.dpr(2) E2026 Constant expression expected
-
 ### c625_default_enum_wrong -H-
 @@ c625_default_enum_wrong.dpr
 program c625_default_enum_wrong;
@@ -695,17 +427,6 @@ begin
   P(D);
 end.
 =~ c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
-
-### c626_array_of_const_record_elem -H-
-@@ c626_array_of_const_record_elem.dpr
-program c626_array_of_const_record_elem;
-procedure P(const A: array of const); begin end;
-type TR = record F: Integer; end;
-var R: TR;
-begin
-  P([R]);
-end.
-=~ c626_array_of_const_record_elem.dpr(6) E2150 Bad argument type in variable type array constructor
 
 ### c632_overload_method_dup -H-
 @@ c632_overload_method_dup.dpr

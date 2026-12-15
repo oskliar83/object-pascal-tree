@@ -323,6 +323,9 @@ const
   // dcc64 37.0 - F1027 is said of System alone), the text adding that no
   // source is on the search path: a library shipped as .dcu only builds fine
   // and is still unanalyzable here.
+  // A `uses` entry where dcc's compile ends (1.3.6, DccErrorCut only): the
+  // unit it names failed, or was reached once an error was counted.
+  SF2063_CouldNotCompileUsed = 'F2063 Could not compile used unit ''%s''';
   SF2613_UnitNotFound =
     'F2613 Unit ''%s'' not found (no source on the search path)';
   // The same F1027 when the search path HAS the unit compiled but the .dcu

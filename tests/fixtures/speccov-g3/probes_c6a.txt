@@ -1820,3 +1820,81 @@ type
 procedure TA.M; begin end;
 procedure TB.N; begin end;
 begin end.
+
+### c612_forward_mismatch_result -H-
+@@ c612_forward_mismatch_result.dpr
+program c612_forward_mismatch_result;
+function Q: Integer; forward;
+function Q: string; begin end;
+begin end.
+== c612_forward_mismatch_result.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
+
+### c612_forward_mismatch_mode -H-
+@@ c612_forward_mismatch_mode.dpr
+program c612_forward_mismatch_mode;
+procedure Q(A: Integer); forward;
+procedure Q(var A: Integer); begin end;
+begin end.
+== c612_forward_mismatch_mode.dpr(3) E2037 Declaration of 'Q' differs from previous declaration
+
+### c612_bare_header_no_such_overload -H-
+@@ c612_bare_header_no_such_overload.dpr
+program c612_bare_header_no_such_overload;
+type TC = class procedure M(A: Integer); overload; procedure M(A: string); overload; end;
+procedure TC.M(A: Integer); begin end;
+procedure TC.M(A: string); begin end;
+procedure TC.M; begin end;
+begin end.
+== c612_bare_header_no_such_overload.dpr(5) E2037 Declaration of 'M' differs from previous declaration
+
+### c612_forward_default_other_value -H-
+@@ c612_forward_default_other_value.dpr
+program c612_forward_default_other_value;
+procedure P(A: Integer = 1); forward;
+procedure P(A: Integer = 2); begin end;
+begin end.
+== c612_forward_default_other_value.dpr(3) E2037 Declaration of 'P' differs from previous declaration
+
+### c612_forward_default_added -H-
+@@ c612_forward_default_added.dpr
+program c612_forward_default_added;
+procedure P(A: Integer); forward;
+procedure P(A: Integer = 1); begin end;
+begin P; end.
+== c612_forward_default_added.dpr(3) E2037 Declaration of 'P' differs from previous declaration
+== c612_forward_default_added.dpr(4) E2035 Not enough actual parameters
+
+### c612_forward_default_other_string -H-
+@@ c612_forward_default_other_string.dpr
+program c612_forward_default_other_string;
+procedure P(A: string = 'a'); forward;
+procedure P(A: string = 'b'); begin end;
+begin end.
+== c612_forward_default_other_string.dpr(3) E2037 Declaration of 'P' differs from previous declaration
+
+### c612_forward_mismatch_params -H-
+@@ c612_forward_mismatch_params.dpr
+program c612_forward_mismatch_params;
+procedure Q(A: Integer); forward;
+procedure Q(A: string); begin end;
+begin end.
+== c612_forward_mismatch_params.dpr(2) E2065 Unsatisfied forward or external declaration: 'Q'
+== c612_forward_mismatch_params.dpr(3) E2267 Previous declaration of 'Q' was not marked with the 'overload' directive
+
+### c626_array_of_const_record_elem -H-
+@@ c626_array_of_const_record_elem.dpr
+program c626_array_of_const_record_elem;
+procedure P(const A: array of const); begin end;
+type TR = record F: Integer; end;
+var R: TR;
+begin
+  P([R]);
+end.
+== c626_array_of_const_record_elem.dpr(6) E2150 Bad argument type in variable type array constructor
+
+### c625_default_pchar_string -H-
+@@ c625_default_pchar_string.dpr
+program c625_default_pchar_string;
+procedure P(A: PChar = 'abc'); begin end;
+begin end.
+== c625_default_pchar_string.dpr(2) E2026 Constant expression expected

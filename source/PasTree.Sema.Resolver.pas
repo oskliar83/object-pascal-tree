@@ -40,6 +40,9 @@ type
     CheckFlowExitsOf): 0 none - another declaration, or unbound -, 1 Break or
     Continue, 2 Exit. }
   TPasFlowHeadFunc = reference to function(AIdent: Integer): Integer;
+  { Does the block statement ABlock (an nkBlock) declare an inline variable
+    of a managed type (5.6.4, E2127) - True only where that is sure. }
+  TPasManagedBlockFunc = reference to function(ABlock: Integer): Boolean;
 
   // A structured typed-const/var initializer (3.2.2, `X: TPoint = (X: 0;
   // Y: 0)`) noted during Collect, resolved once BindTypes has run - see
@@ -69,6 +72,8 @@ type
     // CheckFlowExits' binding test when a project asks (CheckFlowExitsOf);
     // nil: the unit's own RefMap.
     FFlowHead: TPasFlowHeadFunc;
+    // CheckFlowExits' managed-block test (E2127); nil: no block is one.
+    FManagedBlock: TPasManagedBlockFunc;
     FSys: Integer;
     FIntf: Integer;   // interface scope (importable)
     FImpl: Integer;   // implementation scope (parent = FIntf)
@@ -166,6 +171,7 @@ type
     procedure ReportNoResultType(ANameNode: Integer);
     procedure CheckImplQualifier(ANode, AScope, AFirst, AArity: Integer);
     procedure ReportNotCompletelyDefined(ANode, ASym: Integer);
+    procedure CheckSelfTypeRefs;
     procedure ReportOpenForwards(ASection: Integer);
     { A parameter list's names, each nkParam declared into AScope, which is
       the list's own scope too (a climb from inside it lands there). }
@@ -318,7 +324,8 @@ type
       the cross pass knows a used unit's own `Break` (BuiltinShadows) and
       what `System.Exit` binds. }
     class procedure CheckFlowExitsOf(AModel: TPasSemaModel;
-      const AFlowHead: TPasFlowHeadFunc); static;
+      const AFlowHead: TPasFlowHeadFunc;
+      const AManagedBlock: TPasManagedBlockFunc); static;
   end;
 
 { Is the nkInherited node AInherited outside every method - in a plain
@@ -1550,6 +1557,72 @@ begin
   NodePos(ANode, LFileId, LLine, LCol);
   FModel.AddDiag(MakeDiag('E2086', Format(SE2086_NotCompletelyDefined,
     [NodeText(FModel.Symbols[ASym].DeclNode)]), ANode, LFileId, LLine, LCol));
+end;
+
+{ A type that names ITSELF where its definition needs it complete is `E2086
+  Type 'T' is not yet completely defined` at the name: the target of an
+  alias (`TI = TI` with no outer TI, 2.5.1), the ancestor of a class, an
+  interface or an object (`TA = class(TA)`, 12.1.1, 14.1.1), the type of a
+  record's field (`T = record Y: T; end`, 9.1.1) and the element of an array
+  (`TA = array of TA`, 8.2.1). A pointer `^T` and a dynamic array of the
+  record (`Kids: array of TR`) are no such use. Told by the binding: the
+  name bound to the type being declared. Read for a type of the module's
+  own sections (a nested type prints its outer path) that is not generic.
+  dcc64 37.0, 2026-11-29 / 2026-12-02. }
+procedure TPasSemaResolver.CheckSelfTypeRefs;
+var
+  LSym, LName, LDef, LKid, LType, LScope: Integer;
+
+  procedure Check(ANode: Integer);
+  begin
+    if (ANode <> NIL_NODE) and (KindOf(ANode) = nkIdent) and
+       (ANode <= High(FModel.RefMap)) and (FModel.RefMap[ANode] = LSym) and
+       not FModel.HasDiagAt(ANode) then
+      ReportNotCompletelyDefined(ANode, LSym);
+  end;
+
+begin
+  for LSym := 0 to FModel.SymCount - 1 do
+  begin
+    if FModel.Symbols[LSym].Kind <> skType then
+      Continue;
+    LName := FModel.Symbols[LSym].DeclNode;
+    LScope := FModel.Symbols[LSym].Scope;
+    if (LName = NIL_NODE) or (KindOf(LName) <> nkIdent) or
+       (FTree.Nodes[LName].Parent = NIL_NODE) or
+       (KindOf(FTree.Nodes[LName].Parent) <> nkTypeDecl) or
+       (sfGeneric in FModel.Symbols[LSym].Flags) or
+       (LScope = NIL_SCOPE) or
+       not (FModel.Scopes[LScope].Kind in [sckUnit, sckImplementation]) then
+      Continue;
+    LDef := NextSib(LName);
+    if LDef = NIL_NODE then
+      Continue;
+    case KindOf(LDef) of
+      nkIdent:
+        Check(LDef);
+      nkClassType, nkInterfaceType, nkObjectType:
+        Check(FirstChild(LDef));
+      nkArrayType:
+        if FTree.Nodes[LDef].Aux <> 1 then
+          Check(FTree.LastChild(LDef));
+      nkRecordType:
+        begin
+          LKid := FirstChild(LDef);
+          while LKid <> NIL_NODE do
+          begin
+            if KindOf(LKid) = nkVarDecl then
+            begin
+              LType := SkipAttr(FirstChild(LKid));
+              while (LType <> NIL_NODE) and IsDeclName(LType) do
+                LType := NextSib(LType);
+              Check(LType);
+            end;
+            LKid := NextSib(LKid);
+          end;
+        end;
+    end;
+  end;
 end;
 
 procedure TPasSemaResolver.ReportRedeclared(ADeclNode: Integer);
@@ -6559,8 +6632,11 @@ end;
     - a `goto` whose label lies in another part of a `try` statement - the
       guarded part, the finally or the except part, at any depth - jumps
       into or out of it: E2127 at the LABEL, naming the goto, once per
-      label. (dcc's other two E2127 cases - a for-in whose enumerator has a
-      destructor, a block declaring an inline variable - are not checked.)
+      label. A block that declares an inline variable of a managed type
+      counts as such a part: a goto into or out of it is E2127 alike (the
+      project's FManagedBlock says which blocks; nil outside a project).
+      (dcc's third E2127 case, a for-in whose enumerator has a destructor,
+      is not checked.)
   The three intrinsics are told by their binding (sfBuiltin), not their
   text: a unit's own `procedure Break` is an ordinary call (5.6). A
   project's model is checked after its cross pass (CheckFlowExitsOf, with
@@ -6761,6 +6837,11 @@ type
       case KindOf(LUp) of
         nkTryStmt:
           Result := Result + [LCur];   // the guarded block or a part
+        // A block declaring a managed inline variable: a jump into or out
+        // of it is E2127 as one across a try part is (5.6.4).
+        nkBlock:
+          if Assigned(FManagedBlock) and FManagedBlock(LUp) then
+            Result := Result + [LUp];
         nkRoutine, nkAnonMethod:
           begin
             AOwner := LUp;
@@ -6789,12 +6870,88 @@ type
   // set: E2074 at its declaration - not in a block holding an `asm` block,
   // whose own `L:` sets it too (dcc32 37.0). Labels told by their binding
   // (an identifier label declared in a `label` section); dcc64 37.0,
-  // 2026-12-02.
-  procedure CheckLabelTable(const AGotos, ALabels, AAsms: TArray<Integer>);
+  // 2026-12-02. E2003: a label of the routine set in a routine nested in it,
+  // a `goto` bound to no label (a with target's field), a numeric `goto`
+  // whose spelling no block around declares.
+  procedure CheckLabelTable(const AGotos, ALabels, AAsms,
+    ALabelSecs: TArray<Integer>);
   var
     LFirst: TArray<Integer>;   // per label symbol: its first setting's token
     LUsed: TArray<Boolean>;    // per label symbol: a goto in its own block
     LNode, LName, LSym, LDeclOwner: Integer;
+
+    // A numeric label is its spelling: letter case and digit separators
+    // aside (5.6.4).
+    function NumSpelling(AName: Integer): string;
+    begin
+      Result := LowerCase(StringReplace(NodeText(AName), '_', '',
+        [rfReplaceAll]));
+    end;
+
+    // Is the numeric label ASpelling declared in a `label` section of
+    // AOwner's block?
+    function NumDeclaredIn(AOwner: Integer; const ASpelling: string): Boolean;
+    var
+      LSec, LKid: Integer;
+    begin
+      Result := False;
+      for LSec in ALabelSecs do
+        if OwnerOf(LSec) = AOwner then
+        begin
+          LKid := FirstChild(LSec);
+          while LKid <> NIL_NODE do
+          begin
+            if (KindOf(LKid) = nkIntLit) and (NumSpelling(LKid) = ASpelling) then
+              Exit(True);
+            LKid := NextSib(LKid);
+          end;
+        end;
+    end;
+
+    // 5.6.4: `goto 10` with no label `10` of its block or a block around it
+    // (`label 010` is another label) is E2003 at the number; one of a block
+    // around it is E2093's, not judged here.
+    procedure CheckNumericGoto(AName: Integer);
+    var
+      LOwner: Integer;
+      LSpelling: string;
+    begin
+      LOwner := OwnerOf(AName);
+      if (LOwner <> NIL_NODE) and (KindOf(LOwner) = nkFinalSec) then
+        Exit;
+      LSpelling := NumSpelling(AName);
+      repeat
+        if NumDeclaredIn(LOwner, LSpelling) then
+          Exit;
+        if LOwner = NIL_NODE then
+          Break;
+        LOwner := OwnerOf(FTree.Nodes[LOwner].Parent);
+      until False;
+      Report(AName, 'E2003', Format(SE2003_UndeclaredIdentifier,
+        [NodeText(AName)]));
+    end;
+
+    // The label AName names, looked up through the scopes as a label only
+    // (5.6.4: `with R do goto Done` never takes R's field Done).
+    function LabelInScope(AName: Integer): Integer;
+    var
+      LScope, LHop: Integer;
+    begin
+      Result := NIL_SYM;
+      if AName > High(FNodeScope) then
+        Exit;
+      LScope := FNodeScope[AName];
+      LHop := 0;
+      while (LScope <> NIL_SCOPE) and (LHop < 256) do
+      begin
+        Result := FModel.FindLocal(LScope, NodeKey(AName));
+        if (Result <> NIL_SYM) and (FModel.Symbols[Result].Kind = skLabel) then
+          Exit;
+        LScope := FModel.Scopes[LScope].Parent;
+        Inc(LHop);
+      end;
+      Result := NIL_SYM;
+    end;
 
     function LabelSym(AName: Integer): Integer;
     begin
@@ -6826,7 +6983,10 @@ type
       LDeclOwner := OwnerOf(LNode);
       if LDeclOwner <> OwnerOf(FModel.Symbols[LSym].DeclNode) then
       begin
-        if (LDeclOwner <> NIL_NODE) and (KindOf(LDeclOwner) = nkFinalSec) then
+        // In a finalization part (1.1.2), or in a routine nested in the
+        // label's own (5.6.4): no label of that block.
+        if (LDeclOwner <> NIL_NODE) and
+           (KindOf(LDeclOwner) in [nkFinalSec, nkRoutine]) then
           Report(LName, 'E2003', Format(SE2003_UndeclaredIdentifier,
             [NodeText(LName)]));
         Continue;
@@ -6847,7 +7007,29 @@ type
     for LNode in AGotos do
     begin
       LName := FirstChild(LNode);
+      if KindOf(LName) = nkIntLit then
+      begin
+        CheckNumericGoto(LName);
+        Continue;
+      end;
       LSym := LabelSym(LName);
+      // Bound to no label (a with target's field): the label of that name,
+      // or E2003.
+      if (LSym = NIL_SYM) and (KindOf(LName) = nkIdent) and
+         (LName <= High(FModel.RefMap)) and
+         (FModel.RefMap[LName] <> NIL_SYM) then
+      begin
+        LSym := LabelInScope(LName);
+        if LSym = NIL_SYM then
+        begin
+          Report(LName, 'E2003', Format(SE2003_UndeclaredIdentifier,
+            [NodeText(LName)]));
+          Continue;
+        end;
+        FModel.RefMap[LName] := LSym;
+        if FModel.Symbols[LSym].DeclNode = NIL_NODE then
+          Continue;
+      end;
       if LSym = NIL_SYM then
         Continue;
       LDeclOwner := OwnerOf(FModel.Symbols[LSym].DeclNode);
@@ -6876,7 +7058,7 @@ type
 var
   LIdx, LCount, LGoto, LLabel, LGotoOwner, LLabelOwner, I: Integer;
   LAsmCount: Integer;
-  LGotos, LLabels, LAsms: TArray<Integer>;
+  LGotos, LLabels, LAsms, LLabelSecs: TArray<Integer>;
   LGotoPath, LLabelPath: TArray<Integer>;
   LSame: Boolean;
   LReported: TArray<Boolean>;
@@ -6884,6 +7066,7 @@ begin
   LGotos := nil;
   LLabels := nil;
   LAsms := nil;
+  LLabelSecs := nil;
   LAsmCount := 0;
   for LIdx := 0 to High(FTree.Nodes) do
     case FTree.Nodes[LIdx].Kind of
@@ -6898,6 +7081,8 @@ begin
       nkLabeledStmt:
         if FirstChild(LIdx) <> NIL_NODE then
           LLabels := LLabels + [LIdx];
+      nkLabelSec:
+        LLabelSecs := LLabelSecs + [LIdx];
       nkAsmStmt:
         begin
           if LAsmCount = Length(LAsms) then
@@ -6907,7 +7092,7 @@ begin
         end;
     end;
   SetLength(LAsms, LAsmCount);
-  CheckLabelTable(LGotos, LLabels, LAsms);
+  CheckLabelTable(LGotos, LLabels, LAsms, LLabelSecs);
   if (LGotos = nil) or (LLabels = nil) then
     Exit;
   SetLength(LReported, Length(LLabels));
@@ -6942,7 +7127,8 @@ begin
 end;
 
 class procedure TPasSemaResolver.CheckFlowExitsOf(AModel: TPasSemaModel;
-  const AFlowHead: TPasFlowHeadFunc);
+  const AFlowHead: TPasFlowHeadFunc;
+  const AManagedBlock: TPasManagedBlockFunc);
 var
   LR: TPasSemaResolver;
 begin
@@ -6951,6 +7137,7 @@ begin
     LR.FModel := AModel;
     LR.FTree := AModel.Tree;
     LR.FFlowHead := AFlowHead;
+    LR.FManagedBlock := AManagedBlock;
     LR.CheckFlowExits;
   finally
     LR.Free;
@@ -6980,6 +7167,7 @@ begin
   CheckBareRaises;    // structural only - see its own header
   CheckCaptures;      // needs RefMap - see its own header
   CheckSlicePositions; // needs RefMap - see its own header
+  CheckSelfTypeRefs;  // needs RefMap - see its own header
   // A project's model is checked after its cross pass (CheckFlowExitsOf).
   if not FModel.ProjectAssign then
     CheckFlowExits;   // needs RefMap - see its own header

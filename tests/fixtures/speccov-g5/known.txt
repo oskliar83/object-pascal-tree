@@ -4,40 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### pair_i_override_stdcall
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); override; stdcall;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
-### pair_c_override_stdcall
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); override; stdcall;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
 ### c11_fwd_twice
 @@ p.dpr
 program prg;
@@ -66,20 +32,6 @@ procedure TA.X; begin end;
 begin
 end.
 =~ p.dpr(8) E2003 Undeclared identifier: 'X'
-
-### c11_header_params_mismatch
-@@ p.dpr
-program prg;
-type
-  TC = class
-    procedure P(A: Integer);
-  end;
-procedure TC.P(A: string); begin end;
-
-begin
-end.
-=~ p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
 
 ### c11_vis_record_automated
 @@ p.dpr
@@ -167,23 +119,6 @@ begin
 end.
 =~ p.dpr(12) E2007 Constant or type identifier expected
 
-### c11_self_static_method
-@@ p.dpr
-program prg;
-type
-  TA = class
-    class procedure CS; static;
-  end;
-class procedure TA.CS;
-begin
-  Writeln(Self.ClassName);
-end;
-
-begin
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'Self'
-== p.dpr(8) E2029 'END' expected but ')' found
-
 ### c11_obj_variant_part
 @@ p.dpr
 program prg;
@@ -259,17 +194,6 @@ begin
 end.
 =~ p.dpr(3) E2019 Object type required
 
-### c12_heritage_self
-@@ p.dpr
-program prg;
-type
-  TA = class(TA)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2086 Type 'TA' is not yet completely defined
-
 ### c12_inherited_field
 @@ p.dpr
 program prg;
@@ -300,23 +224,6 @@ type
 begin
 end.
 =~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
-
-### c12_message_nonconst
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-var
-  V: Integer;
-type
-  TA = class
-    procedure Handle(var M: TMsg); message V;
-  end;
-
-begin
-end.
-=~ p.dpr(8) E2026 Constant expression expected
-== p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
 
 ### c12_message_string
 @@ p.dpr
@@ -724,19 +631,6 @@ begin
 end.
 =~ p.dpr(5) E2003 Undeclared identifier: 'FX'
 
-### c13_stream_default_variant
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Variant;
-    property X: Variant read FX default 0;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2026 Constant expression expected
-
 ### c13_stream_default_out_of_range
 @@ p.dpr
 program prg;
@@ -866,17 +760,6 @@ procedure IFoo.P; begin end;
 begin
 end.
 =~ p.dpr(6) E2004 Identifier redeclared: 'IFoo'
-
-### c14_iface_ancestor_self
-@@ p.dpr
-program prg;
-type
-  IA = interface(IA)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2086 Type 'IA' is not yet completely defined
 
 ### c14_iface_no_guid_as
 @@ p.dpr

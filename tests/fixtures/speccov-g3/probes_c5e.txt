@@ -127,3 +127,204 @@ end;
 begin end.
 == c571_nontarget_int_two_members.dpr(6) E2003 Undeclared identifier: 'Y'
 == c571_nontarget_int_two_members.dpr(6) E2018 Record, object or class type required
+
+### c564_goto_out_inferred_string_var -H-
+@@ c564_goto_out_inferred_string_var.dpr
+program c564_goto_out_inferred_string_var;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X := G;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_inferred_string_var.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_inferred_concat -H-
+@@ c564_goto_out_inferred_concat.dpr
+program c564_goto_out_inferred_concat;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X := G + 'a';
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_inferred_concat.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_dynarray -H- rtl
+@@ c564_goto_out_dynarray.dpr
+program c564_goto_out_dynarray;
+uses System.SysUtils;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: TArray<Integer>;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_dynarray.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_record_managed -H-
+@@ c564_goto_out_record_managed.dpr
+program c564_goto_out_record_managed;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: TR;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_record_managed.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_variant -H-
+@@ c564_goto_out_variant.dpr
+program c564_goto_out_variant;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: Variant;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_variant.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_interface -H- rtl
+@@ c564_goto_out_interface.dpr
+program c564_goto_out_interface;
+uses System.SysUtils;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: IInterface;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_interface.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_into_managed -H- rtl
+@@ c564_goto_into_managed.dpr
+program c564_goto_into_managed;
+uses System.SysUtils;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  goto L1;
+  begin
+    var X: string;
+    L1: X := 'a';
+  end;
+end;
+begin end.
+== c564_goto_into_managed.dpr(10) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_in_for_body_managed -H-
+@@ c564_goto_out_in_for_body_managed.dpr
+program c564_goto_out_in_for_body_managed;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  for var K := 1 to 2 do
+  begin
+    var S: string;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_in_for_body_managed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c564_goto_out_managed_typed -H- rtl
+@@ c564_goto_out_managed_typed.dpr
+program c564_goto_out_managed_typed;
+uses System.SysUtils;
+type TR = record S: string; end;
+var G: string;
+procedure Q; label L1;
+begin
+  begin
+    var X: string;
+    goto L1;
+  end;
+  L1: ;
+end;
+begin end.
+== c564_goto_out_managed_typed.dpr(11) E2127 'GOTO L1' leads into or out of TRY statement, FOR-IN statement whose enumerator has destructor, or a block containing local variable
+
+### c541_const_decl -H-
+@@ c541_const_decl.dpr
+program c541_const_decl;
+const K = if True then 1 else 2;
+begin end.
+== c541_const_decl.dpr(2) E2026 Constant expression expected
+
+### c564_goto_010_only -H-
+@@ c564_goto_010_only.dpr
+program c564_goto_010_only;
+label 010;
+begin
+  goto 10;
+  010: ;
+end.
+== c564_goto_010_only.dpr(4) E2003 Undeclared identifier: '10'
+
+### c564_goto_05_label_5 -H-
+@@ c564_goto_05_label_5.dpr
+program c564_goto_05_label_5;
+label 5;
+begin
+  goto 05;
+  5: ;
+end.
+== c564_goto_05_label_5.dpr(4) E2003 Undeclared identifier: '05'
+
+### c564_goto_with_field_nolabel -H-
+@@ c564_goto_with_field_nolabel.dpr
+program c564_goto_with_field_nolabel;
+type TR = record Done: Integer; end;
+var R: TR;
+begin
+  with R do goto Done;
+end.
+== c564_goto_with_field_nolabel.dpr(5) E2003 Undeclared identifier: 'Done'
+
+### c564_label_of_outer_in_nested -H-
+@@ c564_label_of_outer_in_nested.dpr
+program c564_label_of_outer_in_nested;
+procedure P;
+label L1;
+  procedure In1;
+  begin
+    L1: ;
+  end;
+begin
+  L1: ;
+end;
+begin end.
+== c564_label_of_outer_in_nested.dpr(6) E2003 Undeclared identifier: 'L1'

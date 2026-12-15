@@ -433,11 +433,14 @@ H2164 is reported at parity with dcc for the probed shapes
 
 ### 3.3.2 Name resolution order
 - an implementation heading is checked against its declaration (E2037) only
-  where the pairing is certain: a struct's one routine of the name, neither
-  overloaded nor generic, the heading writing its own list with the
-  declaration's count and modes, every type a plain name. dcc's follow-on
-  reports are not given: E2065 at a declaration whose heading differed, and
-  the E2004 for both halves of a forward completed after an E2003 above it.
+  where the pairing is certain: a routine of the unit that is not overloaded
+  (but for a method's bare heading beside overloads that all have
+  parameters), neither it nor its struct generic, the heading without
+  `overload` and no operator, every compared type a plain name resolved on
+  both sides and sure, a default compared only between literals (or the
+  same text). An unqualified heading of another parameter type is E2267 +
+  E2065 under the same conditions. dcc's E2004 for both halves of a forward
+  completed after an E2003 above it is not given.
 - the error symbol (an undeclared name entered into its scope, a later
   declaration of it E2004) is kept under `DccErrorCut` alone.
 - a program whose main block's `end` has no `.` is read no further here;
@@ -784,9 +787,9 @@ is a row dcc says and PasTree does not, unless marked.
 
 ### 5.6 Flow-control statements
 - every E2126 is reported; dcc stops the compilation at the first.
-- E2127 is checked for a `try` statement only: dcc's other two cases - a
-  for-in whose enumerator has a destructor, a block declaring an inline
-  variable - are not.
+- E2127 is checked for a `try` statement and for a block declaring an inline
+  variable of a managed type (written, or inferred where the type is sure);
+  dcc's third case, a for-in whose enumerator has a destructor, is not.
 - Break / Continue / Exit in an unopened `with` body (the binding a guess)
   are not judged.
 - a used unit's own `Exit(X: Integer); overload;` hides the intrinsic,
@@ -889,8 +892,8 @@ about (each one dcc's own once the body is cut down to the variable).
 ### 6.1.2 Forward and interface declarations never implemented (E2065)
 - CheckUnsatisfied judges by name, not by parameter list: any heading of
   the name completes the declaration, so an overload left without a body
-  beside an implemented one is not reported, nor dcc's E2065 after an
-  E2037 heading. Not judged: `external` and `abstract` routines, an
+  beside an implemented one is not reported; the E2065 after a heading of
+  another parameter type is CheckHeadingDiffers'. Not judged: `external` and `abstract` routines, an
   interface's methods, a light unit, a text other than `.pas` / `.dpr`
   (a compiled unit's), a module with a syntax error or read in part, the
   methods of a module where a body is qualified by a name that is no struct
@@ -1648,7 +1651,8 @@ these differences:
   E2099 beside the W1074, where dcc reads nothing of it).
 - an attribute's arguments are checked against its constructors (E2010,
   E2034, E2035, E2250, E2026) only where every part is read reliably: a
-  record, Variant, procedural or untyped parameter in the set, an open
+  record or procedural parameter in the set, a Variant or untyped one
+  (of a single constructor, whose variable argument is still E2026), an open
   array or a `var` / `out` parameter of an overload set (dcc takes a
   constant for a record or a Variant by its own rule -
   TValue's `[TV('x')]` compiles, `[TV(1)]` is E2026), a generic class, an
@@ -1658,8 +1662,8 @@ these differences:
   parameter's range (E1012 / W1012); E2026 only for a variable, a typed
   constant, a declared function, `@X`, a type-qualified function or class
   var (`TK.G`, `TObject.ClassName`), an operator over one of them, an open
-  array's `[...]` and a `var` / `out` parameter's variable of its type
-  (`Length(GS)` passes; E2192, E2197 and E2033 are not reported). dcc
+  array's `[...]`, a `var` / `out` parameter's variable of its type and a
+  string or character constant for a PChar (`Length(GS)` passes; E2192, E2197 and E2033 are not reported). dcc
   reports one error a line; two failing attributes on one line are two diagnostics here.
 
 ## 20-memory-management.md

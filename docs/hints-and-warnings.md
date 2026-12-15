@@ -205,7 +205,9 @@ the one program in dcc's order (depth-first over the `uses` entries as the
 text gives them, a unit still being compiled not again) and decides, per
 unit, whether it is compiled before the first error (as it stands), after it
 (`APrior`: no routine-end row, no end pass), at a `uses` entry that stops the
-compile (the rows from there on go), or never (no row at all); with no
+compile (the rows from there on go, and the entry itself says `F2063 Could
+not compile used unit` with the file name of the unit it names), or never
+(no row at all); with no
 program or several, a unit is cut by itself and the first `uses` entry of a
 unit read from source past its error is the stop.
 

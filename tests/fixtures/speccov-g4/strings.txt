@@ -4677,3 +4677,12 @@ begin
   I := Integer.Foo;
 end.
 == s18b_helper_gen_09.dpr(5) E2018 Record, object or class type required
+
+### s02e_cap_nonconst
+@@ s02e_cap_nonconst.dpr
+program s02e_cap_nonconst;
+var N: Integer;
+type T = string[N];
+begin
+end.
+== s02e_cap_nonconst.dpr(3) E2026 Constant expression expected
