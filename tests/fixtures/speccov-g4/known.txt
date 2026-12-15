@@ -701,14 +701,6 @@ end.
 =~ r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
 !! r01_simple_28.dpr(5) W1036
 
-### r02c_decl_errors
-@@ r02c_decl_errors.dpr
-program r02c_decl_errors;
-type T = record X: Integer; Y: T; end;
-begin
-end.
-=~ r02c_decl_errors.dpr(2) E2086 Type 'T' is not yet completely defined
-
 ### r02q_decl_errors
 @@ r02q_decl_errors.dpr
 program r02q_decl_errors;
@@ -727,17 +719,6 @@ begin
 end.
 == r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
 =~ r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
-
-### r02y_decl_errors
-@@ r02y_decl_errors.dpr
-program r02y_decl_errors;
-type T = record X: Integer; procedure X; end;
-procedure T.X; begin end;
-begin
-end.
-== r02y_decl_errors.dpr(2) E2004 Identifier redeclared: 'X'
-== r02y_decl_errors.dpr(3) E2037 Declaration of 'X' differs from previous declaration
-=~ r02y_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.X'
 
 ### r05_methods_10
 @@ r05_methods_10.dpr
@@ -852,35 +833,6 @@ end.
 =~ r05e_method_errors.dpr(3) E2136 No definition for abstract method 'P' allowed
 =~ r05e_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
 
-### r05l_method_errors
-@@ r05l_method_errors.dpr
-program r05l_method_errors;
-type TR = record procedure P; end;
-procedure TR.P; begin end;
-procedure TR.P; begin end;
-begin
-end.
-=~ r05l_method_errors.dpr(4) E2004 Identifier redeclared: 'TR.P'
-
-### r05r_static_self
-@@ r05r_static_self.dpr
-program r05r_static_self;
-type TR = record X: Integer; class function F: Integer; static; end;
-class function TR.F: Integer; begin Result := Self.X; end;
-begin
-end.
-=~ r05r_static_self.dpr(3) E2003 Undeclared identifier: 'Self'
-
-### r05t_class_method_nonstatic
-@@ r05t_class_method_nonstatic.dpr
-program r05t_class_method_nonstatic;
-type TR = record X: Integer; class function F: Integer; end;
-class function TR.F: Integer; begin Result := Self.X; end;
-begin
-end.
-== r05t_class_method_nonstatic.dpr(2) E2398 Class methods in record types must be static
-=~ r05t_class_method_nonstatic.dpr(3) E2003 Undeclared identifier: 'Self'
-
 ### r05v_ctor
 @@ r05v_ctor.dpr
 program r05v_ctor;
@@ -912,15 +864,6 @@ end.
 =~ r05w_ctor_errors.dpr(5) E2035 Not enough actual parameters
 == r05w_ctor_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.Create'
 
-### r05y_ctor_result
-@@ r05y_ctor_result.dpr
-program r05y_ctor_result;
-type TR = record X: Integer; constructor Create(A: Integer); end;
-constructor TR.Create(A: Integer); begin Result.X := A; end;
-begin
-end.
-=~ r05y_ctor_result.dpr(3) E2003 Undeclared identifier: 'Result'
-
 ### r06f_helper
 @@ r06f_helper.dpr
 program r06f_helper;
@@ -935,15 +878,6 @@ begin
 end.
 =~ r06f_helper.dpr(6) E2018 Record, object or class type required
 !! r06f_helper.dpr(9) E2003
-
-### r06l_helper_errors
-@@ r06l_helper_errors.dpr
-program r06l_helper_errors;
-type TR = class end; TH = record helper for TR procedure P; end;
-begin
-end.
-== r06l_helper_errors.dpr(2) E2474 Record type required
-=~ r06l_helper_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TH.P'
 
 ### r07_ops_31
 @@ r07_ops_31.dpr
@@ -1028,15 +962,6 @@ class operator TV.Add(A, B: TV): TV; begin end;
 begin
 end.
 =~ r07k_op_errors.dpr(4) E2004 Identifier redeclared: 'TV.&op_Addition'
-
-### r07n_op_errors
-@@ r07n_op_errors.dpr
-program r07n_op_errors;
-type TV = record class operator Negative(A, B: TV): TV; end;
-begin
-end.
-== r07n_op_errors.dpr(2) E2517 Operator 'Negative' must take 1 parameter(s)
-=~ r07n_op_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TV.Negative'
 
 ### r07s_ops_all_14
 @@ r07s_ops_all_14.dpr
@@ -1282,24 +1207,6 @@ begin
   I := Round(A);
 end.
 =~ r07s_ops_all_21.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
-
-### r08k_managed_self
-@@ r08k_managed_self.dpr
-program r08k_managed_self;
-type TM = record X: Integer; class operator Initialize(out Dest: TM); end;
-class operator TM.Initialize(out Dest: TM); begin Self.X := 1; end;
-begin
-end.
-=~ r08k_managed_self.dpr(3) E2003 Undeclared identifier: 'Self'
-
-### s02e_cap_nonconst
-@@ s02e_cap_nonconst.dpr
-program s02e_cap_nonconst;
-var N: Integer;
-type T = string[N];
-begin
-end.
-=~ s02e_cap_nonconst.dpr(3) E2026 Constant expression expected
 
 ### s06_short_prop
 @@ s06_short_prop.dpr

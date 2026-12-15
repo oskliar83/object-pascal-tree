@@ -36,15 +36,6 @@ end.
 !! M.dpr(8) W1036
 !! M.dpr(9) W1036
 
-### c2_enum_explicit_nonconst rtl
-@@ M.dpr
-program M;
-var V: Integer;
-type TE = (a = V);
-begin
-end.
-=~ M.dpr(3) E2026 Constant expression expected
-
 ### c2_enum_explicit_string rtl
 @@ M.dpr
 program M;
@@ -333,14 +324,6 @@ begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
 
-### c2_alias_self rtl
-@@ M.dpr
-program M;
-type TI = TI;
-begin
-end.
-=~ M.dpr(2) E2086 Type 'TI' is not yet completely defined
-
 ### c2_compat_proc rtl
 @@ M.dpr
 program M;
@@ -369,15 +352,6 @@ begin
 end.
 =~ M.dpr(3) H2077 Value assigned to 'Self' never used
 
-### c3_var_init_class rtl
-@@ M.dpr
-program M;
-var O: TObject = nil;
-    P: TObject = TObject.Create;
-begin
-end.
-=~ M.dpr(3) E2026 Constant expression expected
-
 ### c3_inline_infer_proc rtl
 @@ M.dpr
 program M;
@@ -405,18 +379,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) E2029
 
-### c3_inline_const_as_array_bound rtl
-@@ M.dpr
-program M;
-begin
-  const N = 3;
-  var A: array[0..N] of Integer;
-  A[0] := 1;
-  Writeln(A[0]);
-end.
-=~ M.dpr(4) E2026 Constant expression expected
-!! M.dpr(3) H2077
-
 ### c3_inline_init_overload_ambiguous rtl
 @@ M.dpr
 program M;
@@ -443,31 +405,6 @@ const A = A + 1;
 begin
 end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'A'
-
-### c3_const_intrinsics_copy rtl
-@@ M.dpr
-program M;
-const
-  A = Copy('abcdef', 2, 3);
-begin
-end.
-=~ M.dpr(3) E2026 Constant expression expected
-
-### c3_const_string_index rtl
-@@ M.dpr
-program M;
-const S = 'abc'; C = S[1];
-begin
-end.
-=~ M.dpr(2) E2026 Constant expression expected
-
-### c3_const_string_index_range rtl
-@@ M.dpr
-program M;
-const S = 'abc'; C = S[5];
-begin
-end.
-=~ M.dpr(2) E2026 Constant expression expected
 
 ### c3_const_float_to_int_bound rtl
 @@ M.dpr
@@ -528,14 +465,6 @@ const P: procedure = Pr;
 begin
 end.
 =~ M.dpr(3) E2009 Incompatible types: 'Parameter lists differ'
-
-### c3_const_typed_class_create rtl
-@@ M.dpr
-program M;
-const O: TObject = TObject.Create;
-begin
-end.
-=~ M.dpr(2) E2026 Constant expression expected
 
 ### c3_const_typed_variant rtl
 @@ M.dpr

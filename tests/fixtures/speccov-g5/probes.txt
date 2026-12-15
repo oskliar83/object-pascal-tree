@@ -23770,6 +23770,137 @@ begin
 end.
 == p.dpr(9) E2124 Instance member 'FX' inaccessible here
 
+### pair_i_override_stdcall
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    procedure M(var Msg: TMsg); override; stdcall;
+  end;
+procedure TBase.M(var Msg: TMsg); begin end;
+procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
+
+### pair_c_override_stdcall
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    class procedure M(var Msg: TMsg); virtual;
+  end;
+  TA = class(TBase)
+    class procedure M(var Msg: TMsg); override; stdcall;
+  end;
+class procedure TBase.M(var Msg: TMsg); begin end;
+class procedure TA.M(var Msg: TMsg); begin end;
+begin
+end.
+== p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
+
+### c11_header_params_mismatch
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure P(A: Integer);
+  end;
+procedure TC.P(A: string); begin end;
+
+begin
+end.
+== p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
+
+### c12_heritage_self
+@@ p.dpr
+program prg;
+type
+  TA = class(TA)
+  end;
+
+begin
+end.
+== p.dpr(3) E2086 Type 'TA' is not yet completely defined
+
+### c14_iface_ancestor_self
+@@ p.dpr
+program prg;
+type
+  IA = interface(IA)
+  end;
+
+begin
+end.
+== p.dpr(3) E2086 Type 'IA' is not yet completely defined
+
+### c12_message_nonconst
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+var
+  V: Integer;
+type
+  TA = class
+    procedure Handle(var M: TMsg); message V;
+  end;
+
+begin
+end.
+== p.dpr(8) E2026 Constant expression expected
+== p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
+
+### c13_stream_default_variant
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Variant;
+    property X: Variant read FX default 0;
+  end;
+
+begin
+end.
+== p.dpr(5) E2026 Constant expression expected
+
+### c11_self_static_method
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class procedure CS; static;
+  end;
+class procedure TA.CS;
+begin
+  Writeln(Self.ClassName);
+end;
+
+begin
+end.
+== p.dpr(8) E2003 Undeclared identifier: 'Self'
+== p.dpr(8) E2029 'END' expected but ')' found
+
+### c11_fwd_twice
+@@ p.dpr
+program prg;
+type
+  TA = class;
+  TA = class;
+  TA = class
+  end;
+
+begin
+end.
+== p.dpr(4) E2004 Identifier redeclared: 'TA'
+== p.dpr(3) E2086 Type 'TA' is not yet completely defined
+
 ### c11_obj_new_record_ptr
 @@ p.dpr
 program prg;
@@ -23783,6 +23914,138 @@ begin
   New(P, Init);
 end.
 == p.dpr(9) E2601 Procedure NEW needs constructor identifier of 'TRec', but undeclared identifier 'Init' found
+
+### c11_obj_interface_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+  end;
+  TO1 = object(IA)
+  end;
+
+begin
+end.
+== p.dpr(5) E2019 Object type required
+
+### c11_obj_class_ancestor
+@@ p.dpr
+program prg;
+type
+  TO1 = object(TObject)
+  end;
+
+begin
+end.
+== p.dpr(3) E2019 Object type required
+
+### c13_prop_untyped_new
+@@ p.dpr
+program prg;
+type
+  TA = class
+    property P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2147 Property 'P' does not exist in base class
+
+### c13_prop_redecl_nonexistent
+@@ p.dpr
+program prg;
+type
+  TB = class
+  end;
+  TD = class(TB)
+    property Nope;
+  end;
+
+begin
+end.
+== p.dpr(6) E2147 Property 'Nope' does not exist in base class
+
+### c13_prop_dup_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property P: Integer read FX;
+    property P: Integer read FX;
+  end;
+
+begin
+end.
+== p.dpr(6) E2004 Identifier redeclared: 'P'
+
+### c13_default_overloaded_one_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    function GetS(S: string): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+    property Items[S: string]: Integer read GetS;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+function TA.GetS(S: string): Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(7) E2004 Identifier redeclared: 'Items'
+
+### c14_impls_class_not_implementing
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TImpl = class(TInterfacedObject)
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FD: TImpl;
+    property D: TImpl read FD implements IFoo;
+  end;
+
+begin
+end.
+== p.dpr(8) E2291 Missing implementation of interface method IFoo.A
+
+### s16_property_missing_type
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2147 Property 'X' does not exist in base class
+
+### c14_impls_list
+@@ p.dpr
+program prg;
+type
+  IA = interface
+    procedure A;
+  end;
+  IB = interface
+    procedure B;
+  end;
+  TA = class(TInterfacedObject, IA, IB)
+    FI: TObject;
+    property I: TObject read FI implements IA, IB;
+  end;
+
+begin
+end.
+== p.dpr(9) E2291 Missing implementation of interface method IB.B
+== p.dpr(9) E2291 Missing implementation of interface method IA.A
 
 ### c11_obj_variant_part
 @@ p.dpr

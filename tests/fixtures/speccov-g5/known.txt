@@ -4,54 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### pair_i_override_stdcall
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    procedure M(var Msg: TMsg); override; stdcall;
-  end;
-procedure TBase.M(var Msg: TMsg); begin end;
-procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
-### pair_c_override_stdcall
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TBase = class
-    class procedure M(var Msg: TMsg); virtual;
-  end;
-  TA = class(TBase)
-    class procedure M(var Msg: TMsg); override; stdcall;
-  end;
-class procedure TBase.M(var Msg: TMsg); begin end;
-class procedure TA.M(var Msg: TMsg); begin end;
-begin
-end.
-=~ p.dpr(8) E2037 Declaration of 'M' differs from previous declaration
-
-### c11_fwd_twice
-@@ p.dpr
-program prg;
-type
-  TA = class;
-  TA = class;
-  TA = class
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2004 Identifier redeclared: 'TA'
-== p.dpr(3) E2086 Type 'TA' is not yet completely defined
-
 ### c11_header_alias
 @@ p.dpr
 program prg;
@@ -66,20 +18,6 @@ procedure TA.X; begin end;
 begin
 end.
 =~ p.dpr(8) E2003 Undeclared identifier: 'X'
-
-### c11_header_params_mismatch
-@@ p.dpr
-program prg;
-type
-  TC = class
-    procedure P(A: Integer);
-  end;
-procedure TC.P(A: string); begin end;
-
-begin
-end.
-=~ p.dpr(6) E2037 Declaration of 'P' differs from previous declaration
-== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TC.P'
 
 ### c11_vis_record_automated
 @@ p.dpr
@@ -167,23 +105,6 @@ begin
 end.
 =~ p.dpr(12) E2007 Constant or type identifier expected
 
-### c11_self_static_method
-@@ p.dpr
-program prg;
-type
-  TA = class
-    class procedure CS; static;
-  end;
-class procedure TA.CS;
-begin
-  Writeln(Self.ClassName);
-end;
-
-begin
-end.
-=~ p.dpr(8) E2003 Undeclared identifier: 'Self'
-== p.dpr(8) E2029 'END' expected but ')' found
-
 ### c11_obj_override_word
 @@ p.dpr
 program prg;
@@ -202,41 +123,6 @@ end.
 =~ p.dpr(7) E2037 Declaration of 'P' differs from previous declaration
 == p.dpr(7) E2169 Field definition not allowed after methods or properties
 == p.dpr(8) E2029 Type expected but 'END' found
-
-### c11_obj_interface_list
-@@ p.dpr
-program prg;
-type
-  IA = interface
-  end;
-  TO1 = object(IA)
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2019 Object type required
-
-### c11_obj_class_ancestor
-@@ p.dpr
-program prg;
-type
-  TO1 = object(TObject)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2019 Object type required
-
-### c12_heritage_self
-@@ p.dpr
-program prg;
-type
-  TA = class(TA)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2086 Type 'TA' is not yet completely defined
 
 ### c12_inherited_field
 @@ p.dpr
@@ -268,23 +154,6 @@ type
 begin
 end.
 =~ p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
-
-### c12_message_nonconst
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-var
-  V: Integer;
-type
-  TA = class
-    procedure Handle(var M: TMsg); message V;
-  end;
-
-begin
-end.
-=~ p.dpr(8) E2026 Constant expression expected
-== p.dpr(8) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
 
 ### c12_message_string
 @@ p.dpr
@@ -372,18 +241,6 @@ begin
 end.
 =~ p.dpr(8) E2037 Declaration of 'P' differs from previous declaration
 
-### c13_prop_untyped_new
-@@ p.dpr
-program prg;
-type
-  TA = class
-    property P;
-  end;
-
-begin
-end.
-=~ p.dpr(4) E2147 Property 'P' does not exist in base class
-
 ### c13_prop_type_mismatch_field
 @@ p.dpr
 program prg;
@@ -441,20 +298,6 @@ begin
 end.
 =~ p.dpr(8) E2010 Incompatible types: 'string' and 'Integer'
 
-### c13_prop_redecl_nonexistent
-@@ p.dpr
-program prg;
-type
-  TB = class
-  end;
-  TD = class(TB)
-    property Nope;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2147 Property 'Nope' does not exist in base class
-
 ### c13_prop_redecl_over_method
 @@ p.dpr
 program prg;
@@ -471,20 +314,6 @@ begin
 end.
 =~ p.dpr(7) E2174 'Nope' not previously declared as a PROPERTY
 == p.dpr(8) E2128 INDEX, READ or WRITE clause expected, but 'END' found
-
-### c13_prop_dup_name
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property P: Integer read FX;
-    property P: Integer read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2004 Identifier redeclared: 'P'
 
 ### c13_prop_inst_reads_class_var
 @@ p.dpr
@@ -558,23 +387,6 @@ begin
 end.
 =~ p.dpr(9) E2149 Class does not have a default property
 == p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.GetI'
-
-### c13_default_overloaded_one_default
-@@ p.dpr
-program prg;
-type
-  TA = class
-    function GetI(I: Integer): Integer;
-    function GetS(S: string): Integer;
-    property Items[I: Integer]: Integer read GetI; default;
-    property Items[S: string]: Integer read GetS;
-  end;
-function TA.GetI(I: Integer): Integer; begin Result := I; end;
-function TA.GetS(S: string): Integer; begin Result := 0; end;
-
-begin
-end.
-=~ p.dpr(7) E2004 Identifier redeclared: 'Items'
 
 ### c13_default_multi_params
 @@ p.dpr
@@ -675,19 +487,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2003 Undeclared identifier: 'FX'
-
-### c13_stream_default_variant
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Variant;
-    property X: Variant read FX default 0;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2026 Constant expression expected
 
 ### c13_stream_default_out_of_range
 @@ p.dpr
@@ -805,17 +604,6 @@ procedure IFoo.P; begin end;
 begin
 end.
 =~ p.dpr(6) E2004 Identifier redeclared: 'IFoo'
-
-### c14_iface_ancestor_self
-@@ p.dpr
-program prg;
-type
-  IA = interface(IA)
-  end;
-
-begin
-end.
-=~ p.dpr(3) E2086 Type 'IA' is not yet completely defined
 
 ### c14_iface_no_guid_as
 @@ p.dpr
@@ -979,24 +767,6 @@ end.
 =~ p.dpr(8) E2259 Implements clause only allowed for properties of class or interface type
 == p.dpr(6) E2291 Missing implementation of interface method IFoo.A
 
-### c14_impls_class_not_implementing
-@@ p.dpr
-program prg;
-type
-  IFoo = interface
-    procedure A;
-  end;
-  TImpl = class(TInterfacedObject)
-  end;
-  TA = class(TInterfacedObject, IFoo)
-    FD: TImpl;
-    property D: TImpl read FD implements IFoo;
-  end;
-
-begin
-end.
-=~ p.dpr(8) E2291 Missing implementation of interface method IFoo.A
-
 ### c14_impls_array_prop
 @@ p.dpr
 program prg;
@@ -1034,26 +804,6 @@ begin
 end.
 =~ p.dpr(11) E2264 Cannot have method resolutions for interface 'IFoo'
 == p.dpr(6) E2264 Cannot have method resolutions for interface 'IFoo'
-
-### c14_impls_list
-@@ p.dpr
-program prg;
-type
-  IA = interface
-    procedure A;
-  end;
-  IB = interface
-    procedure B;
-  end;
-  TA = class(TInterfacedObject, IA, IB)
-    FI: TObject;
-    property I: TObject read FI implements IA, IB;
-  end;
-
-begin
-end.
-=~ p.dpr(9) E2291 Missing implementation of interface method IB.B
-=~ p.dpr(9) E2291 Missing implementation of interface method IA.A
 
 ### c14_impls_record
 @@ p.dpr
@@ -1181,19 +931,6 @@ type
 begin
 end.
 =~ p.dpr(5) E2258 Implements clause only allowed within class types
-
-### s16_property_missing_type
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Integer;
-    property X read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2147 Property 'X' does not exist in base class
 
 ### s16_read_missing_name
 @@ p.dpr
