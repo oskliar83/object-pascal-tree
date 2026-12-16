@@ -286,19 +286,6 @@ end.
 =~ p.dpr(7) E2174 'Nope' not previously declared as a PROPERTY
 == p.dpr(8) E2128 INDEX, READ or WRITE clause expected, but 'END' found
 
-### c13_prop_inst_reads_class_var
-@@ p.dpr
-program prg;
-type
-  TA = class
-    class var FX: Integer;
-    property X: Integer read FX;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2356 Property accessor must be an instance field or method
-
 ### c13_array_prop_param_default
 @@ p.dpr
 program prg;

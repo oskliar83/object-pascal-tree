@@ -24235,3 +24235,15 @@ begin
 end.
 == p.dpr(5) E2029 Expression expected but ';' found
 
+### c13_prop_inst_reads_class_var
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class var FX: Integer;
+    property X: Integer read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2356 Property accessor must be an instance field or method
