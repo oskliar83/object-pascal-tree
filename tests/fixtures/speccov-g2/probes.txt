@@ -14489,6 +14489,129 @@ const
 begin
 end.
 
+### c2_enum_cmp_other_enum rtl
+@@ M.dpr
+program M;
+type T1 = (a, b); T2 = (c, d);
+var E1: T1; E2: T2;
+begin
+  if E1 = E2 then ;
+end.
+== M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
+
+### c2_set_lit_to_proc_var rtl
+@@ M.dpr
+program M;
+var P: procedure;
+begin
+  P := [1];
+end.
+== M.dpr(4) E2010 Incompatible types: 'Procedure' and 'Set'
+
+### c4_rel_obj_unrelated rtl
+@@ M.dpr
+program M;
+type C = class end; D = class end;
+var A: C; B: D; X: Boolean;
+begin
+  X := A = B;
+end.
+== M.dpr(5) E2010 Incompatible types: 'C' and 'D'
+
+### c4_rel_interface rtl
+@@ M.dpr
+program M;
+type I = interface end; J = interface end;
+var A: I; B: J; X: Boolean;
+begin
+  X := A = A; X := A = nil; X := A = B;
+end.
+== M.dpr(5) E2010 Incompatible types: 'I' and 'J'
+
+### c4_rel_enum rtl
+@@ M.dpr
+program M;
+type TE = (a, b); TF = (c, d);
+var E: TE; F: TF; Z: Boolean;
+begin
+  Z := E = b; Z := E < b; Z := E = F;
+end.
+== M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
+
+### c4_ptr_addr_of_proc_typed_on rtl
+@@ M.dpr
+program M;
+{$T+}
+procedure Pr(X: Integer); begin end;
+var P: Pointer; Q: procedure(X: Integer); R: procedure;
+begin
+  P := @Pr; Q := @Pr; R := @Pr;
+end.
+== M.dpr(6) E2010 Incompatible types: 'Procedure' and 'Pointer'
+
+### c4_ptr_deref_nil rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := nil^;
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### c4_str_index rtl
+@@ M.dpr
+program M;
+var S: string; C: Char; A: AnsiString; Sh: ShortString;
+begin
+  C := S[1]; S[1] := 'a'; C := A[1]; A[1] := 'a'; C := Sh[1]; Sh[0] := #3;
+  S[0] := 'a';
+end.
+== M.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
+== M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
+
+### c2_set_param_open rtl
+@@ M.dpr
+program M;
+procedure P(const S: set of Byte);
+begin
+end;
+begin
+  P([1, 2]);
+end.
+== M.dpr(2) E2029 Identifier expected but 'SET' found
+=? M.dpr(6) E2010 Incompatible types: 'Byte' and 'Set'
+
+### c4_cast_string_array rtl
+@@ M.dpr
+program M;
+var S: string; A: array[0..3] of Char;
+begin
+  S := string(A); A := array[0..3] of Char(S);
+end.
+=? M.dpr(4) E2010 Incompatible types: 'array[0..3] of Char' and 'Set'
+== M.dpr(4) E2029 Expression expected but 'ARRAY' found
+
+### c4_cast_array_record rtl
+@@ M.dpr
+program M;
+type R = record X, Y: Integer; end;
+var V: R; A: array[0..1] of Integer;
+begin
+  V := R(A); A := array[0..1] of Integer(V);
+end.
+=? M.dpr(5) E2010 Incompatible types: 'array[0..1] of Integer' and 'Set'
+== M.dpr(5) E2029 Expression expected but 'ARRAY' found
+
+### c4_cast_array_array_size rtl
+@@ M.dpr
+program M;
+var A: array[0..1] of Integer; B: array[0..2] of Integer;
+begin
+  B := array[0..2] of Integer(A);
+end.
+=? M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'Set'
+== M.dpr(4) E2029 Expression expected but 'ARRAY' found
+
 ### c3_scope_param_dup rtl
 @@ M.dpr
 program M;

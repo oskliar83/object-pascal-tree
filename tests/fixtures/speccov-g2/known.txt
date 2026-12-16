@@ -36,17 +36,6 @@ end.
 !! M.dpr(8) W1036
 !! M.dpr(9) W1036
 
-### c2_enum_cmp_other_enum rtl
-@@ M.dpr
-program M;
-type T1 = (a, b); T2 = (c, d);
-var E1: T1; E2: T2;
-begin
-  if E1 = E2 then ;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'T1' and 'T2'
-!! M.dpr(5) W1036
-
 ### c2_sub_paren_first rtl
 @@ M.dpr
 program M;
@@ -90,18 +79,6 @@ begin
 end.
 =~ M.dpr(6) E2015 Operator not applicable to this operand type
 
-### c2_set_param_open rtl
-@@ M.dpr
-program M;
-procedure P(const S: set of Byte);
-begin
-end;
-begin
-  P([1, 2]);
-end.
-== M.dpr(2) E2029 Identifier expected but 'SET' found
-=~ M.dpr(6) E2010 Incompatible types: 'Byte' and 'Set'
-
 ### c2_set_case_set_selector rtl
 @@ M.dpr
 program M;
@@ -121,19 +98,9 @@ begin
   S := set of Byte(B);
   B := Byte(S);
 end.
-=~ M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
+=? M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
 == M.dpr(4) E2029 Expression expected but 'SET' found
 =~ M.dpr(5) E2089 Invalid typecast
-
-### c2_set_lit_to_proc_var rtl
-@@ M.dpr
-program M;
-var P: procedure;
-begin
-  P := [1];
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Procedure' and 'Set'
-!! M.dpr(4) H2077
 
 ### c2_alias_distinct_with_arg rtl
 @@ M.dpr
@@ -300,28 +267,6 @@ end.
 ; dcc's recovery after its E1025: the routine's end; at line 7 was read as the program's
 !! M.dpr(3) H2164
 
-### c4_rel_obj_unrelated rtl
-@@ M.dpr
-program M;
-type C = class end; D = class end;
-var A: C; B: D; X: Boolean;
-begin
-  X := A = B;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'C' and 'D'
-!! M.dpr(5) H2077
-
-### c4_rel_interface rtl
-@@ M.dpr
-program M;
-type I = interface end; J = interface end;
-var A: I; B: J; X: Boolean;
-begin
-  X := A = A; X := A = nil; X := A = B;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'I' and 'J'
-!! M.dpr(5) H2077
-
 ### c4_rel_method_ref rtl
 @@ M.dpr
 program M;
@@ -334,28 +279,6 @@ end.
 == M.dpr(2) E2003 Undeclared identifier: 'TProc'
 =~ M.dpr(5) E2015 Operator not applicable to this operand type
 =~ M.dpr(6) E2008 Incompatible types
-
-### c4_rel_enum rtl
-@@ M.dpr
-program M;
-type TE = (a, b); TF = (c, d);
-var E: TE; F: TF; Z: Boolean;
-begin
-  Z := E = b; Z := E < b; Z := E = F;
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
-!! M.dpr(5) H2077
-
-### c4_str_index rtl
-@@ M.dpr
-program M;
-var S: string; C: Char; A: AnsiString; Sh: ShortString;
-begin
-  C := S[1]; S[1] := 'a'; C := A[1]; A[1] := 'a'; C := Sh[1]; Sh[0] := #3;
-  S[0] := 'a';
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
-== M.dpr(5) E2157 Element 0 inaccessible - use 'Length' or 'SetLength'
 
 ### c4_str_literal_newline rtl
 @@ M.dpr
@@ -403,18 +326,6 @@ end.
 == M.dpr(9) E2029 'END' expected but end of file found
 !! M.dpr(4) E2052
 
-### c4_ptr_addr_of_proc_typed_on rtl
-@@ M.dpr
-program M;
-{$T+}
-procedure Pr(X: Integer); begin end;
-var P: Pointer; Q: procedure(X: Integer); R: procedure;
-begin
-  P := @Pr; Q := @Pr; R := @Pr;
-end.
-=~ M.dpr(6) E2010 Incompatible types: 'Procedure' and 'Pointer'
-!! M.dpr(6) H2077
-
 ### c4_ptr_addr_label rtl
 @@ M.dpr
 program M;
@@ -427,16 +338,6 @@ end.
 =? M.dpr(6) E2029 Expression expected but 'END' found
 ; dcc's recovery after the ':' expected of line 5
 !! M.dpr(5) H2077
-
-### c4_ptr_deref_nil rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := nil^;
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-!! M.dpr(4) H2077
 
 ### c4_ptr_deref_caret_alone rtl
 @@ M.dpr
@@ -488,37 +389,6 @@ begin
 end.
 =~ M.dpr(4) E2089 Invalid typecast
 !! M.dpr(4) E2010
-
-### c4_cast_string_array rtl
-@@ M.dpr
-program M;
-var S: string; A: array[0..3] of Char;
-begin
-  S := string(A); A := array[0..3] of Char(S);
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'array[0..3] of Char' and 'Set'
-== M.dpr(4) E2029 Expression expected but 'ARRAY' found
-
-### c4_cast_array_record rtl
-@@ M.dpr
-program M;
-type R = record X, Y: Integer; end;
-var V: R; A: array[0..1] of Integer;
-begin
-  V := R(A); A := array[0..1] of Integer(V);
-end.
-=~ M.dpr(5) E2010 Incompatible types: 'array[0..1] of Integer' and 'Set'
-== M.dpr(5) E2029 Expression expected but 'ARRAY' found
-
-### c4_cast_array_array_size rtl
-@@ M.dpr
-program M;
-var A: array[0..1] of Integer; B: array[0..2] of Integer;
-begin
-  B := array[0..2] of Integer(A);
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'array[0..2] of Integer' and 'Set'
-== M.dpr(4) E2029 Expression expected but 'ARRAY' found
 
 ### c4_cast_class_to_iface_unsupported rtl
 @@ M.dpr

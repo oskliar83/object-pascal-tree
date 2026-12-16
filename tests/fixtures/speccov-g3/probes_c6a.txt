@@ -1939,3 +1939,10 @@ procedure P(out const X: Integer); begin end;
 begin end.
 == c61_params_modifier_out_const.dpr(2) E2067 Missing parameter type
 
+### c625_default_enum_wrong -H-
+@@ c625_default_enum_wrong.dpr
+program c625_default_enum_wrong;
+type TE = (e1, e2);
+procedure P(A: TE = 1); begin end;
+begin end.
+== c625_default_enum_wrong.dpr(3) E2010 Incompatible types: 'TE' and 'Integer'

@@ -2742,7 +2742,9 @@ const
     ('R2.Sub[1][2]', 'TRec'),
     ('J[1, 2]', 'TRec'),
     ('GI[1][2]', 'TRec'),
-    ('J[1]', '?'),
+    // A row of a jagged array is its declaration's unnamed `array of TRec`
+    // (8.2.1); one of a two-dimensional array has no symbol.
+    ('J[1]', 'array of TRec'),
     ('M[1]', '?'),
     ('AO[1][0]', 'TObj'),
     ('AO[1, 0]', 'TObj'),

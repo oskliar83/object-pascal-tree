@@ -3942,10 +3942,16 @@ begin
         // (DeclareAnonStruct): dcc calls `F.B` and `F().B` exactly as through
         // a named `TG = function: TCls` (6.6.1), and the call is typed through
         // the type's symbol (audit B3-38).
+        // It is a procedural type like a named one (tcProc), which the
+        // assignment rules read (6.6.1: `PV := 3` over `PV: procedure` is
+        // E2010 'Procedure' and 'Integer').
         if (FTree.Nodes[ANode].Parent = NIL_NODE) or
            (KindOf(FTree.Nodes[ANode].Parent) <> nkTypeDecl) then
-          FModel.AnonTypeSyms.AddOrSetValue(ANode,
-            DeclareAnonStruct(AScope, ANode));
+        begin
+          var LProcSym := DeclareAnonStruct(AScope, ANode);
+          FModel.Symbols[LProcSym].TypeCat := tcProc;
+          FModel.AnonTypeSyms.AddOrSetValue(ANode, LProcSym);
+        end;
         var LSig := FModel.AddScope(sckRoutine, AScope, ANode);
         FNodeScope[ANode] := LSig;
         LChild := FirstChild(ANode);
@@ -4087,6 +4093,17 @@ begin
          FTree.Source.SwitchAt(FTree.Nodes[ANode].Aux, optT) then
         FModel.AnonTypeSyms.AddOrSetValue(ANode,
           DeclareAnonStruct(AScope, ANode));
+      // The element type of an array written as another array (`array of
+      // array of Integer`, `array[0..1] of array[0..2] of Integer`) is a
+      // row type of that one declaration (8.1.2, 8.2.1): it gets an
+      // unnamed type symbol as an array written in a variable's slot does,
+      // and the element read through the outer array is typed by it.
+      if (LNodeKind = nkArrayType) and (FTree.Nodes[ANode].Aux <> 1) and
+         (FTree.Nodes[ANode].Parent <> NIL_NODE) and
+         (KindOf(FTree.Nodes[ANode].Parent) = nkArrayType) and
+         (PasArrayElemNode(FTree, FTree.Nodes[ANode].Parent) = ANode) and
+         not FModel.AnonTypeSyms.ContainsKey(ANode) then
+        DeclareAnonValueType(AScope, ANode);
       LChild := FirstChild(ANode);
       while LChild <> NIL_NODE do
       begin
