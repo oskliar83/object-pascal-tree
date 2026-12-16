@@ -2750,6 +2750,13 @@ begin
   // whatever its element - one of several dimensions has none to read.
   if AnonArray(ACanonPar) or AnonArray(ACanonArg) then
     Exit(-1);
+  // Two static array types are one only as one symbol - no instance of a
+  // generic dynamic array is among them - whatever their elements; the
+  // element of a multi-dimensional one is a row no symbol names (8.1.2:
+  // `T2 = array[0..1, 0..2] of Integer` and `T2c` of the same text are two).
+  if not APDyn and not AADyn and IsStaticArray(ACanonPar) and
+     IsStaticArray(ACanonArg) then
+    Exit(-1);
   LPE := ArrayElem(ACanonPar);
   LAE := ArrayElem(ACanonArg);
   if not XValid(LPE) or not XValid(LAE) then

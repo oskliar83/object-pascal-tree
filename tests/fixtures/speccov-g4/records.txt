@@ -6334,3 +6334,47 @@ begin
   R.P('a');
 end.
 == r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
+
+### r01_simple_28
+@@ r01_simple_28.dpr
+program r01_simple_28;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := PP;
+end.
+== r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
+
+### r05_methods_48
+@@ r05_methods_48.dpr
+program r05_methods_48;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := @TR.Reset;
+end.
+== r05_methods_48.dpr(29) E2010 Incompatible types: 'Integer' and 'Pointer'

@@ -40,28 +40,6 @@ begin
 end.
 =~ a02_multi_16.dpr(6) E2008 Incompatible types
 
-### a02_multi_18
-@@ a02_multi_18.dpr
-program a02_multi_18;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  A := B;
-end.
-=~ a02_multi_18.dpr(6) E2010 Incompatible types: 'T2' and 'T2b'
-
-### a02_multi_19
-@@ a02_multi_19.dpr
-program a02_multi_19;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  B := A;
-end.
-=~ a02_multi_19.dpr(6) E2010 Incompatible types: 'T2b' and 'T2'
-
 ### a02_multi_29
 @@ a02_multi_29.dpr
 program a02_multi_29;
@@ -107,36 +85,6 @@ begin
 end.
 =~ a02_multi_37.dpr(6) E2015 Operator not applicable to this operand type
 
-### a03_dyn_16
-@@ a03_dyn_16.dpr
-program a03_dyn_16;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  DD[0] := D;
-end.
-=~ a03_dyn_16.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
-
-### a03_dyn_17
-@@ a03_dyn_17.dpr
-program a03_dyn_17;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := DD[0];
-end.
-=~ a03_dyn_17.dpr(5) E2010 Incompatible types: 'TD' and 'array of Integer'
-
-### a03_dyn_18
-@@ a03_dyn_18.dpr
-program a03_dyn_18;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := DD;
-end.
-=~ a03_dyn_18.dpr(5) E2010 Incompatible types: 'TD' and 'TDD'
-
 ### a03_dyn_38
 @@ a03_dyn_38.dpr
 program a03_dyn_38;
@@ -181,66 +129,6 @@ end.
 =? a03_dyn_75.dpr(8) E2029 'END' expected but end of file found
 ; dcc's recovery after the '(' expected of line 5
 
-### a03_dyn_76
-@@ a03_dyn_76.dpr
-program a03_dyn_76;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := TD.Create('a');
-end.
-=~ a03_dyn_76.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
-
-### a03_dyn_78
-@@ a03_dyn_78.dpr
-program a03_dyn_78;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := TD.Create(D);
-end.
-=~ a03_dyn_78.dpr(5) E2010 Incompatible types: 'Integer' and 'TD'
-
-### a03_dyn_82
-@@ a03_dyn_82.dpr
-program a03_dyn_82;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := TDD.Create(1);
-end.
-=~ a03_dyn_82.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Integer'
-
-### a03_dyn_83
-@@ a03_dyn_83.dpr
-program a03_dyn_83;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  DD := TDD.Create(TD.Create(1), TD.Create(2));
-end.
-=~ a03_dyn_83.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
-
-### a03_dyn_84
-@@ a03_dyn_84.dpr
-program a03_dyn_84;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  DD := TDD.Create(D, D);
-end.
-=~ a03_dyn_84.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
-
-### a03_dyn_85
-@@ a03_dyn_85.dpr
-program a03_dyn_85;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  DD := [D, D];
-end.
-=~ a03_dyn_85.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
-
 ### a03_dyn_89
 @@ a03_dyn_89.dpr
 program a03_dyn_89;
@@ -251,16 +139,6 @@ begin
 end.
 == a03_dyn_89.dpr(5) E2018 Record, object or class type required
 =~ a03_dyn_89.dpr(5) E2008 Incompatible types
-
-### a03_dyn_95
-@@ a03_dyn_95.dpr
-program a03_dyn_95;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  for I in DD do ;
-end.
-=~ a03_dyn_95.dpr(5) E2010 Incompatible types: 'Integer' and 'array of Integer'
 
 ### a03b_dyn_for_07
 @@ a03b_dyn_for_07.dpr
@@ -440,27 +318,6 @@ end.
 =~ p01_typed_29.dpr(5) E1012 Constant expression violates subrange bounds
 !! p01_typed_29.dpr(5) W1036
 
-### p01_typed_34
-@@ p01_typed_34.dpr
-program p01_typed_34;
-type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
-var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
-begin
-  D := PD;
-end.
-=~ p01_typed_34.dpr(5) E2010 Incompatible types: 'Double' and 'Pointer'
-
-### p02_untyped_26
-@@ p02_untyped_26.dpr
-program p02_untyped_26;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  P := 5;
-end.
-== p02_untyped_26.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_26.dpr(5) E2010 Incompatible types: 'Pointer' and 'Integer'
-
 ### p02_untyped_36
 @@ p02_untyped_36.dpr
 program p02_untyped_36;
@@ -471,18 +328,6 @@ begin
 end.
 == p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
-
-### p02_untyped_66
-@@ p02_untyped_66.dpr
-program p02_untyped_66;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  B := P as TObject;
-end.
-== p02_untyped_66.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_66.dpr(5) E2015 Operator not applicable to this operand type
-!! p02_untyped_66.dpr(5) E2010
 
 ### p03_nil_10
 @@ p03_nil_10.dpr
@@ -510,32 +355,6 @@ begin
   B := nil = R;
 end.
 =~ p03_nil_31.dpr(4) E2015 Operator not applicable to this operand type
-
-### p03_nil_44
-@@ p03_nil_44.dpr
-program p03_nil_44;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  P := nil^;
-end.
-=~ p03_nil_44.dpr(4) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
-
-### p05_addr_09
-@@ p05_addr_09.dpr
-program p05_addr_09;
-type TR = record X: Integer; procedure M; class procedure CM; static; end; TC = class procedure M; class procedure CM; end;
-procedure TR.M; begin end;
-class procedure TR.CM; begin end;
-procedure TC.M; begin end;
-class procedure TC.CM; begin end;
-procedure Pn(I: Integer); begin end;
-function Fn: Integer; begin Result := 0; end;
-var R: TR; C: TC; P: Pointer; PP: procedure(I: Integer); PM: procedure of object; PF: function: Integer; I: Integer; A: array[0..2] of Integer; S: string; PI: PInteger; PR: ^TR;
-const K = 5;
-begin
-  PM := TC.M;
-end.
-=~ p05_addr_09.dpr(12) E2010 Incompatible types: 'Procedure of object' and 'Procedure'
 
 ### p07_files_63
 @@ p07_files_63.dpr
@@ -569,17 +388,6 @@ begin
 end.
 == p07_files_128.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 =~ p07_files_128.dpr(5) E2034 Too many actual parameters
-
-### p07_files_149
-@@ p07_files_149.dpr
-program p07_files_149;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  S := FI;
-end.
-== p07_files_149.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_149.dpr(5) E2010 Incompatible types: 'string' and 'Text'
 
 ### p07_files_150
 @@ p07_files_150.dpr
@@ -640,17 +448,6 @@ begin
 end.
 == r01_simple_05.dpr(5) E2003 Undeclared identifier: 'X'
 !! r01_simple_05.dpr(5) E2029
-
-### r01_simple_28
-@@ r01_simple_28.dpr
-program r01_simple_28;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  P := PP;
-end.
-=~ r01_simple_28.dpr(5) E2010 Incompatible types: 'TP' and 'Pointer'
-!! r01_simple_28.dpr(5) W1036
 
 ### r02q_decl_errors
 @@ r02q_decl_errors.dpr
@@ -738,40 +535,6 @@ begin
   I := R.Idx;
 end.
 =~ r05_methods_26.dpr(29) E2029 '[' expected but ';' found
-
-### r05_methods_48
-@@ r05_methods_48.dpr
-program r05_methods_48;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  I := @TR.Reset;
-end.
-=~ r05_methods_48.dpr(29) E2010 Incompatible types: 'Integer' and 'Pointer'
 
 ### r05e_method_errors
 @@ r05e_method_errors.dpr
@@ -1179,15 +942,6 @@ begin
   L := 'abc';
 end.
 =~ s07_short_inline.dpr(3) E2016 Array type required
-
-### s11_idx_09
-@@ s11_idx_09.dpr
-program s11_idx_09;
-var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
-begin
-  C := SS[1];
-end.
-=~ s11_idx_09.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'
 
 ### s12_idx_type_07
 @@ s12_idx_type_07.dpr

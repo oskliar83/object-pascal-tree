@@ -4880,3 +4880,12 @@ begin
   I := CompareStr(S, 1);
 end.
 == s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
+
+### s11_idx_09
+@@ s11_idx_09.dpr
+program s11_idx_09;
+var S: string; AN: AnsiString; W: WideString; SS: string[5]; C: Char; AC: AnsiChar; SH: ShortString;
+begin
+  C := SS[1];
+end.
+== s11_idx_09.dpr(4) E2010 Incompatible types: 'Char' and 'AnsiChar'

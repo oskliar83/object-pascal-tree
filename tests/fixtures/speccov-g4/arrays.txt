@@ -4518,3 +4518,125 @@ begin
   I := A[0, 0, 0];
 end.
 == a02_multi_30.dpr(6) E2016 Array type required
+
+### a02_multi_18
+@@ a02_multi_18.dpr
+program a02_multi_18;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  A := B;
+end.
+== a02_multi_18.dpr(6) E2010 Incompatible types: 'T2' and 'T2b'
+
+### a02_multi_19
+@@ a02_multi_19.dpr
+program a02_multi_19;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  B := A;
+end.
+== a02_multi_19.dpr(6) E2010 Incompatible types: 'T2b' and 'T2'
+
+### a03_dyn_16
+@@ a03_dyn_16.dpr
+program a03_dyn_16;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  DD[0] := D;
+end.
+== a03_dyn_16.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
+
+### a03_dyn_17
+@@ a03_dyn_17.dpr
+program a03_dyn_17;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := DD[0];
+end.
+== a03_dyn_17.dpr(5) E2010 Incompatible types: 'TD' and 'array of Integer'
+
+### a03_dyn_18
+@@ a03_dyn_18.dpr
+program a03_dyn_18;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := DD;
+end.
+== a03_dyn_18.dpr(5) E2010 Incompatible types: 'TD' and 'TDD'
+
+### a03_dyn_76
+@@ a03_dyn_76.dpr
+program a03_dyn_76;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := TD.Create('a');
+end.
+== a03_dyn_76.dpr(5) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a03_dyn_78
+@@ a03_dyn_78.dpr
+program a03_dyn_78;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := TD.Create(D);
+end.
+== a03_dyn_78.dpr(5) E2010 Incompatible types: 'Integer' and 'TD'
+
+### a03_dyn_82
+@@ a03_dyn_82.dpr
+program a03_dyn_82;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := TDD.Create(1);
+end.
+== a03_dyn_82.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Integer'
+
+### a03_dyn_83
+@@ a03_dyn_83.dpr
+program a03_dyn_83;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  DD := TDD.Create(TD.Create(1), TD.Create(2));
+end.
+== a03_dyn_83.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
+
+### a03_dyn_84
+@@ a03_dyn_84.dpr
+program a03_dyn_84;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  DD := TDD.Create(D, D);
+end.
+== a03_dyn_84.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
+
+### a03_dyn_85
+@@ a03_dyn_85.dpr
+program a03_dyn_85;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  DD := [D, D];
+end.
+== a03_dyn_85.dpr(5) E2010 Incompatible types: 'array of Integer' and 'TD'
+
+### a03_dyn_95
+@@ a03_dyn_95.dpr
+program a03_dyn_95;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  for I in DD do ;
+end.
+== a03_dyn_95.dpr(5) E2010 Incompatible types: 'Integer' and 'array of Integer'
