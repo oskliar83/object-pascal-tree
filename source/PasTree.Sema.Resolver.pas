@@ -3844,7 +3844,32 @@ begin
           // named Result is E2004, as in a named function and where its body
           // starts (17, dcc64 37.0). No Result under {$X-} (PasResultWithheld).
           if KindOf(LChild) = nkRoutineBody then
-            ReportHeldParam(LAnon, LChild, LFunc)
+          begin
+            ReportHeldParam(LAnon, LChild, LFunc);
+            // 17.2.1: `function begin` - a function literal names its result
+            // type (dcc64 37.0, 2026-12-16).
+            if not LFunc and
+               FTree.Source.VisibleTextEquals(FTree.Nodes[ANode].FirstToken,
+                 'function') and not HasResultType(ANode) then
+              ReportNoResultType(ANode);
+          end
+          else if KindOf(LChild) = nkDirective then
+          begin
+            // 17.2.1: a literal takes a calling convention, no `inline` and no
+            // hint directive - `procedure inline begin` is `E1030 Invalid
+            // compiler directive: 'INLINE'`, `platform`, `deprecated`,
+            // `experimental` alike (dcc64 37.0, 2026-12-16).
+            var LWord := LowerCase(NodeText(LChild));
+            if (LWord = 'inline') or (LWord = 'platform') or
+               (LWord = 'deprecated') or (LWord = 'experimental') then
+            begin
+              var LFileId, LLine, LCol: Integer;
+              NodePos(LChild, LFileId, LLine, LCol);
+              FModel.AddDiag(MakeDiag('E1030', 'E1030 Invalid compiler ' +
+                'directive: ''' + UpperCase(LWord) + '''', LChild, LFileId,
+                LLine, LCol));
+            end;
+          end
           else if (KindOf(LChild) <> nkDirective) and
              not PasResultWithheld(FTree, ANode, False) then
           begin

@@ -20,9 +20,9 @@ class function TA.C5: Integer; begin Result := F + 1; end;
 begin
 end.
 == P.dpr(13) E2124 Instance member 'F' inaccessible here
-=~ P.dpr(14) E2124 Instance member 'F' inaccessible here
-=~ P.dpr(15) E2076 This form of method call only allowed for class methods or constructor
-=~ P.dpr(16) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(14) E2124 Instance member 'F' inaccessible here
+== P.dpr(15) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(16) E2076 This form of method call only allowed for class methods or constructor
 == P.dpr(17) E2124 Instance member 'F' inaccessible here
 
 ### s1511_recordclassmethod
@@ -58,8 +58,8 @@ class procedure TX.OK1; begin end;
 procedure TX.OK2; begin end;
 begin
 end.
-=~ P.dpr(9) E2037 Declaration of 'P' differs from previous declaration
-=~ P.dpr(10) E2037 Declaration of 'Q' differs from previous declaration
+== P.dpr(9) E2037 Declaration of 'P' differs from previous declaration
+== P.dpr(10) E2037 Declaration of 'Q' differs from previous declaration
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TX.P'
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TX.Q'
 
@@ -411,10 +411,10 @@ end.
 == P.dpr(6) E2376 STATIC can only be used on non-virtual class methods
 == P.dpr(7) E2137 Method 'O' not found in base class
 == P.dpr(7) E2376 STATIC can only be used on non-virtual class methods
-=~ P.dpr(9) E2037 Declaration of 'St' differs from previous declaration
-=~ P.dpr(10) E2037 Declaration of 'N' differs from previous declaration
-=~ P.dpr(11) E2037 Declaration of 'D' differs from previous declaration
-=~ P.dpr(12) E2037 Declaration of 'O' differs from previous declaration
+== P.dpr(9) E2037 Declaration of 'St' differs from previous declaration
+== P.dpr(10) E2037 Declaration of 'N' differs from previous declaration
+== P.dpr(11) E2037 Declaration of 'D' differs from previous declaration
+== P.dpr(12) E2037 Declaration of 'O' differs from previous declaration
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.St'
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.N'
 =? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'TA.D'
@@ -1175,7 +1175,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2137 Method 'V' not found in base class
+== P.dpr(5) E2137 Method 'V' not found in base class
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
 
 ### s1531_helper_abstract
@@ -1188,7 +1188,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2167 Abstract methods must be virtual or dynamic
+== P.dpr(5) E2167 Abstract methods must be virtual or dynamic
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
 
 ### s1531_helper_virtual_abstract
@@ -1202,7 +1202,7 @@ type
 procedure TH.A; begin end;
 begin
 end.
-=~ P.dpr(7) E2136 No definition for abstract method 'A' allowed
+== P.dpr(7) E2136 No definition for abstract method 'A' allowed
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.A'
 
 ### s1531_helper_destructor
@@ -1215,7 +1215,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2295 A class helper cannot introduce a destructor
+== P.dpr(5) E2295 A class helper cannot introduce a destructor
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.Destroy'
 
 ### s1531_helper_operator_class
@@ -1292,8 +1292,8 @@ type
 function TFoo.GetX: Integer; begin Result := 0; end;
 begin
 end.
-=~ P.dpr(8) E2168 Field or method identifier expected
-=~ P.dpr(9) E2168 Field or method identifier expected
+== P.dpr(8) E2168 Field or method identifier expected
+== P.dpr(9) E2168 Field or method identifier expected
 
 ### s1531_helper_generic_declaration
 @@ P.dpr
@@ -1331,7 +1331,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2589 Helper type can not be declared in parameterized type context
+== P.dpr(5) E2589 Helper type can not be declared in parameterized type context
 =? P.dpr(6) E2029 'END' expected but ';' found
 ; dcc's recovery after the E2589 at the helper
 
@@ -1378,7 +1378,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(5) E2598 Virtual methods not allowed in record helper types
+== P.dpr(5) E2598 Virtual methods not allowed in record helper types
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_dynamic
@@ -1390,7 +1390,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2598 Virtual methods not allowed in record helper types
+== P.dpr(4) E2598 Virtual methods not allowed in record helper types
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_override
@@ -1402,7 +1402,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2475 'override' directive not allowed in record helper type
+== P.dpr(4) E2475 'override' directive not allowed in record helper type
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_abstract
@@ -1414,7 +1414,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2167 Abstract methods must be virtual or dynamic
+== P.dpr(4) E2167 Abstract methods must be virtual or dynamic
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.V'
 
 ### s1531_helper_record_destructor
@@ -1426,7 +1426,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2295 A class helper cannot introduce a destructor
+== P.dpr(4) E2295 A class helper cannot introduce a destructor
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TRH.Destroy'
 
 ### s1531_helper_record_field
@@ -1494,7 +1494,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(8) E2294 A class helper that descends from 'TH1' can only help classes that are descendents 'TFoo'
+== P.dpr(8) E2294 A class helper that descends from 'TH1' can only help classes that are descendents 'TFoo'
 
 ### s1531_helper_ancestor_is_target_type
 @@ P.dpr
@@ -1505,7 +1505,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2022 Class helper type required
+== P.dpr(4) E2022 Class helper type required
 
 ### s1531_helper_field_named_helper
 @@ P.dpr
@@ -1618,7 +1618,7 @@ function TH.GetS: Integer; begin Result := FS; end;
 function TH.GetP: Integer; begin Result := FP; end;
 begin
 end.
-=~ P.dpr(13) E2003 Undeclared identifier: 'FS'
+== P.dpr(13) E2003 Undeclared identifier: 'FS'
 
 ### s1532_helper_targets_record
 @@ P.dpr
@@ -2040,8 +2040,8 @@ begin
   TC.M(1);
   TC.M('x');
 end.
-=~ P.dpr(12) E2076 This form of method call only allowed for class methods or constructor
-=~ P.dpr(13) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(12) E2076 This form of method call only allowed for class methods or constructor
+== P.dpr(13) E2076 This form of method call only allowed for class methods or constructor
 
 ### s1534_later_helper_hides_earlier
 @@ P.dpr
@@ -2611,7 +2611,7 @@ type
 function TFoo<T>.Me: TFoo<T>; begin Result := Self; end;
 begin
 end.
-=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+== P.dpr(6) E2003 Undeclared identifier: 'TFoo'
 =? P.dpr(6) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Bare'
 
 ### s1611_generic_impl_heading_bare_result
@@ -2624,7 +2624,7 @@ type
 function TFoo<T>.Bare: TFoo; begin Result := nil; end;
 begin
 end.
-=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+== P.dpr(6) E2003 Undeclared identifier: 'TFoo'
 
 ### s1611_generic_record_variant
 @@ P.dpr
@@ -2713,7 +2713,7 @@ var
 begin
 end.
 == P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
-=~ P.dpr(6) E2003 Undeclared identifier: 'TG'
+== P.dpr(6) E2003 Undeclared identifier: 'TG'
 =~ P.dpr(7) E2007 Constant or type identifier expected
 !! P.dpr(7) E2029
 
@@ -2878,7 +2878,7 @@ type
 procedure TFoo<T, U>.Clear; begin end;
 begin
 end.
-=~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
+== P.dpr(6) E2530 Type parameters not allowed on global procedure or function
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TFoo<T>.Clear'
 
 ### s1612_arity_impl_missing_params
@@ -2929,7 +2929,8 @@ function Max<T>(const A, B: T): T; begin Result := A; end;
 begin
 end.
 == P.dpr(2) E2530 Type parameters not allowed on global procedure or function
-=~ P.dpr(2) E2003 Undeclared identifier: 'T'
+; dcc's recovery after the E2530: what a refused type parameter reads as depends on the heading's shape (E2003, E2005 or nothing)
+=? P.dpr(2) E2003 Undeclared identifier: 'T'
 
 ### s1621_generic_nested_routine
 @@ P.dpr
@@ -2990,7 +2991,7 @@ class operator TR.Implicit<T>(A: T): TR; begin end;
 begin
 end.
 == P.dpr(4) E2529 Type parameters not allowed on operator
-=~ P.dpr(6) E2393 Invalid operator declaration
+== P.dpr(6) E2393 Invalid operator declaration
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.Implicit<T>'
 
 ### s1621_generic_property
@@ -3089,7 +3090,7 @@ begin
 end.
 == P.dpr(15) E2531 Method 'Make' requires explicit type argument(s)
 == P.dpr(16) E2531 Method 'Make' requires explicit type argument(s)
-=~ P.dpr(17) E2531 Method 'Two' requires explicit type argument(s)
+== P.dpr(17) E2531 Method 'Two' requires explicit type argument(s)
 == P.dpr(18) E2531 Method 'Dflt' requires explicit type argument(s)
 
 ### s1631_lt_type_position
@@ -3267,7 +3268,7 @@ type
   end;
 begin
 end.
-=~ P.dpr(4) E2003 Undeclared identifier: 'TH'
+== P.dpr(4) E2003 Undeclared identifier: 'TH'
 
 ### s1631_ge_closing
 @@ P.dpr
@@ -3421,7 +3422,7 @@ type
 begin
   TG<array[1..2] of Char>.Create;
 end.
-=~ P.dpr(5) E2003 Undeclared identifier: 'TG'
+== P.dpr(5) E2003 Undeclared identifier: 'TG'
 == P.dpr(5) E2029 'END' expected but 'OF' found
 
 ### s1634_members_through_instance
@@ -3506,12 +3507,15 @@ procedure TL<Y>.Put(A: Y); begin end;
 procedure TK<A, B>.Put(const A: A; const B: B); begin end;
 begin
 end.
-=~ P.dpr(10) E2037 Declaration of 'TL<T>' differs from previous declaration
-=~ P.dpr(10) E2003 Undeclared identifier: 'Result'
-=~ P.dpr(10) E2003 Undeclared identifier: 'X'
-=~ P.dpr(11) E2037 Declaration of 'TL<T>' differs from previous declaration
-=~ P.dpr(12) E2037 Declaration of 'TK<K,V>' differs from previous declaration
-=~ P.dpr(12) E2007 Constant or type identifier expected
+== P.dpr(10) E2037 Declaration of 'TL<T>' differs from previous declaration
+; dcc's recovery after the E2037 of the heading: the routine is not entered, its Result and type parameters are undeclared
+=? P.dpr(10) E2003 Undeclared identifier: 'Result'
+; dcc's recovery after the E2037 of the heading: its type parameter X is undeclared in the body
+=? P.dpr(10) E2003 Undeclared identifier: 'X'
+== P.dpr(11) E2037 Declaration of 'TL<T>' differs from previous declaration
+== P.dpr(12) E2037 Declaration of 'TK<K,V>' differs from previous declaration
+; dcc's recovery after the E2037 of the heading: the parameter A shadows the type parameter A
+=? P.dpr(12) E2007 Constant or type identifier expected
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Get'
 =? P.dpr(5) E2065 Unsatisfied forward or external declaration: 'P.TL<T>.Put'
 =? P.dpr(8) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
@@ -3526,8 +3530,9 @@ type
 procedure TK<K>.Put(const A: K); begin end;
 begin
 end.
-=~ P.dpr(6) E2530 Type parameters not allowed on global procedure or function
-=~ P.dpr(6) E2003 Undeclared identifier: 'K'
+== P.dpr(6) E2530 Type parameters not allowed on global procedure or function
+; dcc's recovery after the E2530: what a refused type parameter reads as depends on the heading's shape (E2003, E2005 or nothing)
+=? P.dpr(6) E2003 Undeclared identifier: 'K'
 =? P.dpr(4) E2065 Unsatisfied forward or external declaration: 'P.TK<K,V>.Put'
 
 ### s1635_impl_heading_body_constraint
@@ -3581,11 +3586,11 @@ end;
 begin
 end.
 == P.dpr(9) E2003 Undeclared identifier: 'Foo'
-=~ P.dpr(17) E2015 Operator not applicable to this operand type
-=~ P.dpr(18) E2015 Operator not applicable to this operand type
-=~ P.dpr(19) E2015 Operator not applicable to this operand type
-=~ P.dpr(20) E2089 Invalid typecast
-=~ P.dpr(21) E2089 Invalid typecast
+== P.dpr(17) E2015 Operator not applicable to this operand type
+== P.dpr(18) E2015 Operator not applicable to this operand type
+== P.dpr(19) E2015 Operator not applicable to this operand type
+== P.dpr(20) E2089 Invalid typecast
+== P.dpr(21) E2089 Invalid typecast
 
 ### s1641_unlock_class
 @@ P.dpr
@@ -3610,9 +3615,9 @@ begin
 end;
 begin
 end.
-=~ P.dpr(16) E2010 Incompatible types: 'T' and 'TObject'
-=~ P.dpr(17) E2568 Can't create new instance without CONSTRUCTOR constraint in type parameter declaration
-=~ P.dpr(18) E2382 Cannot call constructors using instance variables
+== P.dpr(16) E2010 Incompatible types: 'T' and 'TObject'
+== P.dpr(17) E2568 Can't create new instance without CONSTRUCTOR constraint in type parameter declaration
+== P.dpr(18) E2382 Cannot call constructors using instance variables
 
 ### s1641_unlock_record
 @@ P.dpr
@@ -3670,7 +3675,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(12) E2382 Cannot call constructors using instance variables
+== P.dpr(12) E2382 Cannot call constructors using instance variables
 
 ### s1641_unlock_unmanaged
 @@ P.dpr
@@ -3688,7 +3693,7 @@ end;
 begin
 end.
 == P.dpr(9) E2003 Undeclared identifier: 'Free'
-=~ P.dpr(10) E2015 Operator not applicable to this operand type
+== P.dpr(10) E2015 Operator not applicable to this operand type
 
 ### s1641_unlock_base_and_interface
 @@ P.dpr
@@ -3850,20 +3855,83 @@ end.
 == P.dpr(31) E2531 Method 'Make' requires explicit type argument(s)
 == P.dpr(32) E2531 Method 'Make' requires explicit type argument(s)
 == P.dpr(33) E2531 Method 'Dflt' requires explicit type argument(s)
-=~ P.dpr(34) E2531 Method 'Two' requires explicit type argument(s)
+== P.dpr(34) E2531 Method 'Two' requires explicit type argument(s)
 == P.dpr(35) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 == P.dpr(36) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 == P.dpr(37) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 == P.dpr(38) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 == P.dpr(39) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 == P.dpr(40) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(41) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(42) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(43) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(44) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(45) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
-=~ P.dpr(49) E2010 Incompatible types: 'TArray<T>' and 'TArray<Integer>'
-=~ P.dpr(53) E2010 Incompatible types: 'T' and 'Integer'
+== P.dpr(41) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(42) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(43) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(44) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(45) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(49) E2010 Incompatible types: 'TArray<T>' and 'TArray<Integer>'
+== P.dpr(53) E2010 Incompatible types: 'T' and 'Integer'
+
+### s1641_class_type_virtual_constructor
+@@ P.dpr
+program P;
+type
+  TB = class
+    constructor Create(A: Integer); virtual;
+    constructor Plain(A: Integer);
+  end;
+  TG<T: TB> = class
+    procedure M;
+  end;
+constructor TB.Create(A: Integer); begin end;
+constructor TB.Plain(A: Integer); begin end;
+procedure TG<T>.M;
+var V: T;
+begin
+  V := T.Create(1);
+  V := T.Plain(1);
+end;
+begin
+end.
+== P.dpr(16) E2568 Can't create new instance without CONSTRUCTOR constraint in type parameter declaration
+
+### s1651_inference_literal_types
+@@ P.dpr
+program P;
+type
+  TU = class
+    class function Max<T>(const A, B: T): T; static;
+  end;
+class function TU.Max<T>(const A, B: T): T; begin Result := A; end;
+var I: Integer; B: Byte; SI: ShortInt; D: Double; E: Extended; W: Word; SM: SmallInt; C: Cardinal; I64: Int64;
+begin
+  D := TU.Max(1.5, D);
+  E := TU.Max(1.5, E);
+  B := TU.Max(B, 1);
+  SI := TU.Max(SI, 1);
+  B := TU.Max(B, 200);
+  W := TU.Max(W, 300);
+  SM := TU.Max(SM, 300);
+  I := TU.Max(I, 100000);
+  I := TU.Max(200, 300);
+  I := TU.Max(-1, 5);
+  B := TU.Max(B, 255);
+  SI := TU.Max(SI, -1);
+  SM := TU.Max(SM, -200);
+  W := TU.Max(W, 40000);
+  I := TU.Max(I, -100000);
+  C := TU.Max(C, 3000000000);
+  I64 := TU.Max(I64, 5000000000);
+  I := TU.Max(200, 128);
+  I := TU.Max(-200, -300);
+  I := TU.Max(300, 400);
+end.
+== P.dpr(9) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(11) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(12) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(14) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(15) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(16) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(17) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
+== P.dpr(18) E2532 Couldn't infer generic type argument from different argument types for method 'Max'
 
 ### s1651_inference_written_all_or_nothing
 @@ P.dpr
@@ -3878,7 +3946,7 @@ begin
   I := TU.Two<Integer>(1, 'a');
   I := TU.Two<Integer, string>(1, 'a');
 end.
-=~ P.dpr(9) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+== P.dpr(9) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
 
 ### s1651_inference_cls_written
 @@ P.dpr
@@ -4926,32 +4994,32 @@ var
 begin
 end.
 == P.dpr(26) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(27) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(28) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(27) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(28) E2515 Type parameter 'T' is not compatible with type 'TBase'
 == P.dpr(29) E2515 Type parameter 'T' is not compatible with type 'TBase'
 == P.dpr(30) E2515 Type parameter 'T' is not compatible with type 'TBase'
 == P.dpr(31) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(32) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(33) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(34) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(35) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(36) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(37) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(38) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(39) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(40) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(41) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(43) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(45) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(46) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(32) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(33) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(34) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(35) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(36) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(37) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(38) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(39) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(40) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(41) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(43) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(45) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(46) E2515 Type parameter 'T' is not compatible with type 'TBase'
 == P.dpr(47) E2515 Type parameter 'T' is not compatible with type 'TBase'
 == P.dpr(48) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(49) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(50) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(51) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(52) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(53) E2515 Type parameter 'T' is not compatible with type 'TBase'
-=~ P.dpr(54) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(49) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(50) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(51) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(52) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(53) E2515 Type parameter 'T' is not compatible with type 'TBase'
+== P.dpr(54) E2515 Type parameter 'T' is not compatible with type 'TBase'
 =? P.dpr(21) E2065 Unsatisfied forward or external declaration: 'TDefCtor.Create'
 
 ### s1642_arg_ifoo
@@ -5024,10 +5092,10 @@ end.
 == P.dpr(37) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(38) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(39) E2514 Type parameter 'T' must support interface 'IFoo'
-=~ P.dpr(40) E2514 Type parameter 'T' must support interface 'IFoo'
-=~ P.dpr(41) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(40) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(41) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(42) E2514 Type parameter 'T' must support interface 'IFoo'
-=~ P.dpr(43) E2514 Type parameter 'T' must support interface 'IFoo'
+== P.dpr(43) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(45) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(46) E2514 Type parameter 'T' must support interface 'IFoo'
 == P.dpr(47) E2514 Type parameter 'T' must support interface 'IFoo'
@@ -5221,11 +5289,11 @@ begin
   B := F = nil;
   U := R;
 end.
-=~ P.dpr(9) E2035 Not enough actual parameters
-=~ P.dpr(10) E2035 Not enough actual parameters
-=~ P.dpr(11) E2035 Not enough actual parameters
+== P.dpr(9) E2035 Not enough actual parameters
+== P.dpr(10) E2035 Not enough actual parameters
+== P.dpr(11) E2035 Not enough actual parameters
 =~ P.dpr(12) E2015 Operator not applicable to this operand type
-=~ P.dpr(13) E2035 Not enough actual parameters
+== P.dpr(13) E2035 Not enough actual parameters
 
 ### s1711_reference_vs_interface
 @@ P.dpr
@@ -5430,7 +5498,7 @@ var X: R;
 begin
   X := function begin Result := 1; end;
 end.
-=~ P.dpr(5) E2023 Function needs result type
+== P.dpr(5) E2023 Function needs result type
 
 ### s1721_literal_inline
 @@ P.dpr
@@ -5440,7 +5508,7 @@ var X: R;
 begin
   X := procedure inline begin end;
 end.
-=~ P.dpr(5) E1030 Invalid compiler directive: 'INLINE'
+== P.dpr(5) E1030 Invalid compiler directive: 'INLINE'
 
 ### s1721_literal_directives_ok
 @@ P.dpr
@@ -5476,7 +5544,7 @@ var X: R;
 begin
   X := procedure platform begin end;
 end.
-=~ P.dpr(5) E1030 Invalid compiler directive: 'PLATFORM'
+== P.dpr(5) E1030 Invalid compiler directive: 'PLATFORM'
 
 ### s1721_literal_semicolon_before_directive
 @@ P.dpr
@@ -5792,7 +5860,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(12) E2555 Cannot capture symbol 'Self'
+== P.dpr(12) E2555 Cannot capture symbol 'Self'
 
 ### s1731_capture_self_record_explicit
 @@ P.dpr
@@ -5810,7 +5878,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(11) E2555 Cannot capture symbol 'Self'
+== P.dpr(11) E2555 Cannot capture symbol 'Self'
 
 ### s1731_capture_self_object
 @@ P.dpr
@@ -5828,7 +5896,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(12) E2555 Cannot capture symbol 'Self'
+== P.dpr(12) E2555 Cannot capture symbol 'Self'
 
 ### s1731_capture_result
 @@ P.dpr
