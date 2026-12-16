@@ -211,38 +211,6 @@ end.
 =~ c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
 == U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
 
-### c622_pointer_vs_typed -H-
-@@ c622_pointer_vs_typed.dpr
-program c622_pointer_vs_typed;
-type
-  TE = (e1, e2, e3);
-  TSet = set of TE;
-  TB = class end;
-  TD = class(TB) end;
-  TAl = Integer;
-  TDA = array of Integer;
-  TArr3 = array[0..2] of Integer;
-  TRec = record F: Integer; S: string; end;
-var
-  I: Integer; B: Byte; C: Cardinal; W: Word; S: string; WS: WideString; D: Double; Bo: Boolean; Ch: Char;
-  OB: TB; OD: TD; Al: TAl; Rc: TRec; DA: TDA; SA: TArr3; PI: ^Integer; PB: ^Byte; Ptr: Pointer; E: TE; St: TSet;
-  V: Variant; I64: Int64; U64: UInt64; AS1: AnsiString;
-const KI = 1; KTc: Integer = 5; KS = 'abc';
-function GI: Integer; begin Result := 1; end;
-procedure Q1(var X: Integer); begin end;
-procedure Q2(var X: TB); begin end;
-procedure Q3(var X: string); begin end;
-procedure Q4(out X: Integer); begin end;
-procedure Q5(var X: Pointer); begin end;
-procedure Q6(var X: Pointer); begin end;
-procedure Q7(const S: string); begin end;
-procedure Q;
-begin
-  Q5(PB);
-end;
-begin end.
-=~ c622_pointer_vs_typed.dpr(26) E2033 Types of actual and formal var parameters must be identical: Pointer and Pointer
-
 ### c625_default_enum_wrong -H-
 @@ c625_default_enum_wrong.dpr
 program c625_default_enum_wrong;
@@ -250,14 +218,6 @@ type TE = (e1, e2);
 procedure P(A: TE = 1); begin end;
 begin end.
 =~ c625_default_enum_wrong.dpr(3) E2010 Incompatible types: 'TE' and 'Integer'
-
-### c625_default_double_trailing -H-
-@@ c625_default_double_trailing.dpr
-program c625_default_double_trailing;
-procedure H(A: Integer; B: Integer = 0); begin end;
-begin H(1, 2,,); end.
-=~ c625_default_double_trailing.dpr(3) E2034 Too many actual parameters
-!! c625_default_double_trailing.dpr(3) E2029
 
 ### c625_default_trailing_overloaded -H-
 @@ c625_default_trailing_overloaded.dpr
@@ -293,22 +253,6 @@ program c64_inline_asm;
 procedure P; inline; asm end;
 begin end.
 =~ c64_inline_asm.dpr(2) E2426 Inline function must not have asm block
-
-### c65_proc_var_conv_mismatch -H-
-@@ c65_proc_var_conv_mismatch.dpr
-program c65_proc_var_conv_mismatch;
-type TP = procedure; TPC = procedure; cdecl;
-procedure R; begin end;
-procedure C; cdecl; begin end;
-var V: TP; VC: TPC;
-begin
-  V := R;
-  VC := C;
-  V := C;
-  VC := R;
-end.
-=~ c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
-=~ c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'
 
 ### c67_external_with_body -H-
 @@ c67_external_with_body.dpr

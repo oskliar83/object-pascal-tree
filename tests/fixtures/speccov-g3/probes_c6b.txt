@@ -723,3 +723,19 @@ begin
 end.
 == c66_nil_compare.dpr(5) E2008 Incompatible types
 == c66_nil_compare.dpr(7) E2015 Operator not applicable to this operand type
+
+### c65_proc_var_conv_mismatch -H-
+@@ c65_proc_var_conv_mismatch.dpr
+program c65_proc_var_conv_mismatch;
+type TP = procedure; TPC = procedure; cdecl;
+procedure R; begin end;
+procedure C; cdecl; begin end;
+var V: TP; VC: TPC;
+begin
+  V := R;
+  VC := C;
+  V := C;
+  VC := R;
+end.
+== c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
+== c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'

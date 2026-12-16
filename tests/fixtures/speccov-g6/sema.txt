@@ -5221,9 +5221,9 @@ begin
   B := F = nil;
   U := R;
 end.
-=~ P.dpr(9) E2035 Not enough actual parameters
-=~ P.dpr(10) E2035 Not enough actual parameters
-=~ P.dpr(11) E2035 Not enough actual parameters
+== P.dpr(9) E2035 Not enough actual parameters
+== P.dpr(10) E2035 Not enough actual parameters
+== P.dpr(11) E2035 Not enough actual parameters
 =~ P.dpr(12) E2015 Operator not applicable to this operand type
 =~ P.dpr(13) E2035 Not enough actual parameters
 

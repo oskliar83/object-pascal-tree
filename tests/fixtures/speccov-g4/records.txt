@@ -6334,3 +6334,148 @@ begin
   R.P('a');
 end.
 == r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
+
+### r05_methods_10
+@@ r05_methods_10.dpr
+program r05_methods_10;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  R := TR.Create;
+end.
+== r05_methods_10.dpr(29) E2035 Not enough actual parameters
+
+### r05w_ctor_errors
+@@ r05w_ctor_errors.dpr
+program r05w_ctor_errors;
+type TR = record X: Integer; constructor Create(A: Integer); end;
+var R: TR;
+begin
+  R := TR.Create;
+end.
+== r05w_ctor_errors.dpr(5) E2035 Not enough actual parameters
+== r05w_ctor_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.Create'
+
+### r07s_ops_all_17
+@@ r07s_ops_all_17.dpr
+program r07s_ops_all_17;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  Inc(A);
+end.
+== r07s_ops_all_17.dpr(44) E2015 Operator not applicable to this operand type
+
+### r06f_helper
+@@ r06f_helper.dpr
+program r06f_helper;
+type TH = record helper for Integer function Twice: Integer; end;
+function TH.Twice: Integer; begin Result := Self * 2; end;
+var I: Integer;
+begin
+  I := 5.Twice;
+  I := I.Twice;
+  I := I.Twice.Twice;
+  I := Twice(I);
+end.
+== r06f_helper.dpr(6) E2018 Record, object or class type required
+
+### r07_ops_31
+@@ r07_ops_31.dpr
+program r07_ops_31;
+type
+  TV = record
+    X: Integer;
+    class operator Add(const A, B: TV): TV;
+    class operator Subtract(const A, B: TV): TV;
+    class operator Multiply(const A: TV; B: Integer): TV;
+    class operator Equal(const A, B: TV): Boolean;
+    class operator NotEqual(const A, B: TV): Boolean;
+    class operator LessThan(const A, B: TV): Boolean;
+    class operator Negative(const A: TV): TV;
+    class operator Implicit(A: Integer): TV;
+    class operator Explicit(const A: TV): Integer;
+    class operator Inc(const A: TV): TV;
+    class operator In(const A: TV; const B: TV): Boolean;
+    class operator LogicalNot(const A: TV): Boolean;
+  end;
+class operator TV.Add(const A, B: TV): TV; begin end;
+class operator TV.Subtract(const A, B: TV): TV; begin end;
+class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
+class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
+class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
+class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
+class operator TV.Negative(const A: TV): TV; begin end;
+class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
+class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
+class operator TV.Inc(const A: TV): TV; begin Result := A; end;
+class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
+class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
+var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
+begin
+  Bo := A in [B];
+end.
+== r07_ops_31.dpr(32) E2015 Operator not applicable to this operand type
