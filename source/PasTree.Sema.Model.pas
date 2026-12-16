@@ -572,10 +572,6 @@ type
       parameters, an enumeration's values throughout. AAtToken < 0 skips the
       test. ResolveAt's and ResolveByArityAt's one rule. }
     function VisibleAt(AScope, ASym, AAtToken: Integer): Boolean; inline;
-    { ASym, declared after AAtToken, a type completing a forward `TFoo =
-      class;` (sfCompletesForward) whose forward lies before AAtToken in its
-      type section? }
-    function ForwardVisibleAt(ASym, AAtToken: Integer): Boolean;
     { A new symbol slot with every field but the names at its default -
       NIL_SYM, NIL_NODE and NIL_SCOPE are not the zero GrowSyms leaves, and
       0 is a real index. Both AddSymbol overloads start here. }
@@ -1009,9 +1005,16 @@ type
       AAtToken - unit level of either section, or an enum value joined there;
       not a compiler seed, not a `uses` entry's name - searched from AScope
       out. In a nested type's method it outranks the outer types' members
-      (spec 3.3.2, step 5; F52); NIL_SYM when there is none. }
+      (spec 3.3.2, step 5; F52); NIL_SYM when there is none. A type
+      completing a forward counts from the forward on (ForwardVisibleAt):
+      `I = interface;` above a member list that declares a method `I` keeps
+      a parameter typed `I` the interface (3.3.2; dcc64 37.0, 2026-12-16). }
     function UnitDeclBefore(AScope: Integer; const AKey: TSemaKey;
       AAtToken: Integer): Integer;
+    { ASym, declared after AAtToken, a type completing a forward `TFoo =
+      class;` (sfCompletesForward) whose forward lies before AAtToken in its
+      type section? }
+    function ForwardVisibleAt(ASym, AAtToken: Integer): Boolean;
     { True when ANode sits in the BODY of a `with` listed in WithUnopened -
       see that field. An identifier inside a with's own TARGET expression is
       NOT in its scope (the target is evaluated in the enclosing one), hence
@@ -3063,7 +3066,8 @@ begin
          (Symbols[Result].Kind <> skUnitRef) and
          (Symbols[Result].Scope <> NIL_SCOPE) and
          (Scopes[Symbols[Result].Scope].Kind <> sckSystem) and
-         not DeclaredAfter(Result, AAtToken) then
+         (not DeclaredAfter(Result, AAtToken) or
+          ForwardVisibleAt(Result, AAtToken)) then
         Exit;
     end;
     LCur := Scopes[LCur].Parent;

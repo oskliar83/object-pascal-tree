@@ -770,7 +770,8 @@ begin
   while (Result <> NIL_SYM) and
         ((FModel.Symbols[Result].Kind <> skType) or
          (GenericArityOfSym(Result) <> LWant) or
-         DeclaredAfter(Result, ANode)) do
+         (DeclaredAfter(Result, ANode) and not FModel.ForwardVisibleAt(Result,
+          FTree.Nodes[ANode].FirstToken))) do
     Result := FModel.Symbols[Result].NextOverload;
 end;
 

@@ -171,15 +171,6 @@ begin
 end.
 =~ M.dpr(3) H2077 Value assigned to 'Self' never used
 
-### c3_inline_infer_proc rtl
-@@ M.dpr
-program M;
-procedure P; begin end;
-begin
-  var X := P;
-end.
-=~ M.dpr(4) H2077 Value assigned to 'X' never used
-
 ### c3_inline_for_real rtl
 @@ M.dpr
 program M;
@@ -327,7 +318,8 @@ end.
 ; dcc's recovery after its E1025 at the same `asm`
 =? M.dpr(7) E2029 '.' expected but ';' found
 ; dcc's recovery after its E1025
-=~ M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
+=? M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
+; dcc's recovery after its E1025: the routine's end; at line 7 was read as the program's
 !! M.dpr(3) H2164
 
 ### c4_rel_obj_unrelated rtl
@@ -375,19 +367,6 @@ begin
 end.
 =~ M.dpr(5) E2010 Incompatible types: 'TE' and 'TF'
 !! M.dpr(5) H2077
-
-### c4_rel_in_not rtl
-@@ M.dpr
-program M;
-type TS = set of Byte;
-var B: Byte; S: TS; Z: Boolean;
-begin
-  Z := not (B in S);
-  Z := B not in S;
-end.
-== M.dpr(5) H2077 Value assigned to 'Z' never used
-=~ M.dpr(5) W1036 Variable 'B' might not have been initialized
-== M.dpr(6) H2077 Value assigned to 'Z' never used
 
 ### c4_str_index rtl
 @@ M.dpr
@@ -727,3 +706,14 @@ end.
 =~ M.dpr(5) E2035 Not enough actual parameters
 !! M.dpr(5) H2077
 
+
+### w5_cse_set_written rtl
+@@ M.dpr
+program prg;
+type TS = set of Byte;
+procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
+begin
+end.
+=~ M.dpr(3) W1036 Variable 'B' might not have been initialized
+== M.dpr(3) H2077 Value assigned to 'Z' never used
+; a set variable written in the body keeps its membership test out of the shared parts

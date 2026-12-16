@@ -519,3 +519,41 @@ begin
   G := 1;
 L: M:
 end.
+
+### c332_fwd_type_method_same_name rtl
+@@ M.dpr
+program M;
+type
+  CalculatedFields = interface;
+  IPivotTable = interface(IDispatch)
+    ['{00024420-0001-0000-C000-000000000046}']
+    function CalculatedFields(out RHS: CalculatedFields): HResult; stdcall;
+    function Other(A: CalculatedFields): CalculatedFields; stdcall;
+  end;
+  CalculatedFields = interface(IDispatch)
+    ['{00024420-0000-0000-C000-000000000046}']
+    function Count: Integer; stdcall;
+  end;
+  PivotTableDisp = interface(IDispatch)
+    ['{00024420-0000-0000-C000-000000000047}']
+    function CalculatedFields: CalculatedFields; stdcall;
+  end;
+  T = class;
+  C1 = class
+    function T(out R: T): Integer;
+    procedure Q(X: T);
+  end;
+  T = class end;
+function C1.T(out R: T): Integer; begin R := nil; Result := 0; end;
+procedure C1.Q(X: T); begin end;
+procedure Use(const I: IPivotTable; O: C1);
+var D: CalculatedFields; X: T;
+begin
+  if I.CalculatedFields(D) = 0 then
+    O.Q(nil);
+  if O.T(X) = 0 then
+    O.Q(X);
+end;
+begin
+  Use(nil, nil);
+end.

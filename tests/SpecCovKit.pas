@@ -505,6 +505,13 @@ begin
       LText := LText + LLine + #13#10;
   end;
   CloseFile;
+  // Every probe has a root file: a runner reads Files[0]. A fixture of
+  // another format (speccov-g3\parse.txt: parser rows, no `@@`) read as
+  // probes once ended in an ERangeError there, far from the cause.
+  for LCur := 0 to High(AProbes) do
+    if AProbes[LCur].Files = nil then
+      raise EArgumentException.CreateFmt('%s: probe %s holds no `@@` file ' +
+        '(not a probe fixture?)', [AFile, AProbes[LCur].Name]);
 end;
 
 procedure SpecWriteProbe(const AProbe: TSpecProbe; const ADir: string);

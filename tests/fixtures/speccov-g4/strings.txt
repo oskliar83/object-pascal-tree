@@ -4880,3 +4880,13 @@ begin
   I := CompareStr(S, 1);
 end.
 == s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
+
+### s24_str_fn_31
+@@ s24_str_fn_31.dpr
+program s24_str_fn_31;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  Str(D:5:2:1, S);
+end.
+== s24_str_fn_31.dpr(5) E2034 Too many actual parameters

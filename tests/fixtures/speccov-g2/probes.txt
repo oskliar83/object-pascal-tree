@@ -14488,3 +14488,82 @@ const
   D: array[0..1] of TGUID = ('{89B96F3B-27C6-404A-BE81-65F85D5A02DC}', '');
 begin
 end.
+
+### w5_openarray_addr rtl
+@@ M.dpr
+program M;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Integer); begin end;
+procedure PC(const A: array of const); begin end;
+procedure Q1; var I: Integer; begin P(I); Writeln(I); end;
+procedure Q2; var I: Integer; begin PB(I); Writeln(I); end;
+procedure Q3; var I: Integer; begin PV(I); end;
+procedure Q4; var I: Integer; begin I := 1; P(I); I := 2; end;
+procedure Q5; var I: Integer; begin P([I]); end;
+procedure Q6; var I: Integer; begin PC([I]); end;
+begin
+end.
+== M.dpr(10) W1036 Variable 'I' might not have been initialized
+== M.dpr(11) W1036 Variable 'I' might not have been initialized
+
+### w5_cse_not_in rtl
+@@ M.dpr
+program prg;
+type TS = set of Byte;
+procedure Q1; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; Z := B not in S; end;
+procedure Q2; var B: Byte; S: TS; Z: Boolean; begin Z := not (B in S); Z := B in S; end;
+procedure Q3; var B: Byte; S: TS; Z: Boolean; begin Z := B not in S; Z := B not in S; end;
+procedure Q4; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; Z := B in S; end;
+procedure Q5; var B: Byte; Z: Boolean; begin Z := B in [1, 2]; Z := B not in [1, 2]; end;
+begin
+end.
+== M.dpr(3) W1036 Variable 'B' might not have been initialized
+== M.dpr(3) H2077 Value assigned to 'Z' never used
+== M.dpr(4) W1036 Variable 'B' might not have been initialized
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'Z' never used
+== M.dpr(6) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'Z' never used
+== M.dpr(7) H2077 Value assigned to 'Z' never used
+
+### c4_rel_in_not rtl
+@@ M.dpr
+program M;
+type TS = set of Byte;
+var B: Byte; S: TS; Z: Boolean;
+begin
+  Z := not (B in S);
+  Z := B not in S;
+end.
+== M.dpr(5) H2077 Value assigned to 'Z' never used
+== M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'Z' never used
+
+### w5_inline_proc_value rtl
+@@ M.dpr
+program prg;
+procedure P; begin end;
+procedure P2(A: Integer); begin end;
+function F: Integer; begin Result := 0; end;
+procedure Q1; begin var X := P; end;
+procedure Q2; begin var X := P2; end;
+procedure Q3; begin var X := F; end;
+procedure Q4; begin var X := P; var Y := P; Y := X; end;
+begin
+end.
+== M.dpr(5) H2077 Value assigned to 'X' never used
+== M.dpr(6) H2077 Value assigned to 'X' never used
+== M.dpr(7) H2077 Value assigned to 'X' never used
+== M.dpr(8) H2077 Value assigned to 'Y' never used
+== M.dpr(8) H2077 Value assigned to 'X' never used
+
+### c3_inline_infer_proc rtl
+@@ M.dpr
+program M;
+procedure P; begin end;
+begin
+  var X := P;
+end.
+== M.dpr(4) H2077 Value assigned to 'X' never used

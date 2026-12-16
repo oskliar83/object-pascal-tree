@@ -271,22 +271,6 @@ begin
 end.
 =~ a03b_dyn_for_07.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 
-### a04_openarray_06
-@@ a04_openarray_06.dpr
-program a04_openarray_06;
-var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
-procedure P(const A: array of Integer); begin end;
-procedure PV(var A: array of Integer); begin end;
-procedure PB(A: array of Byte); begin end;
-procedure PS(const A: array of string); begin end;
-procedure PC(const A: array of const); begin end;
-procedure PT(A: TArray<Integer>); begin end;
-function Sum(const A: array of Integer): Integer; begin Result := 0; end;
-begin
-  P(I);
-end.
-!! a04_openarray_06.dpr(11) W1036
-
 ### a04_openarray_44
 @@ a04_openarray_44.dpr
 program a04_openarray_44;
@@ -1327,18 +1311,6 @@ begin
   UniqueString(I);
 end.
 =~ s24_str_fn_23.dpr(5) E2250 There is no overloaded version of 'UniqueString' that can be called with these arguments
-
-### s24_str_fn_31
-@@ s24_str_fn_31.dpr
-program s24_str_fn_31;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  Str(D:5:2:1, S);
-end.
-== s24_str_fn_31.dpr(5) E2034 Too many actual parameters
-!! s24_str_fn_31.dpr(5) W1057
-; a false W1057: `Str(D:5:2, S)` with S a string gives it on valid code too
 
 ### c_align_record_int rtl
 @@ c_align_record_int.dpr

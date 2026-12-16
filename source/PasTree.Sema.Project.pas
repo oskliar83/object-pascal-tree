@@ -28161,7 +28161,24 @@ var
               Exit(1);
             end;
           tcUnknown, tcProc:
-            Exit(3);
+            begin
+              // `var X := P` over a procedure of the unit (none of a
+              // type, no overloads): X holds the procedure, judged for
+              // H2077 (`var X := P;` alone is H2077; dcc64 37.0,
+              // 2026-12-16). A function's name would be its call.
+              if (KindOf(LValue) = nkIdent) and (LValue <= High(LM.RefMap)) then
+              begin
+                LDef := LM.RefMap[LValue];
+                if (LDef <> NIL_SYM) and (LM.Symbols[LDef].Kind = skRoutine) and
+                   (LM.Symbols[LDef].NextOverload = NIL_SYM) and
+                   (LM.RoutineHead(LDef) = rhProcedure) and
+                   (LM.Symbols[LDef].Scope <> NIL_SCOPE) and
+                   (LM.Scopes[LM.Symbols[LDef].Scope].Kind in [sckUnit,
+                     sckImplementation]) then
+                  Exit(1);
+              end;
+              Exit(3);
+            end;
         else
           Exit(0);
         end;
@@ -29001,6 +29018,16 @@ var
             // `const [Ref]`.
             if (LT.Symbols[LParams[LIdx]].TypeNode = NIL_NODE) or
                ParamByRefAttr(LT, LDecl) then
+              Exit(frPoison);
+            // A variable alone for an open array parameter - `const`,
+            // value or `var` - is passed by its address, a one-element
+            // array (8.3.1): no read, and the variable is no longer
+            // judged (`P(I); Writeln(I)` and `I := 1; P(I); I := 2` are
+            // silent; dcc64 37.0, 2026-12-16).
+            if (LT.Tree.Nodes[LT.Symbols[LParams[LIdx]].TypeNode].Kind =
+                nkArrayType) and
+               not StaticArrayDef(LMid, LT.Symbols[LParams[LIdx]].TypeNode) and
+               (KindOf(AArg) = nkIdent) then
               Exit(frPoison);
             Result := frRead;
           end;
@@ -30997,10 +31024,14 @@ var
           Exit((A <= High(LM.RefMap)) and (B <= High(LM.RefMap)) and
             (LM.RefMap[A] <> NIL_SYM) and (LM.RefMap[A] = LM.RefMap[B]));
         nkBinaryOp, nkUnaryOp:
+          // `B not in S` computes `B in S` and negates it: one part
+          // (dcc64 37.0, 2026-12-16).
           if not LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[B].Aux,
                LM.Tree.Source.VisibleText(LM.Tree.Nodes[A].Aux)) or
-             ((nfNegated in LM.Tree.Nodes[A].Flags) <>
-              (nfNegated in LM.Tree.Nodes[B].Flags)) then
+             (((nfNegated in LM.Tree.Nodes[A].Flags) <>
+               (nfNegated in LM.Tree.Nodes[B].Flags)) and
+              not LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[A].Aux,
+                'in')) then
             Exit(False);
         nkCall:
           // Two casts of one value to types of one size are one load
@@ -31049,9 +31080,79 @@ var
       LKeys: array[0..MAX_KEYS - 1] of Integer;   // the node of the part
       LKind: array[0..MAX_KEYS - 1] of Byte;      // 0 itself, 1 through it, 2/3 widened
       LMask: TFlowSet;
-      LKeyN, LUp: Integer;
+      LKeyN, LUp, LBody: Integer;
       LSelf: TFlowSet;
       LFound, LStop, LNarrowT: Boolean;
+
+      // Is ANode2 the right operand of an `in` (or `not in`)?
+      function InRight(ANode2: Integer): Boolean;
+      var
+        LOp: Integer;
+      begin
+        LOp := ParentOf(ANode2);
+        while KindOf(LOp) = nkParen do
+        begin
+          ANode2 := LOp;
+          LOp := ParentOf(LOp);
+        end;
+        Result := (KindOf(LOp) = nkBinaryOp) and (Kid(LOp) <> ANode2) and
+          LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LOp].Aux, 'in');
+      end;
+
+      // Does the routine ARoot name ASym anywhere but as the right operand
+      // of an `in` (its own declaration ADecl aside)?
+      function NamedElsewhere(ARoot, ASym, ADecl: Integer): Boolean;
+      var
+        LKid: Integer;
+      begin
+        if (KindOf(ARoot) = nkIdent) and (ARoot <> ADecl) and
+           (ARoot <= High(LM.RefMap)) and (LM.RefMap[ARoot] = ASym) and
+           not InRight(ARoot) then
+          Exit(True);
+        Result := False;
+        LKid := Kid(ARoot);
+        while not Result and (LKid <> NIL_NODE) do
+        begin
+          Result := NamedElsewhere(LKid, ASym, ADecl);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      // A set variable of the routine itself that its whole text names as
+      // the right operand of `in` alone: never written, so a membership
+      // test of it is a part like any other (`Z := not (B in S); Z := B not
+      // in S;` - W1036 for B at the first line; dcc64 37.0, 2026-12-16).
+      function UnwrittenSet(ANode2: Integer): Boolean;
+      var
+        LSym, LDecl, LRoutine: Integer;
+      begin
+        Result := False;
+        if (LBody = NIL_NODE) or not InRight(ANode2) or
+           (ANode2 > High(LM.RefMap)) then
+          Exit;
+        // A program's main block: its own variables, which only the
+        // program's text can name - all of it is searched.
+        case KindOf(LBody) of
+          nkRoutineBody:
+            LRoutine := ParentOf(LBody);
+          nkProgram:
+            LRoutine := LBody;
+        else
+          Exit;
+        end;
+        LSym := LM.RefMap[ANode2];
+        if (LSym = NIL_SYM) or (LSym >= LM.SymCount) or
+           (LM.Symbols[LSym].Kind <> skVar) then
+          Exit;
+        LDecl := LM.Symbols[LSym].DeclNode;
+        if (LDecl = NIL_NODE) or (LRoutine = NIL_NODE) or
+           (LM.Tree.Nodes[LDecl].FirstToken <
+            LM.Tree.Nodes[LRoutine].FirstToken) or
+           (LM.Tree.Nodes[LDecl].FirstToken >
+            LM.Tree.Nodes[LRoutine].LastToken) then
+          Exit;
+        Result := not NamedElsewhere(LRoutine, LSym, LDecl);
+      end;
 
       // Are the names under ANode all judged variables or types?
       function AllJudged(ANode2: Integer): Boolean;
@@ -31066,7 +31167,7 @@ var
           Exit((BuiltinIdent(ANode2) <> '') or
             (BoundAt(ANode2, LMid, LSym) and
              (FModels[LMid].Symbols[LSym].Kind in [skType,
-               skBuiltinType])));
+               skBuiltinType])) or UnwrittenSet(ANode2));
         end;
         if KindOf(ANode2) = nkMember then
           Exit(AllJudged(Kid(ANode2)));
@@ -31287,6 +31388,7 @@ var
       if not (KindOf(LUp) in [nkRoutineBody, nkAnonMethod, nkInitSec,
          nkFinalSec, nkProgram, nkLibrary]) then
         Exit;
+      LBody := LUp;
       LKeyN := 0;
       LMask := 0;
       LSelf := 0;
@@ -51563,6 +51665,11 @@ var
       LW := LM.Tree.Nodes[LV].NextSibling;
       if (LW = NIL_NODE) or (LM.Tree.Nodes[LW].NextSibling = NIL_NODE) then
         Exit;
+      // A third specifier (`Str(D:5:2:1, S)`) is E2034 alike, whatever the
+      // value's type (dcc64 37.0, 2026-12-16); so is a nested one.
+      if (LM.Tree.Nodes[LM.Tree.Nodes[LW].NextSibling].NextSibling <>
+          NIL_NODE) or (LM.Tree.Nodes[LV].Kind = nkFormattedArg) then
+        Exit(True);
       LX := GetX(LV);
       Result := XValid(LX) and (XCatOf(CanonTypeX(LX)) in [tcInteger, tcChar,
         tcBoolean, tcEnum, tcString]);

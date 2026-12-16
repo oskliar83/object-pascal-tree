@@ -4518,3 +4518,18 @@ begin
   I := A[0, 0, 0];
 end.
 == a02_multi_30.dpr(6) E2016 Array type required
+
+### a04_openarray_06
+@@ a04_openarray_06.dpr
+program a04_openarray_06;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  P(I);
+end.
