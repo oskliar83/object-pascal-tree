@@ -14489,6 +14489,28 @@ const
 begin
 end.
 
+### c3_scope_param_dup rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer; X: string);
+begin
+end;
+begin
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'X'
+== M.dpr(3) E2004 Identifier redeclared: 'X'
+
+### c3_scope_param_dup_case rtl
+@@ M.dpr
+program M;
+procedure P(Abc: Integer; ABC: Integer);
+begin
+end;
+begin
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'Abc'
+== M.dpr(3) E2004 Identifier redeclared: 'ABC'
+
 ### w5_openarray_addr rtl
 @@ M.dpr
 program M;

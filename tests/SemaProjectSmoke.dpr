@@ -16646,9 +16646,10 @@ end;
 // A method implementation header completes a member its struct declares
 // ITSELF (spec 11.1.3, 9.3.1): with none of the name - an ancestor's included,
 // a `class operator` the struct lacks - E2003 at the name; a field or a
-// property of the name E2037. An alias, a declared operator, a routine of
-// another signature stay silent here (dcc64 37.0; local/probe-park/sa6-small
-// O1-O5).
+// property of the name E2037. A plain alias of the struct names it
+// (`procedure TA.X` over `TA = TC` is E2003 for X, dcc64 37.0, 2026-12-16);
+// a declared operator, a routine of another signature stay silent here
+// (local/probe-park/sa6-small O1-O5).
 procedure TestImplHeaderMembers;
 var
   LDir: string;
@@ -16675,7 +16676,7 @@ begin
     'class operator TR.Add(A, B: TR): TR; begin Result := A; end;'#10 +  // 13
     'class operator TR.Subtract(A, B: TR): TR; begin Result := A; end;'#10 + // 14 E2003
     'class operator TC.Add(A, B: TC): TC; begin Result := A; end;'#10 +  // 15 E2003
-    'procedure TA.X; begin end;'#10 +                                    // 16
+    'procedure TA.X; begin end;'#10 +                                    // 16 E2003
     'begin'#10 +                                                         // 17
     'end.'#10);
   GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
@@ -16683,7 +16684,7 @@ begin
     GProj.AnalyzeProject(TPath.Combine(LDir, 'ImplH.dpr'));
     LM := ModelByName('implh');
     Ok('implhdr: E2003 lines [' + DiagLinesOf(LM, 'E2003') + ']',
-      DiagLinesOf(LM, 'E2003') = '9 14 15');
+      DiagLinesOf(LM, 'E2003') = '9 14 15 16');
     Ok('implhdr: E2003 names the member [' + DiagText(LM, 'E2003') + ']',
       Pos('Undeclared identifier: ''Subtract''', DiagText(LM, 'E2003')) > 0);
     Ok('implhdr: E2037 lines [' + DiagLinesOf(LM, 'E2037') + ']',
@@ -22882,7 +22883,11 @@ begin
     // while a later one binds it.
     var LMT := ModelByName('unitmtuse');
     Ok('multi-target xunit: UnitMTUse loaded', Assigned(LMT));
-    Ok('multi-target xunit: no diags at all', Length(LMT.Diags) = 0);
+    // `with inherited Owner do` names a FIELD of the ancestor: dcc's E2096
+    // Method identifier expected (12.1.2, dcc64 37.0, 2026-12-16) - the one
+    // row; the with target is still typed through the ancestor.
+    Ok('multi-target xunit: no diags but the inherited field''s E2096',
+      (Length(LMT.Diags) = 1) and (DiagCount(LMT, 'E2096') = 1));
     Ok('multi-target xunit: the later target `inner` itself resolved',
       CrossRefTo(LMT, 'inner', 'inner'));
     Ok('multi-target xunit: W reached through it',

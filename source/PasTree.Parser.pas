@@ -4742,7 +4742,22 @@ begin
       FDiags[FDiagCount - 1].Code := 'E2375';
       Continue;
     end;
-    if LStrict or ((CurKind = tkIdentifier) and (VisLevel(FPos) > 0)) then
+    // `automated` is no section word in a record: `E2169 Field definition
+    // not allowed after methods or properties` at it, a field's name
+    // (`automated: Integer`) or not, where dcc stops (11.2.1; dcc64 37.0,
+    // 2026-12-16). As a name it is read on as the field's.
+    if not LStrict and (FB.Kind(AOwner) = nkRecordType) and
+       (CurKind = tkIdentifier) and (VisLevel(FPos) = 5) then
+    begin
+      ErrorCode('E2169',
+        'Field definition not allowed after methods or properties', NIL_NODE);
+      if not (PeekKind(1) in [tkColon, tkComma]) then
+      begin
+        Next;
+        Continue;
+      end;
+    end
+    else if LStrict or ((CurKind = tkIdentifier) and (VisLevel(FPos) > 0)) then
     begin
       LVis := FB.AddNode(nkVisibility, NIL_NODE, FPos);
       if LStrict then
@@ -6867,7 +6882,17 @@ begin
         ErrorFound('expression')
       // `implements;` names no interface (14.4.1; dcc64 37.0, 2026-12-15).
       else if (LRank = 6) and (CurKind = tkSemicolon) then
-        ErrorFound('identifier');
+        ErrorFound('identifier')
+      // `read;` names no accessor: dcc takes the `;` for the name and says
+      // `E2168 Field or method identifier expected` at the token after it,
+      // the next member (13.1.1; dcc64 37.0, 2026-12-16).
+      else if (LRank in [2, 3]) and (CurKind = tkSemicolon) and
+              (FPos < FLast) then
+      begin
+        ErrorAt(FPos + 1, 'Field or method identifier expected');
+        if (FDiagCount > 0) and (FDiags[FDiagCount - 1].VisIndex = FPos + 1) then
+          FDiags[FDiagCount - 1].Code := 'E2168';
+      end;
       if not LArgless and (CurKind <> tkSemicolon) and
          ((LCur = 0) or not (LRank in [1, 8])) then
       begin

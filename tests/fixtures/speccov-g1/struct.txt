@@ -641,8 +641,6 @@ implementation
 end.
 
 ### unit-name-file-mismatch
-known: semerr
-bug: 21-unit-heading-errors
 kind: unit
 file: Other
 dcc: E1038

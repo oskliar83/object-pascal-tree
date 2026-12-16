@@ -271,8 +271,8 @@ type
   end;
 begin
 end.
-=~ P.dpr(6) E2356 Property accessor must be an instance field or method
-=~ P.dpr(7) E2356 Property accessor must be an instance field or method
+== P.dpr(6) E2356 Property accessor must be an instance field or method
+== P.dpr(7) E2356 Property accessor must be an instance field or method
 
 ### s1514_static_order_overload_after
 @@ P.dpr

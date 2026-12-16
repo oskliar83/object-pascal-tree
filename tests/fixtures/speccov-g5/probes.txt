@@ -24235,3 +24235,634 @@ begin
 end.
 == p.dpr(5) E2029 Expression expected but ';' found
 
+### c13_prop_setter_var
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure SetP(var V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(var V: Integer); begin end;
+
+begin
+end.
+== p.dpr(5) E2282 Property setters cannot take var parameters
+
+### c13_prop_setter_out
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure SetP(out V: Integer);
+    property P: Integer write SetP;
+  end;
+procedure TA.SetP(out V: Integer); begin end;
+
+begin
+end.
+== p.dpr(5) E2282 Property setters cannot take var parameters
+
+### c13_prop_redecl_over_method
+@@ p.dpr
+program prg;
+type
+  TB = class
+    procedure Nope;
+  end;
+  TD = class(TB)
+    property Nope;
+  end;
+procedure TB.Nope; begin end;
+
+begin
+end.
+== p.dpr(7) E2174 'Nope' not previously declared as a PROPERTY
+== p.dpr(8) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### c13_prop_inst_reads_class_var
+@@ p.dpr
+program prg;
+type
+  TA = class
+    class var FX: Integer;
+    property X: Integer read FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2356 Property accessor must be an instance field or method
+
+### c13_default_two
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    function GetS(S: string): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+    property Names[S: string]: Integer read GetS; default;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+function TA.GetS(S: string): Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(7) E2131 Class already has a default property
+
+### c14_impls_wrong_type
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FI: Integer;
+    property I: Integer read FI implements IFoo;
+  end;
+
+begin
+end.
+== p.dpr(8) E2259 Implements clause only allowed for properties of class or interface type
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impls_array_prop
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function GetI(N: Integer): IFoo;
+    property I[N: Integer]: IFoo read GetI implements IFoo;
+  end;
+function TA.GetI(N: Integer): IFoo; begin Result := nil; end;
+
+begin
+end.
+== p.dpr(8) E2259 Implements clause only allowed for properties of class or interface type
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c14_impls_record
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TR = record
+    FI: IFoo;
+    property I: IFoo read FI implements IFoo;
+  end;
+
+begin
+end.
+== p.dpr(8) E2258 Implements clause only allowed within class types
+
+### c14_iprop_stored
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX stored False;
+  end;
+
+begin
+end.
+== p.dpr(5) E2207 'stored' clause not allowed in interface type
+
+### c14_iprop_index
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX(I: Integer): Integer;
+    property X: Integer index 1 read GetX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2207 'index' clause not allowed in interface type
+
+### c14_iprop_default_value
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX default 1;
+  end;
+
+begin
+end.
+== p.dpr(5) E2207 'default' clause not allowed in interface type
+
+### c14_iprop_untyped
+@@ p.dpr
+program prg;
+type
+  IBase = interface
+    function GetX: Integer;
+    property X: Integer read GetX;
+  end;
+  IDer = interface(IBase)
+    property X;
+  end;
+
+begin
+end.
+== p.dpr(8) E2206 Property overrides not allowed in interface type
+== p.dpr(9) E2128 INDEX, READ or WRITE clause expected, but 'END' found
+
+### c14_iprop_untyped_new
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    property X;
+  end;
+
+begin
+end.
+== p.dpr(4) E2147 Property 'X' does not exist in base class
+
+### c14_iprop_accessor_later
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    property X: Integer read GetX;
+    function GetX: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2168 Field or method identifier expected
+
+### c14_iprop_implements
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function GetX: Integer;
+    property X: Integer read GetX implements IFoo;
+  end;
+
+begin
+end.
+== p.dpr(5) E2258 Implements clause only allowed within class types
+
+### s16_read_missing_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read;
+  end;
+
+begin
+end.
+== p.dpr(6) E2168 Field or method identifier expected
+
+### s16_write_missing_name
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX write;
+  end;
+
+begin
+end.
+== p.dpr(6) E2168 Field or method identifier expected
+
+### c14_res_in_record
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TR = record
+    procedure A2;
+    procedure IFoo.A = A2;
+  end;
+
+begin
+end.
+== p.dpr(8) E2003 Undeclared identifier: 'IFoo'
+== p.dpr(7) E2065 Unsatisfied forward or external declaration: 'TR.A2'
+
+### c14_res_duplicate
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    procedure A2;
+    procedure A3;
+    procedure IFoo.A = A2;
+    procedure IFoo.A = A3;
+  end;
+procedure TA.A2; begin end;
+procedure TA.A3; begin end;
+
+begin
+end.
+== p.dpr(10) E2004 Identifier redeclared: 'A'
+
+### c14_res_wrong_kind
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A: Integer;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A2: Integer;
+    procedure IFoo.A = A2;
+  end;
+function TA.A2: Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(8) E2211 Declaration of 'A' differs from declaration in interface 'IFoo'
+
+### c14_impls_with_resolution
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure A;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    FI: IFoo;
+    property I: IFoo read FI implements IFoo;
+    procedure A2;
+    procedure IFoo.A = A2;
+  end;
+procedure TA.A2; begin end;
+
+begin
+end.
+== p.dpr(11) E2264 Cannot have method resolutions for interface 'IFoo'
+== p.dpr(6) E2264 Cannot have method resolutions for interface 'IFoo'
+
+### c12_dynamic_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; dynamic;
+  end;
+
+begin
+end.
+== p.dpr(4) E2379 Virtual methods not allowed in record types
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_message_record
+@@ p.dpr
+program prg;
+type
+  TMsg = record Msg: Cardinal; end;
+  TR = record
+    procedure Handle(var M: TMsg); message 5;
+  end;
+
+begin
+end.
+== p.dpr(5) E2379 Virtual methods not allowed in record types
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TR.Handle'
+
+### c12_virtual_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; virtual;
+  end;
+
+begin
+end.
+== p.dpr(4) E2379 Virtual methods not allowed in record types
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_override_on_record
+@@ p.dpr
+program prg;
+type
+  TR = record
+    procedure M; override;
+  end;
+
+begin
+end.
+== p.dpr(4) E1025 Unsupported language feature: 'override'
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TR.M'
+
+### c12_abstract_final
+@@ p.dpr
+program prg;
+type
+  TA = class
+    procedure P; virtual; abstract; final;
+  end;
+
+begin
+end.
+== p.dpr(4) E2371 ABSTRACT and FINAL cannot be used together
+
+### c11_obj_override_word
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    procedure P; virtual;
+  end;
+  TO2 = object(TO1)
+    procedure P; override;
+  end;
+procedure TO1.P; begin end;
+procedure TO2.P; begin end;
+
+begin
+end.
+== p.dpr(7) E2037 Declaration of 'P' differs from previous declaration
+== p.dpr(7) E2169 Field definition not allowed after methods or properties
+== p.dpr(8) E2029 Type expected but 'END' found
+
+### c12_object_virtual_wrong_sig
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    constructor Init;
+    procedure P(A: Integer); virtual;
+  end;
+  TO2 = object(TO1)
+    procedure P(A: string); virtual;
+  end;
+constructor TO1.Init; begin end;
+procedure TO1.P(A: Integer); begin end;
+procedure TO2.P(A: string); begin end;
+
+begin
+end.
+== p.dpr(8) E2037 Declaration of 'P' differs from previous declaration
+
+### c11_vis_class_automated_field
+@@ p.dpr
+program prg;
+type
+  TA = class
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) W1000 Symbol 'AUTOMATED' is deprecated
+== p.dpr(5) E2175 Field definition not allowed in OLE automation section
+== p.dpr(5) H2219 Private symbol 'F' declared but never used
+
+### c11_vis_record_automated
+@@ p.dpr
+program prg;
+type
+  TR = record
+  automated
+    F: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2169 Field definition not allowed after methods or properties
+== p.dpr(4) E2226 Compilation terminated; too many errors
+
+### c11_vis_record_automated_name
+@@ p.dpr
+program prg;
+type
+  TR = record
+    automated: Integer;
+  end;
+
+begin
+end.
+== p.dpr(4) E2169 Field definition not allowed after methods or properties
+== p.dpr(4) E2226 Compilation terminated; too many errors
+
+### c14_disp_class_result
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    function P: TObject; dispid 1;
+  end;
+
+begin
+end.
+== p.dpr(5) E2176 Illegal type in OLE automation section: 'TObject'
+
+### c14_disp_record_param
+@@ p.dpr
+program prg;
+type
+  TRec = record A: Integer; end;
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure P(R: TRec); dispid 1;
+  end;
+
+begin
+end.
+== p.dpr(6) E2176 Illegal type in OLE automation section: 'TRec'
+
+### c11_header_alias
+@@ p.dpr
+program prg;
+type
+  TC = class
+    procedure P;
+  end;
+  TA = TC;
+procedure TC.P; begin end;
+procedure TA.X; begin end;
+
+begin
+end.
+== p.dpr(8) E2003 Undeclared identifier: 'X'
+
+### c13_stream_default_nonconst
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Integer;
+    property X: Integer read FX default FX;
+  end;
+
+begin
+end.
+== p.dpr(5) E2003 Undeclared identifier: 'FX'
+
+### c14_iface_method_body
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    procedure P;
+  end;
+procedure IFoo.P; begin end;
+
+begin
+end.
+== p.dpr(6) E2004 Identifier redeclared: 'IFoo'
+
+### c14_iface_guid_bad_syntax
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    ['{not-a-guid}']
+    procedure P;
+  end;
+
+begin
+end.
+== p.dpr(4) E2204 Improper GUID syntax
+
+### c14_impl_cardinal_not_hresult
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    function A: HRESULT;
+  end;
+  TA = class(TInterfacedObject, IFoo)
+    function A: Cardinal;
+  end;
+function TA.A: Cardinal; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(6) E2291 Missing implementation of interface method IFoo.A
+
+### c11_nested_outer_instance_member
+@@ p.dpr
+program prg;
+type
+  TOuter = class
+    FX: Integer;
+    class var CV: Integer;
+    type
+      TIn = class
+        procedure M;
+      end;
+  end;
+procedure TOuter.TIn.M;
+begin
+  FX := 1;
+  CV := 2;
+end;
+
+begin
+end.
+== p.dpr(13) E2124 Instance member 'FX' inaccessible here
+
+### c12_inherited_field
+@@ p.dpr
+program prg;
+type
+  TB = class
+    F: Integer;
+  end;
+  TD = class(TB)
+    procedure M;
+  end;
+procedure TD.M;
+begin
+  inherited F;
+end;
+
+begin
+end.
+== p.dpr(11) E2096 Method identifier expected
+
+### c13_default_index_without
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI;
+  end;
+var A: TA;
+begin
+  Writeln(A[3]);
+end.
+== p.dpr(9) E2149 Class does not have a default property
+== p.dpr(4) E2065 Unsatisfied forward or external declaration: 'TA.GetI'
+
+### c13_default_class_ref
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+  end;
+function TA.GetI(I: Integer): Integer; begin Result := I; end;
+begin
+  Writeln(TA[1]);
+end.
+== p.dpr(9) E2233 Property 'Items' inaccessible here
