@@ -8132,6 +8132,86 @@ end.
 == p07_files_54.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 == p07_files_54.dpr(5) E2054 Illegal type in Write/Writeln statement
 
+### p07_files_122
+@@ p07_files_122.dpr
+program p07_files_122;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Flush(FI);
+end.
+== p07_files_122.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_122.dpr(5) E2033 Types of actual and formal var parameters must be identical: Text and Text
+
+### p07_files_128
+@@ p07_files_128.dpr
+program p07_files_128;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  I := IOResult(1);
+end.
+== p07_files_128.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_128.dpr(5) E2034 Too many actual parameters
+
+### p07j_file_ok
+@@ p07j_file_ok.dpr
+program p07j_file_ok;
+var F: file; G: file of Byte; H: TextFile; T: Text; P: ^file; Q: ^Text; A: array[0..1] of file; R: record F: file; end;
+procedure P1(var X: file); begin end;
+procedure P2(var X: Text); begin end;
+procedure P3(var X: TextFile); begin end;
+procedure P4(X: file); begin end;
+procedure P5(const X: Text); begin end;
+function F6: file; begin end;
+function F7: Text; begin end;
+begin
+  P1(F);
+  P1(G);
+  P1(H);
+  P2(T);
+  P2(H);
+  P3(T);
+  P2(F);
+end.
+== p07j_file_ok.dpr(6) E2002 File type not allowed here
+== p07j_file_ok.dpr(8) E2024 Invalid function result type
+== p07j_file_ok.dpr(9) E2024 Invalid function result type
+== p07j_file_ok.dpr(12) E2033 Types of actual and formal var parameters must be identical: file and Text
+== p07j_file_ok.dpr(13) E2033 Types of actual and formal var parameters must be identical: file and Text
+== p07j_file_ok.dpr(17) E2033 Types of actual and formal var parameters must be identical: Text and file
+
+### p03_nil_31
+@@ p03_nil_31.dpr
+program p03_nil_31;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  B := nil = R;
+end.
+== p03_nil_31.dpr(4) E2015 Operator not applicable to this operand type
+
+### p07_files_150
+@@ p07_files_150.dpr
+program p07_files_150;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  FI.Foo := 1;
+end.
+== p07_files_150.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_150.dpr(5) E2018 Record, object or class type required
+
+### p07_files_152
+@@ p07_files_152.dpr
+program p07_files_152;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  FI.Mode := 1;
+end.
+== p07_files_152.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_152.dpr(5) E2018 Record, object or class type required
+
 ### p01_typed_34
 @@ p01_typed_34.dpr
 program p01_typed_34;
@@ -8163,6 +8243,17 @@ begin
 end.
 == p02_untyped_66.dpr(2) E2004 Identifier redeclared: 'Pr'
 == p02_untyped_66.dpr(5) E2015 Operator not applicable to this operand type
+
+### p07_files_63
+@@ p07_files_63.dpr
+program p07_files_63;
+type TRec = record X: Integer; end;
+var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
+begin
+  Read(FI, 1);
+end.
+== p07_files_63.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
+== p07_files_63.dpr(5) E2008 Incompatible types
 
 ### p03_nil_44
 @@ p03_nil_44.dpr

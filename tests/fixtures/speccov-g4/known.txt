@@ -4,20 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### a01v_decl_proc_elem
-@@ a01v_decl_proc_elem.dpr
-program a01v_decl_proc_elem;
-type T = array[0..1] of procedure(X: Integer);
-    TF = array[0..1] of function: Integer;
-var A: T;
-procedure P(X: Integer); begin end;
-begin
-  A[0] := P;
-  A[0](1);
-  A[1](1, 2);
-end.
-=~ a01v_decl_proc_elem.dpr(9) E2034 Too many actual parameters
-
 ### a02_multi_11
 @@ a02_multi_11.dpr
 program a02_multi_11;
@@ -62,28 +48,6 @@ begin
 end.
 =~ a02_multi_32.dpr(6) E2010 Incompatible types: 'array[0..2] of Integer' and 'Integer'
 !! a02_multi_32.dpr(6) W1036
-
-### a02_multi_36
-@@ a02_multi_36.dpr
-program a02_multi_36;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  if A[0] = A[1] then ;
-end.
-=~ a02_multi_36.dpr(6) E2015 Operator not applicable to this operand type
-
-### a02_multi_37
-@@ a02_multi_37.dpr
-program a02_multi_37;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  if A[0] = B[1] then ;
-end.
-=~ a02_multi_37.dpr(6) E2015 Operator not applicable to this operand type
 
 ### a03_dyn_38
 @@ a03_dyn_38.dpr
@@ -148,39 +112,6 @@ begin
   for I in ['a'] do ;
 end.
 =~ a03b_dyn_for_07.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
-
-### a04_openarray_44
-@@ a04_openarray_44.dpr
-program a04_openarray_44;
-var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
-procedure P(const A: array of Integer); begin end;
-procedure PV(var A: array of Integer); begin end;
-procedure PB(A: array of Byte); begin end;
-procedure PS(const A: array of string); begin end;
-procedure PC(const A: array of const); begin end;
-procedure PT(A: TArray<Integer>); begin end;
-function Sum(const A: array of Integer): Integer; begin Result := 0; end;
-begin
-  I := Sum(Slice(I, 2));
-end.
-=~ a04_openarray_44.dpr(11) E2016 Array type required
-!! a04_openarray_44.dpr(11) W1036
-
-### a04_openarray_45
-@@ a04_openarray_45.dpr
-program a04_openarray_45;
-var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
-procedure P(const A: array of Integer); begin end;
-procedure PV(var A: array of Integer); begin end;
-procedure PB(A: array of Byte); begin end;
-procedure PS(const A: array of string); begin end;
-procedure PC(const A: array of const); begin end;
-procedure PT(A: TArray<Integer>); begin end;
-function Sum(const A: array of Integer): Integer; begin Result := 0; end;
-begin
-  I := Sum(Slice(SA));
-end.
-=~ a04_openarray_45.dpr(11) E2035 Not enough actual parameters
 
 ### a04_openarray_46
 @@ a04_openarray_46.dpr
@@ -331,97 +262,6 @@ begin
 end.
 =~ p03_nil_11.dpr(4) E2010 Incompatible types: ':3' and 'Pointer'
 
-### p03_nil_31
-@@ p03_nil_31.dpr
-program p03_nil_31;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  B := nil = R;
-end.
-=~ p03_nil_31.dpr(4) E2015 Operator not applicable to this operand type
-
-### p07_files_63
-@@ p07_files_63.dpr
-program p07_files_63;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Read(FI, 1);
-end.
-== p07_files_63.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_63.dpr(5) E2008 Incompatible types
-
-### p07_files_122
-@@ p07_files_122.dpr
-program p07_files_122;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  Flush(FI);
-end.
-== p07_files_122.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_122.dpr(5) E2033 Types of actual and formal var parameters must be identical: Text and Text
-
-### p07_files_128
-@@ p07_files_128.dpr
-program p07_files_128;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  I := IOResult(1);
-end.
-== p07_files_128.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_128.dpr(5) E2034 Too many actual parameters
-
-### p07_files_150
-@@ p07_files_150.dpr
-program p07_files_150;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  FI.Foo := 1;
-end.
-== p07_files_150.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_150.dpr(5) E2018 Record, object or class type required
-
-### p07_files_152
-@@ p07_files_152.dpr
-program p07_files_152;
-type TRec = record X: Integer; end;
-var FI: file of Integer; FR: file of TRec; FT: TextFile; FU: file; FS: file of string; FB: file of Byte; I: Integer; R: TRec; S: string; T: Text; C: Char; B: Byte; D: Double; Ar: array[0..3] of Integer;
-begin
-  FI.Mode := 1;
-end.
-== p07_files_152.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
-=~ p07_files_152.dpr(5) E2018 Record, object or class type required
-
-### p07j_file_ok
-@@ p07j_file_ok.dpr
-program p07j_file_ok;
-var F: file; G: file of Byte; H: TextFile; T: Text; P: ^file; Q: ^Text; A: array[0..1] of file; R: record F: file; end;
-procedure P1(var X: file); begin end;
-procedure P2(var X: Text); begin end;
-procedure P3(var X: TextFile); begin end;
-procedure P4(X: file); begin end;
-procedure P5(const X: Text); begin end;
-function F6: file; begin end;
-function F7: Text; begin end;
-begin
-  P1(F);
-  P1(G);
-  P1(H);
-  P2(T);
-  P2(H);
-  P3(T);
-  P2(F);
-end.
-== p07j_file_ok.dpr(6) E2002 File type not allowed here
-== p07j_file_ok.dpr(8) E2024 Invalid function result type
-== p07j_file_ok.dpr(9) E2024 Invalid function result type
-=~ p07j_file_ok.dpr(12) E2033 Types of actual and formal var parameters must be identical: file and Text
-=~ p07j_file_ok.dpr(13) E2033 Types of actual and formal var parameters must be identical: file and Text
-=~ p07j_file_ok.dpr(17) E2033 Types of actual and formal var parameters must be identical: Text and file
-
 ### r01_simple_05
 @@ r01_simple_05.dpr
 program r01_simple_05;
@@ -451,40 +291,6 @@ begin
 end.
 == r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
 =~ r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
-
-### r05_methods_10
-@@ r05_methods_10.dpr
-program r05_methods_10;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  R := TR.Create;
-end.
-=~ r05_methods_10.dpr(29) E2035 Not enough actual parameters
 
 ### r05_methods_26
 @@ r05_methods_26.dpr
@@ -539,69 +345,6 @@ end.
 == r05v_ctor.dpr(7) E2008 Incompatible types
 == r05v_ctor.dpr(11) E2064 Left side cannot be assigned to
 !! r05v_ctor.dpr(7) E2029
-
-### r05w_ctor_errors
-@@ r05w_ctor_errors.dpr
-program r05w_ctor_errors;
-type TR = record X: Integer; constructor Create(A: Integer); end;
-var R: TR;
-begin
-  R := TR.Create;
-end.
-=~ r05w_ctor_errors.dpr(5) E2035 Not enough actual parameters
-== r05w_ctor_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.Create'
-
-### r06f_helper
-@@ r06f_helper.dpr
-program r06f_helper;
-type TH = record helper for Integer function Twice: Integer; end;
-function TH.Twice: Integer; begin Result := Self * 2; end;
-var I: Integer;
-begin
-  I := 5.Twice;
-  I := I.Twice;
-  I := I.Twice.Twice;
-  I := Twice(I);
-end.
-=~ r06f_helper.dpr(6) E2018 Record, object or class type required
-!! r06f_helper.dpr(9) E2003
-
-### r07_ops_31
-@@ r07_ops_31.dpr
-program r07_ops_31;
-type
-  TV = record
-    X: Integer;
-    class operator Add(const A, B: TV): TV;
-    class operator Subtract(const A, B: TV): TV;
-    class operator Multiply(const A: TV; B: Integer): TV;
-    class operator Equal(const A, B: TV): Boolean;
-    class operator NotEqual(const A, B: TV): Boolean;
-    class operator LessThan(const A, B: TV): Boolean;
-    class operator Negative(const A: TV): TV;
-    class operator Implicit(A: Integer): TV;
-    class operator Explicit(const A: TV): Integer;
-    class operator Inc(const A: TV): TV;
-    class operator In(const A: TV; const B: TV): Boolean;
-    class operator LogicalNot(const A: TV): Boolean;
-  end;
-class operator TV.Add(const A, B: TV): TV; begin end;
-class operator TV.Subtract(const A, B: TV): TV; begin end;
-class operator TV.Multiply(const A: TV; B: Integer): TV; begin end;
-class operator TV.Equal(const A, B: TV): Boolean; begin Result := A.X = B.X; end;
-class operator TV.NotEqual(const A, B: TV): Boolean; begin Result := A.X <> B.X; end;
-class operator TV.LessThan(const A, B: TV): Boolean; begin Result := A.X < B.X; end;
-class operator TV.Negative(const A: TV): TV; begin end;
-class operator TV.Implicit(A: Integer): TV; begin Result.X := A; end;
-class operator TV.Explicit(const A: TV): Integer; begin Result := A.X; end;
-class operator TV.Inc(const A: TV): TV; begin Result := A; end;
-class operator TV.In(const A: TV; const B: TV): Boolean; begin Result := False; end;
-class operator TV.LogicalNot(const A: TV): Boolean; begin Result := False; end;
-var A, B, C: TV; I: Integer; Bo: Boolean; S: string;
-begin
-  Bo := A in [B];
-end.
-=~ r07_ops_31.dpr(32) E2015 Operator not applicable to this operand type
 
 ### r07_ops_40
 @@ r07_ops_40.dpr
@@ -748,55 +491,6 @@ begin
 end.
 !! r07s_ops_all_15.dpr(44) E2010
 
-### r07s_ops_all_17
-@@ r07s_ops_all_17.dpr
-program r07s_ops_all_17;
-type TV = record
-  class operator Add(A, B: TV): TV;
-  class operator Subtract(A, B: TV): TV;
-  class operator Multiply(A, B: TV): TV;
-  class operator Divide(A, B: TV): TV;
-  class operator IntDivide(A, B: TV): TV;
-  class operator Modulus(A, B: TV): TV;
-  class operator LeftShift(A, B: TV): TV;
-  class operator RightShift(A, B: TV): TV;
-  class operator LogicalAnd(A, B: TV): TV;
-  class operator LogicalOr(A, B: TV): TV;
-  class operator LogicalXor(A, B: TV): TV;
-  class operator BitwiseAnd(A, B: TV): TV;
-  class operator BitwiseOr(A, B: TV): TV;
-  class operator BitwiseXor(A, B: TV): TV;
-  class operator Negative(A: TV): TV;
-  class operator Positive(A: TV): TV;
-  class operator Trunc(A: TV): TV;
-  class operator Round(A: TV): TV;
-  class operator Dec(A: TV): TV;
-end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Subtract(A, B: TV): TV; begin end;
-class operator TV.Multiply(A, B: TV): TV; begin end;
-class operator TV.Divide(A, B: TV): TV; begin end;
-class operator TV.IntDivide(A, B: TV): TV; begin end;
-class operator TV.Modulus(A, B: TV): TV; begin end;
-class operator TV.LeftShift(A, B: TV): TV; begin end;
-class operator TV.RightShift(A, B: TV): TV; begin end;
-class operator TV.LogicalAnd(A, B: TV): TV; begin end;
-class operator TV.LogicalOr(A, B: TV): TV; begin end;
-class operator TV.LogicalXor(A, B: TV): TV; begin end;
-class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
-class operator TV.BitwiseOr(A, B: TV): TV; begin end;
-class operator TV.BitwiseXor(A, B: TV): TV; begin end;
-class operator TV.Negative(A: TV): TV; begin end;
-class operator TV.Positive(A: TV): TV; begin end;
-class operator TV.Trunc(A: TV): TV; begin end;
-class operator TV.Round(A: TV): TV; begin end;
-class operator TV.Dec(A: TV): TV; begin end;
-var A, B: TV; I: Integer;
-begin
-  Inc(A);
-end.
-=~ r07s_ops_all_17.dpr(44) E2015 Operator not applicable to this operand type
-
 ### r07s_ops_all_20
 @@ r07s_ops_all_20.dpr
 program r07s_ops_all_20;
@@ -906,15 +600,6 @@ begin
 end.
 == s06_short_prop.dpr(4) E2128 INDEX, READ or WRITE clause expected, but '[' found
 =~ s06_short_prop.dpr(4) E2010 Incompatible types: 'string' and 'ShortString'
-
-### s07_short_inline
-@@ s07_short_inline.dpr
-program s07_short_inline;
-begin
-  var L: string[5];
-  L := 'abc';
-end.
-=~ s07_short_inline.dpr(3) E2016 Array type required
 
 ### s12_idx_type_07
 @@ s12_idx_type_07.dpr

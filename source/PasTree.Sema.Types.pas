@@ -10866,6 +10866,34 @@ begin
     [sckUnit, sckImplementation]) and (Length(M.UsesList) = 0) and
     (M.EnclosingStructSym(ACall) = NIL_SYM) and not LAnyOverload;
 
+  // 6.2.5: an empty slot (`K(1,, 2)`, `H(1, 2,,)` - the parser's nkError at
+  // a comma, in a list `)` closes) past the last parameter is E2034 at it,
+  // in place of the parse error's E2029 (TPasSemaModel.DropHiddenE2029);
+  // within the list the E2029 stands (dcc64 37.0, 2026-12-16).
+  if LGlobal and LAllHaveParams and not LAnyVariadic and (LMaxTot >= 0) and
+     (T.Nodes[ACall].LastToken >= 0) and
+     (T.Nodes[ACall].LastToken <= High(T.Source.Visible)) and
+     (T.Source.VisibleKind(T.Nodes[ACall].LastToken) = tkRParen) then
+  begin
+    var LSlotIdx := 0;
+    var LSlot := CallFirstArg(T, ACall);
+    while LSlot <> NIL_NODE do
+    begin
+      if Kind(LSlot) = nkError then
+      begin
+        var LSlotTok := T.Nodes[LSlot].FirstToken;
+        if (LSlotIdx >= LMaxTot) and (LSlotTok >= 0) and
+           (LSlotTok <= High(T.Source.Visible)) and
+           (T.Source.VisibleKind(LSlotTok) = tkComma) then
+          Diag('E2034', SE2034_TooManyActualParams, LSlot);
+        Break;
+      end;
+      if Kind(LSlot) <> nkMissing then
+        Inc(LSlotIdx);
+      LSlot := Sib(LSlot);
+    end;
+  end;
+
   // Deterministic arg-count diagnostic (independent of implicit rules).
   // Not on a list the parser cut short (`Foo(1, &4M4)` - ParseArgList adopts
   // an nkError when `)` never came): the parse error is the diagnostic.

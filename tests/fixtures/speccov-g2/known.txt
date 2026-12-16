@@ -3,7 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-
 ### c2_bool_overload_ambiguous rtl
 @@ M.dpr
 program M;
@@ -66,19 +65,6 @@ begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
 
-### c2_set_basic rtl
-@@ M.dpr
-program M;
-type TS = set of Byte;
-var S: TS;
-begin
-  S := [1, 2, 3, 10..20];
-  S := S + [5] - [2] * [1, 5];
-  if 5 in S then Include(S, 6);
-  Exclude(S, 6);
-end.
-=~ M.dpr(6) E2015 Operator not applicable to this operand type
-
 ### c2_set_case_set_selector rtl
 @@ M.dpr
 program M;
@@ -109,16 +95,6 @@ type TI = type Integer(5);
 begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
-
-### c2_compat_proc rtl
-@@ M.dpr
-program M;
-var P: procedure; Q: procedure(X: Integer); R: function: Integer;
-begin
-  P := Q; Q := P; R := P;
-end.
-=~ M.dpr(4) E2009 Incompatible types: 'Parameter lists differ'
-== M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 
 ### c2_compat_record_anon_diff_decl rtl
 @@ M.dpr
@@ -182,15 +158,6 @@ const A = A + 1;
 begin
 end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'A'
-
-### c3_const_typed_proc_mismatch rtl
-@@ M.dpr
-program M;
-procedure Pr(X: Integer); begin end;
-const P: procedure = Pr;
-begin
-end.
-=~ M.dpr(3) E2009 Incompatible types: 'Parameter lists differ'
 
 ### c3_const_typed_variant rtl
 @@ M.dpr
@@ -428,16 +395,6 @@ begin
 end.
 =~ M.dpr(5) E2089 Invalid typecast
 
-### c4_is_not_op_double rtl
-@@ M.dpr
-program M;
-var O: TObject; B: Boolean;
-begin
-  B := O is not not TObject;
-end.
-=~ M.dpr(4) E2015 Operator not applicable to this operand type
-!! M.dpr(4) H2077
-
 ### c4_nameof_expr rtl
 @@ M.dpr
 program M;
@@ -485,20 +442,6 @@ end.
 ; recovery, which the spec leaves out
 !! M.dpr(5) E2029
 
-### c4_intr_pos_copy rtl
-@@ M.dpr
-program M;
-var S: string; I: Integer;
-begin
-  I := Pos('a', S); S := Copy(S, 1, 2); S := Copy(S, 1); I := Pos(S, 'a', 1);
-  I := Pos(1, S);
-  S := Copy(5, 1, 2);
-end.
-== M.dpr(5) E2250 There is no overloaded version of 'Pos' that can be called with these arguments
-== M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'ShortString'
-=~ M.dpr(6) E2008 Incompatible types
-!! M.dpr(6) E2010
-
 ### c4_intr_inc_dec rtl
 @@ M.dpr
 program M;
@@ -521,18 +464,6 @@ end.
 ; recovery, which the spec leaves out
 !! M.dpr(10) E2029
 
-### c4_intr_move_fill rtl
-@@ M.dpr
-program M;
-var A, B: array[0..3] of Byte; I: Integer;
-begin
-  Move(A, B, 4); FillChar(A, SizeOf(A), 0); Move(A[0], B[0], I);
-  FillChar(A, 'x', 0);
-  Move(A, B);
-end.
-== M.dpr(5) E2008 Incompatible types
-=~ M.dpr(6) E2035 Not enough actual parameters
-
 ### c4_intr_result_types_misc rtl
 @@ M.dpr
 program M;
@@ -543,17 +474,13 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 !! M.dpr(4) H2077
 
-### o8_isas_method_value rtl
-@@ M.dpr
-program M;
-uses System.Classes;
-var N: TNotifyEvent; Z: Boolean;
-begin
-  Z := N is TObject;
-end.
-=~ M.dpr(5) E2035 Not enough actual parameters
-!! M.dpr(5) H2077
 
+<<<<<<< ours (theirs deleted)
+ g2: the probes of filed defects (left out of the regular fixture) with the rows dcc64 37.0 printed for them; read by SpecCov_g2_Sema.
+; `=~` is a row dcc prints that PasTree misses, `!!` a row PasTree gives that dcc
+; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
+; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
+; defect PasTree no longer shows.
 
 ### w5_cse_set_written rtl
 @@ M.dpr

@@ -4881,6 +4881,15 @@ begin
 end.
 == s24_str_fn_39.dpr(5) E2250 There is no overloaded version of 'CompareStr' that can be called with these arguments
 
+### s07_short_inline
+@@ s07_short_inline.dpr
+program s07_short_inline;
+begin
+  var L: string[5];
+  L := 'abc';
+end.
+== s07_short_inline.dpr(3) E2016 Array type required
+
 ### s11_idx_09
 @@ s11_idx_09.dpr
 program s11_idx_09;

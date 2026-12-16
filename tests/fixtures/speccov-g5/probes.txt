@@ -24235,6 +24235,103 @@ begin
 end.
 == p.dpr(5) E2029 Expression expected but ';' found
 
+### c13_default_multi_params
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetC(R, C: Integer): Integer;
+    property Cells[R, C: Integer]: Integer read GetC; default;
+  end;
+function TA.GetC(R, C: Integer): Integer; begin Result := 0; end;
+var A: TA;
+begin
+  Writeln(A[1, 2]);
+  Writeln(A[1][2]);
+end.
+== p.dpr(11) E2035 Not enough actual parameters
+
+### c13_event_call_wrong_args
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+  end;
+var A: TA;
+begin
+  A.OnClick;
+end.
+== p.dpr(10) E2035 Not enough actual parameters
+
+### c13_event_compare_nil
+@@ p.dpr
+program prg;
+type
+  TNotify = procedure(Sender: TObject) of object;
+  TA = class
+    FOnClick: TNotify;
+    property OnClick: TNotify read FOnClick write FOnClick;
+  end;
+var A: TA;
+begin
+  if A.OnClick = nil then;
+end.
+== p.dpr(10) E2035 Not enough actual parameters
+
+### c13_event_function_value_no_call
+@@ p.dpr
+program prg;
+type
+  TQuery = function(Sender: TObject): Boolean of object;
+  TA = class
+    FQ: TQuery;
+    property OnQuery: TQuery read FQ write FQ;
+  end;
+var A: TA; B: Boolean;
+begin
+  B := A.OnQuery;
+end.
+== p.dpr(10) E2035 Not enough actual parameters
+
+### c11_member_hides_system_name
+@@ p.dpr
+program prg;
+type
+  TB = class
+    function GetText: string;
+    property Text: string read GetText;
+  end;
+  TD = class(TB)
+    procedure M;
+  end;
+function TB.GetText: string; begin Result := ''; end;
+procedure TD.M;
+var F: Text;
+begin
+end;
+
+begin
+end.
+== p.dpr(12) E2007 Constant or type identifier expected
+
+### c13_default_on_object
+@@ p.dpr
+program prg;
+type
+  TO1 = object
+    function GetI(I: Integer): Integer;
+    property Items[I: Integer]: Integer read GetI; default;
+  end;
+function TO1.GetI(I: Integer): Integer; begin Result := I; end;
+var O: TO1;
+begin
+  Writeln(O[1]);
+end.
+== p.dpr(10) E2016 Array type required
+
 ### c13_prop_setter_var
 @@ p.dpr
 program prg;

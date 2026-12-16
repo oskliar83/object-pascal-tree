@@ -1260,7 +1260,8 @@ type
       error found there takes that token and the syntax error at it is not
       reported (spec 6.2.6, dcc64 37.0, local/sa10-2026-11/probes/r1: `P(1..3)`
       against an open array is E2192 at the `..` alone). A parser E2029 goes
-      when an E2192 stands at its file, line and column. }
+      when an E2192 stands at its file, line and column - or an E2034, an
+      empty argument slot past every parameter (6.2.5: `K(1,, 2)`). }
     procedure DropHiddenE2029;
     // How many Diags are filled (Length(Diags) is capacity until TrimDiags).
     property DiagCount: Integer read FDiagCount;
@@ -5421,7 +5422,7 @@ var
 begin
   LAny := False;
   for LIdx := 0 to FDiagCount - 1 do
-    if Diags[LIdx].Code = 'E2192' then
+    if (Diags[LIdx].Code = 'E2192') or (Diags[LIdx].Code = 'E2034') then
     begin
       LAny := True;
       Break;
@@ -5434,7 +5435,7 @@ begin
     LHidden := False;
     if (Diags[LIdx].Code = 'E2029') and (Diags[LIdx].DeclNode = NIL_NODE) then
       for LOther := 0 to FDiagCount - 1 do
-        if (Diags[LOther].Code = 'E2192') and
+        if ((Diags[LOther].Code = 'E2192') or (Diags[LOther].Code = 'E2034')) and
            (Diags[LOther].FileId = Diags[LIdx].FileId) and
            (Diags[LOther].Line = Diags[LIdx].Line) and
            (Diags[LOther].Col = Diags[LIdx].Col) then

@@ -4519,6 +4519,74 @@ begin
 end.
 == a02_multi_30.dpr(6) E2016 Array type required
 
+### a04_openarray_44
+@@ a04_openarray_44.dpr
+program a04_openarray_44;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  I := Sum(Slice(I, 2));
+end.
+== a04_openarray_44.dpr(11) E2016 Array type required
+
+### a04_openarray_45
+@@ a04_openarray_45.dpr
+program a04_openarray_45;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  I := Sum(Slice(SA));
+end.
+== a04_openarray_45.dpr(11) E2035 Not enough actual parameters
+
+### a02_multi_36
+@@ a02_multi_36.dpr
+program a02_multi_36;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  if A[0] = A[1] then ;
+end.
+== a02_multi_36.dpr(6) E2015 Operator not applicable to this operand type
+
+### a02_multi_37
+@@ a02_multi_37.dpr
+program a02_multi_37;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  if A[0] = B[1] then ;
+end.
+== a02_multi_37.dpr(6) E2015 Operator not applicable to this operand type
+
+### a01v_decl_proc_elem
+@@ a01v_decl_proc_elem.dpr
+program a01v_decl_proc_elem;
+type T = array[0..1] of procedure(X: Integer);
+    TF = array[0..1] of function: Integer;
+var A: T;
+procedure P(X: Integer); begin end;
+begin
+  A[0] := P;
+  A[0](1);
+  A[1](1, 2);
+end.
+== a01v_decl_proc_elem.dpr(9) E2034 Too many actual parameters
+
 ### a02_multi_18
 @@ a02_multi_18.dpr
 program a02_multi_18;
