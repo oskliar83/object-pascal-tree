@@ -1336,34 +1336,3 @@ end.
 
 == p.dpr(2) E2280 Unterminated conditional directive
 !! p.dpr(6) E2057 Unexpected end of file in compiler directive started on line 2
-
-### n_e1038_unit_name codes=E1038,F2063,E2003 rtl
-@@ p.dpr
-program pg;
-uses u;
-begin
-end.
-@@ u.pas
-unit other;
-interface
-implementation
-end.
-
-=~ u.pas(1) E1038 Unit identifier 'other' does not match file name
-=~ p.dpr(2) F2063 Could not compile used unit 'u.pas'
-
-### n_e1038_case_differs codes=E1038,F2063,E2003 rtl
-@@ p.dpr
-program pg;
-uses u;
-begin
-end.
-@@ u.pas
-unit U_;
-interface
-implementation
-end.
-
-=~ u.pas(1) E1038 Unit identifier 'U_' does not match file name
-=~ p.dpr(2) F2063 Could not compile used unit 'u.pas'
-

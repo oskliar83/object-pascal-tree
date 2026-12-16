@@ -2771,6 +2771,7 @@ type TR = record procedure P; virtual; end;
 procedure TR.P; begin end;
 begin
 end.
+== r05c_method_errors.dpr(2) E2379 Virtual methods not allowed in record types
 
 ### r05d_method_errors
 @@ r05d_method_errors.dpr
@@ -2779,6 +2780,7 @@ type TR = record procedure P; override; end;
 procedure TR.P; begin end;
 begin
 end.
+== r05d_method_errors.dpr(2) E1025 Unsupported language feature: 'override'
 
 ### r05f_method_errors
 @@ r05f_method_errors.dpr
@@ -2796,6 +2798,7 @@ type TR = record procedure P; dynamic; end;
 procedure TR.P; begin end;
 begin
 end.
+== r05g_method_errors.dpr(2) E2379 Virtual methods not allowed in record types
 
 ### r05h_method_errors
 @@ r05h_method_errors.dpr
@@ -2804,6 +2807,7 @@ type TR = record procedure P; message 1; end;
 procedure TR.P; begin end;
 begin
 end.
+== r05h_method_errors.dpr(2) E2379 Virtual methods not allowed in record types
 
 ### r05j_method_errors
 @@ r05j_method_errors.dpr
@@ -6334,3 +6338,14 @@ begin
   R.P('a');
 end.
 == r05i_method_ok.dpr(9) E2250 There is no overloaded version of 'P' that can be called with these arguments
+
+### r05e_method_errors
+@@ r05e_method_errors.dpr
+program r05e_method_errors;
+type TR = record procedure P; abstract; end;
+procedure TR.P; begin end;
+begin
+end.
+== r05e_method_errors.dpr(2) E2167 Abstract methods must be virtual or dynamic
+== r05e_method_errors.dpr(3) E2136 No definition for abstract method 'P' allowed
+== r05e_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'

@@ -300,6 +300,9 @@ type
     procedure CheckCaptures;
     procedure CheckSlicePositions;
     procedure CheckFlowExits;
+    function RepeatedParam(AParams: Integer): Integer;
+    procedure CheckParamDupAtBody(ARoutine: Integer);
+    procedure CheckParamDupsAtBody;
     function ReachesRoot(ANode: Integer): Boolean;
     procedure AppendHit(var AHits: TArray<Integer>; var ACount: Integer;
       ANode: Integer);
@@ -3106,8 +3109,8 @@ end;
   `Create` included; a field or a property of the name is `E2037
   Declaration of 'M' differs from previous declaration`. Read only for a
   struct declared in this unit with its body here - a class, record, object
-  or helper - so an alias, a forward-only type and another unit's type stay
-  silent; a routine member of another signature is not judged here (that
+  or helper, named directly or through a plain alias (CollectRoutine) - so a
+  forward-only type and another unit's type stay silent; a routine member of another signature is not judged here (that
   is CheckHeadingPairs' E2037), nor a
   header naming an operator the struct declares (which is never bound by
   name, DeclareSym). dcc's
@@ -3272,6 +3275,25 @@ begin
         else
           LArityOk := False;
       end;
+      // 11.1.3: a plain alias of a struct of this unit (`TA = TC`) names
+      // that struct in a heading - `procedure TA.X` with no member X is
+      // E2003, `procedure TA.P` the body of TC.P (dcc64 37.0, 2026-12-16).
+      if FModel.Symbols[LCand].MemberScope = NIL_SCOPE then
+      begin
+        var LADef := TypeDefNode(LCand);
+        if (LADef <> NIL_NODE) and (KindOf(LADef) = nkIdent) then
+        begin
+          var LTarget := FModel.Resolve(FModel.Symbols[LCand].Scope,
+            NodeKey(LADef));
+          if (LTarget <> NIL_SYM) and
+             (FModel.Symbols[LTarget].Kind = skType) and
+             (TypeDefNode(LTarget) <> NIL_NODE) and
+             (KindOf(TypeDefNode(LTarget)) in [nkClassType, nkRecordType,
+              nkObjectType]) and
+             (GenericArityOfSym(LTarget) = 0) then
+            LCand := LTarget;
+        end;
+      end;
       LTy := LCand;
       if FModel.Symbols[LTy].MemberScope <> NIL_SCOPE then
         FModel.JoinScope(LRoutine, FModel.Symbols[LTy].MemberScope);
@@ -3311,6 +3333,27 @@ begin
     end;
     if (LTy <> NIL_SYM) and LArityOk and (LNameNode <> NIL_NODE) then
       CheckImplHeaderMember(LTy, LNameNode);
+    // 14.1.1: an interface's method has no body - `procedure IFoo.P` is
+    // `E2004 Identifier redeclared: 'IFoo'` at the `.` after the name
+    // (dcc64 37.0, 2026-12-16).
+    if (LTy <> NIL_SYM) and (Length(LQualIdents) = 1) and
+       (TypeDefNode(LTy) <> NIL_NODE) and
+       (KindOf(TypeDefNode(LTy)) = nkInterfaceType) then
+    begin
+      var LDot := FTree.Nodes[LQualIdents[0]].LastToken + 1;
+      if (LDot <= High(FTree.Source.Visible)) and
+         (FTree.Source.VisibleKind(LDot) = tkDot) then
+      begin
+        var LDotVis := FTree.Source.Visible[LDot];
+        var LDotLine, LDotCol: Integer;
+        FTree.Source.Files[LDotVis.FileId].OffsetToLineCol(
+          FTree.Source.Files[LDotVis.FileId].Tokens[LDotVis.TokenIndex].Start,
+          LDotLine, LDotCol);
+        FModel.AddDiag(MakeDiag('E2004', Format(SE2004_IdentifierRedeclared,
+          [NodeText(LQualIdents[0])]), LQualIdents[0], LDotVis.FileId,
+          LDotLine, LDotCol));
+      end;
+    end;
     if (LTy = NIL_SYM) or not LArityOk then
       CheckImplQualifier(ANode, AScope, LQualIdents[0], LQualArity[0]);
   end;
@@ -6659,6 +6702,88 @@ begin
     end;
 end;
 
+// 6.2: a parameter list naming one parameter twice is E2004 at the second
+// name and, where a body follows, again at the body's first token - dcc
+// declares the list a second time there (dcc64 37.0, 2026-12-15). Not on
+// the heading's line, where dcc says one error.
+// The first parameter name of AParams that repeats an earlier one of the
+// list, the clash ReportRedeclared already flagged (FReported).
+function TPasSemaResolver.RepeatedParam(AParams: Integer): Integer;
+var
+  LParam, LName, LP2, LN2: Integer;
+begin
+  Result := NIL_NODE;
+  LParam := FirstChild(AParams);
+  while LParam <> NIL_NODE do
+  begin
+    LName := FirstChild(LParam);
+    while (KindOf(LParam) = nkParam) and (LName <> NIL_NODE) do
+    begin
+      if (KindOf(LName) = nkIdent) and FReported[LName] then
+      begin
+        // An earlier name of the list with the same key.
+        LP2 := FirstChild(AParams);
+        while LP2 <> NIL_NODE do
+        begin
+          LN2 := FirstChild(LP2);
+          while (KindOf(LP2) = nkParam) and (LN2 <> NIL_NODE) do
+          begin
+            if LN2 = LName then
+              Break;
+            if (KindOf(LN2) = nkIdent) and
+               SameNodeKey(NodeKey(LN2), NodeKey(LName)) then
+              Exit(LName);
+            LN2 := NextSib(LN2);
+          end;
+          if LN2 = LName then
+            Break;
+          LP2 := NextSib(LP2);
+        end;
+      end;
+      LName := NextSib(LName);
+    end;
+    LParam := NextSib(LParam);
+  end;
+end;
+
+procedure TPasSemaResolver.CheckParamDupAtBody(ARoutine: Integer);
+var
+  LParams, LBody, LBlock, LDup: Integer;
+  LF1, LL1, LC1, LF2, LL2, LC2: Integer;
+begin
+  if FReported = nil then
+    Exit;   // no E2004 at all
+  LParams := FindChildKind(ARoutine, nkParams);
+  LBody := FindChildKind(ARoutine, nkRoutineBody);
+  if (LParams = NIL_NODE) or (LBody = NIL_NODE) then
+    Exit;
+  LDup := RepeatedParam(LParams);
+  if LDup = NIL_NODE then
+    Exit;
+  LBlock := FTree.LastChild(LBody);
+  if (LBlock = NIL_NODE) or not (KindOf(LBlock) in [nkBlock, nkAsmStmt]) then
+    Exit;
+  NodePos(LDup, LF1, LL1, LC1);
+  NodePos(LBlock, LF2, LL2, LC2);
+  if (LF1 = LF2) and (LL1 = LL2) then
+    Exit;
+  NodePos(LBlock, LF2, LL2, LC2);
+  FModel.AddDiag(MakeDiag('E2004', Format(SE2004_IdentifierRedeclared,
+    [NodeText(LDup)]), LBlock, LF2, LL2, LC2));
+end;
+
+
+procedure TPasSemaResolver.CheckParamDupsAtBody;
+var
+  LIdx: Integer;
+begin
+  if FReported = nil then
+    Exit;   // no E2004 at all
+  for LIdx := 0 to High(FTree.Nodes) do
+    if FTree.Nodes[LIdx].Kind = nkRoutine then
+      CheckParamDupAtBody(LIdx);
+end;
+
 { The flow-control statements' limits (5.6, 5.6.4, 18.2.1; dcc64 37.0, spec
   audit g3 Flow / FinBrk, g6 F1-FI, X05, X06, local/probe-park/sa4-flow):
     - `Break` / `Continue` outside a loop is E2097. A routine and an
@@ -6916,75 +7041,6 @@ type
   // 2026-12-02. E2003: a label of the routine set in a routine nested in it,
   // a `goto` bound to no label (a with target's field), a numeric `goto`
   // whose spelling no block around declares.
-  // 6.2: a parameter list naming one parameter twice is E2004 at the second
-  // name and, where a body follows, again at the body's first token - dcc
-  // declares the list a second time there (dcc64 37.0, 2026-12-15). Not on
-  // the heading's line, where dcc says one error.
-  // The first parameter name of AParams that repeats an earlier one of the
-  // list, the clash ReportRedeclared already flagged (FReported).
-  function RepeatedParam(AParams: Integer): Integer;
-  var
-    LParam, LName, LP2, LN2: Integer;
-  begin
-    Result := NIL_NODE;
-    LParam := FirstChild(AParams);
-    while LParam <> NIL_NODE do
-    begin
-      LName := FirstChild(LParam);
-      while (KindOf(LParam) = nkParam) and (LName <> NIL_NODE) do
-      begin
-        if (KindOf(LName) = nkIdent) and FReported[LName] then
-        begin
-          // An earlier name of the list with the same key.
-          LP2 := FirstChild(AParams);
-          while LP2 <> NIL_NODE do
-          begin
-            LN2 := FirstChild(LP2);
-            while (KindOf(LP2) = nkParam) and (LN2 <> NIL_NODE) do
-            begin
-              if LN2 = LName then
-                Break;
-              if (KindOf(LN2) = nkIdent) and
-                 SameNodeKey(NodeKey(LN2), NodeKey(LName)) then
-                Exit(LName);
-              LN2 := NextSib(LN2);
-            end;
-            if LN2 = LName then
-              Break;
-            LP2 := NextSib(LP2);
-          end;
-        end;
-        LName := NextSib(LName);
-      end;
-      LParam := NextSib(LParam);
-    end;
-  end;
-
-  procedure CheckParamDupAtBody(ARoutine: Integer);
-  var
-    LParams, LBody, LBlock, LDup: Integer;
-    LF1, LL1, LC1, LF2, LL2, LC2: Integer;
-  begin
-    if FReported = nil then
-      Exit;   // no E2004 at all
-    LParams := FindChildKind(ARoutine, nkParams);
-    LBody := FindChildKind(ARoutine, nkRoutineBody);
-    if (LParams = NIL_NODE) or (LBody = NIL_NODE) then
-      Exit;
-    LDup := RepeatedParam(LParams);
-    if LDup = NIL_NODE then
-      Exit;
-    LBlock := FTree.LastChild(LBody);
-    if (LBlock = NIL_NODE) or not (KindOf(LBlock) in [nkBlock, nkAsmStmt]) then
-      Exit;
-    NodePos(LDup, LF1, LL1, LC1);
-    NodePos(LBlock, LF2, LL2, LC2);
-    if (LF1 = LF2) and (LL1 = LL2) then
-      Exit;
-    Report(LBlock, 'E2004', Format(SE2004_IdentifierRedeclared,
-      [NodeText(LDup)]));
-  end;
-
   procedure CheckLabelTable(const AGotos, ALabels, AAsms,
     ALabelSecs: TArray<Integer>);
   var
@@ -7227,8 +7283,6 @@ begin
           LLabels := LLabels + [LIdx];
       nkLabelSec:
         LLabelSecs := LLabelSecs + [LIdx];
-      nkRoutine:
-        CheckParamDupAtBody(LIdx);
       nkAsmStmt:
         begin
           if LAsmCount = Length(LAsms) then
@@ -7314,6 +7368,7 @@ begin
   CheckCaptures;      // needs RefMap - see its own header
   CheckSlicePositions; // needs RefMap - see its own header
   CheckSelfTypeRefs;  // needs RefMap - see its own header
+  CheckParamDupsAtBody; // needs ReportRedeclared's FReported
   // A project's model is checked after its cross pass (CheckFlowExitsOf).
   if not FModel.ProjectAssign then
     CheckFlowExits;   // needs RefMap - see its own header
