@@ -255,6 +255,12 @@ const
     'E1012 Constant expression violates subrange bounds';
   SE2430_ForInCollection =
     'E2430 for-in statement cannot operate on collection type ''%s''';
+  SE2623_ArrayElemNotInferred =
+    'E2623 Couldn''t infer dynamic array element type';
+  SE2624_ArrayElemKindsDiffer =
+    'E2624 Couldn''t infer dynamic array element type from different element types';
+  SE2639_InferFromProcedure =
+    'E2639 Couldn''t infer variable type from procedure result';
   // The collection, the type lacking the member, the member (5.5.2).
   SE2431_ForInMember = 'E2431 for-in statement cannot operate on collection ' +
     'type ''%s'' because ''%s'' does not contain a member for ''%s'', or it ' +
@@ -381,6 +387,8 @@ const
   SE2093_LabelNotHere = 'E2093 Label ''%s'' is not declared in current procedure';
   SE2088_VariableNameExpected = 'E2088 Variable name expected';
   SE2194_ThreadVarInit = 'E2194 Cannot initialize thread local variables';
+  SE2190_ThreadVarAbsolute = 'E2190 Thread local variables cannot be ABSOLUTE';
+  SE2071_CannotInitialize = 'E2071 This type cannot be initialized';
   // The attribute class's name as declared, unquoted (dcc64 37.0).
   SE2289_UnresolvedCustomAttribute = 'E2289 Unresolved custom attribute: %s';
   // A trailing comma in a call (`F(1,)`) with a parameter still due: dcc's
