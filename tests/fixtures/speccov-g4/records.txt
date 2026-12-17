@@ -6538,3 +6538,32 @@ end.
 == r05e_method_errors.dpr(2) E2167 Abstract methods must be virtual or dynamic
 == r05e_method_errors.dpr(3) E2136 No definition for abstract method 'P' allowed
 == r05e_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r01_simple_05
+@@ r01_simple_05.dpr
+program r01_simple_05;
+type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
+var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
+begin
+  P := (X: 1; Y: 2);
+end.
+== r01_simple_05.dpr(5) E2003 Undeclared identifier: 'X'
+
+### r05v_ctor
+@@ r05v_ctor.dpr
+program r05v_ctor;
+type TR = record X: Integer; constructor Create(A: Integer); end;
+constructor TR.Create(A: Integer); begin X := A; end;
+var R: TR; P: ^TR;
+begin
+  R := TR.Create(1);
+  P := New(^TR);
+  R.Create(2);
+  P^.Create(3);
+  TR.Create(1);
+  TR.Create(1).X := 2;
+  New(P);
+  P^ := TR.Create(1);
+end.
+== r05v_ctor.dpr(7) E2008 Incompatible types
+== r05v_ctor.dpr(11) E2064 Left side cannot be assigned to

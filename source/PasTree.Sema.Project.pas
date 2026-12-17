@@ -1607,6 +1607,13 @@ type
       ANode: Integer): Boolean;
     procedure EnterErrorSymbols(AModel: TPasSemaModel);
     procedure CutCascadeRows(AModel: TPasSemaModel);
+    { DccErrorCut, after EnterErrorSymbols: errors close together (appendix
+      C.5) hold for a syntax or lexical row (no node) too - `I := Zb;
+      I:=1  1;` is the E2003 of `Zb` alone, the E2066 ten columns after it
+      is not printed; `const A: array[0..1] of Integer = 1, 2);` is the
+      E2010 alone (dcc64 37.0, 2026-12-17). After EnterErrorSymbols, so an
+      E2003 dcc does not print (the name entered before) hides nothing. }
+    procedure CutCloseSyntaxRows(AModel: TPasSemaModel);
     { DccErrorCut: the W1058 dcc says beside an operator's E2010 / E2008
       (spec 4.2.2): AddErrorCastLoss. }
     procedure AddErrorCastLoss(AModel: TPasSemaModel);
@@ -9359,6 +9366,7 @@ begin
       AddErrorCastLoss(FModels[LIdx]);
       CutCascadeRows(FModels[LIdx]);
       EnterErrorSymbols(FModels[LIdx]);
+      CutCloseSyntaxRows(FModels[LIdx]);
     end;
     FModels[LIdx].TrimDiags;
   end;
@@ -12657,9 +12665,128 @@ begin
   end;
 end;
 
+{ Is the error row AIdx printed by the rule of errors close together (spec
+  appendix C.5) - no error dcc PRINTED starts 10 columns or fewer before it
+  on its line? The error before it counts only when it is printed itself:
+  `P := Q; Q := P; R := P;` with an error in each prints the first and the
+  third. A row ADrop marks is not printed. AMemo (as long as the rows, 0 not
+  known, 1 printed, 2 not) keeps a line of many errors from asking the same
+  row exponentially often; whoever changes ADrop of a printed row clears it.
+  The one test of the rule: CutCascadeRows and CutCloseSyntaxRows both ask
+  it. }
+function CloseErrorPrinted(AModel: TPasSemaModel;
+  const ADrop: TArray<Boolean>; var AMemo: TArray<Byte>;
+  AIdx: Integer): Boolean;
+
+  function IsErr(AAt: Integer): Boolean;
+  begin
+    Result := (AModel.Diags[AAt].Severity = svError) and
+      (Length(AModel.Diags[AAt].Code) = 5) and
+      CharInSet(AModel.Diags[AAt].Code[1], ['E', 'F']);
+  end;
+
+var
+  LO: Integer;
+begin
+  if AMemo[AIdx] <> 0 then
+    Exit(AMemo[AIdx] = 1);
+  Result := not ADrop[AIdx];
+  if Result then
+    for LO := 0 to AModel.DiagCount - 1 do
+      if (LO <> AIdx) and IsErr(LO) and
+         (AModel.Diags[LO].FileId = AModel.Diags[AIdx].FileId) and
+         (AModel.Diags[LO].Line = AModel.Diags[AIdx].Line) and
+         (AModel.Diags[LO].Col < AModel.Diags[AIdx].Col) and
+         (AModel.Diags[AIdx].Col - AModel.Diags[LO].Col <= 10) and
+         CloseErrorPrinted(AModel, ADrop, AMemo, LO) then
+      begin
+        Result := False;
+        Break;
+      end;
+  if Result then
+    AMemo[AIdx] := 1
+  else
+    AMemo[AIdx] := 2;
+end;
+
+procedure TPasSemaProject.CutCloseSyntaxRows(AModel: TPasSemaModel);
+var
+  LDrop: TArray<Boolean>;
+  LMemo: TArray<Byte>;
+  LIdx, LO, LErrs: Integer;
+  LSyntax, LAny: Boolean;
+
+  // Does ANode stand in a statement or a constant's declaration?
+  function ReadAsRead(ANode: Integer): Boolean;
+  begin
+    while (ANode >= 0) and (ANode <= High(AModel.Tree.Nodes)) do
+    begin
+      if AModel.Tree.Nodes[ANode].Kind in [nkBlock, nkConstDecl] then
+        Exit(True);
+      ANode := AModel.Tree.Nodes[ANode].Parent;
+    end;
+    Result := False;
+  end;
+
+begin
+  if (AModel = nil) or AModel.Light or AModel.Demoted then
+    Exit;
+  LErrs := 0;
+  LSyntax := False;
+  for LIdx := 0 to AModel.DiagCount - 1 do
+    if (AModel.Diags[LIdx].Severity = svError) and
+       (Length(AModel.Diags[LIdx].Code) = 5) and
+       CharInSet(AModel.Diags[LIdx].Code[1], ['E', 'F']) then
+    begin
+      Inc(LErrs);
+      if AModel.Diags[LIdx].DeclNode = NIL_NODE then
+        LSyntax := True;
+    end;
+  if not LSyntax or (LErrs < 2) then
+    Exit;
+  SetLength(LDrop, AModel.DiagCount);
+  SetLength(LMemo, AModel.DiagCount);
+  LAny := False;
+  // A row not printed stays not printed once dropped: no memo is cleared.
+  // The row that hides it is a node's row of a statement or a constant's
+  // value - what dcc checks as it reads it, so before the syntax error after
+  // it. In a declaration dcc checks a name once it has read the whole
+  // declaration (spec 5, "An error ends the construct": `property X: read
+  // FX;` is the E2005 alone, no E2147), and where the parser's own rows
+  // follow one another its recovery is not dcc's: their columns are no
+  // evidence of what dcc prints.
+  for LIdx := 0 to AModel.DiagCount - 1 do
+  begin
+    if (AModel.Diags[LIdx].DeclNode <> NIL_NODE) or
+       (AModel.Diags[LIdx].Severity <> svError) or
+       (Length(AModel.Diags[LIdx].Code) <> 5) or
+       not CharInSet(AModel.Diags[LIdx].Code[1], ['E', 'F']) then
+      Continue;
+    for LO := 0 to AModel.DiagCount - 1 do
+      if (AModel.Diags[LO].DeclNode <> NIL_NODE) and
+         (AModel.Diags[LO].Severity = svError) and
+         (Length(AModel.Diags[LO].Code) = 5) and
+         CharInSet(AModel.Diags[LO].Code[1], ['E', 'F']) and
+         (AModel.Diags[LO].FileId = AModel.Diags[LIdx].FileId) and
+         (AModel.Diags[LO].Line = AModel.Diags[LIdx].Line) and
+         (AModel.Diags[LO].Col < AModel.Diags[LIdx].Col) and
+         (AModel.Diags[LIdx].Col - AModel.Diags[LO].Col <= 10) and
+         ReadAsRead(AModel.Diags[LO].DeclNode) and
+         CloseErrorPrinted(AModel, LDrop, LMemo, LO) then
+      begin
+        LDrop[LIdx] := True;
+        LAny := True;
+        Break;
+      end;
+  end;
+  if LAny then
+    CutDropRows(AModel, LDrop);
+end;
+
 procedure TPasSemaProject.CutCascadeRows(AModel: TPasSemaModel);
 var
   LDrop: TArray<Boolean>;
+  LMemo: TArray<Byte>;
   LAny: Boolean;
   LIdx, LOther, LNode, LUp, LStmt, LDecl, LF, L1, C1, L2, C2, LTok: Integer;
 
@@ -12715,6 +12842,8 @@ var
   begin
     LDrop[AIdx] := True;
     LAny := True;
+    if LMemo <> nil then
+      FillChar(LMemo[0], Length(LMemo), 0);
   end;
 
   // Is the error AIdx printed by the rule of errors close together - no
@@ -12722,20 +12851,8 @@ var
   // error before it counts only when it is printed itself: `P := Q; Q := P;
   // R := P;` with an error in each prints the first and the third.
   function Printed(AIdx: Integer): Boolean;
-  var
-    LO: Integer;
   begin
-    Result := not LDrop[AIdx];
-    if not Result then
-      Exit;
-    for LO := 0 to AModel.DiagCount - 1 do
-      if (LO <> AIdx) and IsErr(LO) and
-         (AModel.Diags[LO].FileId = AModel.Diags[AIdx].FileId) and
-         (AModel.Diags[LO].Line = AModel.Diags[AIdx].Line) and
-         (AModel.Diags[LO].Col < AModel.Diags[AIdx].Col) and
-         (AModel.Diags[AIdx].Col - AModel.Diags[LO].Col <= 10) and
-         Printed(LO) then
-        Exit(False);
+    Result := CloseErrorPrinted(AModel, LDrop, LMemo, AIdx);
   end;
 
   // Is ANode the assignment AStmt's value as a whole - the value child, or
@@ -12770,6 +12887,7 @@ begin
      (AModel.Tree.Nodes = nil) or (AModel.Tree.Source.Visible = nil) then
     Exit;
   LDrop := nil;
+  LMemo := nil;
   LAny := False;
   for LIdx := 0 to AModel.DiagCount - 1 do
     if (AModel.Diags[LIdx].Code = 'E2010') or
@@ -12784,6 +12902,7 @@ begin
     Exit;
   LAny := False;
   SetLength(LDrop, AModel.DiagCount);
+  SetLength(LMemo, AModel.DiagCount);
   for LIdx := 0 to AModel.DiagCount - 1 do
   begin
     if AModel.Diags[LIdx].Code = 'W1074' then
@@ -64921,7 +65040,7 @@ var
     const
       MAX_ARGS = 32;
     var
-      LRef, LArg, LN, LI, LTok, LLevelSym, LScope, LHead, LCand: Integer;
+      LRef, LArg, LN, LI, LTok, LLevelSym, LScope, LHead, LCand, LCall: Integer;
       LMid, LSym, LCtx, LPDecl, LReq, LTot, LMaxTot, LFits: Integer;
       LFile, LLine, LCol, LErrLine: Integer;
       LArgs: array[0..MAX_ARGS - 1] of Integer;
@@ -65046,10 +65165,40 @@ var
       end;
 
     begin
-      if (LM.Tree.Nodes[AAttr].Aux <> amaNone) or
-         not PasAttrIsName(LM.Tree, AAttr) or LM.HasDiagAt(AAttr) then
+      if (LM.Tree.Nodes[AAttr].Aux <> amaNone) or LM.HasDiagAt(AAttr) then
         Exit;
+      // An expression attribute that starts with a call of a name (`[TA(1)
+      // + 1]`, `[TA(1).ClassName]`): the call is judged as the name form's
+      // arguments are, and when it fits the token after its `)` is E2029
+      // `',' or ']' expected` (19.3.7, dcc64 37.0, 2026-12-17) - its
+      // arguments are judged first (`[TA('a') + 1]` is the E2010 alone).
+      LCall := NIL_NODE;
       LRef := LM.Tree.Nodes[AAttr].FirstChild;
+      // A member of a call reads as a dotted name to PasAttrIsName
+      // (`[TA(1).ClassName]`): the call's callee is the head.
+      if (LRef <> NIL_NODE) and (LM.Tree.Nodes[LRef].Kind = nkMember) and
+         (LM.Tree.Nodes[LRef].FirstChild <> NIL_NODE) and
+         (LM.Tree.Nodes[LM.Tree.Nodes[LRef].FirstChild].Kind = nkCall) then
+        LCall := LM.Tree.Nodes[LRef].FirstChild
+      else if not PasAttrIsName(LM.Tree, AAttr) then
+      begin
+        LRef := PasAttrExprHead(LM.Tree, AAttr);
+        if LRef = NIL_NODE then
+          Exit;
+        LCall := LM.Tree.Nodes[LRef].Parent;
+      end;
+      if LCall <> NIL_NODE then
+      begin
+        LRef := LM.Tree.Nodes[LCall].FirstChild;
+        if (LCall = NIL_NODE) or (LM.Tree.Nodes[LCall].Kind <> nkCall) or
+           (LM.Tree.Nodes[LCall].FirstChild <> LRef) or
+           (LM.Tree.Nodes[LCall].Parent = AAttr) or
+           (LM.Tree.Nodes[LCall].LastToken + 1 >=
+             LM.Tree.Nodes[AAttr].LastToken) or
+           (LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LCall].LastToken) <>
+             tkRParen) then
+          Exit;
+      end;
       if (LRef = NIL_NODE) or
          not (LM.Tree.Nodes[LRef].Kind in [nkIdent, nkMember]) or
          LM.HasDiagAt(LRef) then
@@ -65261,7 +65410,10 @@ var
         LMaxTot := Max(LMaxTot, LTot);
       end;
       // The `)` - or, with no parentheses, the token after the name.
-      LTok := LM.Tree.Nodes[AAttr].LastToken;
+      if LCall <> NIL_NODE then
+        LTok := LM.Tree.Nodes[LCall].LastToken
+      else
+        LTok := LM.Tree.Nodes[AAttr].LastToken;
       if (LTok < 0) or (LTok > High(LM.Tree.Source.Visible)) then
         Exit;
       if LM.Tree.Source.VisibleKind(LTok) <> tkRParen then
@@ -65413,8 +65565,19 @@ var
            CertainlyNotConst(LArgs[LI], 0) then
         begin
           EmitAtToken(LM, AAttr, LTok, 'E2026', SE2026_ConstantExpected);
-          Break;
+          Exit;
         end;
+      // An expression attribute's call that fits, every argument a
+      // constant: the attribute ends at its `)`.
+      if (LCall <> NIL_NODE) and (LFitIdx >= 0) then
+      begin
+        for LI := 0 to LN - 1 do
+          if not IsConstArgX(AId, LArgs[LI]) then
+            Exit;
+        if not LM.HasDiagAt(AAttr) then
+          EmitAtToken(LM, AAttr, LTok + 1, 'E2029', Format(SE2029_ListExpected,
+            [DccTokenText(LM, LTok + 1)]));
+      end;
     end;
 
   var
@@ -81178,6 +81341,7 @@ begin
       AddErrorCastLoss(FModels[LId]);
       CutCascadeRows(FModels[LId]);
       EnterErrorSymbols(FModels[LId]);
+      CutCloseSyntaxRows(FModels[LId]);
     end;
     FModels[LId].TrimDiags;
   end;
@@ -81188,6 +81352,7 @@ begin
       AddErrorCastLoss(FModels[LId]);
       CutCascadeRows(FModels[LId]);
       EnterErrorSymbols(FModels[LId]);
+      CutCloseSyntaxRows(FModels[LId]);
     end;
     FModels[LId].TrimDiags;
   end;

@@ -1893,7 +1893,19 @@ begin
     // A token kept is not the error's either - `case ;`, `if else`: the
     // node is empty there, and the arm after it is not anchored inside it.
     if not (CurKind in FACTOR_KEEPS) then
-      Next
+    begin
+      Next;
+      // dcc reads the operand on past the keyword: `I := array[1..2];` is
+      // `Expression expected but 'ARRAY' found` and the E2010 of a `Set`
+      // value, `TG<array[1..2] of Char>.Create` its next row at the `of`
+      // (4.1.2, dcc64 37.0, 2026-12-17). The operand read is the error's.
+      if (VisKind(FPos - 1) = tkArray) and (CurKind = tkLBracket) then
+      begin
+        FB.Adopt(Result, ParseFactor);
+        FB.SetLast(Result, FPos - 1);
+        FH := 1;
+      end;
+    end
     else
       FB.SetLast(Result, FPos - 1);
   end;
@@ -2931,6 +2943,31 @@ end;
 function TPasParser.ParseTryStmt: Integer;
 var
   LNode, LBody, LPart, LOn, LElse, LType: Integer;
+
+  // To the `end` that closes the handler list, past the nested blocks.
+  procedure SkipHandlerRest;
+  var
+    LDepth: Integer;
+  begin
+    LDepth := 0;
+    while not (CurKind = tkEndOfFile) do
+    begin
+      case CurKind of
+        tkBegin, tkTry, tkCase, tkAsm:
+          Inc(LDepth);
+        tkEnd:
+          if LDepth = 0 then
+            Exit
+          else
+            Dec(LDepth);
+        tkFinally, tkExcept:
+          if LDepth = 0 then
+            Exit;
+      end;
+      Next;
+    end;
+  end;
+
 begin
   // 18.1 / 18.2: one of except/finally, never both. Below the statement
   // two tree levels open that are no recursion: the part (nkFinallyPart,
@@ -2989,7 +3026,22 @@ begin
         end
         else
           FB.Adopt(LOn, ParseTypeRef);
-        Expect(tkDo, '"do"');
+        if CurKind <> tkDo then
+        begin
+          // 18.1.2: dcc reads no more of a handler whose `do` is missing -
+          // `on E TObject do Zork1; end; Zork2;` and `on E: Integer; do
+          // Zork1; end;` say nothing of Zork1, the Zork2 after the `try`'s
+          // `end` is read again (dcc64 37.0, 2026-12-17). Skipped to the
+          // `end` of the handler list. The handler keeps its shape: an empty
+          // statement for its body.
+          Expect(tkDo, '"do"');
+          FB.Adopt(LOn, FB.AddNode(nkEmptyStmt, NIL_NODE, FPos));
+          SkipHandlerRest;
+          FB.SetLast(LOn, FPos - 1);
+          FB.Adopt(LPart, LOn);
+          Break;
+        end;
+        Next;
         FB.Adopt(LOn, ParseStatement);
         FB.SetLast(LOn, FPos - 1);
         FB.Adopt(LPart, LOn);
