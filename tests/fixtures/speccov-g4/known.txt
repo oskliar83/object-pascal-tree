@@ -182,15 +182,6 @@ end.
 =? a06l_const.dpr(4) E2029 '..' expected but ')' found
 ; dcc's recovery after the E2010 at the first element
 
-### a07e_typed_const_err
-@@ a07e_typed_const_err.dpr
-program a07e_typed_const_err;
-const A: array[0..1] of Integer = 1, 2);
-begin
-end.
-== a07e_typed_const_err.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
-!! a07e_typed_const_err.dpr(2) E2029
-
 ### p02_untyped_36
 @@ p02_untyped_36.dpr
 program p02_untyped_36;
@@ -219,17 +210,6 @@ begin
   E := nil;
 end.
 =~ p03_nil_11.dpr(4) E2010 Incompatible types: ':3' and 'Pointer'
-
-### r01_simple_05
-@@ r01_simple_05.dpr
-program r01_simple_05;
-type TP = record X, Y: Integer; end; TN = record P: TP; Name: string; end; TE = record end;
-var P, Q: TP; N: TN; E: TE; I: Integer; S: string; PP: ^TP;
-begin
-  P := (X: 1; Y: 2);
-end.
-== r01_simple_05.dpr(5) E2003 Undeclared identifier: 'X'
-!! r01_simple_05.dpr(5) E2029
 
 ### r02q_decl_errors
 @@ r02q_decl_errors.dpr
@@ -283,26 +263,6 @@ begin
   I := R.Idx;
 end.
 =~ r05_methods_26.dpr(29) E2029 '[' expected but ';' found
-
-### r05v_ctor
-@@ r05v_ctor.dpr
-program r05v_ctor;
-type TR = record X: Integer; constructor Create(A: Integer); end;
-constructor TR.Create(A: Integer); begin X := A; end;
-var R: TR; P: ^TR;
-begin
-  R := TR.Create(1);
-  P := New(^TR);
-  R.Create(2);
-  P^.Create(3);
-  TR.Create(1);
-  TR.Create(1).X := 2;
-  New(P);
-  P^ := TR.Create(1);
-end.
-== r05v_ctor.dpr(7) E2008 Incompatible types
-== r05v_ctor.dpr(11) E2064 Left side cannot be assigned to
-!! r05v_ctor.dpr(7) E2029
 
 ### r07k_op_errors
 @@ r07k_op_errors.dpr
@@ -649,7 +609,6 @@ begin
 end.
 == s19_str_lit_28.dpr(4) E2066 Missing operator or semicolon
 =~ s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
-!! s19_str_lit_28.dpr(4) E2052
 
 ### s24_str_fn_23
 @@ s24_str_fn_23.dpr

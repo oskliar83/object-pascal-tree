@@ -69,12 +69,18 @@ type
     Line, Col: Integer;      // 1-based, for NavigateTo
     Snippet: string;
     HiFrom, HiTo: Integer;   // 0-based offsets into Snippet to highlight
-    // A use written WITHOUT the name: `L[I]` through a default array
-    // property (13.1.4). The hit is the `[`; a rename has nothing to rewrite
-    // there, and a read or write is the brackets' own (IsAssignTarget).
+    // A use written WITHOUT the name, a rename has nothing to rewrite there:
+    // - `L[I]` through a default array property (13.1.4). The hit is the
+    //   `[`; a read or write is the brackets' own (IsAssignTarget).
+    // - a descendant's bare `inherited` running the method (0.255.19). The
+    //   hit is the keyword; it is a call, never a value handed on.
     Implicit: Boolean;
-    // Implicit only: that nkIndex node, in the model FilePath is the main
-    // file of - what a host classifies the use by. Unset otherwise.
+    // Implicit only, in the model FilePath is the main file of: for `L[I]`
+    // that nkIndex node - what a host classifies the use by; for a bare
+    // `inherited` the keyword's node or, when the keyword has none, the
+    // routine's nkRoutineBody - only its routine ancestry means anything, so
+    // a host tells the two apart by the node's kind (nkIndex or not).
+    // Unset otherwise.
     IndexNode: Integer;
   end;
 

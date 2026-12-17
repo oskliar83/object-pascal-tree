@@ -4724,6 +4724,14 @@ begin
   P(I);
 end.
 
+### a07e_typed_const_err
+@@ a07e_typed_const_err.dpr
+program a07e_typed_const_err;
+const A: array[0..1] of Integer = 1, 2);
+begin
+end.
+== a07e_typed_const_err.dpr(2) E2010 Incompatible types: 'array[0..1] of Integer' and 'Integer'
+
 ### a06_const_arrays_17
 @@ a06_const_arrays_17.dpr
 program a06_const_arrays_17;

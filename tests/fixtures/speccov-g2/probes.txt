@@ -14818,6 +14818,61 @@ begin
 end.
 == M.dpr(4) H2077 Value assigned to 'X' never used
 
+### c4_nameof_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  Writeln(NameOf(I + 1));
+  Writeln(NameOf(5));
+  Writeln(NameOf('a'));
+end.
+== M.dpr(4) E2029 ')' expected but '+' found
+; dcc reads no more of the block once it stopped at the ')' of line 4 - its
+; recovery, which the spec leaves out (5, "An error ends the construct")
+=? M.dpr(5) E2372 Identifier expected
+; the line alone is this row (dcc64 37.0, 2026-12-17); here it falls in dcc's block stop after line 4
+=? M.dpr(6) E2372 Identifier expected
+; the line alone is this row (dcc64 37.0, 2026-12-17); here it falls in dcc's block stop after line 4
+
+### c4_intr_sizeof_expr rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := SizeOf(I + 1);
+  I := SizeOf(Integer + 1);
+  I := SizeOf(Writeln);
+end.
+== M.dpr(4) E2029 ')' expected but '+' found
+; dcc reads no more of the block once it stopped at the ')' of line 4 - its
+; recovery, which the spec leaves out
+=? M.dpr(5) E2029 ')' expected but '+' found
+; the line alone is this row (dcc64 37.0, 2026-12-17); here it falls in dcc's block stop after line 4
+
+### c4_intr_inc_dec rtl
+@@ M.dpr
+program M;
+var I: Integer; B: Byte; C: Char; E: Boolean; P: PInteger; D: Double; S: string;
+begin
+  Inc(I); Inc(I, 2); Dec(B); Inc(C); Inc(E); Inc(P); Dec(P, 2);
+  Inc(D);
+  Inc(S);
+  Inc(5);
+  Inc(I, 'a');
+  Inc(I, I, I);
+  Inc;
+end.
+== M.dpr(5) E2064 Left side cannot be assigned to
+== M.dpr(6) E2064 Left side cannot be assigned to
+== M.dpr(7) E2064 Left side cannot be assigned to
+== M.dpr(8) E2008 Incompatible types
+== M.dpr(9) E2029 ')' expected but ',' found
+; dcc reads no more of the block once it stopped at the ')' of line 9 - its
+; recovery, which the spec leaves out
+=? M.dpr(10) E2029 '(' expected but ';' found
+; the line alone is this row (dcc64 37.0, 2026-12-17); here it falls in dcc's block stop after line 9
+
 ### c2_set_cast rtl
 @@ M.dpr
 program M;

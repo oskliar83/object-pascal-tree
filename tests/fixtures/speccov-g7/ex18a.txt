@@ -1900,3 +1900,39 @@ end.
 == p.dpr(10) H2164 Variable 'G' is declared but never used in 'P'
 == p.dpr(10) H2164 Variable 'O' is declared but never used in 'P'
 == p.dpr(10) H2164 Variable 'PP' is declared but never used in 'P'
+
+### o_no_colon_type codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  IFoo = interface end;
+  TRec = record end;
+  TCls = class of TObject;
+  EGen<T> = class(TObject) end;
+  EA = class(TObject) end;
+  EB = class(EA) end;
+procedure P;
+var G: Integer; O: TObject; PP: Pointer;
+begin
+try except on E TObject do ; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2003 Undeclared identifier: 'E'
+
+### os15 codes=E2029 rtl
+@@ p.dpr
+program pg;
+type
+  TArr = array of Integer;
+procedure P;
+var G: Integer;
+begin
+try except on E: Integer; do ; end;
+end;
+begin
+end.
+
+
+== p.dpr(7) E2021 Class type required
