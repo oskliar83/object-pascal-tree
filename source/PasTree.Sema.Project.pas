@@ -3090,6 +3090,11 @@ type
     function Instance(AInst: Integer): TSemaInstance;
     // 'TList<Integer>'-style rendering of a cross-model type (for dumps/tests).
     function XTypeText(const AX: TSemaXType): string;
+    // XTypeText as dcc spells the type in a message: the compiler's
+    // WideChar is 'Char' there (2.2.3). The text of a diagnostic, never an
+    // editor's - a hover or a completion row names the type as declared.
+    function DiagTypeText(const AX: TSemaXType): string;
+    function XTypeTextOf(const AX: TSemaXType; ADcc: Boolean): string;
     // The text dcc gives the type written as node ANode of model AMid - an
     // inline array or pointer by its shape (XTypeText's anonymous types).
     function TypeShapeText(AMid, ANode: Integer; ASkip: Integer = 0): string;
@@ -12363,7 +12368,7 @@ begin
   end
   else if not AModel.HasDiagAt(AModel.Tree.Nodes[AName].FirstChild) then
     EmitAt(AModel, AModel.Tree.Nodes[AName].FirstChild, 'E2010',
-      Format(SE2010_IncompatibleTypes, [XTypeText(LX), 'TCustomAttribute']));
+      Format(SE2010_IncompatibleTypes, [DiagTypeText(LX), 'TCustomAttribute']));
 end;
 
 { A property's `read` or `write` naming nothing (13.1.1, 14.5.2; dcc64
@@ -15206,12 +15211,12 @@ var
                ClassConstraintFails(LArgX, LCat, LConX) then
               // dcc names the real class, not an alias (16.4.1).
               Flag(LArgNode, 'E2515', Format(SE2515_NotCompatibleWith,
-                [LParamName, XTypeText(CanonTypeX(LConX))]))
+                [LParamName, DiagTypeText(CanonTypeX(LConX))]))
             else if XValid(LConX) and (XCatOf(LConX) = tcInterface) and
                     InterfaceConstraintFails(LArgX, LCat,
                       CanonTypeX(LConX)) then
               Flag(LArgNode, 'E2514', Format(SE2514_MustSupportInterface,
-                [LParamName, XTypeText(CanonTypeX(LConX))]));
+                [LParamName, DiagTypeText(CanonTypeX(LConX))]));
             Continue;
           end;
           // A keyword constraint: class / record / constructor - reserved
@@ -15758,7 +15763,7 @@ var
     case XDescent(LX, ACustomAttrX) of
       xdNo:
         EmitAt(LM, LChain, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(LX), 'TCustomAttribute']));
+          [DiagTypeText(LX), 'TCustomAttribute']));
       xdYes:
         begin
           LUp := LM.Tree.Nodes[LChain].Parent;
@@ -15913,7 +15918,7 @@ begin
     case XDescent(LAttrX, LCustomAttrX) of
       xdNo:
         EmitAt(LM, LRef, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(LAttrX), 'TCustomAttribute']));
+          [DiagTypeText(LAttrX), 'TCustomAttribute']));
       xdYes:
         // A group nothing takes (19.3.2): E2289 where its walk ends.
         if (LKind = nkAttribute) and not LM.HasDiagAt(LNode) then
@@ -16794,7 +16799,7 @@ var
             LDup := True;
         if LDup and TypeSureAt(LItem) then
           EmitAt(LM, LItem, 'E2208', Format('E2208 Interface ''%s'' already ' +
-            'implemented by ''%s''', [XTypeText(LX),
+            'implemented by ''%s''', [DiagTypeText(LX),
             LM.Tree.NodeText(DeclNameNode(ADef))]))
         else if not LDup then
         begin
@@ -16855,7 +16860,7 @@ var
       EmitAtToken(LM, ATarget, TokAfter(ATarget, False), 'E2294',
         Format('E2294 A class helper that descends from ''%s'' can only ' +
         'help classes that are descendents ''%s''',
-        [FModels[LAnc.UnitId].Symbols[LAnc.Sym].Name, XTypeText(LAncFor)]));
+        [FModels[LAnc.UnitId].Symbols[LAnc.Sym].Name, DiagTypeText(LAncFor)]));
   end;
 
   { 15.3.2 (dcc64 37.0, 2026-11-29 / 2026-12-02): a class helper's target is
@@ -17854,8 +17859,8 @@ var
                        (XDescent(LPT, LX) = xdNo) then
                     begin
                       EmitAt(LM, LTypeNode, 'E2010', Format(
-                        SE2010_IncompatibleTypes, [XTypeText(LPT),
-                        XTypeText(LX)]));
+                        SE2010_IncompatibleTypes, [DiagTypeText(LPT),
+                        DiagTypeText(LX)]));
                       if IndexIn(LSeen, LX) < 0 then
                         LSeen := LSeen + [LX];
                     end
@@ -17889,8 +17894,8 @@ var
                            not SameSym(LFT, LPT) and
                            (XDescent(LFT, LPT) = xdNo) then
                           EmitAt(LM, LReadExpr, 'E2010', Format(
-                            SE2010_IncompatibleTypes, [XTypeText(LPT),
-                            XTypeText(LFT)]));
+                            SE2010_IncompatibleTypes, [DiagTypeText(LPT),
+                            DiagTypeText(LFT)]));
                       end;
                     end;
                   end;
@@ -41360,8 +41365,8 @@ var
       Result[LN].Owner := AOwner;
       Result[LN].Q := CanonTypeX(LQ);
       Result[LN].R := CanonTypeX(LR);
-      Result[LN].Text := Format('%s.%s(%s): %s', [XTypeText(AOwner),
-        LOm.Symbols[LSym].Name, XTypeText(LQ), XTypeText(LR)]);
+      Result[LN].Text := Format('%s.%s(%s): %s', [DiagTypeText(AOwner),
+        LOm.Symbols[LSym].Name, DiagTypeText(LQ), DiagTypeText(LR)]);
       Inc(LN);
     end;
   end;
@@ -41407,7 +41412,7 @@ begin
       if Leg(LOp.Q, LS) and Leg(LD, LOp.R) then
       begin
         Add(Format('''%s'' converts to ''%s'' by an explicit cast only ' +
-          '(class operator %s)', [XTypeText(ASrc), XTypeText(ADst),
+          '(class operator %s)', [DiagTypeText(ASrc), DiagTypeText(ADst),
           LOp.Text]));
         Exit;
       end;
@@ -41418,15 +41423,15 @@ begin
       if Leg(LD, LOp.R) and not Leg(LOp.Q, LS) and UserLeg(LOp.Q, LS) then
       begin
         Add(Format('conversion operators do not chain: ''%s'' reaches ' +
-          '''%s'' through one, and %s takes ''%s''', [XTypeText(ASrc),
-          XTypeText(LOp.Q), LOp.Text, XTypeText(LOp.Q)]));
+          '''%s'' through one, and %s takes ''%s''', [DiagTypeText(ASrc),
+          DiagTypeText(LOp.Q), LOp.Text, DiagTypeText(LOp.Q)]));
         Exit;
       end;
       if Leg(LOp.Q, LS) and not Leg(LD, LOp.R) and UserLeg(LD, LOp.R) then
       begin
         Add(Format('conversion operators do not chain: %s gives ''%s'', ' +
           'which reaches ''%s'' only through another', [LOp.Text,
-          XTypeText(LOp.R), XTypeText(ADst)]));
+          DiagTypeText(LOp.R), DiagTypeText(ADst)]));
         Exit;
       end;
     end;
@@ -41439,14 +41444,14 @@ begin
       begin
         if LList <> '' then
           LList := LList + ', ';
-        LList := LList + '''' + XTypeText(LOp.Q) + '''';
+        LList := LList + '''' + DiagTypeText(LOp.Q) + '''';
       end;
     if LList <> '' then
       Add(Format('''%s'' converts implicitly from %s alone',
-        [XTypeText(ADst), LList]))
+        [DiagTypeText(ADst), LList]))
     else if not HasImplicitOperator(LD) then
       Add(Format('''%s'' declares no class operator Implicit',
-        [XTypeText(ADst)]));
+        [DiagTypeText(ADst)]));
   end;
   if LSRec and not (LDRec and XSameType(LD, LS)) then
   begin
@@ -41456,14 +41461,14 @@ begin
       begin
         if LList <> '' then
           LList := LList + ', ';
-        LList := LList + '''' + XTypeText(LOp.R) + '''';
+        LList := LList + '''' + DiagTypeText(LOp.R) + '''';
       end;
     if LList <> '' then
       Add(Format('''%s'' converts implicitly to %s alone',
-        [XTypeText(ASrc), LList]))
+        [DiagTypeText(ASrc), LList]))
     else if not HasImplicitOperator(LS) then
       Add(Format('''%s'' declares no class operator Implicit',
-        [XTypeText(ASrc)]));
+        [DiagTypeText(ASrc)]));
   end;
 end;
 
@@ -48157,7 +48162,7 @@ var
           Exit;
         if LName <> '' then
           LName := LName + ', ';
-        LName := LName + XTypeText(DeclTypeX(LMid, LPar));
+        LName := LName + DiagTypeText(DeclTypeX(LMid, LPar));
       end;
       ANames := ANames + [LOm.Symbols[LCand].Name + '(' + LName + ')'];
     end;
@@ -49203,7 +49208,7 @@ var
     procedure FieldTypeRow(ANode: Integer; const A, B: TSemaXType);
     begin
       EmitAt(LM, ANode, 'E2010', Format(SE2010_IncompatibleTypes,
-        [XTypeText(A), XTypeText(B)]));
+        [DiagTypeText(A), DiagTypeText(B)]));
     end;
 
     // A constant written as the value of `default` (13.1.5): dcc's name for
@@ -49246,14 +49251,14 @@ var
       else if (AArr = 0) and XValid(ACanon) and not OpenX(ACanon) and
          (LName = 'Char') and (XCatOf(ACanon) = tcInteger) then
         EmitAt(LM, ADefault, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(APropX), LName]));
+          [DiagTypeText(APropX), LName]));
     end;
 
     // 13.1.5: a `stored` field or function of the type AX, not Boolean.
     procedure StoredRow(ANode: Integer; const AX: TSemaXType);
     begin
       EmitAt(LM, ANode, 'E2010', Format(SE2010_IncompatibleTypes,
-        ['Boolean', XTypeText(AX)]));
+        ['Boolean', DiagTypeText(AX)]));
     end;
 
     // One accessor AAcc (a `read` / `write` specifier's name) against the
@@ -49782,7 +49787,7 @@ var
       begin
         Result := OpValueName(AOpd);
         if (Result = '') and XValid(GetX(AOpd)) then
-          Result := XTypeText(GetX(AOpd));
+          Result := DiagTypeText(GetX(AOpd));
       end;
 
       // A real constant: a literal, a sign over one, or a true constant
@@ -49877,7 +49882,7 @@ var
         case XCatOf(LXc) of
           tcInteger:
             if LOp = tkNot then
-              Result := XTypeText(LX)
+              Result := DiagTypeText(LX)
             else if LOp in [tkPlus, tkMinus] then
               Result := IntName(LX);
           tcBoolean:
@@ -49907,7 +49912,7 @@ var
         tcBoolean:
           Result := 'Boolean';
         tcString, tcVariant:
-          Result := XTypeText(LX);
+          Result := DiagTypeText(LX);
         tcFloat:
           if FInfo.ExtendedBytes > 8 then
             Result := 'Extended'
@@ -49960,7 +49965,7 @@ var
       Result := OpValueName(ANode);
       if Result <> '' then
         Exit;
-      Result := XTypeText(AX);
+      Result := DiagTypeText(AX);
       LCore := PeelParens(LM.Tree, ANode);
       LC := CanonTypeX(AX);
       if (LCore = NIL_NODE) or
@@ -50164,7 +50169,7 @@ var
          Unreliable(AStmt, ADst, ADstX) then
         Exit;
       // The target's name as dcc writes it (`string` for a UnicodeString).
-      LDstName := XTypeText(ADstX);
+      LDstName := DiagTypeText(ADstX);
       if LDstName = '' then
         Exit;
       if SameText(LDstName, 'UnicodeString') then
@@ -50362,10 +50367,10 @@ var
         Exit;
       ACode := 'E2010';
       if ASrc.Kind = pkMethod then
-        AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
           'Procedure of object'])
       else
-        AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
           'Procedure']);
       Result := 1;
     end;
@@ -50506,7 +50511,7 @@ var
                   not NameBindingSure(AId, ADst)) then
           begin
             ACode := 'E2010';
-            AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
+            AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
               'Procedure']);
             Exit(1);
           end;
@@ -50529,7 +50534,7 @@ var
         if Length(LSrc.Params) > 0 then
           Exit;   // E2035, or called with its defaults: not read here
         ACode := 'E2010';
-        AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX), cNoResult]);
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX), cNoResult]);
         Exit(1);
       end;
       // 17.1.1: a routine named for a `reference to` target matches its
@@ -50564,9 +50569,9 @@ var
           Exit;
         ACode := 'E2010';
         if LDst.IsFunc then
-          AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(LA), cNoResult])
+          AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(LA), cNoResult])
         else
-          AMsg := Format(SE2010_IncompatibleTypes, [cNoResult, XTypeText(LA)]);
+          AMsg := Format(SE2010_IncompatibleTypes, [cNoResult, DiagTypeText(LA)]);
         Exit(1);
       end;
       if LDst.IsFunc then
@@ -50578,8 +50583,8 @@ var
         then
         begin
           ACode := 'E2010';
-          AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(LDst.ResultX),
-            XTypeText(LSrc.ResultX)]);
+          AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(LDst.ResultX),
+            DiagTypeText(LSrc.ResultX)]);
           Exit(1);
         end;
       end;
@@ -50633,8 +50638,8 @@ var
         if not XSameType(CanonTypeX(LA), CanonTypeX(LB)) then
         begin
           ACode := 'E2010';
-          AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(LA),
-            XTypeText(LB)]);
+          AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(LA),
+            DiagTypeText(LB)]);
           Exit(1);
         end;
       end;
@@ -50818,14 +50823,14 @@ var
           if (AFam <> 4) or not XValid(AHost) or
              ((LEF = 4) and not XValid(LH)) then
             Exit(0);
-          AFirst := XTypeText(AHost);
+          AFirst := DiagTypeText(AHost);
           if LEF = 2 then
             ABad := 'AnsiChar'
           else if (LEF = 1) and
              (LM.Tree.Nodes[PeelParens(LM.Tree, LV)].Kind = nkIntLit) then
             ABad := 'Integer'
           else
-            ABad := XTypeText(LEX);
+            ABad := DiagTypeText(LEX);
           if (AFirst = '') or (ABad = '') then
             Exit(0);
           Exit(2);
@@ -50884,10 +50889,10 @@ var
             end
             else
             begin
-              if XTypeText(ADstX) = '' then
+              if DiagTypeText(ADstX) = '' then
                 Exit;
               ACode := 'E2010';
-              AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
+              AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
                 'Set']);
             end;
           end;
@@ -51004,8 +51009,8 @@ var
         if not XValid(LSc) or OpenX(LSc) or (XCatOf(LSc) <> tcClass) then
           Exit;
         ACode := 'E2010';
-        AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
-          'class of ' + XTypeText(LSx)]);
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
+          'class of ' + DiagTypeText(LSx)]);
         Exit(True);
       end;
       if XCatOf(LDc) <> tcClassOf then
@@ -51036,7 +51041,7 @@ var
         if (XCatOf(LTc) = tcClass) and (XCatOf(LSc) = tcClass) then
         begin
           if XDescentDistX(LSc, LTc, LDist) = xdNo then
-            LSrcName := 'class of ' + XTypeText(LSx);
+            LSrcName := 'class of ' + DiagTypeText(LSx);
         end
         else if not LTypeOf then
           Exit
@@ -51052,7 +51057,7 @@ var
           if (LKd <> 0) and (LKs <> 0) then
           begin
             if LKd <> LKs then
-              LSrcName := XTypeText(LSx);
+              LSrcName := DiagTypeText(LSx);
           end
           else if (LKd = 0) and (LKs = 0) and
              (XCatOf(LTc) in [tcEnum, tcRecord]) and
@@ -51060,14 +51065,14 @@ var
              (FModels[LTc.UnitId].Symbols[LTc.Sym].Kind = skType) and
              (FModels[LSc.UnitId].Symbols[LSc.Sym].Kind = skType) and
              ((LTc.UnitId <> LSc.UnitId) or (LTc.Sym <> LSc.Sym)) then
-            LSrcName := XTypeText(LSx);
+            LSrcName := DiagTypeText(LSx);
         end;
       end;
       if (LSrcName = '') or (LSrcName = 'class of ') or
          InUntypedWith(AStmt) then
         Exit;
       ACode := 'E2010';
-      AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX), LSrcName]);
+      AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX), LSrcName]);
       Result := True;
     end;
 
@@ -51121,8 +51126,8 @@ var
           Exit;
       end;
       ACode := 'E2010';
-      AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX),
-        XTypeText(ASrcX)]);
+      AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
+        DiagTypeText(ASrcX)]);
       Result := True;
     end;
 
@@ -51203,7 +51208,7 @@ var
           not NameBindingSure(AId, ADst)) then
         Exit;
       ACode := 'E2010';
-      AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX), 'Procedure']);
+      AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX), 'Procedure']);
       Result := True;
     end;
 
@@ -51309,7 +51314,7 @@ var
            not InUntypedWith(AStmt) and not Unreliable(AStmt, ADst, ADstX) then
         begin
           ACode := 'E2010';
-          AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX), 'Set']);
+          AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX), 'Set']);
           Exit(True);
         end;
       end;
@@ -51366,7 +51371,7 @@ var
           .FirstChild = NIL_NODE then
           LSrcName := 'file';
         ACode := 'E2010';
-        AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(ADstX), LSrcName]);
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX), LSrcName]);
         Exit(True);
       end;
       // A side typed as nothing may be a variable or field whose array or
@@ -51458,7 +51463,7 @@ var
       if XValid(LDc) and XValid(LSc) and (LDc.Inst <> NIL_INST) and
          (LSc.Inst <> NIL_INST) and not ColonNamedArg(LDc, 0) and
          not ColonNamedArg(LSc, 0) and
-         (XTypeText(LDstX) = XTypeText(LSrcX)) then
+         (DiagTypeText(LDstX) = DiagTypeText(LSrcX)) then
       begin
         ACode := 'E2008';
         AMsg := SE2008_IncompatibleTypes;
@@ -51473,8 +51478,8 @@ var
         // `array of Byte`); two pointers are E2008 always (8.1.1).
         if (XCatOf(LDstX) = tcArray) and (XCatOf(LSrcX) = tcArray) then
         begin
-          LDstName := XTypeText(LDstX);
-          LSrcName := XTypeText(LSrcX);
+          LDstName := DiagTypeText(LDstX);
+          LSrcName := DiagTypeText(LSrcX);
           if (LDstName <> '') and (LSrcName <> '') and
              (LDstName <> LSrcName) then
           begin
@@ -51489,7 +51494,7 @@ var
       end;
       LSrcName := MsgValueName(ASrc, LSrcX);
       ACode := 'E2010';
-      AMsg := Format(SE2010_IncompatibleTypes, [XTypeText(LDstX), LSrcName]);
+      AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(LDstX), LSrcName]);
       ANote := ConvNoteX(LDstX, LSrcX);
     end;
 
@@ -55106,7 +55111,7 @@ var
         LScope, LOwner: Integer;
       begin
         LX := CanonTypeX(AX);
-        Result := XTypeText(LX);
+        Result := DiagTypeText(LX);
         if not XValid(LX) or (LX.Inst <> NIL_INST) then
           Exit;
         LT := FModels[LX.UnitId];
@@ -55333,7 +55338,7 @@ var
           end;
         tcChar:
           begin
-            LWord := LowerCase(XTypeText(CanonTypeX(LOrdX)));
+            LWord := LowerCase(DiagTypeText(CanonTypeX(LOrdX)));
             if LWord = 'ansichar' then
             begin
               LOrdSize := 1;
@@ -55349,7 +55354,7 @@ var
           end;
         tcBoolean:
           begin
-            LOrdName := XTypeText(CanonTypeX(LOrdX));
+            LOrdName := DiagTypeText(CanonTypeX(LOrdX));
             LWord := LowerCase(LOrdName);
             if (LWord = 'boolean') or (LWord = 'bytebool') then
               LOrdSize := 1
@@ -55540,8 +55545,8 @@ var
                ((LFS.Lo >= LFD.Lo) and (LFS.Hi <= LFD.Hi)) or
                InUntypedWith(AStmt) or Unreliable(AStmt, ASrc, LSX) then
               Exit;
-            LSrcName := XTypeText(CanonTypeX(LSX));
-            LDstName := XTypeText(CanonTypeX(ADstX));
+            LSrcName := DiagTypeText(CanonTypeX(LSX));
+            LDstName := DiagTypeText(CanonTypeX(ADstX));
             if (LSrcName <> '') and (LDstName <> '') then
               StrEmit(ASrc, StrTokAfter(ASrc), 'W1071', Format(
                 SW1071_IntegerCastLoss, [LSrcName, LDstName]));
@@ -56000,7 +56005,7 @@ var
          Unreliable(N, LR, LRX) then
         Exit;
       EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-        [XTypeText(LLX), XTypeText(LRX)]));
+        [DiagTypeText(LLX), DiagTypeText(LRX)]));
     end;
 
     procedure CheckCompare(N: Integer);
@@ -56165,7 +56170,7 @@ var
         EmitAtToken(LM, N, LTok, 'E2008', SE2008_IncompatibleTypes)
       else
         EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(LLX), XTypeText(LRX)]));
+          [DiagTypeText(LLX), DiagTypeText(LRX)]));
     end;
 
     // What a pointer operand takes under an arithmetic or ordering operator
@@ -56340,7 +56345,7 @@ var
       procedure ReportTypes(ATok: Integer; const ALX, ARX: TSemaXType);
       begin
         EmitAtToken(LM, N, ATok, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(ALX), XTypeText(ARX)]));
+          [DiagTypeText(ALX), DiagTypeText(ARX)]));
       end;
 
     var
@@ -56553,13 +56558,13 @@ var
                 GuidLessIntfX(LRc) and
                 (XConvX(LRX, LLX) = TSemaConv.scNone) then
           EmitAtToken(LM, N, LTok, 'E2232', Format(SE2232_NoInterfaceGuid,
-            [XTypeText(LRX)]));
+            [DiagTypeText(LRX)]));
         Exit;
       end;
       if (LRCat = tcClass) and (LLCat = tcClass) and
          (XDescent(LLc, LRc) = xdNo) and (XDescent(LRc, LLc) = xdNo) then
         EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(LLX), XTypeText(LRX)]));
+          [DiagTypeText(LLX), DiagTypeText(LRX)]));
     end;
 
     { The refusals of an operand verdict beyond its type's class, the costly
@@ -56710,14 +56715,14 @@ var
         begin
           if ParConvKindX(LLc) <> cnkShortString then
             EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-              [XTypeText(LLX), ValueText(LR, LRX)]));
+              [DiagTypeText(LLX), ValueText(LR, LRX)]));
           Exit;
         end;
         if (XCatOf(LRc) = tcString) and not IsCharLiteralExpr(LM.Tree, LR) then
         begin
           if ParConvKindX(LRc) <> cnkShortString then
             EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-              [XTypeText(LRX), ValueText(LL, LLX)]));
+              [DiagTypeText(LRX), ValueText(LL, LLX)]));
           Exit;
         end;
       end;
@@ -56986,12 +56991,12 @@ var
               if LRF = 2 then
                 LName := 'AnsiChar'
               else if (LRF = 4) and XValid(LRHost) then
-                LName := XTypeText(LRHost)
+                LName := DiagTypeText(LRHost)
               else
                 LName := '';
-              if (LName <> '') and (XTypeText(LLExact) <> '') then
+              if (LName <> '') and (DiagTypeText(LLExact) <> '') then
                 EmitAt(LM, N, 'E2010', Format(SE2010_IncompatibleTypes,
-                  [XTypeText(LLExact), LName]));
+                  [DiagTypeText(LLExact), LName]));
             end;
           2:
             EmitAt(LM, N, 'E2010', Format(SE2010_IncompatibleTypes,
@@ -57017,10 +57022,10 @@ var
            XSameType(LLHost, LRHost) then
           Exit;
       end;
-      if (XTypeText(LLExact) = '') or (XTypeText(LRExact) = '') then
+      if (DiagTypeText(LLExact) = '') or (DiagTypeText(LRExact) = '') then
         Exit;
       EmitAt(LM, N, 'E2010', Format(SE2010_IncompatibleTypes,
-        [XTypeText(LLExact), XTypeText(LRExact)]));
+        [DiagTypeText(LLExact), DiagTypeText(LRExact)]));
     end;
 
     // The operator checks of a binary operator that are not CheckCompare's.
@@ -57108,8 +57113,8 @@ var
         if IsOneCharLiteralNode(LM.Tree, PeelParens(LM.Tree, LL)) then
           LLName := 'Char'
         else
-          LLName := XTypeText(LLX);
-        LName := XTypeText(LExact);
+          LLName := DiagTypeText(LLX);
+        LName := DiagTypeText(LExact);
         if (LLName = '') or (LName = '') then
           Exit;
         EmitAt(LM, LL, 'E2010', Format(SE2010_IncompatibleTypes,
@@ -57165,11 +57170,11 @@ var
                  (LM.Tree.Nodes[PeelParens(LM.Tree, LV)].Kind = nkIntLit) then
                 LName := 'Integer'
               else
-                LName := XTypeText(LEX);
+                LName := DiagTypeText(LEX);
               if IsOneCharLiteralNode(LM.Tree, PeelParens(LM.Tree, LL)) then
                 LLName := 'Char'
               else
-                LLName := XTypeText(LLX);
+                LLName := DiagTypeText(LLX);
               EmitAt(LM, LE, 'E2010', Format(SE2010_IncompatibleTypes,
                 [LLName, LName]));
               Exit;
@@ -57341,7 +57346,7 @@ var
          InUntypedWith(AAssign) or LM.HasDiagAt(ASrc) then
         Exit;
       EmitAt(LM, ASrc, 'E2010', Format(SE2010_IncompatibleTypes,
-        [FModels[LDx.UnitId].Symbols[LDx.Sym].Name, XTypeText(LSx)]));
+        [FModels[LDx.UnitId].Symbols[LDx.Sym].Name, DiagTypeText(LSx)]));
     end;
 
     procedure CheckOperands(N: Integer);
@@ -57849,7 +57854,7 @@ var
           LOthText := ValueText(LOthN, GetX(LOthN));
         end;
         EmitAtToken(LM, N, LTok, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(GetX(LStrN)), LOthText]));
+          [DiagTypeText(GetX(LStrN)), LOthText]));
       end;
 
     begin
@@ -58680,7 +58685,7 @@ var
       LElemX := InlineArrayElemX(LMid, LSym);
       if not XValid(LElemX) or OpenX(CanonTypeX(LElemX)) then
         Exit;
-      ATxt := 'array of ' + XTypeText(LElemX);
+      ATxt := 'array of ' + DiagTypeText(LElemX);
       Result := True;
     end;
 
@@ -58733,7 +58738,7 @@ var
           if XValid(LX) and not OpenX(CanonTypeX(LX)) and
              not Unreliable(AAssign, ASrc, LX) then
             EmitAt(LM, ASrc, 'E2010', Format(SE2010_IncompatibleTypes,
-              [LDstTxt, XTypeText(LX)]));
+              [LDstTxt, DiagTypeText(LX)]));
         end;
         Exit;
       end;
@@ -58745,7 +58750,7 @@ var
           IsDynArrayTypeX(CanonTypeX(LX))) and
          not Unreliable(AAssign, ADst, LX) then
         EmitAt(LM, ASrc, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(LX), LSrcTxt]));
+          [DiagTypeText(LX), LSrcTxt]));
     end;
 
     // `SetLength(A, ...)` of an open-array parameter A: E2008 (6.2.6).
@@ -59180,7 +59185,7 @@ var
       if AUntyped then
         LElem := 'procedure, untyped pointer or untyped parameter'
       else
-        LElem := XTypeText(AElemX);
+        LElem := DiagTypeText(AElemX);
       EmitAt(LM, AArg, 'E2010', Format(SE2010_IncompatibleTypes, [LElem,
         MsgValueName(AArg, GetX(AArg))]));
     end;
@@ -60199,10 +60204,10 @@ var
           Exit;
       end;
       LName := MsgValueName(LVal, LVX);
-      if (LName = '') or (XTypeText(LExact) = '') then
+      if (LName = '') or (DiagTypeText(LExact) = '') then
         Exit;
       EmitAt(LM, LVal, 'E2010', Format(SE2010_IncompatibleTypes,
-        [XTypeText(LExact), LName]));
+        [DiagTypeText(LExact), LName]));
     end;
 
     procedure CheckIntrinsicArgs(N: Integer);
@@ -60651,7 +60656,7 @@ var
             tcChar:
               begin
                 Result := 2;
-                ATxt := XTypeText(LOx);
+                ATxt := DiagTypeText(LOx);
               end;
             tcBoolean:
               begin
@@ -60995,7 +61000,7 @@ var
                   if not Unreliable(N, LArg, GetX(LArg)) then
                   begin
                     EmitAt(LM, LArg, 'E2010', Format(SE2010_IncompatibleTypes,
-                      ['array of ' + XTypeText(LPX), LTxt]));
+                      ['array of ' + DiagTypeText(LPX), LTxt]));
                     Exit;
                   end;
               end;
@@ -61013,10 +61018,10 @@ var
             begin
               if LByRef then
                 EmitAt(LM, LArg, 'E2033', Format(SE2033_VarParamNotIdentical,
-                  [XTypeText(LPX), LTxt]))
+                  [DiagTypeText(LPX), LTxt]))
               else
                 EmitAt(LM, LArg, 'E2010', Format(SE2010_IncompatibleTypes,
-                  [XTypeText(LPX), LTxt]));
+                  [DiagTypeText(LPX), LTxt]));
               Exit;
             end;
           end;
@@ -61118,11 +61123,11 @@ var
                 nkDeref]) then
               if XValid(LWhyArgX) then
                 EmitAt(LM, LWhyArg, 'E2010', Format(SE2010_IncompatibleTypes,
-                  ['array of ' + XTypeText(LWhyParX), XTypeText(LWhyArgX)]))
+                  ['array of ' + DiagTypeText(LWhyParX), DiagTypeText(LWhyArgX)]))
               // An open array passed on: `array of T` (`PK(A)`).
               else if OpenArrayParamOf(LWhyArg, LTxt) then
                 EmitAt(LM, LWhyArg, 'E2010', Format(SE2010_IncompatibleTypes,
-                  ['array of ' + XTypeText(LWhyParX), LTxt]));
+                  ['array of ' + DiagTypeText(LWhyParX), LTxt]));
           end;
           // An operator's value is OperatorOpenVerdict's, above; what it
           // leaves (a Currency or Comp value) is not judged.
@@ -61247,11 +61252,11 @@ var
                 if LFk > 0 then
                   LTxtP := FileKindText(LFk)
                 else
-                  LTxtP := XTypeText(LPc);
+                  LTxtP := DiagTypeText(LPc);
                 if LAk > 0 then
                   LTxtA := FileKindText(LAk)
                 else
-                  LTxtA := XTypeText(LAc);
+                  LTxtA := DiagTypeText(LAc);
                 EmitAt(LM, LArg, 'E2033', Format(SE2033_VarParamNotIdentical,
                   [LTxtP, LTxtA]));
               end;
@@ -61264,7 +61269,7 @@ var
                not InUntypedWith(N) and not LM.HasDiagAt(LArg) and
                NameBindingSure(AId, PeelParens(LM.Tree, LArg)) then
               EmitAt(LM, LArg, 'E2033', Format(SE2033_VarParamNotIdentical,
-                [XTypeText(LPc), 'Pointer']))
+                [DiagTypeText(LPc), 'Pointer']))
             // Two files of one kind: not judged further.
             // Two instances of one generic: when an argument pair is surely
             // two types (16.1.1; `PV(B)` for `var V: TG<Integer>`, B a
@@ -61276,7 +61281,7 @@ var
                  (XSameInstanceX(LPc, LAc) = xdNo))) and
                not InUntypedWith(N) and not Unreliable(N, LArg, LArgX) then
               EmitAt(LM, LArg, 'E2033', Format(SE2033_VarParamNotIdentical,
-                [XTypeText(LPc), XTypeText(LAc)]));
+                [DiagTypeText(LPc), DiagTypeText(LAc)]));
           end;
           Inc(LPI);
           LArg := LM.Tree.Nodes[LArg].NextSibling;
@@ -61553,7 +61558,7 @@ var
         EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected, ['Char']))
       else
         EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
-          [XTypeText(LX)]));
+          [DiagTypeText(LX)]));
     end;
 
     // CheckInlineIfMeet's row - out of line, its strings cold.
@@ -61570,10 +61575,10 @@ var
     begin
       if LM.Tree.Nodes[PeelParens(LM.Tree, AThen)].Kind = nkSetCtor then
         EmitAtToken(LM, N, StrTokAfter(AElse), 'E2010',
-          Format(SE2010_IncompatibleTypes, ['Set', XTypeText(AArrX)]))
+          Format(SE2010_IncompatibleTypes, ['Set', DiagTypeText(AArrX)]))
       else
         EmitAtToken(LM, N, StrTokAfter(AElse), 'E2010',
-          Format(SE2010_IncompatibleTypes, [XTypeText(AArrX), 'Set']));
+          Format(SE2010_IncompatibleTypes, [DiagTypeText(AArrX), 'Set']));
     end;
 
     { 5.4.1: the branches of an if-expression meet in a common type. Two
@@ -62817,7 +62822,7 @@ var
                 tcVariant]) then
             begin
               EmitAt(LM, AArgs[LI], 'E2010', Format(SE2010_IncompatibleTypes,
-                [LOm.Symbols[LParX.Sym].Name, XTypeText(CanonTypeX(LArgX))]));
+                [LOm.Symbols[LParX.Sym].Name, DiagTypeText(CanonTypeX(LArgX))]));
               Exit;
             end;
             Continue;
@@ -62848,7 +62853,7 @@ var
               LOm.Tree.Nodes[LType].LastToken do
             LText := LText + LOm.Tree.Source.VisibleText(LTok);
           EmitAt(LM, AArgs[LI], 'E2010', Format(SE2010_IncompatibleTypes,
-            [LText, XTypeText(LArgX)]));
+            [LText, DiagTypeText(LArgX)]));
           Exit;
         end;
       end;
@@ -62992,7 +62997,7 @@ var
          InUntypedWith(AAssign) or Unreliable(AAssign, ADst, LDstX) then
         Exit;
       EmitAt(LM, ASrc, 'E2010', Format(SE2010_IncompatibleTypes,
-        [XTypeText(LDstX), 'Set']));
+        [DiagTypeText(LDstX), 'Set']));
     end;
 
     // 6.6.1 (dcc32 37.0, 2026-12-11): a function named alone where a value
@@ -63040,7 +63045,7 @@ var
            OpenX(ADstX) or (XCatOf(ADstX) = tcUnknown) then
           Exit;
         EmitAt(LM, LSrc, 'E2010', Format(SE2010_IncompatibleTypes,
-          [XTypeText(ADstX), 'procedure, untyped pointer or untyped ' +
+          [DiagTypeText(ADstX), 'procedure, untyped pointer or untyped ' +
           'parameter']));
         Exit(True);
       end;
@@ -63983,7 +63988,7 @@ var
       begin
         if not InUntypedWith(N) then
           EmitAt(LM, LInit, 'E2010', Format(SE2010_IncompatibleTypes,
-            [XTypeText(LDstX), 'Set']));
+            [DiagTypeText(LDstX), 'Set']));
         Exit;
       end;
       if LStrWarn then
@@ -64490,7 +64495,7 @@ var
       if not XValid(LX) or InUntypedWith(N) or Unreliable(N, LCore, LX) then
         Exit;
       EmitAt(LM, LCore, 'E2014', Format(SE2014_StatementExpected,
-        [XTypeText(LX)]));
+        [DiagTypeText(LX)]));
     end;
 
     { 18.3.1: the raised expression is a class INSTANCE - a value of another
@@ -64610,8 +64615,8 @@ var
                ((LFS.Lo >= LFD.Lo) and (LFS.Hi <= LFD.Hi)) then
               Exit;
             LLoss := pilSign;
-            LSrcName := XTypeText(CanonTypeX(AElemX));
-            LDstName := XTypeText(CanonTypeX(AVarX));
+            LSrcName := DiagTypeText(CanonTypeX(AElemX));
+            LDstName := DiagTypeText(CanonTypeX(AVarX));
           end;
       else
         Exit;
@@ -64651,7 +64656,7 @@ var
           Boolean;
         begin
           EmitAt(LM, LColl, 'E2431', Format(SE2431_ForInMember,
-            [XTypeText(ACollX), XTypeText(AOwnerX), AMember]));
+            [DiagTypeText(ACollX), DiagTypeText(AOwnerX), AMember]));
           Result := False;
         end;
 
@@ -64738,7 +64743,7 @@ var
          not InUntypedWith(N) and not Unreliable(N, LColl, LCollX) then
       begin
         EmitAt(LM, LColl, 'E2430', Format(SE2430_ForInCollection,
-          [XTypeText(LCollX)]));
+          [DiagTypeText(LCollX)]));
         Exit;
       end;
       if XValid(LCollX) and not InUntypedWith(N) and
@@ -64964,7 +64969,7 @@ var
               LX.Inst := NIL_INST;
               LX := CanonTypeX(LX);
               if XValid(LX) and (XCatOf(LX) = tcClass) then
-                LName := 'class of ' + XTypeText(LX);
+                LName := 'class of ' + DiagTypeText(LX);
             end;
         end;
         if LName = '' then
@@ -65219,7 +65224,7 @@ var
             LParXs[LI][LP] := LParX;
             if LName <> '' then
               LName := LName + ', ';
-            LName := LName + XTypeText(LParX);
+            LName := LName + DiagTypeText(LParX);
             Continue;
           end;
           // A PChar value parameter takes no string constant (19.3.2:
@@ -65248,7 +65253,7 @@ var
           LParXs[LI][LP] := LParX;
           if LName <> '' then
             LName := LName + ', ';
-          LName := LName + XTypeText(LParX);
+          LName := LName + DiagTypeText(LParX);
         end;
         LReqs[LI] := LReq;
         LTots[LI] := LTot;
@@ -66421,7 +66426,7 @@ var
           const AOtherX: TSemaXType);
         begin
           EmitAtToken(LM, N, LM.Tree.Nodes[N].Aux, 'E2010',
-            Format(SE2010_IncompatibleTypes, [XTypeText(AStrX),
+            Format(SE2010_IncompatibleTypes, [DiagTypeText(AStrX),
               ValueText(AOther, AOtherX)]));
         end;
 
@@ -67454,7 +67459,7 @@ var
                 begin
                   ACode := 'E2010';
                   AMsg := Format(SE2010_IncompatibleTypes,
-                    [XTypeText(LTagX), XTypeText(LX)]);
+                    [DiagTypeText(LTagX), DiagTypeText(LX)]);
                   ARecord := True;
                 end
                 else if SymOrdValueX(AMid, ASym, 0, AV) then
@@ -67952,7 +67957,7 @@ var
             1: LLoName := 'Int64';
             2: LLoName := 'Char';
           else
-            LLoName := XTypeText(LXLo);
+            LLoName := DiagTypeText(LXLo);
           end;
           if LLoName = '' then
             Exit;
@@ -69087,7 +69092,7 @@ begin
     begin
       LX := ResolveTypeExprNested(AMid, ANode);
       if XValid(LX) then
-        Result := XTypeText(LX)
+        Result := DiagTypeText(LX)
       else
         Result := LTree.NodeSpanText(ANode);
     end;
@@ -69095,6 +69100,17 @@ begin
 end;
 
 function TPasSemaProject.XTypeText(const AX: TSemaXType): string;
+begin
+  Result := XTypeTextOf(AX, False);
+end;
+
+function TPasSemaProject.DiagTypeText(const AX: TSemaXType): string;
+begin
+  Result := XTypeTextOf(AX, True);
+end;
+
+function TPasSemaProject.XTypeTextOf(const AX: TSemaXType;
+  ADcc: Boolean): string;
 var
   LIdx: Integer;
   LArgs: TArray<TSemaXType>;
@@ -69106,7 +69122,7 @@ begin
   Result := FModels[AX.UnitId].Symbols[AX.Sym].Name;
   // The compiler's WideChar is Char by name (2.2.3; `W := AC` is E2010
   // 'Char' and 'AnsiChar', dcc64 37.0, 2026-12-16).
-  if (AX.Inst = NIL_INST) and
+  if ADcc and (AX.Inst = NIL_INST) and
      (FModels[AX.UnitId].Symbols[AX.Sym].DeclNode = NIL_NODE) and
      SameText(Result, 'WideChar') then
     Exit('Char');
@@ -69143,7 +69159,7 @@ begin
     begin
       LOuter := XPlain(LInst.UnitId, LInst.Sym);
       LOuter.Inst := AX.Inst;
-      Exit(XTypeText(LOuter) + '.' + Result);
+      Exit(XTypeTextOf(LOuter, ADcc) + '.' + Result);
     end;
     LArgs := LInst.Args;
     Result := Result + '<';
@@ -69151,7 +69167,7 @@ begin
     begin
       if LIdx > 0 then
         Result := Result + ',';
-      Result := Result + XTypeText(LArgs[LIdx]);
+      Result := Result + XTypeTextOf(LArgs[LIdx], ADcc);
     end;
     Result := Result + '>';
   end;
