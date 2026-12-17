@@ -134,5 +134,6 @@ g6-b01 | s1731_sibling_locals | B01: a doubled `;` parsed without a diagnostic |
 g6-w5a | s1621_generic_nested_routine | RoutineBody owns `class` at its head | 1 | g6 finding B07 (an inserted word the parser keeps in the routine body)
 g6-w5b | s1621_generic_call_noparens | I3.orphan | 1 | g6 finding B07
 g6-b01 | s1641_class_type_virtual_constructor | B01: a doubled `;` parsed without a diagnostic | 1 | g6 finding B01: a doubled `;` in a statement list, which is valid (every text met on 2026-12-15 is one - dcc64 37.0 compiled the 358 of them past their probe's own rows); between declarations the parser says E2029 as dcc does
+g6-b01 | s1533_overload_walk_helper_position | B01: a doubled `;` parsed without a diagnostic | 2 | g6 finding B01: a doubled `;` in a statement list, which is valid (every text met on 2026-12-15 is one - dcc64 37.0 compiled the 358 of them past their probe's own rows); between declarations the parser says E2029 as dcc does
 g6-w5c | s1721_literal_hint_directive | owns `<asm>` | 2 | g6 finding B07 (a stray `asm` swallows the statements after it)
 g6-w5d | s1721_literal_hint_directive | I5.own: Ident owns 0 token(s) of `<ident> | 2 | g6 finding B07 (a stray `asm` swallows the statements after it)

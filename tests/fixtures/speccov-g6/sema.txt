@@ -862,7 +862,7 @@ begin
   O := C.Create(1, 2);
   O := C.Create('x');
 end.
-=~ P.dpr(10) E2035 Not enough actual parameters
+== P.dpr(10) E2035 Not enough actual parameters
 == P.dpr(11) E2034 Too many actual parameters
 =~ P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
 
@@ -1951,7 +1951,7 @@ begin
   C.M('x');
   C.M(1.5);
 end.
-=~ P.dpr(17) E2250 There is no overloaded version of 'M' that can be called with these arguments
+== P.dpr(17) E2250 There is no overloaded version of 'M' that can be called with these arguments
 
 ### s1533_overload_helper_plain_hides
 @@ P.dpr
@@ -1994,7 +1994,7 @@ begin
   C.M(1.5);
   C.M('x');
 end.
-=~ P.dpr(19) E2250 There is no overloaded version of 'M' that can be called with these arguments
+== P.dpr(19) E2250 There is no overloaded version of 'M' that can be called with these arguments
 
 ### s1533_overload_walk
 @@ P.dpr
@@ -2022,7 +2022,7 @@ begin
   D.M(1);
   D.M(True);
 end.
-=~ P.dpr(21) E2250 There is no overloaded version of 'M' that can be called with these arguments
+== P.dpr(21) E2250 There is no overloaded version of 'M' that can be called with these arguments
 
 ### s1533_typequalified_instance_candidate
 @@ P.dpr
@@ -3740,7 +3740,7 @@ var F: TFoo<TNoDefaultCtor>;
 begin
   TNoDefaultCtor.Create;
 end.
-=~ P.dpr(13) E2035 Not enough actual parameters
+== P.dpr(13) E2035 Not enough actual parameters
 
 ### s1641_method_constraint_explicit
 @@ P.dpr
@@ -5292,7 +5292,7 @@ end.
 == P.dpr(9) E2035 Not enough actual parameters
 == P.dpr(10) E2035 Not enough actual parameters
 == P.dpr(11) E2035 Not enough actual parameters
-=~ P.dpr(12) E2015 Operator not applicable to this operand type
+== P.dpr(12) E2015 Operator not applicable to this operand type
 == P.dpr(13) E2035 Not enough actual parameters
 
 ### s1711_reference_vs_interface
@@ -5706,10 +5706,10 @@ begin
 end;
 begin
 end.
-=~ P.dpr(19) E2014 Statement expected, but expression of type 'TProc0' found
-=? P.dpr(21) E2014 Statement expected, but expression of type 'TProc0' found
-=? P.dpr(23) E2014 Statement expected, but expression of type 'TProc0' found
-=? P.dpr(24) E2014 Statement expected, but expression of type 'TProc0' found
+== P.dpr(19) E2014 Statement expected, but expression of type 'TProc0' found
+== P.dpr(21) E2014 Statement expected, but expression of type 'TProc0' found
+== P.dpr(23) E2014 Statement expected, but expression of type 'TProc0' found
+== P.dpr(24) E2014 Statement expected, but expression of type 'TProc0' found
 
 ### s1731_capture_by_ref_ok
 @@ P.dpr
@@ -6144,3 +6144,45 @@ end.
 =? A.dpr(5) E2029 ';' expected but 'BEGIN' found
 ; dcc's recovery after the 'END' expected of line 4
 
+### s1533_overload_walk_helper_position
+@@ P.dpr
+program P;
+type
+  TA = class
+    procedure M(B: Boolean); overload;
+  end;
+  TAH0 = class helper for TA
+    procedure M(const S: string); overload;
+  end;
+  TB = class(TA)
+  end;
+  TC = class(TB)
+    procedure M(D: Double); overload;
+  end;
+  TX = class
+    procedure N(B: Boolean); overload;
+  end;
+  TY = class(TX)
+  end;
+  TXH = class helper for TX
+    procedure N(const S: string); overload;
+  end;
+  TZ = class(TY)
+    procedure N(D: Double); overload;
+  end;
+  TW = class(TY)
+  end;
+procedure TA.M(B: Boolean); begin end;
+procedure TAH0.M(const S: string); begin end;
+procedure TC.M(D: Double); begin end;
+procedure TX.N(B: Boolean); begin end;
+procedure TXH.N(const S: string); begin end;
+procedure TZ.N(D: Double); begin end;
+var C: TC; Z: TZ; W: TW;
+begin
+  C.M('x');
+  Z.N('x');
+  Z.N(True);
+  W.N('x');
+end.
+== P.dpr(36) E2250 There is no overloaded version of 'N' that can be called with these arguments

@@ -3,38 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-### c2_bool_overload_ambiguous rtl
-@@ M.dpr
-program M;
-procedure P(B: Boolean); overload; begin end;
-procedure P(B: ByteBool); overload; begin end;
-procedure P(B: WordBool); overload; begin end;
-procedure P(B: LongBool); overload; begin end;
-var Bo: Boolean;
-begin
-  P(Bo);
-  P(True);
-end.
-=~ M.dpr(9) E2251 Ambiguous overloaded call to 'P'
-!! M.dpr(8) W1036
-
-### c2_bool_overload_expr_ambiguous rtl
-@@ M.dpr
-program M;
-procedure P(B: Boolean); overload; begin end;
-procedure P(B: ByteBool); overload; begin end;
-procedure P(B: WordBool); overload; begin end;
-procedure P(B: LongBool); overload; begin end;
-var Bo, Bo2: Boolean; I: Integer;
-begin
-  P(Bo and Bo2);
-  P(I > 0);
-end.
-=~ M.dpr(8) E2251 Ambiguous overloaded call to 'P'
-=~ M.dpr(9) E2251 Ambiguous overloaded call to 'P'
-!! M.dpr(8) W1036
-!! M.dpr(9) W1036
-
 ### c2_sub_paren_first rtl
 @@ M.dpr
 program M;
@@ -148,19 +116,6 @@ end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'B'
 =~ M.dpr(2) E2004 Identifier redeclared: 'B'
 
-### c4_rel_method_ref rtl
-@@ M.dpr
-program M;
-var A, B: TProc; Z: Boolean;
-begin
-  Z := A = B;
-  Z := A = nil;
-  Z := Assigned(A);
-end.
-== M.dpr(2) E2003 Undeclared identifier: 'TProc'
-=~ M.dpr(5) E2015 Operator not applicable to this operand type
-=~ M.dpr(6) E2008 Incompatible types
-
 ### c4_str_literal_newline rtl
 @@ M.dpr
 program M;
@@ -172,7 +127,8 @@ end.
 == M.dpr(4) E2052 Unterminated string
 =? M.dpr(5) E2066 Missing operator or semicolon
 ; dcc's recovery after the unterminated string of line 4
-=~ M.dpr(6) E2014 Statement expected, but expression of type 'Char' found
+=? M.dpr(6) E2014 Statement expected, but expression of type 'Char' found
+; dcc's recovery after the unterminated string of line 4 (the quote of line 5 opens another)
 !! M.dpr(5) E2003
 
 ### c4_str_literal_hash_forms rtl
@@ -226,16 +182,6 @@ begin
   ^;
 end.
 =~ M.dpr(4) E2014 Statement expected, but expression of type 'Char' found
-
-### c4_ptr_nil_assigned_proc rtl
-@@ M.dpr
-program M;
-var F: procedure; M: TProc;
-begin
-  if Assigned(F) then ; if Assigned(M) then ;
-end.
-== M.dpr(2) E2004 Identifier redeclared: 'M'
-=~ M.dpr(4) E2008 Incompatible types
 
 ### c4_ptr_cast_proc rtl
 @@ M.dpr
