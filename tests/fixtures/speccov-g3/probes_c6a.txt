@@ -1985,3 +1985,17 @@ type TE = (e1, e2);
 procedure P(A: TE = 1); begin end;
 begin end.
 == c625_default_enum_wrong.dpr(3) E2010 Incompatible types: 'TE' and 'Integer'
+
+### c612_unit_interface_unsatisfied -H- rtl
+@@ c612_unit_interface_unsatisfied.dpr
+program c612_unit_interface_unsatisfied;
+uses U612;
+begin end.
+@@ U612.pas
+unit U612;
+interface
+procedure Q;
+implementation
+end.
+== c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
+== U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'

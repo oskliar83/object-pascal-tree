@@ -739,3 +739,10 @@ begin
 end.
 == c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
 == c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'
+
+### c64_inline_asm -H-
+@@ c64_inline_asm.dpr
+program c64_inline_asm;
+procedure P; inline; asm end;
+begin end.
+== c64_inline_asm.dpr(2) E2426 Inline function must not have asm block

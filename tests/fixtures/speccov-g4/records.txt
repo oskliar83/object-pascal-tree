@@ -6538,3 +6538,13 @@ end.
 == r05e_method_errors.dpr(2) E2167 Abstract methods must be virtual or dynamic
 == r05e_method_errors.dpr(3) E2136 No definition for abstract method 'P' allowed
 == r05e_method_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'TR.P'
+
+### r07k_op_errors
+@@ r07k_op_errors.dpr
+program r07k_op_errors;
+type TV = record class operator Add(A, B: TV): TV; end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Add(A, B: TV): TV; begin end;
+begin
+end.
+== r07k_op_errors.dpr(4) E2004 Identifier redeclared: 'TV.&op_Addition'

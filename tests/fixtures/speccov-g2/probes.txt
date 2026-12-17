@@ -14816,3 +14816,85 @@ begin
   var X := P;
 end.
 == M.dpr(4) H2077 Value assigned to 'X' never used
+
+### c3_inline_for_real rtl
+@@ M.dpr
+program M;
+begin
+  for var D := 1.5 to 3 do ;
+end.
+== M.dpr(3) E2032 For loop control variable must have ordinal type
+
+### c3_inline_init_overload_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(X: Integer); overload; begin end;
+procedure P(X: string); overload; begin end;
+begin
+  var Y := P(1);
+end.
+== M.dpr(5) E2639 Couldn't infer variable type from procedure result
+
+### c3_abs_threadvar rtl
+@@ M.dpr
+program M;
+var A: Integer;
+threadvar T: Integer absolute A;
+begin
+end.
+== M.dpr(3) E2190 Thread local variables cannot be ABSOLUTE
+
+### c3_const_self_ref rtl
+@@ M.dpr
+program M;
+const A = A + 1;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'A'
+
+### c3_const_typed_variant rtl
+@@ M.dpr
+program M;
+const V: Variant = 5;
+begin
+end.
+== M.dpr(2) E2071 This type cannot be initialized
+
+### c3_scope_for_var_const rtl
+@@ M.dpr
+program M;
+const I = 1;
+begin
+  for I := 1 to 3 do ;
+end.
+== M.dpr(4) E1019 For loop control variable must be simple local variable
+
+### c3_unused_var_asm rtl
+@@ M.dpr
+program M;
+procedure P;
+var X: Integer;
+begin
+  asm
+    nop
+  end;
+end;
+begin
+  P;
+end.
+== M.dpr(5) E1025 Unsupported language feature: 'ASM'
+=? M.dpr(5) E2029 ';' expected but 'ASM' found
+; dcc's recovery after its E1025 at the same `asm`
+=? M.dpr(7) E2029 '.' expected but ';' found
+; dcc's recovery after its E1025
+=? M.dpr(8) W1011 Text after final 'END.' - ignored by compiler
+; dcc's recovery after its E1025: the routine's end; at line 7 was read as the program's
+
+### c4_ole_named_arg_before_positional rtl
+@@ M.dpr
+program M;
+var V: Variant;
+begin
+  V.Method(Name := 5, 1);
+end.
+== M.dpr(4) E2166 Unnamed arguments must precede named arguments in OLE Automation call

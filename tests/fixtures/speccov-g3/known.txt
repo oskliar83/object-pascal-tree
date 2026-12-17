@@ -4,68 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### c552_in_pointer -H-
-@@ c552_in_pointer.dpr
-program c552_in_pointer;
-type
-  TE = (ea, eb, ec);
-  TRec = record F: Integer; end;
-  TOb = class
-    FI: Integer;
-    class var CV: Integer;
-    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-    class procedure CRun;
-  end;
-  TDyn = array of Integer;
-var
-  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
-  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
-  O: TOb; P: ^Integer; D: TDyn;
-const KT: Integer = 3;
-threadvar TV: Integer;
-procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-begin
-end;
-class procedure TOb.CRun; begin end;
-procedure PV(var X: Integer); begin end;
-procedure Q;
-begin
-  for var X in P do ;
-end;
-begin end.
-=~ c552_in_pointer.dpr(25) E2430 for-in statement cannot operate on collection type 'Pointer'
-
-### c552_open_array_mixed_real -H-
-@@ c552_open_array_mixed_real.dpr
-program c552_open_array_mixed_real;
-type
-  TE = (ea, eb, ec);
-  TRec = record F: Integer; end;
-  TOb = class
-    FI: Integer;
-    class var CV: Integer;
-    procedure Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-    class procedure CRun;
-  end;
-  TDyn = array of Integer;
-var
-  G: Integer; I: Integer; J: Integer; B: Byte; W: Word; Sh: ShortInt; C: Cardinal; I64: Int64;
-  R: Double; Ch: Char; BO: Boolean; E: TE; S: string; Rec: TRec; A: array[0..3] of Integer;
-  O: TOb; P: ^Integer; D: TDyn;
-const KT: Integer = 3;
-threadvar TV: Integer;
-procedure TOb.Run(N: Integer; var VP: Integer; const CP: Integer; out OP: Integer);
-begin
-end;
-class procedure TOb.CRun; begin end;
-procedure PV(var X: Integer); begin end;
-procedure Q;
-begin
-  for var Y in [1.5, 2] do Writeln(Y);
-end;
-begin end.
-=~ c552_open_array_mixed_real.dpr(25) E2624 Couldn't infer dynamic array element type from different element types
-
 ### c532_enum_subrange_label -H-
 @@ c532_enum_subrange_label.dpr
 program c532_enum_subrange_label;
@@ -104,20 +42,6 @@ begin
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
 
-### c612_unit_interface_unsatisfied -H-
-@@ c612_unit_interface_unsatisfied.dpr
-program c612_unit_interface_unsatisfied;
-uses U612;
-begin end.
-@@ U612.pas
-unit U612;
-interface
-procedure Q;
-implementation
-end.
-=~ c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
-== U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
-
 ### c625_default_trailing_overloaded -H-
 @@ c625_default_trailing_overloaded.dpr
 program c625_default_trailing_overloaded;
@@ -146,13 +70,6 @@ begin
 end.
 =~ c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
 
-### c64_inline_asm -H-
-@@ c64_inline_asm.dpr
-program c64_inline_asm;
-procedure P; inline; asm end;
-begin end.
-=~ c64_inline_asm.dpr(2) E2426 Inline function must not have asm block
-
 ### c67_external_with_body -H-
 @@ c67_external_with_body.dpr
 program c67_external_with_body;
@@ -172,38 +89,3 @@ begin end.
 =~ c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'
 
 
-### c564_l_fin_end -H-
-@@ l_fin_end.dpr
-program l_fin_end;
-uses Ul_fin_end;
-begin end.
-@@ Ul_fin_end.pas
-unit Ul_fin_end;
-interface
-implementation
-var G: Integer;
-label L;
-initialization
-finalization
-  G := 2;
-L:
-end.
-=~ l_fin_end.dpr(2) F2063 Could not compile used unit 'Ul_fin_end.pas'
-== Ul_fin_end.pas(9) E2003 Undeclared identifier: 'L'
-
-### c564_l_fin_goto -H-
-@@ a.dpr
-program a;
-uses Ua;
-begin end.
-@@ Ua.pas
-unit Ua;
-interface
-implementation
-label L;
-initialization
-finalization
-  goto L;
-end.
-=~ a.dpr(2) F2063 Could not compile used unit 'Ua.pas'
-== Ua.pas(7) E2093 Label 'L' is not declared in current procedure

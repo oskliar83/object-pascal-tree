@@ -1520,3 +1520,26 @@ end.
 == p.dpr(8) H2164 Variable 'GP' is declared but never used in 'pg'
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
 == p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'
+
+### f_with_in_finally_exit codes=E2126,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2127,E2097,E2025,E2010,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TProc = reference to procedure;
+  TClassX = class
+    procedure M;
+    function F: Integer;
+  end;
+var G: Integer; GP: TProc;
+procedure P;
+var I: Integer; P: TProc;
+begin
+try G := 1; finally with TObject.Create do Exit; end;
+end;
+begin
+end.
+
+== p.dpr(12) E2126 Cannot BREAK, CONTINUE or EXIT out of a FINALLY clause
+== p.dpr(10) H2164 Variable 'I' is declared but never used in 'P'
+== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TClassX.M'
+== p.dpr(6) E2065 Unsatisfied forward or external declaration: 'TClassX.F'

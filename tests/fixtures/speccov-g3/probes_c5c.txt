@@ -3128,3 +3128,38 @@ end;
 begin end.
 == c532_no_end.dpr(22) E2018 Record, object or class type required
 
+### c564_l_fin_end -H- rtl
+@@ l_fin_end.dpr
+program l_fin_end;
+uses Ul_fin_end;
+begin end.
+@@ Ul_fin_end.pas
+unit Ul_fin_end;
+interface
+implementation
+var G: Integer;
+label L;
+initialization
+finalization
+  G := 2;
+L:
+end.
+== l_fin_end.dpr(2) F2063 Could not compile used unit 'Ul_fin_end.pas'
+== Ul_fin_end.pas(9) E2003 Undeclared identifier: 'L'
+
+### c564_l_fin_goto -H- rtl
+@@ a.dpr
+program a;
+uses Ua;
+begin end.
+@@ Ua.pas
+unit Ua;
+interface
+implementation
+label L;
+initialization
+finalization
+  goto L;
+end.
+== a.dpr(2) F2063 Could not compile used unit 'Ua.pas'
+== Ua.pas(7) E2093 Label 'L' is not declared in current procedure

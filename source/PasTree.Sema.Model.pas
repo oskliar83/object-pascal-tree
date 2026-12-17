@@ -2998,6 +2998,14 @@ begin
      (Tree.Nodes[Tree.Nodes[LDecl].Parent].Kind in [nkInlineVar,
       nkInlineConst]) then
     Exit(Tree.Nodes[Tree.Nodes[LDecl].Parent].LastToken >= AAtToken);
+  // So is a true constant: `const A = A + 1` names an outer A or none (E2003),
+  // while a typed constant's own name is visible in its value (3.3.2; dcc64
+  // 37.0, 2026-12-17).
+  if (Tree.Nodes[LDecl].Parent <> NIL_NODE) and
+     (Tree.Nodes[Tree.Nodes[LDecl].Parent].Kind = nkConstDecl) and
+     (Tree.Nodes[LDecl].NextSibling <> NIL_NODE) and
+     (Tree.Nodes[Tree.Nodes[LDecl].NextSibling].NextSibling = NIL_NODE) then
+    Exit(Tree.Nodes[Tree.Nodes[LDecl].Parent].LastToken >= AAtToken);
   Result := Tree.Nodes[LDecl].FirstToken > AAtToken;
 end;
 

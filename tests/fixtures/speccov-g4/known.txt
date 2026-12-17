@@ -383,16 +383,6 @@ begin
 end.
 =~ r07_ops_40.dpr(32) E2089 Invalid typecast
 
-### r07k_op_errors
-@@ r07k_op_errors.dpr
-program r07k_op_errors;
-type TV = record class operator Add(A, B: TV): TV; end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Add(A, B: TV): TV; begin end;
-begin
-end.
-=~ r07k_op_errors.dpr(4) E2004 Identifier redeclared: 'TV.&op_Addition'
-
 ### r07s_ops_all_14
 @@ r07s_ops_all_14.dpr
 program r07s_ops_all_14;

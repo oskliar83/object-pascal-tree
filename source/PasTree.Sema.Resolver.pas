@@ -6001,7 +6001,8 @@ end;
   inside a routine (the project's StmtRows, with the option on) and silent
   in a main block; anything else
   is E1019 - a designator (`R.F`, `A[0]`, `P^`, `O.FI`), a field (a method's
-  own, a `with` target's), a class var, a typed constant, a var, out or
+  own, a `with` target's), a class var, a constant (typed or true), an
+  enumeration's value, a var, out or
   untyped parameter, an enclosing routine's local, a threadvar, a variable
   declared `absolute`. A unit-qualified name (`Prog.G`) is the global it
   names; ANOTHER unit's variable is the project's to say (CrossType,
@@ -6068,10 +6069,11 @@ begin
     case FModel.Symbols[LSym].Kind of
       skField:
         ;
-      skConst:
-        // A typed constant; a true one is not this check's question.
-        if FModel.Symbols[LSym].TypeNode = NIL_NODE then
-          Exit;
+      skConst, skEnumValue:
+        // A typed constant, a true one and an enumeration's value alike
+        // (`const I = 1; ... for I := 1 to 3`; the value also E2064, dcc64
+        // 37.0, 2026-12-17).
+        ;
       skVar, skParam:
         begin
           LScope := FModel.Symbols[LSym].Scope;
@@ -6985,7 +6987,11 @@ type
     LLoop: Boolean;
   begin
     LHead := FlowHead(AStmt, LKind, LCall);
-    if (LHead = NIL_NODE) or FModel.InUnopenedWithBody(LHead) then
+    // In an unopened with body the lone resolver's binding is a guess; the
+    // project's (FFlowHead) is what its with pass bound - `with
+    // TObject.Create do Exit` in a finally is E2126 (dcc64 37.0, 2026-12-17).
+    if (LHead = NIL_NODE) or
+       (not Assigned(FFlowHead) and FModel.InUnopenedWithBody(LHead)) then
       Exit;
     LFinally := NIL_NODE;
     LLoop := False;
