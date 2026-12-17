@@ -14816,3 +14816,58 @@ begin
   var X := P;
 end.
 == M.dpr(4) H2077 Value assigned to 'X' never used
+
+### c2_bool_overload_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(B: Boolean); overload; begin end;
+procedure P(B: ByteBool); overload; begin end;
+procedure P(B: WordBool); overload; begin end;
+procedure P(B: LongBool); overload; begin end;
+var Bo: Boolean;
+begin
+  P(Bo);
+  P(True);
+end.
+== M.dpr(9) E2251 Ambiguous overloaded call to 'P'
+
+### c2_bool_overload_expr_ambiguous rtl
+@@ M.dpr
+program M;
+procedure P(B: Boolean); overload; begin end;
+procedure P(B: ByteBool); overload; begin end;
+procedure P(B: WordBool); overload; begin end;
+procedure P(B: LongBool); overload; begin end;
+var Bo, Bo2: Boolean; I: Integer;
+begin
+  P(Bo and Bo2);
+  P(I > 0);
+end.
+== M.dpr(8) E2251 Ambiguous overloaded call to 'P'
+== M.dpr(9) E2251 Ambiguous overloaded call to 'P'
+
+### c4_rel_method_ref rtl
+@@ M.dpr
+program M;
+var A, B: TProc; Z: Boolean;
+begin
+  Z := A = B;
+  Z := A = nil;
+  Z := Assigned(A);
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'TProc'
+=? M.dpr(5) E2015 Operator not applicable to this operand type
+; dcc's recovery: A and B are of the undeclared TProc of line 2 (no uses clause)
+=? M.dpr(6) E2008 Incompatible types
+; dcc's recovery: A is of the undeclared TProc of line 2
+
+### c4_ptr_nil_assigned_proc rtl
+@@ M.dpr
+program M;
+var F: procedure; M: TProc;
+begin
+  if Assigned(F) then ; if Assigned(M) then ;
+end.
+== M.dpr(2) E2004 Identifier redeclared: 'M'
+=? M.dpr(4) E2008 Incompatible types
+; dcc's recovery: M of line 2 is redeclared (the program's own name), so Assigned(M) names the program

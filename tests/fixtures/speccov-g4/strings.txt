@@ -4908,3 +4908,45 @@ begin
   Str(D:5:2:1, S);
 end.
 == s24_str_fn_31.dpr(5) E2034 Too many actual parameters
+
+### s17_chararray_23
+@@ s17_chararray_23.dpr
+program s17_chararray_23;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  S := A + 'x';
+end.
+== s17_chararray_23.dpr(6) E2008 Incompatible types
+
+### s17_chararray_36
+@@ s17_chararray_36.dpr
+program s17_chararray_36;
+type TA = array[0..4] of Char; TB = array[1..5] of Char; TAA = array[0..4] of AnsiChar; TD = array of Char;
+  TA6 = array[0..5] of Char; TS = array[0..4] of WideChar;
+var A: TA; B: TB; AA: TAA; D: TD; S: string; AN: AnsiString; A6: TA6; WA: TS; SS: ShortString;
+begin
+  SS := A;
+end.
+== s17_chararray_36.dpr(6) E2008 Incompatible types
+
+### s18_helpers_22
+@@ s18_helpers_22.dpr
+program s18_helpers_22;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Substring;
+end.
+== s18_helpers_22.dpr(5) E2250 There is no overloaded version of 'Substring' that can be called with these arguments
+
+### s18_helpers_28
+@@ s18_helpers_28.dpr
+program s18_helpers_28;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.Format([1]);
+end.
+== s18_helpers_28.dpr(5) E2250 There is no overloaded version of 'Format' that can be called with these arguments

@@ -4723,3 +4723,53 @@ function Sum(const A: array of Integer): Integer; begin Result := 0; end;
 begin
   P(I);
 end.
+
+### a02_multi_16
+@@ a02_multi_16.dpr
+program a02_multi_16;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  A[0] := B[1];
+end.
+== a02_multi_16.dpr(6) E2008 Incompatible types
+
+### a03_dyn_51
+@@ a03_dyn_51.dpr
+program a03_dyn_51;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  B := D = SA;
+end.
+== a03_dyn_51.dpr(5) E2008 Incompatible types
+
+### a03_dyn_89
+@@ a03_dyn_89.dpr
+program a03_dyn_89;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D.Length := 3;
+end.
+== a03_dyn_89.dpr(5) E2018 Record, object or class type required
+=? a03_dyn_89.dpr(5) E2008 Incompatible types
+; dcc's recovery: the assignment's target is the E2018 member of the same line
+
+### a04b_openarray_inside_17
+@@ a04b_openarray_inside_17.dpr
+program a04b_openarray_inside_17;
+procedure P(const A: array of Integer; const S: array of string);
+var I: Integer;
+begin
+end.
+begin
+  I := Length(A) + High(S);
+end;
+== a04b_openarray_inside_17.dpr(5) E2029 ';' expected but '.' found
+== a04b_openarray_inside_17.dpr(7) E2003 Undeclared identifier: 'I'
+== a04b_openarray_inside_17.dpr(7) E2003 Undeclared identifier: 'A'
+=? a04b_openarray_inside_17.dpr(7) E2008 Incompatible types
+; dcc's recovery after the parse error of line 5 and the undeclared I and A of line 7
+== a04b_openarray_inside_17.dpr(8) E2029 '.' expected but ';' found

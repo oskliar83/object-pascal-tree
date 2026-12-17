@@ -24963,3 +24963,17 @@ begin
   Writeln(TA[1]);
 end.
 == p.dpr(9) E2233 Property 'Items' inaccessible here
+
+### c13_array_prop_param_default
+@@ p.dpr
+program prg;
+type
+  TA = class
+    function GetA(I: Integer): Integer;
+    property Items[I: Integer = 0]: Integer read GetA;
+  end;
+function TA.GetA(I: Integer): Integer; begin Result := 0; end;
+
+begin
+end.
+== p.dpr(5) E2008 Incompatible types
