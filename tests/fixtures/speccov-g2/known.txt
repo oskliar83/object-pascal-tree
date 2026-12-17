@@ -76,18 +76,6 @@ begin
 end.
 =~ M.dpr(4) E2001 Ordinal type required
 
-### c2_set_cast rtl
-@@ M.dpr
-program M;
-var S: set of Byte; B: Byte;
-begin
-  S := set of Byte(B);
-  B := Byte(S);
-end.
-=? M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
-== M.dpr(4) E2029 Expression expected but 'SET' found
-=~ M.dpr(5) E2089 Invalid typecast
-
 ### c2_alias_distinct_with_arg rtl
 @@ M.dpr
 program M;
@@ -337,26 +325,6 @@ end.
 =~ M.dpr(6) E2226 Compilation terminated; too many errors
 !! M.dpr(5) E2029
 
-### c4_ptr_cast_set rtl
-@@ M.dpr
-program M;
-var P: Pointer; S: set of Byte;
-begin
-  P := Pointer(S);
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-!! M.dpr(4) H2077
-
-### c4_ptr_cast_pchar_char_array rtl
-@@ M.dpr
-program M;
-var A: array[0..9] of Char; P: PChar; B: array[0..9] of AnsiChar; Q: PAnsiChar;
-begin
-  P := PChar(@A); P := PChar(A); P := A; Q := B; Q := PAnsiChar(B); P := B;
-end.
-=~ M.dpr(4) E2089 Invalid typecast
-!! M.dpr(4) E2010
-
 ### c4_cast_class_to_iface_unsupported rtl
 @@ M.dpr
 program M;
@@ -383,17 +351,6 @@ end.
 == M.dpr(8) E2029 Declaration expected but 'END' found
 =~ M.dpr(8) E2226 Compilation terminated; too many errors
 !! M.dpr(7) E2029
-
-### c4_cast_shadowed_type rtl
-@@ M.dpr
-program M;
-type Integer = string;
-var S: string;
-begin
-  S := Integer(5);
-  S := Integer('a');
-end.
-=~ M.dpr(5) E2089 Invalid typecast
 
 ### c4_nameof_expr rtl
 @@ M.dpr

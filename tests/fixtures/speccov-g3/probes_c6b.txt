@@ -739,3 +739,13 @@ begin
 end.
 == c65_proc_var_conv_mismatch.dpr(9) E2009 Incompatible types: 'Calling conventions differ'
 == c65_proc_var_conv_mismatch.dpr(10) E2009 Incompatible types: 'Calling conventions differ'
+
+### c626_array_of_const_dyn_array -H- rtl
+@@ c626_array_of_const_dyn_array.dpr
+program c626_array_of_const_dyn_array;
+procedure P(const A: array of const); begin end;
+var D: array of Integer;
+begin
+  P(D);
+end.
+== c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'

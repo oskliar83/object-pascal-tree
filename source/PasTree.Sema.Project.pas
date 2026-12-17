@@ -3025,9 +3025,14 @@ type
     { A type's size for a cast check of the cross-type stage, on a worker:
       TypeSizeOf's walk with no field written and no rehydration (a
       demoted model: False), False also where a layout input the walk does
-      not model is in the type - `[Align(N)]`, `Real` - so two sizes
-      compared are dcc's. }
+      not model is in the type - `[Align(N)]` other than a record type's,
+      `Real` - so two sizes compared are dcc's. }
     function CastTypeSize(AMid, ASym: Integer; out ABytes: Int64): Boolean;
+    { What AX is where model AMid writes it at ANode (a type name) when AX is the
+      builtin `Real` named there: 'real48' where REALCOMPATIBILITY is ON
+      at the name, 'double' where not (spec 4.10); '' for anything
+      else - an alias of Real included, whose state is its declaration's. }
+    function RealWrittenAs(const AX: TSemaXType; AMid, ANode: Integer): string;
     { TObject.InstanceSize of a class type on the analyzed platform, by the
       rules OracleClassLayout records (dcc-probed). False for anything not a
       class, and where the walk refuses - a field whose type it cannot lay
@@ -6018,6 +6023,26 @@ end;
   whole number below 2 GB are refused, as HintTypeSize does. A builtin
   needs no text: its table row answers in a demoted model too, so the
   same type gets the same size in a full and a module run. }
+function TPasSemaProject.RealWrittenAs(const AX: TSemaXType; AMid,
+  ANode: Integer): string;
+var
+  AModel: TPasSemaModel;
+begin
+  Result := '';
+  AModel := FModels[AMid];
+  if not XValid(AX) or (AX.Inst <> NIL_INST) or (AModel = nil) or
+     (ANode = NIL_NODE) or
+     not (AModel.Tree.Nodes[ANode].Kind in [nkIdent, nkMember]) or
+     (FModels[AX.UnitId].Symbols[AX.Sym].Kind <> skBuiltinType) or
+     (FModels[AX.UnitId].Symbols[AX.Sym].NameLower <> 'real') then
+    Exit;
+  if (Length(AModel.Tree.Source.RealCompatEvents) > 0) and
+     AModel.Tree.Source.RealCompatAt(AModel.Tree.Nodes[ANode].FirstToken) then
+    Result := 'real48'
+  else
+    Result := 'double';
+end;
+
 function TPasSemaProject.CastTypeSize(AMid, ASym: Integer;
   out ABytes: Int64): Boolean;
 var
@@ -6099,6 +6124,52 @@ begin
     if (ATree.Nodes[LKid].Kind = nkAttrGroup) and
        AttrGroupHasAlign(ATree, LKid) then
       Exit(True);
+    LKid := ATree.Nodes[LKid].NextSibling;
+  end;
+end;
+
+// The N of ADecl's one `[Align(N)]` (a type's nkTypeDecl) when it is written
+// as a plain `Align(<integer literal>)` and N is a power of two up to 64;
+// 0 with no such attribute, -1 when one is there but this reads no N -
+// a qualified name, two of them, an argument that is no literal.
+function DeclAlignValue(const ATree: TPasTree; ADecl: Integer): Integer;
+var
+  LKid, LAttr, LName, LArg, LN: Integer;
+begin
+  Result := 0;
+  if ADecl = NIL_NODE then
+    Exit;
+  LKid := ATree.Nodes[ADecl].FirstChild;
+  while LKid <> NIL_NODE do
+  begin
+    if ATree.Nodes[LKid].Kind = nkAttrGroup then
+    begin
+      LAttr := ATree.Nodes[LKid].FirstChild;
+      while LAttr <> NIL_NODE do
+      begin
+        if ATree.Nodes[LAttr].Kind = nkAttribute then
+        begin
+          LName := ATree.Nodes[LAttr].FirstChild;
+          if (ATree.Nodes[LAttr].Aux = amaAlign) or ((LName <> NIL_NODE) and
+             (ATree.Nodes[LName].Kind = nkMember)) then
+          begin
+            if Result <> 0 then
+              Exit(-1);
+            Result := -1;
+            if ATree.Nodes[LAttr].Aux <> amaAlign then
+              Exit;
+            LArg := ATree.Nodes[LName].NextSibling;
+            if (LArg = NIL_NODE) or (ATree.Nodes[LArg].Kind <> nkIntLit) or
+               (ATree.Nodes[LArg].NextSibling <> NIL_NODE) or
+               not TryStrToInt(ATree.NodeText(LArg), LN) or (LN < 1) or
+               (LN > 64) or ((LN and (LN - 1)) <> 0) then
+              Exit;
+            Result := LN;
+          end;
+        end;
+        LAttr := ATree.Nodes[LAttr].NextSibling;
+      end;
+    end;
     LKid := ATree.Nodes[LKid].NextSibling;
   end;
 end;
@@ -7489,17 +7560,42 @@ var
   LRMid, LRSym, LDot, LLen, LLo, LHi: Integer;
   LName: string;
   LNum, LNum2: Double;
+  LAlignAttr: Integer;
 begin
   ABytes := 0;
   AAlign := 1;
   LM := FModels[AMid];
   if ADepth > 16 then
     Exit(False);
-  // A cast check refuses `[Align(N)]` on the type's declaration or on the
-  // field this is the type of (GOracleCastSize).
+  // A cast check (GOracleCastSize) reads `[Align(N)]` on a type's
+  // declaration where spec 4.10 says what it does: on a record type it
+  // raises the alignment and rounds the size up to N, on an array type it
+  // is ignored. Any other place of it - a field's, an N that is no literal
+  // power of two, a packed record - refuses.
   if GOracleCastSize and
      DeclHasAlignAttr(LM.Tree, LM.Tree.Nodes[ATypeNode].Parent) then
-    Exit(False);
+  begin
+    LAlignAttr := DeclAlignValue(LM.Tree, LM.Tree.Nodes[ATypeNode].Parent);
+    if (LAlignAttr <= 0) or
+       (LM.Tree.Nodes[LM.Tree.Nodes[ATypeNode].Parent].Kind <> nkTypeDecl) or
+       not (LM.Tree.Nodes[ATypeNode].Kind in [nkRecordType, nkArrayType]) or
+       ((LM.Tree.Nodes[ATypeNode].Kind = nkRecordType) and
+        (nfPacked in LM.Tree.Nodes[ATypeNode].Flags)) then
+      Exit(False);
+    if LM.Tree.Nodes[ATypeNode].Kind = nkRecordType then
+    begin
+      if not OracleRecordLayout(AMid, ATypeNode, ADepth + 1, ASubst, 0, 1,
+         ABytes, AAlign) then
+        Exit(False);
+      if LAlignAttr > AAlign then
+        AAlign := LAlignAttr;
+      LLen := Trunc(ABytes);
+      if (Frac(ABytes) <> 0) or not OracleAlignUp(LLen, AAlign) then
+        Exit(False);
+      ABytes := LLen;
+      Exit(True);
+    end;
+  end;
   case LM.Tree.Nodes[ATypeNode].Kind of
     nkIdent: LName := LM.Tree.NodeText(ATypeNode);
     // `System.ShortInt`, `Winapi.Windows.DWORD` - a type name written with
@@ -37565,6 +37661,32 @@ var
       Before(LLine, LCol, LM.Diags[AIdx].Line, LM.Diags[AIdx].Col);
   end;
 
+  // Is the row AIdx at a node inside the value an E2010 row AOuter stands at
+  // (`I := CJ[0]`: the index's E1012 inside the Char value refused)? dcc
+  // reads the inner error first and refuses no value after it, so the E2010
+  // is no row before it (CutCascadeRows drops it; spec appendix C.5).
+  function InnerOfE2010(AIdx, AOuter: Integer): Boolean;
+  var
+    LIn, LOut, LHop: Integer;
+  begin
+    Result := False;
+    if LM.Diags[AOuter].Code <> 'E2010' then
+      Exit;
+    LIn := LM.Diags[AIdx].DeclNode;
+    LOut := LM.Diags[AOuter].DeclNode;
+    if (LIn < 0) or (LIn > High(LM.Tree.Nodes)) or (LOut < 0) or
+       (LOut > High(LM.Tree.Nodes)) or (LIn = LOut) then
+      Exit;
+    for LHop := 1 to 32 do
+    begin
+      LIn := LM.Tree.Nodes[LIn].Parent;
+      if LIn = NIL_NODE then
+        Exit;
+      if LIn = LOut then
+        Exit(True);
+    end;
+  end;
+
   // An E2010 standing at an anonymous method literal: its conversion refused.
   function LiteralRow(AIdx: Integer): Boolean;
   var
@@ -37724,7 +37846,8 @@ begin
         (LHave and (LM.Diags[LIdx].Severity = LM.Diags[LLast].Severity) and
          (LM.Diags[LIdx].FileId = LM.Diags[LLast].FileId) and
          (LM.Diags[LIdx].Line = LM.Diags[LLast].Line) and
-         (Abs(LM.Diags[LIdx].Col - LM.Diags[LLast].Col) <= 10))) then
+         (Abs(LM.Diags[LIdx].Col - LM.Diags[LLast].Col) <= 10) and
+         not InnerOfE2010(LIdx, LLast))) then
     begin
       LDrop[LIdx] := True;
       LAnyDrop := True;
@@ -48697,16 +48820,24 @@ var
       // Real to real: the SAME type only (`TD(D)` of a `TD = type Double`
       // too), whatever the sizes - `Currency(D)`, `Double(Cu)`, `Comp(D)`,
       // `Comp(Cu)` are E2064 - but Extended over Double, the same type on
-      // Win64 and 10 bytes on Win32, goes by the size; and `Real`, which
-      // {$REALCOMPATIBILITY ON} makes Real48 where it is declared, gets no
-      // verdict. dcc64 / dcc32 37.0, 2026-12-02 (spec 4.10).
+      // Win64 and 10 bytes on Win32, goes by the size. `Real` is the type
+      // {$REALCOMPATIBILITY} makes it where the name is written: Real48
+      // where it is ON, Double where not (`Real(R48) := 1.5` E2064 by
+      // default, `Double(R) := 1` E2064 of an R declared under ON); a Real
+      // reached through an alias gets no verdict. dcc64 / dcc32 37.0,
+      // 2026-12-02 (spec 4.10).
       if (FModels[LToC.UnitId].Symbols[LToC.Sym].Kind <> skBuiltinType) or
          (FModels[LFromC.UnitId].Symbols[LFromC.Sym].Kind <> skBuiltinType) then
         Exit;
       LToName := FModels[LToC.UnitId].Symbols[LToC.Sym].NameLower;
       LFromName := FModels[LFromC.UnitId].Symbols[LFromC.Sym].NameLower;
-      if (LToName = LFromName) or (LToName = 'real') or
-         (LFromName = 'real') then
+      if LToName = 'real' then
+        LToName := RealWrittenAs(LTo, AId, LHead);
+      if LFromName = 'real' then
+        LFromName := RealWrittenAs(LFrom, LMid, LTn);
+      if (LToName = '') or (LFromName = '') then
+        Exit;
+      if LToName = LFromName then
         Exit;
       if not (((LToName = 'extended') and (LFromName = 'double')) or
               ((LToName = 'double') and (LFromName = 'extended'))) then
@@ -65987,7 +66118,7 @@ var
       procedure CheckCastKinds(AArg, ATMid, ATSym: Integer);
       type
         TCastKind = (ckNone, ckInt, ckOrd, ckFloat, ckPtr, ckLong, ckShort,
-          ckVariant, ckBlock);
+          ckVariant, ckBlock, ckChars);
       var
         LMid, LSym, LTn: Integer;
         LToD, LFromD, LTo, LFrom: TSemaXType;
@@ -66021,10 +66152,15 @@ var
               else
               begin
                 // An array of characters converts to a string (`string(A)`
-                // of an `array[0..3] of AnsiChar`): no verdict.
+                // of an `array[0..3] of AnsiChar`, ckChars); to anything
+                // else it is a block by its size (`PChar(A)` of 20 bytes is
+                // E2089, of 8 compiles).
                 var LElem := CanonTypeX(ArrayElemX(ACanon));
-                if XValid(LElem) and (XCatOf(LElem) <> tcChar) then
-                  Result := ckBlock;
+                if XValid(LElem) then
+                  if XCatOf(LElem) <> tcChar then
+                    Result := ckBlock
+                  else
+                    Result := ckChars;
               end;
             tcString:
               begin
@@ -66059,12 +66195,34 @@ var
             (FModels[ACanon.UnitId].Symbols[ACanon.Sym].NameLower = 'pointer');
         end;
 
+        // A type's size; `Real` named directly by the size the switch gives
+        // it where it is written (6 or 8 bytes, 4.10).
+        function SizeAt(const AX: TSemaXType; AMid, ANode: Integer;
+          out ABytes: Int64): Boolean;
+        var
+          LReal: string;
+        begin
+          LReal := RealWrittenAs(AX, AMid, ANode);
+          if LReal = 'real48' then
+          begin
+            ABytes := 6;
+            Exit(True);
+          end;
+          if LReal = 'double' then
+          begin
+            ABytes := 8;
+            Exit(True);
+          end;
+          Result := CastSizeMemo(AX.UnitId, AX.Sym, ABytes);
+        end;
+
         function SizesDiffer: Boolean;
         var
           LToSize, LFromSize: Int64;
         begin
-          Result := CastSizeMemo(LToD.UnitId, LToD.Sym, LToSize) and
-            CastSizeMemo(LFromD.UnitId, LFromD.Sym, LFromSize) and
+          Result := SizeAt(LToD, AId, PeelParens(LM.Tree,
+              LM.Tree.Nodes[N].FirstChild), LToSize) and
+            SizeAt(LFromD, LMid, LTn, LFromSize) and
             (LToSize <> LFromSize);
         end;
 
@@ -66093,8 +66251,14 @@ var
            FModels[LMid].Demoted then
           Exit;
         LTn := FModels[LMid].Symbols[LSym].TypeNode;
+        // A named type, or a set, static array or record written in place
+        // (`S: set of Byte`, `A: array[0..9] of Char`): `Byte(S)`,
+        // `PChar(A)` go by size as of a named one (4.10).
         if (LTn = NIL_NODE) or
-           not (FModels[LMid].Tree.Nodes[LTn].Kind in [nkIdent, nkMember]) then
+           not ((FModels[LMid].Tree.Nodes[LTn].Kind in [nkIdent, nkMember,
+             nkSetType, nkRecordType]) or
+            ((FModels[LMid].Tree.Nodes[LTn].Kind = nkArrayType) and
+             (FModels[LMid].Tree.Nodes[LTn].Aux <> 1))) then
           Exit;
         LToD := XPlain(ATMid, ATSym);
         LFromD := DeclTypeX(LMid, LSym);
@@ -66110,10 +66274,22 @@ var
         if (LKTo = ckNone) or (LKFrom = ckNone) or OperatorRecord(LTo) or
            OperatorRecord(LFrom) then
           Exit;
+        // An array of characters to a string converts; to or from anything
+        // else it is a block (`TC20(S)` of a long string by its size).
+        if LKFrom = ckChars then
+        begin
+          if LKTo in [ckLong, ckShort, ckChars] then
+            Exit;
+          LKFrom := ckBlock;
+        end;
+        if LKTo = ckChars then
+          LKTo := ckBlock;
         if (LKFrom = ckOrd) and (LKTo = ckFloat) then
           LBad := True
         else if (LKFrom = ckBlock) or (LKTo = ckBlock) then
-          LBad := (LKTo <> ckVariant) and SizesDiffer
+          // A Variant counts by its size both ways: `Variant(R4)`, `TR8(V)`
+          // are E2089, a block of 24 bytes goes on Win64 (4.10).
+          LBad := SizesDiffer
         else if LKFrom = ckShort then
           LBad := (LKTo in [ckInt, ckOrd, ckFloat]) or
             (XCatOf(LTo) in [tcClass, tcClassOf]) or UntypedPtr(LTo)
@@ -66198,10 +66374,140 @@ var
           EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast);
       end;
 
+      { 4.10: a LITERAL is no value of any size a cast could take bit for
+        bit - an integer or a real literal to a string type (`string(5)`,
+        `TS(5)` of an alias, `ShortString(1.5)`, `SS(5)` of a `string[10]`)
+        is E2089 Invalid typecast, and any literal to a record type
+        (`TR4(5)`, `TR1('a')`, `TR4(-5)`, `TR4(#65)`) unless the record
+        declares an `Implicit` or `Explicit` operator whose parameter takes
+        the literal's kind (`TV(5)` over `Implicit(A: Integer)`, `TD(5)` over
+        `Implicit(A: Double)`, `TW('a')` over `Explicit(const A: string)`;
+        `TV('a')`, `TW(5)` are E2089). A parameter of any other kind - a
+        Variant, a type this cannot read - counts as taking it. dcc64 37.0,
+        2026-12-17. }
+      procedure CheckCastLiteral(AArg, ATMid, ATSym: Integer);
+      type
+        TLitKind = (lkNone, lkInt, lkReal, lkText);
+
+        // Is ANode in a type declaration, up to the statement or the
+        // declaration around it?
+        function InTypeDeclSlot(ANode: Integer): Boolean;
+        var
+          LUp, LHop, LChild, LKid: Integer;
+        begin
+          Result := False;
+          LChild := ANode;
+          LUp := LM.Tree.Nodes[ANode].Parent;
+          for LHop := 1 to 8 do
+          begin
+            if LUp = NIL_NODE then
+              Exit;
+            case LM.Tree.Nodes[LUp].Kind of
+              nkTypeDecl:
+                Exit(True);
+              nkVarDecl, nkConstDecl, nkInlineVar:
+                begin
+                  // The declaration's type, the first child after its
+                  // names (`var S: AnsiString(437)`), not its value.
+                  LKid := LM.Tree.Nodes[LUp].FirstChild;
+                  while (LKid <> NIL_NODE) and
+                        ((nfName in LM.Tree.Nodes[LKid].Flags) or
+                         (LM.Tree.Nodes[LKid].Kind = nkAttrGroup)) do
+                    LKid := LM.Tree.Nodes[LKid].NextSibling;
+                  Exit(LKid = LChild);
+                end;
+              nkRoutine, nkBlock, nkAssign, nkExprStmt:
+                Exit;
+            end;
+            LChild := LUp;
+            LUp := LM.Tree.Nodes[LUp].Parent;
+          end;
+        end;
+
+      var
+        LCore, LScope, LMember, LParam: Integer;
+        LTo, LPx: TSemaXType;
+        LKind: TLitKind;
+        LSyms: TSemaSymList;
+        LParams: TArray<Integer>;
+        LTakes: Boolean;
+      begin
+        LCore := PeelParens(LM.Tree, AArg);
+        if LCore = NIL_NODE then
+          Exit;
+        if (LM.Tree.Nodes[LCore].Kind = nkUnaryOp) and
+           (LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LCore].Aux, '-') or
+            LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LCore].Aux, '+')) then
+          LCore := PeelParens(LM.Tree, LM.Tree.Nodes[LCore].FirstChild);
+        if LCore = NIL_NODE then
+          Exit;
+        case LM.Tree.Nodes[LCore].Kind of
+          nkIntLit: LKind := lkInt;
+          nkRealLit: LKind := lkReal;
+          nkStrLit, nkCaretChar: LKind := lkText;
+        else
+          Exit;
+        end;
+        if (LKind = lkText) and (LCore <> PeelParens(LM.Tree, AArg)) then
+          Exit;   // `-'a'` is another error
+        LTo := CanonTypeX(XPlain(ATMid, ATSym));
+        if not XValid(LTo) or (LTo.Inst <> NIL_INST) or
+           not TypeVerdictSureX(XPlain(ATMid, ATSym)) then
+          Exit;
+        case XCatOf(LTo) of
+          tcString:
+            // `type AnsiString(65001)` declares a code page, no cast: a type
+            // declaration's right side is no expression.
+            if (LKind = lkText) or InTypeDeclSlot(N) then
+              Exit;
+          tcRecord:
+            begin
+              LScope := FModels[LTo.UnitId].Symbols[LTo.Sym].MemberScope;
+              if (LScope = NIL_SCOPE) or OpenX(LTo) then
+                Exit;
+              LSyms := FModels[LTo.UnitId].Scopes[LScope].Symbols;
+              for var LIdx := 0 to LSyms.Count - 1 do
+              begin
+                LMember := LSyms[LIdx];
+                if (FModels[LTo.UnitId].Symbols[LMember].Kind <> skRoutine) or
+                   ((FModels[LTo.UnitId].Symbols[LMember].NameLower <>
+                     'implicit') and
+                    (FModels[LTo.UnitId].Symbols[LMember].NameLower <>
+                     'explicit')) or
+                   (FModels[LTo.UnitId].RoutineHead(LMember) <> rhOperator) then
+                  Continue;
+                LParams := XParamSyms(LTo.UnitId, LMember);
+                if Length(LParams) <> 1 then
+                  Exit;   // not read: no verdict
+                LParam := LParams[0];
+                LPx := CanonTypeX(DeclTypeX(LTo.UnitId, LParam));
+                if not XValid(LPx) then
+                  Exit;
+                if (LPx.UnitId = LTo.UnitId) and (LPx.Sym = LTo.Sym) then
+                  Continue;   // a conversion from the record
+                case LKind of
+                  lkInt: LTakes := XCatOf(LPx) in [tcInteger, tcFloat];
+                  lkReal: LTakes := XCatOf(LPx) = tcFloat;
+                else
+                  LTakes := XCatOf(LPx) in [tcChar, tcString];
+                end;
+                if LTakes or not (XCatOf(LPx) in [tcInteger, tcFloat, tcChar,
+                   tcString, tcBoolean, tcEnum, tcSet, tcRecord, tcClass,
+                   tcClassOf, tcInterface, tcPointer, tcArray]) then
+                  Exit;
+              end;
+            end;
+        else
+          Exit;
+        end;
+        if not InUntypedWith(N) and not LM.HasDiagAt(N) then
+          EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast);
+      end;
+
       // 4.10: a value typecast of a real to an ordinal type is E2089
       // Invalid typecast (`Integer(D)`, `Int64(Cu)` of a Currency, `Byte(1.5)`,
       // `Boolean(D)`, `TE(D)`; dcc64 37.0, local/probe-park/sa4-const P2).
-      // The other kinds by CheckCastKinds.
+      // The other kinds by CheckCastKinds and CheckCastLiteral.
       procedure CheckCast;
       var
         LCallee, LArg, LMid, LSym: Integer;
@@ -66228,7 +66534,11 @@ var
            not Unreliable(N, LArg, LFrom) then
           EmitAt(LM, N, 'E2089', SE2089_InvalidTypecast)
         else
+        begin
           CheckCastKinds(LArg, LMid, LSym);
+          if NameBindingSure(AId, LCallee) then
+            CheckCastLiteral(LArg, LMid, LSym);
+        end;
       end;
 
       // 4.11.2: a Write / Writeln argument of a type it cannot print is
@@ -66827,6 +67137,27 @@ var
           Exit(FModels[AMid].Tree.Nodes[ADef].Aux <> 1);
         end;
         Result := ArrayDefOf(GetX(ABase), NIL_NODE, AMid, ADef);
+        // A typed pointer to a static array is indexed as the array (`P[4]`
+        // is `P^[4]` under {$X+}, 10.1.3) - judged where no POINTERMATH
+        // stands in either unit.
+        if not Result and (LM.Tree.Nodes[ABase].Kind in [nkIdent, nkMember]) then
+        begin
+          var LPx := CanonTypeX(GetX(ABase));
+          if XValid(LPx) and (XCatOf(LPx) = tcPointer) and
+             (Length(LM.Tree.Source.PointerMathEvents) = 0) and
+             not FModels[LPx.UnitId].Demoted and
+             (Length(FModels[LPx.UnitId].Tree.Source.PointerMathEvents) = 0) and
+             LM.Tree.Source.SwitchAt(LM.Tree.Nodes[ABase].FirstToken, optX) then
+          begin
+            LPx := PointeeX(LPx);
+            if XValid(LPx) and (XCatOf(CanonTypeX(LPx)) = tcArray) and
+               not IsDynArrayTypeX(CanonTypeX(LPx)) then
+            begin
+              AMid := AId;
+              Result := ArrayDefOf(LPx, NIL_NODE, AMid, ADef);
+            end;
+          end;
+        end;
       end;
 
       // The range of the index subrange AKid of model AMid. Out of line: the
@@ -66889,6 +67220,32 @@ var
                  not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) then
                 Exit;
               LName := FModels[LMid].Symbols[LSym].NameLower;
+              // `SizeOf` of a variable or a type folds to its size, exact
+              // only (CastTypeSize): `A[SizeOf(A)]` (B.10, 8.1).
+              if LName = 'sizeof' then
+              begin
+                var LSx: TSemaXType;
+                var LBytes: Int64;
+                LArg := PeelParens(LM.Tree, LArg);
+                if (LArg = NIL_NODE) or
+                   not (LM.Tree.Nodes[LArg].Kind in [nkIdent, nkMember]) or
+                   not TargetSym(LArg, LMid, LSym) or
+                   not NameBindingSure(AId, LArg) then
+                  Exit;
+                case FModels[LMid].Symbols[LSym].Kind of
+                  skVar, skField:
+                    LSx := DeclTypeX(LMid, LSym);
+                  skType, skBuiltinType:
+                    LSx := XPlain(LMid, LSym);
+                else
+                  Exit;
+                end;
+                if not XValid(LSx) or (LSx.Inst <> NIL_INST) or
+                   not CastTypeSize(LSx.UnitId, LSx.Sym, LBytes) then
+                  Exit;
+                AV := LBytes;
+                Exit(True);
+              end;
               if ((LName <> 'low') and (LName <> 'high') and
                   (LName <> 'length')) or
                  not ArrayDefAt(LArg, LMid, LDef, LSkip, 0) or

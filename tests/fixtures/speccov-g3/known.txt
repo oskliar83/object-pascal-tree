@@ -136,16 +136,6 @@ begin
 end.
 =~ c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'
 
-### c626_array_of_const_dyn_array -H-
-@@ c626_array_of_const_dyn_array.dpr
-program c626_array_of_const_dyn_array;
-procedure P(const A: array of const); begin end;
-var D: array of Integer;
-begin
-  P(D);
-end.
-=~ c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
-
 ### c64_inline_asm -H-
 @@ c64_inline_asm.dpr
 program c64_inline_asm;

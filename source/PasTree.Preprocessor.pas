@@ -328,6 +328,7 @@ type
     VarPropSetter: Boolean;
     LegacyIfEnd: Boolean;   // {$LEGACYIFEND ON}: each opener takes its own closer
     PointerMath: Boolean;   // {$POINTERMATH ON} (10.1.4), positional
+    RealCompat: Boolean;    // {$REALCOMPATIBILITY ON} (4.10), positional
     // {$METHODINFO ON} (1.3.1): `{$IFOPT M+}` reads it beside the $M letter
     // - M+ is TYPEINFO or METHODINFO, and neither `{$M-}` nor `{$TYPEINFO
     // OFF}` takes this one back (dcc64 37.0, 2026-11-29).
@@ -483,6 +484,10 @@ type
     // pointer math where the state is ON at the operator or was ON at the
     // pointer type's declaration (10.1.4) - read through PointerMathAt.
     PointerMathEvents: TArray<TPasStateEvent>;
+    // {$REALCOMPATIBILITY} state changes, Value 1 / 0, ascending by
+    // VisIndex; empty for nearly every unit (OFF by default). `Real` written
+    // where the state is ON is the 6-byte Real48 (4.10) - RealCompatAt.
+    RealCompatEvents: TArray<TPasStateEvent>;
     // {$HIGHCHARUNICODE} state changes, Value 1 / 0, ascending by VisIndex;
     // empty for nearly every unit (OFF by default). A `#$80`..`#$FF` escape
     // is a WideChar where the state is ON at its own token, an AnsiChar
@@ -575,6 +580,8 @@ type
     function ScopedEnumsAt(AVisIndex: Integer): Boolean;
     // The POINTERMATH state in effect at AVisIndex (False = OFF, the default).
     function PointerMathAt(AVisIndex: Integer): Boolean;
+    // The REALCOMPATIBILITY state in effect at AVisIndex (False = OFF).
+    function RealCompatAt(AVisIndex: Integer): Boolean;
     // The HIGHCHARUNICODE state in effect at AVisIndex (False = OFF, the
     // default): a character escape reads it at its own token.
     function HighCharUnicodeAt(AVisIndex: Integer): Boolean;
@@ -728,7 +735,8 @@ type
       lsReferenceInfo, lsTypeInfo, lsDefinitionInfo, lsStackChecks, lsYD,
       lsAppType, lsImportedData, lsVarStringChecks, lsScopedEnums, lsRtti,
       lsMinEnumSize, lsAlign, lsVarPropSetter, lsLegacyIfEnd, lsPointerMath,
-      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode, lsTextBlock);
+      lsMethodInfo, lsZeroBasedStrings, lsHighCharUnicode, lsTextBlock,
+      lsRealCompat);
   private type
     // One open conditional: whether the code around it is live
     // (ParentActive), whether a branch has been taken (AnyTaken), whether the
@@ -757,6 +765,7 @@ type
     FOpt: TPasOptState;
     FScopedEnumsEvents: TList<TPasStateEvent>;
     FPointerMathEvents: TList<TPasStateEvent>;
+    FRealCompatEvents: TList<TPasStateEvent>;
     // {$HIGHCHARUNICODE}: its state and the journal of its changes.
     FHighChar: Boolean;
     FHighCharEvents: TList<TPasStateEvent>;
@@ -873,6 +882,7 @@ type
     procedure Journal(AEvents: TList<TPasStateEvent>; AValue: Integer);
     procedure SetScopedEnums(AValue: Boolean);
     procedure SetPointerMath(AValue: Boolean);
+    procedure SetRealCompat(AValue: Boolean);
     procedure SetTextBlock(AValue: Integer);
     procedure SetZeroBased(AValue: Boolean);
     procedure SetMinEnumSize(AValue: Integer);
@@ -1129,7 +1139,7 @@ const
     'STACKCHECKS', 'YD', 'APPTYPE', 'IMPORTEDDATA', 'VARSTRINGCHECKS',
     'SCOPEDENUMS', 'RTTI', 'MINENUMSIZE', 'ALIGN', 'VARPROPSETTER',
     'LEGACYIFEND', 'POINTERMATH', 'METHODINFO',
-    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE', 'TEXTBLOCK');
+    'ZEROBASEDSTRINGS', 'HIGHCHARUNICODE', 'TEXTBLOCK', 'REALCOMPATIBILITY');
 
 // The long switch the word AText/ALen names (any case), lsNone for any other
 // - a length test first, so a passthrough word builds no string and compares
@@ -1235,6 +1245,11 @@ end;
 function TPasPreprocessed.PointerMathAt(AVisIndex: Integer): Boolean;
 begin
   Result := StateAt(PointerMathEvents, AVisIndex, 0) <> 0;   // OFF
+end;
+
+function TPasPreprocessed.RealCompatAt(AVisIndex: Integer): Boolean;
+begin
+  Result := StateAt(RealCompatEvents, AVisIndex, 0) <> 0;   // OFF
 end;
 
 function TPasPreprocessed.TextBlockAt(AVisIndex: Integer): Integer;
@@ -1602,6 +1617,7 @@ begin
   FPushSites := TList<TPair<Integer, Integer>>.Create;
   FScopedEnumsEvents := TList<TPasStateEvent>.Create;
   FPointerMathEvents := TList<TPasStateEvent>.Create;
+  FRealCompatEvents := TList<TPasStateEvent>.Create;
   FHighCharEvents := TList<TPasStateEvent>.Create;
   FTextBlockEvents := TList<TPasStateEvent>.Create;
   FZeroBasedEvents := TList<TPasStateEvent>.Create;
@@ -1938,6 +1954,7 @@ begin
   FFileNames.Free;
   FScopedEnumsEvents.Free;
   FPointerMathEvents.Free;
+  FRealCompatEvents.Free;
   FHighCharEvents.Free;
   FTextBlockEvents.Free;
   FZeroBasedEvents.Free;
@@ -2069,6 +2086,7 @@ begin
   FSwitchStack.Clear;
   FScopedEnumsEvents.Clear;
   FPointerMathEvents.Clear;
+  FRealCompatEvents.Clear;
   FHighCharEvents.Clear;
   FTextBlockEvents.Clear;
   FZeroBasedEvents.Clear;
@@ -2150,6 +2168,7 @@ begin
   Result.Diagnostics := FDiags.ToArray;
   Result.ScopedEnumsEvents := FScopedEnumsEvents.ToArray;
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
+  Result.RealCompatEvents := FRealCompatEvents.ToArray;
   if FHighCharEvents.Count > 0 then
     Result.HighCharEvents := FHighCharEvents.ToArray;
   if FTextBlockEvents.Count > 0 then
@@ -2813,6 +2832,7 @@ begin
         FPushSites.Delete(FPushSites.Count - 1);
       SetScopedEnums(LOpt.ScopedEnums);
       SetPointerMath(LOpt.PointerMath);
+      SetRealCompat(LOpt.RealCompat);
       SetTextBlock(LOpt.TextBlock);
       SetZeroBased(LOpt.ZeroBasedStrings);
       SetMinEnumSize(LOpt.MinEnumSize);
@@ -3824,6 +3844,14 @@ begin
       Exit;
     SetPointerMath(LOn);
   end
+  else if AKind = lsRealCompat then
+  begin
+    // Long-form only, positional (4.10): read where `Real` is written -
+    // see RealCompatEvents.
+    if not TryOnOff(AArg, LOn) then
+      Exit;
+    SetRealCompat(LOn);
+  end
   else if AKind = lsHighCharUnicode then
   begin
     // Long-form only, positional (7.3.2): read at each character escape
@@ -4304,6 +4332,14 @@ begin
     Exit;
   FOpt.PointerMath := AValue;
   Journal(FPointerMathEvents, Ord(AValue));
+end;
+
+procedure TPasPreprocessor.SetRealCompat(AValue: Boolean);
+begin
+  if FOpt.RealCompat = AValue then
+    Exit;
+  FOpt.RealCompat := AValue;
+  Journal(FRealCompatEvents, Ord(AValue));
 end;
 
 procedure TPasPreprocessor.SetScopedEnums(AValue: Boolean);

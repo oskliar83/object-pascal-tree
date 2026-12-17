@@ -9201,11 +9201,12 @@ end.
 program M;
 var S: set of 0..7; B: Byte; W: Word; T: set of 0..15; U: set of Byte;
 begin
-  B := Byte(S); S := set of 0..7(B); W := Word(T);
+  B := Byte(S); W := Word(T);
   B := Byte(T);
   W := Word(U);
 end.
-== M.dpr(4) E2029 Expression expected but 'SET' found
+== M.dpr(5) E2089 Invalid typecast
+== M.dpr(6) E2089 Invalid typecast
 
 ### c4_cast_set_set rtl
 @@ M.dpr
@@ -14816,3 +14817,44 @@ begin
   var X := P;
 end.
 == M.dpr(4) H2077 Value assigned to 'X' never used
+
+### c2_set_cast rtl
+@@ M.dpr
+program M;
+var S: set of Byte; B: Byte;
+begin
+  S := set of Byte(B);
+  B := Byte(S);
+end.
+=? M.dpr(4) E2010 Incompatible types: 'Set' and 'Byte'
+== M.dpr(4) E2029 Expression expected but 'SET' found
+== M.dpr(5) E2089 Invalid typecast
+
+### c4_ptr_cast_set rtl
+@@ M.dpr
+program M;
+var P: Pointer; S: set of Byte;
+begin
+  P := Pointer(S);
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_ptr_cast_pchar_char_array rtl
+@@ M.dpr
+program M;
+var A: array[0..9] of Char; P: PChar; B: array[0..9] of AnsiChar; Q: PAnsiChar;
+begin
+  P := PChar(@A); P := PChar(A); P := A; Q := B; Q := PAnsiChar(B); P := B;
+end.
+== M.dpr(4) E2089 Invalid typecast
+
+### c4_cast_shadowed_type rtl
+@@ M.dpr
+program M;
+type Integer = string;
+var S: string;
+begin
+  S := Integer(5);
+  S := Integer('a');
+end.
+== M.dpr(5) E2089 Invalid typecast

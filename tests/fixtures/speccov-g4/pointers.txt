@@ -8291,3 +8291,13 @@ begin
 end.
 == p07_files_149.dpr(3) E2155 Type 'string' needs finalization - not allowed in file type
 == p07_files_149.dpr(5) E2010 Incompatible types: 'string' and 'Text'
+
+### p01_typed_29
+@@ p01_typed_29.dpr
+program p01_typed_29;
+type PI = ^Integer; PR = ^TR; TR = record X: Integer; N: PR; end; PS = ^string; PA = ^TA; TA = array[0..3] of Byte;
+var P: PI; Q: PI; R: PR; S: PS; A: PA; I: Integer; B: Byte; L: Int64; Po: Pointer; D: Double; PD: ^Double;
+begin
+  A[4] := 1;
+end.
+== p01_typed_29.dpr(5) E1012 Constant expression violates subrange bounds

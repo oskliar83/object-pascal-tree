@@ -269,7 +269,8 @@ const
     'implementation'#10 +
     'procedure UseWith;'#10 +
     'var'#10 +
-    '  Buf: array[0..3] of Integer;'#10 +
+    // TVarLike's size: a cast of another size is E2089 (4.10).
+    '  Buf: array[0..0] of Word;'#10 +
     '  LP: PVarLike;'#10 +
     '  LA: PAlias;'#10 +
     'begin'#10 +

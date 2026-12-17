@@ -6221,3 +6221,50 @@ begin
   A16 := TA16(O);
   A16 := TA16(AR);
 end.
+
+### c_align_record_int rtl
+@@ c_align_record_int.dpr
+program c_align_record_int;
+type
+  [Align(16)]
+  TRA = record A: Integer; end;
+  TA4 = array[0..3] of Byte;
+var
+  R: TRA; A4: TA4; I: Integer;
+begin
+  A4 := TA4(R);
+  I := Integer(R);
+  Integer(R) := 1;
+end.
+== c_align_record_int.dpr(9) E2089 Invalid typecast
+== c_align_record_int.dpr(10) E2089 Invalid typecast
+== c_align_record_int.dpr(11) E2089 Invalid typecast
+
+### c_realcompat_block rtl
+@@ c_realcompat_block.dpr
+program c_realcompat_block;
+{$REALCOMPATIBILITY ON}
+type
+  TA6 = array[0..5] of Byte;
+  TA8 = array[0..7] of Byte;
+var
+  R: Real; A6: TA6; A8: TA8;
+begin
+  A6 := TA6(R);
+  A8 := TA8(R);
+end.
+== c_realcompat_block.dpr(10) E2089 Invalid typecast
+
+### c_real_block rtl
+@@ c_real_block.dpr
+program c_real_block;
+type
+  TA6 = array[0..5] of Byte;
+var
+  R: Real; R48: Real48; A6: TA6;
+begin
+  A6 := TA6(R);
+  A6 := TA6(R48);
+  R48 := Real48(A6);
+end.
+== c_real_block.dpr(7) E2089 Invalid typecast

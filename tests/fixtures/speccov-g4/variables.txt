@@ -2509,3 +2509,47 @@ begin
   Write(FI, 1.5);
 end.
 == v_write_typed_mismatch.dpr(20) E2010 Incompatible types: 'Integer' and 'Double'
+
+### v_realcompat_var_cast rtl
+@@ v_realcompat_var_cast.dpr
+program v_realcompat_var_cast;
+{$REALCOMPATIBILITY ON}
+var
+  R: Real; R48: Real48; D: Double;
+begin
+  Real(R48) := 1.5;
+  Real48(R) := 2.5;
+  Double(R) := 1.5;
+  Real(D) := 1.5;
+end.
+== v_realcompat_var_cast.dpr(8) E2064 Left side cannot be assigned to
+== v_realcompat_var_cast.dpr(9) E2064 Left side cannot be assigned to
+
+### v_real_var_cast rtl
+@@ v_real_var_cast.dpr
+program v_real_var_cast;
+var
+  R: Real; R48: Real48; D: Double;
+begin
+  Real(R48) := 1.5;
+  Real48(R) := 2.5;
+  Double(R) := 1.5;
+  Real(D) := 1.5;
+end.
+== v_real_var_cast.dpr(5) E2064 Left side cannot be assigned to
+== v_real_var_cast.dpr(6) E2064 Left side cannot be assigned to
+
+### v_realcompat_position rtl
+@@ v_realcompat_position.dpr
+program v_realcompat_position;
+{$REALCOMPATIBILITY ON}
+var
+  R: Real;
+{$REALCOMPATIBILITY OFF}
+var
+  R2: Real;
+begin
+  Double(R) := 1;
+  Double(R2) := 1;
+end.
+== v_realcompat_position.dpr(9) E2064 Left side cannot be assigned to
