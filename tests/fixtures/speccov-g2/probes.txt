@@ -15050,3 +15050,13 @@ begin
   S := Integer('a');
 end.
 == M.dpr(5) E2089 Invalid typecast
+### w5_cse_set_written rtl
+@@ M.dpr
+program prg;
+type TS = set of Byte;
+procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
+begin
+end.
+== M.dpr(3) W1036 Variable 'B' might not have been initialized
+== M.dpr(3) H2077 Value assigned to 'Z' never used
+; a set variable written in the body keeps its membership test out of the shared parts

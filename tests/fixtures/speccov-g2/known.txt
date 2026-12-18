@@ -113,7 +113,7 @@ program M;
 type A = class B: B; end; B = class end;
 begin
 end.
-=~ M.dpr(2) E2003 Undeclared identifier: 'B'
+== M.dpr(2) E2003 Undeclared identifier: 'B'
 =~ M.dpr(2) E2004 Identifier redeclared: 'B'
 
 ### c4_str_literal_newline rtl
@@ -242,13 +242,26 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 !! M.dpr(4) H2077
 
-### w5_cse_set_written rtl
+### w7_cse_set_stored rtl
 @@ M.dpr
 program prg;
 type TS = set of Byte;
-procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
+procedure Q1; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
+procedure Q2; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; S := [2]; Z := B not in S; end;
+procedure Q3; var B: Byte; S: TS; Z: Boolean; P: ^TS; begin P := @S; P^ := [1]; Z := B in S; Z := B not in S; end;
+procedure Q4; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; Z := B not in S; S := [1]; end;
+procedure Q5; var B: Byte; S: TS; Z: Boolean; begin Include(S, 3); Z := B in S; Z := B not in S; end;
+procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Include(S, 2); Z := B not in S; end;
 begin
 end.
-=~ M.dpr(3) W1036 Variable 'B' might not have been initialized
+== M.dpr(3) W1036 Variable 'B' might not have been initialized
 == M.dpr(3) H2077 Value assigned to 'Z' never used
-; a set variable written in the body keeps its membership test out of the shared parts
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+=~ M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'Z' never used
+== M.dpr(6) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'Z' never used
+== M.dpr(7) W1036 Variable 'B' might not have been initialized
+== M.dpr(7) H2077 Value assigned to 'Z' never used
+== M.dpr(8) H2077 Value assigned to 'Z' never used
+; a store of S before the tests or after them keeps the test shared; one between them, by name, does not

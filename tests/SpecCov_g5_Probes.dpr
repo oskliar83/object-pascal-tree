@@ -251,6 +251,8 @@ begin
       LProj.SwitchStart := PasStartOptState([]);
       LProj.ReportOptions := [roWarnings, roHints];
       LProj.ReportVisibility := True;   // E2361 / E2362 are opt-in
+      // the rows are dcc64's with -NSSystem (a bare `uses SysUtils`)
+      LProj.SetNamespaces(['System']);
       LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.DccErrorCut := GetEnvironmentVariable('G5NOCUT') = '';
       LProj.AnalyzeProject(TPath.Combine(LDir, LProbe.Files[0].Key));

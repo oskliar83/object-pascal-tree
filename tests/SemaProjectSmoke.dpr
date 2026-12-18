@@ -12428,10 +12428,10 @@ end;
   E2026 at the `)` for an open-array constructor `[...]` (`array of T` with
   every element converting, `array of const` any), a variable for a var or
   out parameter, and a type-qualified function, class or static, or class
-  var. A member constant is a constant; a constant for an open array (E2192)
-  or a var parameter (E2197), an element of another type (E2010) and a
-  variable of another type for a var parameter (E2033) are other errors,
-  not judged here. }
+  var. A member constant is a constant; a constant for an open array is
+  E2192 at it (checked here). A constant for a var parameter (E2197), an
+  element of another type (E2010) and a variable of another type for a var
+  parameter (E2033) are other errors, not judged here. }
 procedure TestAttributeArgsNonConst;
 var
   LDir: string;
@@ -12494,8 +12494,11 @@ begin
     Ok('attrnc: E2026 at the ) [' + DiagSites(LM, 'E2026') + ']',
       DiagSites(LM, 'E2026') = '14:15 15:11 16:17 17:11 18:11 19:21 ' +
       '20:15 21:13 22:14 23:19');
+    // The constant for an open array is E2192 at it (spec 6.2.6).
+    Ok('attrnc: E2192 at the constant [' + DiagSites(LM, 'E2192') + ']',
+      DiagSites(LM, 'E2192') = '26:9');
     Ok('attrnc: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
-      Length(LM.Diags) = 10);
+      Length(LM.Diags) = 11);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
