@@ -3307,3 +3307,70 @@ end.
 
 == p.dpr(18) W1074 Unknown custom attribute
 == p.dpr(17) H2164 Variable 'GV' is declared but never used in 'pg'
+
+### r_arg_member_below_outer codes=E2003,E2010,E2026,E2035,E2034,E2250,W1074,E2289 rtl
+@@ p.dpr
+program pg;
+type
+  TagAttribute = class(TCustomAttribute) constructor Create(I: Integer); end;
+constructor TagAttribute.Create(I: Integer); begin end;
+const KO = 7;
+type T1 = class
+    [Tag(KO)] FX: Integer;
+    const KO = 1;
+  end;
+type T3 = class
+    const KA = 2;
+    var
+    [Tag(KA)] FX: Integer;
+    [Tag(KQ)] FY: Integer;
+    const KQ = 1;
+  end;
+type T4 = class
+    [Tag(Ord(High(TE)))] FX: Integer;
+    type TE = (a, b);
+  end;
+type T5 = class
+    procedure M([Tag(KR)] A: Integer);
+    const KR = 1;
+  end;
+procedure T5.M([Tag(KR)] A: Integer); begin end;
+type T6 = record
+    [Tag(KS)] FX: Integer;
+    const KS = 1;
+  end;
+begin
+end.
+
+== p.dpr(14) E2003 Undeclared identifier: 'KQ'
+== p.dpr(18) E2003 Undeclared identifier: 'TE'
+== p.dpr(22) E2003 Undeclared identifier: 'KR'
+== p.dpr(27) E2003 Undeclared identifier: 'KS'
+
+### r_arg_own_const_below codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute)
+    constructor Create(I: Integer); overload;
+    constructor Create; overload;
+  end;
+  TOne = class(TCustomAttribute)
+    constructor Create(const S: string);
+  end;
+  TGA<T> = class(TCustomAttribute) end;
+constructor TagAttribute.Create(I: Integer); begin end;
+constructor TagAttribute.Create; begin end;
+constructor TOne.Create(const S: string); begin end;
+const CK = 1;
+var GV: Integer;
+type T1 = class
+    [Tag(KO)] FX: Integer;
+    const KO = 1;
+  end;
+begin
+end.
+
+== p.dpr(19) E2003 Undeclared identifier: 'KO'

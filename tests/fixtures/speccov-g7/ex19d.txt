@@ -1270,3 +1270,55 @@ end.
 
 == p.dpr(19) E2029 ')' expected but ',' found
 == p.dpr(20) E2014 Statement expected, but expression of type 'Integer' found
+
+### d_two_undeclared codes=E2003,E2572,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS([NoSuch1, NoSuch2])}
+begin
+end.
+
+== p.dpr(3) E2003 Undeclared identifier: 'NoSuch1'
+=? p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
+; dcc's recovery after the E2003: whether it comes depends on the spelling of the undeclared name (METHODS(NoSuch4) alone, METHODS(NoSuchConst) with it, the program otherwise the same; dcc64 37.0, 2026-12-18)
+
+### d_undeclared_const codes=E2003,E2145,E2021,E2029,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS(NoSuchConst)}
+begin
+end.
+
+== p.dpr(3) E2003 Undeclared identifier: 'NoSuchConst'
+=? p.dpr(3) E2572 RTTI visibility set constant expression of type System.TVisibilityClasses expected
+; dcc's recovery after the E2003: whether it comes depends on the spelling of the undeclared name (METHODS(NoSuch4) alone, METHODS(NoSuchConst) with it, the program otherwise the same; dcc64 37.0, 2026-12-18)
+
+### d_names_resolved_at_directive codes=E2003,E2572,E1030,E2004 rtl
+@@ p.dpr
+program pg;
+type TRec = record const K = [vcPublic]; end;
+const KV = [vcPublic, vcPrivate];
+{$RTTI FIELDS(KV)}
+{$RTTI FIELDS(DefaultFieldRttiVisibility)}
+{$RTTI FIELDS(System.DefaultFieldRttiVisibility)}
+{$RTTI FIELDS(TRec.K)}
+{$RTTI FIELDS(KV + [vcProtected])}
+{$RTTI FIELDS([vcPrivate..vcPublic])}
+{$RTTI FIELDS([vcPublic, NoSuch3])}
+{$RTTI EXPLICIT FIELDS([NoSuch8])}
+{$RTTI METHODS(NoSuch4) FIELDS(NoSuch5)}
+{$RTTI FIELDS([vcPublic..NoSuch9])}
+{$RTTI FIELDS(Later)}
+const Later = [vcPublic];
+begin
+end.
+
+== p.dpr(10) E2003 Undeclared identifier: 'NoSuch3'
+== p.dpr(11) E2003 Undeclared identifier: 'NoSuch8'
+== p.dpr(12) E2003 Undeclared identifier: 'NoSuch4'
+== p.dpr(13) E2003 Undeclared identifier: 'NoSuch9'
+== p.dpr(14) E2003 Undeclared identifier: 'Later'
+=? p.dpr(15) E2004 Identifier redeclared: 'Later'
+; dcc's recovery: the undeclared name of line 14 is declared by dcc there, so the constant of line 15 redeclares it

@@ -12494,8 +12494,13 @@ begin
     Ok('attrnc: E2026 at the ) [' + DiagSites(LM, 'E2026') + ']',
       DiagSites(LM, 'E2026') = '14:15 15:11 16:17 17:11 18:11 19:21 ' +
       '20:15 21:13 22:14 23:19');
+    // 19.3.5: a var parameter takes only a plain variable of its type.
+    Ok('attrnc: E2197 for a constant [' + DiagSites(LM, 'E2197') + ']',
+      DiagCountText(LM, 'E2197', 'Constant object') = 3);
+    Ok('attrnc: E2033 for another type [' + DiagSites(LM, 'E2033') + ']',
+      DiagHasText(LM, 'E2033', 'Integer and Byte'));
     Ok('attrnc: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
-      Length(LM.Diags) = 10);
+      Length(LM.Diags) = 14);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then
@@ -18162,6 +18167,8 @@ begin
     '    function _Release: Integer; stdcall;'#10 +
     '  end;'#10 +
     '  TArray<T> = array of T;'#10 +
+    // An $RTTI clause's names are looked up in the program (19.2.1).
+    'const DefaultFieldRttiVisibility = 0;'#10 +
     'implementation'#10 +
     'function TInterfacedObject.QueryInterface(const IID: TGUID; out Obj): HResult; begin Result := 0; end;'#10 +
     'function TInterfacedObject._AddRef: Integer; begin Result := 0; end;'#10 +

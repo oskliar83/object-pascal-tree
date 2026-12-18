@@ -1701,6 +1701,7 @@ type
     procedure CheckConstraints(AId: Integer);
     function ResolveCustomAttributeX(AId: Integer): TSemaXType;
     procedure CheckAttributes(AId: Integer);
+    procedure CheckRttiNames(AId: Integer);
     procedure CheckDeclRules(AId: Integer);
     procedure CheckFlowExitsCross(AId: Integer);
     procedure BuildIntfUsesScc;
@@ -2829,6 +2830,10 @@ type
     function MsgTableOf(AMid, AScope: Integer): PPasMsgTable;
     function IsConstructorSym(AMid, ASym: Integer): Boolean;
     function IsClassCtorDtorSym(AMid, ASym: Integer): Boolean;
+    function ChainSaysOverload(AMid, AHead: Integer): Boolean;
+    function AttrCreateSet(AId: Integer; const AAttrX: TSemaXType;
+      out ACands: TArray<TPasExtRef>): Boolean;
+    function AttrNoArgVerdict(AId: Integer; const AAttrX: TSemaXType): Integer;
     function XParamSyms(AMid, ASym: Integer): TArray<Integer>;
     function PointeeX(const AX: TSemaXType): TSemaXType;
     { The character type a string of type AX indexes and walks to (7.2.1):
@@ -16125,8 +16130,20 @@ var
           LTok := LM.Tree.Nodes[LChain].LastToken + 1;
           if LTok > High(LM.Tree.Source.Visible) then
             Exit;
-          EmitAtToken(LM, AAttr, LTok, 'E2029', Format(SE2029_ListExpected,
-            [DccTokenText(LM, LTok)]));
+          // The constructor is called with no argument before the token is
+          // refused: E2035 / E2250 at it in place of the E2029 (19.3.7;
+          // AttrNoArgVerdict), silence where the set is not read.
+          case AttrNoArgVerdict(AId, LX) of
+            0:
+              EmitAtToken(LM, AAttr, LTok, 'E2029', Format(SE2029_ListExpected,
+                [DccTokenText(LM, LTok)]));
+            1:
+              EmitAtToken(LM, AAttr, LTok, 'E2035',
+                SE2035_NotEnoughActualParams);
+            2:
+              EmitAtToken(LM, AAttr, LTok, 'E2250', Format(SE2250_NoOverload,
+                ['Create']));
+          end;
         end;
     end;
   end;
@@ -16143,6 +16160,8 @@ begin
   // below need it.
   LCustomAttrX := ResolveCustomAttributeX(AId);
   LM := FModels[AId];
+  // The {$RTTI} directive's names, in the same per-module pass.
+  CheckRttiNames(AId);
   for LNode := 0 to High(LM.Tree.Nodes) do
   begin
     LKind := LM.Tree.Nodes[LNode].Kind;
@@ -16332,6 +16351,50 @@ begin
               [FModels[LAttrX.UnitId].Symbols[LAttrX.Sym].Name]));
         end;
     end;
+  end;
+end;
+
+{ 19.2.1: a name in an $RTTI clause's expression (TPasRttiName - the
+  preprocessor records what it cannot judge) is looked up where the directive
+  stands, as `$IF Declared` is (DeclaredQueryFor: the unit's own names
+  declared above it, its imports, System): the first one undeclared is
+  `E2003 Undeclared identifier` at the directive, one per directive
+  (`$RTTI FIELDS([NoSuch1, NoSuch2])` names NoSuch1; dcc64 37.0,
+  2026-12-18). Only where the imports are whole. The E2572 dcc may say beside
+  it is not said: whether it comes depends on the spelling of the name
+  (`METHODS(NoSuch4)` alone, `METHODS(NoSuchConst)` with the E2572, in one
+  program otherwise the same) - a recovery of dcc's, no rule. }
+procedure TPasSemaProject.CheckRttiNames(AId: Integer);
+var
+  LM: TPasSemaModel;
+  LQuery: TPasDeclaredQuery;
+  LPos: TPasCondPos;
+  LDeclared: Boolean;
+  LDoneFile, LDoneStart, LLine, LCol: Integer;
+begin
+  LM := FModels[AId];
+  if (Length(LM.Tree.Source.RttiNames) = 0) or not LM.AllUsesResolved or
+     UsesLeafGuessed(LM) then
+    Exit;
+  LQuery := DeclaredQueryFor(AId, nil, nil);
+  LDoneFile := -1;
+  LDoneStart := -1;
+  for var LName in LM.Tree.Source.RttiNames do
+  begin
+    if (LName.FileId = LDoneFile) and (LName.Start = LDoneStart) then
+      Continue;
+    if (LName.FileId < 0) or (LName.FileId > High(LM.Tree.Source.Files)) then
+      Continue;
+    LPos.FileName := LM.Tree.Source.FileNames[LName.FileId];
+    LPos.Offset := LName.Start;
+    if not LQuery(LName.Name, LPos, LDeclared) or LDeclared then
+      Continue;
+    LDoneFile := LName.FileId;
+    LDoneStart := LName.Start;
+    LM.Tree.Source.Files[LName.FileId].OffsetToLineCol(LName.Start, LLine,
+      LCol);
+    LM.AddDiag(MakeDiag('E2003', Format(SE2003_UndeclaredIdentifier,
+      [LName.Name]), NIL_NODE, LName.FileId, LLine, LCol));
   end;
 end;
 
@@ -41357,6 +41420,148 @@ begin
   Result := FModels[AMid].IsClassCtorDtor(ASym);
 end;
 
+{ Does the routine set headed by AHead let the search go on - which decides
+  whether a further set joins a call's candidates (6.3.1)? A member saying
+  `overload` does, and so does an `override`: overriding is not hiding,
+  and TMemoryStream's two `Write(const Buffer; ...); override;` leave
+  TStream's TBytes overloads callable (local/probe-b33 O1). Read from the
+  stamped flags, so a demoted model answers too. A chain's length says
+  nothing: two overrides need no `overload`. }
+function TPasSemaProject.ChainSaysOverload(AMid, AHead: Integer): Boolean;
+var
+  LCand: Integer;
+begin
+  Result := False;
+  LCand := AHead;
+  while (LCand <> NIL_SYM) and
+        (FModels[AMid].Symbols[LCand].Kind = skRoutine) do
+  begin
+    if FModels[AMid].Symbols[LCand].Flags *
+       [sfOverloadDirective, sfOverrideDirective] <> [] then
+      Exit(True);
+    LCand := FModels[AMid].Symbols[LCand].NextOverload;
+  end;
+end;
+
+{ 19.3.5: the candidates of an attribute class's constructor call, for an
+  attribute in model AId - the nearest level of AAttrX's ancestry declaring
+  a `Create`, the next level's joining while the set says `overload`
+  (ChainSaysOverload) - TObject's parameterless Create joins an overload set.
+  False where the set is not read reliably: a class not whole (generic, its
+  ancestry unknown), a helper's Create in front of the class's own, a
+  candidate that is no constructor or a generic one, more than 16. A class
+  constructor is no candidate. }
+function TPasSemaProject.AttrCreateSet(AId: Integer;
+  const AAttrX: TSemaXType; out ACands: TArray<TPasExtRef>): Boolean;
+var
+  LMid, LSym, LCtx, LScope, LLevelSym, LHead, LCand: Integer;
+  LLevel: TSemaXType;
+  LJoin: Boolean;
+  LFit: TPasExtRef;
+begin
+  Result := False;
+  ACands := nil;
+  if not XValid(AAttrX) or (AAttrX.Inst <> NIL_INST) or
+     (XCatOf(AAttrX) <> tcClass) or UnknownAncestryX(AAttrX) then
+    Exit;
+  // A helper's Create would stand in front of the class's own.
+  if not FindMemberX(AId, AAttrX, 'create', LMid, LSym, LCtx) then
+    Exit;
+  LScope := FModels[LMid].Symbols[LSym].Scope;
+  if (LScope = NIL_SCOPE) or
+     (FModels[LMid].Scopes[LScope].StructSym = NIL_SYM) or
+     XValid(HelperTargetX(LMid, FModels[LMid].Scopes[LScope].StructSym)) then
+    Exit;
+  // The set, nearest level first.
+  LLevel := AAttrX;
+  for var LHop := 1 to 64 do
+  begin
+    LLevelSym := LLevel.Sym;
+    LScope := FModels[LLevel.UnitId].Symbols[LLevelSym].MemberScope;
+    if LScope = NIL_SCOPE then
+      Exit;
+    LHead := FModels[LLevel.UnitId].FindLocalNoHelpers(LScope,
+      SemaKey('create'));
+    while (LHead <> NIL_SYM) and IsClassCtorDtorSym(LLevel.UnitId, LHead) do
+      LHead := FModels[LLevel.UnitId].Symbols[LHead].NextOverload;
+    LJoin := True;
+    if LHead <> NIL_SYM then
+    begin
+      LCand := LHead;
+      while LCand <> NIL_SYM do
+      begin
+        if not IsClassCtorDtorSym(LLevel.UnitId, LCand) then
+        begin
+          if not IsConstructorSym(LLevel.UnitId, LCand) or
+             (GenericParamCount(LLevel.UnitId, LCand) > 0) or
+             (Length(ACands) >= 16) then
+            Exit;
+          LFit.UnitId := LLevel.UnitId;
+          LFit.Sym := LCand;
+          ACands := ACands + [LFit];
+        end;
+        LCand := FModels[LLevel.UnitId].Symbols[LCand].NextOverload;
+      end;
+      LJoin := ChainSaysOverload(LLevel.UnitId, LHead);
+    end;
+    if not LJoin then
+      Break;
+    LLevel := AncestorOfX(LLevel);
+    if not XValid(LLevel) then
+      Break;
+    LLevel := CanonTypeX(LLevel);
+    if not XValid(LLevel) or (LLevel.Inst <> NIL_INST) then
+      Exit;
+  end;
+  Result := ACands <> nil;
+end;
+
+{ 19.3.5, 19.3.7: an attribute class named with no arguments, and another
+  token than `(`, `,` or `]` after its name (`[TA[1]]`, `[TA + 1]`): its
+  constructor is called with none before that token is refused. 0 - the
+  call fits (the token is then E2029); 1 - E2035, one candidate requiring
+  an argument; 2 - E2250, an overload set (TObject's Create among it or
+  not) none of whose candidates takes no argument; -1 not read reliably.
+  dcc64 37.0, 2026-12-18: `[TI1[1]]` against Create(I: Integer) is E2035
+  at the `[`, against an overload set joining TObject's Create E2029. }
+function TPasSemaProject.AttrNoArgVerdict(AId: Integer;
+  const AAttrX: TSemaXType): Integer;
+var
+  LCands: TArray<TPasExtRef>;
+  LReq, LTot, LMid, LSym, LCtx: Integer;
+  LVariadic: Boolean;
+  LX: TSemaXType;
+begin
+  Result := -1;
+  LX := CanonTypeX(AAttrX);
+  if not AttrCreateSet(AId, LX, LCands) then
+  begin
+    // An ancestry declaring no Create at all (a reduced System) has no call
+    // to refuse: the token's E2029.
+    if XValid(LX) and (LX.Inst = NIL_INST) and (XCatOf(LX) = tcClass) and
+       not UnknownAncestryX(LX) and
+       not FindMemberX(AId, LX, 'create', LMid, LSym, LCtx) then
+      Result := 0;
+    Exit;
+  end;
+  for var LI := 0 to High(LCands) do
+  begin
+    if not RoutineArity(LCands[LI].UnitId, LCands[LI].Sym, LReq, LTot,
+       LVariadic) or LVariadic or
+       (sfVarArgs in FModels[LCands[LI].UnitId].Symbols[LCands[LI].Sym].Flags) then
+      Exit(-1);
+    if LReq = 0 then
+      Result := 0;
+  end;
+  if Result = 0 then
+    Exit;
+  if (Length(LCands) = 1) and not (sfOverloadDirective in
+     FModels[LCands[0].UnitId].Symbols[LCands[0].Sym].Flags) then
+    Result := 1
+  else
+    Result := 2;
+end;
+
 // Type category of a cross-model type - the symbol's own TypeCat, computed by
 // each model's Phase-1 typer categorization. tcUnknown for an invalid X.
 function TPasSemaProject.XCatOf(const AX: TSemaXType): TSemaTypeCat;
@@ -44627,28 +44832,6 @@ var
     OpRangeConv(LM.Tree, ACore, LLeaves, AConv);
   end;
 
-  // Does the routine set headed by AHead let the search go on - which decides
-  // whether a further set joins a call's candidates (6.3.1)? A member saying
-  // `overload` does, and so does an `override`: overriding is not hiding,
-  // and TMemoryStream's two `Write(const Buffer; ...); override;` leave
-  // TStream's TBytes overloads callable (local/probe-b33 O1). Read from the
-  // stamped flags, so a demoted model answers too. A chain's length says
-  // nothing: two overrides need no `overload`.
-  function ChainSaysOverload(AMid, AHead: Integer): Boolean;
-  var
-    LCand: Integer;
-  begin
-    Result := False;
-    LCand := AHead;
-    while (LCand <> NIL_SYM) and
-          (FModels[AMid].Symbols[LCand].Kind = skRoutine) do
-    begin
-      if FModels[AMid].Symbols[LCand].Flags *
-         [sfOverloadDirective, sfOverrideDirective] <> [] then
-        Exit(True);
-      LCand := FModels[AMid].Symbols[LCand].NextOverload;
-    end;
-  end;
 
   // The type AOwner (of model AMid) as seen in the frame AFrame - the
   // instance itself when AFrame instantiates AOwner, so AncestorOfX of a
@@ -49001,11 +49184,33 @@ var
     Result := True;
   end;
 
+  // A canonical type whose identity a `var` parameter judges (CheckVarArgs'
+  // E2033, an attribute's `var` argument in CheckAttrArgs, a candidate's
+  // `var` parameter in ReliableOverloadCall): known, no file, no
+  // ShortString, nothing generic about it.
+  function VarIdentJudged(const ACanon: TSemaXType): Boolean;
+  begin
+    Result := XValid(ACanon) and (ACanon.Inst = NIL_INST) and
+      not (XCatOf(ACanon) in [tcUnknown, tcFile]) and
+      not OpenX(ACanon) and not NestedInGenericX(ACanon) and
+      not ((FModels[ACanon.UnitId].Symbols[ACanon.Sym].Kind =
+            skBuiltinType) and
+           (FModels[ACanon.UnitId].Symbols[ACanon.Sym].NameLower =
+            'shortstring'));
+  end;
+
   // The reliable subset both overload diagnostics are asked in: the call
   // ACall's set (head AHMid.AHSym) is the calling unit's own unit-level
   // chain, or a method's whole member set (MemberOverloadSet), of two or
   // more plain routines and every argument a plain typed value - see
   // CheckNoFits. ANames: each candidate as `Name(T1, T2)`.
+  // A `var` / `out` parameter takes only a variable of its own type
+  // (6.2.2): a candidate having one is read when its argument is a
+  // variable named whose type is of another category - that candidate is
+  // surely out, whatever the rest (`UniqueString(I)` for an Integer I over
+  // System's three `var Str` string overloads is E2250; dcc64 37.0,
+  // 2026-12-18). Any other argument there - a variable of the same
+  // category, a value - leaves the call unread.
   function ReliableOverloadCall(ACall, AHMid, AHSym: Integer;
     out ANames: TArray<string>): Boolean;
   var
@@ -49018,6 +49223,30 @@ var
     LOm: TPasSemaModel;
     LCands, LHeads: TArray<TPasExtRef>;
     LRef, LHead: TPasExtRef;
+    LPI: Integer;
+
+    // The ByRef parameter APar of AMid takes the API-th argument surely not.
+    function ByRefRefused(AMid, APar, API: Integer): Boolean;
+    var
+      LA, LVMid, LVSym: Integer;
+      LAX, LPX: TSemaXType;
+    begin
+      Result := False;
+      LA := CallFirstArg(LM.Tree, ACall);
+      for var LK := 1 to API do
+        if LA <> NIL_NODE then
+          LA := LM.Tree.Nodes[LA].NextSibling;
+      if (LA = NIL_NODE) or (LM.Tree.Nodes[LA].Kind <> nkIdent) or
+         not TargetSym(LA, LVMid, LVSym) or
+         not (FModels[LVMid].Symbols[LVSym].Kind in [skVar, skParam]) or
+         not NameBindingSure(AId, LA) then
+        Exit;
+      LAX := CanonTypeX(GetX(LA));
+      LPX := CanonTypeX(DeclTypeX(AMid, APar));
+      Result := VarIdentJudged(LAX) and VarIdentJudged(LPX) and
+        (XCatOf(LAX) <> XCatOf(LPX)) and not Unreliable(ACall, LA, GetX(LA));
+    end;
+
   begin
     Result := False;
     ANames := nil;
@@ -49091,8 +49320,10 @@ var
          LTypeQual and not IsClassMethodDecl(LOm, LCand) then
         Exit;
       LName := '';
+      LPI := -1;
       for LPar in XParamSyms(LMid, LCand) do
       begin
+        Inc(LPI);
         if (LOm.Symbols[LPar].TypeNode = NIL_NODE) or
            (LOm.Tree.Nodes[LOm.Symbols[LPar].TypeNode].Kind = nkArrayType) or
            not XValid(DeclTypeX(LMid, LPar)) or
@@ -49104,7 +49335,8 @@ var
               (LOm.Tree.Nodes[LPDecl].Kind <> nkParam) do
           LPDecl := LOm.Tree.Nodes[LPDecl].Parent;
         if (LPDecl <> NIL_NODE) and
-           (LOm.Tree.Nodes[LPDecl].Flags * [nfVar, nfOut] <> []) then
+           (LOm.Tree.Nodes[LPDecl].Flags * [nfVar, nfOut] <> []) and
+           not ByRefRefused(LMid, LPar, LPI) then
           Exit;
         if LName <> '' then
           LName := LName + ', ';
@@ -62008,19 +62240,6 @@ var
         end;
       end;
 
-      // A type this check judges: known, no file, no ShortString, nothing
-      // generic about it.
-      function Judged(const ACanon: TSemaXType): Boolean;
-      begin
-        Result := XValid(ACanon) and (ACanon.Inst = NIL_INST) and
-          not (XCatOf(ACanon) in [tcUnknown, tcFile]) and
-          not OpenX(ACanon) and not NestedInGenericX(ACanon) and
-          not ((FModels[ACanon.UnitId].Symbols[ACanon.Sym].Kind =
-                skBuiltinType) and
-               (FModels[ACanon.UnitId].Symbols[ACanon.Sym].NameLower =
-                'shortstring'));
-      end;
-
       // The nkParam that declares the parameter APar of model AMid.
       function ParamNode(AMid, APar: Integer): Integer;
       begin
@@ -62703,8 +62922,8 @@ var
             LFk := ParamFileKind(AMid, LPars[LPI], LPc);
             LAk := FileKindOf(LArg);
             if ((LFk > 0) and (LAk > 0) and (LFk <> LAk)) or
-               ((LFk > 0) and (LAk = 0) and Judged(LAc)) or
-               ((LFk = 0) and (LAk > 0) and Judged(LPc)) then
+               ((LFk > 0) and (LAk = 0) and VarIdentJudged(LAc)) or
+               ((LFk = 0) and (LAk > 0) and VarIdentJudged(LPc)) then
             begin
               if not InUntypedWith(N) and not LM.HasDiagAt(LArg) and
                  NameBindingSure(AId, PeelParens(LM.Tree, LArg)) and
@@ -62727,7 +62946,7 @@ var
             // of a type of its own, identical to no parameter's: E2033
             // naming it 'Pointer' (10.1.2, dcc64 37.0, 2026-12-16).
             else if (LFk = 0) and (LAk = 0) and not XValid(LArgX) and
-               Judged(LPc) and InPlacePointerVar(LArg) and
+               VarIdentJudged(LPc) and InPlacePointerVar(LArg) and
                not InUntypedWith(N) and not LM.HasDiagAt(LArg) and
                NameBindingSure(AId, PeelParens(LM.Tree, LArg)) then
               EmitAt(LM, LArg, 'E2033', Format(SE2033_VarParamNotIdentical,
@@ -62736,7 +62955,7 @@ var
             // Two instances of one generic: when an argument pair is surely
             // two types (16.1.1; `PV(B)` for `var V: TG<Integer>`, B a
             // TG<Byte>, is E2033, dcc64 37.0).
-            else if (LFk = 0) and (LAk = 0) and ((Judged(LPc) and Judged(LAc) and not XSameType(LPc, LAc)) or
+            else if (LFk = 0) and (LAk = 0) and ((VarIdentJudged(LPc) and VarIdentJudged(LAc) and not XSameType(LPc, LAc)) or
                 (XValid(LPc) and XValid(LAc) and (LPc.Inst <> NIL_INST) and
                  (LAc.Inst <> NIL_INST) and (LPc.UnitId = LAc.UnitId) and
                  (LPc.Sym = LAc.Sym) and
@@ -67010,15 +67229,17 @@ var
     type
       TAttrParMode = (amPlain, amByRef, amOpen, amOfConst, amLoose, amPChar,
         amVariant);
+      TAttrVarVerdict = (avNone, avVar, avConst, avOther);
     const
       MAX_ARGS = 32;
     var
-      LRef, LArg, LN, LI, LTok, LLevelSym, LScope, LHead, LCand, LCall: Integer;
-      LMid, LSym, LCtx, LPDecl, LReq, LTot, LMaxTot, LFits: Integer;
+      LRef, LArg, LN, LI, LTok, LCand, LCall: Integer;
+      LMid, LPDecl, LReq, LTot, LMaxTot, LFits: Integer;
       LFile, LLine, LCol, LErrLine: Integer;
       LArgs: array[0..MAX_ARGS - 1] of Integer;
       LArgX: array[0..MAX_ARGS - 1] of TSemaXType;
-      LAttrX, LLevel, LParX: TSemaXType;
+      LVarV: array[0..MAX_ARGS - 1] of TAttrVarVerdict;
+      LAttrX, LParX: TSemaXType;
       LCands: TArray<TPasExtRef>;
       LPars: TArray<Integer>;
       LParXs: TArray<TArray<TSemaXType>>;
@@ -67026,7 +67247,7 @@ var
       // A single candidate's parameter modes: amPlain, amByRef (var / out),
       // amOpen (`array of T`, its element type in LParXs), amOfConst.
       LModes: TArray<TAttrParMode>;
-      LVariadic, LOk, LJoin, LSingle, LNonConst: Boolean;
+      LVariadic, LOk, LSingle, LNonConst: Boolean;
       LFit: TPasExtRef;
       LFitIdx: Integer;
       LNames: TArray<string>;
@@ -67078,30 +67299,58 @@ var
         NodeLineCol(LM, AArg, LF, Result, LC);
       end;
 
-      // A var / out parameter's argument dcc certainly takes for no constant
-      // (19.3.2: `[TVar(GV)]` is E2026): a variable named alone, of exactly
-      // the parameter's type. A constant there is dcc's E2197, another type
-      // its E2033 - not judged.
-      function AttrVarArg(AArg: Integer; const AArgX,
-        AParX: TSemaXType): Boolean;
+      // A var / out parameter's argument (19.3.5, dcc64 37.0, 2026-12-18):
+      // a variable named alone takes it - of exactly the parameter's type it
+      // is no constant (avVar, E2026 once the call fits), of another type
+      // E2033 (avOther); anything else is E2197 (avConst) - a literal, a
+      // constant (a typed one too), a routine named alone, an operator, a
+      // cast, a call, an address, a variable in parentheses. avNone: not
+      // judged.
+      function AttrVarVerdict(AArg: Integer; const AArgX,
+        AParX: TSemaXType): TAttrVarVerdict;
       var
-        LCore, LVMid, LVSym, LVScope: Integer;
+        LVMid, LVSym, LVScope: Integer;
         LA, LP: TSemaXType;
       begin
-        Result := False;
-        LCore := PeelParens(LM.Tree, AArg);
-        if (LCore = NIL_NODE) or (LM.Tree.Nodes[LCore].Kind <> nkIdent) or
-           not XValid(AArgX) or not TargetSym(LCore, LVMid, LVSym) or
-           (FModels[LVMid].Symbols[LVSym].Kind <> skVar) then
+        Result := avNone;
+        if (AArg = NIL_NODE) or LM.HasDiagAt(AArg) then
           Exit;
+        case LM.Tree.Nodes[AArg].Kind of
+          nkIntLit, nkRealLit, nkStrLit, nkCaretChar, nkNilLit:
+            Exit(avConst);
+          nkParen, nkBinaryOp, nkUnaryOp, nkCall:
+            if XValid(AArgX) and not Unreliable(AAttr, AArg, AArgX) then
+              Exit(avConst)
+            else
+              Exit;
+          nkIdent:
+            ;
+        else
+          Exit;
+        end;
+        if not TargetSym(AArg, LVMid, LVSym) or
+           not NameBindingSure(AId, AArg) then
+          Exit;
+        case FModels[LVMid].Symbols[LVSym].Kind of
+          skConst, skEnumValue, skRoutine:
+            Exit(avConst);
+          skVar:
+            ;
+        else
+          Exit;
+        end;
         LVScope := FModels[LVMid].Symbols[LVSym].Scope;
-        if (LVScope <> NIL_SCOPE) and
-           (FModels[LVMid].Scopes[LVScope].StructSym <> NIL_SYM) then
+        if not XValid(AArgX) or ((LVScope <> NIL_SCOPE) and
+           (FModels[LVMid].Scopes[LVScope].StructSym <> NIL_SYM)) then
           Exit;
         LA := CanonTypeX(AArgX);
         LP := CanonTypeX(AParX);
-        Result := XValid(LA) and XValid(LP) and (LA.UnitId = LP.UnitId) and
-          (LA.Sym = LP.Sym) and (LA.Inst = LP.Inst);
+        if XValid(LA) and XValid(LP) and (LA.UnitId = LP.UnitId) and
+           (LA.Sym = LP.Sym) and (LA.Inst = LP.Inst) then
+          Result := avVar
+        else if VarIdentJudged(LA) and VarIdentJudged(LP) and
+           not XSameType(LP, LA) and not Unreliable(AAttr, AArg, AArgX) then
+          Result := avOther;
       end;
 
       // An open array parameter's argument dcc certainly takes for no
@@ -67189,57 +67438,8 @@ var
       if not XValid(LCustomAttrX) or
          (XDescent(LAttrX, LCustomAttrX) <> xdYes) then
         Exit;
-      // A helper's Create would stand in front of the class's own.
-      if not FindMemberX(AId, LAttrX, 'create', LMid, LSym, LCtx) then
-        Exit;
-      LScope := FModels[LMid].Symbols[LSym].Scope;
-      if (LScope = NIL_SCOPE) or
-         (FModels[LMid].Scopes[LScope].StructSym = NIL_SYM) or
-         XValid(HelperTargetX(LMid, FModels[LMid].Scopes[LScope].StructSym)) then
-        Exit;
       // The set, nearest level first.
-      LCands := nil;
-      LLevel := LAttrX;
-      for var LHop := 1 to 64 do
-      begin
-        LLevelSym := LLevel.Sym;
-        LScope := FModels[LLevel.UnitId].Symbols[LLevelSym].MemberScope;
-        if LScope = NIL_SCOPE then
-          Exit;
-        LHead := FModels[LLevel.UnitId].FindLocalNoHelpers(LScope,
-          SemaKey('create'));
-        while (LHead <> NIL_SYM) and IsClassCtorDtorSym(LLevel.UnitId, LHead) do
-          LHead := FModels[LLevel.UnitId].Symbols[LHead].NextOverload;
-        LJoin := True;
-        if LHead <> NIL_SYM then
-        begin
-          LCand := LHead;
-          while LCand <> NIL_SYM do
-          begin
-            if not IsClassCtorDtorSym(LLevel.UnitId, LCand) then
-            begin
-              if not IsConstructorSym(LLevel.UnitId, LCand) or
-                 (GenericParamCount(LLevel.UnitId, LCand) > 0) or
-                 (Length(LCands) >= 16) then
-                Exit;
-              LFit.UnitId := LLevel.UnitId;
-              LFit.Sym := LCand;
-              LCands := LCands + [LFit];
-            end;
-            LCand := FModels[LLevel.UnitId].Symbols[LCand].NextOverload;
-          end;
-          LJoin := ChainSaysOverload(LLevel.UnitId, LHead);
-        end;
-        if not LJoin then
-          Break;
-        LLevel := AncestorOfX(LLevel);
-        if not XValid(LLevel) then
-          Break;
-        LLevel := CanonTypeX(LLevel);
-        if not XValid(LLevel) or (LLevel.Inst <> NIL_INST) then
-          Exit;
-      end;
-      if LCands = nil then
+      if not AttrCreateSet(AId, LAttrX, LCands) then
         Exit;
       // The pair before any argument decides: an edit of the set redoes
       // this unit whatever the arguments are now.
@@ -67406,10 +67606,16 @@ var
               if not XValid(LArgX[LI]) then
                 Exit;
             amByRef:
-              if AttrVarArg(LArgs[LI], LArgX[LI], LParXs[0][LI]) then
-                LNonConst := True
-              else
-                Exit;
+              begin
+                LVarV[LI] := AttrVarVerdict(LArgs[LI], LArgX[LI],
+                  LParXs[0][LI]);
+                case LVarV[LI] of
+                  avNone:
+                    Exit;
+                  avVar:
+                    LNonConst := True;
+                end;
+              end;
             amOpen, amOfConst:
               if AttrOpenArg(LArgs[LI], LModes[LI] = amOfConst,
                  LParXs[0][LI]) then
@@ -67453,25 +67659,54 @@ var
               else
                 LModes[LI] := amPlain;
           end;
+        // Every argument is judged, left to right, and a line holds one
+        // error - the first (19.3.5: `[T2('a',` NEWLINE `'b')]` is two
+        // E2010, `[TVar3(GS,` NEWLINE `'a')]` an E2033 and an E2010;
+        // dcc64 37.0, 2026-12-18).
         LErrLine := -1;
         for LI := 0 to Min(LN, LTots[0]) - 1 do
-          if ((LModes[LI] = amPlain) and CheckConv(AAttr, LRef, LArgs[LI],
-              LArgs[LI], LParXs[0][LI], LArgX[LI])) or
-             ((LModes[LI] = amVariant) and VariantArgRow(LArgs[LI])) then
-          begin
-            LErrLine := ArgLine(LArgs[LI]);
-            Break;
-          end
-          // A constant out of the parameter's range, as a call's argument
-          // (19.3.2, 2.6.1: `[TB1(300)]` over `Create(B: Byte)` is E1012,
-          // dcc64 37.0, 2026-12-18).
-          else if (LModes[LI] = amPlain) and
-             AttrArgOutside(LArgs[LI], LParXs[0][LI]) then
-          begin
-            EmitAt(LM, LArgs[LI], 'E1012', SE1012_ConstViolatesBounds);
-            LErrLine := ArgLine(LArgs[LI]);
-            Break;
+        begin
+          if (LErrLine >= 0) and (ArgLine(LArgs[LI]) = LErrLine) then
+            Continue;
+          LOk := False;
+          case LModes[LI] of
+            amPlain:
+              begin
+                LOk := CheckConv(AAttr, LRef, LArgs[LI], LArgs[LI],
+                  LParXs[0][LI], LArgX[LI]);
+                // A constant out of the parameter's range, as a call's
+                // argument (19.3.2, 2.6.1: `[TB1(300)]` over
+                // `Create(B: Byte)` is E1012, dcc64 37.0, 2026-12-18).
+                if not LOk and
+                   AttrArgOutside(LArgs[LI], LParXs[0][LI]) then
+                begin
+                  EmitAt(LM, LArgs[LI], 'E1012',
+                    SE1012_ConstViolatesBounds);
+                  LOk := True;
+                end;
+              end;
+            amVariant:
+              LOk := VariantArgRow(LArgs[LI]);
+            amByRef:
+              case LVarV[LI] of
+                avConst:
+                  begin
+                    EmitAt(LM, LArgs[LI], 'E2197', SE2197_ConstObjectToVar);
+                    LOk := True;
+                  end;
+                avOther:
+                  begin
+                    EmitAt(LM, LArgs[LI], 'E2033', Format(
+                      SE2033_VarParamNotIdentical,
+                      [DiagTypeText(CanonTypeX(LParXs[0][LI])),
+                       DiagTypeText(CanonTypeX(LArgX[LI]))]));
+                    LOk := True;
+                  end;
+              end;
           end;
+          if LOk then
+            LErrLine := ArgLine(LArgs[LI]);
+        end;
         if LN > LTots[0] then
         begin
           if ArgLine(LArgs[LTots[0]]) <> LErrLine then

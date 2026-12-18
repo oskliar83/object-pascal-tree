@@ -143,14 +143,3 @@ begin
   S := S.ToInteger;
 end.
 =~ s18_helpers_36.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
-
-### s24_str_fn_23
-@@ s24_str_fn_23.dpr
-program s24_str_fn_23;
-uses System.SysUtils;
-var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
-begin
-  UniqueString(I);
-end.
-=~ s24_str_fn_23.dpr(5) E2250 There is no overloaded version of 'UniqueString' that can be called with these arguments
-

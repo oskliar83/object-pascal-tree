@@ -4962,6 +4962,37 @@ end.
 =? s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
 ; dcc's recovery after the unterminated string the third quote of line 4 opens
 
+### s24_str_fn_23
+@@ s24_str_fn_23.dpr
+program s24_str_fn_23;
+uses System.SysUtils;
+var S: string; I: Integer; D: Double; SS: string[10]; C: Char; B: Byte;
+begin
+  UniqueString(I);
+end.
+== s24_str_fn_23.dpr(5) E2250 There is no overloaded version of 'UniqueString' that can be called with these arguments
+
+### s24_var_overload_other_category
+@@ s24v.dpr
+program pg;
+procedure P(var S: string); overload; begin end;
+procedure P(var D: Double); overload; begin end;
+procedure Q(var S: string; I: Integer); overload; begin end;
+procedure Q(const S: string); overload; begin end;
+var S: string; I: Integer; D: Double; C: Char;
+begin
+  P(S);
+  P(D);
+  P(I);
+  P(C);
+  Q(S, 1);
+  Q(I, 1);
+  Q('a');
+end.
+== s24v.dpr(10) E2250 There is no overloaded version of 'P' that can be called with these arguments
+== s24v.dpr(11) E2250 There is no overloaded version of 'P' that can be called with these arguments
+== s24v.dpr(13) E2250 There is no overloaded version of 'Q' that can be called with these arguments
+
 ### s19_str_lit_10
 @@ s19_str_lit_10.dpr
 program s19_str_lit_10;

@@ -123,6 +123,17 @@ type
     Unanswered: TArray<TPasUnresolvedSymbol>;
   end;
 
+  // A name an {$RTTI} clause's expression holds that the preprocessor cannot
+  // judge (19.2.1): resolved by the semantic side at the directive, where an
+  // undeclared one is E2003 (TPasSemaProject.CheckRttiNames). Start / Len
+  // are the directive's, as its diagnostics' are.
+  TPasRttiName = record
+    FileId: Integer;
+    Start: Integer;
+    Len: Integer;
+    Name: string;
+  end;
+
   TPasSkippedRegion = record
     Start: Integer;
     EndPos: Integer;
@@ -476,6 +487,9 @@ type
     // was taken. Skipped plus this, merged, is everything dcc ignores.
     DeadDirectives: TArray<TArray<TPasSkippedRegion>>;
     Diagnostics: TArray<TPasPPDiagnostic>;
+    // The names of the {$RTTI} clauses, in source order (TPasRttiName);
+    // empty for nearly every unit.
+    RttiNames: TArray<TPasRttiName>;
     // {$SCOPEDENUMS} state changes, ascending by VisIndex; empty for the
     // overwhelming majority of units (the switch defaults to OFF).
     ScopedEnumsEvents: TArray<TPasStateEvent>;
@@ -823,6 +837,7 @@ type
     FSkipped: TObjectList<TList<TPasSkippedRegion>>;
     FDeadDirectives: TObjectList<TList<TPasSkippedRegion>>;
     FDiags: TList<TPasPPDiagnostic>;
+    FRttiNames: TList<TPasRttiName>;
     FIncludePathStack: TList<string>;
     // Conditional stack - shared across include boundaries (a tolerance,
     // diagnosed: see the unit header), one TCondFrame per open conditional;
@@ -1633,6 +1648,7 @@ begin
   FSkipped := TObjectList<TList<TPasSkippedRegion>>.Create(True);
   FDeadDirectives := TObjectList<TList<TPasSkippedRegion>>.Create(True);
   FDiags := TList<TPasPPDiagnostic>.Create;
+  FRttiNames := TList<TPasRttiName>.Create;
   FIncludePathStack := TList<string>.Create;
   FUnresolvedDeclared := TList<string>.Create;
   FDeclaredAsks := TList<TPasDeclaredAsk>.Create;
@@ -1948,6 +1964,7 @@ begin
   FDeclaredAsks.Free;
   FUnresolvedSymbols.Free;
   FDiags.Free;
+  FRttiNames.Free;
   FDeadDirectives.Free;
   FSkipped.Free;
   FFiles.Free;
@@ -2077,6 +2094,7 @@ begin
   FSkipped.Clear;
   FDeadDirectives.Clear;
   FDiags.Clear;
+  FRttiNames.Clear;
   FIncludePathStack.Clear;
   FUnresolvedDeclared.Clear;
   FDeclaredAsks.Clear;
@@ -2166,6 +2184,8 @@ begin
   // C16).
   Result.Visible := Copy(FVisible, 0, FVisibleCount);
   Result.Diagnostics := FDiags.ToArray;
+  if FRttiNames.Count > 0 then
+    Result.RttiNames := FRttiNames.ToArray;
   Result.ScopedEnumsEvents := FScopedEnumsEvents.ToArray;
   Result.PointerMathEvents := FPointerMathEvents.ToArray;
   Result.RealCompatEvents := FRealCompatEvents.ToArray;
@@ -3983,7 +4003,12 @@ end;
   (vc-prefixed, not one of the four) is E2003 for the first one. Before the
   module header the directive is E2609, and every name in it is E2003 there
   (System is not in scope yet). A name that is not vc-prefixed (a declared
-  constant, `DefaultFieldRttiVisibility`) is the semantic side's, not read. }
+  constant, `DefaultFieldRttiVisibility`, an undeclared one) is the semantic
+  side's: recorded in RttiNames, in order, up to the first row said here -
+  and once one is recorded, a misspelt visibility name after it is recorded
+  too rather than said, since dcc's one E2003 is for the first undeclared
+  name whichever it is (`FIELDS([NoSuch1, NoSuch2])` is NoSuch1's; dcc64
+  37.0, 2026-12-18). }
 procedure TPasPreprocessor.CheckRtti(AFileId: Integer; const AToken: TPasToken;
   const AArg: string);
 const
@@ -3992,7 +4017,7 @@ const
 var
   LPos, LLen, LDepth, LStart, LIdx: Integer;
   LWord, LSeen: string;
-  LBefore, LClause, LReported: Boolean;
+  LBefore, LClause, LReported, LNamed: Boolean;
 
   procedure SkipWs;
   begin
@@ -4012,6 +4037,26 @@ var
   procedure Report(ACode: TPasPPDiagCode; const ADetail: string = '');
   begin
     Diag(ACode, AFileId, AToken.Start, AToken.Len, ADetail);
+  end;
+
+  procedure Note(const AName: string);
+  var
+    LName: TPasRttiName;
+  begin
+    LName.FileId := AFileId;
+    LName.Start := AToken.Start;
+    LName.Len := AToken.Len;
+    LName.Name := AName;
+    FRttiNames.Add(LName);
+    LNamed := True;
+  end;
+
+  function IsOperatorWord(const AUpper: string): Boolean;
+  begin
+    Result := (AUpper = 'NOT') or (AUpper = 'AND') or (AUpper = 'OR') or
+      (AUpper = 'XOR') or (AUpper = 'IN') or (AUpper = 'DIV') or
+      (AUpper = 'MOD') or (AUpper = 'SHL') or (AUpper = 'SHR') or
+      (AUpper = 'IS') or (AUpper = 'AS');
   end;
 
   function IsVis(const AUpper: string): Boolean;
@@ -4040,25 +4085,50 @@ var
             LInSet := True;
             Inc(LP);
           end;
-        '''', '0'..'9', '#', '$':
+        // A literal whole - a string's letters and a number's hex digits
+        // or exponent are no names.
+        '''':
           begin
             LLiteral := True;
             Inc(LP);
+            while (LP <= ATo) and (AArg[LP] <> '''') do
+              Inc(LP);
+            Inc(LP);
+          end;
+        '0'..'9', '#', '$':
+          begin
+            LLiteral := True;
+            Inc(LP);
+            while (LP <= ATo) and
+                  CharInSet(AArg[LP], ['A'..'Z', 'a'..'z', '0'..'9', '_', '$']) do
+              Inc(LP);
           end;
         'A'..'Z', 'a'..'z', '_':
           begin
+            // A dotted name whole (`System.DefaultFieldRttiVisibility`,
+            // `TRec.K`): its segments are no names of their own.
             LS := LP;
+            // A range's `..` ends the name (`vcPrivate..vcPublic`).
             while (LP <= ATo) and
-                  CharInSet(AArg[LP], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
+                  (CharInSet(AArg[LP], ['A'..'Z', 'a'..'z', '0'..'9', '_']) or
+                   (AArg[LP] = '.') and (LP < ATo) and
+                   CharInSet(AArg[LP + 1], ['A'..'Z', 'a'..'z', '_'])) do
               Inc(LP);
             LName := Copy(AArg, LS, LP - LS);
-            if not LReported and (LBefore or (LInSet and
+            if IsOperatorWord(UpperCase(LName)) then
+              // `not`, `and`, `in`...: no name.
+            else if LReported then
+              // One row per directive.
+            else if LBefore or (not LNamed and LInSet and
                SameText(Copy(LName, 1, 2), 'vc') and
-               not IsVis(UpperCase(LName)))) then
+               not IsVis(UpperCase(LName))) then
             begin
               Report(ppRttiUndeclared, LName);
               LReported := True;
-            end;
+            end
+            else if not SameText(Copy(LName, 1, 2), 'vc') or
+               not IsVis(UpperCase(LName)) then
+              Note(LName);
           end;
       else
         Inc(LP);
@@ -4075,6 +4145,7 @@ begin
   LLen := Length(AArg);
   LPos := 1;
   LReported := False;
+  LNamed := False;
   LBefore := (AFileId = 0) and (FVisibleCount = 0);
   if LBefore then
     Report(ppRttiBeforeHeader);
