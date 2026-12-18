@@ -32,23 +32,3 @@ begin
   P(Cardinal(I));
 end.
 =~ c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'
-
-### c67_external_with_body -H-
-@@ c67_external_with_body.dpr
-program c67_external_with_body;
-procedure X; external 'a.dll'; begin end;
-begin end.
-== c67_external_with_body.dpr(2) E2029 '.' expected but ';' found
-!! c67_external_with_body.dpr(3) E2018
-!! c67_external_with_body.dpr(5) E2029
-; dcc stops at an `end` with no `.` after it; PasTree reads on for the editor (SkipStrayEnd)
-
-### c67_external_dependency -H-
-@@ c67_external_dependency.dpr
-program c67_external_dependency;
-procedure X; external 'a.dll' dependency 'b.dll';
-begin end.
-=~ c67_external_dependency.dpr(2) E2029 Declaration expected but string constant found
-=~ c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'
-
-

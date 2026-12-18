@@ -8500,6 +8500,27 @@ var
       Result := 255;
   end;
 
+  // A variable, field or parameter of this unit named bare whose type is
+  // written in place as a set, an array, a file, a record, a pointer or a
+  // short string: none is ordinal.
+  function InPlaceNotOrdinal(ANode: Integer): Boolean;
+  var
+    LN, LSym, LType: Integer;
+  begin
+    Result := False;
+    LN := PeelParens(T, ANode);
+    if (LN = NIL_NODE) or (Kind(LN) <> nkIdent) or (LN > High(M.RefMap)) or
+       (M.RefMap[LN] = NIL_SYM) then
+      Exit;
+    LSym := M.RefMap[LN];
+    if not (M.Symbols[LSym].Kind in [skVar, skField, skParam]) then
+      Exit;
+    LType := M.Symbols[LSym].TypeNode;
+    Result := (LType <> NIL_NODE) and (LType <= High(T.Nodes)) and
+      (Kind(LType) in [nkSetType, nkArrayType, nkFileType, nkRecordType,
+        nkPointerType, nkStringType]);
+  end;
+
 begin
   LCond := NIL_NODE;
   case Kind(AStmt) of
@@ -8526,6 +8547,12 @@ begin
           // A true constant of this unit that is a string of no or several
           // characters, whatever the name is typed here (`const KS = 'ab';
           // case KS of`, 5.3.2).
+          Diag('E2001', SE2001_OrdinalTypeRequired, LCond)
+        else if (LCond <> NIL_NODE) and
+                (CatOf(M.ExprType[LCond]) = tcUnknown) and
+                InPlaceNotOrdinal(LCond) then
+          // A variable whose type is written in place has no category here
+          // (`var S: set of Byte; case S of`, 5.3.2; dcc64 37.0, 2026-12-18).
           Diag('E2001', SE2001_OrdinalTypeRequired, LCond);
         Exit;
       end;

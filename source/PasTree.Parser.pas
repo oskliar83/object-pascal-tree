@@ -135,6 +135,10 @@ type
     // routine, so neither the missing `begin` nor the `;` after it is said.
     FRoutineDecls: Integer;
     FBodyLost: Boolean;
+    // An anonymous method's declaration part being read, and whether a token
+    // that starts no declaration was met there (SkipAnonDecls).
+    FAnonDecls: Boolean;
+    FAnonSkipped: Boolean;
     // The index in FDiags of that one error (-1: none was said there).
     FLostDiag: Integer;
     // Set for the right side of a type declaration only, the one place a
@@ -281,6 +285,7 @@ type
     procedure ErrorExpected(const AWhat: string);
     procedure ErrorFound(const AWhat: string);
     procedure StraySemicolon(const AWhat: string);
+    function SkipAnonDecls: Boolean;
     function SkipStrayUses(AStray: Boolean): Boolean;
     function AtReported: Boolean;
     function ReportedHere(const AMsg: string): Boolean;
@@ -1265,6 +1270,27 @@ begin
      (FDiags[FDiagCount - 1].VisIndex = FPos - 1)) then
     Error(LMsg);
   Next;
+end;
+
+{ Spec 17.2.1: in an anonymous method's declaration part, after the one
+  `E2029 Declaration expected` a token that starts no declaration gives, dcc
+  reads on silently to the next section word (`var`, `const`, `type`,
+  `label`, a routine's head) or `begin`, and resumes there; an `end` met
+  first is `E2029 Declaration expected but 'END' found` and the compile
+  stops (E2226, ParseRoutineBody). `Q := procedure(P); N := 1;` NEWLINE
+  `end.` is the E2067, that E2029 at `end` and the E2226 (dcc64 37.0,
+  2026-12-18). Called after the error was said; True when it skipped (only
+  in such a declaration part). }
+function TPasParser.SkipAnonDecls: Boolean;
+begin
+  Result := FAnonDecls;
+  if not Result then
+    Exit;
+  FAnonSkipped := True;
+  while not (CurKind in [tkEndOfFile, tkBegin, tkAsm, tkEnd, tkType, tkConst,
+    tkResourcestring, tkVar, tkThreadvar, tkLabel, tkProcedure, tkFunction,
+    tkConstructor, tkDestructor, tkClass]) do
+    Next;
 end;
 
 { After a type or a variable declaration and its hints dcc reads more hint
@@ -6696,6 +6722,7 @@ end;
 function TPasParser.ParseRoutineBody(ANameVis: Integer): Integer;
 var
   LBlock, LSaved: Integer;
+  LAnon, LAnonSkipped, LSkipped: Boolean;
 begin
   // 6.x + B.12: local declarations then begin..end or asm..end.
   // tkEnd in the terminators bounds the damage when a header unexpectedly
@@ -6711,6 +6738,10 @@ begin
   // recovery: skipping to the next routine would take the enclosing
   // statement and routine with it.
   LSaved := FRoutineDecls;
+  LAnon := FAnonDecls;
+  LAnonSkipped := FAnonSkipped;
+  FAnonDecls := ANameVis = NIL_NODE;
+  FAnonSkipped := False;
   if ANameVis = NIL_NODE then
     FRoutineDecls := 0
   else
@@ -6719,6 +6750,9 @@ begin
     ParseDeclSections(Result, True, [tkBegin, tkAsm, tkEnd]);
   finally
     FRoutineDecls := LSaved;
+    LSkipped := FAnonSkipped and FAnonDecls;
+    FAnonDecls := LAnon;
+    FAnonSkipped := LAnonSkipped;
   end;
   if CurKind = tkAsm then
   begin
@@ -6754,7 +6788,13 @@ begin
     // ANameVis is the routine's name token, passed in: the field it was
     // read from was overwritten by a nested routine parsed in between, and
     // an anonymous method never set it (audit B2-06).
+  begin
     ReportNoBody(ANameVis);
+    // An anonymous method's declaration part that skipped to an `end`: dcc
+    // stops the compile there (SkipAnonDecls, spec 17.2.1).
+    if LSkipped and (CurKind = tkEnd) then
+      ErrorCode('E2226', 'Compilation terminated; too many errors', NIL_NODE);
+  end;
   FB.SetLast(Result, FPos - 1);
   LeaveGuard;
 end;
@@ -6763,6 +6803,7 @@ function TPasParser.ParseProperty(AClassProp: Boolean): Integer;
 var
   LSpec, LRank, LLastRank, LRWAt, LCur: Integer;
   LArgless, LTyped, LOrderSaid, LNeedRW, LAdopt, LNoArg: Boolean;
+  LBroke: Boolean;   // a generic property not of the shape dcc reads
 
   // 13.1.1: a property declared with a type in a class, record, object or
   // helper body needs `read` or `write`, after an `index` at most: the
@@ -6833,6 +6874,53 @@ begin
   end
   else
     Error('property name expected');
+  // A property has no type parameters (16.2): dcc reads `property P` as a
+  // redeclaration (E2147, the project's), passes the `<...>` and a `: T`
+  // after it, and takes a word there for a directive - `property P<T>:
+  // Integer read FX;` is `E1030 Invalid compiler directive: 'read'`; what
+  // follows to the `;` is its recovery (dcc64 37.0, 2026-12-18).
+  // Only that shape is read so: any other is reported as the syntax error
+  // it is, at the token that breaks it.
+  if CurKind = tkLess then
+  begin
+    LBroke := False;
+    Next;
+    while CurKind in [tkIdentifier, tkComma] do
+      Next;
+    if CurKind = tkGreater then
+      Next
+    else
+      LBroke := True;
+    if not LBroke and (CurKind = tkColon) then
+    begin
+      Next;
+      if CurKind in [tkIdentifier, tkString] then
+      begin
+        Next;
+        while (CurKind = tkDot) and (PeekKind(1) = tkIdentifier) do
+        begin
+          Next;
+          Next;
+        end;
+        if CurKind = tkIdentifier then
+          ErrorCode('E1030', 'Invalid compiler directive: ''' + CurText +
+            '''', NIL_NODE)
+        else if CurKind <> tkSemicolon then
+          LBroke := True;
+      end
+      else
+        LBroke := True;
+    end
+    else
+      LBroke := True;
+    if LBroke then
+      ErrorExpected('";"');
+    while not (CurKind in [tkSemicolon, tkEnd, tkEndOfFile]) do
+      Next;
+    Expect(tkSemicolon, '";"');
+    FB.SetLast(Result, FPos - 1);
+    Exit;
+  end;
   // `property Items[]` names no index: `E2029 Identifier expected but ']'
   // found` (13.1.2; dcc64 37.0, 2026-12-15).
   if (CurKind = tkLBracket) and (PeekKind(1) = tkRBracket) then
@@ -7669,7 +7757,8 @@ begin
         else
         begin
           ErrorFound('declaration');
-          Next;
+          if not SkipAnonDecls then
+            Next;
         end;
       tkLabel:
         begin
@@ -7744,7 +7833,10 @@ begin
             FB.Adopt(AParent, LNode);
         end;
       tkSemicolon:
-        StraySemicolon('declaration');
+        begin
+          StraySemicolon('declaration');
+          SkipAnonDecls;
+        end;
       tkUses:
         begin
           // A second `uses`, or one after a declaration (1.2.1): dcc reports
@@ -7763,7 +7855,8 @@ begin
         end;
     else
       ErrorFound('declaration');
-      Next;
+      if not SkipAnonDecls then
+        Next;
     end;
 end;
 

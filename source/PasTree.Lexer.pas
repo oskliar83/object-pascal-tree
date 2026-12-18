@@ -929,8 +929,15 @@ begin
   // error.
   LOk := LOk or (tfHasSeparator in LFlags);
   Emit(tkControlChar, LStart, LFlags);
-  if not LOk then
-    Diag(dcMissingControlCharValue, LStart, FPos - LStart);
+  // A binary value is no character code either: `#%1000001` is E2026 as a
+  // bare `#` is (B.6.1; dcc64 37.0, 2026-10-31).
+  if not LOk or (tfBinary in LFlags) then
+    Diag(dcMissingControlCharValue, LStart, FPos - LStart)
+  // A character code is at most $10FFFF (B.6.1): above it, modulo 2^32,
+  // dcc says E2038. Only a run long enough to pass it is worth a look.
+  else if not (tfBinary in LFlags) and (FPos - LStart >= 7) and
+    (PasControlCharCode(FSource, LStart, FPos - LStart) > $10FFFF) then
+    Diag(dcCharCodeTooBig, LStart, FPos - LStart);
 end;
 
 procedure TPasLexer.LexNumber(AStart: Integer; AExtraFlags: TPasTokenFlags);

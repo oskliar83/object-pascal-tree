@@ -4962,6 +4962,43 @@ end.
 =? s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
 ; dcc's recovery after the unterminated string the third quote of line 4 opens
 
+### s19_str_lit_10
+@@ s19_str_lit_10.dpr
+program s19_str_lit_10;
+var S: string; C: Char;
+begin
+  S := #$110000;
+end.
+== s19_str_lit_10.dpr(4) E2038 Illegal character in input file: '?' (#$110000)
+
+### s19_str_lit_11
+@@ s19_str_lit_11.dpr
+program s19_str_lit_11;
+var S: string; C: Char;
+begin
+  S := #1114112;
+end.
+== s19_str_lit_11.dpr(4) E2038 Illegal character in input file: '?' (#$110000)
+
+### s19_str_lit_07
+@@ s19_str_lit_07.dpr
+program s19_str_lit_07;
+var S: string; C: Char;
+begin
+  S := 'a' ^M 'b';
+end.
+== s19_str_lit_07.dpr(4) E2017 Pointer type required
+# the `^` after an operand is a dereference; the E2066 at `M`, one column after the E2017, is not printed (errors close together, C.5)
+
+### s19_str_lit_26
+@@ s19_str_lit_26.dpr
+program s19_str_lit_26;
+var S: string; C: Char;
+begin
+  S := #65.5;
+end.
+== s19_str_lit_26.dpr(4) E2018 Record, object or class type required
+
 ### s12_idx_type_07
 @@ s12_idx_type_07.dpr
 program s12_idx_type_07;

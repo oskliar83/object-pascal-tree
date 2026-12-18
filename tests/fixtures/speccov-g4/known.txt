@@ -24,20 +24,6 @@ begin
 end.
 =~ a03_dyn_68.dpr(5) E2010 Incompatible types: 'Char' and 'TD'
 
-### a03_dyn_75
-@@ a03_dyn_75.dpr
-program a03_dyn_75;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  D := TD.Create;
-end.
-=~ a03_dyn_75.dpr(5) E2029 '(' expected but ';' found
-=? a03_dyn_75.dpr(6) E2029 Expression expected but 'END' found
-; dcc's recovery after the '(' expected of line 5
-=? a03_dyn_75.dpr(8) E2029 'END' expected but end of file found
-; dcc's recovery after the '(' expected of line 5
-
 ### a03b_dyn_for_07
 @@ a03b_dyn_for_07.dpr
 program a03b_dyn_for_07;
@@ -118,40 +104,6 @@ end.
 == r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
 =~ r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
 
-### r05_methods_26
-@@ r05_methods_26.dpr
-program r05_methods_26;
-type
-  TR = record
-    X: Integer;
-    FY: Integer;
-    procedure SetX(AX: Integer);
-    function GetX: Integer;
-    class function Make(AX: Integer): TR; static;
-    class procedure Reset; static;
-    constructor Create(AX: Integer);
-    property Y: Integer read FY write FY;
-    property XX: Integer read GetX write SetX;
-    property RO: Integer read FY;
-    property WO: Integer write FY;
-    function GetIdx(I: Integer): Integer;
-    property Idx[I: Integer]: Integer read GetIdx;
-    class var Count: Integer;
-    const K = 5;
-    type TN = Integer;
-  end;
-procedure TR.SetX(AX: Integer); begin X := AX; end;
-function TR.GetX: Integer; begin Result := X; end;
-class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
-class procedure TR.Reset; begin end;
-constructor TR.Create(AX: Integer); begin X := AX; end;
-function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
-var R: TR; I: Integer; N: TR.TN;
-begin
-  I := R.Idx;
-end.
-=~ r05_methods_26.dpr(29) E2029 '[' expected but ';' found
-
 ### s06_short_prop
 @@ s06_short_prop.dpr
 program s06_short_prop;
@@ -191,45 +143,6 @@ begin
   S := S.ToInteger;
 end.
 =~ s18_helpers_36.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
-
-### s19_str_lit_07
-@@ s19_str_lit_07.dpr
-program s19_str_lit_07;
-var S: string; C: Char;
-begin
-  S := 'a' ^M 'b';
-end.
-== s19_str_lit_07.dpr(4) E2017 Pointer type required
-# dcc stops after the E2017 at the `^` (read as a dereference after an operand); the `M` behind it is its recovery
-!! s19_str_lit_07.dpr(4) E2066
-
-### s19_str_lit_10
-@@ s19_str_lit_10.dpr
-program s19_str_lit_10;
-var S: string; C: Char;
-begin
-  S := #$110000;
-end.
-=~ s19_str_lit_10.dpr(4) E2038 Illegal character in input file: '?' (#$110000)
-
-### s19_str_lit_11
-@@ s19_str_lit_11.dpr
-program s19_str_lit_11;
-var S: string; C: Char;
-begin
-  S := #1114112;
-end.
-=~ s19_str_lit_11.dpr(4) E2038 Illegal character in input file: '?' (#$110000)
-
-### s19_str_lit_26
-@@ s19_str_lit_26.dpr
-program s19_str_lit_26;
-var S: string; C: Char;
-begin
-  S := #65.5;
-end.
-=~ s19_str_lit_26.dpr(4) E2018 Record, object or class type required
-!! s19_str_lit_26.dpr(4) E2029
 
 ### s24_str_fn_23
 @@ s24_str_fn_23.dpr

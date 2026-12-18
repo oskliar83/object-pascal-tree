@@ -3,43 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-### c2_sub_paren_first rtl
-@@ M.dpr
-program M;
-const N = 4;
-type TD = (N)..9;
-begin
-end.
-== M.dpr(3) E2004 Identifier redeclared: 'N'
-!! M.dpr(3) E2029
-
-### c2_sub_of_alias rtl
-@@ M.dpr
-program M;
-type TI = Integer; TD = TI(0)..TI(9);
-begin
-end.
-=~ M.dpr(2) E2029 ';' expected but '(' found
-
-### c2_set_case_set_selector rtl
-@@ M.dpr
-program M;
-var S: set of Byte;
-begin
-  case S of
-    1: ;
-  end;
-end.
-=~ M.dpr(4) E2001 Ordinal type required
-
-### c2_alias_distinct_with_arg rtl
-@@ M.dpr
-program M;
-type TI = type Integer(5);
-begin
-end.
-=~ M.dpr(2) E2029 ';' expected but '(' found
-
 ### c2_compat_assign_self_default rtl
 @@ M.dpr
 program M;
@@ -58,19 +21,6 @@ begin
 end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) E2029
-
-### c3_rs_in_set_case rtl
-@@ M.dpr
-program M;
-resourcestring R1 = 'a';
-var S: string;
-begin
-  case S of
-    R1: ;
-  end;
-end.
-== M.dpr(5) E2001 Ordinal type required
-=~ M.dpr(6) E2026 Constant expression expected
 
 ### c3_rs_widestring_assign rtl
 @@ M.dpr
@@ -95,86 +45,6 @@ end.
 =~ M.dpr(2) E2003 Undeclared identifier: 'B'
 =~ M.dpr(2) E2004 Identifier redeclared: 'B'
 
-### c4_str_literal_newline rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  S := 'abc
-def';
-end.
-== M.dpr(4) E2052 Unterminated string
-=? M.dpr(5) E2066 Missing operator or semicolon
-; dcc's recovery after the unterminated string of line 4
-=? M.dpr(6) E2014 Statement expected, but expression of type 'Char' found
-; dcc's recovery after the unterminated string of line 4 (the quote of line 5 opens another)
-!! M.dpr(5) E2003
-
-### c4_str_literal_hash_forms rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  S := #65; S := #$41; S := #%1000001; S := #65#66; S := 'a'#13'b'; S := #13#10; S := ^A;
-end.
-=~ M.dpr(4) E2026 Constant expression expected
-
-### c4_str_literal_hash_big rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  S := #1114111;
-  S := #1114112;
-end.
-=~ M.dpr(5) E2038 Illegal character in input file: '?' (#$110000)
-
-### c4_str_literal_multiline_unterminated rtl
-@@ M.dpr
-program M;
-var S: string;
-begin
-  S := '''
-    hello
-    ';
-end.
-== M.dpr(9) E2029 'END' expected but end of file found
-!! M.dpr(4) E2052
-
-### c4_ptr_addr_label rtl
-@@ M.dpr
-program M;
-label L;
-var P: Pointer;
-begin
-  L: P := @L;
-end.
-=~ M.dpr(5) E2029 ':' expected but ';' found
-=? M.dpr(6) E2029 Expression expected but 'END' found
-; dcc's recovery after the ':' expected of line 5
-!! M.dpr(5) H2077
-
-### c4_ptr_deref_caret_alone rtl
-@@ M.dpr
-program M;
-begin
-  ^;
-end.
-=~ M.dpr(4) E2014 Statement expected, but expression of type 'Char' found
-
-### c4_ptr_cast_proc rtl
-@@ M.dpr
-program M;
-procedure Pr; begin end;
-var P: Pointer; Q: procedure; N: NativeInt;
-begin
-  P := @Pr; Q := procedure(P); N := NativeInt(@Pr); N := NativeInt(Q);
-end.
-== M.dpr(5) E2067 Missing parameter type
-== M.dpr(6) E2029 Declaration expected but 'END' found
-=~ M.dpr(6) E2226 Compilation terminated; too many errors
-!! M.dpr(5) E2029
-
 ### c4_cast_class_to_iface_unsupported rtl
 @@ M.dpr
 program M;
@@ -186,21 +56,6 @@ begin
 end.
 =~ M.dpr(5) E2010 Incompatible types: 'I' and 'C'
 == M.dpr(6) E2015 Operator not applicable to this operand type
-
-### c4_cast_proc_proc rtl
-@@ M.dpr
-program M;
-procedure P1; begin end;
-type TP = procedure(X: Integer);
-var Q: TP; R: procedure;
-begin
-  Q := TP(R); R := procedure(Q);
-  Q := TP(@P1);
-end.
-== M.dpr(6) E2067 Missing parameter type
-== M.dpr(8) E2029 Declaration expected but 'END' found
-=~ M.dpr(8) E2226 Compilation terminated; too many errors
-!! M.dpr(7) E2029
 
 ### c4_ole_named_arg_syntax_nonvariant rtl
 @@ M.dpr

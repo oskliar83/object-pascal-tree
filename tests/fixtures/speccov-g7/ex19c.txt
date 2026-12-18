@@ -1193,3 +1193,34 @@ begin
 end.
 
 == p.dpr(9) E2289 Unresolved custom attribute: TagAttribute
+
+### a_dangling_intf_end codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+type IX = interface [Tag] end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute
+
+### w_result_var_section codes=E2289,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  Tag = class(TCustomAttribute) end;
+  TagAttribute = class(TCustomAttribute) end;
+var G: Integer;
+var [Result: Tag] V: Integer;
+function F1: Integer; begin Result := 1; end;
+begin
+end.
+
+== p.dpr(8) E2289 Unresolved custom attribute: TagAttribute

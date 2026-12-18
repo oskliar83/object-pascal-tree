@@ -4812,6 +4812,20 @@ begin
 end.
 == a10_misc_stmts_52.dpr(5) E1012 Constant expression violates subrange bounds
 
+### a03_dyn_75
+@@ a03_dyn_75.dpr
+program a03_dyn_75;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  D := TD.Create;
+end.
+== a03_dyn_75.dpr(5) E2029 '(' expected but ';' found
+=? a03_dyn_75.dpr(6) E2029 Expression expected but 'END' found
+; dcc's recovery after the '(' expected of line 5
+=? a03_dyn_75.dpr(8) E2029 'END' expected but end of file found
+; dcc's recovery after the '(' expected of line 5
+
 ### a02_multi_11
 @@ a02_multi_11.dpr
 program a02_multi_11;
