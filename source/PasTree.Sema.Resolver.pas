@@ -140,6 +140,7 @@ type
     function IsHeritageRef(ANode: Integer): Boolean;
     function DeclaredAfter(ASym, ANode: Integer): Boolean;
     function InAttributeArgs(ANode: Integer): Boolean;
+    function InOwnStructDecl(ANode, ASym, ATok: Integer): Boolean;
     function TargetAtToken(ANode: Integer): Integer;
     function IsTypeParamSym(ASym: Integer): Boolean;
     function InAccessorSpecifier(ANode: Integer): Boolean;
@@ -642,6 +643,53 @@ begin
         Exit;
     end;
     LPrev := LUp;
+    LUp := FTree.Nodes[LUp].Parent;
+  end;
+end;
+
+{ Does ANode, bound to ASym - a member of a structured type declared below
+  ANode - stand in a structured type's DECLARATION, where a member is in
+  scope only from its own declaration on (3.3.2; dcc64 37.0, 2026-12-18)?
+  `A: array[0..KP] of Integer` above `const KP = 3`, a field, a parameter or
+  a result typed by a nested type declared below, `default KD` and `index
+  KI` above their constants, `message KM` above it, and a nested type's
+  field naming an outer member below are each E2003. Not a property's
+  accessor or a method resolution clause (a member lookup, 13.1.1 / 14.2.2:
+  `read F` below is E2168, judged by CheckProperty; `IFoo.M = Bar` with Bar
+  below compiles), not a pointer's or class reference's target completed in
+  its own type section (`type PN = ^TN; TN = record end;` in a class
+  compiles; with `type` again before TN, E2003), and not a name whose forward declaration
+  stands above ANode. Called only after the scope and position tests. }
+function TPasSemaResolver.InOwnStructDecl(ANode, ASym, ATok: Integer): Boolean;
+var
+  LUp, LFwdTok: Integer;
+begin
+  Result := False;
+  LUp := TargetAtToken(ANode);
+  if (LUp <> ATok) and not FModel.DeclaredAfter(ASym, LUp) then
+    Exit;
+  if (sfCompletesForward in FModel.Symbols[ASym].Flags) and
+     FModel.ForwardTokens.TryGetValue(ASym, LFwdTok) and (LFwdTok < ATok) then
+    Exit;
+  LUp := FTree.Nodes[ANode].Parent;
+  for var LHop := 1 to 256 do
+  begin
+    if LUp = NIL_NODE then
+      Exit;
+    case KindOf(LUp) of
+      // `index` and `default` read a constant expression; the accessors and
+      // `stored` are member lookups (`stored` below: dcc is silent on some
+      // names and says E2003 for others - not judged).
+      nkPropSpec:
+        Exit(FTree.NodeTextEquals(LUp, 'index') or
+          FTree.NodeTextEquals(LUp, 'default'));
+      nkMethodResolution:
+        Exit;
+      nkBlock:
+        Exit;
+      nkClassType, nkRecordType, nkInterfaceType, nkObjectType, nkHelperType:
+        Exit(True);
+    end;
     LUp := FTree.Nodes[LUp].Parent;
   end;
 end;
@@ -4644,13 +4692,17 @@ begin
         // the type's members declared ABOVE it only: `[Tag(KO)] FX: Integer;
         // const KO = 1;` is E2003 for KO, and an outer KO declared before
         // the type is the one named (19.3.4, 3.3.2; dcc64 37.0, 2026-12-18).
+        // So does every other name of that declaration - a field's type or
+        // array bound, a constant's value, a method's parameter, default and
+        // result types (InOwnStructDecl, 3.3.2).
         // The member found is dropped and the lookup goes on outward; what
         // it does not find there is the cross-unit pass's, or undeclared.
         // Tested by the scope kind and the position first, so the common
         // member reference - from a method body, below - pays two compares.
         if (LSym <> NIL_SYM) and (FModel.Symbols[LSym].Scope <> NIL_SCOPE) and
            (FModel.Scopes[FModel.Symbols[LSym].Scope].Kind = sckStruct) and
-           DeclaredAfter(LSym, ANode) and InAttributeArgs(ANode) then
+           DeclaredAfter(LSym, ANode) and
+           (InAttributeArgs(ANode) or InOwnStructDecl(ANode, LSym, LTok)) then
         begin
           var LLater := LSym;
           LSym := NIL_SYM;
@@ -4665,7 +4717,15 @@ begin
               LTok);
             if LLater = NIL_SYM then
               Break;
-            if not DeclaredAfter(LLater, ANode) then
+            // A class completed below whose forward stands above is in scope:
+            // `Country = class;` ... `FCountry: Country;` ... `property
+            // Country: Country` (a SOAP binding's generated style) names the
+            // outer type, not the member below (3.3.2).
+            var LFwd: Integer;
+            if not DeclaredAfter(LLater, ANode) or
+               ((sfCompletesForward in FModel.Symbols[LLater].Flags) and
+                FModel.ForwardTokens.TryGetValue(LLater, LFwd) and
+                (LFwd < LTok)) then
             begin
               LSym := LLater;
               Break;
