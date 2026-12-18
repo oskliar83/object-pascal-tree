@@ -5039,6 +5039,19 @@ begin
 end.
 == s12_idx_type_07.dpr(4) E2010 Incompatible types: 'Integer' and ':1'
 
+### s06_short_prop
+@@ s06_short_prop.dpr
+program s06_short_prop;
+type T = class
+  FS: string[3];
+  property S: string[3] read FS;
+end;
+begin
+end.
+== s06_short_prop.dpr(4) E2128 INDEX, READ or WRITE clause expected, but '[' found
+=? s06_short_prop.dpr(4) E2010 Incompatible types: 'string' and 'ShortString'
+; dcc's recovery after the E2128 keeps `string` as the type; `property S: string read FS` alone is the E2010 (13.1.1)
+
 ### s18_helpers_36
 @@ s18_helpers_36.dpr
 program s18_helpers_36;

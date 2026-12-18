@@ -4,35 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### c12_message_string
-@@ p.dpr
-program prg;
-type
-  TMsg = record Msg: Cardinal; end;
-  TA = class
-    procedure Handle(var M: TMsg); message 'x';
-  end;
-
-begin
-end.
-=~ p.dpr(5) E2010 Incompatible types: 'Char' and 'Integer'
-== p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
-
-### c14_iface_guid_int_const
-@@ p.dpr
-program prg;
-const
-  K = 5;
-type
-  IFoo = interface
-    [K]
-    procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(6) E2010 Incompatible types: 'Integer' and 'AnsiString'
-
 ### c14_iface_no_guid_as
 @@ p.dpr
 program prg;

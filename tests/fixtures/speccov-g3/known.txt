@@ -14,13 +14,3 @@ begin
   while B do begin L1: Writeln(1); end;
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
-
-### c626_open_array_cast_other -H-
-@@ c626_open_array_cast_other.dpr
-program c626_open_array_cast_other;
-procedure P(A: array of Integer); begin end;
-var I: Integer;
-begin
-  P(Cardinal(I));
-end.
-=~ c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'

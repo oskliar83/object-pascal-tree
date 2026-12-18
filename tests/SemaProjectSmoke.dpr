@@ -12502,8 +12502,12 @@ begin
     // The constant for an open array is E2192 at it (spec 6.2.6).
     Ok('attrnc: E2192 at the constant [' + DiagSites(LM, 'E2192') + ']',
       DiagSites(LM, 'E2192') = '26:9');
+    // An element of the `[...]` that does not convert (spec 19.3.5).
+    Ok('attrnc: E2010 for the element [' + DiagSites(LM, 'E2010') + ']',
+      (DiagSites(LM, 'E2010') = '30:14') and
+      DiagHasText(LM, 'E2010', '''Integer'' and ''Char'''));
     Ok('attrnc: nothing else [' + IntToStr(Length(LM.Diags)) + ']',
-      Length(LM.Diags) = 15);
+      Length(LM.Diags) = 16);
   finally
     GProj.Free;
     if TDirectory.Exists(LDir) then

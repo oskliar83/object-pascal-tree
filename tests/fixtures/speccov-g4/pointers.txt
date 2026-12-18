@@ -8319,3 +8319,15 @@ begin
   E := nil;
 end.
 == p03_nil_11.dpr(4) E2010 Incompatible types: ':3' and 'Pointer'
+
+### p02_untyped_36
+@@ p02_untyped_36.dpr
+program p02_untyped_36;
+var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
+procedure Pn; begin end;
+begin
+  PR^ := P;
+end.
+== p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
+=? p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
+; dcc uses a redeclared variable as its later declaration (PInteger); a consequence of the E2004 (3.3.1)

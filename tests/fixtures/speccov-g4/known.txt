@@ -4,51 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### a03_dyn_38
-@@ a03_dyn_38.dpr
-program a03_dyn_38;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  S := S + [1];
-end.
-=~ a03_dyn_38.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
-
-### a03_dyn_68
-@@ a03_dyn_68.dpr
-program a03_dyn_68;
-type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
-var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
-begin
-  Insert('a', D, 0);
-end.
-=~ a03_dyn_68.dpr(5) E2010 Incompatible types: 'Char' and 'TD'
-
-### a03b_dyn_for_07
-@@ a03b_dyn_for_07.dpr
-program a03b_dyn_for_07;
-var D: array of Integer; S: array of string; I: Integer; Ch: string;
-begin
-  for I in ['a'] do ;
-end.
-=~ a03b_dyn_for_07.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
-
-### a04_openarray_46
-@@ a04_openarray_46.dpr
-program a04_openarray_46;
-var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
-procedure P(const A: array of Integer); begin end;
-procedure PV(var A: array of Integer); begin end;
-procedure PB(A: array of Byte); begin end;
-procedure PS(const A: array of string); begin end;
-procedure PC(const A: array of const); begin end;
-procedure PT(A: TArray<Integer>); begin end;
-function Sum(const A: array of Integer): Integer; begin Result := 0; end;
-begin
-  I := Sum(Slice(SA, 'a'));
-end.
-=~ a04_openarray_46.dpr(11) E2010 Incompatible types: 'Int64' and 'Char'
-
 ### a06k_const
 @@ a06k_const.dpr
 program a06k_const;
@@ -73,29 +28,6 @@ end.
 =~ a06l_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
 =? a06l_const.dpr(4) E2029 '..' expected but ')' found
 ; dcc's recovery after the E2010 at the first element
-
-### p02_untyped_36
-@@ p02_untyped_36.dpr
-program p02_untyped_36;
-var P, Q: Pointer; I: Integer; O: TObject; PI: ^Integer; PC: PChar; S: string; PR: ^Pointer; F: procedure; Ar: array of Integer; B: Boolean; Pr: PInteger;
-procedure Pn; begin end;
-begin
-  PR^ := P;
-end.
-== p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
-=~ p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
-
-### s06_short_prop
-@@ s06_short_prop.dpr
-program s06_short_prop;
-type T = class
-  FS: string[3];
-  property S: string[3] read FS;
-end;
-begin
-end.
-== s06_short_prop.dpr(4) E2128 INDEX, READ or WRITE clause expected, but '[' found
-=~ s06_short_prop.dpr(4) E2010 Incompatible types: 'string' and 'ShortString'
 
 ### s13_chars_39
 @@ s13_chars_39.dpr
