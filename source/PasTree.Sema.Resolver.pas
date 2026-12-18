@@ -192,6 +192,9 @@ type
     // Does the body of the routine scope ARoutine hold `Self`? False when
     // that is not known (see the implementation).
     function MethodHasSelf(ARoutine: Integer): Boolean;
+    // Is a bare `Self` at AScope the implicit Self of an enclosing method,
+    // which hides ASym, found outside the routine blocks? (3.3.2 step 2.)
+    function SelfHidesFound(AScope, ASym: Integer): Boolean;
     // A parameter named AKey that the body of ARoutine holds - of its own
     // header, or of the declaration a header without a list completes.
     function HeldParam(ARoutine: Integer; const AKey: TSemaKey): Integer;
@@ -1407,6 +1410,42 @@ begin
   Result := (FTree.Nodes[LNode].Aux = 1) and
     (FModel.RoutineHead(LDecl) in [rhProcedure, rhFunction]) and
     not HasDirective(LNode, 'static');
+end;
+
+{ 3.3.2 step 2: `Self` belongs to the block of a method that has one (and of
+  every routine nested in it), so it comes before Self's members (step 3)
+  and before the unit scope: a class's `property Self[Index: Integer]: T
+  read GetItem; default;` does not hide it - `P(Self)` in a method of that
+  class passes the instance, and `I := Self` for an I of the property's
+  type is E2010 'T' and '<the class>' (dcc64 37.0, 2026-12-18). Only a
+  `with` target's member outranks it (step 1): a `with` met on the way out
+  leaves the binding as found, for CrossResolveWith to judge. A local or a
+  parameter named Self is E2004 (3.3.1) and stays bound. }
+function TPasSemaResolver.SelfHidesFound(AScope, ASym: Integer): Boolean;
+var
+  LCur, LOwn: Integer;
+begin
+  Result := False;
+  LOwn := FModel.Symbols[ASym].Scope;
+  if (LOwn <> NIL_SCOPE) and
+     (FModel.Scopes[LOwn].Kind in [sckRoutine, sckBlock]) then
+    Exit;
+  LCur := AScope;
+  for var LHop := 1 to 256 do
+  begin
+    if LCur = NIL_SCOPE then
+      Exit;
+    case FModel.Scopes[LCur].Kind of
+      sckRoutine:
+        if MethodHasSelf(LCur) then
+          Exit(True);
+      sckBlock, sckGenericParams:
+        ;
+    else
+      Exit;
+    end;
+    LCur := FModel.Scopes[LCur].Parent;
+  end;
 end;
 
 function TPasSemaResolver.HeldParam(ARoutine: Integer;
@@ -4571,6 +4610,15 @@ begin
         // A pointer's and a class reference's target in a type section are
         // completed in that section (10.1.1, 15.2.1): read from its end.
         var LSym := FModel.ResolveAt(LScope, LKey, TargetAtToken(ANode));
+        // `Self` in a method is its implicit parameter, never a member or an
+        // outer declaration of that name (SelfHidesFound): left unbound, as
+        // every `Self` is - the typer reads it off the enclosing struct.
+        // Tested by the found name's length first, so other names pay one
+        // compare.
+        if (LSym <> NIL_SYM) and (Length(FModel.Symbols[LSym].Name) = 4) and
+           SameText(FModel.Symbols[LSym].Name, 'Self') and
+           SelfHidesFound(LScope, LSym) then
+          LSym := NIL_SYM;
         // ARITY is part of a type's identity (16.1.2), and BOTH directions of
         // ignoring that are real - one third-party library's base unit sets both traps:
         // `Pointer<T>` beside the builtin `Pointer` (a BARE name must skip the

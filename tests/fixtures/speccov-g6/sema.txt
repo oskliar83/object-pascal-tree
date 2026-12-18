@@ -6231,3 +6231,57 @@ end.
 == A.dpr(4) E2070 Unknown directive: 'static'
 == A.dpr(7) E2029 'END' expected but 'CLASS' found
 == A.dpr(7) E2003 Undeclared identifier: 'Create'
+
+### w8_self_member_property
+@@ P.dpr
+program P;
+uses UA;
+type
+  TColl = class(TCollA)
+    function GetIt(I: Integer): TItem;
+    procedure Run;
+    property Self[I: Integer]: TItem read GetIt; default;
+  end;
+  TColl2 = class(TCollA)
+    procedure Run;
+  end;
+  TH = class
+    constructor Create(AOwner: TCollA; AItem: TItem);
+  end;
+constructor TH.Create(AOwner: TCollA; AItem: TItem); begin end;
+function TColl.GetIt(I: Integer): TItem; begin Result := nil; end;
+procedure TColl.Run;
+var H: TH; I: TItem;
+  procedure Nested;
+  begin
+    I := Self;
+  end;
+begin
+  H := TH.Create(Self, Self[0]);
+  I := Self;
+  H.Free;
+end;
+procedure TColl2.Run;
+var H: TH; I: TItem;
+begin
+  H := TH.Create(Self, Self[1]);
+  I := Self;
+  H.Free;
+end;
+begin
+end.
+@@ UA.pas
+unit UA;
+interface
+type
+  TItem = class end;
+  TCollA = class
+    function GetItem(I: Integer): TItem;
+    property Self[I: Integer]: TItem read GetItem; default;
+  end;
+implementation
+function TCollA.GetItem(I: Integer): TItem; begin Result := nil; end;
+end.
+== P.dpr(21) E2010 Incompatible types: 'UA.TItem' and 'TColl'
+== P.dpr(25) E2010 Incompatible types: 'UA.TItem' and 'TColl'
+== P.dpr(32) E2010 Incompatible types: 'UA.TItem' and 'TColl2'
