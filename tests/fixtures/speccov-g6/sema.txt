@@ -2714,7 +2714,7 @@ begin
 end.
 == P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
 == P.dpr(6) E2003 Undeclared identifier: 'TG'
-=~ P.dpr(7) E2007 Constant or type identifier expected
+== P.dpr(7) E2007 Constant or type identifier expected
 !! P.dpr(7) E2029
 
 ### s1611_generic_nongeneric_with_args

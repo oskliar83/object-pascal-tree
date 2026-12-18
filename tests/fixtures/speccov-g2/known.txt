@@ -22,24 +22,6 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
 !! M.dpr(4) E2029
 
-### c3_scope_type_forward_class rtl
-@@ M.dpr
-program M;
-type A = class B: B; end; B = class end;
-begin
-end.
-== M.dpr(2) E2003 Undeclared identifier: 'B'
-=~ M.dpr(2) E2004 Identifier redeclared: 'B'
-
-### c4_ole_named_arg_syntax_nonvariant rtl
-@@ M.dpr
-program M;
-procedure P(A: Integer); begin end;
-begin
-  P(A := 1);
-end.
-=~ M.dpr(4) E2003 Undeclared identifier: 'A'
-
 ### w7_cse_set_stored rtl
 @@ M.dpr
 program prg;

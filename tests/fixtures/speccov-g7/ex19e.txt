@@ -471,3 +471,37 @@ end.
 == p.dpr(9) E2038 Illegal character in input file: '|' (#$7C)
 == p.dpr(10) E2029 Expression expected but 'END' found
 
+### z_attr_colon_align codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TRect2 = record X: Integer; end;
+var G, I: Integer;
+type T1 = class [Align : (16)] FX: Integer; end;
+begin
+end.
+
+== p.dpr(7) E2035 Not enough actual parameters
+== p.dpr(7) E2573 Illegal value for the ALIGN directive (valid for one of 1, 2, 4, 8 or 16)
+
+### w8_attr_target_word codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program p;
+type
+  TAAttribute = class(TCustomAttribute) end;
+  TCtorAttribute = class(TCustomAttribute) constructor Create(A: Integer); end;
+  TPlain = class end;
+  T1 = class [TA : Zork] F1: Integer; end;
+  T2 = class [TCtor : 5] F2: Integer; end;
+  T3 = class [TPlain : X] F3: Integer; end;
+  T4 = class [GV : X] F4: Integer; end;
+constructor TCtorAttribute.Create(A: Integer); begin end;
+begin
+end.
+
+== p.dpr(6) E2029 ',' or ']' expected but ':' found
+== p.dpr(7) E2035 Not enough actual parameters
+== p.dpr(8) E2010 Incompatible types: 'TPlain' and 'TCustomAttribute'
+== p.dpr(9) W1074 Unknown custom attribute

@@ -1365,6 +1365,7 @@ type
     function StructEncloses(AMid, AOuter, AInner: Integer): Boolean;
     procedure RunVisibilityPass(AId: Integer);
     function InPropertySpecifier(AModel: TPasSemaModel; ANode: Integer): Boolean;
+    function InValueSpecifier(AModel: TPasSemaModel; ANode: Integer): Boolean;
     function OuterStructsOfNode(AModel: TPasSemaModel;
       ANode, AInnermost: Integer): TArray<Integer>;
     function EarlierBareUseX(AId, ANode: Integer;
@@ -12571,7 +12572,11 @@ begin
   if (AModel.Tree.Nodes[ANode].Kind <> nkIdent) or not IsTarget(ANode) then
     Exit;
   LScope := ScopeOf(ANode);
-  if LScope = NIL_SCOPE then
+  // In a structured type's own `type` section the target is a member like
+  // any other: undeclared, it is entered around the type, where
+  // EnterErrorSymbols judges it (`type PN = ^TN; type TN = record end;` in
+  // a class is the E2003 alone; dcc64 37.0, 2026-12-18).
+  if (LScope = NIL_SCOPE) or (AModel.Scopes[LScope].Kind = sckStruct) then
     Exit;
   LName := AModel.Tree.NodeText(ANode);
   LTok := AModel.Tree.Nodes[ANode].FirstToken;
@@ -13238,7 +13243,11 @@ procedure TPasSemaProject.EnterErrorSymbols(AModel: TPasSemaModel);
 
   // The scope the name of ANode is entered into: the routine's or the
   // module's (NIL_SCOPE: none of the two, nothing is entered).
-  function OwnerOf(AScope: Integer): Integer;
+  // ANode: the use, when it is one - a routine's HEADING and a structured
+  // type's declaration enter the name into the scope around them (`procedure
+  // P(X: TP);` or `TB = class F: TX; end` then a global `TP` / `TX` is
+  // E2004; dcc64 37.0, 2026-12-18).
+  function OwnerOf(AScope: Integer; ANode: Integer = NIL_NODE): Integer;
   begin
     Result := NIL_SCOPE;
     while (AScope <> NIL_SCOPE) and (AScope >= 0) and
@@ -13247,7 +13256,17 @@ procedure TPasSemaProject.EnterErrorSymbols(AModel: TPasSemaModel);
       case AModel.Scopes[AScope].Kind of
         sckBlock, sckWith:
           AScope := AModel.Scopes[AScope].Parent;
-        sckRoutine, sckUnit:
+        sckStruct, sckGenericParams:
+          if ANode = NIL_NODE then
+            Exit
+          else
+            AScope := AModel.Scopes[AScope].Parent;
+        sckRoutine:
+          if (ANode <> NIL_NODE) and AModel.InMethodHeading(ANode, AScope) then
+            AScope := AModel.Scopes[AScope].Parent
+          else
+            Exit(AScope);
+        sckUnit:
           Exit(AScope);
         sckImplementation:
           if AModel.InterfaceScope <> NIL_SCOPE then
@@ -13303,10 +13322,94 @@ procedure TPasSemaProject.EnterErrorSymbols(AModel: TPasSemaModel);
         Exit(True);
   end;
 
+  // The scope ANode's name ALower was entered into ABOVE it - its own
+  // owner or one the lookup reaches on its way out - with the entering
+  // token in ATok; NIL_SCOPE when none.
+  function EnteredAbove(AEntered: TDictionary<string, Integer>;
+    ANode: Integer; const ALower: string; out ATok: Integer): Integer;
+  var
+    LAt, LNodeTok: Integer;
+  begin
+    Result := NIL_SCOPE;
+    LNodeTok := AModel.Tree.Nodes[ANode].FirstToken;
+    LAt := OwnerOf(ScopeOfNode(ANode), ANode);
+    for var LHop := 1 to 64 do
+    begin
+      if LAt = NIL_SCOPE then
+        Exit;
+      if AEntered.TryGetValue(IntToStr(LAt) + ':' + ALower, ATok) and
+         (ATok < LNodeTok) then
+        Exit(LAt);
+      LAt := OwnerOf(AModel.Scopes[LAt].Parent, ANode);
+    end;
+  end;
+
+  // ANode names the entered error symbol where a type is read (dcc64 37.0,
+  // 2026-12-18): a parameter's, a result's or a property's type - an open
+  // array's element too - is `E2005 'X' is not a type identifier`; a
+  // variable's or a field's type, an array's element type, `E2007 Constant
+  // or type identifier expected`. Elsewhere - a value, a pointer's target,
+  // a type argument - nothing is said.
+  procedure ErrorSymbolTypeRow(ANode: Integer; AOwnRow: Boolean);
+  var
+    LUp, LKid, LCode: Integer;
+  begin
+    LUp := AModel.Tree.Nodes[ANode].Parent;
+    if (LUp = NIL_NODE) or (nfName in AModel.Tree.Nodes[ANode].Flags) then
+      Exit;
+    LCode := 0;
+    case AModel.Tree.Nodes[LUp].Kind of
+      nkParam, nkVarDecl:
+        begin
+          // The type: the first child after the names.
+          LKid := AModel.Tree.Nodes[LUp].FirstChild;
+          while (LKid <> NIL_NODE) and
+                ((nfName in AModel.Tree.Nodes[LKid].Flags) or
+                 (AModel.Tree.Nodes[LKid].Kind = nkAttrGroup)) do
+            LKid := AModel.Tree.Nodes[LKid].NextSibling;
+          if LKid = ANode then
+            if AModel.Tree.Nodes[LUp].Kind = nkParam then
+              LCode := 2005
+            else
+              LCode := 2007;
+        end;
+      nkConstDecl:
+        begin
+          // A typed constant's type: the child after the name, a value after
+          // it (`const K1: TW = 0;`).
+          LKid := AModel.Tree.Nodes[LUp].FirstChild;
+          if (LKid <> NIL_NODE) and (AModel.Tree.Nodes[LKid].NextSibling = ANode) and
+             (AModel.Tree.Nodes[ANode].NextSibling <> NIL_NODE) then
+            LCode := 2007;
+        end;
+      nkRoutine:
+        // The result type, the one nkIdent child that is no name.
+        LCode := 2005;
+      nkPropertyDecl:
+        if AModel.Tree.Nodes[LUp].FirstChild <> ANode then
+          LCode := 2005;
+      nkArrayType:
+        if (AModel.Tree.Nodes[LUp].Parent <> NIL_NODE) and
+           (AModel.Tree.Nodes[AModel.Tree.Nodes[LUp].Parent].Kind = nkParam) then
+          LCode := 2005
+        else
+          LCode := 2007;
+    end;
+    if (LCode = 0) or not AOwnRow and AModel.HasDiagAt(ANode) then
+      Exit;
+    if LCode = 2005 then
+      EmitAt(AModel, ANode, 'E2005', Format('E2005 ''%s'' is not a type ' +
+        'identifier', [AModel.Tree.NodeText(ANode)]))
+    else
+      EmitAt(AModel, ANode, 'E2007', 'E2007 Constant or type identifier ' +
+        'expected');
+  end;
+
 var
   LIdx, LNode, LOwner, LTok, LScope, LSym, LDecl, LBest, LUp: Integer;
   LAny: Boolean;
   LFirst: TDictionary<string, Integer>;
+  LEnteredTok: TDictionary<string, Integer>;
   LKey, LName: string;
   LDrop: TArray<Boolean>;
   LOrder: TArray<Integer>;
@@ -13361,11 +13464,12 @@ begin
   SetLength(LDrop, AModel.DiagCount);
   LAny := False;
   LFirst := TDictionary<string, Integer>.Create;
+  LEnteredTok := TDictionary<string, Integer>.Create;
   try
     for LIdx in LOrder do
     begin
       LNode := AModel.Diags[LIdx].DeclNode;
-      LOwner := OwnerOf(ScopeOfNode(LNode));
+      LOwner := OwnerOf(ScopeOfNode(LNode), LNode);
       if LOwner = NIL_SCOPE then
         Continue;
       LName := LowerCase(AModel.Tree.NodeText(LNode));
@@ -13376,6 +13480,17 @@ begin
         LFirst.TryAdd(LKey, LIdx);
         Continue;
       end;
+      // Entered in this scope or one the lookup passes on its way out (a
+      // routine's local `L: TW` after a global `W0: TW`): no second E2003.
+      // The entered name is no type: written where a type is read, it is
+      // E2005 / E2007 in its place (ErrorSymbolTypeRow).
+      if EnteredAbove(LEnteredTok, LNode, LName, LTok) <> NIL_SCOPE then
+      begin
+        LDrop[LIdx] := True;
+        LAny := True;
+        ErrorSymbolTypeRow(LNode, True);
+        Continue;
+      end;
       if LFirst.ContainsKey(LKey) then
       begin
         LDrop[LIdx] := True;
@@ -13383,6 +13498,7 @@ begin
         Continue;
       end;
       LFirst.Add(LKey, LIdx);
+      LEnteredTok.Add(LKey, AModel.Tree.Nodes[LNode].FirstToken);
       // Entered, and not printed when it stands at most 10 columns after
       // the E2018 of a with target that opened no scope (5.7; appendix C,
       // errors close together).
@@ -13422,8 +13538,42 @@ begin
         EmitAt(AModel, LBest, 'E2004', Format(SE2004_IdentifierRedeclared,
           [AModel.Tree.NodeText(LBest)]));
     end;
+    // A later name the lookup BINDS where dcc meets the entered name first:
+    // the declaration E2004 just said (`var V: TQ; type TQ = Integer; var
+    // V2: TQ;` - V2's TQ is E2007), or a nested type of a structured type
+    // named in its declaration or a method heading, where the module's
+    // declarations come first (3.3.2: `procedure T3.P(X: TN3)` after `F:
+    // TN3` above T3's `type TN3` is E2005). Only where a type is read.
+    if LEnteredTok.Count > 0 then
+      for LNode := 0 to High(AModel.Tree.Nodes) do
+      begin
+        if (AModel.Tree.Nodes[LNode].Kind <> nkIdent) or
+           (nfName in AModel.Tree.Nodes[LNode].Flags) or
+           (LNode > High(AModel.RefMap)) then
+          Continue;
+        LSym := AModel.RefMap[LNode];
+        if (LSym = NIL_SYM) or (AModel.Symbols[LSym].Kind <> skType) or
+           (AModel.Symbols[LSym].DeclNode = LNode) then
+          Continue;
+        LName := LowerCase(AModel.Tree.NodeText(LNode));
+        LOwner := EnteredAbove(LEnteredTok, LNode, LName, LTok);
+        if LOwner = NIL_SCOPE then
+          Continue;
+        LScope := AModel.Symbols[LSym].Scope;
+        LDecl := AModel.Symbols[LSym].DeclNode;
+        if (LScope = NIL_SCOPE) or (LDecl = NIL_NODE) or
+           (LDecl > High(AModel.Tree.Nodes)) then
+          Continue;
+        if (AModel.Scopes[LScope].Kind = sckStruct) and
+           (OwnerOf(ScopeOfNode(LNode), LNode) = LOwner) or
+           (AModel.Scopes[LScope].Kind <> sckStruct) and
+           (OwnerOf(LScope) = LOwner) and
+           (AModel.Tree.Nodes[LDecl].FirstToken > LTok) then
+          ErrorSymbolTypeRow(LNode, False);
+      end;
   finally
     LFirst.Free;
+    LEnteredTok.Free;
   end;
   if LAny then
   begin
@@ -16187,6 +16337,83 @@ var
     end;
   end;
 
+  // 19.3.6: a target word other than `Result` that names a TYPE - looked up
+  // as an attribute's name is, the suffixed name first - is read as that
+  // attribute with no arguments, the `:` then refused as any token after an
+  // attribute's name: E2029 ',' or ']' expected but ':' found where its
+  // constructor takes none, E2035 where it needs an argument (`[Align :
+  // (16)]`), the name attribute's E2010 for a class that is no attribute
+  // class (dcc64 37.0, 2026-12-15). No W1074 then. True when the word named
+  // a type (its rows said, or none where the verdict is not read); False
+  // when the attribute is the W1074 of a dropped target.
+  function TargetWordJudged(AAttr: Integer; const ACustomX: TSemaXType): Boolean;
+  var
+    LWordTok, LScope, LUp, LMid, LSym, LVerdict: Integer;
+    LWord, LTry: string;
+    LX: TSemaXType;
+  begin
+    Result := False;
+    if not (nfAttrTarget in LM.Tree.Nodes[AAttr].Flags) or
+       not LM.AllUsesResolved or UsesLeafGuessed(LM) or not XValid(ACustomX) then
+      Exit;
+    LWordTok := LM.Tree.Nodes[AAttr].FirstToken;
+    if (LM.Tree.Source.VisibleKind(LWordTok) <> tkIdentifier) or
+       (LWordTok + 1 > LM.Tree.Nodes[AAttr].LastToken) or
+       not LM.Tree.Source.VisibleTextEquals(LWordTok + 1, ':') then
+      Exit;
+    LWord := LowerCase(LM.Tree.Source.VisibleText(LWordTok));
+    if LWord.StartsWith('&') then
+      Delete(LWord, 1, 1);
+    if LWord = 'result' then
+      Exit;
+    LScope := NIL_SCOPE;
+    LUp := AAttr;
+    while (LUp <> NIL_NODE) and (LUp <= High(LM.NodeScope)) do
+    begin
+      LScope := LM.NodeScope[LUp];
+      if LScope <> NIL_SCOPE then
+        Break;
+      LUp := LM.Tree.Nodes[LUp].Parent;
+    end;
+    if LScope = NIL_SCOPE then
+      Exit;
+    LSym := NIL_SYM;
+    LMid := AId;
+    for LTry in [LWord + 'attribute', LWord] do
+    begin
+      LMid := AId;
+      LSym := LM.ResolveAt(LScope, SemaKey(LTry), LWordTok);
+      if (LSym = NIL_SYM) and not FindInUsesMemo(AId, LTry, LMid, LSym) and
+         not FindInSystemUnit(LTry, LMid, LSym) then
+        LSym := NIL_SYM;
+      if LSym <> NIL_SYM then
+        Break;
+    end;
+    if (LSym = NIL_SYM) or (FModels[LMid].Symbols[LSym].Kind <> skType) or
+       (sfGeneric in FModels[LMid].Symbols[LSym].Flags) then
+      Exit;
+    Result := True;
+    if LM.HasDiagAt(AAttr) then
+      Exit;
+    LX := CanonTypeX(XPlain(LMid, LSym));
+    case XDescent(LX, ACustomX) of
+      xdNo:
+        if XCatOf(LX) = tcClass then
+          EmitAt(LM, AAttr, 'E2010', Format(SE2010_IncompatibleTypes,
+            [DiagTypeText(LX), 'TCustomAttribute']));
+      xdYes:
+        begin
+          LVerdict := AttrNoArgVerdict(AId, LX);
+          if LVerdict = 0 then
+            EmitAtToken(LM, AAttr, LWordTok + 1, 'E2029',
+              'E2029 '','' or '']'' expected but '':'' found')
+          else if LVerdict = 1 then
+            EmitAtToken(LM, AAttr, LWordTok + 1, 'E2035',
+              'E2035 Not enough actual parameters');
+        end;
+    end;
+  end;
+
 var
   LCustomAttrX, LAttrX: TSemaXType;
   LNode, LRef, LHead, LSym, LKMid, LAnchor, LTok: Integer;
@@ -16244,6 +16471,8 @@ begin
       // name it starts with when it starts with one (ExprAttrJudged).
       if not PasAttrIsName(LM.Tree, LNode) then
       begin
+        if TargetWordJudged(LNode, LCustomAttrX) then
+          Continue;
         if not ExprAttrJudged(LNode, LCustomAttrX) and not LM.HasDiagAt(LNode) then
           EmitUnknownAttr(LM, LNode, SW1074_UnknownCustomAttribute);
         Continue;
@@ -67347,6 +67576,63 @@ var
       EmitAt(LM, LCore, 'E2639', SE2639_InferFromProcedure);
     end;
 
+    { 4.10.1: `Name := V` is an argument only in a call of a Variant's
+      member. In a call of a routine dcc reads the name as an expression and
+      then meets the `:=`: `P(A := 1)` is `E2003 Undeclared identifier: 'A'`
+      when nothing declares A, `E2029 ')' expected but ':=' found` at the
+      `:=` when something does (dcc64 37.0, 2026-12-18). Judged for the first
+      named argument of a call whose head surely binds a routine, outside a
+      method body and a `with` (where a member could declare the name). }
+    procedure CheckPlainNamedArg(ACall: Integer);
+    var
+      LHead, LArg, LName, LMid, LSym, LScope, LUid, LUSym, LTok, LUp: Integer;
+      LLower: string;
+    begin
+      LHead := LM.Tree.Nodes[ACall].FirstChild;
+      if (LHead = NIL_NODE) or
+         not (LM.Tree.Nodes[LHead].Kind in [nkIdent, nkMember]) then
+        Exit;
+      LArg := LM.Tree.Nodes[LHead].NextSibling;
+      while (LArg <> NIL_NODE) and (LM.Tree.Nodes[LArg].Kind <> nkNamedArg) do
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      if LArg = NIL_NODE then
+        Exit;
+      LName := LM.Tree.Nodes[LArg].FirstChild;
+      if (LName = NIL_NODE) or (LM.Tree.Nodes[LName].Kind <> nkIdent) or
+         LM.HasDiagAt(LName) or LM.HasDiagAt(ACall) then
+        Exit;
+      if not TargetSym(LHead, LMid, LSym) or
+         (FModels[LMid].Symbols[LSym].Kind <> skRoutine) then
+        Exit;
+      if (StructSymOfNode(LM, ACall) <> NIL_SYM) or
+         InsideWithBody(LM, ACall) or not UndeclaredReported(LM) then
+        Exit;
+      LScope := NIL_SCOPE;
+      LUp := ACall;
+      while (LUp <> NIL_NODE) and (LUp <= High(LM.NodeScope)) do
+      begin
+        LScope := LM.NodeScope[LUp];
+        if LScope <> NIL_SCOPE then
+          Break;
+        LUp := LM.Tree.Nodes[LUp].Parent;
+      end;
+      if LScope = NIL_SCOPE then
+        Exit;
+      LTok := LM.Tree.Nodes[LName].LastToken + 1;
+      if not LM.Tree.Source.VisibleTextEquals(LTok, ':=') then
+        Exit;
+      LLower := LM.Tree.NodeNameLower(LName);
+      if (LM.ResolveAt(LScope, PasNodeKey(LM.Tree, LName),
+            LM.Tree.Nodes[LName].FirstToken) <> NIL_SYM) or
+         FindInUsesMemo(AId, LLower, LUid, LUSym) or
+         FindInSystemUnit(LLower, LUid, LUSym) or
+         FindInSysInitUnit(LLower, LUid, LUSym) then
+        EmitAtToken(LM, LArg, LTok, 'E2029', Format(SE2029_Expected,
+          ['''' + ')' + '''', DccTokenText(LM, LTok)]))
+      else
+        EmitE2003(LM, LName, AId);
+    end;
+
     { 4.11.3: in a call of a Variant's member a named argument (`Name :=
       V`) follows the positional ones - a positional one after it is E2166
       (`V.Add(Source := 2, 1)`). Only where the base is surely a Variant. }
@@ -72237,6 +72523,7 @@ var
             CheckExitValue(N);
             CheckDynCreateArgs(N);
             CheckOleArgOrder(N);
+            CheckPlainNamedArg(N);
             if LStrWarn then
               StrCheckCall(N);
             LDst := LM.Tree.Nodes[N].FirstChild;
@@ -77646,6 +77933,29 @@ begin
   end;
 end;
 
+// True when ANode sits inside a property's `index` or `default` value - a
+// constant expression, not a member lookup (3.3.2).
+function TPasSemaProject.InValueSpecifier(AModel: TPasSemaModel;
+  ANode: Integer): Boolean;
+var
+  LCur: Integer;
+begin
+  Result := False;
+  LCur := ANode;
+  while LCur <> NIL_NODE do
+  begin
+    case AModel.Tree.Nodes[LCur].Kind of
+      nkPropSpec:
+        Exit(AModel.Tree.NodeTextEquals(LCur, 'index') or
+          AModel.Tree.NodeTextEquals(LCur, 'default'));
+      nkPropertyDecl, nkRoutine, nkClassType, nkRecordType, nkInterfaceType,
+      nkObjectType, nkHelperType:
+        Exit;
+    end;
+    LCur := AModel.Tree.Nodes[LCur].Parent;
+  end;
+end;
+
 // True when ANode sits inside a property's read/write/stored/... specifier
 // (nkPropSpec). Walks CST parents, stopping at the property declaration -
 // nothing above it can be a specifier, so the walk is short.
@@ -82918,11 +83228,18 @@ begin
     // them (11.4.1). Not the target of a method resolution clause
     // (`function IFoo.M = GetPrice;`): a member lookup, an inherited
     // method being the usual target.
+    // An outer type's own member declared BELOW the name is not in scope
+    // yet (3.3.2: `TOuter = class type TIn = class F: TLater; end; type
+    // TLater = Integer; end` is E2003 for TLater, dcc64 37.0, 2026-12-18) -
+    // the resolver dropped that binding (InOwnStructDecl), and the walk
+    // passes it over here too.
     for var LStruct in DeclStructsOfNode(LModel, LNode) do
       if (not DirectInStructDecl(LModel, LNode, LStruct) or
           InMethodResolution(LModel, LNode)) and
          FindMemberX(AId, XPlain(AId, LStruct), LNameLower, LUid, LSym,
-           LCtx, 0, False, False, LModel.Tree.Nodes[LNode].FirstToken) then
+           LCtx, 0, False, False, LModel.Tree.Nodes[LNode].FirstToken) and
+         not ((LUid = AId) and not InMethodResolution(LModel, LNode) and
+           LModel.DeclaredAfter(LSym, LModel.Tree.Nodes[LNode].FirstToken)) then
       begin
         LFound := True;
         Break;
@@ -83262,6 +83579,14 @@ begin
     // unit - is passed over (FindVisibleMemberX, F38).
     LFound := FindSelfMemberX(AId, LNode, LStruct, LNameLower, LUid, LSym,
       LCtx);
+    // A property's `index` / `default` value is read like the rest of the
+    // declaration: a member of the type declared below it is not in scope
+    // yet (3.3.2; `property P: Integer read F default KS;` above `const KS`
+    // is E2003, dcc64 37.0, 2026-12-18).
+    if LFound and (LBound = NIL_SYM) and (LUid = AId) and
+       LModel.DeclaredAfter(LSym, LModel.Tree.Nodes[LNode].FirstToken) and
+       InValueSpecifier(LModel, LNode) then
+      LFound := False;
     // The namespace-token exemption runs AFTER the member walk, not before it:
     // an inherited MEMBER outranks a unit name. `uses Header` (and, until
     // 0.85.1, a dotted `uses SomeLib.Header` too) names the unit, so in a

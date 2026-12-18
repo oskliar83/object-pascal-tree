@@ -15221,6 +15221,220 @@ end.
 =? M.dpr(5) E1012 Constant expression violates subrange bounds
 ; dcc's cascade of the E2011 on TD: past High(Int64) the high bound wraps to -1, the type's range is empty and every value is outside it
 
+### c3_scope_type_forward_class rtl
+@@ M.dpr
+program M;
+type A = class B: B; end; B = class end;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'B'
+== M.dpr(2) E2004 Identifier redeclared: 'B'
+
+### w8_member_below_decl rtl
+@@ M.dpr
+program M;
+type
+  I1 = interface procedure Foo; end;
+  T1 = class
+    A: array[0..KP] of Integer;
+    const KP = 3;
+  end;
+  T2 = record
+    F: TN2;
+    type TN2 = Integer;
+  end;
+  T3 = class
+    procedure P(X: TN3);
+    function Q: TN4;
+    procedure Z(X: Integer = KD);
+    type TN3 = Integer;
+    type TN4 = Integer;
+    const KD = 1;
+  end;
+  T6 = class(TInterfacedObject, I1)
+    procedure I1.Foo = Bar;
+    type PN = ^TN6;
+    type TN6 = record end;
+    procedure Bar;
+  end;
+  TA = class
+    type TIn = class F: TLater; end;
+    type TLater = Integer;
+  end;
+procedure T3.P(X: TN3); begin end;
+function T3.Q: TN4; begin Result := 0; end;
+procedure T3.Z(X: Integer); begin end;
+procedure T6.Bar; begin end;
+begin
+end.
+== M.dpr(5) E2003 Undeclared identifier: 'KP'
+== M.dpr(9) E2003 Undeclared identifier: 'TN2'
+== M.dpr(13) E2003 Undeclared identifier: 'TN3'
+== M.dpr(14) E2003 Undeclared identifier: 'TN4'
+== M.dpr(15) E2003 Undeclared identifier: 'KD'
+== M.dpr(22) E2003 Undeclared identifier: 'TN6'
+== M.dpr(27) E2003 Undeclared identifier: 'TLater'
+== M.dpr(30) E2005 'TN3' is not a type identifier
+== M.dpr(31) E2005 'TN4' is not a type identifier
+
+### w8_member_below_specifiers rtl
+@@ M.dpr
+program M;
+type
+  T7 = class
+    var FS: Integer;
+    function GetI(I: Integer): Integer;
+    procedure WM(var M); message KM;
+    property PS: Integer read FS default KS;
+    property PI: Integer index KI read GetI;
+    const KM = 5;
+    const KS = 1;
+    const KI = 1;
+  end;
+procedure T7.WM(var M); begin end;
+function T7.GetI(I: Integer): Integer; begin Result := 0; end;
+begin
+end.
+== M.dpr(6) E2003 Undeclared identifier: 'KM'
+== M.dpr(7) E2003 Undeclared identifier: 'KS'
+== M.dpr(8) E2003 Undeclared identifier: 'KI'
+
+### w8_member_below_valid rtl
+@@ M.dpr
+program M;
+type
+  I1 = interface procedure Foo; end;
+  T6 = class(TInterfacedObject, I1)
+  type
+    PN = ^TN6;
+    TN6 = record end;
+    TFw = class;
+    TU = class F: TFw; end;
+    TFw = class end;
+  var G: TFw;
+    procedure I1.Foo = Bar;
+    procedure Bar;
+  end;
+const KX = 7;
+type
+  T7 = class
+    A: array[0..KX] of Byte;
+    const KX = 1;
+  end;
+procedure T6.Bar; begin end;
+begin
+end.
+
+### w8_member_below_outer_forward rtl
+@@ M.dpr
+program M;
+type
+  Country = class;
+  Addr = class
+  private
+    FCountry: Country;
+    procedure SetCountry(Index: Integer; const ACountry: Country);
+    function Country_Specified(Index: Integer): Boolean;
+  public
+    property Country: Country index 1 read FCountry write SetCountry stored Country_Specified;
+  end;
+  Country = class
+  end;
+procedure Addr.SetCountry(Index: Integer; const ACountry: Country);
+begin
+end;
+function Addr.Country_Specified(Index: Integer): Boolean;
+begin
+  Result := True;
+end;
+begin
+end.
+
+### w8_error_symbol_cascade rtl
+@@ M.dpr
+program M;
+var W0: TW;
+var W1: array of TW;
+const K1: TW = 0;
+type TA = array[0..1] of TW;
+type TP2 = ^TW;
+type TR = record F: TW; end;
+type TC = class var FX: Integer; property P: TW read FX; end;
+procedure P1(const A: TW); begin end;
+function F1: TW; begin Result := 0; end;
+procedure P2(A: array of TW); begin end;
+var I: Integer;
+var V: TQ;
+type TQ = Integer;
+var V2: TQ;
+procedure R;
+var L: TW;
+begin
+  I := SizeOf(TW);
+  I := W0;
+end;
+type
+  TB = class
+    F: TX;
+    procedure M(A: TM);
+  end;
+  TM = Byte;
+  TX = Word;
+procedure P3(X: TP); begin end;
+type TP = Integer;
+procedure TB.M(A: TM); begin end;
+begin
+end.
+== M.dpr(2) E2003 Undeclared identifier: 'TW'
+== M.dpr(3) E2007 Constant or type identifier expected
+== M.dpr(4) E2007 Constant or type identifier expected
+== M.dpr(5) E2007 Constant or type identifier expected
+== M.dpr(7) E2007 Constant or type identifier expected
+== M.dpr(8) E2005 'TW' is not a type identifier
+== M.dpr(9) E2005 'TW' is not a type identifier
+== M.dpr(10) E2005 'TW' is not a type identifier
+== M.dpr(11) E2005 'TW' is not a type identifier
+== M.dpr(13) E2003 Undeclared identifier: 'TQ'
+== M.dpr(14) E2004 Identifier redeclared: 'TQ'
+== M.dpr(15) E2007 Constant or type identifier expected
+== M.dpr(17) E2007 Constant or type identifier expected
+== M.dpr(24) E2003 Undeclared identifier: 'TX'
+== M.dpr(25) E2003 Undeclared identifier: 'TM'
+== M.dpr(27) E2004 Identifier redeclared: 'TM'
+== M.dpr(28) E2004 Identifier redeclared: 'TX'
+== M.dpr(29) E2003 Undeclared identifier: 'TP'
+== M.dpr(30) E2004 Identifier redeclared: 'TP'
+== M.dpr(31) E2005 'TM' is not a type identifier
+
+### w8_named_arg_plain rtl
+@@ M.dpr
+program b1;
+procedure P(A: Integer); begin end;
+procedure Q;
+begin
+  P(Aq := 1);
+end;
+procedure R;
+var X: Integer;
+begin
+  P(X := 1);
+end;
+var V: Variant;
+begin
+  V.Foo(Dq := 1);
+end.
+== M.dpr(5) E2003 Undeclared identifier: 'Aq'
+== M.dpr(10) E2029 ')' expected but ':=' found
+
+### c4_ole_named_arg_syntax_nonvariant rtl
+@@ M.dpr
+program M;
+procedure P(A: Integer); begin end;
+begin
+  P(A := 1);
+end.
+== M.dpr(4) E2003 Undeclared identifier: 'A'
+
 ### c3_rs_widestring_assign rtl
 @@ M.dpr
 program M;
