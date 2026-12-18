@@ -22,13 +22,3 @@ procedure H(A: Integer; B: Integer = 0); overload; begin end;
 procedure H(A: string); overload; begin end;
 begin H(1, 2,); end.
 =~ c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters
-
-### c626_open_array_cast_other -H-
-@@ c626_open_array_cast_other.dpr
-program c626_open_array_cast_other;
-procedure P(A: array of Integer); begin end;
-var I: Integer;
-begin
-  P(Cardinal(I));
-end.
-=~ c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'

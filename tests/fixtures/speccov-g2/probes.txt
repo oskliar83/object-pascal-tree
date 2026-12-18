@@ -15220,3 +15220,27 @@ end.
 == M.dpr(2) W1012 Constant expression violates subrange bounds
 =? M.dpr(5) E1012 Constant expression violates subrange bounds
 ; dcc's cascade of the E2011 on TD: past High(Int64) the high bound wraps to -1, the type's range is empty and every value is outside it
+
+### c3_rs_widestring_assign rtl
+@@ M.dpr
+program M;
+resourcestring R1 = 'a';
+var W: WideString; A: AnsiString; P: PChar;
+begin
+  W := R1; A := R1; P := PChar(R1);
+  P := R1;
+end.
+== M.dpr(5) W1058 Implicit string cast with potential data loss from 'string' to 'AnsiString'
+== M.dpr(6) E2010 Incompatible types: 'PWideChar' and 'string'
+
+### c4_cast_class_to_iface_unsupported rtl
+@@ M.dpr
+program M;
+type I = interface end; C = class end;
+var X: I; O: C;
+begin
+  X := I(O);
+  X := O as I;
+end.
+== M.dpr(5) E2010 Incompatible types: 'I' and 'C'
+== M.dpr(6) E2015 Operator not applicable to this operand type

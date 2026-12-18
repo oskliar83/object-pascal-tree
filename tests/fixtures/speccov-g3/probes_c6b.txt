@@ -757,3 +757,12 @@ begin
 end.
 == c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
 
+### c626_open_array_cast_other -H-
+@@ c626_open_array_cast_other.dpr
+program c626_open_array_cast_other;
+procedure P(A: array of Integer); begin end;
+var I: Integer;
+begin
+  P(Cardinal(I));
+end.
+== c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'

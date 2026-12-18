@@ -4870,3 +4870,48 @@ begin
   Z[0] := [300];
 end.
 == a05_arrays_of_arrays_16.dpr(7) E1012 Constant expression violates subrange bounds
+
+### a03_dyn_38
+@@ a03_dyn_38.dpr
+program a03_dyn_38;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  S := S + [1];
+end.
+== a03_dyn_38.dpr(5) E2010 Incompatible types: 'string' and 'Integer'
+
+### a03_dyn_68
+@@ a03_dyn_68.dpr
+program a03_dyn_68;
+type TD = array of Integer; TDD = array of array of Integer; TA = TArray<Integer>; TS = array of string;
+var D: TD; DD: TDD; T: TA; S: TS; I: Integer; SA: array[0..2] of Integer; P: Pointer; B: Boolean;
+begin
+  Insert('a', D, 0);
+end.
+== a03_dyn_68.dpr(5) E2010 Incompatible types: 'Char' and 'TD'
+
+### a03b_dyn_for_07
+@@ a03b_dyn_for_07.dpr
+program a03b_dyn_for_07;
+var D: array of Integer; S: array of string; I: Integer; Ch: string;
+begin
+  for I in ['a'] do ;
+end.
+== a03b_dyn_for_07.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### a04_openarray_46
+@@ a04_openarray_46.dpr
+program a04_openarray_46;
+var D: array of Integer; SA: array[0..2] of Integer; SB: array[0..2] of Byte; I: Integer; S: array of string;
+procedure P(const A: array of Integer); begin end;
+procedure PV(var A: array of Integer); begin end;
+procedure PB(A: array of Byte); begin end;
+procedure PS(const A: array of string); begin end;
+procedure PC(const A: array of const); begin end;
+procedure PT(A: TArray<Integer>); begin end;
+function Sum(const A: array of Integer): Integer; begin Result := 0; end;
+begin
+  I := Sum(Slice(SA, 'a'));
+end.
+== a04_openarray_46.dpr(11) E2010 Incompatible types: 'Int64' and 'Char'

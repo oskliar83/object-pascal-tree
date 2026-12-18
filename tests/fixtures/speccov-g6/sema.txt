@@ -108,7 +108,7 @@ begin
 end;
 begin
 end.
-=~ P.dpr(10) E2010 Incompatible types: 'TFooClass' and 'TFoo'
+== P.dpr(10) E2010 Incompatible types: 'TFooClass' and 'TFoo'
 
 ### s1512_classvar_sections
 @@ P.dpr
@@ -4045,7 +4045,7 @@ begin
   A := TFactory.Make<TDog>;
   D := TFactory.Make<TAnimal>;
 end.
-=~ P.dpr(13) E2010 Incompatible types: 'TDog' and 'TAnimal'
+== P.dpr(13) E2010 Incompatible types: 'TDog' and 'TAnimal'
 
 ### s1641_pair_cls_cls
 @@ P.dpr
@@ -5305,7 +5305,7 @@ begin
   Cb := Fn;
   Fn := Cb;
 end.
-=~ P.dpr(9) E2010 Incompatible types: 'IMyCallback' and 'Integer'
+== P.dpr(9) E2010 Incompatible types: 'IMyCallback' and 'Integer'
 == P.dpr(10) E2010 Incompatible types: 'TFuncInt' and 'IMyCallback'
 
 ### s1711_class_lists_reference
