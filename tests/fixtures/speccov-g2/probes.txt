@@ -15220,3 +15220,309 @@ end.
 == M.dpr(2) W1012 Constant expression violates subrange bounds
 =? M.dpr(5) E1012 Constant expression violates subrange bounds
 ; dcc's cascade of the E2011 on TD: past High(Int64) the high bound wraps to -1, the type's range is empty and every value is outside it
+
+### w8g rtl
+@@ w8g.dpr
+program w8g;
+uses System.SysUtils;
+var C: Boolean;
+procedure P1; label L1; var B: Boolean; begin
+  goto L1;
+  while B do begin L1: Writeln(1); end;
+end;
+procedure P13; label L1; var B: Boolean; begin
+  goto L1;
+  while C do begin L1: Writeln(B); end;
+end;
+procedure PE; label L; var B: Boolean; begin
+  while True do begin if C then goto L; end;
+  L: Writeln(B);
+end;
+procedure PF; label L; var B: Boolean; begin
+  if C then goto L;
+  raise Exception.Create('');
+  L: Writeln(B);
+end;
+procedure PG; label L; var B: Boolean; begin
+  if C then goto L else goto L;
+  L: Writeln(B);
+end;
+procedure PH; label L, M; var B: Boolean; begin
+  if C then goto L;
+  goto M;
+  L: Writeln(B);
+  M: Writeln(2);
+end;
+procedure PI; label L; var B: Boolean; begin
+  goto L;
+  repeat L: Writeln(1); until B;
+end;
+procedure PJ; label L; var B: Boolean; begin
+  if C then goto L;
+  B := True;
+  L: Writeln(B);
+end;
+procedure PK; label L; var B: Boolean; begin
+  goto L;
+  while C do begin Writeln(1); end;
+  L: Writeln(B);
+end;
+procedure QH; label L; var B: Boolean; begin
+  if C then goto L;
+  Halt(1);
+  L: Writeln(B);
+end;
+procedure QB; label L; var B: Boolean; begin
+  while C do begin if C then goto L; Break; L: Writeln(B); end;
+end;
+procedure QC; label L; var B: Boolean; begin
+  while C do begin if C then goto L; Continue; L: Writeln(B); end;
+end;
+procedure Q37; var I: Integer; begin
+  I := 0;
+  while I < 10 do begin for I := 1 to 3 do Writeln(I); end;
+end;
+procedure R1; label L, M; var B: Boolean; begin
+  if C then goto L;
+  if C then goto M else raise Exception.Create('');
+  L: Writeln(B);
+  M: ;
+end;
+procedure S1; label L, M; var B: Boolean; begin
+  if C then goto L;
+  B := True;
+  goto M;
+  L: Writeln(B);
+  M: ;
+end;
+procedure S3; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Writeln(1);
+  L: Writeln(B);
+  M: ;
+end;
+procedure T1; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  M: ;
+end;
+procedure U5; label L; var B: Boolean; begin
+  while C do begin if C then goto L; B := True; Continue; L: Writeln(B); end;
+end;
+procedure U6; label L; var B: Boolean; begin
+  if C then goto L;
+  B := True;
+  while True do ;
+  L: Writeln(B);
+end;
+procedure U7; label L; var B: Boolean; begin
+  while C do begin if C then goto L; B := True; Break; L: Writeln(B); end;
+end;
+procedure U8; label L; var B: Boolean; begin
+  if C then goto L;
+  goto L;
+  B := True;
+  L: Writeln(B);
+end;
+procedure U9; label L, M; var B: Boolean; begin
+  if C then goto L;
+  if C then begin B := True; goto M; end else goto M;
+  L: Writeln(B);
+  M: ;
+end;
+procedure V1; label L; var B: Boolean; begin
+  goto L;
+  B := False;
+  L: Writeln(B);
+end;
+procedure V3; label L; var B: Boolean; begin
+  goto L;
+  while C do begin B := False; L: Writeln(B); end;
+end;
+procedure V4; label L; var B: Boolean; begin
+  goto L;
+  if C then begin B := False; L: Writeln(B); end;
+end;
+procedure V5; label L; var B: Boolean; begin
+  if C then goto L;
+  goto L;
+  Writeln(1);
+  L: Writeln(B);
+end;
+procedure X5; label L1; var B: Boolean; begin
+  goto L1;
+  while B do begin L1: B := False; Writeln(1); end;
+end;
+procedure X6; label L1; var B: Boolean; begin
+  goto L1;
+  while B do begin B := False; L1: Writeln(1); end;
+end;
+procedure X12; label L1; var B: Boolean; begin
+  goto L1;
+  while C do begin Writeln(B); L1: B := True; end;
+end;
+procedure X9; label L1; var B: Boolean; begin
+  goto L1;
+  repeat Writeln(1); L1: B := False; until B;
+end;
+begin
+end.
+== w8g.dpr(6) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(10) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(14) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(20) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(23) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(28) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(33) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(39) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(43) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(49) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(51) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(54) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(58) W1037 FOR-Loop variable 'I' may be undefined after loop
+== w8g.dpr(58) W1037 FOR-Loop variable 'I' may be undefined after loop
+== w8g.dpr(63) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(68) H2077 Value assigned to 'B' never used
+== w8g.dpr(72) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(88) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(91) H2077 Value assigned to 'B' never used
+== w8g.dpr(94) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(96) H2077 Value assigned to 'B' never used
+== w8g.dpr(97) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(103) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(106) H2077 Value assigned to 'B' never used
+== w8g.dpr(107) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(114) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(118) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(122) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(127) W1036 Variable 'B' might not have been initialized
+== w8g.dpr(135) W1036 Variable 'B' might not have been initialized
+
+
+### w8_cse_set_taken rtl
+@@ w8s.dpr
+program w8s;
+type TS = set of Byte; PS = ^TS;
+var G: Integer; GP: PS;
+procedure Foo; begin G := 1; end;
+procedure Mod1(var X: TS); begin X := [3]; end;
+procedure A1; var B: Byte; S: TS; Z: Boolean; P: ^TS; begin P := @S; Z := B in S; P^ := [2]; Z := B not in S; end;
+procedure A2; var B: Byte; S: TS; Z: Boolean; P: PS; begin P := @S; S := [1]; Z := B in S; P^ := [2]; Z := B not in S; end;
+procedure A3; var B: Byte; S: TS; Z: Boolean; P: PS; begin P := @S; Z := B in S; Mod1(P^); Z := B not in S; end;
+procedure A4; var B: Byte; S: TS; Z: Boolean; P: PS; begin S := [1]; Z := B in S; P := @S; P^ := [2]; Z := B not in S; end;
+procedure A5; var B: Byte; S: TS; Z: Boolean; P: PS; begin S := [1]; P := @S; Z := B in S; Z := B not in S; P^ := [1]; end;
+procedure A6; var B: Byte; S: TS; Z: Boolean; P: PS; Q: ^Integer; I: Integer; begin P := @S; Q := @I; P^ := [1]; Z := B in S; Q^ := 1; Z := B not in S; end;
+procedure A7; var B: Byte; S: TS; Z: Boolean; P: PS; begin P := @S; P^ := [1]; Z := B in S; Foo; Z := B not in S; end;
+procedure A8; var B: Byte; S: TS; Z: Boolean; begin GP := @S; S := [1]; Z := B in S; Foo; Z := B not in S; end;
+procedure A9; var B: Byte; S: TS; Z: Boolean; P: PS; begin P := @S; P^ := [1]; Z := B in S; G := 2; Z := B not in S; end;
+procedure A10; var B: Byte; S: TS; Z: Boolean; P: PS; T: TS; begin P := @T; S := [1]; Z := B in S; P^ := [2]; Z := B not in S; end;
+procedure A11; var B: Byte; S: TS; Z: Boolean; P: PS; begin P := @S; S := [1]; Z := B in S; Writeln(P^ = []); Z := B not in S; end;
+begin
+end.
+== w8s.dpr(6) H2077 Value assigned to 'Z' never used
+== w8s.dpr(6) H2077 Value assigned to 'Z' never used
+== w8s.dpr(7) H2077 Value assigned to 'Z' never used
+== w8s.dpr(7) H2077 Value assigned to 'Z' never used
+== w8s.dpr(8) H2077 Value assigned to 'Z' never used
+== w8s.dpr(8) H2077 Value assigned to 'Z' never used
+== w8s.dpr(9) H2077 Value assigned to 'Z' never used
+== w8s.dpr(9) H2077 Value assigned to 'Z' never used
+== w8s.dpr(10) H2077 Value assigned to 'Z' never used
+== w8s.dpr(10) H2077 Value assigned to 'Z' never used
+== w8s.dpr(10) W1036 Variable 'B' might not have been initialized
+== w8s.dpr(11) H2077 Value assigned to 'Z' never used
+== w8s.dpr(11) H2077 Value assigned to 'Z' never used
+== w8s.dpr(12) H2077 Value assigned to 'Z' never used
+== w8s.dpr(12) H2077 Value assigned to 'Z' never used
+== w8s.dpr(13) H2077 Value assigned to 'Z' never used
+== w8s.dpr(13) H2077 Value assigned to 'Z' never used
+== w8s.dpr(14) H2077 Value assigned to 'Z' never used
+== w8s.dpr(14) H2077 Value assigned to 'Z' never used
+== w8s.dpr(14) W1036 Variable 'B' might not have been initialized
+== w8s.dpr(15) H2077 Value assigned to 'Z' never used
+== w8s.dpr(15) H2077 Value assigned to 'Z' never used
+== w8s.dpr(15) W1036 Variable 'B' might not have been initialized
+== w8s.dpr(16) H2077 Value assigned to 'Z' never used
+== w8s.dpr(16) H2077 Value assigned to 'Z' never used
+; a set whose address is taken: a store through any pointer or a call between the two tests shares nothing; a store before or after them, or of another variable, keeps the sharing
+
+### w7_cse_set_stored rtl
+@@ M.dpr
+program prg;
+type TS = set of Byte;
+procedure Q1; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
+procedure Q2; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; S := [2]; Z := B not in S; end;
+procedure Q3; var B: Byte; S: TS; Z: Boolean; P: ^TS; begin P := @S; P^ := [1]; Z := B in S; Z := B not in S; end;
+procedure Q4; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; Z := B not in S; S := [1]; end;
+procedure Q5; var B: Byte; S: TS; Z: Boolean; begin Include(S, 3); Z := B in S; Z := B not in S; end;
+procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Include(S, 2); Z := B not in S; end;
+begin
+end.
+== M.dpr(3) W1036 Variable 'B' might not have been initialized
+== M.dpr(3) H2077 Value assigned to 'Z' never used
+== M.dpr(4) H2077 Value assigned to 'Z' never used
+== M.dpr(5) W1036 Variable 'B' might not have been initialized
+== M.dpr(5) H2077 Value assigned to 'Z' never used
+== M.dpr(6) W1036 Variable 'B' might not have been initialized
+== M.dpr(6) H2077 Value assigned to 'Z' never used
+== M.dpr(7) W1036 Variable 'B' might not have been initialized
+== M.dpr(7) H2077 Value assigned to 'Z' never used
+== M.dpr(8) H2077 Value assigned to 'Z' never used
+; a store of S before the tests or after them keeps the test shared; one between them, by name, does not
+
+### c2_compat_assign_self_default rtl
+@@ M.dpr
+program M;
+type C = class procedure M; end;
+procedure C.M; begin Self := nil; end;
+begin
+end.
+== M.dpr(3) H2077 Value assigned to 'Self' never used
+
+### w8_self_stores rtl
+@@ w8self.dpr
+program w8self;
+type
+  C = class
+    F: Integer;
+    procedure M1; procedure M2; procedure M3; procedure M4;
+    procedure M7; class procedure M9;
+    procedure M10; procedure M11; procedure M12; virtual; procedure M13;
+    function M14: Integer;
+    constructor Create; destructor Destroy; override;
+  end;
+  D = class(C) procedure M12; override; end;
+  R = record
+    F: Integer;
+    procedure M1;
+  end;
+  O = object F: Integer; procedure OM; end;
+  I = record helper for Integer procedure IM; end;
+procedure C.M1; begin Self := nil; end;
+procedure C.M2; begin Self := nil; Writeln(Self <> nil); end;
+procedure C.M3; begin Self := nil; Writeln(F); end;
+procedure C.M4; begin Self := nil; M1; end;
+procedure C.M7; procedure N; begin Writeln(1); end; begin Self := nil; N; end;
+class procedure C.M9; begin Self := nil; end;
+procedure C.M10; begin Self := nil; Free; end;
+procedure C.M11; begin Self := nil; with Self do Writeln(F); end;
+procedure C.M12; begin end;
+procedure D.M12; begin Self := nil; inherited; end;
+procedure C.M13; procedure N; begin Writeln(F); end; begin Self := nil; N; end;
+function C.M14: Integer; begin Self := nil; Self := nil; Result := 1; end;
+constructor C.Create; begin Self := nil; end;
+destructor C.Destroy; begin Self := nil; end;
+procedure R.M1; begin Self := Default(R); end;
+procedure O.OM; begin Self.F := 1; Self := Self; end;
+procedure I.IM; begin Self := 1; end;
+begin
+end.
+== w8self.dpr(18) H2077 Value assigned to 'Self' never used
+== w8self.dpr(22) H2077 Value assigned to 'Self' never used
+== w8self.dpr(23) H2077 Value assigned to 'Self' never used
+== w8self.dpr(29) H2077 Value assigned to 'Self' never used
+== w8self.dpr(29) H2077 Value assigned to 'Self' never used
+; Self of a class's procedure or function method is a value parameter: a store nothing reads is H2077; a constructor's, a destructor's, a record's, an object's, a record helper's is not
+

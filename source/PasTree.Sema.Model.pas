@@ -4615,7 +4615,10 @@ begin
     begin
       if Tree.Nodes[LNode].Kind <> nkRoutine then
         Continue;
-      if roHints in ReportOptions then
+      // The inline bodies: for H2443 / H2445 and for the flow pass's
+      // W1036 / H2077 of a store whose inline callee tests its argument
+      // (5.8.5) - a warning wants them too.
+      if ReportOptions * [roWarnings, roHints] <> [] then
         NoteInlineImpl(LNode);
       LKid := Tree.Nodes[LNode].FirstChild;
       if (LKid = NIL_NODE) or (Tree.Nodes[LKid].Kind <> nkIdent) or

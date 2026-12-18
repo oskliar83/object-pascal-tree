@@ -3,15 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-### c2_compat_assign_self_default rtl
-@@ M.dpr
-program M;
-type C = class procedure M; end;
-procedure C.M; begin Self := nil; end;
-begin
-end.
-=~ M.dpr(3) H2077 Value assigned to 'Self' never used
-
 ### c3_inline_in_expr_stmt rtl
 @@ M.dpr
 program M;
@@ -76,26 +67,50 @@ end.
 =~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 !! M.dpr(4) H2077
 
-### w7_cse_set_stored rtl
-@@ M.dpr
-program prg;
-type TS = set of Byte;
-procedure Q1; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Z := B not in S; end;
-procedure Q2; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; S := [2]; Z := B not in S; end;
-procedure Q3; var B: Byte; S: TS; Z: Boolean; P: ^TS; begin P := @S; P^ := [1]; Z := B in S; Z := B not in S; end;
-procedure Q4; var B: Byte; S: TS; Z: Boolean; begin Z := B in S; Z := B not in S; S := [1]; end;
-procedure Q5; var B: Byte; S: TS; Z: Boolean; begin Include(S, 3); Z := B in S; Z := B not in S; end;
-procedure Q6; var B: Byte; S: TS; Z: Boolean; begin S := [1]; Z := B in S; Include(S, 2); Z := B not in S; end;
+### w8q rtl
+@@ w8q.dpr
+program w8q;
+var C: Boolean;
+procedure T2; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Writeln(1);
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure T3; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(1);
+  M: Writeln(B);
+end;
 begin
 end.
-== M.dpr(3) W1036 Variable 'B' might not have been initialized
-== M.dpr(3) H2077 Value assigned to 'Z' never used
-== M.dpr(4) H2077 Value assigned to 'Z' never used
-=~ M.dpr(5) W1036 Variable 'B' might not have been initialized
-== M.dpr(5) H2077 Value assigned to 'Z' never used
-== M.dpr(6) W1036 Variable 'B' might not have been initialized
-== M.dpr(6) H2077 Value assigned to 'Z' never used
-== M.dpr(7) W1036 Variable 'B' might not have been initialized
-== M.dpr(7) H2077 Value assigned to 'Z' never used
-== M.dpr(8) H2077 Value assigned to 'Z' never used
-; a store of S before the tests or after them keeps the test shared; one between them, by name, does not
+=~ w8q.dpr(7) W1036 Variable 'B' might not have been initialized
+=~ w8q.dpr(14) W1036 Variable 'B' might not have been initialized
+!! w8q.dpr(9) W1036
+!! w8q.dpr(15) W1036
+; a read that only a jump brings unassigned to M: dcc says it at the first read of B after the label before M (T2) or at the read (T3); PasTree in the second reading, at the end line
+
+
+### w8_self_reads rtl
+@@ w8selfq.dpr
+program w8selfq;
+type
+  C = class
+    F: Integer;
+    procedure M5; procedure M6; procedure M8;
+  end;
+  H = class helper for C procedure HM; end;
+procedure C.M5; begin Self := nil; Self := C.Create; Writeln(F); end;
+procedure C.M6; begin if F = 0 then Self := nil; end;
+procedure C.M8; var X: C; begin X := Self; Self := nil; X.F := 1; end;
+procedure H.HM; begin Self := nil; end;
+begin
+end.
+=~ w8selfq.dpr(8) H2077 Value assigned to 'Self' never used
+=~ w8selfq.dpr(9) H2077 Value assigned to 'Self' never used
+=~ w8selfq.dpr(10) H2077 Value assigned to 'Self' never used
+=~ w8selfq.dpr(11) H2077 Value assigned to 'Self' never used
+; Self is judged only where nothing in the routine may read it (a member named alone, inherited, with, an unbound name); dcc follows the reads (M5, M6, M8) and judges a class helper's Self too
+
