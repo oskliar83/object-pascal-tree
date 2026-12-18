@@ -756,3 +756,4 @@ begin
   P(D);
 end.
 == c626_array_of_const_dyn_array.dpr(5) E2010 Incompatible types: 'array of TVarRec' and 'array of Integer'
+

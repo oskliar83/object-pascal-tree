@@ -6615,6 +6615,25 @@ begin
 end.
 == r07_ops_40.dpr(32) E2089 Invalid typecast
 
+### r02u_decl_errors
+@@ r02u_decl_errors.dpr
+program r02u_decl_errors;
+type T = record X: Integer; procedure P; Y: Integer; end;
+begin
+end.
+== r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
+== r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
+
+### r02q_decl_errors
+@@ r02q_decl_errors.dpr
+program r02q_decl_errors;
+type T = record X: Integer; strict private Y: Integer; public Z: Byte; end;
+var V: T;
+begin
+  V.Y := 1;
+end.
+== r02q_decl_errors.dpr(5) E2361 Cannot access private symbol T.Y
+
 ### r05_methods_26
 @@ r05_methods_26.dpr
 program r05_methods_26;

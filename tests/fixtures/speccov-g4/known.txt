@@ -85,25 +85,6 @@ end.
 == p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
 
-### r02q_decl_errors
-@@ r02q_decl_errors.dpr
-program r02q_decl_errors;
-type T = record X: Integer; strict private Y: Integer; public Z: Byte; end;
-var V: T;
-begin
-  V.Y := 1;
-end.
-=~ r02q_decl_errors.dpr(5) E2361 Cannot access private symbol T.Y
-
-### r02u_decl_errors
-@@ r02u_decl_errors.dpr
-program r02u_decl_errors;
-type T = record X: Integer; procedure P; Y: Integer; end;
-begin
-end.
-== r02u_decl_errors.dpr(2) E2169 Field definition not allowed after methods or properties
-=~ r02u_decl_errors.dpr(2) E2065 Unsatisfied forward or external declaration: 'T.P'
-
 ### s06_short_prop
 @@ s06_short_prop.dpr
 program s06_short_prop;

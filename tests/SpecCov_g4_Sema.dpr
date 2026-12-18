@@ -93,6 +93,8 @@ begin
       LProj.LightPaths := SpecRtlDirs;
       LProj.SwitchStart := PasStartOptState(LProbe.Switches);
       LProj.ReportOptions := [roWarnings];
+      // dcc reports E2361 / E2362 always; the switch is a host's opt-in
+      LProj.ReportVisibility := True;
       LProj.DccErrorCut := True;
       LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.CodePage := 1252;

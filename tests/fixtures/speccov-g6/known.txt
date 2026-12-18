@@ -4,37 +4,3 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### b09_interface_class_method
-@@ A.dpr
-program A;
-type
-  TA = interface
-    class procedure St; static;
-  end;
-  TB = interface
-    class constructor Create;
-  end;
-begin
-end.
-== A.dpr(4) E2029 'END' expected but 'CLASS' found
-== A.dpr(4) E2070 Unknown directive: 'static'
-== A.dpr(7) E2029 'END' expected but 'CLASS' found
-=~ A.dpr(7) E2003 Undeclared identifier: 'Create'
-
-### b10_visibility_then_semicolon
-@@ A.dpr
-program A;
-type
-  TFoo = class end;
-  TH = class helper for TFoo
-    procedure V; private;
-  end;
-  TC = class
-    procedure W; private;
-  end;
-begin
-end.
-== A.dpr(5) E2029 'END' expected but ';' found
-== A.dpr(8) E2029 'END' expected but ';' found
-=~ A.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
-=~ A.dpr(8) E2065 Unsatisfied forward or external declaration: 'TC.W'

@@ -24978,6 +24978,20 @@ begin
 end.
 == p.dpr(5) E2008 Incompatible types
 
+### c14_iface_no_guid_supports
+@@ p.dpr
+program prg;
+uses SysUtils;
+type
+  INoGuid = interface
+  end;
+var
+  O: TObject;
+begin
+  if Supports(O, INoGuid) then;
+end.
+== p.dpr(9) E2232 Interface 'INoGuid' has no interface identification
+
 ### c14_iface_guid_comma_after
 @@ p.dpr
 program prg;

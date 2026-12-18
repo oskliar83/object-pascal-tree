@@ -976,7 +976,7 @@ type
   T1 = type of TCC;
 begin
 end.
-=~ P.dpr(4) E2110 Type expected
+== P.dpr(4) E2110 Type expected
 
 ### s1522_typeof_forward
 @@ P.dpr
@@ -3187,7 +3187,7 @@ var I, D: Integer;
 begin
   TFoo < I, I > (D);
 end.
-=~ P.dpr(6) E2003 Undeclared identifier: 'TFoo'
+== P.dpr(6) E2003 Undeclared identifier: 'TFoo'
 
 ### s1631_lt_generic_method_requires_arg
 @@ P.dpr
@@ -3201,7 +3201,7 @@ var H: TH; I, D: Integer;
 begin
   H.Gen < I, I > (D);
 end.
-=~ P.dpr(9) E2531 Method 'Gen' requires explicit type argument(s)
+== P.dpr(9) E2531 Method 'Gen' requires explicit type argument(s)
 
 ### s1631_lt_after_generic_routine
 @@ P.dpr
@@ -6183,3 +6183,51 @@ begin
   W.N('x');
 end.
 == P.dpr(36) E2250 There is no overloaded version of 'N' that can be called with these arguments
+
+### b10_visibility_then_semicolon
+@@ A.dpr
+program A;
+type
+  TFoo = class end;
+  TH = class helper for TFoo
+    procedure V; private;
+  end;
+  TC = class
+    procedure W; private;
+  end;
+begin
+end.
+== A.dpr(5) E2029 'END' expected but ';' found
+== A.dpr(8) E2029 'END' expected but ';' found
+== A.dpr(5) E2065 Unsatisfied forward or external declaration: 'TH.V'
+== A.dpr(8) E2065 Unsatisfied forward or external declaration: 'TC.W'
+
+### s162_first_instance_in_bound
+@@ P.dpr
+program P;
+type
+  TGenDyn<T> = array of T;
+  TGR<T> = record X: T; end;
+type TE = array[0..1] of TGR<Word>;
+type TChk = array[1..SizeOf(TGenDyn<Integer>)] of Byte;
+type TChk2 = array[1..SizeOf(TGR<Word>)] of Byte;
+begin
+end.
+== P.dpr(6) E2086 Type 'TGenDyn<T>' is not yet completely defined
+
+### b09_interface_class_method
+@@ A.dpr
+program A;
+type
+  TA = interface
+    class procedure St; static;
+  end;
+  TB = interface
+    class constructor Create;
+  end;
+begin
+end.
+== A.dpr(4) E2029 'END' expected but 'CLASS' found
+== A.dpr(4) E2070 Unknown directive: 'static'
+== A.dpr(7) E2029 'END' expected but 'CLASS' found
+== A.dpr(7) E2003 Undeclared identifier: 'Create'
