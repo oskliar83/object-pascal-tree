@@ -7950,3 +7950,471 @@ begin
 end.
 
 == p.dpr(64) E2034 Too many actual parameters
+
+### k_var_const codes=E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TEnum = (eA, eB);
+  TSetT = set of TEnum;
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
+  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
+  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
+  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
+  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
+  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
+  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  TUn = class(TCustomAttribute) constructor Create(const U); end;
+  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
+  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
+  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  THide = class(TBaseA) constructor Create(I: Integer); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+  TNoCtor = class(TCustomAttribute) end;
+  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
+  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
+  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
+  TNo = class(TCustomAttribute) constructor Create; end;
+  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TS1.Create(const S: string); begin end;
+constructor TIS.Create(A: Integer; const B: string); begin end;
+constructor TDbl.Create(D: Double); begin end;
+constructor TEn.Create(E: TEnum); begin end;
+constructor TB1.Create(B: Byte); begin end;
+constructor TArr.Create(A: array of Integer); begin end;
+constructor TArc.Create(A: array of const); begin end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor TUn.Create(const U); begin end;
+constructor TClsRef.Create(C: TClass); begin end;
+constructor TSet.Create(S: TSetT); begin end;
+constructor TPc.Create(P: PChar); begin end;
+constructor TVa.Create(V: Variant); begin end;
+constructor TOvl.Create(I: Integer); begin end;
+constructor TOvl.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor THide.Create(I: Integer); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+constructor TMk.Make(const S: string); begin end;
+class constructor TCC.Create; begin end;
+constructor TCC.Create(I: Integer); begin end;
+constructor TPtr.Create(P: Pointer); begin end;
+constructor TNo.Create; begin end;
+constructor TTwo.Create(A, B: Integer); begin end;
+type TRec = record const K = 5; class function F: Integer; static; end;
+class function TRec.F: Integer; begin Result := 1; end;
+const CI = 5; CS = 'abc'; CR = 1.5;
+const TypedC: Integer = 5;
+var GV: Integer; GE: TEnum; GS: string;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TVar(CI)] T1 = class end;
+begin
+end.
+
+== p.dpr(64) E2197 Constant object cannot be passed as var parameter
+
+### k_var_literal codes=E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TEnum = (eA, eB);
+  TSetT = set of TEnum;
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
+  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
+  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
+  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
+  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
+  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
+  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  TUn = class(TCustomAttribute) constructor Create(const U); end;
+  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
+  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
+  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  THide = class(TBaseA) constructor Create(I: Integer); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+  TNoCtor = class(TCustomAttribute) end;
+  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
+  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
+  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
+  TNo = class(TCustomAttribute) constructor Create; end;
+  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TS1.Create(const S: string); begin end;
+constructor TIS.Create(A: Integer; const B: string); begin end;
+constructor TDbl.Create(D: Double); begin end;
+constructor TEn.Create(E: TEnum); begin end;
+constructor TB1.Create(B: Byte); begin end;
+constructor TArr.Create(A: array of Integer); begin end;
+constructor TArc.Create(A: array of const); begin end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor TUn.Create(const U); begin end;
+constructor TClsRef.Create(C: TClass); begin end;
+constructor TSet.Create(S: TSetT); begin end;
+constructor TPc.Create(P: PChar); begin end;
+constructor TVa.Create(V: Variant); begin end;
+constructor TOvl.Create(I: Integer); begin end;
+constructor TOvl.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor THide.Create(I: Integer); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+constructor TMk.Make(const S: string); begin end;
+class constructor TCC.Create; begin end;
+constructor TCC.Create(I: Integer); begin end;
+constructor TPtr.Create(P: Pointer); begin end;
+constructor TNo.Create; begin end;
+constructor TTwo.Create(A, B: Integer); begin end;
+type TRec = record const K = 5; class function F: Integer; static; end;
+class function TRec.F: Integer; begin Result := 1; end;
+const CI = 5; CS = 'abc'; CR = 1.5;
+const TypedC: Integer = 5;
+var GV: Integer; GE: TEnum; GS: string;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TVar(5)] T1 = class end;
+begin
+end.
+
+== p.dpr(64) E2197 Constant object cannot be passed as var parameter
+
+### k_var_typed_const codes=E2197,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TEnum = (eA, eB);
+  TSetT = set of TEnum;
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
+  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
+  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
+  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
+  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
+  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
+  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  TUn = class(TCustomAttribute) constructor Create(const U); end;
+  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
+  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
+  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  THide = class(TBaseA) constructor Create(I: Integer); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+  TNoCtor = class(TCustomAttribute) end;
+  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
+  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
+  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
+  TNo = class(TCustomAttribute) constructor Create; end;
+  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TS1.Create(const S: string); begin end;
+constructor TIS.Create(A: Integer; const B: string); begin end;
+constructor TDbl.Create(D: Double); begin end;
+constructor TEn.Create(E: TEnum); begin end;
+constructor TB1.Create(B: Byte); begin end;
+constructor TArr.Create(A: array of Integer); begin end;
+constructor TArc.Create(A: array of const); begin end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor TUn.Create(const U); begin end;
+constructor TClsRef.Create(C: TClass); begin end;
+constructor TSet.Create(S: TSetT); begin end;
+constructor TPc.Create(P: PChar); begin end;
+constructor TVa.Create(V: Variant); begin end;
+constructor TOvl.Create(I: Integer); begin end;
+constructor TOvl.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor THide.Create(I: Integer); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+constructor TMk.Make(const S: string); begin end;
+class constructor TCC.Create; begin end;
+constructor TCC.Create(I: Integer); begin end;
+constructor TPtr.Create(P: Pointer); begin end;
+constructor TNo.Create; begin end;
+constructor TTwo.Create(A, B: Integer); begin end;
+type TRec = record const K = 5; class function F: Integer; static; end;
+class function TRec.F: Integer; begin Result := 1; end;
+const CI = 5; CS = 'abc'; CR = 1.5;
+const TypedC: Integer = 5;
+var GV: Integer; GE: TEnum; GS: string;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TVar(TypedC)] T1 = class end;
+begin
+end.
+
+== p.dpr(64) E2197 Constant object cannot be passed as var parameter
+
+### k_var_other_type codes=E2033,E2145,E2021,E2029,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TEnum = (eA, eB);
+  TSetT = set of TEnum;
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
+  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
+  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
+  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
+  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
+  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
+  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  TUn = class(TCustomAttribute) constructor Create(const U); end;
+  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
+  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
+  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  THide = class(TBaseA) constructor Create(I: Integer); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+  TNoCtor = class(TCustomAttribute) end;
+  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
+  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
+  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
+  TNo = class(TCustomAttribute) constructor Create; end;
+  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TS1.Create(const S: string); begin end;
+constructor TIS.Create(A: Integer; const B: string); begin end;
+constructor TDbl.Create(D: Double); begin end;
+constructor TEn.Create(E: TEnum); begin end;
+constructor TB1.Create(B: Byte); begin end;
+constructor TArr.Create(A: array of Integer); begin end;
+constructor TArc.Create(A: array of const); begin end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor TUn.Create(const U); begin end;
+constructor TClsRef.Create(C: TClass); begin end;
+constructor TSet.Create(S: TSetT); begin end;
+constructor TPc.Create(P: PChar); begin end;
+constructor TVa.Create(V: Variant); begin end;
+constructor TOvl.Create(I: Integer); begin end;
+constructor TOvl.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor THide.Create(I: Integer); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+constructor TMk.Make(const S: string); begin end;
+class constructor TCC.Create; begin end;
+constructor TCC.Create(I: Integer); begin end;
+constructor TPtr.Create(P: Pointer); begin end;
+constructor TNo.Create; begin end;
+constructor TTwo.Create(A, B: Integer); begin end;
+type TRec = record const K = 5; class function F: Integer; static; end;
+class function TRec.F: Integer; begin Result := 1; end;
+const CI = 5; CS = 'abc'; CR = 1.5;
+const TypedC: Integer = 5;
+var GV: Integer; GE: TEnum; GS: string;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TVar(GS)] T1 = class end;
+begin
+end.
+
+== p.dpr(64) E2033 Types of actual and formal var parameters must be identical: Integer and string
+
+### k_var_arg_walk codes=E2197,E2033,E2010,E2034,E2035,E2026,E2250 rtl
+@@ p.dpr
+program pg;
+type
+  TEnum = (eA, eB);
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TVar2 = class(TCustomAttribute) constructor Create(A: Integer; var V: Integer); end;
+  TVar3 = class(TCustomAttribute) constructor Create(var V: Integer; B: Integer); end;
+  TVs = class(TCustomAttribute) constructor Create(var V: string); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  T2 = class(TCustomAttribute) constructor Create(A: Integer; B: Integer); end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TVar2.Create(A: Integer; var V: Integer); begin end;
+constructor TVar3.Create(var V: Integer; B: Integer); begin end;
+constructor TVs.Create(var V: string); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor T2.Create(A: Integer; B: Integer); begin end;
+const CS = 'abc';
+var GV: Integer; GS: string; GE: TEnum; GP: Pointer;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TVar((GV))] X1 = class end;
+type [TVar(GV + 1)] X2 = class end;
+type [TVar(-GV)] X3 = class end;
+type [TVar(@GV)] X4 = class end;
+type [TVar(nil)] X5 = class end;
+type [TVar(Integer(GE))] X6 = class end;
+type [TVar(SomeFunc)] X7 = class end;
+type [TVar(eA)] X8 = class end;
+type [TVar(1.5)] X9 = class end;
+type [TVar(CS)] X10 = class end;
+type [TVar(GE)] X11 = class end;
+type [TVar(GP)] X12 = class end;
+type [TVs(GV)] X13 = class end;
+type [TOut(5)] X14 = class end;
+type [TOut(GS)] X15 = class end;
+type [TVar2('a', 5)] X16 = class end;
+type [TVar(5, 6)] X17 = class end;
+type [TVar3(GS,
+  'a')] X18 = class end;
+type [TVar2('a',
+  5)] X19 = class end;
+type [TVar(5,
+  6)] X20 = class end;
+type [T2('a',
+  'b')] X21 = class end;
+type [TVar(GV
+  )] X22 = class end;
+begin
+end.
+
+== p.dpr(19) E2197 Constant object cannot be passed as var parameter
+== p.dpr(20) E2197 Constant object cannot be passed as var parameter
+== p.dpr(21) E2197 Constant object cannot be passed as var parameter
+== p.dpr(22) E2197 Constant object cannot be passed as var parameter
+== p.dpr(23) E2197 Constant object cannot be passed as var parameter
+== p.dpr(24) E2197 Constant object cannot be passed as var parameter
+== p.dpr(25) E2197 Constant object cannot be passed as var parameter
+== p.dpr(26) E2197 Constant object cannot be passed as var parameter
+== p.dpr(27) E2197 Constant object cannot be passed as var parameter
+== p.dpr(28) E2197 Constant object cannot be passed as var parameter
+== p.dpr(29) E2033 Types of actual and formal var parameters must be identical: Integer and TEnum
+== p.dpr(30) E2033 Types of actual and formal var parameters must be identical: Integer and Pointer
+== p.dpr(31) E2033 Types of actual and formal var parameters must be identical: string and Integer
+== p.dpr(32) E2197 Constant object cannot be passed as var parameter
+== p.dpr(33) E2033 Types of actual and formal var parameters must be identical: Integer and string
+== p.dpr(34) E2010 Incompatible types: 'Integer' and 'Char'
+== p.dpr(35) E2197 Constant object cannot be passed as var parameter
+== p.dpr(36) E2033 Types of actual and formal var parameters must be identical: Integer and string
+== p.dpr(37) E2010 Incompatible types: 'Integer' and 'Char'
+== p.dpr(38) E2010 Incompatible types: 'Integer' and 'Char'
+== p.dpr(39) E2197 Constant object cannot be passed as var parameter
+== p.dpr(40) E2197 Constant object cannot be passed as var parameter
+== p.dpr(41) E2034 Too many actual parameters
+== p.dpr(42) E2010 Incompatible types: 'Integer' and 'Char'
+== p.dpr(43) E2010 Incompatible types: 'Integer' and 'Char'
+== p.dpr(45) E2026 Constant expression expected
+
+### t_index codes=E2029,E2145,E2021,E2003,E2066,E2153,E2017,E2004,E2126,E2127,E2097,E2025,E2010,E2250,W1074,W1025,E2289,E2565,E2584,E2035,E2034,E2026,E2192,E2033,E2197,E2036,E2067,E1012,W1012,E2572,E2609,E2134,E2133,E2005,E2065 rtl
+@@ p.dpr
+program pg;
+type
+  TA = class(TCustomAttribute) end;
+  TB = class(TCustomAttribute) end;
+  TEnum = (eA, eB);
+  TSetT = set of TEnum;
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TS1 = class(TCustomAttribute) constructor Create(const S: string); end;
+  TIS = class(TCustomAttribute) constructor Create(A: Integer; const B: string); end;
+  TDbl = class(TCustomAttribute) constructor Create(D: Double); end;
+  TEn = class(TCustomAttribute) constructor Create(E: TEnum); end;
+  TB1 = class(TCustomAttribute) constructor Create(B: Byte); end;
+  TArr = class(TCustomAttribute) constructor Create(A: array of Integer); end;
+  TArc = class(TCustomAttribute) constructor Create(A: array of const); end;
+  TVar = class(TCustomAttribute) constructor Create(var V: Integer); end;
+  TOut = class(TCustomAttribute) constructor Create(out V: Integer); end;
+  TUn = class(TCustomAttribute) constructor Create(const U); end;
+  TClsRef = class(TCustomAttribute) constructor Create(C: TClass); end;
+  TSet = class(TCustomAttribute) constructor Create(S: TSetT); end;
+  TPc = class(TCustomAttribute) constructor Create(P: PChar); end;
+  TVa = class(TCustomAttribute) constructor Create(V: Variant); end;
+  TOvl = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  THide = class(TBaseA) constructor Create(I: Integer); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+  TNoCtor = class(TCustomAttribute) end;
+  TMk = class(TCustomAttribute) constructor Make(const S: string); end;
+  TCC = class(TCustomAttribute) class constructor Create; constructor Create(I: Integer); end;
+  TPtr = class(TCustomAttribute) constructor Create(P: Pointer); end;
+  TNo = class(TCustomAttribute) constructor Create; end;
+  TTwo = class(TCustomAttribute) constructor Create(A, B: Integer); end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TS1.Create(const S: string); begin end;
+constructor TIS.Create(A: Integer; const B: string); begin end;
+constructor TDbl.Create(D: Double); begin end;
+constructor TEn.Create(E: TEnum); begin end;
+constructor TB1.Create(B: Byte); begin end;
+constructor TArr.Create(A: array of Integer); begin end;
+constructor TArc.Create(A: array of const); begin end;
+constructor TVar.Create(var V: Integer); begin end;
+constructor TOut.Create(out V: Integer); begin end;
+constructor TUn.Create(const U); begin end;
+constructor TClsRef.Create(C: TClass); begin end;
+constructor TSet.Create(S: TSetT); begin end;
+constructor TPc.Create(P: PChar); begin end;
+constructor TVa.Create(V: Variant); begin end;
+constructor TOvl.Create(I: Integer); begin end;
+constructor TOvl.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor THide.Create(I: Integer); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+constructor TMk.Make(const S: string); begin end;
+class constructor TCC.Create; begin end;
+constructor TCC.Create(I: Integer); begin end;
+constructor TPtr.Create(P: Pointer); begin end;
+constructor TNo.Create; begin end;
+constructor TTwo.Create(A, B: Integer); begin end;
+type TRec = record const K = 5; class function F: Integer; static; end;
+class function TRec.F: Integer; begin Result := 1; end;
+const CI = 5; CS = 'abc'; CR = 1.5;
+const TypedC: Integer = 5;
+var GV: Integer; GE: TEnum; GS: string;
+function SomeFunc: Integer; begin Result := 1; end;
+type [TI1[1]] T1 = class end;
+begin
+end.
+
+== p.dpr(64) E2035 Not enough actual parameters
+
+### t_noarg_call_before_token codes=E2035,E2250,E2029,E2034,E2010,W1074 rtl
+@@ p.dpr
+program pg;
+type
+  TI1 = class(TCustomAttribute) constructor Create(I: Integer); end;
+  TN = class(TCustomAttribute) end;
+  TO1 = class(TCustomAttribute) constructor Create(I: Integer); overload; constructor Create(const S: string); overload; end;
+  TBaseA = class(TCustomAttribute) constructor Create(const S: string); end;
+  TJoin = class(TBaseA) constructor Create(I: Integer); overload; end;
+constructor TI1.Create(I: Integer); begin end;
+constructor TO1.Create(I: Integer); begin end;
+constructor TO1.Create(const S: string); begin end;
+constructor TBaseA.Create(const S: string); begin end;
+constructor TJoin.Create(I: Integer); begin end;
+type [TI1[1]] X1 = class end;
+type [TN[1]] X2 = class end;
+type [TO1[1]] X3 = class end;
+type [TJoin[1]] X4 = class end;
+type [TI1 + 1] X5 = class end;
+type [TJoin + 1] X6 = class end;
+type [TI1 = TI1] X7 = class end;
+type [TI1 [1]] X8 = class end;
+type [TN + 1] X9 = class end;
+begin
+end.
+
+== p.dpr(13) E2035 Not enough actual parameters
+== p.dpr(14) E2029 ',' or ']' expected but '[' found
+== p.dpr(15) E2029 ',' or ']' expected but '[' found
+== p.dpr(16) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== p.dpr(17) E2035 Not enough actual parameters
+== p.dpr(18) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== p.dpr(19) E2035 Not enough actual parameters
+== p.dpr(20) E2035 Not enough actual parameters
+== p.dpr(21) E2029 ',' or ']' expected but '+' found

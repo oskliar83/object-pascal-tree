@@ -139,6 +139,7 @@ type
     function IsBareTypeUse(ANode: Integer): Boolean;
     function IsHeritageRef(ANode: Integer): Boolean;
     function DeclaredAfter(ASym, ANode: Integer): Boolean;
+    function InAttributeArgs(ANode: Integer): Boolean;
     function TargetAtToken(ANode: Integer): Integer;
     function IsTypeParamSym(ASym: Integer): Boolean;
     function InAccessorSpecifier(ANode: Integer): Boolean;
@@ -611,6 +612,36 @@ begin
   LUp := FTree.Nodes[LUp].Parent;
   if (LUp <> NIL_NODE) and (KindOf(LUp) = nkTypeSec) then
     Result := FTree.Nodes[LUp].LastToken;
+end;
+
+// Does ANode stand in an attribute's arguments - past the attribute's
+// name, in a call of it, not the name itself (19.3.4)?
+function TPasSemaResolver.InAttributeArgs(ANode: Integer): Boolean;
+var
+  LPrev, LUp: Integer;
+  LArg: Boolean;
+begin
+  Result := False;
+  LArg := False;
+  LPrev := ANode;
+  LUp := FTree.Nodes[ANode].Parent;
+  for var LHop := 1 to 64 do
+  begin
+    if LUp = NIL_NODE then
+      Exit;
+    case KindOf(LUp) of
+      nkAttribute:
+        Exit(LArg or (FTree.Nodes[LUp].FirstChild <> LPrev));
+      nkCall:
+        if FTree.Nodes[LUp].FirstChild <> LPrev then
+          LArg := True;
+      nkAttrGroup, nkTypeDecl, nkVarDecl, nkConstDecl, nkRoutine,
+      nkClassType, nkRecordType, nkBlock:
+        Exit;
+    end;
+    LPrev := LUp;
+    LUp := FTree.Nodes[LUp].Parent;
+  end;
 end;
 
 function TPasSemaResolver.DeclaredAfter(ASym, ANode: Integer): Boolean;
@@ -4560,6 +4591,38 @@ begin
             begin
               if FModel.Symbols[LLater].Kind = skType then
                 LSym := LLater;
+              Break;
+            end;
+          end;
+        end;
+        // An attribute's argument in a structured type's declaration sees
+        // the type's members declared ABOVE it only: `[Tag(KO)] FX: Integer;
+        // const KO = 1;` is E2003 for KO, and an outer KO declared before
+        // the type is the one named (19.3.4, 3.3.2; dcc64 37.0, 2026-12-18).
+        // The member found is dropped and the lookup goes on outward; what
+        // it does not find there is the cross-unit pass's, or undeclared.
+        // Tested by the scope kind and the position first, so the common
+        // member reference - from a method body, below - pays two compares.
+        if (LSym <> NIL_SYM) and (FModel.Symbols[LSym].Scope <> NIL_SCOPE) and
+           (FModel.Scopes[FModel.Symbols[LSym].Scope].Kind = sckStruct) and
+           DeclaredAfter(LSym, ANode) and InAttributeArgs(ANode) then
+        begin
+          var LLater := LSym;
+          LSym := NIL_SYM;
+          for var LHop := 1 to 32 do
+          begin
+            var LOwner := FModel.Symbols[LLater].Scope;
+            if (LOwner = NIL_SCOPE) or
+               (FModel.Scopes[LOwner].Kind <> sckStruct) or
+               (FModel.Scopes[LOwner].Parent = NIL_SCOPE) then
+              Break;
+            LLater := FModel.ResolveAt(FModel.Scopes[LOwner].Parent, LKey,
+              LTok);
+            if LLater = NIL_SYM then
+              Break;
+            if not DeclaredAfter(LLater, ANode) then
+            begin
+              LSym := LLater;
               Break;
             end;
           end;
