@@ -1999,3 +1999,18 @@ implementation
 end.
 == c612_unit_interface_unsatisfied.dpr(2) F2063 Could not compile used unit 'U612.pas'
 == U612.pas(3) E2065 Unsatisfied forward or external declaration: 'Q'
+
+### c67_external_with_body -H-
+@@ c67_external_with_body.dpr
+program c67_external_with_body;
+procedure X; external 'a.dll'; begin end;
+begin end.
+== c67_external_with_body.dpr(2) E2029 '.' expected but ';' found
+
+### c67_external_dependency -H-
+@@ c67_external_dependency.dpr
+program c67_external_dependency;
+procedure X; external 'a.dll' dependency 'b.dll';
+begin end.
+== c67_external_dependency.dpr(2) E2029 Declaration expected but string constant found
+== c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'

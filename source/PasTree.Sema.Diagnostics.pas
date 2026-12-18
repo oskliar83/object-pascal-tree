@@ -542,8 +542,9 @@ begin
     dcUnterminatedDirective:
       begin
         ACode := 'E2057';
-        AMsg := Format('E2057 Unexpected end of file in compiler directive ' +
-          'started on line %d', [AStartLine]);
+        // dcc's word for a directive too (`{$DEFINE X` left open, B.2.1).
+        AMsg := Format('E2057 Unexpected end of file in comment started on ' +
+          'line %d', [AStartLine]);
       end;
     dcUnterminatedAsm:
       begin
@@ -554,6 +555,13 @@ begin
       begin
         ACode := 'E2053';
         AMsg := 'E2053 Syntax error in real number';
+      end;
+    dcCharCodeTooBig:
+      begin
+        // dcc names the character '?' and its code in hexadecimal (B.6.1).
+        ACode := 'E2038';
+        AMsg := Format('E2038 Illegal character in input file: ''?'' (#$%X)',
+          [PasControlCharCode(AStream.Source, ADiag.Start, ADiag.Len)]);
       end;
     dcInconsistentIndentChars:
       begin

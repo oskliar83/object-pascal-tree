@@ -46,24 +46,6 @@ begin
 end.
 =~ p.dpr(6) E2010 Incompatible types: 'Integer' and 'AnsiString'
 
-### c14_iface_guid_comma_after
-@@ p.dpr
-program prg;
-const
-  S = '{11111111-2222-3333-4444-555555555555}';
-  S2 = '{11111111-2222-3333-4444-555555555556}';
-type
-  IFoo = interface
-    [S, S2]
-    procedure P;
-  end;
-
-begin
-end.
-=~ p.dpr(7) E2029 ',' or ']' expected but ',' found
-== p.dpr(8) E2070 Unknown directive: 'P'
-== p.dpr(7) H2219 Private symbol 'S2' declared but never used
-
 ### c14_iface_no_guid_as
 @@ p.dpr
 program prg;

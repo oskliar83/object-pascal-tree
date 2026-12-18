@@ -557,7 +557,6 @@ dcc: E2026
 const S = #$;
 
 ### str-hash-binary
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2026
@@ -565,7 +564,6 @@ dcc: E2026
 const S = #%1000001;
 
 ### str-quoted-then-binary
-known: semerr
 bug: 13-string-element-errors
 visible: ?
 dcc: E2026

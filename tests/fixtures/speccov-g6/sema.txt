@@ -937,7 +937,7 @@ type
   T = type of TOuter.TNested;
 begin
 end.
-=~ P.dpr(6) E2029 ';' expected but '.' found
+== P.dpr(6) E2029 ';' expected but '.' found
 
 ### s1522_typeof_keywords
 @@ P.dpr
@@ -3005,12 +3005,9 @@ type
 begin
 end.
 == P.dpr(5) E2147 Property 'P' does not exist in base class
-=~ P.dpr(5) E1030 Invalid compiler directive: 'read'
+== P.dpr(5) E1030 Invalid compiler directive: 'read'
 =? P.dpr(6) E2029 Type expected but 'END' found
 ; dcc's recovery after the type parameters of the property
-!! P.dpr(5) E2004
-!! P.dpr(5) E2029
-!! P.dpr(5) E2169
 
 ### s1621_generic_virtual
 @@ P.dpr
@@ -3121,7 +3118,7 @@ var I: Integer;
 begin
   I := TPlain<Integer>.Mk;
 end.
-=~ P.dpr(9) E2029 '(' expected but '>' found
+== P.dpr(9) E2029 '(' expected but '>' found
 
 ### s1631_lt_generic_type_expression
 @@ P.dpr

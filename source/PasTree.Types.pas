@@ -110,7 +110,10 @@ type
     dcInconsistentIndentChars,
     // B.5.1: an exponent with no digit after its `e` and sign - `1e`,
     // `1e+`, `1e_1`. dcc's E2053.
-    dcBadRealNumber
+    dcBadRealNumber,
+    // B.6.1: a `#n` whose value, taken modulo 2^32, is above $10FFFF -
+    // `#$110000`, `#1114112`. dcc's E2038, naming the value.
+    dcCharCodeTooBig
   );
 
   TPasDiagnostic = record
@@ -235,7 +238,8 @@ const
     'Unterminated multiline string literal',
     'Unterminated asm block',
     'Inconsistent indent characters',
-    'Syntax error in real number'
+    'Syntax error in real number',
+    'Character code above $10FFFF'
   );
 
 { True for trivia kinds - tokens the parser's visible stream skips. }
@@ -252,6 +256,12 @@ function IsKeyword(AKind: TPasTokenKind): Boolean; inline;
   the outline's spans and lint. PasIsIdentChar adds the ASCII digits. }
 function PasIsIdentStart(ACh: Char): Boolean; inline;
 function PasIsIdentChar(ACh: Char): Boolean; inline;
+
+{ The value of a decimal or hexadecimal `#n` control character whose text is
+  ASource[AStart + 1 .. AStart + ALen] (the `#` included, separators
+  skipped), taken modulo 2^32 as dcc takes it (spec B.6.1; dcc64 37.0,
+  2026-12-18): `#4294967361` is 'A', `#99999999999` is $4876E7FF. }
+function PasControlCharCode(const ASource: string; AStart, ALen: Integer): Cardinal;
 
 var
   { PasFoldChar's table for #$80..#$FFFF, indexed by Ord - $80. Public only
@@ -483,6 +493,41 @@ end;
 function PasIsIdentChar(ACh: Char): Boolean;
 begin
   Result := PasIsIdentStart(ACh) or ((ACh >= '0') and (ACh <= '9'));
+end;
+
+function PasControlCharCode(const ASource: string; AStart, ALen: Integer): Cardinal;
+var
+  LI, LEnd: Integer;
+  LRadix, LDigit: Integer;
+  LValue: UInt64;
+  LCh: Char;
+begin
+  LValue := 0;
+  LRadix := 10;
+  LI := AStart + 2;                       // past the `#`
+  LEnd := AStart + ALen;
+  if LEnd > Length(ASource) then
+    LEnd := Length(ASource);
+  if (LI <= LEnd) and (ASource[LI] = '$') then
+  begin
+    LRadix := 16;
+    Inc(LI);
+  end;
+  while LI <= LEnd do
+  begin
+    LCh := ASource[LI];
+    case LCh of
+      '0'..'9': LDigit := Ord(LCh) - Ord('0');
+      'a'..'f': LDigit := Ord(LCh) - Ord('a') + 10;
+      'A'..'F': LDigit := Ord(LCh) - Ord('A') + 10;
+    else
+      LDigit := -1;                       // a separator
+    end;
+    if (LDigit >= 0) and (LDigit < LRadix) then
+      LValue := (LValue * UInt64(LRadix) + UInt64(LDigit)) and $FFFFFFFF;
+    Inc(LI);
+  end;
+  Result := Cardinal(LValue);
 end;
 
 function PasFoldChar(ACh: Char): Char;

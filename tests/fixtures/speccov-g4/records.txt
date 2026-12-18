@@ -6614,3 +6614,37 @@ begin
   C := TV('a');
 end.
 == r07_ops_40.dpr(32) E2089 Invalid typecast
+
+### r05_methods_26
+@@ r05_methods_26.dpr
+program r05_methods_26;
+type
+  TR = record
+    X: Integer;
+    FY: Integer;
+    procedure SetX(AX: Integer);
+    function GetX: Integer;
+    class function Make(AX: Integer): TR; static;
+    class procedure Reset; static;
+    constructor Create(AX: Integer);
+    property Y: Integer read FY write FY;
+    property XX: Integer read GetX write SetX;
+    property RO: Integer read FY;
+    property WO: Integer write FY;
+    function GetIdx(I: Integer): Integer;
+    property Idx[I: Integer]: Integer read GetIdx;
+    class var Count: Integer;
+    const K = 5;
+    type TN = Integer;
+  end;
+procedure TR.SetX(AX: Integer); begin X := AX; end;
+function TR.GetX: Integer; begin Result := X; end;
+class function TR.Make(AX: Integer): TR; begin Result.X := AX; end;
+class procedure TR.Reset; begin end;
+constructor TR.Create(AX: Integer); begin X := AX; end;
+function TR.GetIdx(I: Integer): Integer; begin Result := I; end;
+var R: TR; I: Integer; N: TR.TN;
+begin
+  I := R.Idx;
+end.
+== r05_methods_26.dpr(29) E2029 '[' expected but ';' found

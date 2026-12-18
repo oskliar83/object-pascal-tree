@@ -2288,7 +2288,13 @@ begin
           end;
           HandleDirective(AFileId, LTok);
           LActive := Active;
-          if not LActive then
+          // A directive left open to the end of the file that leaves the
+          // text dead is read by dcc's skipper, which says nothing of it:
+          // `{$IFDEF X` with X not defined is the E2280 alone, no E2057
+          // (B.2.1; dcc64 37.0, 2026-12-18). The skipped span takes it in.
+          if not LActive and (tfUnterminated in LTok.Flags) then
+            LSkipStart := LTok.Start
+          else if not LActive then
             LSkipStart := LTok.EndPos;
         end;
       tkEndOfFile:

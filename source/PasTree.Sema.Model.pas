@@ -4887,6 +4887,12 @@ begin
       if (LFile = 0) and (LAfterEnd >= 0) and
          (Tree.Source.Files[0].Diagnostics[LIdx].Start >= LAfterEnd) then
         Continue;
+      // Nor a multiline literal that runs to the end of the file: dcc says
+      // nothing of it, only the parser's error at the end of the file (B.6.3;
+      // dcc64 37.0, 2026-12-18). The highlighter still reads the lexer's row.
+      if Tree.Source.Files[LFile].Diagnostics[LIdx].Code =
+           dcUnterminatedMultilineString then
+        Continue;
       Tree.Source.Files[LFile].OffsetToLineCol(
         Tree.Source.Files[LFile].Diagnostics[LIdx].Start, LLine, LCol);
       // Nor a lexer row behind an E2038 or E2053 on its line: `A = "x";` is
@@ -5381,10 +5387,13 @@ begin
     if (Diags[LIdx].Code = 'E2066') and (Diags[LIdx].DeclNode <> NIL_NODE) then
       for LOther := 0 to FDiagCount - 1 do
         // An illegal character ends nothing: dcc reads on as if it were not
-        // there (B.1).
+        // there (B.1). Nor does an unterminated string: it is a whole literal
+        // up to its line's end, so `S := 'abc` with `def;` on the next line
+        // is the E2052 and the E2066 at `def` (B.6.1).
         if (Diags[LOther].DeclNode = NIL_NODE) and
            (Diags[LOther].Severity = svError) and
            (Diags[LOther].Code <> 'E2038') and
+           (Diags[LOther].Code <> 'E2052') and
            (Diags[LOther].FileId = Diags[LIdx].FileId) and
            ((Diags[LOther].Line < Diags[LIdx].Line) or
             ((Diags[LOther].Line = Diags[LIdx].Line) and
