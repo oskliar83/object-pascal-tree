@@ -76,6 +76,35 @@ begin
   end;
 end;
 
+// dcc reads the body of every inline routine it expands; a light unit has
+// none. What a hint or warning of the probe waits on (TPasSemaModel.
+// InlineWaits: `C := UpCase(C)`, 5.8.5) is what a host promotes to answer as
+// a full analysis does - the promotion says the waiting unit's rows again.
+procedure PromoteWaited(AProj: TPasSemaProject);
+var
+  LPaths: TArray<string>;
+  LId, LWait: Integer;
+  LM: TPasSemaModel;
+  LPath: string;
+begin
+  LPaths := nil;
+  for LId := 0 to AProj.ModelCount - 1 do
+  begin
+    LM := AProj.Model(LId);
+    if (LM = nil) or LM.Light then
+      Continue;
+    for LWait in LM.InlineWaits do
+      if AProj.IsLight(LWait) then
+      begin
+        LPath := AProj.ModelFile(LWait);
+        if (LPath <> '') and (IndexStr(LPath, LPaths) < 0) then
+          LPaths := LPaths + [LPath];
+      end;
+  end;
+  for LPath in LPaths do
+    AProj.PromoteUnit(LPath);
+end;
+
 procedure TestProbes(const AFile: string; const AProbes: TArray<TSpecProbe>);
 var
   LProbe: TSpecProbe;
@@ -99,6 +128,7 @@ begin
       LProj.ReportUnresolvedMembers := True;   // dcc's E2003 after a dot
       LProj.CodePage := 1252;
       LProj.AnalyzeProject(LRoot);
+      PromoteWaited(LProj);
       LDiff := SpecProbeDiff(LProbe, ProjectRows(LProj));
       GCounter.Ok(Format('%s: %s: dcc''s %d row(s)%s', [AFile, LProbe.Name,
         Length(LProbe.Rows), LDiff]), LDiff = '');

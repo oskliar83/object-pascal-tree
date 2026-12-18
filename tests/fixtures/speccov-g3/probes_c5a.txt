@@ -3737,3 +3737,14 @@ begin
 end;
 begin end.
 == c541_set_array_target.dpr(21) E2010 Incompatible types: 'TArray<Integer>' and 'Set'
+
+### c564_goto_into_while -H-
+@@ c564_goto_into_while.dpr
+program c564_goto_into_while;
+label L1;
+var B: Boolean;
+begin
+  goto L1;
+  while B do begin L1: Writeln(1); end;
+end.
+== c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized

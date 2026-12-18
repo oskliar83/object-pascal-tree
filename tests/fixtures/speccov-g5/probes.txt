@@ -25023,6 +25023,84 @@ begin
 end.
 == p.dpr(5) E1012 Constant expression violates subrange bounds
 
+### c14_iface_no_guid_as
+@@ p.dpr
+program prg;
+type
+  INoGuid = interface
+  end;
+  TA = class(TInterfacedObject, INoGuid)
+  end;
+var
+  O: TObject;
+  I: INoGuid;
+begin
+  I := O as INoGuid;
+end.
+== p.dpr(11) E2015 Operator not applicable to this operand type
+
+### c14_as_iface_class_no_ifaces
+@@ p.dpr
+program prg;
+type
+  IFoo = interface
+    ['{11111111-2222-3333-4444-555555555555}']
+  end;
+  TPlain = class
+  end;
+var
+  A: TPlain;
+  I: IFoo;
+begin
+  I := A as IFoo;
+end.
+== p.dpr(12) E2015 Operator not applicable to this operand type
+
+### c14_disp_inherited_members
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure Bar; dispid 2;
+  end;
+var D: IDisp; N: Integer;
+begin
+  D.GetTypeInfoCount(N);
+  D._AddRef;
+  D.NoSuchMember;
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(11) E2003 Undeclared identifier: 'NoSuchMember'
+
+
+### w8_disp_seed_identity all
+; A var parameter of a type the .dcu System declares under a builtin name
+; (IDispatch.GetTypeInfoCount(out Count: Integer)) takes an Integer or a
+; LongInt variable, and refuses another type (dcc64 37.0, 2026-12-18).
+@@ p.dpr
+program prg;
+type
+  IDisp = dispinterface
+    ['{11111111-2222-3333-4444-555555555555}']
+    procedure Bar; dispid 2;
+  end;
+var X: IDispatch; D: IDisp; N: Integer; L: LongInt; B: Byte; C: Cardinal; S: string; H: HRESULT;
+begin
+  X.GetTypeInfoCount(N);
+  X.GetTypeInfoCount(L);
+  D.GetTypeInfoCount(L);
+  H := D.GetTypeInfoCount(N);
+  X.GetTypeInfoCount(B);
+  X.GetTypeInfoCount(C);
+  D.GetTypeInfoCount(S);
+  if H = 0 then ;
+end.
+== p.dpr(7) W1002 Symbol 'IDisp' is specific to a platform
+== p.dpr(13) E2033 Types of actual and formal var parameters must be identical: Integer and Byte
+== p.dpr(14) E2033 Types of actual and formal var parameters must be identical: Integer and Cardinal
+== p.dpr(15) E2033 Types of actual and formal var parameters must be identical: Integer and string
+
 ### c12_message_string
 @@ p.dpr
 program prg;

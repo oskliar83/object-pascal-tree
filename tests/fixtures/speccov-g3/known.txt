@@ -3,14 +3,3 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-
-### c564_goto_into_while -H-
-@@ c564_goto_into_while.dpr
-program c564_goto_into_while;
-label L1;
-var B: Boolean;
-begin
-  goto L1;
-  while B do begin L1: Writeln(1); end;
-end.
-=~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized

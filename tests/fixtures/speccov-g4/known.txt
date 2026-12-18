@@ -3,7 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-
 ### a06k_const
 @@ a06k_const.dpr
 program a06k_const;
@@ -28,22 +27,3 @@ end.
 =~ a06l_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
 =? a06l_const.dpr(4) E2029 '..' expected but ')' found
 ; dcc's recovery after the E2010 at the first element
-
-### s13_chars_39
-@@ s13_chars_39.dpr
-program s13_chars_39;
-var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
-begin
-  C := UpCase(C);
-end.
-=~ s13_chars_39.dpr(4) W1036 Variable 'C' might not have been initialized
-
-### s13_chars_40
-@@ s13_chars_40.dpr
-program s13_chars_40;
-var S: string; C: Char; AC: AnsiChar; WC: WideChar; I: Integer; AN: AnsiString; W: WideString; U: UnicodeString;
-begin
-  AC := UpCase(AC);
-end.
-=~ s13_chars_40.dpr(4) W1036 Variable 'AC' might not have been initialized
-

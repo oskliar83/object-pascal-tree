@@ -30759,6 +30759,11 @@ var
       Init: TFlowSet;     // assigned on every way here
       ForU: TFlowSet;     // a finished for loop's counter on some way here
       Live: Boolean;      // False: not reached
+      // Not reached because the flow ended at a jump (a goto, Break,
+      // Continue): Stop is what was assigned there and by the statements
+      // after it that no way reaches (5.8.2).
+      Jump: Boolean;
+      Stop: TFlowSet;
     end;
     PFwdLoop = ^TFwdLoop;
     TFwdLoop = record
@@ -30809,8 +30814,12 @@ var
     LAsm: TArray<Integer>;      // the asm statements of the body
     LAsmN: Integer;
     // The labels of the body: what is read from each on (backward), what
-    // is assigned on every jump to it (forward, the second reading).
+    // is assigned on every jump to it (forward: in the first reading the
+    // jumps before it, in the second all of them).
     LHasGoto, LLabChanged: Boolean;
+    LAtOwn: Boolean;            // a read of the second reading said at its own line
+    LSelfAt: TArray<Integer>;   // the `Self` of `Self :=` in the body's statements
+    LSelfN: Integer;
     LLabKeys: TArray<string>;
     LLabN: Integer;
     LLabLive: TArray<TFlowSet>;
@@ -32120,6 +32129,18 @@ var
                       LRole[LNode] := LRole2;
                   end;
                 end;
+              end
+              // `Self :=` in a method's own statements (SelfStores).
+              else if (LSym = NIL_SYM) and not LNested and
+                      (LFKind = ckRoutine) and
+                      (KindOf(ParentOf(LNode)) = nkAssign) and
+                      (Kid(ParentOf(LNode)) = LNode) and
+                      LM.Tree.NodeTextEquals(LNode, 'self') then
+              begin
+                if LSelfN >= Length(LSelfAt) then
+                  SetLength(LSelfAt, LSelfN * 2 + 4);
+                LSelfAt[LSelfN] := LNode;
+                Inc(LSelfN);
               end;
             end;
         end;
@@ -33562,6 +33583,8 @@ var
       LLabIn[Result].Live := False;
       LLabIn[Result].Init := LAll;
       LLabIn[Result].ForU := 0;
+      LLabIn[Result].Jump := False;
+      LLabIn[Result].Stop := 0;
       Inc(LLabN);
     end;
 
@@ -34052,6 +34075,7 @@ var
       LFound, LStop, LNarrowT: Boolean;
       LSets: array[0..MAX_KEYS - 1] of Integer;   // the set variables of InSet
       LSetN: Integer;
+      LTaken, LAnyTaken: Boolean;                 // a set's address is taken
 
       // Is ANode2 the right operand of an `in` (or `not in`)?
       function InRight(ANode2: Integer): Boolean;
@@ -34084,6 +34108,12 @@ var
           LUp2 := ParentOf(ARoot);
           if (KindOf(LUp2) = nkAssign) and (Kid(LUp2) = ARoot) then
             // a store
+          else if (KindOf(LUp2) = nkUnaryOp) and
+                  LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp2].Aux,
+                    '@') then
+            // its address: what is stored through a pointer or by a call
+            // between the tests may be it (Indirect)
+            LTaken := True
           else if (KindOf(LUp2) = nkCall) and (Sib(Kid(LUp2)) = ARoot) and
                   (KindOf(ParentOf(LUp2)) = nkExprStmt) then
           begin
@@ -34156,8 +34186,10 @@ var
         for var LS := 0 to LSetN - 1 do
           if LSets[LS] = LSym then
             Exit(True);
+        LTaken := False;
         if (LSetN >= MAX_KEYS) or OtherUse(LRoutine, LSym, LDecl, LStmts) then
           Exit;
+        LAnyTaken := LAnyTaken or LTaken;
         LSets[LSetN] := LSym;
         Inc(LSetN);
         Result := True;
@@ -34179,6 +34211,31 @@ var
         while not Result and (LKid <> NIL_NODE) do
         begin
           Result := NamesSet(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+
+      // May the statement ANode2 store through a pointer - a call, a store
+      // whose target is more than a name? Of a set whose address is taken,
+      // such a statement between the tests shares nothing, whatever the
+      // pointer (`P := @S; Z := B in S; Q^ := 1; Z := B not in S;` with an
+      // Integer pointer Q; a call; dcc64 37.0, 2026-12-18).
+      function Indirect(ANode2: Integer): Boolean;
+      var
+        LKid: Integer;
+      begin
+        case KindOf(ANode2) of
+          nkCall, nkExprStmt, nkAnonMethod:
+            Exit(True);
+          nkAssign:
+            if KindOf(Kid(ANode2)) <> nkIdent then
+              Exit(True);
+        end;
+        Result := False;
+        LKid := Kid(ANode2);
+        while not Result and (LKid <> NIL_NODE) do
+        begin
+          Result := Indirect(LKid);
           LKid := Sib(LKid);
         end;
       end;
@@ -34379,7 +34436,8 @@ var
               else
                 Match(ANode2);
               if not LFound and ((Stores(ANode2) and LMask <> 0) or
-                 (LSetN > 0) and NamesSet(ANode2)) then
+                 (LSetN > 0) and NamesSet(ANode2) or
+                 LAnyTaken and Indirect(ANode2)) then
                 LStop := True;
             end;
           nkBlock:
@@ -34400,7 +34458,8 @@ var
                 LKid := Sib(LKid);
               end;
               if not LFound and ((Stores(ANode2) and LMask <> 0) or
-                 (LSetN > 0) and NamesSet(ANode2)) then
+                 (LSetN > 0) and NamesSet(ANode2) or
+                 LAnyTaken and Indirect(ANode2)) then
                 LStop := True;
             end;
         else
@@ -34422,6 +34481,7 @@ var
       LBody := LUp;
       LKeyN := 0;
       LSetN := 0;
+      LAnyTaken := False;
       LMask := 0;
       LSelf := 0;
       LUp := JudgedAt(Unparen(Kid(ANode)));
@@ -34992,7 +35052,18 @@ var
     procedure Meet(var ALeft: TFwd; const ARight: TFwd);
     begin
       if not ARight.Live then
+      begin
+        // Two ways not reached: one that ended at a jump makes it so.
+        if ARight.Jump and not ALeft.Live then
+          if ALeft.Jump then
+            ALeft.Stop := ALeft.Stop and ARight.Stop
+          else
+          begin
+            ALeft.Jump := True;
+            ALeft.Stop := ARight.Stop;
+          end;
         Exit;
+      end;
       if not ALeft.Live then
         ALeft := ARight
       else
@@ -35007,6 +35078,21 @@ var
       AState.Live := False;
       AState.Init := LAll;
       AState.ForU := 0;
+      AState.Jump := False;
+    end;
+
+    // The flow ends at a jump (a goto, Break, Continue): what is assigned
+    // here is kept for a label after it that nothing runs into (5.8.2).
+    procedure JumpKill(var AState: TFwd);
+    begin
+      if AState.Live then
+      begin
+        AState.Stop := AState.Init;
+        AState.Live := False;
+        AState.Init := LAll;
+        AState.ForU := 0;
+        AState.Jump := True;
+      end;
     end;
 
     procedure FlowHit(const ACode, AMsg: string; ANode, ATok: Integer);
@@ -35087,7 +35173,7 @@ var
           LReported := LReported or LBit;
           if LHeldU and LBit = 0 then
           begin
-            if LLate then
+            if LLate and not LAtOwn then
               ATok := LEndTok;
             LHitOf[AIdx] := LHitN;
             FlowHit('W1036', Format(SW1036_NotInitialized,
@@ -35139,6 +35225,7 @@ var
       LBit := TFlowSet.Bit(AIdx);
       AState.Init := AState.Init or LBit;
       AState.ForU := AState.ForU and not LBit;
+      AState.Stop := AState.Stop or LBit;
     end;
 
     // The body is left here: by its end or an Exit.
@@ -35423,8 +35510,13 @@ var
               end;
             end
             else
+            begin
               LHasLate := True;
-            Kill(AState);
+              // What it brings to a label after it that nothing runs into.
+              if AState.Live then
+                Meet(LLabIn[LabelIdx(Kid(ANode))], AState);
+            end;
+            JumpKill(AState);
           end;
         nkLabeledStmt:
           begin
@@ -35446,6 +35538,23 @@ var
                 if AState.Init and LResBit = 0 then
                   LResHeld := True;
                 AState.Init := AState.Init or LJudged;
+              end;
+            end
+            else if AState.Jump and not AState.Live then
+            begin
+              // The first reading: a label that nothing runs into, the
+              // flow before it ended at a jump, takes what the jumps before
+              // it bring - less what was assigned where the flow ended and
+              // by the statements after that no way reaches. What that
+              // leaves unassigned is said at its read (5.8.2; dcc64 37.0,
+              // 2026-12-18, cov-g3 c564_goto_into_while).
+              LIdx := LabelIdx(LA);
+              if LLabIn[LIdx].Live then
+              begin
+                LBit := AState.Stop;
+                AState := LLabIn[LIdx];
+                AState.Init := AState.Init or LBit;
+                AState.ForU := 0;
               end;
             end;
             FwdStmt(Sib(LA), AState);
@@ -35519,13 +35628,13 @@ var
                     Meet(LLoop.Brk, AState);
                     LLoop.Broke := True;
                   end;
-                  Kill(AState);
+                  JumpKill(AState);
                 end;
               scContinue:
                 begin
                   if LLoop <> nil then
                     Meet(LLoop.Cnt, AState);
-                  Kill(AState);
+                  JumpKill(AState);
                 end;
               scHalt, scNoReturn:
                 begin
@@ -35575,6 +35684,7 @@ var
                           LMark[ANode] and fmDead <> 0);
                     end;
                     AState.Init := AState.Init or (TFlowSet.Bit(LIdx));
+                    AState.Stop := AState.Stop or (TFlowSet.Bit(LIdx));
                   end;
                 end;
               scRead, scNew:
@@ -35642,7 +35752,10 @@ var
               end;
               AState := LOne;
               if not LOne.Live then
-                AState := LTwo
+              begin
+                AState := LTwo;
+                Meet(AState, LOne);
+              end
               else
                 Meet(AState, LTwo);
             end;
@@ -35729,8 +35842,37 @@ var
             LOne := AState;
             FwdStmt(LB, LOne);
             LLoop := LOuter;
+            // The test runs again after the body: it reads what the body
+            // leaves, said at the test in either reading (5.8.4; dcc64
+            // 37.0, 2026-12-18: a goto into the body, a for loop's counter
+            // in the test).
+            if LCond <> cdTrue then
+            begin
+              LTwo := LOne;
+              Meet(LTwo, LMine.Cnt);
+              if LTwo.Live then
+              begin
+                LAtOwn := True;
+                FwdUses(LA, LTok, LTwo, LCond = cdUnsure);
+                LAtOwn := False;
+              end;
+            end;
             if LCond = cdTrue then
-              AState := LMine.Brk
+            begin
+              // A loop no way leaves ends the flow as a jump does, with
+              // what is assigned at its test.
+              LStart := AState;
+              AState := LMine.Brk;
+              if LStart.Live and not AState.Live then
+              begin
+                LTwo := LOne;
+                Meet(LTwo, LMine.Cnt);
+                AState.Jump := True;
+                AState.Stop := LStart.Init;
+                if LTwo.Live then
+                  AState.Stop := AState.Stop and LTwo.Init;
+              end;
+            end
             else
             begin
               if LCond = cdUnsure then
@@ -35768,7 +35910,16 @@ var
               FwdUses(LB, LM.Tree.NodeLeftmostVis(LB), AState,
                 LCond = cdUnsure);
             if LCond = cdFalse then
-              AState := LMine.Brk
+            begin
+              // A loop no way leaves: as a jump (the while above).
+              LStart := AState;
+              AState := LMine.Brk;
+              if LStart.Live and not AState.Live then
+              begin
+                AState.Jump := True;
+                AState.Stop := LStart.Init;
+              end;
+            end
             else
             begin
               if (LCond = cdUnsure) and AState.Live then
@@ -35995,6 +36146,94 @@ var
       end;
     end;
 
+    // H2077 for `Self :=` (LSelfAt) in a procedure or function method of a
+    // class or a class helper, where Self is a value parameter (a record's,
+    // an object's, a record helper's is a var one; a constructor or a
+    // destructor uses its Self after the body). Judged only when nothing in
+    // the routine, its nested routines and anonymous methods included, may
+    // read Self - by its name, by a member named alone, by `inherited`, by
+    // `with`, by a name not bound: then no store of it is read (5.8.3;
+    // dcc64 37.0, 2026-12-18, cov-g2 c2_compat_assign_self_default).
+    procedure SelfStores(AScanRoot: Integer);
+    var
+      LStruct, LHead, LBase, LNode, LKid, LSym, LUp, LI: Integer;
+      LRead: Boolean;
+    begin
+      // A method's own implementation (`C.M`), not a routine nested in one.
+      LI := 0;
+      LKid := Kid(LFCtx);
+      while LKid <> NIL_NODE do
+      begin
+        if (KindOf(LKid) = nkIdent) and (nfName in LM.Tree.Nodes[LKid].Flags) then
+          Inc(LI);
+        LKid := Sib(LKid);
+      end;
+      if LI < 2 then
+        Exit;
+      LStruct := StructSymOfNode(LM, LFRoot);
+      if (LStruct = NIL_SYM) or (LStruct >= LM.SymCount) then
+        Exit;
+      // The type declaration: its name, then the type.
+      LUp := Sib(LM.Symbols[LStruct].DeclNode);
+      if not ((KindOf(LUp) = nkClassType) or
+         (KindOf(LUp) = nkHelperType) and (LM.Tree.Nodes[LUp].Aux = 0)) then
+        Exit;
+      LHead := LM.Tree.Nodes[LFCtx].FirstToken;
+      if (LHead >= 0) and (LHead < High(LM.Tree.Source.Visible)) and
+         LM.Tree.Source.VisibleTextEquals(LHead, 'class') then
+        Inc(LHead);
+      if (LHead < 0) or (LHead > High(LM.Tree.Source.Visible)) or
+         not (LM.Tree.Source.VisibleKind(LHead) in [tkProcedure, tkFunction]) then
+        Exit;
+      LRead := False;
+      LBase := LTop;
+      Push(AScanRoot);
+      while (LTop > LBase) and not LRead do
+      begin
+        Dec(LTop);
+        LNode := LStk[LTop];
+        case LM.Tree.Nodes[LNode].Kind of
+          nkInherited, nkWithStmt:
+            LRead := True;
+          nkIdent:
+            if not (nfName in LM.Tree.Nodes[LNode].Flags) then
+            begin
+              LSym := NIL_SYM;
+              if LNode <= High(LM.RefMap) then
+                LSym := LM.RefMap[LNode];
+              if (LSym = NIL_SYM) or (LSym >= LM.SymCount) then
+              begin
+                LRead := True;
+                for LI := 0 to LSelfN - 1 do
+                  if LSelfAt[LI] = LNode then
+                    LRead := False;
+              end
+              else if (LM.Symbols[LSym].Kind in [skField, skProperty,
+                        skRoutine]) and
+                      (LM.Symbols[LSym].Scope <> NIL_SCOPE) and
+                      (LM.Scopes[LM.Symbols[LSym].Scope].Kind = sckStruct) then
+              begin
+                // A member named alone; `X.M` names it through X.
+                LUp := ParentOf(LNode);
+                LRead := (KindOf(LUp) <> nkMember) or (Kid(LUp) = LNode);
+              end;
+            end;
+        end;
+        LKid := Kid(LNode);
+        while LKid <> NIL_NODE do
+        begin
+          Push(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+      LTop := LBase;
+      if LRead then
+        Exit;
+      for LI := 0 to LSelfN - 1 do
+        FlowHit('H2077', Format(SH2077_ValueNeverUsed, ['Self']), LSelfAt[LI],
+          LM.Tree.NodeLeftmostVis(ParentOf(LSelfAt[LI])));
+    end;
+
     // One body: ARoot its statements, ADecls the node whose subtree holds
     // its declarations too (the names in them count).
     procedure FlowBody(AKind: TCtxKind; ACtx, ARoot, AScanRoot: Integer);
@@ -36048,10 +36287,13 @@ var
           LSymI := Sib(LSymI);
         end;
       end;
+      LSelfN := 0;
       try
         Scan(AScanRoot);
         if LBail then
           Exit;
+        if (LSelfN > 0) and LHints and (LAsmN = 0) then
+          SelfStores(AScanRoot);
         // A variable an asm statement names is not judged.
         LAsmResult := False;
         for LRow := 0 to LAsmN - 1 do
@@ -36162,6 +36404,7 @@ var
         LFinDepth := 0;
         LFinPendN := 0;
         LLate := False;
+        LAtOwn := False;
         LNoRetFirst := False;
         LHasLate := False;
         LNoRet := False;
@@ -36200,6 +36443,15 @@ var
             // one where the first found none.
             LLate := True;
             LNoRetFirst := LNoRet;
+            // What the first reading's jumps brought is not the second's.
+            for LIdx := 0 to LLabN - 1 do
+            begin
+              LLabIn[LIdx].Live := False;
+              LLabIn[LIdx].Init := LAll;
+              LLabIn[LIdx].ForU := 0;
+              LLabIn[LIdx].Jump := False;
+              LLabIn[LIdx].Stop := 0;
+            end;
             // The jumps: walked without a word until what every jump to
             // a label leaves assigned stands.
             if LHasGoto then
@@ -59053,6 +59305,40 @@ var
         TPasSourceManager.IsDcuPath(FModels[AMid].Tree.Source.FileNames[0]);
     end;
 
+    // A type System's .dcu declares under a builtin's name is that builtin:
+    // the generated text writes `Integer = -2147483648..2147483647`, which
+    // System.pas leaves to the compiler, so inside that model the name binds
+    // to the declaration and not to the model's own seed. Mapped back for a
+    // `var` parameter's identity (10.2.1: IDispatch's `GetTypeInfoCount(N)`
+    // for `N: Integer` compiles; g5 c14_disp_inherited_members). The seeds
+    // come first in a model; the scan stops past them.
+    function SeedTwinX(const AX: TSemaXType): TSemaXType;
+    var
+      LOm: TPasSemaModel;
+      LName: string;
+    begin
+      Result := AX;
+      if not XValid(AX) or (AX.Inst <> NIL_INST) or not DcuModel(AX.UnitId) then
+        Exit;
+      LOm := FModels[AX.UnitId];
+      if (LOm.UnitNameLower <> 'system') or
+         (LOm.Symbols[AX.Sym].Kind <> skType) then
+        Exit;
+      LName := LOm.Symbols[AX.Sym].NameLower;
+      for var LS := 0 to LOm.SymCount - 1 do
+      begin
+        if not (sfBuiltin in LOm.Symbols[LS].Flags) then
+        begin
+          if LS > 0 then
+            Break;
+          Continue;
+        end;
+        if (LOm.Symbols[LS].Kind = skBuiltinType) and
+           (LOm.Symbols[LS].NameLower = LName) then
+          Exit(XPlain(AX.UnitId, LS));
+      end;
+    end;
+
     // Is AX an interface declared with no GUID (14.1.1)? Its declaration
     // holds no bracket at all - no nkGuid, and no attribute group either
     // (whose items dcc may drop one by one, 14.1.1: counted as a GUID, so
@@ -59102,16 +59388,23 @@ var
     // Does class AX - or an ancestor - list an interface (so that it has
     // QueryInterface, 14.5.1)? Every heritage item after the ancestor is
     // one. Tri-state as XDescent: a step not read is xdUnknown, and so is
-    // a class read from a .dcu.
+    // a class read from a .dcu - but System's TObject, the root, lists none
+    // however System is read (14.5: `O as I` for `O: TObject` is E2015;
+    // g5 c14_as_iface_class_no_ifaces, dcc64 37.0).
     function ClassListsIntfX(const AX: TSemaXType): TPasDescent;
     var
       LCur: TSemaXType;
-      LDef, LItem: Integer;
-      LHop: Boolean;
+      LDef, LItem, LRMid, LRSym: Integer;
+      LHop, LRoot: Boolean;
     begin
       LCur := CanonTypeX(AX);
+      LRoot := XValid(LCur) and
+        ImplicitRootX(LCur.UnitId, 'tobject', LRMid, LRSym);
       for var LDepth := 1 to 32 do
       begin
+        if LRoot and XValid(LCur) and (LCur.UnitId = LRMid) and
+           (LCur.Sym = LRSym) then
+          Exit(xdNo);
         if not XValid(LCur) or DcuModel(LCur.UnitId) then
           Exit(xdUnknown);
         LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
@@ -64028,7 +64321,7 @@ var
             // Two instances of one generic: when an argument pair is surely
             // two types (16.1.1; `PV(B)` for `var V: TG<Integer>`, B a
             // TG<Byte>, is E2033, dcc64 37.0).
-            else if (LFk = 0) and (LAk = 0) and ((VarIdentJudged(LPc) and VarIdentJudged(LAc) and not XSameType(LPc, LAc)) or
+            else if (LFk = 0) and (LAk = 0) and ((VarIdentJudged(LPc) and VarIdentJudged(LAc) and not XSameType(SeedTwinX(LPc), SeedTwinX(LAc))) or
                 (XValid(LPc) and XValid(LAc) and (LPc.Inst <> NIL_INST) and
                  (LAc.Inst <> NIL_INST) and (LPc.UnitId = LAc.UnitId) and
                  (LPc.Sym = LAc.Sym) and
@@ -76254,7 +76547,9 @@ var
   LM: TPasSemaModel;
 begin
   Result := nil;
-  if not (roHints in FReportOptions) then
+  // A warning waits too: W1036 / H2077 of a store whose inline callee's
+  // body decides it (InlineTestsArgs, 5.8.5).
+  if FReportOptions * [roWarnings, roHints] = [] then
     Exit;
   LIn := nil;
   for LMid := 0 to FModels.Count - 1 do
