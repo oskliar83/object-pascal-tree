@@ -18,19 +18,6 @@ end.
 =~ p.dpr(5) E2010 Incompatible types: 'Char' and 'Integer'
 == p.dpr(5) E2065 Unsatisfied forward or external declaration: 'TA.Handle'
 
-### c13_stream_default_out_of_range
-@@ p.dpr
-program prg;
-type
-  TA = class
-    FX: Byte;
-    property X: Byte read FX default 300;
-  end;
-
-begin
-end.
-=~ p.dpr(5) E1012 Constant expression violates subrange bounds
-
 ### c14_iface_guid_int_const
 @@ p.dpr
 program prg;

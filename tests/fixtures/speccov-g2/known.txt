@@ -13,18 +13,6 @@ end.
 == M.dpr(3) E2004 Identifier redeclared: 'N'
 !! M.dpr(3) E2029
 
-### c2_sub_bounds_uint64 rtl
-@@ M.dpr
-program M;
-type TD = 0..18446744073709551615;
-var D: TD;
-begin
-  D := 1;
-end.
-== M.dpr(2) E2011 Low bound exceeds high bound
-== M.dpr(2) W1012 Constant expression violates subrange bounds
-=~ M.dpr(5) E1012 Constant expression violates subrange bounds
-
 ### c2_sub_of_alias rtl
 @@ M.dpr
 program M;
@@ -51,15 +39,6 @@ type TI = type Integer(5);
 begin
 end.
 =~ M.dpr(2) E2029 ';' expected but '(' found
-
-### c2_compat_record_anon_diff_decl rtl
-@@ M.dpr
-program M;
-var A: record X: Integer; end; B: record X: Integer; end;
-begin
-  A := B;
-end.
-=~ M.dpr(4) E2010 Incompatible types: ':1' and ':2'
 
 ### c2_compat_assign_self_default rtl
 @@ M.dpr

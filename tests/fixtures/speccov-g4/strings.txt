@@ -4961,3 +4961,12 @@ end.
 == s19_str_lit_28.dpr(4) E2066 Missing operator or semicolon
 =? s19_str_lit_28.dpr(5) E2014 Statement expected, but expression of type 'Char' found
 ; dcc's recovery after the unterminated string the third quote of line 4 opens
+
+### s12_idx_type_07
+@@ s12_idx_type_07.dpr
+program s12_idx_type_07;
+var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
+begin
+  C := S[ea];
+end.
+== s12_idx_type_07.dpr(4) E2010 Incompatible types: 'Integer' and ':1'

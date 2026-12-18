@@ -4811,3 +4811,48 @@ begin
   A[SizeOf(A)] := 1;
 end.
 == a10_misc_stmts_52.dpr(5) E1012 Constant expression violates subrange bounds
+
+### a02_multi_11
+@@ a02_multi_11.dpr
+program a02_multi_11;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  C[1, 1] := 1;
+end.
+== a02_multi_11.dpr(6) E2010 Incompatible types: 'array[0..1] of Byte' and 'Integer'
+
+### a02_multi_29
+@@ a02_multi_29.dpr
+program a02_multi_29;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  I := A[0];
+end.
+== a02_multi_29.dpr(6) E2010 Incompatible types: 'Integer' and 'array[0..2] of Integer'
+
+### a02_multi_32
+@@ a02_multi_32.dpr
+program a02_multi_32;
+type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
+  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
+var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
+begin
+  A[I] := 0;
+end.
+== a02_multi_32.dpr(6) E2010 Incompatible types: 'array[0..2] of Integer' and 'Integer'
+
+### a05_arrays_of_arrays_16
+@@ a05_arrays_of_arrays_16.dpr
+program a05_arrays_of_arrays_16;
+type TM = array[0..1] of array of Integer; TN = array of array[0..1] of Integer;
+  TP = array[0..1] of ^Integer; TQ = array of PInteger; TR = array of TArray<Integer>;
+  TSet = array of set of Byte; TRec = array of record X: Integer; end;
+var M: TM; N: TN; P: TP; Q: TQ; R: TR; I: Integer; Z: TSet; Y: TRec;
+begin
+  Z[0] := [300];
+end.
+== a05_arrays_of_arrays_16.dpr(7) E1012 Constant expression violates subrange bounds

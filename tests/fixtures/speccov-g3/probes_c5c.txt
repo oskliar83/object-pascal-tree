@@ -3163,3 +3163,30 @@ finalization
 end.
 == a.dpr(2) F2063 Could not compile used unit 'Ua.pas'
 == Ua.pas(7) E2093 Label 'L' is not declared in current procedure
+
+### c532_enum_subrange_label -H-
+@@ c532_enum_subrange_label.dpr
+program c532_enum_subrange_label;
+type
+  TE = (ea, eb, ec, ed);
+  TSub = 1..10;
+  TOb = class
+    constructor Create;
+    class function CF: Integer;
+  end;
+  TRec = record Done: Integer; F: Integer; end;
+var
+  I, J: Integer; B: Byte; W: Word; SI: ShortInt; Ch: Char; E: TE; BO: Boolean; S: string; R: Double;
+  V: Variant; I64: Int64; U64: UInt64; Card: Cardinal; Sub: TSub; Rc: TRec; O: TOb;
+  AC: AnsiChar; WC: WideChar;
+const
+  KI = 3; KTC: Integer = 3; KCh = 'a'; KS2 = 'ab'; KE = ''; KP = ('ab'); KC = 'a' + 'b'; KH = #65#66; KA = #65; KQ = '''';
+constructor TOb.Create; begin end;
+class function TOb.CF: Integer; begin Result := 0; end;
+procedure Q; var E2: ea..eb;
+begin
+  case E2 of ec: ; end;
+end;
+begin end.
+== c532_enum_subrange_label.dpr(20) E1012 Constant expression violates subrange bounds
+== c532_enum_subrange_label.dpr(20) W1018 Case label outside of range of case expression

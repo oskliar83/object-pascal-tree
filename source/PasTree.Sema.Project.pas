@@ -1473,6 +1473,8 @@ type
       const AT, AE: TSemaXType): TSemaXType;
     function RecordOperatorX(AOp: TPasTokenKind; AUnary: Boolean;
       const AL, AR: TSemaXType): TSemaXType;
+    function RecordNamedUnaryOpX(const AOwner: TSemaXType;
+      const AName: string): TSemaXType;
     function RecordDeclaresOperatorX(AOp: TPasTokenKind; AUnary: Boolean;
       const AOwner: TSemaXType): Boolean;
     function RecordOpFitX(const APar, AArg: TSemaXType): Integer;
@@ -3107,6 +3109,9 @@ type
     // editor's - a hover or a completion row names the type as declared.
     function DiagTypeText(const AX: TSemaXType): string;
     function XTypeTextOf(const AX: TSemaXType; ADcc: Boolean): string;
+    // dcc's `:N` for the record or enumeration ANode of model AMid written
+    // in place (2.6.1) - DiagTypeText's alone.
+    function AnonColonText(AMid, ANode: Integer): string;
     // The text dcc gives the type written as node ANode of model AMid - an
     // inline array or pointer by its shape (XTypeText's anonymous types).
     function TypeShapeText(AMid, ANode: Integer; ASkip: Integer = 0): string;
@@ -14328,6 +14333,9 @@ begin
   if LM.Tree.Nodes[LName].Kind in [nkRecordType, nkClassType, nkInterfaceType,
      nkObjectType, nkHelperType, nkProcType, nkAnonMethod, nkUnaryOp,
      nkArrayType, nkPointerType, nkSetType, nkEnumType, nkFileType] then
+    Exit(LName);
+  // And a subrange written in place in a variable's slot (DeclareAnonOrdinal).
+  if (LM.Tree.Nodes[LName].Kind = nkSubrange) and (LM.Symbols[ASym].Name = '') then
     Exit(LName);
   LParent := LM.Tree.Nodes[LName].Parent;
   if (LParent = NIL_NODE) or (LM.Tree.Nodes[LParent].Kind <> nkTypeDecl) then
@@ -39173,16 +39181,24 @@ begin
     // array (Aux 1) has no such symbol and stays a parameter's.
     // A type written in place as a type ARGUMENT (`TG<array[1..2] of Char>`,
     // `TG<(eA, eB)>`, 16.3.1): the unnamed symbol the resolver declared for it
-    // (DeclareAnonTypeArg), which the instantiation takes as its argument. In
-    // a variable's slot a pointer, set, enumeration or file type written in
-    // place stays untyped here - those variables are typed off the node.
+    // (DeclareAnonTypeArg), which the instantiation takes as its argument. An
+    // enumeration written in a variable's slot is typed by its own symbol
+    // too (DeclareAnonEnum, 2.6.1). In a variable's slot a pointer or file
+    // type written in place stays untyped here - those variables are typed
+    // off the node.
     nkArrayType, nkPointerType, nkSetType, nkEnumType, nkFileType:
-      if (LM.Tree.Nodes[ANode].Kind in [nkArrayType, nkSetType]) and
+      if (LM.Tree.Nodes[ANode].Kind in [nkArrayType, nkSetType, nkEnumType]) and
          LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
         Result := XPlain(AId, LSym)
       else if (LM.Tree.Nodes[ANode].Parent <> NIL_NODE) and
          (LM.Tree.Nodes[LM.Tree.Nodes[ANode].Parent].Kind = nkTypeArgs) and
          LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
+        Result := XPlain(AId, LSym);
+
+    // A subrange written in a variable's slot: its own unnamed symbol
+    // (DeclareAnonOrdinal), a type as a named subrange is.
+    nkSubrange:
+      if LM.AnonTypeSyms.TryGetValue(ANode, LSym) then
         Result := XPlain(AId, LSym);
 
     nkTypeArgs, nkAmbiguous:
@@ -47165,6 +47181,23 @@ var
     LArg, LCount: Integer;
   begin
     LArgs := nil;
+    // `Trunc(R)` / `Round(R)` of a record is its `class operator` Trunc /
+    // Round, typed as that operator's result (9.3.1; `A := Trunc(A)`
+    // compiles, `I := Trunc(A)` is E2010 'Integer' and 'TV', dcc64 37.0,
+    // 2026-12-18); a record without one is untyped (dcc's E2015).
+    if AShape = irInt64 then
+    begin
+      LArg := CallFirstArg(LM.Tree, N);
+      if (LArg <> NIL_NODE) and (LM.Tree.Nodes[LArg].NextSibling = NIL_NODE) then
+      begin
+        var LAx := GetX(LArg);
+        if XValid(LAx) then
+          LAx := CanonTypeX(LAx);
+        if XValid(LAx) and (XCatOf(LAx) = tcRecord) then
+          Exit(RecordNamedUnaryOpX(LAx,
+            LM.Tree.NodeNameLower(LM.Tree.Nodes[N].FirstChild)));
+      end;
+    end;
     if PasIntrinsicReadsArgs(AShape) then
     begin
       LCount := 0;
@@ -52114,16 +52147,19 @@ var
 
     // ArrayRowOf's verdict for an assignment of ASrc to ADst: 1 E2008 (a
     // row against another row type or an array written in place), 2 one
-    // type (no row), 0 no row on either side or a pair not judged here.
+    // type (no row), 3 E2010 AMsg (a row against a value of no array type),
+    // 0 no row on either side or a pair not judged here.
     function RowPairVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
-      ASrcX: TSemaXType): Integer;
+      ASrcX: TSemaXType; out AMsg: string): Integer;
     var
       LDu, LDd, LDk, LSu, LSd, LSk: Integer;
       LDRow, LSRow: Boolean;
-      LOther: Integer;
-      LOtherX: TSemaXType;
+      LOther, LCore, LElem: Integer;
+      LOtherX, LOc, LElemX: TSemaXType;
+      LRowText: string;
     begin
       Result := 0;
+      AMsg := '';
       LDRow := ArrayRowOf(ADst, LDu, LDd, LDk);
       LSRow := ArrayRowOf(ASrc, LSu, LSd, LSk);
       if not LDRow and not LSRow then
@@ -52151,6 +52187,143 @@ var
       if AnonValueX(LOtherX) and (XCatOf(LOtherX) = tcArray) and
          not Unreliable(AStmt, LOther, LOtherX) then
         Exit(1);
+      // 8.1.2: a row against a value of a type that is no array - an
+      // ordinal, a string, a pointer, nil, a Variant, a record, a class -
+      // is E2010 naming the row by its text (`I := A[0]`: 'Integer' and
+      // 'array[0..2] of Integer', `C[1, 1] := 1` of a three-dimensional
+      // Byte array: 'array[0..1] of Byte' and 'Integer'; dcc64 37.0,
+      // 2026-12-18). A row of characters takes a string (7.3.3): no
+      // verdict on a character, string or pointer value for one.
+      if not XValid(LOtherX) or (LM.Tree.Nodes[AStmt].Kind <> nkAssign) then
+        Exit;
+      LOc := CanonTypeX(LOtherX);
+      if not XValid(LOc) or OpenX(LOc) or (LOc.Inst <> NIL_INST) or
+         not (XCatOf(LOc) in [tcInteger, tcFloat, tcBoolean, tcChar, tcString,
+           tcPointer, tcNil, tcEnum, tcSet, tcRecord, tcClass, tcClassOf,
+           tcInterface, tcVariant]) then
+        Exit;
+      LCore := PeelParens(LM.Tree, LOther);
+      if (LCore = NIL_NODE) or
+         (LM.Tree.Nodes[LCore].Kind in [nkError, nkMissing, nkSetCtor]) then
+        Exit;
+      if LDRow then
+      begin
+        LSu := LDu;
+        LSd := LDd;
+        LSk := LDk;
+      end;
+      LElem := PasArrayInnermostElem(FModels[LSu].Tree, LSd);
+      if LElem = NIL_NODE then
+        Exit;
+      LElemX := ResolveTypeExprNested(LSu, LElem);
+      if not XValid(LElemX) then
+        Exit;
+      LElemX := CanonTypeX(LElemX);
+      if not XValid(LElemX) or (XCatOf(LElemX) = tcUnknown) or
+         ((XCatOf(LElemX) = tcChar) and
+          (XCatOf(LOc) in [tcChar, tcString, tcPointer])) then
+        Exit;
+      if Unreliable(AStmt, LOther, LOtherX) or
+         ((LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+          not NameBindingSure(AId, LCore)) then
+        Exit;
+      LRowText := TypeShapeText(LSu, LSd, LSk);
+      if LDRow then
+        AMsg := Format(SE2010_IncompatibleTypes,
+          [LRowText, MsgValueName(LOther, LOtherX)])
+      else
+        AMsg := Format(SE2010_IncompatibleTypes,
+          [DiagTypeText(LOtherX), LRowText]);
+      Result := 3;
+    end;
+
+    { 2.6.1, 9.1.1: a record written in place is a type of its own per
+      declaration, shared by the names of one list, and converts to nothing
+      else - another record written in place, a named record of its shape,
+      a Variant, a pointer, nil, an ordinal: E2010 naming it `:N` (`R1 :=
+      R2`: ':1' and ':2', `V := R`: 'Variant' and ':1', `R := nil`: ':1' and
+      'Pointer'; dcc64 37.0, 2026-12-18). Two writings of one declaration are
+      one symbol here (DeclareAnonStruct); a side of no category, a generic
+      instance, an open parameter, an array or a record with an operator
+      gets no verdict. }
+    function InPlaceRecordVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
+      ASrcX: TSemaXType; out ACode, AMsg: string): Boolean;
+
+      function InPlaceRecord(const AX: TSemaXType): Boolean;
+      var
+        LDecl: Integer;
+      begin
+        Result := False;
+        if (AX.Inst <> NIL_INST) or
+           (FModels[AX.UnitId].Symbols[AX.Sym].Kind <> skType) or
+           (FModels[AX.UnitId].Symbols[AX.Sym].Name <> '') then
+          Exit;
+        LDecl := FModels[AX.UnitId].Symbols[AX.Sym].DeclNode;
+        Result := (LDecl <> NIL_NODE) and
+          (FModels[AX.UnitId].Tree.Nodes[LDecl].Kind = nkRecordType);
+      end;
+
+      // A side judged: an in-place record of no operator, or a type of a
+      // category none of whose values is such a record.
+      function SideJudged(const AX: TSemaXType; ARec: Boolean): Boolean;
+      var
+        LScope: Integer;
+      begin
+        if ARec then
+        begin
+          LScope := FModels[AX.UnitId].Symbols[AX.Sym].MemberScope;
+          Result := (LScope <> NIL_SCOPE) and
+            not FModels[AX.UnitId].DeclaresOperator(LScope, 'implicit') and
+            not FModels[AX.UnitId].DeclaresOperator(LScope, 'explicit');
+        end
+        else
+          Result := (AX.Inst = NIL_INST) and not OpenX(AX) and
+            (XCatOf(AX) in [tcInteger, tcFloat, tcBoolean, tcChar, tcString,
+              tcPointer, tcNil, tcEnum, tcSet, tcRecord, tcClass, tcClassOf,
+              tcInterface, tcVariant]);
+      end;
+
+    var
+      LD, LS: TSemaXType;
+      LDRec, LSRec: Boolean;
+      LCore: Integer;
+    begin
+      Result := False;
+      if not XValid(ADstX) or not XValid(ASrcX) then
+        Exit;
+      // The cheap test first: neither side unnamed, no verdict.
+      if (FModels[ADstX.UnitId].Symbols[ADstX.Sym].Name <> '') and
+         (FModels[ASrcX.UnitId].Symbols[ASrcX.Sym].Name <> '') then
+        Exit;
+      LD := CanonTypeX(ADstX);
+      LS := CanonTypeX(ASrcX);
+      if not XValid(LD) or not XValid(LS) or
+         ((LD.UnitId = LS.UnitId) and (LD.Sym = LS.Sym)) then
+        Exit;
+      LDRec := InPlaceRecord(LD);
+      LSRec := InPlaceRecord(LS);
+      if not LDRec and not LSRec then
+        Exit;
+      if not SideJudged(LD, LDRec) or not SideJudged(LS, LSRec) then
+        Exit;
+      // An aggregate or a `[...]` is no value of a type of its own.
+      LCore := PeelParens(LM.Tree, ASrc);
+      if (LCore = NIL_NODE) or
+         (LM.Tree.Nodes[LCore].Kind in [nkError, nkMissing, nkSetCtor]) or
+         (LM.AnonTypeSyms.ContainsKey(LCore)) then
+        Exit;
+      if InUntypedWith(AStmt) or Unreliable(AStmt, ADst, ADstX) or
+         Unreliable(AStmt, ASrc, ASrcX) or
+         ((LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+          not NameBindingSure(AId, LCore)) or
+         ((ADst <> NIL_NODE) and (ADst <> ASrc) and
+          (LM.Tree.Nodes[ADst].Kind in [nkIdent, nkMember]) and
+          not NameBindingSure(AId, ADst)) then
+        Exit;
+      ACode := 'E2010';
+      AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(ADstX),
+        MsgValueName(ASrc, ASrcX)]);
+      Result := True;
     end;
 
     function ConvVerdict(AStmt, ADst, ASrc: Integer; const ADstX,
@@ -52287,7 +52460,7 @@ var
       begin
         // A row of a multi-dimensional array (ArrayRowOf) is typed as
         // nothing.
-        case RowPairVerdict(AStmt, ADst, ASrc, ADstX, ASrcX) of
+        case RowPairVerdict(AStmt, ADst, ASrc, ADstX, ASrcX, AMsg) of
           1:
             begin
               ACode := 'E2008';
@@ -52296,6 +52469,11 @@ var
             end;
           2:
             Exit;
+          3:
+            begin
+              ACode := 'E2010';
+              Exit(True);
+            end;
         end;
         if not XValid(LDstX) then
           LDstX := InlineTypeX(ADst);
@@ -52315,6 +52493,9 @@ var
                 LM.AnonTypeSyms.ContainsKey(PeelParens(LM.Tree, ASrc))) then
           Exit;
       end;
+      // A record written in place converts to nothing but its own type.
+      if InPlaceRecordVerdict(AStmt, ADst, ASrc, LDstX, LSrcX, ACode, AMsg) then
+        Exit(True);
       // A function named for a `reference to` target is the routine, even
       // when its result is of the target's type (17.2.1).
       if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind in [nkIdent,
@@ -52899,6 +53080,12 @@ var
         Exit(LStrClsVals[LIdx].Cls);
       end;
       LC := CanonTypeX(AX);
+      // A subrange written in place has an unnamed type: no class here, the
+      // caller names it by its low bound's type (InPlaceCharKindX).
+      if XValid(LC) and not OpenX(LC) and
+         (FModels[LC.UnitId].Symbols[LC.Sym].Name = '') and
+         (XCatOf(LC) = tcChar) then
+        LC := XNil;
       if XValid(LC) and not OpenX(LC) then
         case XCatOf(LC) of
           tcString, tcChar:
@@ -56796,6 +56983,58 @@ var
       const ADstX: TSemaXType): Boolean;
     begin
       Result := ConstOutside(AStmt, ASrc, ASrc, ADstX, True);
+    end;
+
+    // ConstOutsideConv for an attribute's argument AArg to a parameter of
+    // type AParX: the error alone - an argument's W1012 is said by the
+    // attribute's own constant check.
+    function AttrArgOutside(AArg: Integer; const AParX: TSemaXType): Boolean;
+    var
+      LWas: Boolean;
+    begin
+      LWas := LIntWarn;
+      LIntWarn := False;
+      try
+        Result := ConstOutsideConv(AArg, AArg, AParX);
+      finally
+        LIntWarn := LWas;
+      end;
+    end;
+
+    // 13.1.5: a property's `default` value outside its ordinal type's range
+    // is E1012, as the value assigned would be (`property X: Byte ...
+    // default 300`, dcc64 37.0, 2026-12-18). The property declaration
+    // ADecl; an array property's default is CheckAccessors' E2010.
+    procedure CheckPropDefaultRange(ADecl: Integer);
+    var
+      LChild, LName, LProp, LDflt: Integer;
+    begin
+      LDflt := NIL_NODE;
+      LName := NIL_NODE;
+      LChild := LM.Tree.Nodes[ADecl].FirstChild;
+      while LChild <> NIL_NODE do
+      begin
+        case LM.Tree.Nodes[LChild].Kind of
+          nkParams:
+            Exit;
+          nkIdent:
+            if LName = NIL_NODE then
+              LName := LChild;
+          nkPropSpec:
+            if (LM.Tree.Nodes[LChild].FirstChild <> NIL_NODE) and
+               LM.Tree.NodeTextEquals(LChild, 'default') then
+              LDflt := LM.Tree.Nodes[LChild].FirstChild;
+        end;
+        LChild := LM.Tree.Nodes[LChild].NextSibling;
+      end;
+      if (LDflt = NIL_NODE) or (LName = NIL_NODE) or LM.HasDiagAt(LDflt) then
+        Exit;
+      LProp := LM.RefMap[LName];
+      if (LProp = NIL_SYM) or (LM.Symbols[LProp].Kind <> skProperty) or
+         (LM.Symbols[LProp].TypeNode = NIL_NODE) then
+        Exit;
+      if ConstOutsideConv(ADecl, LDflt, SymDeclTypeX(AId, LProp)) then
+        EmitAt(LM, LDflt, 'E1012', SE1012_ConstViolatesBounds);
     end;
 
     // 2.2.4: an enumeration element's explicit value outside Integer is cut
@@ -66773,12 +67012,23 @@ var
                 LNonConst := True
               else
                 Exit;
-            // An untyped parameter: a variable is E2026, the
-            // rest not judged.
+            // An untyped parameter: a variable is E2026, a true constant
+            // E2036 as in a call (19.3.2, 6.2.4: `[TUn(1)]`, `[TUn(CI)]`
+            // over `Create(const U)`, dcc64 37.0, 2026-12-18), the rest
+            // not judged.
             amLoose:
               if XValid(LArgX[LI]) and not IsConstArgX(AId, LArgs[LI]) and
                  CertainlyNotConst(LArgs[LI], 0) then
                 LNonConst := True
+              else if (LM.Tree.Nodes[PeelParens(LM.Tree, LArgs[LI])].Kind in
+                        [nkIntLit, nkRealLit, nkStrLit, nkIdent, nkMember]) and
+                      IsConstArgX(AId, LArgs[LI]) and
+                      ConstAt(LArgs[LI]) and
+                      not LM.HasDiagAt(LArgs[LI]) then
+              begin
+                EmitAt(LM, LArgs[LI], 'E2036', SE2036_VariableRequired);
+                Exit;
+              end
               else
                 Exit;
             amVariant:
@@ -66805,6 +67055,16 @@ var
               LArgs[LI], LParXs[0][LI], LArgX[LI])) or
              ((LModes[LI] = amVariant) and VariantArgRow(LArgs[LI])) then
           begin
+            LErrLine := ArgLine(LArgs[LI]);
+            Break;
+          end
+          // A constant out of the parameter's range, as a call's argument
+          // (19.3.2, 2.6.1: `[TB1(300)]` over `Create(B: Byte)` is E1012,
+          // dcc64 37.0, 2026-12-18).
+          else if (LModes[LI] = amPlain) and
+             AttrArgOutside(LArgs[LI], LParXs[0][LI]) then
+          begin
+            EmitAt(LM, LArgs[LI], 'E1012', SE1012_ConstViolatesBounds);
             LErrLine := ArgLine(LArgs[LI]);
             Break;
           end;
@@ -70275,7 +70535,10 @@ var
             CheckClassRefWith(N);
           end;
         nkPropertyDecl:
-          CheckAccessors(N);
+          begin
+            CheckAccessors(N);
+            CheckPropDefaultRange(N);
+          end;
         nkParams:
           CheckParamDefaults(N);
         nkMember:
@@ -70880,6 +71143,28 @@ begin
      (FModels[AX.UnitId].Tree.Nodes[FModels[AX.UnitId].Symbols[AX.Sym]
        .DeclNode].Kind in [nkArrayType, nkPointerType, nkSetType]) then
     Exit(TypeShapeText(AX.UnitId, FModels[AX.UnitId].Symbols[AX.Sym].DeclNode));
+  // A record or an enumeration written in place: dcc's `:N` (2.6.1) - in a
+  // message alone; an editor names it nothing.
+  if ADcc and (Result = '') and (AX.Inst = NIL_INST) and
+     (FModels[AX.UnitId].Symbols[AX.Sym].Kind = skType) and
+     (FModels[AX.UnitId].Symbols[AX.Sym].DeclNode <> NIL_NODE) and
+     (FModels[AX.UnitId].Tree.Nodes[FModels[AX.UnitId].Symbols[AX.Sym]
+       .DeclNode].Kind in [nkRecordType, nkEnumType]) then
+    Exit(AnonColonText(AX.UnitId, FModels[AX.UnitId].Symbols[AX.Sym].DeclNode));
+  // A subrange written in place: dcc names its kind ('Integer', 'Char',
+  // 'Boolean', 'Enumeration'; `S := B2` over `B2: 1..5` is E2010 'string'
+  // and 'Integer', dcc64 37.0, 2026-12-18) - in a message alone.
+  if ADcc and (Result = '') and (AX.Inst = NIL_INST) and
+     (FModels[AX.UnitId].Symbols[AX.Sym].Kind = skType) and
+     (FModels[AX.UnitId].Symbols[AX.Sym].DeclNode <> NIL_NODE) and
+     (FModels[AX.UnitId].Tree.Nodes[FModels[AX.UnitId].Symbols[AX.Sym]
+       .DeclNode].Kind = nkSubrange) then
+    case XCatOf(AX) of
+      tcInteger: Exit('Integer');
+      tcChar: Exit('Char');
+      tcBoolean: Exit('Boolean');
+      tcEnum: Exit('Enumeration');
+    end;
   // A procedural type written inline: 'Procedure' (a function's too),
   // 'Procedure of object' for a method pointer (6.6.1; `P := [1]` over `P:
   // function: Integer` is E2010 'Procedure' and 'Set', dcc64 37.0).
@@ -70916,6 +71201,66 @@ begin
       Result := Result + XTypeTextOf(LArgs[LIdx], ADcc);
     end;
     Result := Result + '>';
+  end;
+end;
+
+{ dcc names a record, an enumeration or a dynamic array written in place by
+  its ordinal among those its owner - a routine, a named type, else the
+  module - writes, digits reversed (the 10th `:01`, the 12th `:21`), a named
+  type's as `:TR.:1`. Probed on programs (dcc64 37.0, 2026-12-18); in a
+  unit dcc's numbering is irregular and the spec calls it dcc's own (2.6.1,
+  16.3.1) - the code of a row does not hang on it. Cold: asked when a
+  message is built. }
+function TPasSemaProject.AnonColonText(AMid, ANode: Integer): string;
+
+  function OwnerOf(const ATree: TPasTree; AN: Integer): Integer;
+  begin
+    Result := ATree.Nodes[AN].Parent;
+    while (Result <> NIL_NODE) and
+          not (ATree.Nodes[Result].Kind in [nkRoutine, nkTypeDecl,
+            nkAnonMethod]) do
+      Result := ATree.Nodes[Result].Parent;
+  end;
+
+  function Counted(const ATree: TPasTree; AN: Integer): Boolean;
+  begin
+    case ATree.Nodes[AN].Kind of
+      nkRecordType, nkEnumType:
+        Result := True;
+      nkArrayType:
+        Result := (ATree.Nodes[AN].Aux <> 1) and
+          (ATree.Nodes[AN].FirstChild <> NIL_NODE) and
+          (ATree.Nodes[ATree.Nodes[AN].FirstChild].NextSibling = NIL_NODE);
+    else
+      Result := False;
+    end;
+  end;
+
+var
+  LTree: TPasTree;
+  LOwner, LTok, LCount, LName: Integer;
+  LDigits: string;
+begin
+  LTree := FModels[AMid].Tree;
+  LOwner := OwnerOf(LTree, ANode);
+  LTok := LTree.Nodes[ANode].FirstToken;
+  LCount := 0;
+  for var N := 0 to High(LTree.Nodes) do
+    if Counted(LTree, N) and (LTree.Nodes[N].FirstToken <= LTok) and
+       // a named type's own body is the type, never one written in place
+       not ((LTree.Nodes[N].Parent <> NIL_NODE) and
+            (LTree.Nodes[LTree.Nodes[N].Parent].Kind = nkTypeDecl)) and
+       (OwnerOf(LTree, N) = LOwner) then
+      Inc(LCount);
+  LDigits := IntToStr(Max(LCount, 1));
+  Result := ':';
+  for var LIdx := Length(LDigits) downto 1 do
+    Result := Result + LDigits[LIdx];
+  if (LOwner <> NIL_NODE) and (LTree.Nodes[LOwner].Kind = nkTypeDecl) then
+  begin
+    LName := PasSkipAttrGroups(LTree, LTree.Nodes[LOwner].FirstChild);
+    if (LName <> NIL_NODE) and (LTree.Nodes[LName].Kind = nkIdent) then
+      Result := ':' + LTree.NodeText(LName) + '.' + Result;
   end;
 end;
 
@@ -79303,6 +79648,40 @@ begin
     Result := XNil
   else
     Result := LWin;
+end;
+
+{ The result of the one-parameter `class operator` AName (lower case:
+  'trunc', 'round') the record AOwner (canonical) declares - XNil when it
+  declares none, or several whose results differ. }
+function TPasSemaProject.RecordNamedUnaryOpX(const AOwner: TSemaXType;
+  const AName: string): TSemaXType;
+var
+  LOm: TPasSemaModel;
+  LScope: Integer;
+  LRes: TSemaXType;
+  LFound: Boolean;
+begin
+  Result := XNil;
+  if (AName = '') or not XValid(AOwner) or (XCatOf(AOwner) <> tcRecord) then
+    Exit;
+  LOm := FModels[AOwner.UnitId];
+  LScope := LOm.Symbols[AOwner.Sym].MemberScope;
+  if LScope = NIL_SCOPE then
+    Exit;
+  LFound := False;
+  for var LSym in LOm.Scopes[LScope].Symbols do
+    if (LOm.Symbols[LSym].Kind = skRoutine) and
+       (LOm.Symbols[LSym].NameLower = AName) and
+       (LOm.RoutineHead(LSym) = rhOperator) and
+       (Length(XParamSyms(AOwner.UnitId, LSym)) = 1) then
+    begin
+      LRes := SubstX(DeclTypeX(AOwner.UnitId, LSym), AOwner.Inst, 0);
+      if not XValid(LRes) or
+         (LFound and not XSameType(CanonTypeX(Result), CanonTypeX(LRes))) then
+        Exit(XNil);
+      Result := LRes;
+      LFound := True;
+    end;
 end;
 
 function TPasSemaProject.VariantRefusedX(AOp: TPasTokenKind;

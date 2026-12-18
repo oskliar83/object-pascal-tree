@@ -6614,3 +6614,197 @@ begin
   C := TV('a');
 end.
 == r07_ops_40.dpr(32) E2089 Invalid typecast
+
+### r07s_ops_all_14
+@@ r07s_ops_all_14.dpr
+program r07s_ops_all_14;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := Trunc(A);
+end.
+
+### r07s_ops_all_15
+@@ r07s_ops_all_15.dpr
+program r07s_ops_all_15;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  A := Round(A);
+end.
+
+### r07s_ops_all_20
+@@ r07s_ops_all_20.dpr
+program r07s_ops_all_20;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  I := Trunc(A);
+end.
+== r07s_ops_all_20.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
+
+### r07s_ops_all_21
+@@ r07s_ops_all_21.dpr
+program r07s_ops_all_21;
+type TV = record
+  class operator Add(A, B: TV): TV;
+  class operator Subtract(A, B: TV): TV;
+  class operator Multiply(A, B: TV): TV;
+  class operator Divide(A, B: TV): TV;
+  class operator IntDivide(A, B: TV): TV;
+  class operator Modulus(A, B: TV): TV;
+  class operator LeftShift(A, B: TV): TV;
+  class operator RightShift(A, B: TV): TV;
+  class operator LogicalAnd(A, B: TV): TV;
+  class operator LogicalOr(A, B: TV): TV;
+  class operator LogicalXor(A, B: TV): TV;
+  class operator BitwiseAnd(A, B: TV): TV;
+  class operator BitwiseOr(A, B: TV): TV;
+  class operator BitwiseXor(A, B: TV): TV;
+  class operator Negative(A: TV): TV;
+  class operator Positive(A: TV): TV;
+  class operator Trunc(A: TV): TV;
+  class operator Round(A: TV): TV;
+  class operator Dec(A: TV): TV;
+end;
+class operator TV.Add(A, B: TV): TV; begin end;
+class operator TV.Subtract(A, B: TV): TV; begin end;
+class operator TV.Multiply(A, B: TV): TV; begin end;
+class operator TV.Divide(A, B: TV): TV; begin end;
+class operator TV.IntDivide(A, B: TV): TV; begin end;
+class operator TV.Modulus(A, B: TV): TV; begin end;
+class operator TV.LeftShift(A, B: TV): TV; begin end;
+class operator TV.RightShift(A, B: TV): TV; begin end;
+class operator TV.LogicalAnd(A, B: TV): TV; begin end;
+class operator TV.LogicalOr(A, B: TV): TV; begin end;
+class operator TV.LogicalXor(A, B: TV): TV; begin end;
+class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
+class operator TV.BitwiseOr(A, B: TV): TV; begin end;
+class operator TV.BitwiseXor(A, B: TV): TV; begin end;
+class operator TV.Negative(A: TV): TV; begin end;
+class operator TV.Positive(A: TV): TV; begin end;
+class operator TV.Trunc(A: TV): TV; begin end;
+class operator TV.Round(A: TV): TV; begin end;
+class operator TV.Dec(A: TV): TV; begin end;
+var A, B: TV; I: Integer;
+begin
+  I := Round(A);
+end.
+== r07s_ops_all_21.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'

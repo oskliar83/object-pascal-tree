@@ -244,6 +244,8 @@ type
     function DeclareAnonStruct(AScope, ANode: Integer): Integer;
     procedure DeclareAnonValueType(AScope, AType: Integer);
     procedure DeclareAnonTypeArg(AScope, AArg: Integer);
+    procedure TypeAnonEnumValues(AScope, AEnum, ASym: Integer);
+    procedure DeclareAnonOrdinal(AScope, AType: Integer);
     procedure CollectStruct(ANode, AOuter, ATypeSym: Integer);
     function VisibilityOf(ANode: Integer): TSemaVisibility;
     procedure CollectEnum(ANode, AOuter, ATypeSym: Integer);
@@ -2208,6 +2210,8 @@ begin
     Collect(LChild, AScope);
     LChild := NextSib(LChild);
   end;
+  if AKind in [skVar, skField] then
+    DeclareAnonOrdinal(AScope, LType);
 end;
 
 { Type-parameter count of an nkGenericParams / nkTypeArgs node. For
@@ -2619,8 +2623,7 @@ end;
   anonymous enum's do (CollectEnum): `A.F := eB` compiles. }
 procedure TPasSemaResolver.DeclareAnonTypeArg(AScope, AArg: Integer);
 var
-  LSym, LEnumScope: Integer;
-  LList: TSemaSymList;
+  LSym: Integer;
 begin
   case KindOf(AArg) of
     nkArrayType, nkPointerType:
@@ -2637,21 +2640,52 @@ begin
         FModel.AnonTypeSyms.AddOrSetValue(AArg, LSym);
         Collect(AArg, AScope);
         if KindOf(AArg) = nkEnumType then
-        begin
-          LEnumScope := FNodeScope[AArg];
-          if (LEnumScope <> NIL_SCOPE) and (LEnumScope <> AScope) then
-          begin
-            FModel.Symbols[LSym].MemberScope := LEnumScope;
-            LList := FModel.Scopes[LEnumScope].Symbols;
-            for var LIdx := 0 to LList.Count - 1 do
-              if FModel.Symbols[LList[LIdx]].Kind = skEnumValue then
-                FModel.Symbols[LList[LIdx]].TypeSym := LSym;
-          end;
-        end;
+          TypeAnonEnumValues(AScope, AArg, LSym);
         Exit;
       end;
   end;
   Collect(AArg, AScope);
+end;
+
+{ The values of the enumeration AEnum written in place (collected), typed as
+  its unnamed type symbol ASym, whose member scope their scope becomes. }
+procedure TPasSemaResolver.TypeAnonEnumValues(AScope, AEnum, ASym: Integer);
+var
+  LEnumScope: Integer;
+  LList: TSemaSymList;
+begin
+  LEnumScope := FNodeScope[AEnum];
+  if (LEnumScope = NIL_SCOPE) or (LEnumScope = AScope) then
+    Exit;
+  FModel.Symbols[ASym].MemberScope := LEnumScope;
+  LList := FModel.Scopes[LEnumScope].Symbols;
+  for var LIdx := 0 to LList.Count - 1 do
+    if FModel.Symbols[LList[LIdx]].Kind = skEnumValue then
+      FModel.Symbols[LList[LIdx]].TypeSym := ASym;
+end;
+
+{ An enumeration or a subrange written in place in a variable's, a field's
+  or a typed constant's type slot (`E: (eA, eB)`, `B: 1..5`), once
+  collected: a type of its own per declaration, shared by the names of one
+  list (spec 2.6.1), as an array's is (DeclareAnonValueType) - its unnamed
+  type symbol types the
+  variable (TPasSemaProject.ResolveTypeExpr) and its values, so `E := nil`
+  and `I := eA` are E2010 against it (dcc64 37.0, 2026-12-18). }
+procedure TPasSemaResolver.DeclareAnonOrdinal(AScope, AType: Integer);
+var
+  LSym: Integer;
+begin
+  if (AType = NIL_NODE) or not (KindOf(AType) in [nkEnumType, nkSubrange]) or
+     FModel.AnonTypeSyms.ContainsKey(AType) then
+    Exit;
+  LSym := DeclareAnonStruct(AScope, AType);
+  FModel.AnonTypeSyms.AddOrSetValue(AType, LSym);
+  // A subrange's category is its bound's, read by the typer
+  // (TPasSemaTyper.CategorizeTypes through TypeDefNode).
+  if KindOf(AType) = nkSubrange then
+    Exit;
+  FModel.Symbols[LSym].TypeCat := tcEnum;
+  TypeAnonEnumValues(AScope, AType, LSym);
 end;
 
 procedure TPasSemaResolver.CollectStruct(ANode, AOuter, ATypeSym: Integer);
@@ -3607,6 +3641,8 @@ begin
     Collect(LName, AScope);
     LName := NextSib(LName);
   end;
+  if LKind in [skVar, skConst] then
+    DeclareAnonOrdinal(AScope, LType);
 end;
 
 procedure TPasSemaResolver.CollectMethodResolution(ANode, AScope: Integer);
@@ -3785,6 +3821,7 @@ begin
             Collect(LNext, AScope);
             LNext := NextSib(LNext);
           end;
+          DeclareAnonOrdinal(AScope, FModel.Symbols[LSym].TypeNode);
         end;
       end;
 
@@ -4122,7 +4159,15 @@ begin
       // array of Integer`, `array[0..1] of array[0..2] of Integer`) is a
       // row type of that one declaration (8.1.2, 8.2.1): it gets an
       // unnamed type symbol as an array written in a variable's slot does,
-      // and the element read through the outer array is typed by it.
+      // and the element read through the outer array is typed by it. So is
+      // a set written as the element (`array of set of Byte`: `Z[0] :=
+      // [300]` is E1012 as `S := [300]` is, dcc64 37.0, 2026-12-18).
+      if (LNodeKind = nkSetType) and
+         (FTree.Nodes[ANode].Parent <> NIL_NODE) and
+         (KindOf(FTree.Nodes[ANode].Parent) = nkArrayType) and
+         (PasArrayElemNode(FTree, FTree.Nodes[ANode].Parent) = ANode) and
+         not FModel.AnonTypeSyms.ContainsKey(ANode) then
+        DeclareAnonValueType(AScope, ANode);
       if (LNodeKind = nkArrayType) and (FTree.Nodes[ANode].Aux <> 1) and
          (FTree.Nodes[ANode].Parent <> NIL_NODE) and
          (KindOf(FTree.Nodes[ANode].Parent) = nkArrayType) and

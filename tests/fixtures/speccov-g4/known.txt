@@ -4,40 +4,6 @@
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
 
-### a02_multi_11
-@@ a02_multi_11.dpr
-program a02_multi_11;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  C[1, 1] := 1;
-end.
-=~ a02_multi_11.dpr(6) E2010 Incompatible types: 'array[0..1] of Byte' and 'Integer'
-
-### a02_multi_29
-@@ a02_multi_29.dpr
-program a02_multi_29;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  I := A[0];
-end.
-=~ a02_multi_29.dpr(6) E2010 Incompatible types: 'Integer' and 'array[0..2] of Integer'
-
-### a02_multi_32
-@@ a02_multi_32.dpr
-program a02_multi_32;
-type T2 = array[0..1, 0..2] of Integer; T2b = array[0..1] of array[0..2] of Integer;
-  T3 = array[0..1, 0..1, 0..1] of Byte; TMix = array[Boolean, 1..2] of Char;
-var A: T2; B: T2b; C: T3; M: TMix; I: Integer;
-begin
-  A[I] := 0;
-end.
-=~ a02_multi_32.dpr(6) E2010 Incompatible types: 'array[0..2] of Integer' and 'Integer'
-!! a02_multi_32.dpr(6) W1036
-
 ### a03_dyn_38
 @@ a03_dyn_38.dpr
 program a03_dyn_38;
@@ -97,18 +63,6 @@ begin
 end.
 =~ a04_openarray_46.dpr(11) E2010 Incompatible types: 'Int64' and 'Char'
 
-### a05_arrays_of_arrays_16
-@@ a05_arrays_of_arrays_16.dpr
-program a05_arrays_of_arrays_16;
-type TM = array[0..1] of array of Integer; TN = array of array[0..1] of Integer;
-  TP = array[0..1] of ^Integer; TQ = array of PInteger; TR = array of TArray<Integer>;
-  TSet = array of set of Byte; TRec = array of record X: Integer; end;
-var M: TM; N: TN; P: TP; Q: TQ; R: TR; I: Integer; Z: TSet; Y: TRec;
-begin
-  Z[0] := [300];
-end.
-=~ a05_arrays_of_arrays_16.dpr(7) E1012 Constant expression violates subrange bounds
-
 ### a06k_const
 @@ a06k_const.dpr
 program a06k_const;
@@ -144,24 +98,6 @@ begin
 end.
 == p02_untyped_36.dpr(2) E2004 Identifier redeclared: 'Pr'
 =~ p02_untyped_36.dpr(5) E2010 Incompatible types: 'Integer' and 'Pointer'
-
-### p03_nil_10
-@@ p03_nil_10.dpr
-program p03_nil_10;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  R := nil;
-end.
-=~ p03_nil_10.dpr(4) E2010 Incompatible types: ':2' and 'Pointer'
-
-### p03_nil_11
-@@ p03_nil_11.dpr
-program p03_nil_11;
-var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
-begin
-  E := nil;
-end.
-=~ p03_nil_11.dpr(4) E2010 Incompatible types: ':3' and 'Pointer'
 
 ### r02q_decl_errors
 @@ r02q_decl_errors.dpr
@@ -216,202 +152,6 @@ begin
 end.
 =~ r05_methods_26.dpr(29) E2029 '[' expected but ';' found
 
-### r07s_ops_all_14
-@@ r07s_ops_all_14.dpr
-program r07s_ops_all_14;
-type TV = record
-  class operator Add(A, B: TV): TV;
-  class operator Subtract(A, B: TV): TV;
-  class operator Multiply(A, B: TV): TV;
-  class operator Divide(A, B: TV): TV;
-  class operator IntDivide(A, B: TV): TV;
-  class operator Modulus(A, B: TV): TV;
-  class operator LeftShift(A, B: TV): TV;
-  class operator RightShift(A, B: TV): TV;
-  class operator LogicalAnd(A, B: TV): TV;
-  class operator LogicalOr(A, B: TV): TV;
-  class operator LogicalXor(A, B: TV): TV;
-  class operator BitwiseAnd(A, B: TV): TV;
-  class operator BitwiseOr(A, B: TV): TV;
-  class operator BitwiseXor(A, B: TV): TV;
-  class operator Negative(A: TV): TV;
-  class operator Positive(A: TV): TV;
-  class operator Trunc(A: TV): TV;
-  class operator Round(A: TV): TV;
-  class operator Dec(A: TV): TV;
-end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Subtract(A, B: TV): TV; begin end;
-class operator TV.Multiply(A, B: TV): TV; begin end;
-class operator TV.Divide(A, B: TV): TV; begin end;
-class operator TV.IntDivide(A, B: TV): TV; begin end;
-class operator TV.Modulus(A, B: TV): TV; begin end;
-class operator TV.LeftShift(A, B: TV): TV; begin end;
-class operator TV.RightShift(A, B: TV): TV; begin end;
-class operator TV.LogicalAnd(A, B: TV): TV; begin end;
-class operator TV.LogicalOr(A, B: TV): TV; begin end;
-class operator TV.LogicalXor(A, B: TV): TV; begin end;
-class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
-class operator TV.BitwiseOr(A, B: TV): TV; begin end;
-class operator TV.BitwiseXor(A, B: TV): TV; begin end;
-class operator TV.Negative(A: TV): TV; begin end;
-class operator TV.Positive(A: TV): TV; begin end;
-class operator TV.Trunc(A: TV): TV; begin end;
-class operator TV.Round(A: TV): TV; begin end;
-class operator TV.Dec(A: TV): TV; begin end;
-var A, B: TV; I: Integer;
-begin
-  A := Trunc(A);
-end.
-!! r07s_ops_all_14.dpr(44) E2010
-
-### r07s_ops_all_15
-@@ r07s_ops_all_15.dpr
-program r07s_ops_all_15;
-type TV = record
-  class operator Add(A, B: TV): TV;
-  class operator Subtract(A, B: TV): TV;
-  class operator Multiply(A, B: TV): TV;
-  class operator Divide(A, B: TV): TV;
-  class operator IntDivide(A, B: TV): TV;
-  class operator Modulus(A, B: TV): TV;
-  class operator LeftShift(A, B: TV): TV;
-  class operator RightShift(A, B: TV): TV;
-  class operator LogicalAnd(A, B: TV): TV;
-  class operator LogicalOr(A, B: TV): TV;
-  class operator LogicalXor(A, B: TV): TV;
-  class operator BitwiseAnd(A, B: TV): TV;
-  class operator BitwiseOr(A, B: TV): TV;
-  class operator BitwiseXor(A, B: TV): TV;
-  class operator Negative(A: TV): TV;
-  class operator Positive(A: TV): TV;
-  class operator Trunc(A: TV): TV;
-  class operator Round(A: TV): TV;
-  class operator Dec(A: TV): TV;
-end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Subtract(A, B: TV): TV; begin end;
-class operator TV.Multiply(A, B: TV): TV; begin end;
-class operator TV.Divide(A, B: TV): TV; begin end;
-class operator TV.IntDivide(A, B: TV): TV; begin end;
-class operator TV.Modulus(A, B: TV): TV; begin end;
-class operator TV.LeftShift(A, B: TV): TV; begin end;
-class operator TV.RightShift(A, B: TV): TV; begin end;
-class operator TV.LogicalAnd(A, B: TV): TV; begin end;
-class operator TV.LogicalOr(A, B: TV): TV; begin end;
-class operator TV.LogicalXor(A, B: TV): TV; begin end;
-class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
-class operator TV.BitwiseOr(A, B: TV): TV; begin end;
-class operator TV.BitwiseXor(A, B: TV): TV; begin end;
-class operator TV.Negative(A: TV): TV; begin end;
-class operator TV.Positive(A: TV): TV; begin end;
-class operator TV.Trunc(A: TV): TV; begin end;
-class operator TV.Round(A: TV): TV; begin end;
-class operator TV.Dec(A: TV): TV; begin end;
-var A, B: TV; I: Integer;
-begin
-  A := Round(A);
-end.
-!! r07s_ops_all_15.dpr(44) E2010
-
-### r07s_ops_all_20
-@@ r07s_ops_all_20.dpr
-program r07s_ops_all_20;
-type TV = record
-  class operator Add(A, B: TV): TV;
-  class operator Subtract(A, B: TV): TV;
-  class operator Multiply(A, B: TV): TV;
-  class operator Divide(A, B: TV): TV;
-  class operator IntDivide(A, B: TV): TV;
-  class operator Modulus(A, B: TV): TV;
-  class operator LeftShift(A, B: TV): TV;
-  class operator RightShift(A, B: TV): TV;
-  class operator LogicalAnd(A, B: TV): TV;
-  class operator LogicalOr(A, B: TV): TV;
-  class operator LogicalXor(A, B: TV): TV;
-  class operator BitwiseAnd(A, B: TV): TV;
-  class operator BitwiseOr(A, B: TV): TV;
-  class operator BitwiseXor(A, B: TV): TV;
-  class operator Negative(A: TV): TV;
-  class operator Positive(A: TV): TV;
-  class operator Trunc(A: TV): TV;
-  class operator Round(A: TV): TV;
-  class operator Dec(A: TV): TV;
-end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Subtract(A, B: TV): TV; begin end;
-class operator TV.Multiply(A, B: TV): TV; begin end;
-class operator TV.Divide(A, B: TV): TV; begin end;
-class operator TV.IntDivide(A, B: TV): TV; begin end;
-class operator TV.Modulus(A, B: TV): TV; begin end;
-class operator TV.LeftShift(A, B: TV): TV; begin end;
-class operator TV.RightShift(A, B: TV): TV; begin end;
-class operator TV.LogicalAnd(A, B: TV): TV; begin end;
-class operator TV.LogicalOr(A, B: TV): TV; begin end;
-class operator TV.LogicalXor(A, B: TV): TV; begin end;
-class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
-class operator TV.BitwiseOr(A, B: TV): TV; begin end;
-class operator TV.BitwiseXor(A, B: TV): TV; begin end;
-class operator TV.Negative(A: TV): TV; begin end;
-class operator TV.Positive(A: TV): TV; begin end;
-class operator TV.Trunc(A: TV): TV; begin end;
-class operator TV.Round(A: TV): TV; begin end;
-class operator TV.Dec(A: TV): TV; begin end;
-var A, B: TV; I: Integer;
-begin
-  I := Trunc(A);
-end.
-=~ r07s_ops_all_20.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
-
-### r07s_ops_all_21
-@@ r07s_ops_all_21.dpr
-program r07s_ops_all_21;
-type TV = record
-  class operator Add(A, B: TV): TV;
-  class operator Subtract(A, B: TV): TV;
-  class operator Multiply(A, B: TV): TV;
-  class operator Divide(A, B: TV): TV;
-  class operator IntDivide(A, B: TV): TV;
-  class operator Modulus(A, B: TV): TV;
-  class operator LeftShift(A, B: TV): TV;
-  class operator RightShift(A, B: TV): TV;
-  class operator LogicalAnd(A, B: TV): TV;
-  class operator LogicalOr(A, B: TV): TV;
-  class operator LogicalXor(A, B: TV): TV;
-  class operator BitwiseAnd(A, B: TV): TV;
-  class operator BitwiseOr(A, B: TV): TV;
-  class operator BitwiseXor(A, B: TV): TV;
-  class operator Negative(A: TV): TV;
-  class operator Positive(A: TV): TV;
-  class operator Trunc(A: TV): TV;
-  class operator Round(A: TV): TV;
-  class operator Dec(A: TV): TV;
-end;
-class operator TV.Add(A, B: TV): TV; begin end;
-class operator TV.Subtract(A, B: TV): TV; begin end;
-class operator TV.Multiply(A, B: TV): TV; begin end;
-class operator TV.Divide(A, B: TV): TV; begin end;
-class operator TV.IntDivide(A, B: TV): TV; begin end;
-class operator TV.Modulus(A, B: TV): TV; begin end;
-class operator TV.LeftShift(A, B: TV): TV; begin end;
-class operator TV.RightShift(A, B: TV): TV; begin end;
-class operator TV.LogicalAnd(A, B: TV): TV; begin end;
-class operator TV.LogicalOr(A, B: TV): TV; begin end;
-class operator TV.LogicalXor(A, B: TV): TV; begin end;
-class operator TV.BitwiseAnd(A, B: TV): TV; begin end;
-class operator TV.BitwiseOr(A, B: TV): TV; begin end;
-class operator TV.BitwiseXor(A, B: TV): TV; begin end;
-class operator TV.Negative(A: TV): TV; begin end;
-class operator TV.Positive(A: TV): TV; begin end;
-class operator TV.Trunc(A: TV): TV; begin end;
-class operator TV.Round(A: TV): TV; begin end;
-class operator TV.Dec(A: TV): TV; begin end;
-var A, B: TV; I: Integer;
-begin
-  I := Round(A);
-end.
-=~ r07s_ops_all_21.dpr(44) E2010 Incompatible types: 'Integer' and 'TV'
-
 ### s06_short_prop
 @@ s06_short_prop.dpr
 program s06_short_prop;
@@ -423,15 +163,6 @@ begin
 end.
 == s06_short_prop.dpr(4) E2128 INDEX, READ or WRITE clause expected, but '[' found
 =~ s06_short_prop.dpr(4) E2010 Incompatible types: 'string' and 'ShortString'
-
-### s12_idx_type_07
-@@ s12_idx_type_07.dpr
-program s12_idx_type_07;
-var S: string; C: Char; R: Real; B: Boolean; E: (ea, eb);
-begin
-  C := S[ea];
-end.
-=~ s12_idx_type_07.dpr(4) E2010 Incompatible types: 'Integer' and ':1'
 
 ### s13_chars_39
 @@ s13_chars_39.dpr

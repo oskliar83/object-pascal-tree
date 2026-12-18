@@ -8301,3 +8301,21 @@ begin
   A[4] := 1;
 end.
 == p01_typed_29.dpr(5) E1012 Constant expression violates subrange bounds
+
+### p03_nil_10
+@@ p03_nil_10.dpr
+program p03_nil_10;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  R := nil;
+end.
+== p03_nil_10.dpr(4) E2010 Incompatible types: ':2' and 'Pointer'
+
+### p03_nil_11
+@@ p03_nil_11.dpr
+program p03_nil_11;
+var P: Pointer; PI: ^Integer; O: TObject; S: string; Ar: array of Integer; F: procedure; I: Integer; B: Boolean; D: Double; R: record end; E: (ea, eb); C: Char; V: Variant; Intf: IInterface; St: set of Byte; Sa: array[0..1] of Integer;
+begin
+  E := nil;
+end.
+== p03_nil_11.dpr(4) E2010 Incompatible types: ':3' and 'Pointer'

@@ -24977,3 +24977,16 @@ function TA.GetA(I: Integer): Integer; begin Result := 0; end;
 begin
 end.
 == p.dpr(5) E2008 Incompatible types
+
+### c13_stream_default_out_of_range
+@@ p.dpr
+program prg;
+type
+  TA = class
+    FX: Byte;
+    property X: Byte read FX default 300;
+  end;
+
+begin
+end.
+== p.dpr(5) E1012 Constant expression violates subrange bounds

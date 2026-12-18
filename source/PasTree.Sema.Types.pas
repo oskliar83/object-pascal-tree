@@ -8095,6 +8095,10 @@ begin
   LName := M.Symbols[ASym].DeclNode;
   if LName = NIL_NODE then
     Exit;
+  // A subrange written in place in a variable's slot: its unnamed symbol's
+  // declaration is the subrange itself (TPasSemaResolver.DeclareAnonOrdinal).
+  if (Kind(LName) = nkSubrange) and (M.Symbols[ASym].Name = '') then
+    Exit(LName);
   LParent := T.Nodes[LName].Parent;
   if (LParent = NIL_NODE) or (Kind(LParent) <> nkTypeDecl) then
     Exit;
