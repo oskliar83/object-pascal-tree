@@ -15,14 +15,6 @@ begin
 end.
 =~ c564_goto_into_while.dpr(6) W1036 Variable 'B' might not have been initialized
 
-### c625_default_trailing_overloaded -H-
-@@ c625_default_trailing_overloaded.dpr
-program c625_default_trailing_overloaded;
-procedure H(A: Integer; B: Integer = 0); overload; begin end;
-procedure H(A: string); overload; begin end;
-begin H(1, 2,); end.
-=~ c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters
-
 ### c626_open_array_cast_other -H-
 @@ c626_open_array_cast_other.dpr
 program c626_open_array_cast_other;

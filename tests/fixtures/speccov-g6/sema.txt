@@ -864,7 +864,7 @@ begin
 end.
 == P.dpr(10) E2035 Not enough actual parameters
 == P.dpr(11) E2034 Too many actual parameters
-=~ P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
+== P.dpr(12) E2010 Incompatible types: 'Integer' and 'Char'
 
 ### s1522_typeof_ok
 @@ P.dpr
@@ -3447,7 +3447,7 @@ begin
 end.
 == P.dpr(14) E2010 Incompatible types: 'string' and 'Integer'
 == P.dpr(16) E2010 Incompatible types: 'string' and 'Integer'
-=~ P.dpr(18) E2010 Incompatible types: 'Integer' and 'Char'
+== P.dpr(18) E2010 Incompatible types: 'Integer' and 'Char'
 == P.dpr(20) E2010 Incompatible types: 'string' and 'Integer'
 
 ### s1634_members_ancestry
@@ -4000,7 +4000,7 @@ begin
   Z := Node.GetData<TItem>.Site;
   Z := Node.GetData.Site;
 end.
-=~ P.dpr(15) E2010 Incompatible types: 'Integer' and 'TItem'
+== P.dpr(15) E2010 Incompatible types: 'Integer' and 'TItem'
 == P.dpr(17) E2018 Record, object or class type required
 
 ### s1651_derived_hides_generic
@@ -4045,7 +4045,7 @@ begin
   A := TFactory.Make<TDog>;
   D := TFactory.Make<TAnimal>;
 end.
-=~ P.dpr(13) E2010 Incompatible types: 'TDog' and 'TAnimal'
+== P.dpr(13) E2010 Incompatible types: 'TDog' and 'TAnimal'
 
 ### s1641_pair_cls_cls
 @@ P.dpr
@@ -5321,7 +5321,7 @@ var P2: TProc;
 begin
   P2 := TMy.Create;
 end.
-=~ P.dpr(10) E2010 Incompatible types: 'System.SysUtils.TProc' and 'TObject.Create'
+== P.dpr(10) E2010 Incompatible types: 'System.SysUtils.TProc' and 'TObject.Create'
 
 ### s1711_class_lists_reference_typed
 @@ P.dpr
@@ -5423,7 +5423,7 @@ begin
   H(X);
   F(X);
 end.
-=~ P.dpr(10) E2250 There is no overloaded version of 'F' that can be called with these arguments
+== P.dpr(10) E2250 There is no overloaded version of 'F' that can be called with these arguments
 
 ### s1721_literal_basic
 @@ P.dpr

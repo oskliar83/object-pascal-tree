@@ -5038,3 +5038,13 @@ begin
   C := S[ea];
 end.
 == s12_idx_type_07.dpr(4) E2010 Incompatible types: 'Integer' and ':1'
+
+### s18_helpers_36
+@@ s18_helpers_36.dpr
+program s18_helpers_36;
+uses System.SysUtils;
+var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
+begin
+  S := S.ToInteger;
+end.
+== s18_helpers_36.dpr(5) E2010 Incompatible types: 'string' and 'Integer'

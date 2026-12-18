@@ -44587,6 +44587,11 @@ var
   // silent misses into false E2003s on the next line). Created on the first
   // tie only: ambiguity is rare, and this walk is the hot path.
   LAmbig: TDictionary<Integer, Boolean>;
+  // Call nodes of an overload set the selection settled (pass mode, checks
+  // on): the set's head as the callee bound it, before the re-point to the
+  // winner - what OverloadValueSure reads the whole set from. Created on the
+  // first such call.
+  LOvlHead: TDictionary<Integer, TPasExtRef>;
   // Calls whose overload set no candidate fits (pass mode), four entries
   // each: the call, its callee node, the set head's unit and symbol -
   // CheckNoFits' E2250.
@@ -45683,6 +45688,20 @@ var
            not ProcTypeSigX(ACanonParX, LDst) or
            not ProcTypeSigX(ACanonArgX, LSrc) then
           Exit;
+        // A `reference to` value reaches no other `reference to` type in
+        // an overload set, one of its signature too, while a lone routine
+        // takes it as an assignment does (6.3.4: `F(X)` for a TR1 over a
+        // lone overloaded `F(A: TR2)`, `G(X)` over `G(A: TR2)` / `G(A:
+        // string)` are E2250; dcc64 37.0, 2026-12-18). Two instances of
+        // one generic are left to the signatures.
+        if (LDst.Kind = pkReference) and (LSrc.Kind = pkReference) and
+           (sfOverloadDirective in FModels[AMid].Symbols[ACand].Flags) and
+           ((ACanonArgX.UnitId <> ACanonParX.UnitId) or
+            (ACanonArgX.Sym <> ACanonParX.Sym)) then
+        begin
+          AScore := -1;
+          Exit(True);
+        end;
         AScore := ScaledFit(2 * ProcSigFitX(LDst, LSrc, LRank), LRank);
         Exit(True);
       end;
@@ -48653,6 +48672,19 @@ var
                       if LAmbig = nil then
                         LAmbig := TDictionary<Integer, Boolean>.Create;
                       LAmbig.AddOrSetValue(N, True);
+                    end
+                    // A settled call of an overload set: its head, for
+                    // OverloadValueSure (the checks only).
+                    else if (LProbe = nil) and LM.ProjectAssign and
+                       ((FModels[LMemMid].Symbols[LMemSym].NextOverload <>
+                         NIL_SYM) or (sfOverloadDirective in
+                         FModels[LMemMid].Symbols[LMemSym].Flags)) then
+                    begin
+                      if LOvlHead = nil then
+                        LOvlHead := TDictionary<Integer, TPasExtRef>.Create;
+                      LExt.UnitId := LMemMid;
+                      LExt.Sym := LMemSym;
+                      LOvlHead.AddOrSetValue(N, LExt);
                     end;
                     // Record the argument-matched overload - the
                     // overload-precise navigation jump reads this.
@@ -48732,7 +48764,12 @@ var
                     // No modeled ctor overload admits the args (inherited
                     // constructors across unseen hierarchy links) - keep the
                     // long-standing behavior: a ctor call is the class type.
-                    SetXAt(N, CtorResultX(GetX(LM.Tree.Nodes[LBase].FirstChild)))
+                    // CheckLoneCallArgs judges a lone one's arguments.
+                  begin
+                    SetXAt(N, CtorResultX(GetX(LM.Tree.Nodes[LBase].FirstChild)));
+                    if LProbe = nil then
+                      AppendNodes(LNoFit, [N, LBase, LMemMid, LMemSym]);
+                  end
                   else if LProbe = nil then
                     // No candidate admits the arguments - the real callee may
                     // be an unseen same-named overload; the call stays untyped
@@ -49103,7 +49140,13 @@ var
     LRoutine := False;
     if LKind in [nkIdent, nkMember, nkTypeArgs] then
     begin
-      if IsTypeDesignator(LCore) then
+      // `Node.GetData<TItem>` with no parentheses is a call when its name
+      // binds a routine (16.2.1, TypeArgsCallX), no type named.
+      if IsTypeDesignator(LCore) and
+         not ((LKind = nkTypeArgs) and
+              (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+              TargetSym(LM.Tree.Nodes[LCore].FirstChild, LMid, LSym) and
+              (FModels[LMid].Symbols[LSym].Kind = skRoutine)) then
         Exit;
       // `Self` in a class method is a class reference, typed as the class.
       if (LKind = nkIdent) and LM.Tree.NodeTextEquals(LCore, 'Self') then
@@ -49241,7 +49284,10 @@ var
       types it wrongly (a third-party list's `.Add` read as its ancestor's
       Add: Integer, a third-party `GetScreenBounds` as the Boolean one,
       SysUtils' `StrNew` as the PAnsiChar one - the frozen client's 35, m2
-      gate) - the binding's own gap, which E2010 would only repeat. }
+      gate) - the binding's own gap, which E2010 would only repeat - unless
+      the choice is sure (OverloadValueSure). }
+  function OverloadValueSure(ACore, AHead, AWMid, AWSym: Integer;
+    const AX: TSemaXType): Boolean; forward;
   function Unreliable(AAssign, ANode: Integer; const AX: TSemaXType): Boolean;
   var
     LCore, LHead, LMid, LSym: Integer;
@@ -49263,7 +49309,8 @@ var
        (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
        ((FModels[LMid].Symbols[LSym].Flags * [sfOverload,
           sfOverloadDirective, sfOverrideDirective] <> []) or
-        (FModels[LMid].Symbols[LSym].NextOverload <> NIL_SYM)) then
+        (FModels[LMid].Symbols[LSym].NextOverload <> NIL_SYM)) and
+       not OverloadValueSure(LCore, LHead, LMid, LSym, AX) then
       Exit(True);
     Result := False;
   end;
@@ -49554,6 +49601,59 @@ var
             'shortstring'));
   end;
 
+  // The whole overload set a call through ACallee chooses from, its head
+  // AHMid.AHSym as the callee's name bound it (6.3.3). A member of a struct:
+  // the levels its set spans, read whole (MemberOverloadSet). A unit-level
+  // name: called bare, the sets dcc's search meets join (UnitSetHeads - the
+  // ones the selection scored), read whole only where every `uses` entry of
+  // the unit is bound; called through another unit's name, that unit's set
+  // alone, and only this unit's. False: not read whole.
+  function OverloadSetOf(ACallee, AHMid, AHSym: Integer;
+    out ACands: TArray<TPasExtRef>): Boolean;
+  var
+    LCore, LCand: Integer;
+    LOm: TPasSemaModel;
+    LHeads: TArray<TPasExtRef>;
+    LRef, LHead: TPasExtRef;
+  begin
+    Result := False;
+    ACands := nil;
+    LOm := FModels[AHMid];
+    if (LOm.Symbols[AHSym].Scope <> NIL_SCOPE) and
+       (LOm.Scopes[LOm.Symbols[AHSym].Scope].StructSym <> NIL_SYM) then
+      Exit(MemberOverloadSet(AHMid, AHSym, ACands));
+    LCore := PeelParens(LM.Tree, ACallee);
+    // `G<Integer>(1)`: the name before the type arguments.
+    if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkTypeArgs) then
+      LCore := LM.Tree.Nodes[LCore].FirstChild;
+    if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkIdent) then
+    begin
+      if not UnitBindingSure(AId) then
+        Exit;
+      LHeads := UnitSetHeads(AHMid, AHSym, LOm.Symbols[AHSym].NameLower);
+    end
+    else
+    begin
+      if AHMid <> AId then
+        Exit;
+      LRef.UnitId := AHMid;
+      LRef.Sym := AHSym;
+      LHeads := [LRef];
+    end;
+    for LHead in LHeads do
+    begin
+      LCand := LHead.Sym;
+      while LCand <> NIL_SYM do
+      begin
+        LRef.UnitId := LHead.UnitId;
+        LRef.Sym := LCand;
+        ACands := ACands + [LRef];
+        LCand := FModels[LHead.UnitId].Symbols[LCand].NextOverload;
+      end;
+    end;
+    Result := True;
+  end;
+
   // The reliable subset both overload diagnostics are asked in: the call
   // ACall's set (head AHMid.AHSym) is the calling unit's own unit-level
   // chain, or a method's whole member set (MemberOverloadSet), of two or
@@ -49576,8 +49676,8 @@ var
     LOk, LTypeQual: Boolean;
     LName: string;
     LOm: TPasSemaModel;
-    LCands, LHeads: TArray<TPasExtRef>;
-    LRef, LHead: TPasExtRef;
+    LCands: TArray<TPasExtRef>;
+    LRef: TPasExtRef;
     LPI: Integer;
 
     // The ByRef parameter APar of AMid takes the API-th argument surely not.
@@ -49605,49 +49705,10 @@ var
   begin
     Result := False;
     ANames := nil;
-    if (AHMid < 0) or (AHSym = NIL_SYM) or InUntypedWith(ACall) then
+    if (AHMid < 0) or (AHSym = NIL_SYM) or InUntypedWith(ACall) or
+       not OverloadSetOf(LM.Tree.Nodes[ACall].FirstChild, AHMid, AHSym,
+         LCands) then
       Exit;
-    LOm := FModels[AHMid];
-    if (LOm.Symbols[AHSym].Scope <> NIL_SCOPE) and
-       (LOm.Scopes[LOm.Symbols[AHSym].Scope].StructSym <> NIL_SYM) then
-    begin
-      // A member of a struct: the levels its set spans, read whole.
-      if not MemberOverloadSet(AHMid, AHSym, LCands) then
-        Exit;
-    end
-    else
-    begin
-      // A unit-level name: called bare, the sets dcc's search meets join
-      // (UnitSetHeads - the ones the selection scored), read whole only
-      // where every `uses` entry of the unit is bound; called through
-      // another unit's name, that unit's set alone.
-      LCore := PeelParens(LM.Tree, LM.Tree.Nodes[ACall].FirstChild);
-      if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind = nkIdent) then
-      begin
-        if not UnitBindingSure(AId) then
-          Exit;
-        LHeads := UnitSetHeads(AHMid, AHSym, LOm.Symbols[AHSym].NameLower);
-      end
-      else
-      begin
-        if AHMid <> AId then
-          Exit;
-        LRef.UnitId := AHMid;
-        LRef.Sym := AHSym;
-        LHeads := [LRef];
-      end;
-      for LHead in LHeads do
-      begin
-        LCand := LHead.Sym;
-        while LCand <> NIL_SYM do
-        begin
-          LRef.UnitId := LHead.UnitId;
-          LRef.Sym := LCand;
-          LCands := LCands + [LRef];
-          LCand := FModels[LHead.UnitId].Symbols[LCand].NextOverload;
-        end;
-      end;
-    end;
     // The set: two or more plain routines. Called through a type name, an
     // instance method among them is dcc's E2076 at the best one (6.3.4),
     // not this verdict.
@@ -49699,7 +49760,11 @@ var
       end;
       ANames := ANames + [LOm.Symbols[LCand].Name + '(' + LName + ')'];
     end;
-    if Length(ANames) < 2 then
+    // A routine saying `overload` is a set even alone (6.3.3: `PO('a')` is
+    // E2250).
+    if (Length(ANames) = 0) or (Length(ANames) = 1) and
+       not (sfOverloadDirective in
+            FModels[LCands[0].UnitId].Symbols[LCands[0].Sym].Flags) then
       Exit;
     // The arguments: plain values, typed reliably.
     LArg := CallFirstArg(LM.Tree, ACall);
@@ -49723,6 +49788,131 @@ var
       LArg := LM.Tree.Nodes[LArg].NextSibling;
     end;
     Result := LOk;
+  end;
+
+  { Is the value ACore - a call of an overload set (its callee AHead), or a
+    method of one named without arguments (AHead itself) - typed AX by a
+    choice that is sure? The call's value is the chosen overload's result
+    (6.3.1: `S := G(1)` over `G(A: Integer): Integer` and `G(A: string):
+    Integer` is E2010 'string' and 'Integer'), so an assignment judges it
+    like any value once the choice cannot be another. Read over the whole
+    set (OverloadSetOf), of the candidates the call can reach - with type
+    arguments written those of that arity (16.1.2), named without
+    arguments those callable without (6.3.3) - it is sure when
+    - every one of them has the result AX (or the one left is the winner,
+      a generic method's result closed over its type arguments), or
+    - a call with arguments in the reliable subset (ReliableOverloadCall)
+      the selection settled without a tie, its winner among them. A
+      character literal past ASCII is out there: dcc's choice between
+      AnsiChar and WideChar follows the code page (`FA(#200)` takes the
+      AnsiChar overload, `FA('a')` the WideChar one; dcc64 37.0,
+      2026-12-18).
+    Called only from Unreliable, for a value whose head is a routine. }
+  function OverloadValueSure(ACore, AHead, AWMid, AWSym: Integer;
+    const AX: TSemaXType): Boolean;
+  var
+    LCall, LTA, LGen, LN, LArg, LLit: Integer;
+    LHead, LRef: TPasExtRef;
+    LCands: TArray<TPasExtRef>;
+    LNames: TArray<string>;
+    LRX, LCX, LBX: TSemaXType;
+    LSame, LWinIn: Boolean;
+    LText: string;
+  begin
+    Result := False;
+    if (LProbe <> nil) or not XValid(AX) or InUntypedWith(ACore) then
+      Exit;
+    LCall := NIL_NODE;
+    if LM.Tree.Nodes[ACore].Kind = nkCall then
+    begin
+      if (LOvlHead = nil) or not LOvlHead.TryGetValue(ACore, LHead) then
+        Exit;
+      LCall := ACore;
+    end
+    else
+    begin
+      // Named without arguments: `Obj.M`, `Obj.M<T>`, its binding at the
+      // qualifier's own level - its own type or a helper of that type - so
+      // the set read from it is the whole one.
+      LArg := AHead;
+      if LM.Tree.Nodes[LArg].Kind = nkTypeArgs then
+        LArg := LM.Tree.Nodes[LArg].FirstChild;
+      if (LArg = NIL_NODE) or (LM.Tree.Nodes[LArg].Kind <> nkMember) or
+         (LM.Tree.Nodes[LArg].FirstChild = NIL_NODE) or
+         (FModels[AWMid].Symbols[AWSym].Scope = NIL_SCOPE) then
+        Exit;
+      LGen := FModels[AWMid].Scopes[FModels[AWMid].Symbols[AWSym].Scope].
+        StructSym;
+      LBX := CanonTypeX(GetX(LM.Tree.Nodes[LArg].FirstChild));
+      if (LGen = NIL_SYM) or not XValid(LBX) or
+         not NameBindingSure(AId, LM.Tree.LastChild(LArg)) then
+        Exit;
+      LRX := HelperTargetX(AWMid, LGen);
+      if not XSameType(XPlain(AWMid, LGen), LBX) and
+         not (XValid(LRX) and XSameType(CanonTypeX(LRX), LBX)) then
+        Exit;
+      LHead.UnitId := AWMid;
+      LHead.Sym := AWSym;
+    end;
+    if not OverloadSetOf(AHead, LHead.UnitId, LHead.Sym, LCands) then
+      Exit;
+    LTA := -1;
+    if LM.Tree.Nodes[AHead].Kind = nkTypeArgs then
+      LTA := WrittenTypeArgCount(AHead);
+    LN := 0;
+    LSame := True;
+    LWinIn := False;
+    LRX := CanonTypeX(AX);
+    for LRef in LCands do
+    begin
+      if FModels[LRef.UnitId].Symbols[LRef.Sym].Kind <> skRoutine then
+        Exit;
+      LGen := GenericParamCount(LRef.UnitId, LRef.Sym);
+      if LTA >= 0 then
+      begin
+        if LGen <> LTA then
+          Continue;
+      end
+      else if (LCall = NIL_NODE) and
+              ((LGen > 0) or RoutineRequiresArgs(LRef.UnitId, LRef.Sym)) then
+        Continue;
+      Inc(LN);
+      if (LRef.UnitId = AWMid) and (LRef.Sym = AWSym) then
+        LWinIn := True;
+      if LGen > 0 then
+        LSame := False
+      else
+      begin
+        LCX := CanonTypeX(DeclTypeX(LRef.UnitId, LRef.Sym));
+        if not XValid(LCX) or OpenX(LCX) or not XSameType(LCX, LRX) then
+          LSame := False;
+      end;
+    end;
+    if LN = 0 then
+      Exit;
+    if LSame or (LN = 1) and LWinIn then
+      Exit(True);
+    if (LCall = NIL_NODE) or (LTA >= 0) or not LWinIn or
+       ((LAmbig <> nil) and LAmbig.ContainsKey(LCall)) then
+      Exit;
+    LArg := CallFirstArg(LM.Tree, LCall);
+    while LArg <> NIL_NODE do
+    begin
+      LLit := PeelParens(LM.Tree, LArg);
+      if (LLit <> NIL_NODE) and (LM.Tree.Nodes[LLit].Kind = nkStrLit) then
+      begin
+        // One quoted token of ASCII characters.
+        LText := LM.Tree.NodeText(LLit);
+        if (LM.Tree.Nodes[LLit].FirstToken <> LM.Tree.Nodes[LLit].LastToken) or
+           (Length(LText) < 2) or (LText[1] <> '''') then
+          Exit;
+        for var LK := 2 to Length(LText) do
+          if Ord(LText[LK]) >= $80 then
+            Exit;
+      end;
+      LArg := LM.Tree.Nodes[LArg].NextSibling;
+    end;
+    Result := ReliableOverloadCall(LCall, LHead.UnitId, LHead.Sym, LNames);
   end;
 
   // The first four names of AList, joined (`, ...` past them).
@@ -53329,6 +53519,33 @@ var
       // A record written in place converts to nothing but its own type.
       if InPlaceRecordVerdict(AStmt, ADst, ASrc, LDstX, LSrcX, ACode, AMsg) then
         Exit(True);
+      // A constructor named through its class with no arguments, for a
+      // `reference to` target, is the routine, which no such type takes:
+      // E2010 naming it 'Procedure' when this unit declares it, else by its
+      // qualified name, System's unqualified (6.6.1; `P := TList.Create`
+      // for a TProc is 'System.SysUtils.TProc' and 'TObject.Create').
+      if (LCore <> NIL_NODE) and (LM.Tree.Nodes[AStmt].Kind = nkAssign) and
+         (LM.Tree.Nodes[LCore].Kind = nkMember) and XValid(LDstX) and
+         (XCatOf(CanonTypeX(LDstX)) = tcProc) and RefTargetX(LDstX) and
+         TargetSym(LCore, LMid, LSym) and IsConstructorSym(LMid, LSym) and
+         (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+         IsTypeDesignator(LM.Tree.Nodes[LCore].FirstChild) and
+         (FModels[LMid].Symbols[LSym].Scope <> NIL_SCOPE) and
+         (FModels[LMid].Scopes[FModels[LMid].Symbols[LSym].Scope].StructSym <>
+          NIL_SYM) and not InUntypedWith(AStmt) and
+         NameBindingSure(AId, LCore) and not Unreliable(AStmt, ADst, LDstX) then
+      begin
+        if LMid = AId then
+          LSrcName := 'Procedure'
+        else
+          LSrcName := DiagTypeText(XPlain(LMid, FModels[LMid].Scopes[
+            FModels[LMid].Symbols[LSym].Scope].StructSym)) + '.' +
+            FModels[LMid].Symbols[LSym].Name;
+        ACode := 'E2010';
+        AMsg := Format(SE2010_IncompatibleTypes, [DiagTypeText(LDstX),
+          LSrcName]);
+        Exit(True);
+      end;
       // A function named for a `reference to` target is the routine, even
       // when its result is of the target's type (17.2.1).
       if (LCore <> NIL_NODE) and (LM.Tree.Nodes[LCore].Kind in [nkIdent,
@@ -53496,7 +53713,7 @@ var
     procedure CheckLoneCallArgs;
     var
       LIdx, LCall, LCallee, LHMid, LHSym, LArg, LPos, LCount, LStruct,
-        LTypeNode: Integer;
+        LTypeNode, LFrame: Integer;
       LPars: TArray<Integer>;
       LParX: TSemaXType;
       LOm: TPasSemaModel;
@@ -53518,8 +53735,16 @@ var
            (LOm.Symbols[LHSym].Flags * [sfOverload, sfOverloadDirective,
              sfOverrideDirective, sfVarArgs] <> []) or
            (GenericParamCount(LHMid, LHSym) > 0) or
-           IsConstructorSym(LHMid, LHSym) or InUntypedWith(LCall) or
-           not NameBindingSure(AId, LCallee) then
+           InUntypedWith(LCall) or not NameBindingSure(AId, LCallee) then
+          Continue;
+        // A constructor named through a class or a class reference (`C
+        // .Create('x')` over a lone `Create(X: Integer); virtual`): its
+        // set is walked from that class (6.3.3), whose ancestry must be
+        // read whole up to the constructor found.
+        if IsConstructorSym(LHMid, LHSym) and
+           ((LM.Tree.Nodes[LCallee].Kind <> nkMember) or
+            not TypeVerdictSureX(CtorResultX(GetX(
+              LM.Tree.Nodes[LCallee].FirstChild)))) then
           Continue;
         // A method: an ancestry this run could not read may hold the set.
         LStruct := NIL_SYM;
@@ -53529,6 +53754,7 @@ var
            not TypeVerdictSureX(XPlain(LHMid, LStruct)) then
           Continue;
         LPars := XParamSyms(LHMid, LHSym);
+        LFrame := CtxAt(LCallee);
         LCount := 0;
         LArg := CallFirstArg(LM.Tree, LCall);
         while LArg <> NIL_NODE do
@@ -53546,7 +53772,12 @@ var
           if (LTypeNode = NIL_NODE) or ParamIsByRef(LOm, LPars[LPos]) then
           else if LOm.Tree.Nodes[LTypeNode].Kind <> nkArrayType then
           begin
+            // A method of a generic instance takes its parameters in the
+            // instance's frame (16.2.1: `B.SetV('x')` over `SetV(const A:
+            // T)` of a `TBox<Integer>` is E2010 'Integer' and 'Char').
             LParX := DeclTypeX(LHMid, LPars[LPos]);
+            if XValid(LParX) and OpenX(LParX) and (LFrame <> NIL_INST) then
+              LParX := SubstX(LParX, LFrame, 0);
             if XValid(LParX) and not OpenX(LParX) then
               CheckConv(LCall, LArg, LArg, LArg, LParX, GetX(LArg));
           end
@@ -71856,6 +72087,7 @@ begin
     LNewSymType := LProbe.FNewSymType;
     LUsesHeads := LProbe.FUsesHeads;
     LAmbig := LProbe.FAmbig;   // pre-made: the caller reads it (InitDesignatorTypeX)
+    LOvlHead := nil;
     if (ARoot <> NIL_NODE) and (ARoot >= 0) and
        (ARoot <= High(LM.Tree.Nodes)) then
     try
@@ -71887,6 +72119,7 @@ begin
     LNewSymType := TDictionary<Integer, TSemaXType>.Create;
   LUsesHeads := TDictionary<string, TArray<TPasExtRef>>.Create;
   LAmbig := nil;
+  LOvlHead := nil;
   try
     if Length(LX) > 0 then
     begin
@@ -71903,6 +72136,7 @@ begin
     LFallback.Free;
     LUsesHeads.Free;
     LAmbig.Free;
+    LOvlHead.Free;
     if LSetArg <> nil then
       Dispose(LSetArg);
     if LArrArg <> nil then

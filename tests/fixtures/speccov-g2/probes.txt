@@ -15220,3 +15220,12 @@ end.
 == M.dpr(2) W1012 Constant expression violates subrange bounds
 =? M.dpr(5) E1012 Constant expression violates subrange bounds
 ; dcc's cascade of the E2011 on TD: past High(Int64) the high bound wraps to -1, the type's range is empty and every value is outside it
+
+### c4_intr_result_types_misc rtl
+@@ M.dpr
+program M;
+var C: Char; I: Integer;
+begin
+  C := UpCase(C); C := UpCase('a'); I := UpCase('a');
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'

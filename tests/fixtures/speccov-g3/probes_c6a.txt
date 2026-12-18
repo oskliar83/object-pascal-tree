@@ -2014,3 +2014,11 @@ procedure X; external 'a.dll' dependency 'b.dll';
 begin end.
 == c67_external_dependency.dpr(2) E2029 Declaration expected but string constant found
 == c67_external_dependency.dpr(2) E2070 Unknown directive: 'dependency'
+
+### c625_default_trailing_overloaded -H- rtl
+@@ c625_default_trailing_overloaded.dpr
+program c625_default_trailing_overloaded;
+procedure H(A: Integer; B: Integer = 0); overload; begin end;
+procedure H(A: string); overload; begin end;
+begin H(1, 2,); end.
+== c625_default_trailing_overloaded.dpr(4) E2034 Too many actual parameters

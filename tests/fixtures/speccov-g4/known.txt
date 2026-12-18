@@ -115,12 +115,3 @@ begin
 end.
 =~ s13_chars_40.dpr(4) W1036 Variable 'AC' might not have been initialized
 
-### s18_helpers_36
-@@ s18_helpers_36.dpr
-program s18_helpers_36;
-uses System.SysUtils;
-var S: string; I: Integer; B: Boolean; Arr: TArray<string>; C: Char;
-begin
-  S := S.ToInteger;
-end.
-=~ s18_helpers_36.dpr(5) E2010 Incompatible types: 'string' and 'Integer'

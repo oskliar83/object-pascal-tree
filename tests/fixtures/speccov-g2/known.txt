@@ -66,16 +66,6 @@ begin
 end.
 =~ M.dpr(4) E2003 Undeclared identifier: 'A'
 
-### c4_intr_result_types_misc rtl
-@@ M.dpr
-program M;
-var C: Char; I: Integer;
-begin
-  C := UpCase(C); C := UpCase('a'); I := UpCase('a');
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
-!! M.dpr(4) H2077
-
 ### w7_cse_set_stored rtl
 @@ M.dpr
 program prg;
