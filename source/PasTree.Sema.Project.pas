@@ -12829,10 +12829,55 @@ var
   LIdx, LO, LErrs, LF, LL, LC: Integer;
   LSyntax, LAny: Boolean;
 
+  // Is ANode the type a declaration names - a variable's, a field's or a
+  // parameter's type, a routine's result, a type declaration's right side,
+  // an array's element type - or the head of a qualified or generic name in
+  // that slot? dcc looks such a name up as it reads it (C.5: `V: TNone 5;`
+  // is the E2003 alone, `V: TNone           5;` adds the E2029).
+  function TypeSlotName(ANode: Integer): Boolean;
+  var
+    LPar, LKid: Integer;
+  begin
+    Result := False;
+    if not (AModel.Tree.Nodes[ANode].Kind in [nkIdent, nkMember, nkTypeArgs]) or
+       (nfName in AModel.Tree.Nodes[ANode].Flags) then
+      Exit;
+    LPar := AModel.Tree.Nodes[ANode].Parent;
+    while (LPar >= 0) and
+          ((AModel.Tree.Nodes[LPar].Kind = nkMember) or
+           (AModel.Tree.Nodes[LPar].Kind = nkTypeArgs) and
+           (AModel.Tree.Nodes[LPar].FirstChild = ANode)) do
+    begin
+      ANode := LPar;
+      LPar := AModel.Tree.Nodes[ANode].Parent;
+    end;
+    if LPar < 0 then
+      Exit;
+    case AModel.Tree.Nodes[LPar].Kind of
+      nkVarDecl, nkParam, nkRoutine:
+        begin
+          LKid := AModel.Tree.Nodes[LPar].FirstChild;
+          while (LKid <> NIL_NODE) and
+                ((nfName in AModel.Tree.Nodes[LKid].Flags) or
+                 (AModel.Tree.Nodes[LKid].Kind in [nkAttrGroup,
+                   nkGenericParams, nkParams])) do
+            LKid := AModel.Tree.Nodes[LKid].NextSibling;
+          Result := LKid = ANode;
+        end;
+      nkTypeDecl:
+        Result := AModel.Tree.Nodes[LPar].FirstChild <> ANode;
+      nkArrayType:
+        Result := AModel.Tree.Nodes[ANode].NextSibling = NIL_NODE;
+    end;
+  end;
+
   // Does ANode stand in a statement, a constant's declaration or an
-  // enumerated type's value?
+  // enumerated type's value, or is it a type name a declaration reads?
   function ReadAsRead(ANode: Integer): Boolean;
   begin
+    if (ANode >= 0) and (ANode <= High(AModel.Tree.Nodes)) and
+       TypeSlotName(ANode) then
+      Exit(True);
     while (ANode >= 0) and (ANode <= High(AModel.Tree.Nodes)) do
     begin
       if AModel.Tree.Nodes[ANode].Kind in [nkBlock, nkConstDecl] then
@@ -12931,7 +12976,9 @@ begin
   // above is the E2004 alone, `(N)           ..9` adds the E2029; C.5). In
   // any other declaration dcc checks a name once it has read the whole
   // declaration (spec 5, "An error ends the construct": `property X: read
-  // FX;` is the E2005 alone, no E2147), and where the parser's own rows
+  // FX;` is the E2005 alone, no E2147) - but the type it names, which dcc
+  // looks up as it reads it (TypeSlotName: `C: TG<>;` after an erroneous
+  // `B: TG` is the E2007 alone; C.5, 16.3.1) - and where the parser's own rows
   // follow one another its recovery is not dcc's: their columns are no
   // evidence of what dcc prints.
   for LIdx := 0 to AModel.DiagCount - 1 do
@@ -21595,6 +21642,33 @@ var
   // number of type parameters` at the name (`Two<Integer>(1, 'a')` for
   // `Two<T, U>`; dcc64 37.0, 2026-12-16). Judged for a routine whose every
   // overload is read.
+  // 16.3.1 / 16.5.1: written type arguments after a routine whose set
+  // holds no generic method - a plain method that hides an ancestor's
+  // generic one, no `overload` on it - are no type arguments: the name is
+  // called without parentheses and its result compared (`D.GetValue <
+  // TItem > ('x')`). A set whose every routine requires an argument is
+  // `E2035 Not enough actual parameters` at the name (dcc64 37.0,
+  // 2026-12-20). What the comparisons say after it is not modelled.
+  procedure CheckPlainHead(AMid, AHead, AName: Integer);
+  var
+    LCur, LReq, LTot: Integer;
+    LVariadic: Boolean;
+  begin
+    LCur := AHead;
+    while LCur <> NIL_SYM do
+    begin
+      if (FModels[AMid].Symbols[LCur].Kind <> skRoutine) or
+         FModels[AMid].RoutineSaysOverload(LCur) or
+         // an override is the ancestor's method, in the ancestor's set
+         (sfOverrideDirective in FModels[AMid].Symbols[LCur].Flags) or
+         not RoutineArity(AMid, LCur, LReq, LTot, LVariadic) or
+         LVariadic or (LReq = 0) then
+        Exit;
+      LCur := FModels[AMid].Symbols[LCur].NextOverload;
+    end;
+    EmitAt(LM, AName, 'E2035', SE2035_NotEnoughActualParams);
+  end;
+
   procedure CheckMethodArity(AArgs: Integer);
   var
     LHead, LName, LMid, LSym, LWant, LArg, LCur: Integer;
@@ -21658,7 +21732,9 @@ var
     if LAnyGeneric then
       EmitAt(LM, LName, 'E2551', Format('E2551 There is no type parameterized ' +
         'methods of ''%s'' that can be used with these number of type ' +
-        'parameters', [FModels[LMid].Symbols[LSym].Name]));
+        'parameters', [FModels[LMid].Symbols[LSym].Name]))
+    else
+      CheckPlainHead(LMid, LSym, LName);
   end;
 
   // Any other bare use of a generic type's name - an expression's
@@ -66813,6 +66889,75 @@ var
       requires explicit type argument(s)`. The parser reads the call shape
       as type arguments; judged here, for an item that surely binds a
       variable, field, parameter or constant. }
+    { 16.5.1 (dcc64 37.0, 2026-12-20): `D.GetValue<TItem>('x')` where a class
+      between D's type and the ancestor declaring the generic `GetValue<T>`
+      redeclares the name as plain methods with no `overload` - those hide
+      the generic, so the list is no type arguments (16.3.1): the plain
+      method is called without parentheses and its result compared. When
+      every one of them requires an argument that is `E2035 Not enough
+      actual parameters` at the name. The member walk binds the generic by
+      its arity; judged only when the walk from the receiver's type reaches
+      the generic's own class. }
+    procedure CheckHiddenGeneric(AArgs: Integer);
+    var
+      LHead, LName, LMid, LSym, LScope, LHid, LCur, LReq, LTot: Integer;
+      LBX: TSemaXType;
+      LVariadic, LAllReq: Boolean;
+    begin
+      LHead := LM.Tree.Nodes[AArgs].FirstChild;
+      if (LHead = NIL_NODE) or (LM.Tree.Nodes[LHead].Kind <> nkMember) then
+        Exit;
+      LName := LM.Tree.LastChild(LHead);
+      if (LName = NIL_NODE) or (LM.Tree.Nodes[LName].Kind <> nkIdent) or
+         LM.HasDiagAt(LName) or not TargetSym(LHead, LMid, LSym) or
+         (FModels[LMid].Symbols[LSym].Kind <> skRoutine) or
+         FModels[LMid].Demoted or not IsGenericRoutine(LMid, LSym) then
+        Exit;
+      LBX := XAt(LM.Tree.Nodes[LHead].FirstChild);
+      LHid := NIL_SYM;
+      LAllReq := False;
+      for var LDepth := 1 to 32 do
+      begin
+        if not XValid(LBX) or FModels[LBX.UnitId].Demoted then
+          Exit;
+        LScope := FModels[LBX.UnitId].Symbols[LBX.Sym].MemberScope;
+        if LScope = NIL_SCOPE then
+          Exit;
+        if (LBX.UnitId = LMid) and (LScope = FModels[LMid].Symbols[LSym].Scope)
+        then
+        begin
+          // the generic's own class: hidden only by a nearer plain set
+          if (LHid <> NIL_SYM) and LAllReq then
+            EmitAt(LM, LName, 'E2035', SE2035_NotEnoughActualParams);
+          Exit;
+        end;
+        if LHid = NIL_SYM then
+        begin
+          LHid := FModels[LBX.UnitId].FindLocalNoHelpers(LScope,
+            SemaKey(FModels[LMid].Symbols[LSym].NameLower));
+          if LHid <> NIL_SYM then
+          begin
+            LAllReq := True;
+            LCur := LHid;
+            while LCur <> NIL_SYM do
+            begin
+              if (FModels[LBX.UnitId].Symbols[LCur].Kind <> skRoutine) or
+                 FModels[LBX.UnitId].RoutineSaysOverload(LCur) or
+                 (sfOverrideDirective in
+                  FModels[LBX.UnitId].Symbols[LCur].Flags) or
+                 IsGenericRoutine(LBX.UnitId, LCur) or
+                 not RoutineArity(LBX.UnitId, LCur, LReq, LTot, LVariadic) then
+                Exit;
+              if LVariadic or (LReq = 0) then
+                LAllReq := False;
+              LCur := FModels[LBX.UnitId].Symbols[LCur].NextOverload;
+            end;
+          end;
+        end;
+        LBX := AncestorOfX(LBX);
+      end;
+    end;
+
     procedure CheckValueTypeArgs(AArgs: Integer);
     var
       LHead, LName, LItem, LMid, LSym, LUnit, LPlain: Integer;
@@ -73489,7 +73634,10 @@ var
               CheckGenericInfer(N, LDst, True)
             else if (LDst <> NIL_NODE) and
                (LM.Tree.Nodes[LDst].Kind = nkTypeArgs) then
+            begin
               CheckValueTypeArgs(LDst);
+              CheckHiddenGeneric(LDst);
+            end;
           end;
         nkWithStmt:
           begin

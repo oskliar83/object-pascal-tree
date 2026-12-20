@@ -1,3 +1,4 @@
+
 ### s1511_noinstance
 @@ P.dpr
 program P;
@@ -2715,7 +2716,6 @@ end.
 == P.dpr(5) E2003 Undeclared identifier: 'TG<,>'
 == P.dpr(6) E2003 Undeclared identifier: 'TG'
 == P.dpr(7) E2007 Constant or type identifier expected
-!! P.dpr(7) E2029
 
 ### s1611_generic_nongeneric_with_args
 @@ P.dpr
@@ -4026,7 +4026,7 @@ begin
   D1.GetValue<TItem>('x').Site := 1;
   D2.GetValue<TItem>('x').Site := 1;
 end.
-=~ P.dpr(20) E2035 Not enough actual parameters
+== P.dpr(20) E2035 Not enough actual parameters
 =~ P.dpr(20) E2018 Record, object or class type required
 
 ### s1661_covariant_results
@@ -6285,6 +6285,111 @@ end.
 == P.dpr(21) E2010 Incompatible types: 'UA.TItem' and 'TColl'
 == P.dpr(25) E2010 Incompatible types: 'UA.TItem' and 'TColl'
 == P.dpr(32) E2010 Incompatible types: 'UA.TItem' and 'TColl2'
+
+### s1611_generic_empty_list_spaced
+@@ P.dpr
+program P;
+type
+  TG<T> = class end;
+  TPlain = class end;
+var
+  C: TNone              <>;
+  D: Undecl1;
+  E: TG                 <>;
+  F: TPlain             <>;
+  G: TPlain<>;
+begin
+end.
+== P.dpr(6) E2003 Undeclared identifier: 'TNone'
+== P.dpr(6) E2029 ';' expected but '<>' found
+== P.dpr(7) E2003 Undeclared identifier: 'Undecl1'
+== P.dpr(8) E2003 Undeclared identifier: 'TG'
+== P.dpr(8) E2029 ';' expected but '<>' found
+== P.dpr(9) E2029 ';' expected but '<>' found
+== P.dpr(10) E2029 ';' expected but '<>' found
+
+### s1611_type_name_read_as_read
+@@ P.dpr
+program P;
+type
+  TR = record F: TNone1 5; end;
+  TR2 = record F: TNone2           5; end;
+  TA = TNone3 5;
+  TA2 = TNone4            5;
+var
+  V1: TNone5 5;
+  V2: TNone6            5;
+  V3: array of TNone7 5;
+begin
+end.
+== P.dpr(3) E2003 Undeclared identifier: 'TNone1'
+== P.dpr(4) E2003 Undeclared identifier: 'TNone2'
+== P.dpr(4) E2029 ';' expected but number found
+== P.dpr(5) E2003 Undeclared identifier: 'TNone3'
+== P.dpr(6) E2003 Undeclared identifier: 'TNone4'
+== P.dpr(6) E2029 ';' expected but number found
+== P.dpr(8) E2003 Undeclared identifier: 'TNone5'
+== P.dpr(9) E2003 Undeclared identifier: 'TNone6'
+== P.dpr(9) E2029 ';' expected but number found
+== P.dpr(10) E2003 Undeclared identifier: 'TNone7'
+
+### s1651_hider_requires_args
+@@ P.dpr
+program P;
+type
+  TItem = class Site: Integer; end;
+  TB = class
+    function GetValue<T>(const APath: string): T;
+    procedure Run;
+  end;
+  TD2 = class(TB)
+    function GetValue(const AName: string; I: Integer = 0): TObject;
+    procedure Go;
+  end;
+  TD3 = class(TB)
+    function GetValue: TObject;
+  end;
+function TB.GetValue<T>(const APath: string): T; begin Result := Default(T); end;
+procedure TB.Run; begin end;
+function TD2.GetValue(const AName: string; I: Integer): TObject; begin Result := nil; end;
+procedure TD2.Go;
+begin
+  GetValue<TItem>('x');
+  Self.GetValue<TItem>('x');
+end;
+function TD3.GetValue: TObject; begin Result := nil; end;
+var D2: TD2; D3: TD3; B: Boolean;
+begin
+  D2.GetValue<TItem>('x');
+end.
+== P.dpr(20) E2035 Not enough actual parameters
+== P.dpr(21) E2035 Not enough actual parameters
+== P.dpr(26) E2035 Not enough actual parameters
+
+### s1651_override_keeps_generic
+@@ P.dpr
+program P;
+type
+  TItem = class Site: Integer; end;
+  TB = class
+    function GetValue(const A: string; C: Boolean = False): TObject; overload; virtual;
+    function GetValue<T>(const APath: string): T; overload;
+  end;
+  TD2 = class(TB)
+    function GetValue(const A: string; C: Boolean = False): TObject; override;
+    procedure Go;
+  end;
+function TB.GetValue(const A: string; C: Boolean): TObject; begin Result := nil; end;
+function TB.GetValue<T>(const APath: string): T; begin Result := Default(T); end;
+function TD2.GetValue(const A: string; C: Boolean): TObject; begin Result := nil; end;
+procedure TD2.Go;
+begin
+  GetValue<TItem>('x').Site := 1;
+end;
+var D2: TD2;
+begin
+  D2.GetValue<TItem>('x').Site := 1;
+end.
 
 ### s1641_constraint_kinds_filter
 @@ P.dpr
