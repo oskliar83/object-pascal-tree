@@ -1699,6 +1699,8 @@ type
       ACat: TSemaTypeCat; const AIntf: TSemaXType): Boolean;
     function ClassConstraintFails(const AArg: TSemaXType;
       ACat: TSemaTypeCat; const ACls: TSemaXType): Boolean;
+    procedure JudgeConstraints(AId: Integer; const ABase: TSemaXType;
+      AHead: Integer; AEmit: Boolean; var ASig: string);
     procedure CheckConstraints(AId: Integer);
     function ResolveCustomAttributeX(AId: Integer): TSemaXType;
     procedure CheckAttributes(AId: Integer);
@@ -15573,7 +15575,13 @@ end;
 
   A generic METHOD's explicit instantiation (`F.Pick<TObject>(O)`) is checked
   the same way, over the overloads of its arity (JudgeRoutine, 16.4.1). }
-procedure TPasSemaProject.CheckConstraints(AId: Integer);
+{ The constraints of ABase's parameters against the arguments written
+  after AHead (AId's nodes): each violation emitted (AEmit) and added to
+  ASig as `node:text|`, so the verdicts of two overloads compare. Also
+  CrossType's, unemitted: a generic method's overload whose constraints
+  the written arguments fail is no candidate (SelectCallTarget, 16.4.1). }
+procedure TPasSemaProject.JudgeConstraints(AId: Integer;
+  const ABase: TSemaXType; AHead: Integer; AEmit: Boolean; var ASig: string);
 const
   // dcc-verified accepted categories for `T: record`.
   VALUE_CATS = [tcRecord, tcInteger, tcFloat, tcBoolean, tcChar, tcEnum,
@@ -15597,135 +15605,134 @@ var
       (FModels[LCx.UnitId].Tree.Nodes[LDef].Aux = 2);
   end;
 
-  { The constraints of ABase's parameters against the arguments written
-    after AHead: each violation emitted (AEmit) and added to ASig as
-    `node:text|`, so the verdicts of two overloads compare. }
-  procedure Judge(const ABase: TSemaXType; AHead: Integer; AEmit: Boolean;
-    var ASig: string);
-
-    procedure Flag(AArg: Integer; const ACode, AText: string);
-    begin
-      ASig := ASig + IntToStr(AArg) + ':' + AText + '|';
-      if AEmit then
-        EmitAt(LM, AArg, ACode, AText);
-    end;
-
-  var
-    LIdents: TArray<Integer>;
-    LCons: TArray<TArray<Integer>>;
-    LArgNode, LIdx, LParamSym: Integer;
-    LArgX, LConX: TSemaXType;
-    LParamName: string;
-    LCat: TSemaTypeCat;
-    LWord: Byte;
-    LAnyCons: Boolean;
+  procedure Flag(AArg: Integer; const ACode, AText: string);
   begin
-    LIdents := GenericParamIdents(ABase.UnitId, ABase.Sym);
-    LCons := GenericParamConstraints(ABase.UnitId, ABase.Sym);
-    if (Length(LIdents) = 0) or (Length(LCons) <> Length(LIdents)) then
-      Exit;
-    // TList<T>, TDictionary<K, V>: nothing to check, so no argument is
-    // resolved for it (audit C1-22 - one resolution per argument per use,
-    // a nested instantiation under the instance lock).
-    LAnyCons := False;
-    for var LGroup in LCons do
-      LAnyCons := LAnyCons or (Length(LGroup) > 0);
-    if not LAnyCons then
-      Exit;
-    LArgNode := LM.Tree.Nodes[AHead].NextSibling;
-    LIdx := 0;
-    while (LArgNode <> NIL_NODE) and (LIdx <= High(LIdents)) do
+    ASig := ASig + IntToStr(AArg) + ':' + AText + '|';
+    if AEmit then
+      EmitAt(LM, AArg, ACode, AText);
+  end;
+
+var
+  LIdents: TArray<Integer>;
+  LCons: TArray<TArray<Integer>>;
+  LArgNode, LIdx, LParamSym: Integer;
+  LArgX, LConX: TSemaXType;
+  LParamName: string;
+  LCat: TSemaTypeCat;
+  LWord: Byte;
+  LAnyCons: Boolean;
+begin
+  LM := FModels[AId];
+  LIdents := GenericParamIdents(ABase.UnitId, ABase.Sym);
+  LCons := GenericParamConstraints(ABase.UnitId, ABase.Sym);
+  if (Length(LIdents) = 0) or (Length(LCons) <> Length(LIdents)) then
+    Exit;
+  // TList<T>, TDictionary<K, V>: nothing to check, so no argument is
+  // resolved for it (audit C1-22 - one resolution per argument per use,
+  // a nested instantiation under the instance lock).
+  LAnyCons := False;
+  for var LGroup in LCons do
+    LAnyCons := LAnyCons or (Length(LGroup) > 0);
+  if not LAnyCons then
+    Exit;
+  LArgNode := LM.Tree.Nodes[AHead].NextSibling;
+  LIdx := 0;
+  while (LArgNode <> NIL_NODE) and (LIdx <= High(LIdents)) do
+  begin
+    if Length(LCons[LIdx]) > 0 then
+      LArgX := ResolveTypeExpr(AId, LArgNode)
+    else
+      LArgX := XNil;
+    // An argument that is itself an open parameter (an instantiation inside
+    // another generic's body) constrains nothing until it is closed.
+    if XValid(LArgX) and (FModels[LArgX.UnitId].Symbols[LArgX.Sym].Kind <>
+       skGenericParam) then
     begin
-      if Length(LCons[LIdx]) > 0 then
-        LArgX := ResolveTypeExpr(AId, LArgNode)
+      // The declaring model may be text-demoted: its name node's DECLARED
+      // symbol carries the same spelling (Phase 1 declared it from that
+      // node's text), NodeText is only the fallback.
+      LParamSym := FModels[ABase.UnitId].RefMap[LIdents[LIdx]];
+      if LParamSym <> NIL_SYM then
+        LParamName := FModels[ABase.UnitId].Symbols[LParamSym].Name
       else
-        LArgX := XNil;
-      // An argument that is itself an open parameter (an instantiation inside
-      // another generic's body) constrains nothing until it is closed.
-      if XValid(LArgX) and (FModels[LArgX.UnitId].Symbols[LArgX.Sym].Kind <>
-         skGenericParam) then
+        LParamName := FModels[ABase.UnitId].Tree.NodeText(LIdents[LIdx]);
+      LCat := XCatOf(LArgX);
+      for var LC in LCons[LIdx] do
       begin
-        // The declaring model may be text-demoted: its name node's DECLARED
-        // symbol carries the same spelling (Phase 1 declared it from that
-        // node's text), NodeText is only the fallback.
-        LParamSym := FModels[ABase.UnitId].RefMap[LIdents[LIdx]];
-        if LParamSym <> NIL_SYM then
-          LParamName := FModels[ABase.UnitId].Symbols[LParamSym].Name
-        else
-          LParamName := FModels[ABase.UnitId].Tree.NodeText(LIdents[LIdx]);
-        LCat := XCatOf(LArgX);
-        for var LC in LCons[LIdx] do
+        // Every LC index belongs to the DECLARING model, never to LM.
+        if FModels[ABase.UnitId].Tree.Nodes[LC].FirstChild <> NIL_NODE then
         begin
-          // Every LC index belongs to the DECLARING model, never to LM.
-          if FModels[ABase.UnitId].Tree.Nodes[LC].FirstChild <> NIL_NODE then
-          begin
-            // A TYPE constraint: a class or an interface one (see header).
-            // The constraint node lives in the DECLARING model, so it must be
-            // resolved there - not in AId, where that node index means
-            // something else entirely.
-            LConX := ResolveTypeExpr(ABase.UnitId,
-              FModels[ABase.UnitId].Tree.Nodes[LC].FirstChild);
-            if XValid(LConX) and (XCatOf(LConX) = tcClass) and
-               ClassConstraintFails(LArgX, LCat, LConX) then
-              // dcc names the real class, not an alias (16.4.1).
-              Flag(LArgNode, 'E2515', Format(SE2515_NotCompatibleWith,
-                [LParamName, DiagTypeText(CanonTypeX(LConX))]))
-            else if XValid(LConX) and (XCatOf(LConX) = tcInterface) and
-                    InterfaceConstraintFails(LArgX, LCat,
-                      CanonTypeX(LConX)) then
-              Flag(LArgNode, 'E2514', Format(SE2514_MustSupportInterface,
-                [LParamName, DiagTypeText(CanonTypeX(LConX))]));
-            Continue;
-          end;
-          // A keyword constraint: class / record / constructor - reserved
-          // words, so the token KIND is the test, recorded by Phase 1 (the
-          // declaring model may be text-demoted by now).
-          if not FModels[ABase.UnitId].KeywordConstraints.TryGetValue(LC,
-               LWord) then
-            Continue;
-          if LCat = tcUnknown then
-            Continue;   // category not modeled - say nothing
-          // NB: qualified kinds - System.TypInfo's TTypeKind also names
-          // tkClass/tkRecord and shadows ours in this unit.
-          case PasTree.Types.TPasTokenKind(LWord) of
-            PasTree.Types.tkClass:
-              if LCat <> tcClass then
-                Flag(LArgNode, 'E2511',
-                  Format(SE2511_MustBeClass, [LParamName]));
-            PasTree.Types.tkRecord:
-              if not (LCat in VALUE_CATS) then
-                Flag(LArgNode, 'E2512',
-                  Format(SE2512_MustBeValueType, [LParamName]));
-            // `constructor`: dcc refuses exactly a record or `object`, an
-            // interface (a dispinterface too) and an anonymous-method type,
-            // itself an interface; every other type passes, a simple type
-            // and Variant included (dcc64 37.0, 2026-11-13; spec 16.4.1).
-            PasTree.Types.tkConstructor:
-              if (LCat in [tcRecord, tcInterface]) or
-                 ((LCat = tcProc) and IsMethodRefTypeX(LArgX)) then
-                Flag(LArgNode, 'E2513',
-                  Format(SE2513_MustHaveParamlessCtor, [LParamName]));
-            // `unmanaged` - an identifier, the one childless constraint whose
-            // word is not reserved: refuses exactly the managed types (20.3.1:
-            // long strings, interfaces, Variant, dynamic arrays, `reference
-            // to`, a record or object with a managed field or a lifecycle
-            // operator, a static array of a managed element); a class, a
-            // class reference, a pointer, a plain or `of object` procedural
-            // type, ShortString pass (dcc64 37.0, 2026-11-27, local/
-            // probe-park/unmanaged U1, U8). Read off the argument's node, so a
-            // type written in place (`TG<array[0..1] of string>`) is judged as
-            // a named one.
-            PasTree.Types.tkIdentifier:
-              if IsManagedTypeNode(AId, LArgNode, NIL_INST, 0) then
-                Flag(LArgNode, 'E2668',
-                  Format(SE2668_MustBeUnmanaged, [LParamName]));
-          end;
+          // A TYPE constraint: a class or an interface one (see header).
+          // The constraint node lives in the DECLARING model, so it must be
+          // resolved there - not in AId, where that node index means
+          // something else entirely.
+          LConX := ResolveTypeExpr(ABase.UnitId,
+            FModels[ABase.UnitId].Tree.Nodes[LC].FirstChild);
+          if XValid(LConX) and (XCatOf(LConX) = tcClass) and
+             ClassConstraintFails(LArgX, LCat, LConX) then
+            // dcc names the real class, not an alias (16.4.1).
+            Flag(LArgNode, 'E2515', Format(SE2515_NotCompatibleWith,
+              [LParamName, DiagTypeText(CanonTypeX(LConX))]))
+          else if XValid(LConX) and (XCatOf(LConX) = tcInterface) and
+                  InterfaceConstraintFails(LArgX, LCat,
+                    CanonTypeX(LConX)) then
+            Flag(LArgNode, 'E2514', Format(SE2514_MustSupportInterface,
+              [LParamName, DiagTypeText(CanonTypeX(LConX))]));
+          Continue;
+        end;
+        // A keyword constraint: class / record / constructor - reserved
+        // words, so the token KIND is the test, recorded by Phase 1 (the
+        // declaring model may be text-demoted by now).
+        if not FModels[ABase.UnitId].KeywordConstraints.TryGetValue(LC,
+             LWord) then
+          Continue;
+        if LCat = tcUnknown then
+          Continue;   // category not modeled - say nothing
+        // NB: qualified kinds - System.TypInfo's TTypeKind also names
+        // tkClass/tkRecord and shadows ours in this unit.
+        case PasTree.Types.TPasTokenKind(LWord) of
+          PasTree.Types.tkClass:
+            if LCat <> tcClass then
+              Flag(LArgNode, 'E2511',
+                Format(SE2511_MustBeClass, [LParamName]));
+          PasTree.Types.tkRecord:
+            if not (LCat in VALUE_CATS) then
+              Flag(LArgNode, 'E2512',
+                Format(SE2512_MustBeValueType, [LParamName]));
+          // `constructor`: dcc refuses exactly a record or `object`, an
+          // interface (a dispinterface too) and an anonymous-method type,
+          // itself an interface; every other type passes, a simple type
+          // and Variant included (dcc64 37.0, 2026-11-13; spec 16.4.1).
+          PasTree.Types.tkConstructor:
+            if (LCat in [tcRecord, tcInterface]) or
+               ((LCat = tcProc) and IsMethodRefTypeX(LArgX)) then
+              Flag(LArgNode, 'E2513',
+                Format(SE2513_MustHaveParamlessCtor, [LParamName]));
+          // `unmanaged` - an identifier, the one childless constraint whose
+          // word is not reserved: refuses exactly the managed types (20.3.1:
+          // long strings, interfaces, Variant, dynamic arrays, `reference
+          // to`, a record or object with a managed field or a lifecycle
+          // operator, a static array of a managed element); a class, a
+          // class reference, a pointer, a plain or `of object` procedural
+          // type, ShortString pass (dcc64 37.0, 2026-11-27, local/
+          // probe-park/unmanaged U1, U8). Read off the argument's node, so a
+          // type written in place (`TG<array[0..1] of string>`) is judged as
+          // a named one.
+          PasTree.Types.tkIdentifier:
+            if IsManagedTypeNode(AId, LArgNode, NIL_INST, 0) then
+              Flag(LArgNode, 'E2668',
+                Format(SE2668_MustBeUnmanaged, [LParamName]));
         end;
       end;
-      Inc(LIdx);
-      LArgNode := LM.Tree.Nodes[LArgNode].NextSibling;
     end;
+    Inc(LIdx);
+    LArgNode := LM.Tree.Nodes[LArgNode].NextSibling;
   end;
+end;
+
+procedure TPasSemaProject.CheckConstraints(AId: Integer);
+var
+  LM: TPasSemaModel;
 
   { An explicitly instantiated generic ROUTINE is judged the way dcc picks
     among its overloads (16.4.1): one whose constraints the arguments fail
@@ -15771,7 +15778,7 @@ var
          (GenericParamCount(AMid, LCand) = LArity) then
       begin
         LCandSig := '';
-        Judge(XPlain(AMid, LCand), AHead, False, LCandSig);
+        JudgeConstraints(AId, XPlain(AMid, LCand), AHead, False, LCandSig);
         if LCandSig = '' then
           Exit;   // a candidate meets them: overload resolution's call
         if LFirstSig then
@@ -15783,7 +15790,7 @@ var
       LCand := LDm.Symbols[LCand].NextOverload;
     end;
     if LSig <> '' then
-      Judge(XPlain(AMid, ASym), AHead, True, LSig);
+      JudgeConstraints(AId, XPlain(AMid, ASym), AHead, True, LSig);
   end;
 
 var
@@ -15810,7 +15817,7 @@ begin
     if XValid(LBase) then
     begin
       LSig := '';
-      Judge(LBase, LHead, True, LSig);
+      JudgeConstraints(AId, LBase, LHead, True, LSig);
       Continue;
     end;
     // A generic METHOD instantiated explicitly - `F.Pick<TObject>(O)`,
@@ -45475,6 +45482,13 @@ var
   // each: the call, its callee node, the set head's unit and symbol -
   // CheckNoFits' E2250.
   LNoFit: TArray<Integer>;
+  // Calls `X.M<...>(...)` whose overloads of that arity the constraints
+  // left some of and none of those takes the arguments (pass mode), four
+  // entries each like LNoFit's - CheckGenericNoFits' E2250 (16.4.1).
+  LGenNoFit: TArray<Integer>;
+  // The last SelectCallTarget's: its type-argument pass dropped a candidate
+  // by its constraints, kept one, and found none that fits (16.4.1).
+  LSelConsNoFit: Boolean;
   // The visible token ConvVerdict's row stands at where it is not the
   // value's first (a `[...]`'s element: after the `]`); -1 for the node.
   LConvAtTok: Integer;
@@ -47155,6 +47169,18 @@ var
     end;
   end;
 
+  // The constraints of the routine AMid.ACand surely refuse the type
+  // arguments written in the callee ATypeArgs (`X.M<...>`, 16.4.1).
+  function TypeArgsRefused(ATypeArgs, AMid, ACand: Integer): Boolean;
+  var
+    LSig: string;
+  begin
+    LSig := '';
+    JudgeConstraints(AId, XPlain(AMid, ACand),
+      LM.Tree.Nodes[ATypeArgs].FirstChild, False, LSig);
+    Result := LSig <> '';
+  end;
+
   // Cross-model overload selection for a call: walks the resolved head's
   // overload chain and - for a bare-ident callee naming a UNIT-LEVEL routine -
   // merges same-named heads from every resolved used unit (real dcc merges
@@ -47187,6 +47213,8 @@ var
     LBestScore: Integer;
     LTypeQualified: Boolean;
     LTypeArgs: Integer;   // written type-argument count; -1 = no filter
+    // The type-argument pass's candidates its constraints dropped / kept.
+    LConsDropped, LConsKept: Integer;
 
     function SameResult(AMid1, ASym1, AMid2, ASym2: Integer): Boolean;
     var
@@ -47253,6 +47281,21 @@ var
           LCand := LCM.Symbols[LCand].NextOverload;
           Continue;
         end;
+        // Nor one whose constraints the written type arguments fail: dcc
+        // drops it before the arguments choose (16.4.1) - `F.Two<Integer>(1)`
+        // over `Two<T: class>(A: Integer)` and `Two<T: record>(A: string)`
+        // has the record one alone, and `M<Integer>(1)` over `M<T: class>(A:
+        // Integer)` and `M<T: record>(A: Int64)` binds the Int64 one. Only a
+        // verdict JudgeConstraints is sure of drops one (a type argument it
+        // cannot read, or a type parameter, meets everything), and the
+        // second pass, without the type arguments, still binds a call none
+        // passes.
+        if (LTypeArgs > 0) and TypeArgsRefused(ACalleeNode, AMid, LCand) then
+        begin
+          Inc(LConsDropped);
+          LCand := LCM.Symbols[LCand].NextOverload;
+          Continue;
+        end;
         LDup := False;
         for LIdx := 0 to LSeenCount - 1 do
         begin
@@ -47279,6 +47322,8 @@ var
             LSeen[LSeenCount - Length(LSeenFix)] := LRef;
           end;
           Inc(LSeenCount);
+          if LTypeArgs > 0 then
+            Inc(LConsKept);
           if LTypeQualified and not CallableOnType(AMid, LCand) then
             LScore := -1   // an instance method, reached through the TYPE
           else
@@ -47485,6 +47530,9 @@ var
     ABestCtx := ACtx;
     AAmbiguous := False;
     LSelTieN := 0;
+    LSelConsNoFit := False;
+    LConsDropped := 0;
+    LConsKept := 0;
     LTypeArgs := -1;
     if LM.Tree.Nodes[ACalleeNode].Kind in [nkTypeArgs, nkAmbiguous] then
       LTypeArgs := WrittenTypeArgCount(ACalleeNode);
@@ -47553,6 +47601,9 @@ var
       // so this is also what stops the analyzer from believing it is.
       else if ABestSym = NIL_SYM then
         ConsiderAncestors(False);
+      if LTypeArgs > 0 then
+        LSelConsNoFit := (ABestSym = NIL_SYM) and (LConsDropped > 0) and
+          (LConsKept > 0);
       if (ABestSym <> NIL_SYM) or (LTypeArgs < 0) then
         Break;
       LTypeArgs := -1;
@@ -49540,8 +49591,13 @@ var
                       NIL_SYM) and not (sfOverloadDirective in
                       FModels[LMemMid].Symbols[LMemSym].Flags) then
                     ProcArgOverloads(N, LMemMid, LMemSym, LCtx);
-                  if SelectCallTarget(N, LBase, LMemMid, LMemSym, LCtx,
-                    LBestMid, LBestSym, LBestCtx, LAmbiguous) then
+                  var LSelected := SelectCallTarget(N, LBase, LMemMid,
+                    LMemSym, LCtx, LBestMid, LBestSym, LBestCtx, LAmbiguous);
+                  // Overloads the constraints left, none taking the
+                  // arguments: CheckGenericNoFits judges dcc's E2250.
+                  if LSelConsNoFit and (LProbe = nil) then
+                    AppendNodes(LGenNoFit, [N, LBase, LMemMid, LMemSym]);
+                  if LSelected then
                   begin
                     // The winner's own frame: an inherited overload's is its
                     // ancestor's (audit A3-22).
@@ -50551,10 +50607,15 @@ var
   // System's three `var Str` string overloads is E2250; dcc64 37.0,
   // 2026-12-18). Any other argument there - a variable of the same
   // category, a value - leaves the call unread.
+  //
+  // ATypeArgs (a callee `X.M<...>`): the set is its generic overloads of
+  // that arity whose constraints the written type arguments meet - the
+  // others are no candidates (16.4.1), and a parameter typed by a type
+  // parameter leaves the call unread like any open parameter type.
   function ReliableOverloadCall(ACall, AHMid, AHSym: Integer;
-    out ANames: TArray<string>): Boolean;
+    out ANames: TArray<string>; ATypeArgs: Integer = NIL_NODE): Boolean;
   var
-    LCand, LArg, LCore, LMid: Integer;
+    LCand, LArg, LCore, LMid, LArity: Integer;
     LAMid, LASym: Integer;
     LPar, LPDecl: Integer;
     LArgX: TSemaXType;
@@ -50602,6 +50663,18 @@ var
       (LM.Tree.Nodes[LCore].Kind = nkMember) and
       (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
       IsTypeDesignator(LM.Tree.Nodes[LCore].FirstChild);
+    LArity := -1;
+    if ATypeArgs <> NIL_NODE then
+    begin
+      // `TF.M<T>(...)` is called through the type: the qualifier is under
+      // the type-argument node.
+      LCore := LM.Tree.Nodes[ATypeArgs].FirstChild;
+      LTypeQual := (LCore <> NIL_NODE) and
+        (LM.Tree.Nodes[LCore].Kind = nkMember) and
+        (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) and
+        IsTypeDesignator(LM.Tree.Nodes[LCore].FirstChild);
+      LArity := WrittenTypeArgCount(ATypeArgs);
+    end;
     // Fewer arguments than every candidate requires: E2250 whatever the
     // parameters and the arguments are (6.3.1; dcc64 37.0, 2026-12-17 -
     // `S.Format([1])`, `S.Join(1)`, `TK.F([1])` over (string, array of
@@ -50614,8 +50687,14 @@ var
       LMid := LRef.UnitId;
       LCand := LRef.Sym;
       LOm := FModels[LMid];
+      // Type arguments written: only the overloads of that arity whose
+      // constraints they meet are candidates (16.4.1).
+      if (LArity >= 0) and (LOm.Symbols[LCand].Kind = skRoutine) and
+         ((GenericParamCount(LMid, LCand) <> LArity) or
+          TypeArgsRefused(ATypeArgs, LMid, LCand)) then
+        Continue;
       if (LOm.Symbols[LCand].Kind <> skRoutine) or
-         (GenericParamCount(LMid, LCand) > 0) or
+         (LArity < 0) and (GenericParamCount(LMid, LCand) > 0) or
          IsConstructorSym(LMid, LCand) or IsClassCtorDtorSym(LMid, LCand) or
          (sfVarArgs in LOm.Symbols[LCand].Flags) or
          LTypeQual and not IsClassMethodDecl(LOm, LCand) then
@@ -50842,6 +50921,143 @@ var
       EmitAt(LM, LCallee, 'E2250', Format(SE2250_NoOverload,
         [FModels[LHMid].Symbols[LHSym].Name]), 'candidates: ' +
         CandidateList(LNames));
+    end;
+  end;
+
+  { The dotted path of the struct types enclosing a declaration in scope
+    AScope of model AMid, each followed by a dot (`TF.TIn.`) - '' with
+    AOk False when one is generic, a helper, or the chain does not end at
+    unit level (a type local to a routine). }
+  function EnclosingTypesPath(AMid, AScope: Integer; out AOk: Boolean): string;
+  var
+    LOm: TPasSemaModel;
+    LOwner, LScope: Integer;
+  begin
+    Result := '';
+    AOk := False;
+    LOm := FModels[AMid];
+    LScope := AScope;
+    for var LHop := 1 to 16 do
+    begin
+      if LScope = NIL_SCOPE then
+        Exit;
+      if LOm.Scopes[LScope].Kind in [sckUnit, sckImplementation] then
+      begin
+        AOk := True;
+        Exit;
+      end;
+      if LOm.Scopes[LScope].Kind <> sckStruct then
+        Exit;
+      LOwner := LOm.Scopes[LScope].StructSym;
+      if (LOwner = NIL_SYM) or (GenericParamCount(AMid, LOwner) > 0) or
+         XValid(HelperTargetX(AMid, LOwner)) then
+        Exit;
+      Result := LOm.Symbols[LOwner].Name + '.' + Result;
+      LScope := LOm.Symbols[LOwner].Scope;
+    end;
+  end;
+
+  { A type argument as dcc's E2250 for an explicit instantiation spells it
+    (16.4.1): the real type's name qualified by its unit and enclosing
+    types - `System.Integer` for an alias of Integer, `P.TRec`,
+    `System.Classes.TComponent`. '' where the spelling is not sure: an
+    instance, a generic, a builtin outside the probed names (NativeInt is
+    `System.Int64` on Win64). }
+  function DiagQualifiedTypeName(const AX: TSemaXType): string;
+  const
+    // The builtins dcc64 37.0 was seen to spell (2026-12-20).
+    BUILTINS: array[0..9] of string = ('Integer', 'Cardinal', 'Int64',
+      'Byte', 'Double', 'Char', 'Boolean', 'string', 'Variant', 'Pointer');
+  var
+    LX: TSemaXType;
+    LUnit, LPath: string;
+    LOk: Boolean;
+  begin
+    Result := '';
+    LX := CanonTypeX(AX);
+    if not XValid(LX) or (LX.Inst <> NIL_INST) then
+      Exit;
+    case FModels[LX.UnitId].Symbols[LX.Sym].Kind of
+      skBuiltinType:
+        begin
+          for var LName in BUILTINS do
+            if SameText(LName, FModels[LX.UnitId].Symbols[LX.Sym].Name) then
+              Exit('System.' + LName);
+        end;
+      skType:
+        begin
+          if GenericParamCount(LX.UnitId, LX.Sym) > 0 then
+            Exit;
+          LUnit := FModels[LX.UnitId].DeclUnitName;
+          if LUnit = '' then
+            Exit;
+          LPath := EnclosingTypesPath(LX.UnitId,
+            FModels[LX.UnitId].Symbols[LX.Sym].Scope, LOk);
+          if LOk then
+            Result := LUnit + '.' + LPath +
+              FModels[LX.UnitId].Symbols[LX.Sym].Name;
+        end;
+    end;
+  end;
+
+  { E2250 at an explicit instantiation `X.M<...>(...)` of a generic
+    method whose overloads of that arity the type arguments' constraints
+    left some of, none taking the arguments (16.4.1, LGenNoFit): dcc drops
+    a refused overload before the arguments choose. Said in
+    ReliableOverloadCall's subset over the kept overloads, for a set
+    declared whole in one struct, named as dcc names it -
+    `'TF.Two<System.Integer>'`. }
+  procedure CheckGenericNoFits;
+  var
+    LIdx, LCall, LCallee, LHMid, LHSym, LArg: Integer;
+    LNames: TArray<string>;
+    LCands: TArray<TPasExtRef>;
+    LName, LPath, LArgName: string;
+    LOk: Boolean;
+  begin
+    LIdx := 0;
+    while LIdx + 3 <= High(LGenNoFit) do
+    begin
+      LCall := LGenNoFit[LIdx];
+      LCallee := LGenNoFit[LIdx + 1];
+      LHMid := LGenNoFit[LIdx + 2];
+      LHSym := LGenNoFit[LIdx + 3];
+      Inc(LIdx, 4);
+      if LM.HasDiagAt(LCall) or (LM.Tree.Nodes[LCallee].Kind <> nkTypeArgs) or
+         (LM.Tree.Nodes[LCall].FirstChild <> LCallee) then
+        Continue;
+      // The set declared in the head's own struct alone: an ancestor's or
+      // a helper's overloads would make dcc's name for it unprobed.
+      if not OverloadSetOf(LCallee, LHMid, LHSym, LCands) then
+        Continue;
+      LOk := True;
+      for var LRef in LCands do
+        LOk := LOk and (LRef.UnitId = LHMid) and
+          (FModels[LHMid].Symbols[LRef.Sym].Scope =
+           FModels[LHMid].Symbols[LHSym].Scope);
+      if not LOk or
+         not ReliableOverloadCall(LCall, LHMid, LHSym, LNames, LCallee) then
+        Continue;
+      LPath := EnclosingTypesPath(LHMid, FModels[LHMid].Symbols[LHSym].Scope,
+        LOk);
+      if not LOk or (LPath = '') then
+        Continue;
+      LName := '';
+      LArg := LM.Tree.Nodes[LM.Tree.Nodes[LCallee].FirstChild].NextSibling;
+      while LOk and (LArg <> PasTypeArgsEnd(LM.Tree, LCallee)) do
+      begin
+        LArgName := DiagQualifiedTypeName(ResolveTypeExpr(AId, LArg));
+        LOk := LArgName <> '';
+        if LName <> '' then
+          LName := LName + ',';
+        LName := LName + LArgName;
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+      end;
+      if not LOk or (LName = '') then
+        Continue;
+      EmitAt(LM, LCallee, 'E2250', Format(SE2250_NoOverload,
+        [LPath + FModels[LHMid].Symbols[LHSym].Name + '<' + LName + '>']),
+        'candidates: ' + CandidateList(LNames));
     end;
   end;
 
@@ -73498,6 +73714,7 @@ begin
       begin
         CheckAssigns;
         CheckNoFits;
+        CheckGenericNoFits;
         CheckTies;
       end;
     end;
