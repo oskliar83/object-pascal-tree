@@ -36712,8 +36712,12 @@ var
               LVars[LIdx].Poison := True;
           end;
           // 3.1.3: an inline declaration read as an operand (`(var X :=
-          // 1);`) is no statement this flow follows - not judged.
-          LSymI := LM.Symbols[LVars[LIdx].Sym].DeclNode;
+          // 1);`) is no statement this flow follows - not judged. Self's
+          // stand-in (SelfVar) is one past the symbols and declares nothing.
+          if LIdx = LSelfIdx then
+            LSymI := NIL_NODE
+          else
+            LSymI := LM.Symbols[LVars[LIdx].Sym].DeclNode;
           if (LSymI <> NIL_NODE) and (ParentOf(LSymI) <> NIL_NODE) and
              (KindOf(ParentOf(LSymI)) in [nkInlineVar, nkInlineConst]) and
              (KindOf(ParentOf(ParentOf(LSymI))) in [nkParen, nkAssign,
