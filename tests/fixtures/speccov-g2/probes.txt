@@ -15774,6 +15774,550 @@ begin
 end.
 == M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
 
+### w8_self_reads rtl
+@@ w8selfq.dpr
+program w8selfq;
+type
+  C = class
+    F: Integer;
+    procedure M5; procedure M6; procedure M8;
+  end;
+  H = class helper for C procedure HM; end;
+procedure C.M5; begin Self := nil; Self := C.Create; Writeln(F); end;
+procedure C.M6; begin if F = 0 then Self := nil; end;
+procedure C.M8; var X: C; begin X := Self; Self := nil; X.F := 1; end;
+procedure H.HM; begin Self := nil; end;
+begin
+end.
+== w8selfq.dpr(8) H2077 Value assigned to 'Self' never used
+== w8selfq.dpr(9) H2077 Value assigned to 'Self' never used
+== w8selfq.dpr(10) H2077 Value assigned to 'Self' never used
+== w8selfq.dpr(11) H2077 Value assigned to 'Self' never used
+; Self is a value parameter whose reads are followed: the first of two stores (M5), a store under if (M6), a store after Self was copied (M8), a class helper's Self (HM)
+
+### w9_self_reads_a rtl
+@@ sr.dpr
+program sr;
+uses System.SysUtils, System.Classes;
+type
+  C = class
+  const K = 1;
+  class var CV: Integer;
+  private
+    FP: Integer;
+    function GetPG: Integer;
+  public
+    F: Integer;
+    OnX: TNotifyEvent;
+    procedure M1; procedure V; virtual;
+    class procedure CM; class procedure SM; static;
+    property P: Integer read FP;
+    property PG: Integer read GetPG;
+    procedure S01; procedure S02; procedure S03; procedure S04; procedure S05;
+    procedure S06; procedure S07; procedure S08; procedure S09; procedure S10;
+    procedure S11; procedure S12; procedure S13; procedure S14; procedure S15;
+    procedure S16; procedure S17; procedure S18; procedure S19; procedure S20;
+    procedure S21; procedure S22; procedure S23; procedure S24; procedure S25;
+    procedure S26; procedure S27; procedure S28; procedure S29; procedure S30;
+    procedure S31; procedure S32; procedure S33; procedure S34; procedure S35;
+    procedure S36; procedure S37; procedure S38; procedure S39; procedure S40;
+  end;
+var G: Boolean; GO: C;
+function C.GetPG: Integer; begin Result := 1; end;
+procedure C.M1; begin end;
+procedure C.V; begin end;
+class procedure C.CM; begin end;
+class procedure C.SM; begin end;
+procedure C.S01; begin Self := nil; if G then Writeln(F); end;
+procedure C.S02; begin if G then Self := nil; Writeln(F); end;
+procedure C.S03; begin Self := nil; Exit; Writeln(F); end;
+procedure C.S04; begin Self := nil; Writeln(P); end;
+procedure C.S05; begin Self := nil; Writeln(PG); end;
+procedure C.S06; begin Self := nil; Writeln(K); end;
+procedure C.S07; begin Self := nil; Writeln(CV); end;
+procedure C.S08; begin Self := nil; CM; end;
+procedure C.S09; begin Self := nil; SM; end;
+procedure C.S10; begin Self := nil; Writeln(SizeOf(F)); end;
+procedure C.S11; begin Self := nil; Writeln(ClassName); end;
+procedure C.S12; begin Self := nil; V; end;
+procedure C.S13; begin Self := nil; Writeln(Assigned(OnX)); end;
+procedure C.S14; begin Self := nil; Writeln(Self.F); end;
+procedure C.S15; begin end;
+procedure C.S16; begin while G do Self := nil; end;
+procedure C.S17; begin while G do begin Writeln(F); Self := nil; end; end;
+procedure C.S18; begin end;
+procedure C.S19; begin Self := nil; raise Exception.Create('x'); end;
+procedure C.S20; begin try Self := nil; M1; finally end; end;
+procedure C.S21; begin try Self := nil; Writeln(1); except Writeln(F); end; end;
+procedure C.S22; begin Self := nil; GO.F := F; end;
+procedure C.S23; begin Writeln(F); Self := nil; end;
+procedure C.S24; var X: C; begin Self := GO; X := Self; X.F := 1; end;
+procedure C.S25; begin Self := GO; Self := nil; Writeln(F); end;
+procedure C.S26; begin Self := nil; Writeln(@F <> nil); end;
+procedure C.S27; begin Self := nil; FreeAndNil(GO); end;
+procedure C.S28; begin Self := nil; Writeln(Self = nil); Self := GO; Writeln(1); end;
+procedure C.S29; begin Self := nil; Writeln(C.K); end;
+procedure C.S30; begin Self := nil; Writeln(C.CV); end;
+procedure C.S31; begin Self := nil; Free; end;
+procedure C.S32; begin Self := nil; Writeln(InstanceSize); end;
+procedure C.S33; begin Self := nil; Writeln(TypeInfo(C) = nil); end;
+procedure C.S34; var I: Integer; begin Self := nil; for I := 1 to 2 do Writeln(F); end;
+procedure C.S35; begin if G then begin Self := nil; Exit; end; Writeln(F); end;
+procedure C.S36; begin Self := nil; Writeln(Default(Integer)); end;
+procedure C.S37; begin Self := nil; Self := GO; Self := nil; end;
+procedure C.S38; begin end;
+procedure C.S39; begin Self := nil; Writeln(Self is C); end;
+procedure C.S40; begin Self := nil; Writeln(GetPG); end;
+begin
+end.
+== sr.dpr(37) H2077 Value assigned to 'Self' never used
+== sr.dpr(38) H2077 Value assigned to 'Self' never used
+== sr.dpr(40) H2077 Value assigned to 'Self' never used
+== sr.dpr(41) H2077 Value assigned to 'Self' never used
+== sr.dpr(47) H2077 Value assigned to 'Self' never used
+== sr.dpr(50) H2077 Value assigned to 'Self' never used
+== sr.dpr(54) H2077 Value assigned to 'Self' never used
+== sr.dpr(56) H2077 Value assigned to 'Self' never used
+== sr.dpr(58) H2077 Value assigned to 'Self' never used
+== sr.dpr(59) H2077 Value assigned to 'Self' never used
+== sr.dpr(60) H2077 Value assigned to 'Self' never used
+== sr.dpr(61) H2077 Value assigned to 'Self' never used
+== sr.dpr(64) H2077 Value assigned to 'Self' never used
+== sr.dpr(66) H2077 Value assigned to 'Self' never used
+== sr.dpr(67) H2077 Value assigned to 'Self' never used
+== sr.dpr(68) H2077 Value assigned to 'Self' never used
+== sr.dpr(68) H2077 Value assigned to 'Self' never used
+== sr.dpr(68) H2077 Value assigned to 'Self' never used
+; Self of a class's method is a value parameter: its name, a member named alone (a field, a property, a method, a class method), inherited read it; a constant, a class variable, a static class method, SizeOf of a member, a member through another object do not
+### w9_self_reads_b rtl
+@@ sr2.dpr
+program sr2;
+uses System.SysUtils, System.Classes;
+type
+  B0 = class procedure V; virtual; end;
+  C = class(B0)
+    F: Integer;
+    class var CV: Integer;
+    procedure V; override;
+    procedure T01; procedure T02; procedure T03; procedure T04; procedure T05;
+    procedure T06; procedure T07; procedure T08; procedure T09; procedure T10;
+    procedure T11; procedure T12; procedure T13; procedure T14; procedure T15;
+    class procedure T16; class procedure T17; class procedure T18;
+    procedure T19; procedure T20;
+  end;
+  H = class helper for C
+    procedure H1; procedure H2; procedure H3; procedure H4;
+  end;
+var G: Boolean; GO: C; GP: TProc;
+procedure B0.V; begin end;
+procedure C.V; begin Self := nil; inherited; end;
+procedure C.T01; procedure N; begin Writeln(F); end; begin N; Self := nil; end;
+procedure C.T02; procedure N; begin Writeln(F); end; begin Self := nil; N; Self := nil; end;
+procedure C.T03; procedure N; begin Writeln(1); end; begin Self := nil; N; end;
+procedure C.T04; begin GP := procedure begin Writeln(F); end; Self := nil; end;
+procedure C.T05; begin Self := nil; GP := procedure begin Writeln(F); end; end;
+procedure C.T06; begin Self := nil; GP := procedure begin Writeln(1); end; end;
+procedure C.T07; begin inherited V; Self := nil; end;
+procedure C.T08; begin Self := nil; inherited V; end;
+procedure C.T09; begin end;
+procedure C.T10; begin end;
+procedure C.T11; procedure N; begin Self := nil; end; begin N; end;
+procedure C.T12; procedure N; begin Writeln(Self = nil); end; begin Self := nil; N; end;
+procedure C.T13; begin Self := nil; if G then Self := GO; Writeln(F); end;
+procedure C.T14; begin case Ord(G) of 0: Self := nil; 1: Writeln(F); end; end;
+procedure C.T15; begin repeat Self := nil; until G; end;
+class procedure C.T16; begin Self := nil; Writeln(CV); end;
+class procedure C.T17; begin Self := nil; Writeln(ClassName); end;
+class procedure C.T18; begin Self := nil; T16; end;
+procedure C.T19; var X: TObject; begin Self := nil; X := Self; Writeln(X = nil); end;
+procedure C.T20; begin Self := GO; Self.F := 1; end;
+procedure H.H1; begin Self := nil; end;
+procedure H.H2; begin Self := nil; Writeln(F); end;
+procedure H.H3; begin Self := nil; T01; end;
+procedure H.H4; begin Self := nil; H1; Self := nil; end;
+begin
+end.
+== sr2.dpr(23) H2077 Value assigned to 'Self' never used
+== sr2.dpr(26) H2077 Value assigned to 'Self' never used
+== sr2.dpr(27) H2077 Value assigned to 'Self' never used
+== sr2.dpr(34) H2077 Value assigned to 'Self' never used
+== sr2.dpr(35) H2077 Value assigned to 'Self' never used
+== sr2.dpr(36) H2077 Value assigned to 'Self' never used
+== sr2.dpr(41) H2077 Value assigned to 'Self' never used
+== sr2.dpr(44) H2077 Value assigned to 'Self' never used
+; a nested routine or an anonymous method naming Self or a member leaves Self unjudged; a class method's Self is read by a class method or ClassName, not by a class variable; a class helper's Self is a class's
+### w9_self_reads_c rtl
+@@ sr3.dpr
+program sr3;
+uses System.SysUtils, System.Classes;
+type
+  C = class
+    F, F2: Integer;
+    function GetPG: Integer;
+    property PG: Integer read GetPG;
+    procedure U01; procedure U02; procedure U04; procedure U05;
+    procedure U06; procedure U07; procedure U08; procedure U09; procedure U10;
+    procedure U11; procedure U12; procedure U13; procedure U14;
+    procedure V1; procedure V2; procedure V3; procedure V4;
+  end;
+  D = class(TComponent)
+    procedure U20; procedure U21; procedure U22;
+  end;
+var GO: C; GI: Integer;
+function C.GetPG: Integer; begin Result := 1; end;
+procedure C.U01; var V: Integer; begin
+  Self := GO;
+  V := F;
+end;
+procedure C.U02; var V: Integer; begin
+  Self := GO;
+  V := PG;
+end;
+procedure C.U04; begin Self := GO; GI := F; end;
+procedure C.U05; var V: Integer; begin
+  Self := GO;
+  V := F + 1;
+  Writeln(F + 1);
+end;
+procedure C.U06; begin Self := nil; Writeln(1); Self := GO; Writeln(F); end;
+procedure C.U07; begin Self := GO; if F > 0 then Exit; Self := nil; end;
+procedure C.U08; label L; begin Self := nil; goto L; L: Writeln(F); end;
+procedure C.U09; label L; begin Self := nil; goto L; Writeln(F); L: end;
+procedure C.U10; var I: Integer; begin for I := 1 to 2 do begin Writeln(F); Self := GO; end; end;
+procedure C.U11; begin Self := nil; Exit(); end;
+procedure C.U12; begin Self := GO; F := 1; end;
+procedure C.U13; begin Self := GO; Inc(F); end;
+procedure C.U14; begin Self := GO; Self.F := 1; Self := nil; end;
+procedure C.V1; var V: Integer; begin
+  Self := GO;
+  V := F;
+  Writeln(F);
+end;
+procedure C.V2; var V: Integer; begin
+  Self := GO;
+  V := F;
+  Writeln(F2);
+end;
+procedure C.V3; var V: Integer; begin
+  Self := GO;
+  V := F;
+  V := F2;
+end;
+procedure C.V4; var V: Integer; begin
+  Self := GO;
+  V := F;
+  Self := nil;
+  Writeln(F);
+end;
+procedure D.U20; begin Self := nil; Writeln(Name); end;
+procedure D.U21; begin Self := nil; Writeln(Owner = nil); Self := nil; end;
+procedure D.U22; begin Self := nil; Free; end;
+begin
+end.
+== sr3.dpr(19) H2077 Value assigned to 'Self' never used
+== sr3.dpr(20) H2077 Value assigned to 'V' never used
+== sr3.dpr(24) H2077 Value assigned to 'V' never used
+== sr3.dpr(29) H2077 Value assigned to 'V' never used
+== sr3.dpr(32) H2077 Value assigned to 'Self' never used
+== sr3.dpr(33) H2077 Value assigned to 'Self' never used
+== sr3.dpr(35) H2077 Value assigned to 'Self' never used
+== sr3.dpr(37) H2077 Value assigned to 'Self' never used
+== sr3.dpr(40) H2077 Value assigned to 'Self' never used
+== sr3.dpr(43) H2077 Value assigned to 'V' never used
+== sr3.dpr(48) H2077 Value assigned to 'V' never used
+== sr3.dpr(52) H2077 Value assigned to 'Self' never used
+== sr3.dpr(53) H2077 Value assigned to 'V' never used
+== sr3.dpr(54) H2077 Value assigned to 'V' never used
+== sr3.dpr(57) H2077 Value assigned to 'Self' never used
+== sr3.dpr(58) H2077 Value assigned to 'V' never used
+== sr3.dpr(63) H2077 Value assigned to 'Self' never used
+; the cascade drops a dead store's read of Self (V := F) unless a call or a later read through Self keeps it; members of another unit's ancestor read it too
+
+### w9_goto_first_read_a rtl
+@@ sq.dpr
+program sq;
+var C, D: Boolean;
+procedure Q01; label L, Z; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto Z;
+  L: Writeln(B);
+  Writeln(1);
+  Z: Writeln(1);
+end;
+procedure Q02; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q03; label L, Z; var B: Boolean; begin
+  if D then goto Z;
+  if C then begin B := True; goto L; end;
+  B := True;
+  goto L;
+  L: Writeln(B);
+  Z: Writeln(1);
+end;
+procedure Q04; label L, Z; var B: Boolean; begin
+  if D then goto Z;
+  if C then begin B := True; goto L; end;
+  goto L;
+  Writeln(1);
+  L: Writeln(B);
+  Z: Writeln(1);
+end;
+procedure Q05; label L, Z; var B: Boolean; begin
+  if D then goto Z;
+  Z: Writeln(1);
+  if C then begin B := True; goto L; end;
+  goto L;
+  L: Writeln(B);
+end;
+procedure Q06; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(1);
+  Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q07; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(1);
+  M: Writeln(1);
+  Writeln(B);
+end;
+procedure Q08; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto M; end;
+  goto L;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q09; label L, M, Z; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Z: Writeln(B);
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q10; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Writeln(1);
+  L: Writeln(B);
+  Writeln(2);
+  M: Writeln(B);
+end;
+procedure Q11; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  if D then goto M;
+  B := False;
+  goto L;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q12; label L, M; var B, E: Boolean; begin
+  if C then begin B := True; E := True; goto L; end;
+  goto M;
+  Writeln(1);
+  L: Writeln(E);
+  M: Writeln(B);
+end;
+procedure Q13; label L; var B: Boolean; begin
+  while C do begin
+    if D then begin B := True; goto L; end;
+    Break;
+  end;
+  L: Writeln(B);
+end;
+begin
+end.
+== sq.dpr(13) W1036 Variable 'B' might not have been initialized
+== sq.dpr(29) W1036 Variable 'B' might not have been initialized
+== sq.dpr(37) W1036 Variable 'B' might not have been initialized
+== sq.dpr(43) W1036 Variable 'B' might not have been initialized
+== sq.dpr(51) W1036 Variable 'B' might not have been initialized
+== sq.dpr(56) W1036 Variable 'B' might not have been initialized
+== sq.dpr(62) W1036 Variable 'B' might not have been initialized
+== sq.dpr(70) W1036 Variable 'B' might not have been initialized
+== sq.dpr(81) W1036 Variable 'B' might not have been initialized
+== sq.dpr(87) W1036 Variable 'B' might not have been initialized
+== sq.dpr(94) W1036 Variable 'B' might not have been initialized
+; a goto that ends the flow brings what it leaves unassigned to its label in the first reading; read there or after it, the variable is W1036 at its first read in the text after the goto (5.8.2)
+### w9_goto_first_read_b rtl
+@@ sq2.dpr
+program sq2;
+var C, D: Boolean;
+procedure Q14; label L, M; var B: Boolean; begin
+  if C then begin B := True; Writeln(B); goto L; end;
+  goto M;
+  L: Writeln(1);
+  M: Writeln(B);
+end;
+procedure Q15; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  B := False;
+  Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q17; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Writeln(B);
+  L: Writeln(1);
+  M: Writeln(B);
+end;
+procedure Q19; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: if D then Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q20; label L, M; var B: Boolean; begin
+  B := True;
+  Writeln(B);
+  if C then goto L;
+  B := False;
+  if D then goto L else goto M;
+  L: Writeln(1);
+  M: Writeln(B);
+end;
+procedure Q21; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  Exit;
+  M: Writeln(B);
+end;
+procedure Q22; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  if D then goto M;
+  goto L;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q23; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  if D then goto M else goto L;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q24; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  goto M;
+  M: Writeln(B);
+end;
+begin
+end.
+== sq2.dpr(7) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(12) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(20) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(27) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(42) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(50) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(56) W1036 Variable 'B' might not have been initialized
+== sq2.dpr(62) W1036 Variable 'B' might not have been initialized
+; the first read after the goto: a dead one too, not one before the goto; a conditional jump is followed in the second reading alone (end line)
+### w9_goto_first_read_c rtl
+@@ sq3.dpr
+program sq3;
+var C, D: Boolean;
+procedure Q25; label L, M, N; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  goto N;
+  M: Writeln(B);
+  N: Writeln(1);
+end;
+procedure Q26; label L, M, N; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  if D then goto N;
+  M: Writeln(B);
+  N: Writeln(1);
+end;
+procedure Q27; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  Writeln(B);
+  M: B := True;
+  Writeln(B);
+end;
+procedure Q28; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: begin Writeln(1); Writeln(B); end;
+  M: Writeln(B);
+end;
+procedure Q29; label L, M; var B, E: Boolean; begin
+  if C then begin B := True; E := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  Writeln(E);
+  M: Writeln(E);
+  Writeln(B);
+end;
+procedure Q30; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(B);
+  M: if D then Writeln(B);
+end;
+procedure Q31; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  Writeln(1);
+  goto M;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure Q32; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  begin goto M; end;
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+begin
+end.
+== sq3.dpr(6) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(14) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(30) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(36) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(37) W1036 Variable 'E' might not have been initialized
+== sq3.dpr(44) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(51) W1036 Variable 'B' might not have been initialized
+== sq3.dpr(57) W1036 Variable 'B' might not have been initialized
+; the label reached by jumps alone, or after Exit; a store at the label first says nothing; one row per variable at its own first read
+
+### w8q rtl
+@@ w8q.dpr
+program w8q;
+var C: Boolean;
+procedure T2; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  Writeln(1);
+  L: Writeln(B);
+  M: Writeln(B);
+end;
+procedure T3; label L, M; var B: Boolean; begin
+  if C then begin B := True; goto L; end;
+  goto M;
+  L: Writeln(1);
+  M: Writeln(B);
+end;
+begin
+end.
+== w8q.dpr(7) W1036 Variable 'B' might not have been initialized
+== w8q.dpr(14) W1036 Variable 'B' might not have been initialized
+; the goto that ends the flow brings B unassigned to M in the first reading: W1036 at the first read of B after that goto (T2: after L, T3: after M)
+
 ### c3_inline_in_expr_stmt rtl
 @@ M.dpr
 program M;

@@ -30731,6 +30731,7 @@ var
     fmSelfKnown = 256;
     fmCondKnown = 512;    // CondOf / ForRange of the node, in the two bits
     fmCondShift = 10;     // above (the answer is asked on every walk)
+    fmSelfRef = 4096;     // a name that reads or stores Self (SelfVar)
     // What a store in place makes of a variable (TFlowVar.Shape, spec 5.8.3).
     vsInc = 1;        // Inc / Dec of it is made in place: any ordinal, a pointer
     vsRanged = 2;     // ... but not under {$R+}: an enumeration, a Boolean, a subrange
@@ -30820,6 +30821,21 @@ var
     LAtOwn: Boolean;            // a read of the second reading said at its own line
     LSelfAt: TArray<Integer>;   // the `Self` of `Self :=` in the body's statements
     LSelfN: Integer;
+    LSelfSym: Integer;          // Self's stand-in symbol when judged, else -1
+    LSelfIdx: Integer;          // ... its variable
+    LSelfMarks: TArray<Integer>; // the names marked fmSelfRef
+    LSelfMarkN: Integer;
+    // The jumps that end the flow before a label (first reading, 5.8.2):
+    // the label each targets (its statement), the goto's token, what is
+    // assigned where it ends the flow (Stop); LRedir the variables they
+    // bring unassigned to a label run into, each said at its first read
+    // after the goto (LRedirFrom).
+    LPendNode, LPendTok: TArray<Integer>;
+    LPendS: TArray<TFlowSet>;
+    LPendN: Integer;
+    LRedir: TFlowSet;
+    LRedirFrom: TArray<Integer>;
+    LKillGoto: Integer;         // the goto that last ended the flow
     LLabKeys: TArray<string>;
     LLabN: Integer;
     LLabLive: TArray<TFlowSet>;
@@ -32168,6 +32184,8 @@ var
          (ANode > High(LM.RefMap)) then
         Exit;
       LSym := LM.RefMap[ANode];
+      if (LSelfSym >= 0) and (LMark[ANode] and fmSelfRef <> 0) then
+        LSym := LSelfSym;
       if (LSym = NIL_SYM) or (LSym >= Length(LFlowIdx)) then
         Exit;
       Result := LFlowIdx[LSym] - 1;
@@ -32208,6 +32226,8 @@ var
                (LNode <= High(LM.RefMap)) then
             begin
               LSym := LM.RefMap[LNode];
+              if (LSelfSym >= 0) and (LMark[LNode] and fmSelfRef <> 0) then
+                LSym := LSelfSym;
               if (LSym <> NIL_SYM) and (LSym < Length(LFlowIdx)) then
               begin
                 LIdx := LFlowIdx[LSym] - 1;
@@ -35149,6 +35169,65 @@ var
         [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
     end;
 
+    // The first read of AIdx in the text after the token AFrom: its name
+    // (ANode) and the token of the statement it stands in (ATok); left as
+    // they are when there is none.
+    procedure RedirRead(AIdx, AFrom: Integer; var ANode, ATok: Integer);
+    var
+      LBase, LNode, LKid, LBest, LBestTok, LTok, LUp: Integer;
+    begin
+      LBest := NIL_NODE;
+      LBestTok := MaxInt;
+      LBase := LTop;
+      Push(LFRoot);
+      while LTop > LBase do
+      begin
+        Dec(LTop);
+        LNode := LStk[LTop];
+        case LM.Tree.Nodes[LNode].Kind of
+          nkRoutine, nkAnonMethod:
+            if LNode <> LFCtx then
+              Continue;
+          nkIdent:
+            if VarAt(LNode, frRead) = AIdx then
+            begin
+              LTok := LM.Tree.Nodes[LNode].FirstToken;
+              if (LTok > AFrom) and (LTok < LBestTok) then
+              begin
+                LBest := LNode;
+                LBestTok := LTok;
+              end;
+            end;
+        end;
+        LKid := Kid(LNode);
+        while LKid <> NIL_NODE do
+        begin
+          Push(LKid);
+          LKid := Sib(LKid);
+        end;
+      end;
+      LTop := LBase;
+      if LBest = NIL_NODE then
+        Exit;
+      // The statement it stands in: a condition or a selector is its
+      // statement's.
+      LNode := LBest;
+      LUp := ParentOf(LNode);
+      while not (KindOf(LUp) in [nkBlock, nkLabeledStmt, nkIfStmt, nkWhileStmt,
+              nkRepeatStmt, nkForStmt, nkForInStmt, nkCaseStmt, nkCaseSel,
+              nkTryStmt, nkWithStmt]) and (LUp <> NIL_NODE) and
+            (LUp <> LFRoot) do
+      begin
+        LNode := LUp;
+        LUp := ParentOf(LNode);
+      end;
+      if (KindOf(LUp) in [nkIfStmt, nkWhileStmt, nkCaseStmt]) and
+         (Kid(LUp) = LNode) then
+        LNode := LUp;
+      ANode := LBest;
+      ATok := LM.Tree.NodeLeftmostVis(LNode);
+    end;
+
     procedure ReadVar(AIdx, ANode, ATok: Integer; const AState: TFwd;
       AHeld: Boolean);
     var
@@ -35174,7 +35253,9 @@ var
           if LHeldU and LBit = 0 then
           begin
             if LLate and not LAtOwn then
-              ATok := LEndTok;
+              ATok := LEndTok
+            else if not LLate and (LRedir and LBit <> 0) then
+              RedirRead(AIdx, LRedirFrom[AIdx], ANode, ATok);
             LHitOf[AIdx] := LHitN;
             FlowHit('W1036', Format(SW1036_NotInitialized,
               [LM.Symbols[LVars[AIdx].Sym].Name]), ANode, ATok);
@@ -35460,6 +35541,88 @@ var
       Assigned1(AIdx, AState);
     end;
 
+    // The first reading at the labeled statement ALabeled that the flow
+    // reaches only by jumps, AStop assigned where it ended: when it ended at
+    // a goto of its own list (alone, or ending a block) to a label later in
+    // that list, what the goto leaves unassigned goes to that label in the
+    // first reading too - and is said at its first read after the goto
+    // (5.8.2; dcc64 37.0, 2026-12-20, cov-g2 w8q, w9_goto_first_read).
+    procedure PendJump(ALabeled: Integer; const AStop: TFlowSet);
+    var
+      LS, LJ, LG, LT: Integer;
+      LKey: string;
+    begin
+      if (LKillGoto = NIL_NODE) or (KindOf(ParentOf(ALabeled)) <> nkBlock) then
+        Exit;
+      // The goto that ended the flow: the last statement before the
+      // label, past the ones no way reaches.
+      LJ := NIL_NODE;
+      LS := Kid(ParentOf(ALabeled));
+      while (LS <> NIL_NODE) and (LS <> ALabeled) do
+      begin
+        LG := LS;
+        while (KindOf(LG) = nkBlock) and (Kid(LG) <> NIL_NODE) do
+          LG := LM.Tree.LastChild(LG);
+        if KindOf(LG) = nkGotoStmt then
+          LJ := LG
+        else if KindOf(LS) = nkLabeledStmt then
+          LJ := NIL_NODE;
+        LS := Sib(LS);
+      end;
+      if (LJ <> LKillGoto) or (Kid(LJ) = NIL_NODE) then
+        Exit;
+      // Its label, later in the same list.
+      LKey := LowerCase(LM.Tree.NodeText(Kid(LJ)));
+      LT := ALabeled;
+      while LT <> NIL_NODE do
+      begin
+        if (KindOf(LT) = nkLabeledStmt) and (Kid(LT) <> NIL_NODE) and
+           (LowerCase(LM.Tree.NodeText(Kid(LT))) = LKey) then
+          Break;
+        LT := Sib(LT);
+      end;
+      if LT = NIL_NODE then
+        Exit;
+      if LPendN >= Length(LPendNode) then
+      begin
+        SetLength(LPendNode, LPendN * 2 + 4);
+        SetLength(LPendTok, Length(LPendNode));
+        SetLength(LPendS, Length(LPendNode));
+      end;
+      LPendNode[LPendN] := LT;
+      LPendTok[LPendN] := LM.Tree.NodeLeftmostVis(LJ);
+      LPendS[LPendN] := AStop;
+      Inc(LPendN);
+    end;
+
+    // At the labeled statement ALabeled: what a goto PendJump noted leaves
+    // unassigned is unassigned here too, said at its first read after it.
+    procedure TakePend(ALabeled: Integer; var AState: TFwd);
+    var
+      LP, LV: Integer;
+      LU: TFlowSet;
+    begin
+      if not AState.Live then
+        Exit;
+      for LP := 0 to LPendN - 1 do
+        if LPendNode[LP] = ALabeled then
+        begin
+          LU := AState.Init and LJudged and not LResBit and not LPendS[LP];
+          if LU = 0 then
+            Continue;
+          AState.Init := AState.Init and not LU;
+          if Length(LRedirFrom) < LVarN then
+            SetLength(LRedirFrom, LVarN);
+          for LV := 0 to LVarN - 1 do
+            if (LU and TFlowSet.Bit(LV) <> 0) and
+               (LRedir and TFlowSet.Bit(LV) = 0) then
+            begin
+              LRedir := LRedir or TFlowSet.Bit(LV);
+              LRedirFrom[LV] := LPendTok[LP];
+            end;
+        end;
+    end;
+
     procedure FwdStmt(ANode: Integer; var AState: TFwd);
     var
       LA, LB, LC, LD, LIdx, LCls, LCond, LRange, LTok, LTotal: Integer;
@@ -35514,7 +35677,10 @@ var
               LHasLate := True;
               // What it brings to a label after it that nothing runs into.
               if AState.Live then
+              begin
                 Meet(LLabIn[LabelIdx(Kid(ANode))], AState);
+                LKillGoto := ANode;
+              end;
             end;
             JumpKill(AState);
           end;
@@ -35549,14 +35715,17 @@ var
               // leaves unassigned is said at its read (5.8.2; dcc64 37.0,
               // 2026-12-18, cov-g3 c564_goto_into_while).
               LIdx := LabelIdx(LA);
+              LBit := AState.Stop;
+              PendJump(ANode, LBit);
               if LLabIn[LIdx].Live then
               begin
-                LBit := AState.Stop;
                 AState := LLabIn[LIdx];
                 AState.Init := AState.Init or LBit;
                 AState.ForU := 0;
               end;
             end;
+            if not LLate and (LPendN > 0) then
+              TakePend(ANode, AState);
             FwdStmt(Sib(LA), AState);
           end;
         nkAssign:
@@ -36146,18 +36315,76 @@ var
       end;
     end;
 
-    // H2077 for `Self :=` (LSelfAt) in a procedure or function method of a
-    // class or a class helper, where Self is a value parameter (a record's,
-    // an object's, a record helper's is a var one; a constructor or a
-    // destructor uses its Self after the body). Judged only when nothing in
-    // the routine, its nested routines and anonymous methods included, may
-    // read Self - by its name, by a member named alone, by `inherited`, by
-    // `with`, by a name not bound: then no store of it is read (5.8.3;
-    // dcc64 37.0, 2026-12-18, cov-g2 c2_compat_assign_self_default).
-    procedure SelfStores(AScanRoot: Integer);
+    // Self of a procedure or function method of a class or a class helper
+    // is a value parameter (a record's, an object's, a record helper's is
+    // a var one; a constructor or a destructor uses its Self after the
+    // body): a body that stores it (`Self :=`, LSelfAt) judges it as one
+    // more variable, LSelfSym standing for its symbol (5.8.1). Its name
+    // and every member named alone (`F`, `M1`, `Free`, a property, the
+    // name after `inherited`) read it where they stand (LMark fmSelfRef,
+    // role frRead), a bare `inherited` as it reads every parameter. Not
+    // judged at all where a nested routine or an anonymous method names
+    // it or a member, or calls `inherited`, and - not followed - where
+    // the body opens a `with` or names something not bound (dcc64 37.0,
+    // 2026-12-20, cov-g2 w8_self_reads, w9_self_reads).
+    procedure SelfVar(AScanRoot: Integer);
+    const
+      cNested = $40000000;
     var
-      LStruct, LHead, LBase, LNode, LKid, LSym, LUp, LI: Integer;
-      LRead: Boolean;
+      LStruct, LHead, LBase, LNode, LKid, LSym, LMid, LUp, LI, LIdx,
+        LRole2: Integer;
+      LNested, LMember, LOk: Boolean;
+      LT: TPasSemaModel;
+
+      // Inside an intrinsic the compiler answers by the type (`SizeOf(F)`,
+      // as RoleOf reads it): no code names the member.
+      function ByType(ANode: Integer): Boolean;
+      var
+        LCur, LUp2: Integer;
+        LWord: string;
+      begin
+        Result := False;
+        LCur := ANode;
+        LUp2 := ParentOf(LCur);
+        while KindOf(LUp2) in [nkDeref, nkMember, nkIndex, nkParen, nkCall] do
+        begin
+          if (KindOf(LUp2) = nkCall) and (Kid(LUp2) <> LCur) then
+          begin
+            LWord := BuiltinIdent(Kid(LUp2));
+            Exit((LWord = 'sizeof') or (LWord = 'nameof') or
+              (LWord = 'typeinfo') or (LWord = 'ismanagedtype') or
+              (LWord = 'gettypekind') or (LWord = 'hasweakref') or
+              (LWord = 'typehandle') or (LWord = 'isconstvalue'));
+          end;
+          if (KindOf(LUp2) = nkIndex) and (Kid(LUp2) <> LCur) then
+            Exit;
+          LCur := LUp2;
+          LUp2 := ParentOf(LCur);
+        end;
+      end;
+
+      // A cast of Self (`TFoo(Self)`, `IFoo(Self)`): not followed - the
+      // cast's questions ask the variable's declared type, and Self's
+      // stand-in symbol has none.
+      function CastOf(ANode: Integer): Boolean;
+      var
+        LCur, LUp2, LMid2, LSym2: Integer;
+      begin
+        Result := False;
+        LCur := ANode;
+        LUp2 := ParentOf(LCur);
+        while KindOf(LUp2) = nkParen do
+        begin
+          LCur := LUp2;
+          LUp2 := ParentOf(LCur);
+        end;
+        if (KindOf(LUp2) <> nkCall) or (Kid(LUp2) = LCur) or
+           (BuiltinIdent(Kid(LUp2)) <> '') then
+          Exit;
+        Result := not CalleeOf(LUp2, LMid2, LSym2) or
+          (FModels[LMid2].Symbols[LSym2].Kind in [skType, skBuiltinType]);
+      end;
+
     begin
       // A method's own implementation (`C.M`), not a routine nested in one.
       LI := 0;
@@ -36176,7 +36403,7 @@ var
       // The type declaration: its name, then the type.
       LUp := Sib(LM.Symbols[LStruct].DeclNode);
       if not ((KindOf(LUp) = nkClassType) or
-         (KindOf(LUp) = nkHelperType) and (LM.Tree.Nodes[LUp].Aux = 0)) then
+         (KindOf(LUp) = nkHelperType) and (LM.Tree.Nodes[LUp].Aux <> 1)) then
         Exit;
       LHead := LM.Tree.Nodes[LFCtx].FirstToken;
       if (LHead >= 0) and (LHead < High(LM.Tree.Source.Visible)) and
@@ -36185,53 +36412,117 @@ var
       if (LHead < 0) or (LHead > High(LM.Tree.Source.Visible)) or
          not (LM.Tree.Source.VisibleKind(LHead) in [tkProcedure, tkFunction]) then
         Exit;
-      LRead := False;
+      // The variable first: RoleOf asks what it is.
+      if LVarN >= Length(LVars) then
+        SetLength(LVars, 2 * LVarN + 16);
+      LIdx := LVarN;
+      LVars[LIdx].Sym := LM.SymCount;
+      LVars[LIdx].Uninit := False;
+      LVars[LIdx].Dead := True;
+      LVars[LIdx].IsResult := False;
+      LVars[LIdx].IsFloat := False;
+      LVars[LIdx].IsRef := True;
+      LVars[LIdx].Narrow := True;
+      LVars[LIdx].Shape := 0;
+      LVars[LIdx].Global := False;
+      LVars[LIdx].Poison := False;
+      LVars[LIdx].Refs := 0;
+      LSelfMarkN := 0;
+      LOk := True;
       LBase := LTop;
       Push(AScanRoot);
-      while (LTop > LBase) and not LRead do
+      while (LTop > LBase) and LOk do
       begin
         Dec(LTop);
         LNode := LStk[LTop];
+        LNested := LNode and cNested <> 0;
+        LNode := LNode and not cNested;
         case LM.Tree.Nodes[LNode].Kind of
-          nkInherited, nkWithStmt:
-            LRead := True;
+          nkWithStmt:
+            LOk := False;
+          nkInherited:
+            LOk := not LNested;
+          nkRoutine, nkAnonMethod:
+            if LNode <> LFCtx then
+              LNested := True;
           nkIdent:
             if not (nfName in LM.Tree.Nodes[LNode].Flags) then
             begin
-              LSym := NIL_SYM;
-              if LNode <= High(LM.RefMap) then
-                LSym := LM.RefMap[LNode];
-              if (LSym = NIL_SYM) or (LSym >= LM.SymCount) then
-              begin
-                LRead := True;
-                for LI := 0 to LSelfN - 1 do
-                  if LSelfAt[LI] = LNode then
-                    LRead := False;
-              end
-              else if (LM.Symbols[LSym].Kind in [skField, skProperty,
-                        skRoutine]) and
-                      (LM.Symbols[LSym].Scope <> NIL_SCOPE) and
-                      (LM.Scopes[LM.Symbols[LSym].Scope].Kind = sckStruct) then
+              LUp := ParentOf(LNode);
+              if BoundAt(LNode, LMid, LSym) then
               begin
                 // A member named alone; `X.M` names it through X.
-                LUp := ParentOf(LNode);
-                LRead := (KindOf(LUp) <> nkMember) or (Kid(LUp) = LNode);
+                LT := FModels[LMid];
+                // Not a class variable, nor a static class method: their
+                // storage and their call need no Self (dcc64 37.0,
+                // 2026-12-20).
+                LMember := (LT.Symbols[LSym].Kind in [skField, skProperty,
+                    skRoutine]) and
+                  ((LT.Symbols[LSym].Scope = NIL_SCOPE) or
+                   (LT.Scopes[LT.Symbols[LSym].Scope].Kind = sckStruct)) and
+                  ((KindOf(LUp) <> nkMember) or (Kid(LUp) = LNode)) and
+                  not ClassVarSym(LMid, LSym) and
+                  not ((LT.Symbols[LSym].Kind = skRoutine) and
+                    (sfStatic in LT.Symbols[LSym].Flags)) and
+                  not ByType(LNode);
+                if LMember then
+                begin
+                  if LNested then
+                    LOk := False
+                  else
+                  begin
+                    if LSelfMarkN >= Length(LSelfMarks) then
+                      SetLength(LSelfMarks, LSelfMarkN * 2 + 16);
+                    LSelfMarks[LSelfMarkN] := LNode;
+                    Inc(LSelfMarkN);
+                    LRole[LNode] := frRead;
+                  end;
+                end;
+              end
+              else if not LM.Tree.NodeTextEquals(LNode, 'self') or LNested then
+                LOk := False
+              else if CastOf(LNode) then
+                LOk := False
+              else
+              begin
+                LRole2 := RoleOf(LNode, LIdx);
+                if LRole2 in [frRead, frStore] then
+                begin
+                  if LSelfMarkN >= Length(LSelfMarks) then
+                    SetLength(LSelfMarks, LSelfMarkN * 2 + 16);
+                  LSelfMarks[LSelfMarkN] := LNode;
+                  Inc(LSelfMarkN);
+                  LRole[LNode] := LRole2;
+                end
+                else if LRole2 <> frSkip then
+                  LOk := False;
               end;
             end;
         end;
         LKid := Kid(LNode);
         while LKid <> NIL_NODE do
         begin
-          Push(LKid);
+          if LNested then
+            Push(LKid or cNested)
+          else
+            Push(LKid);
           LKid := Sib(LKid);
         end;
       end;
       LTop := LBase;
-      if LRead then
+      if not LOk then
+      begin
+        for LI := 0 to LSelfMarkN - 1 do
+          LRole[LSelfMarks[LI]] := 0;
+        LSelfMarkN := 0;
         Exit;
-      for LI := 0 to LSelfN - 1 do
-        FlowHit('H2077', Format(SH2077_ValueNeverUsed, ['Self']), LSelfAt[LI],
-          LM.Tree.NodeLeftmostVis(ParentOf(LSelfAt[LI])));
+      end;
+      for LI := 0 to LSelfMarkN - 1 do
+        LMark[LSelfMarks[LI]] := LMark[LSelfMarks[LI]] or fmSelfRef;
+      Inc(LVarN);
+      LSelfSym := LM.SymCount;
+      NoteSeen(LSelfSym);
+      LFlowIdx[LSelfSym] := LVarN;
     end;
 
     // One body: ARoot its statements, ADecls the node whose subtree holds
@@ -36288,12 +36579,19 @@ var
         end;
       end;
       LSelfN := 0;
+      LSelfSym := -1;
+      LSelfIdx := -1;
+      LSelfMarkN := 0;
       try
         Scan(AScanRoot);
         if LBail then
           Exit;
         if (LSelfN > 0) and LHints and (LAsmN = 0) then
-          SelfStores(AScanRoot);
+        begin
+          SelfVar(AScanRoot);
+          if LSelfSym >= 0 then
+            LSelfIdx := LFlowIdx[LSelfSym] - 1;
+        end;
         // A variable an asm statement names is not judged.
         LAsmResult := False;
         for LRow := 0 to LAsmN - 1 do
@@ -36343,7 +36641,8 @@ var
             Continue;
           LJudged := LJudged or (TFlowSet.Bit(LIdx));
           if not LVars[LIdx].Uninit and not LVars[LIdx].IsResult and
-             (LM.Symbols[LVars[LIdx].Sym].Kind = skParam) then
+             ((LIdx = LSelfIdx) or
+              (LM.Symbols[LVars[LIdx].Sym].Kind = skParam)) then
             LParamMask := LParamMask or (TFlowSet.Bit(LIdx));
           if LVars[LIdx].IsResult then
           begin
@@ -36425,6 +36724,9 @@ var
         if AKind in [ckRoutine, ckAnon] then
           LBodyEnd := BodyEnd(ACtx);
         LEndTok := LBodyEnd;
+        LPendN := 0;
+        LRedir := 0;
+        LKillGoto := NIL_NODE;
         if LWarns then
         begin
           LState.Live := True;
@@ -36525,6 +36827,8 @@ var
           begin
             if LVars[LDead[LIdx].Idx].IsResult then
               LName := CtxName(AKind, ACtx, False)
+            else if LDead[LIdx].Idx = LSelfIdx then
+              LName := 'Self'
             else
               LName := LM.Symbols[LVars[LDead[LIdx].Idx].Sym].Name;
             FlowHit('H2077', Format(SH2077_ValueNeverUsed, [LName]),
@@ -36533,6 +36837,14 @@ var
       finally
         for LIdx := 0 to LSeenN - 1 do
           LFlowIdx[LSeen[LIdx]] := 0;
+        for LIdx := 0 to LSelfMarkN - 1 do
+        begin
+          LMark[LSelfMarks[LIdx]] := LMark[LSelfMarks[LIdx]] and not fmSelfRef;
+          LRole[LSelfMarks[LIdx]] := 0;
+        end;
+        LSelfMarkN := 0;
+        LSelfSym := -1;
+        LSelfIdx := -1;
       end;
     end;
 
@@ -38746,7 +39058,8 @@ var
   var
     LNode, LBody, LBlock: Integer;
   begin
-    SetLength(LFlowIdx, LM.SymCount);
+    // One past the symbols: Self's stand-in (SelfVar).
+    SetLength(LFlowIdx, LM.SymCount + 1);
     SetLength(LRole, Length(LM.Tree.Nodes));
     SetLength(LMark, Length(LM.Tree.Nodes));
     LGlobBuilt := False;
