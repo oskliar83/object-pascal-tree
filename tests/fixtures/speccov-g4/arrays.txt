@@ -4915,3 +4915,75 @@ begin
   I := Sum(Slice(SA, 'a'));
 end.
 == a04_openarray_46.dpr(11) E2010 Incompatible types: 'Int64' and 'Char'
+
+### a06l_const
+@@ a06l_const.dpr
+program a06l_const;
+type TE = (x, y, z);
+const
+  CT: array[Boolean] of Integer = (False: 1; True: 2);
+begin
+end.
+== a06l_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
+=? a06l_const.dpr(4) E2029 '..' expected but ')' found
+; dcc's recovery after the E2010 at the first element
+
+### w9_aggr_label_undeclared
+@@ w9_aggr_label_undeclared.dpr
+program w9_aggr_label_undeclared;
+const
+  CT: array[Boolean] of Integer = (Zz: 1; True: 2);
+begin
+end.
+== w9_aggr_label_undeclared.dpr(3) E2003 Undeclared identifier: 'Zz'
+=? w9_aggr_label_undeclared.dpr(3) E2029 '..' expected but ')' found
+; dcc's recovery after the E2003 at the first element
+
+### w9_aggr_label_var
+@@ w9_aggr_label_var.dpr
+program w9_aggr_label_var;
+var V: Integer;
+const
+  CT: array[0..1] of Integer = (V: 1; True: 2);
+begin
+end.
+== w9_aggr_label_var.dpr(4) E2026 Constant expression expected
+=? w9_aggr_label_var.dpr(4) E2029 '..' expected but ')' found
+; dcc's recovery after the E2026 at the first element
+
+### w9_aggr_label_same_type
+@@ w9_aggr_label_same_type.dpr
+program w9_aggr_label_same_type;
+const
+  CT: array[Boolean] of Boolean = (False: True; True: False);
+begin
+end.
+== w9_aggr_label_same_type.dpr(3) E2029 ')' expected but ':' found
+=? w9_aggr_label_same_type.dpr(3) E2029 ';' expected but ':' found
+=? w9_aggr_label_same_type.dpr(4) E2029 Expression expected but 'BEGIN' found
+; dcc's recovery after the first element: the `:` ends the list
+
+### w9_aggr_label_field
+@@ w9_aggr_label_field.dpr
+program w9_aggr_label_field;
+type TR = record A: array[Boolean] of Integer; B: Integer; end;
+const
+  R: TR = (A: (False: 1; True: 2); B: 3);
+begin
+end.
+== w9_aggr_label_field.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
+=? w9_aggr_label_field.dpr(4) E2029 '..' expected but ')' found
+; dcc's recovery after the E2010 at the first element
+
+### w9_aggr_label_inner
+@@ w9_aggr_label_inner.dpr
+program w9_aggr_label_inner;
+const
+  CT: array[0..1] of array[Boolean] of Integer = ((False: 1; True: 2), (False: 3; True: 4));
+begin
+end.
+== w9_aggr_label_inner.dpr(3) E2010 Incompatible types: 'Integer' and 'Boolean'
+=? w9_aggr_label_inner.dpr(3) E2029 '..' expected but ')' found
+=? w9_aggr_label_inner.dpr(3) E1012 Constant expression violates subrange bounds
+=? w9_aggr_label_inner.dpr(3) E2029 Expression expected but ';' found
+; dcc's recovery after the E2010 at the first element of the first list

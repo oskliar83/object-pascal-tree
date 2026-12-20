@@ -3,16 +3,6 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
-### c3_inline_in_expr_stmt rtl
-@@ M.dpr
-program M;
-var I: Integer;
-begin
-  I := (var X := 1);
-end.
-=~ M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
-!! M.dpr(4) E2029
-
 ### w8q rtl
 @@ w8q.dpr
 program w8q;

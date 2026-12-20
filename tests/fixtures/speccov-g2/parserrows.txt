@@ -313,6 +313,14 @@ S|3.1.3|inline var for in|for var X in Ar do ;
 = Block(ForInStmt(InlineVar(Ident'X'#name) Ident'Ar' EmptyStmt))
 S|3.1.3|inline var typed for in|for var X: Integer in Ar do ;
 = Block(ForInStmt(InlineVar(Ident'X'#name Ident'Integer') Ident'Ar' EmptyStmt))
+S|3.1.3|inline var as an operand|I := (var X := 1);
+= Block(Assign(Ident'I' Paren(InlineVar#init(Ident'X'#name IntLit'1'))))
+S|3.1.3|inline var as an unparenthesised operand|I := var X := 1;
+= Block(Assign(Ident'I' InlineVar#init(Ident'X'#name IntLit'1')))
+S|3.1.3|inline const as an operand|I := (const X = 1);
+= Block(Assign(Ident'I' Paren(InlineConst#init(Ident'X'#name IntLit'1'))))
+S|3.1.3|inline var as a statement operand|(var X := 1);
+= Block(ExprStmt(Paren(InlineVar#init(Ident'X'#name IntLit'1'))))
 S|3.1.3|inline var in block|begin var X := 5; I := X; end;
 = Block(Block(InlineVar#init(Ident'X'#name IntLit'5') Assign(Ident'I' Ident'X')))
 S|3.1.3|inline var in if block|if B then begin var X := 5; I := X; end;

@@ -36330,6 +36330,15 @@ var
                (LFLinks = 2) then
               LVars[LIdx].Poison := True;
           end;
+          // 3.1.3: an inline declaration read as an operand (`(var X :=
+          // 1);`) is no statement this flow follows - not judged.
+          LSymI := LM.Symbols[LVars[LIdx].Sym].DeclNode;
+          if (LSymI <> NIL_NODE) and (ParentOf(LSymI) <> NIL_NODE) and
+             (KindOf(ParentOf(LSymI)) in [nkInlineVar, nkInlineConst]) and
+             (KindOf(ParentOf(ParentOf(LSymI))) in [nkParen, nkAssign,
+               nkBinaryOp, nkUnaryOp, nkCall, nkIndex, nkSetCtor, nkExprStmt,
+               nkInlineIf, nkInlineVar, nkInlineConst, nkFormattedArg]) then
+            LVars[LIdx].Poison := True;
           if LVars[LIdx].Poison then
             Continue;
           LJudged := LJudged or (TFlowSet.Bit(LIdx));
@@ -67118,6 +67127,94 @@ var
         EmitAt(LM, AValue, 'E1012', SE1012_ConstViolatesBounds);
       end;
 
+      // 3.2.2: a record-style label `(L: v; ...)` as the first entry of an
+      // ARRAY's list is read as its first ELEMENT, an ordinary constant
+      // expression: E2003 when nothing declares L, E2026 for a variable,
+      // E2010 for a constant of another type than the element's, and for one
+      // of the element's own type `E2029 ')' expected but ':' found` at the
+      // `:` (dcc64 37.0, 2026-12-20). What dcc says after it is its
+      // recovery. Judged outside a type body and a `with`, on a sure binding
+      // of the unit, and not in a declaration that already has a row.
+      procedure FirstLabel(AField: Integer; const AElemX: TSemaXType);
+      var
+        LName, LScope, LUp, LTok, LMid, LSym, LDTok: Integer;
+        LLower: string;
+        LLabX, LElX: TSemaXType;
+      begin
+        // An element whose constant is a `(...)` of its own (a record, an
+        // array) wants that `(` there: `(X: 1)` for an `array[0..0] of TR`
+        // is `E2029 '(' expected but identifier 'X' found` - not judged.
+        if not XValid(AElemX) or not (XCatOf(CanonTypeX(AElemX)) in
+           [tcInteger, tcFloat, tcBoolean, tcChar, tcString, tcEnum]) then
+          Exit;
+        LName := LM.Tree.Nodes[AField].FirstChild;
+        if (LName = NIL_NODE) or (LM.Tree.Nodes[LName].Kind <> nkIdent) or
+           not UnitBindingSure(AId) or not UndeclaredReported(LM) or
+           (StructSymOfNode(LM, AField) <> NIL_SYM) or
+           InsideWithBody(LM, AField) then
+          Exit;
+        LTok := LM.Tree.Nodes[LName].LastToken + 1;
+        if not LM.Tree.Source.VisibleTextEquals(LTok, ':') then
+          Exit;
+        // A row already inside the declaration (`array[(x, y)]` redeclaring
+        // x: E2004) leaves dcc's reading of the name its own.
+        for LDTok := 0 to LM.DiagCount - 1 do
+        begin
+          LUp := LM.Diags[LDTok].DeclNode;
+          if (LUp >= 0) and (LUp <= High(LM.Tree.Nodes)) and
+             (LM.Tree.Nodes[LUp].FirstToken >=
+              LM.Tree.Nodes[ADecl].FirstToken) and
+             (LM.Tree.Nodes[LUp].FirstToken <= LTok) then
+            Exit;
+        end;
+        LScope := NIL_SCOPE;
+        LUp := AField;
+        while (LUp <> NIL_NODE) and (LUp <= High(LM.NodeScope)) do
+        begin
+          LScope := LM.NodeScope[LUp];
+          if LScope <> NIL_SCOPE then
+            Break;
+          LUp := LM.Tree.Nodes[LUp].Parent;
+        end;
+        if LScope = NIL_SCOPE then
+          Exit;
+        LLower := LM.Tree.NodeNameLower(LName);
+        LMid := AId;
+        LSym := LM.ResolveAt(LScope, PasNodeKey(LM.Tree, LName),
+          LM.Tree.Nodes[LName].FirstToken);
+        if (LSym = NIL_SYM) and
+           not FindInUsesMemo(AId, LLower, LMid, LSym) and
+           not FindInSystemUnit(LLower, LMid, LSym) and
+           not FindInSysInitUnit(LLower, LMid, LSym) then
+        begin
+          EmitE2003(LM, LName, AId);
+          Exit;
+        end;
+        case FModels[LMid].Symbols[LSym].Kind of
+          skVar, skParam:
+            begin
+              EmitAt(LM, LName, 'E2026', SE2026_ConstantExpected);
+              Exit;
+            end;
+          skConst, skEnumValue: ;
+        else
+          Exit;
+        end;
+        LLabX := DeclTypeX(LMid, LSym);
+        if not XValid(LLabX) or not XValid(AElemX) or
+           not TypeVerdictSureX(CanonTypeX(LLabX)) or
+           not TypeVerdictSureX(CanonTypeX(AElemX)) then
+          Exit;
+        if CheckConv(ADecl, LName, LName, LName, AElemX, LLabX) then
+          Exit;
+        LLabX := CanonTypeX(LLabX);
+        LElX := CanonTypeX(AElemX);
+        if (LLabX.UnitId = LElX.UnitId) and (LLabX.Sym = LElX.Sym) and
+           (LLabX.Inst = LElX.Inst) then
+          EmitAtToken(LM, AField, LTok, 'E2029', Format(SE2029_Expected,
+            ['''' + ')' + '''', DccTokenText(LM, LTok)]));
+      end;
+
       // 8.1.1: a value where a dimension still to fill wants a `(...)` of
       // its own (`(1, 2, 3, 4)` for an `array[0..1, 0..1] of Integer`) is
       // E2010 naming the inner array and the value - one a line (dcc64
@@ -67180,6 +67277,13 @@ var
               end;
               CheckAggrConsts(ADecl, LChild, ATMid, ATNode, ADims - 1, XNil,
                 ADepth + 1, ALine);
+            end
+            else if (LM.Tree.Nodes[LChild].Kind = nkAggregateField) and
+                    (LChild = LM.Tree.Nodes[AAggr].FirstChild) then
+            begin
+              if LElem <> NIL_NODE then
+                FirstLabel(LChild, ResolveTypeExprNested(ATMid, LElem));
+              Exit;
             end
             else if (LM.Tree.Nodes[LChild].Kind = nkAggregate) or
                     ((LM.Tree.Nodes[LChild].Kind = nkParen) and
@@ -67867,6 +67971,30 @@ var
         LS := FModels[LMid].Symbols[LS].NextOverload;
       end;
       EmitAt(LM, LCore, 'E2639', SE2639_InferFromProcedure);
+    end;
+
+    { 3.1.3: an inline declaration read as an operand (`I := (var X :=
+      1);`, `O := (const E = 1);`) has no value: E2010 '<target>' and
+      'procedure, untyped pointer or untyped parameter', whatever the
+      target's type (Variant, Pointer, a class - dcc64 37.0, 2026-12-20).
+      Judged on a target whose type is surely read. }
+    procedure CheckNoValueAssign(AStmt, ADst, ASrc: Integer);
+    var
+      LDstX: TSemaXType;
+    begin
+      if LM.HasDiagAt(AStmt) or LM.HasDiagAt(ASrc) or
+         LM.HasDiagAt(ADst) or InUntypedWith(ADst) or
+         not (LM.Tree.Nodes[ADst].Kind in [nkIdent, nkMember]) or
+         not NameBindingSure(AId, ADst) then
+        Exit;
+      LDstX := GetX(ADst);
+      if not XValid(LDstX) or OpenX(LDstX) or
+         not TypeVerdictSureX(CanonTypeX(LDstX)) or
+         (XCatOf(CanonTypeX(LDstX)) in [tcUnknown, tcProc]) then
+        Exit;
+      EmitAt(LM, ASrc, 'E2010', Format(SE2010_IncompatibleTypes,
+        [DiagTypeText(LDstX),
+         'procedure, untyped pointer or untyped parameter']));
     end;
 
     { 4.10.1: `Name := V` is an argument only in a call of a Variant's
@@ -72690,6 +72818,12 @@ var
             LSrc := LM.Tree.Nodes[LDst].NextSibling;
             if LSrc = NIL_NODE then
               Continue;
+            if LM.Tree.Nodes[PeelParens(LM.Tree, LSrc)].Kind in
+               [nkInlineVar, nkInlineConst] then
+            begin
+              CheckNoValueAssign(N, LDst, LSrc);
+              Continue;
+            end;
             if CheckRoutineValue(LSrc, CanonTypeX(GetX(LDst))) then
               Continue;
             if CheckProcValueCall(LSrc, CanonTypeX(GetX(LDst)), True) then

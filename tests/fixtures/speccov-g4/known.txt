@@ -15,15 +15,3 @@ end.
 =~ a06k_const.dpr(4) E2010 Incompatible types: 'string' and ':1'
 =? a06k_const.dpr(4) E2029 '..' expected but ';' found
 ; dcc's recovery after the E2004 / E2010 of the same declaration
-
-### a06l_const
-@@ a06l_const.dpr
-program a06l_const;
-type TE = (x, y, z);
-const
-  CT: array[Boolean] of Integer = (False: 1; True: 2);
-begin
-end.
-=~ a06l_const.dpr(4) E2010 Incompatible types: 'Integer' and 'Boolean'
-=? a06l_const.dpr(4) E2029 '..' expected but ')' found
-; dcc's recovery after the E2010 at the first element

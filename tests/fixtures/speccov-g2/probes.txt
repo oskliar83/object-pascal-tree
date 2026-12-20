@@ -15773,3 +15773,48 @@ begin
   C := UpCase(C); C := UpCase('a'); I := UpCase('a');
 end.
 == M.dpr(4) E2010 Incompatible types: 'Integer' and 'Char'
+
+### c3_inline_in_expr_stmt rtl
+@@ M.dpr
+program M;
+var I: Integer;
+begin
+  I := (var X := 1);
+end.
+== M.dpr(4) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### w9_inline_operand_targets rtl
+@@ w9_inline_operand_targets.dpr
+program w9_inline_operand_targets;
+var V: Variant; S: string; Pt: Pointer; O: TObject; I: Integer;
+begin
+  V := (var A := 1);
+  S := (var B := 1);
+  Pt := (var C := 1);
+  O := (const E = 1);
+  I := var F := 1;
+end.
+== w9_inline_operand_targets.dpr(4) E2010 Incompatible types: 'Variant' and 'procedure, untyped pointer or untyped parameter'
+== w9_inline_operand_targets.dpr(5) E2010 Incompatible types: 'string' and 'procedure, untyped pointer or untyped parameter'
+== w9_inline_operand_targets.dpr(6) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+== w9_inline_operand_targets.dpr(7) E2010 Incompatible types: 'TObject' and 'procedure, untyped pointer or untyped parameter'
+== w9_inline_operand_targets.dpr(8) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+
+### w9_inline_operand_valid rtl
+@@ w9_inline_operand_valid.dpr
+program w9_inline_operand_valid;
+var I: Integer;
+procedure Q;
+begin
+  (var X := 1);
+  I := X;
+end;
+procedure T;
+begin
+  (const K = 5);
+  I := K;
+end;
+begin
+  Q; T;
+  Writeln(I);
+end.

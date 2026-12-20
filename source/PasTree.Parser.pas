@@ -1677,6 +1677,20 @@ begin
     Exit;
   end;
   try
+  // 3.1.3: dcc reads an inline declaration as an OPERAND of no value
+  // wherever an expression starts - `I := (var X := 1);` is E2010 'Integer'
+  // and 'procedure, untyped pointer or untyped parameter', and X is declared
+  // from there on; `(var X := 1);` alone compiles. Read so when the word
+  // does not start a line and a name follows: at a line's start it is the
+  // next statement after an operand not yet typed (`var A :=` and then
+  // `var B := 5;`), kept for it as FACTOR_KEEPS keeps every statement word.
+  if (CurKind in [tkVar, tkConst]) and (PeekKind(1) = tkIdentifier) and
+     not TokenStartsLine(FPos) then
+  begin
+    Result := ParseInlineVar(CurKind = tkConst);
+    FH := 1;
+    Exit;
+  end;
   case CurKind of
     tkPlus, tkMinus, tkNot, tkAt:
       begin
