@@ -43760,7 +43760,14 @@ begin
     if XValid(LA) and XValid(LB) and
        (FModels[LA.UnitId].Symbols[LA.Sym].Kind <> skGenericParam) and
        (FModels[LB.UnitId].Symbols[LB.Sym].Kind <> skGenericParam) and
-       not XSameType(LA, LB) then
+       not XSameType(LA, LB) and
+       // Two instances of one generic are one type when their arguments
+       // are, weak aliases followed (16.3.2): `TPair<string, PTypeInfo>`
+       // written through an alias of PTypeInfo on one side and its own name
+       // on the other is registered twice - only a sure difference rejects.
+       not ((LA.Inst <> NIL_INST) and (LB.Inst <> NIL_INST) and
+            (LA.UnitId = LB.UnitId) and (LA.Sym = LB.Sym) and
+            (XSameInstanceX(LA, LB) <> xdNo)) then
       Exit(False);
   end;
 end;

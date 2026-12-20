@@ -21977,6 +21977,73 @@ begin
   end;
 end;
 
+{ One instantiation under two spellings of an argument (16.3.2; 2.5.1):
+  `TPair<string, PTypeInfo>` written where the alias `IaS.PTypeInfo =
+  IaT.PTypeInfo` is in scope and where IaT's own name is are one type for
+  dcc. An anonymous method whose parameter is written the second way goes
+  to the Predicate<T> overload inherited through two generic ancestors, and
+  `.Key` on the call binds. }
+procedure TestInstanceAliasArgs;
+var
+  LDir: string;
+begin
+  LDir := FreshDir('pastree_sema_instalias');
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'),
+    'unit System;'#10'interface'#10'type TObject = class end;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'IaT.pas'),
+    'unit IaT;'#10'interface'#10'type'#10 +
+    '  PTypeInfo = ^TTypeInfo;'#10 +
+    '  TTypeInfo = record Kind: Byte; end;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'IaS.pas'),
+    'unit IaS;'#10'interface'#10'uses IaT;'#10'type'#10 +
+    '  PTypeInfo = IaT.PTypeInfo;'#10 +
+    '  Predicate<T> = reference to function(const arg: T): Boolean;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'IaCol.pas'),
+    'unit IaCol;'#10'interface'#10'uses IaS;'#10'type'#10 +
+    '  TPair<TKey, TValue> = record Key: TKey; Value: TValue; end;'#10 +
+    '  IEnum<T> = interface'#10 +
+    '    function FirstOrDefault: T; overload;'#10 +
+    '    function FirstOrDefault(const defaultValue: T): T; overload;'#10 +
+    '    function FirstOrDefault(const predicate: Predicate<T>): T;' +
+    ' overload;'#10 +
+    '  end;'#10 +
+    '  IColl<T> = interface(IEnum<T>) end;'#10 +
+    '  IMap<TKey, TValue> = interface(IColl<TPair<TKey, TValue>>) end;'#10 +
+    '  IDict<TKey, TValue> = interface(IMap<TKey, TValue>) end;'#10 +
+    'implementation'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'IaUse.pas'),
+    'unit IaUse;'#10'interface'#10'uses IaS, IaCol;'#10'type'#10 +
+    '  TModel = class'#10 +
+    '    fServices: IDict<string, PTypeInfo>;'#10 +
+    '    function Name(T: PTypeInfo): string;'#10 +
+    '  end;'#10 +
+    'implementation'#10'uses IaT;'#10 +
+    'function TModel.Name(T: PTypeInfo): string;'#10 +
+    'begin'#10 +
+    '  Result := fServices.FirstOrDefault('#10 +
+    '    function(const item: TPair<string, PTypeInfo>): Boolean'#10 +
+    '    begin Result := item.Value = T; end).Key;'#10 +
+    'end;'#10'end.'#10);
+  TFile.WriteAllText(TPath.Combine(LDir, 'IaP.dpr'),
+    'program IaP;'#10'uses IaUse;'#10'begin'#10'end.'#10);
+  GProj := TPasSemaProject.Create(pfWin64, [LDir], []);
+  try
+    GProj.AnalyzeProject(TPath.Combine(LDir, 'IaP.dpr'));
+    Ok('instalias: TPair<string, IaT.PTypeInfo> is TPair<string,' +
+      ' IaS.PTypeInfo> - the literal fits Predicate<T>, `.Key` binds [' +
+      IntToStr(CrossRefCountInUnit(ModelByName('iause'), 'Key', 'Key',
+        'iacol')) + ']',
+      CrossRefCountInUnit(ModelByName('iause'), 'Key', 'Key', 'iacol') = 1);
+  finally
+    GProj.Free;
+    if TDirectory.Exists(LDir) then
+      TDirectory.Delete(LDir, True);
+  end;
+end;
+
 { Spec audit block 5, expressions and calls (dcc64 37.0; local/probe-park/
   sa5-exprs - each fixture line is what dcc64 reports on it, the OK lines
   nothing): a Write argument that is an anonymous method literal or a
@@ -28754,6 +28821,7 @@ begin
   TestUnmanagedConstraint;
   TestAnonTypeArgs;
   TestInstanceIdentity;
+  TestInstanceAliasArgs;
   TestSa4ProgramRules;
   TestIfTypedConstOtherUnit;
   TestSa5Exprs;
