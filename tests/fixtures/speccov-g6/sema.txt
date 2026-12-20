@@ -3787,8 +3787,8 @@ begin
   F.Two<TObject>('a');
   F.Pick<Integer>(1);
 end.
-=~ P.dpr(16) E2250 There is no overloaded version of 'TF.Two<System.Integer>' that can be called with these arguments
-=~ P.dpr(17) E2250 There is no overloaded version of 'TF.Two<System.TObject>' that can be called with these arguments
+== P.dpr(16) E2250 There is no overloaded version of 'TF.Two<System.Integer>' that can be called with these arguments
+== P.dpr(17) E2250 There is no overloaded version of 'TF.Two<System.TObject>' that can be called with these arguments
 == P.dpr(18) E2511 Type parameter 'T' must be a class type
 
 ### s1651_inference
@@ -6285,3 +6285,49 @@ end.
 == P.dpr(21) E2010 Incompatible types: 'UA.TItem' and 'TColl'
 == P.dpr(25) E2010 Incompatible types: 'UA.TItem' and 'TColl'
 == P.dpr(32) E2010 Incompatible types: 'UA.TItem' and 'TColl2'
+
+### s1641_constraint_kinds_filter
+@@ P.dpr
+program P;
+type
+  TRec = record X: Integer; end;
+  TBase = class end;
+  TMyInt = Integer;
+  TF = class
+    procedure Cn<T: constructor>(A: Integer); overload;
+    procedure Cn<T: record>(A: string); overload;
+    procedure It<T: IInterface>(A: Integer); overload;
+    procedure It<T: record>(A: string); overload;
+    procedure Kt<T: TBase>(A: Integer); overload;
+    procedure Kt<T: record>(A: string); overload;
+    function M<T: class>(A: Integer): TBase; overload;
+    function M<T: record>(A: Int64): TRec; overload;
+    type TIn = class
+      procedure Two<T: class; U: record>(A: Integer); overload;
+      procedure Two<T: record; U: class>(A: string); overload;
+    end;
+  end;
+procedure TF.Cn<T>(A: Integer); begin end;
+procedure TF.Cn<T>(A: string); begin end;
+procedure TF.It<T>(A: Integer); begin end;
+procedure TF.It<T>(A: string); begin end;
+procedure TF.Kt<T>(A: Integer); begin end;
+procedure TF.Kt<T>(A: string); begin end;
+function TF.M<T>(A: Integer): TBase; begin Result := nil; end;
+function TF.M<T>(A: Int64): TRec; begin Result.X := 0; end;
+procedure TF.TIn.Two<T, U>(A: Integer); begin end;
+procedure TF.TIn.Two<T, U>(A: string); begin end;
+var F: TF; G: TF.TIn; I: Integer;
+begin
+  F.Cn<TRec>(1);
+  F.It<TMyInt>(1);
+  F.Kt<Integer>(1);
+  F.Kt<TBase>(1);
+  I := F.M<Integer>(1).X;
+  G.Two<Integer, TObject>(1);
+  F.Cn<TRec>('a');
+end.
+== P.dpr(32) E2250 There is no overloaded version of 'TF.Cn<P.TRec>' that can be called with these arguments
+== P.dpr(33) E2250 There is no overloaded version of 'TF.It<System.Integer>' that can be called with these arguments
+== P.dpr(34) E2250 There is no overloaded version of 'TF.Kt<System.Integer>' that can be called with these arguments
+== P.dpr(37) E2250 There is no overloaded version of 'TF.TIn.Two<System.Integer,System.TObject>' that can be called with these arguments
