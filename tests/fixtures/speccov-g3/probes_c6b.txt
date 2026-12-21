@@ -766,3 +766,391 @@ begin
   P(Cardinal(I));
 end.
 == c626_open_array_cast_other.dpr(5) E2010 Incompatible types: 'array of Integer' and 'Cardinal'
+
+### c633_inline_ctor_no_args -H- rtl
+@@ c633_inline_ctor_no_args.dpr
+program c633_inline_ctor_no_args;
+type
+  TComp = class
+    constructor Create(AOwner: TObject); virtual;
+  end;
+  TForm0 = class(TComp)
+    constructor Create(AOwner: TObject); override;
+  end;
+  TBase = class(TForm0)
+    constructor Create(AOwner: TObject; X: Integer); reintroduce; overload;
+  end;
+  TPurge = class(TBase)
+  end;
+  TPlain = class(TComp)
+  end;
+constructor TComp.Create(AOwner: TObject); begin end;
+constructor TForm0.Create(AOwner: TObject); begin inherited; end;
+constructor TBase.Create(AOwner: TObject; X: Integer); begin inherited Create(AOwner); end;
+procedure Run;
+var
+  A: TPurge;
+  B: TPlain;
+begin
+  A := TPurge.Create;
+  B := TPlain.Create;
+  TPurge.Create;
+  TPlain.Create;
+  var F := TPurge.Create;
+  var G := TPlain.Create;
+  var H: TPurge := TPurge.Create;
+  var I: TPlain := TPlain.Create;
+  A := TPurge.Create(nil);
+  A := TPurge.Create(nil, 1);
+end;
+begin
+  Run;
+end.
+== c633_inline_ctor_no_args.dpr(24) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c633_inline_ctor_no_args.dpr(25) E2035 Not enough actual parameters
+== c633_inline_ctor_no_args.dpr(26) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c633_inline_ctor_no_args.dpr(27) E2035 Not enough actual parameters
+== c633_inline_ctor_no_args.dpr(28) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c633_inline_ctor_no_args.dpr(29) E2035 Not enough actual parameters
+== c633_inline_ctor_no_args.dpr(30) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c633_inline_ctor_no_args.dpr(31) E2035 Not enough actual parameters
+
+### c661_inline_value_no_args -H- rtl
+@@ c661_inline_value_no_args.dpr
+program c661_inline_value_no_args;
+type
+  TComp = class
+    constructor Create(AOwner: TObject); virtual;
+  end;
+  TPlain = class(TComp)
+  end;
+  TLab = class
+    constructor Create(const A, B: string); overload;
+  end;
+  TFn = function(X: Integer): Integer;
+constructor TComp.Create(AOwner: TObject); begin end;
+constructor TLab.Create(const A, B: string); begin end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+function Df(X: Integer = 1): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure Run;
+begin
+  const K1: Integer = Tw;
+  const K2: TPlain = TPlain.Create;
+  const K3 = Tw;
+  var V1 := Pr(1);
+  var V2 := TLab.Create;
+  var V3 := Df;
+  var V4: TFn := Tw;
+  var V5 := @Tw;
+  var V6: Pointer := @Tw;
+  var V7: TObject := TLab.Create;
+  var V8 := Tw + 1;
+end;
+begin
+  Run;
+end.
+== c661_inline_value_no_args.dpr(19) E2035 Not enough actual parameters
+== c661_inline_value_no_args.dpr(20) E2035 Not enough actual parameters
+== c661_inline_value_no_args.dpr(21) E2035 Not enough actual parameters
+== c661_inline_value_no_args.dpr(22) E2639 Couldn't infer variable type from procedure result
+== c661_inline_value_no_args.dpr(29) E2035 Not enough actual parameters
+
+### c661_inline_value_targets -H- rtl
+@@ c661_inline_value_targets.dpr
+program c661_inline_value_targets;
+type
+  TFn = function(X: Integer): Integer;
+  TMeth = function(X: Integer): Integer of object;
+  TRef = reference to function(X: Integer): Integer;
+  TC = class
+    function M(X: Integer): Integer;
+    class function CM(X: Integer): Integer;
+  end;
+function TC.M(X: Integer): Integer; begin Result := X; end;
+class function TC.CM(X: Integer): Integer; begin Result := X; end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure Run;
+var
+  O: TC;
+begin
+  O := nil;
+  var V1: Integer := Pr(1);
+  const K1: Integer = Pr(1);
+  var V2: TMeth := O.M;
+  var V3: TRef := Tw;
+  var V4 := O.M;
+  var V5 := TC.CM;
+  var V6: Variant := Tw;
+  var V7: Pointer := Tw;
+  const K2: TFn = Tw;
+end;
+begin
+  Run;
+end.
+== c661_inline_value_targets.dpr(19) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c661_inline_value_targets.dpr(20) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c661_inline_value_targets.dpr(23) E2035 Not enough actual parameters
+== c661_inline_value_targets.dpr(24) E2035 Not enough actual parameters
+== c661_inline_value_targets.dpr(25) E2035 Not enough actual parameters
+== c661_inline_value_targets.dpr(26) E2035 Not enough actual parameters
+
+### c661_arg_with_for_no_args -H- rtl
+@@ c661_arg_with_for_no_args.dpr
+program c661_arg_with_for_no_args;
+type
+  TComp = class
+    constructor Create(AOwner: TObject); virtual;
+    function M(X: Integer): Integer;
+    procedure Meth(O: TObject);
+  end;
+  TBase = class(TComp)
+    constructor Create(AOwner: TObject; X: Integer); reintroduce; overload;
+  end;
+  TPlain = class(TComp)
+  end;
+  TFn = function(X: Integer): Integer;
+constructor TComp.Create(AOwner: TObject); begin end;
+function TComp.M(X: Integer): Integer; begin Result := X; end;
+procedure TComp.Meth(O: TObject); begin end;
+constructor TBase.Create(AOwner: TObject; X: Integer); begin inherited Create(AOwner); end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Take(O: TObject); begin end;
+procedure TakeI(I: Integer); begin end;
+procedure TakeC(const O: TObject); begin end;
+procedure TakeU(const U); begin end;
+procedure TakeF(F: TFn); begin end;
+procedure TakeP(P: Pointer); begin end;
+procedure TakeD(I: Integer; O: TObject = nil); begin end;
+function Fi(I: Integer): Integer; begin Result := I; end;
+procedure Run;
+var
+  O: TComp;
+  I: Integer;
+begin
+  O := nil;
+  Take(TPlain.Create);
+  Take(TBase.Create);
+  TakeI(Tw);
+  TakeC(TPlain.Create);
+  TakeU(Tw);
+  TakeF(Tw);
+  TakeP(Tw);
+  TakeD(Tw);
+  TakeD(1, TPlain.Create);
+  O.Meth(TPlain.Create);
+  TakeI(Fi(Tw));
+  TakeI(O.M);
+  I := Fi(Tw) + 1;
+  TakeI((Tw));
+  with TPlain.Create do Free;
+  with TBase.Create do Free;
+  with O, TPlain.Create do Free;
+  for var Q := Tw to 3 do ;
+  for var R := 1 to Tw do ;
+  for I := Tw to 3 do ;
+  for I := 1 to Tw do ;
+  for var S: Integer := Tw to 3 do ;
+  Take(TPlain.Create(nil));
+  TakeI(Tw(1));
+end;
+begin
+  Run;
+end.
+== c661_arg_with_for_no_args.dpr(33) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(34) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c661_arg_with_for_no_args.dpr(35) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(36) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(39) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(40) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(41) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(42) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(43) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(44) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(45) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(46) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(47) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(48) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c661_arg_with_for_no_args.dpr(49) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(50) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(51) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(52) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(53) E2035 Not enough actual parameters
+== c661_arg_with_for_no_args.dpr(54) E2035 Not enough actual parameters
+
+### c661_arg_value_targets -H- rtl
+@@ c661_arg_value_targets.dpr
+program c661_arg_value_targets;
+type
+  TFn = function(X: Integer): Integer;
+  TFnAlias = TFn;
+  TMeth = function(X: Integer): Integer of object;
+  TRef = reference to function(X: Integer): Integer;
+  TC = class
+    function M(X: Integer): Integer;
+    procedure Ev(Sender: TObject);
+    constructor Create(A: Integer);
+  end;
+function TC.M(X: Integer): Integer; begin Result := X; end;
+procedure TC.Ev(Sender: TObject); begin end;
+constructor TC.Create(A: Integer); begin end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure TakeFn(F: TFn); begin end;
+procedure TakeAlias(const F: TFnAlias); begin end;
+procedure TakeMeth(F: TMeth); begin end;
+procedure TakeRef(const F: TRef); begin end;
+procedure TakeVar(V: Variant); begin end;
+procedure TakeI(I: Integer); begin end;
+procedure TakeO(O: TObject); begin end;
+procedure TakeTM(M: TMethod); begin end;
+procedure TakeCls(C: TClass); begin end;
+procedure Run;
+var
+  O: TC;
+begin
+  O := nil;
+  TakeFn(Tw);
+  TakeAlias(Tw);
+  TakeMeth(O.M);
+  TakeRef(Tw);
+  TakeRef(O.M);
+  TakeVar(Tw);
+  TakeO(TC.Create);
+  TakeCls(TC);
+  TakeTM(O.M);
+  with O do TakeI(M);
+  with TC.Create(1) do Free;
+  for var I := O.M to 2 do ;
+  for var J := Low(Integer) to High(Byte) do ;
+end;
+begin
+  Run;
+end.
+== c661_arg_value_targets.dpr(36) E2035 Not enough actual parameters
+== c661_arg_value_targets.dpr(37) E2035 Not enough actual parameters
+== c661_arg_value_targets.dpr(39) E2035 Not enough actual parameters
+== c661_arg_value_targets.dpr(40) E2035 Not enough actual parameters
+== c661_arg_value_targets.dpr(42) E2035 Not enough actual parameters
+
+### c633_unit_plain_hides_used -H-
+@@ c633_unit_plain_hides_used.dpr
+program c633_unit_plain_hides_used;
+uses U633h;
+procedure Foo(X: Integer); begin end;
+procedure Bar(X: Integer); begin end;
+procedure Baz(X: Integer); overload; begin end;
+procedure Run;
+begin
+  Foo(1);
+  Foo(1, 2);
+  Bar;
+  Baz(1);
+  Baz(1, 2);
+  Qux(1, 2);
+  Qux;
+end;
+begin
+  Run;
+end.
+@@ U633h.pas
+unit U633h;
+interface
+procedure Foo(A, B: Integer); overload;
+procedure Bar(const S, T: string); overload;
+procedure Baz(A, B: Integer); overload;
+procedure Qux(A, B: Integer);
+implementation
+procedure Foo(A, B: Integer); begin end;
+procedure Bar(const S, T: string); begin end;
+procedure Baz(A, B: Integer); begin end;
+procedure Qux(A, B: Integer); begin end;
+end.
+== c633_unit_plain_hides_used.dpr(9) E2034 Too many actual parameters
+== c633_unit_plain_hides_used.dpr(10) E2035 Not enough actual parameters
+== c633_unit_plain_hides_used.dpr(14) E2035 Not enough actual parameters
+
+### c633_no_args_set_ends -H-
+@@ c633_no_args_set_ends.dpr
+program c633_no_args_set_ends;
+type
+  TRA = record FA: Integer; end;
+  TRB = record FB: Integer; end;
+  TRC = record FC: Integer; end;
+  TA = class function Data: TRA; end;
+  TB = class(TA) function Data(const S: string = ''): TRB; end;
+  TC = class(TB) function Data(I: Integer): TRC; overload; end;
+  TE = class(TA) function Data(I: Integer): TRC; overload; end;
+  TV = class
+    function Data: TRA; overload; virtual;
+    function Data(I: Integer): TRC; overload; virtual;
+  end;
+  TW = class(TV) function Data(I: Integer): TRC; override; end;
+function TA.Data: TRA; begin end;
+function TB.Data(const S: string): TRB; begin end;
+function TC.Data(I: Integer): TRC; begin end;
+function TE.Data(I: Integer): TRC; begin end;
+function TV.Data: TRA; begin end;
+function TV.Data(I: Integer): TRC; begin end;
+function TW.Data(I: Integer): TRC; begin end;
+procedure Run;
+var
+  C: TC; E: TE; W: TW;
+  I: Integer;
+begin
+  C := nil; E := nil; W := nil;
+  with C.Data do
+    I := FB;
+  with C.Data do
+    I := FA;
+  with E.Data do
+    I := FA;
+  with W.Data do
+    I := FA;
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+== c633_no_args_set_ends.dpr(31) E2003 Undeclared identifier: 'FA'
+
+### c633_private_level_hides_nothing -H-
+@@ c633_private_level_hides_nothing.dpr
+program c633_private_level_hides_nothing;
+uses U633p;
+procedure Run;
+var
+  G: TGrid;
+  I: Integer;
+begin
+  G := nil;
+  G.Update;
+  with G.Data do
+    I := FA;
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+@@ U633p.pas
+unit U633p;
+interface
+type
+  TRA = record FA: Integer; end;
+  TRC = record FC: Integer; end;
+  TBase = class
+    procedure Update; virtual;
+    function Data: TRA;
+  end;
+  TGrid = class(TBase)
+  private
+    procedure Update(ACol, ARow: Integer); reintroduce;
+    function Data(I: Integer): TRC;
+  end;
+implementation
+procedure TBase.Update; begin end;
+function TBase.Data: TRA; begin end;
+procedure TGrid.Update(ACol, ARow: Integer); begin end;
+function TGrid.Data(I: Integer): TRC; begin end;
+end.

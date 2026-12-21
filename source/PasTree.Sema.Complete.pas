@@ -309,6 +309,13 @@ type
     // Per item: the `override`s listed under its name whose ancestor slot
     // the walk has not met yet (AddItem's overload count).
     FPendingOverrides: TArray<Integer>;
+    // Per routine item: the struct level (model, member scope) whose set of
+    // the name the walk joined last, and whether that set lets the family
+    // go on into the ancestors (FamilyHides; -2 not read yet, -1 level
+    // known and its answer not, 0 it ends there, 1 it goes on).
+    FFamMid: TArray<Integer>;
+    FFamScope: TArray<Integer>;
+    FFamGoes: TArray<ShortInt>;
     // SplitOverloads: per item, the next item of the same name (-1 ends the
     // chain), and its parameter list lower-cased, read when first compared.
     FSplitOverloads: Boolean;
@@ -630,6 +637,9 @@ type
     function OwnModelParamX(AOvSym: Integer): TSemaXType;
     function MethodBodyScope(AScope: Integer): Integer;
     function IsOverrideSym(AMid, ASym: Integer): Boolean;
+    function FamilyLevel(AMid, ASym: Integer; out AScope: Integer): Boolean;
+    function FamilyHides(ARow: Integer; const AKey: string;
+      AMid, ASym: Integer): Boolean;
     function MethodHasSelf(AMethodScope: Integer): Boolean;
     function SelfTypeX: TSemaXType;
     function TypeNameOnlyAt(const AInfo: TPasCaretInfo): Boolean;
@@ -4051,6 +4061,91 @@ begin
   Result := sfOverrideDirective in LM.Symbols[ASym].Flags;
 end;
 
+// The struct level a routine is declared at - the member scope of its class,
+// record or interface. False for a routine no such type declares, and for a
+// helper's: a helper's routines join the set of the type they extend
+// (6.3.3) and decide nothing about its ancestors here.
+function TPasCompletion.FamilyLevel(AMid, ASym: Integer;
+  out AScope: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LStruct: Integer;
+begin
+  AScope := NIL_SCOPE;
+  if ASym = NIL_SYM then
+    Exit(False);
+  if AMid < 0 then
+    LM := FModel
+  else
+    LM := ProjModel(AMid, 'FamilyLevel');
+  AScope := LM.Symbols[ASym].Scope;
+  if (AScope = NIL_SCOPE) or (LM.Scopes[AScope].Kind <> sckStruct) then
+    Exit(False);
+  LStruct := LM.Scopes[AScope].StructSym;
+  Result := (LStruct <> NIL_SYM) and not IsHelperSym(LM, LStruct);
+end;
+
+{ Is the routine ASym, met under the name of row ARow, hidden from the type
+  the walk started at? A method's set goes on into the ancestors only while
+  each level says `overload` (6.3.3): the nearest ancestor's set joins when
+  the set below it says so, and a joined set that does not say it ends the
+  walk - `Create(AOwner: TComponent)` of TComponent under a form's
+  `Create(...); reintroduce; overload` is the last level, so TObject's
+  parameterless `Create` is no overload of the name (`TForm1.Create` is
+  E2250 there). An `override` goes on as AddCallTargets has it: the slot it
+  overrides is the level that decides. The walks go from the type to its
+  ancestors, a level's routines together. }
+function TPasCompletion.FamilyHides(ARow: Integer; const AKey: string;
+  AMid, ASym: Integer): Boolean;
+var
+  LM: TPasSemaModel;
+  LScope, LNext, LCount: Integer;
+begin
+  Result := False;
+  if not FamilyLevel(AMid, ASym, LScope) then
+    Exit;
+  if FFamGoes[ARow] = -2 then
+  begin
+    FFamGoes[ARow] := -1;
+    FFamMid[ARow] := FItems[ARow].Mid;
+    // The row's own routine: of no level when a helper's or no member.
+    if not FamilyLevel(FItems[ARow].Mid, FItems[ARow].Sym, LNext) then
+      LNext := NIL_SCOPE;
+    FFamScope[ARow] := LNext;
+  end;
+  if (FFamScope[ARow] <> NIL_SCOPE) and
+     ((FFamMid[ARow] <> AMid) or (FFamScope[ARow] <> LScope)) then
+  begin
+    if FFamGoes[ARow] < 0 then
+    begin
+      FFamGoes[ARow] := 0;
+      if FFamMid[ARow] < 0 then
+        LM := FModel
+      else
+        LM := ProjModel(FFamMid[ARow], 'FamilyHides');
+      LNext := LM.FindLocal(FFamScope[ARow], AKey);
+      LCount := 0;
+      while (LNext <> NIL_SYM) and (LCount <= LM.SymCount) do
+      begin
+        if LM.RoutineSaysOverload(LNext) or
+           (sfOverrideDirective in LM.Symbols[LNext].Flags) then
+        begin
+          FFamGoes[ARow] := 1;
+          Break;
+        end;
+        LNext := LM.Symbols[LNext].NextOverload;
+        Inc(LCount);
+      end;
+    end;
+    if FFamGoes[ARow] = 0 then
+      Exit(True);
+  end;
+  // The set of this level joins, and is the one that decides next.
+  FFamMid[ARow] := AMid;
+  FFamScope[ARow] := LScope;
+  FFamGoes[ARow] := -1;
+end;
+
 procedure TPasCompletion.AddItem(const AName, AKey: string;
   AKind: TSemaSymbolKind; ABucket: TPasComplBucket; AMid, ASym, ACtx: Integer);
 var
@@ -4072,6 +4167,10 @@ begin
     if (AKind = skRoutine) and (FItems[LIdx].Kind = skRoutine) and
        (FItems[LIdx].Bucket <> cbKeyword) then
     begin
+      // ... nor one an ancestor declares above the level that ended the
+      // family: it cannot be called through this type (6.3.3).
+      if FamilyHides(LIdx, AKey, AMid, ASym) then
+        Exit;
       if FSplitOverloads then
       begin
         // A row per signature: the same parameter list as a row already
@@ -4120,6 +4219,9 @@ begin
     else
       SetLength(FItems, FCount * 2);
     SetLength(FPendingOverrides, Length(FItems));
+    SetLength(FFamMid, Length(FItems));
+    SetLength(FFamScope, Length(FItems));
+    SetLength(FFamGoes, Length(FItems));
     if FSplitOverloads then
     begin
       SetLength(FNextSame, Length(FItems));
@@ -4129,6 +4231,7 @@ begin
   end;
   FPendingOverrides[FCount] := Ord((AKind = skRoutine) and
     IsOverrideSym(AMid, ASym));
+  FFamGoes[FCount] := -2;
   if FSplitOverloads then
   begin
     FNextSame[FCount] := -1;

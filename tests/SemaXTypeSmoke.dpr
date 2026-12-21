@@ -3784,7 +3784,11 @@ begin
     // ---- 3.1.3 inline var/const inference ----
     LE := ModelByName('xiv');
     Ok('XIV loaded', Assigned(LE));
-    Ok('XIV: no diags at all', Length(LE.Diags) = 0);
+    // `var LTwo := LBox.Two` names a method that needs an argument: the
+    // value of an inline declaration is its call (6.6.1) - dcc's one row.
+    Ok('XIV: the E2035 of `var LTwo := LBox.Two` and no other diag',
+      (Length(LE.Diags) = 1) and (LE.Diags[0].Code = 'E2035') and
+      (LE.Diags[0].Line = 14));
     Eq('3.1.3: a constructor call with arguments types as the class',
       XTypeOf(LE, 'LBox'), 'TBox');
     Eq('3.1.3: a paren-less constructor too',

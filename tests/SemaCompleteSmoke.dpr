@@ -664,7 +664,30 @@ const
     '    function Get: T;'#10 +
     '    function Items: TItems;'#10 +
     '  end;'#10 +
+    '  THRoot = class'#10 +
+    '  public'#10 +
+    '    constructor Create;'#10 +
+    '  end;'#10 +
+    '  THComp = class(THRoot)'#10 +
+    '  public'#10 +
+    '    constructor Create(AOwner: TObject); virtual;'#10 +
+    '    procedure HM; overload;'#10 +
+    '    procedure HP;'#10 +
+    '  end;'#10 +
+    '  THForm = class(THComp)'#10 +
+    '  public'#10 +
+    '    constructor Create(AOwner: TObject); override;'#10 +
+    '    procedure HM(A: Integer);'#10 +
+    '    procedure HP(A: Integer); overload;'#10 +
+    '  end;'#10 +
     'implementation'#10 +
+    'constructor THRoot.Create;'#10'begin'#10'end;'#10 +
+    'constructor THComp.Create(AOwner: TObject);'#10'begin'#10'end;'#10 +
+    'procedure THComp.HM;'#10'begin'#10'end;'#10 +
+    'procedure THComp.HP;'#10'begin'#10'end;'#10 +
+    'constructor THForm.Create(AOwner: TObject);'#10'begin'#10'end;'#10 +
+    'procedure THForm.HM(A: Integer);'#10'begin'#10'end;'#10 +
+    'procedure THForm.HP(A: Integer);'#10'begin'#10'end;'#10 +
     'procedure TCfBase.BaseProt;'#10'begin'#10'end;'#10 +
     'procedure TCfBase.BaseVirt;'#10'begin'#10'end;'#10 +
     'procedure TCfBase.Ov(A: Integer);'#10'begin'#10'end;'#10 +
@@ -3211,6 +3234,48 @@ begin
     begin
       Writeln('    BaseVirt +', OverloadsOf('BaseVirt'), ', Ov +',
         OverloadsOf('Ov'));
+    end);
+  // 9. An ancestor's routine above the level that ended the family is no
+  // overload of the name (6.3.3): THBase's `Create; overload` joins THForm's
+  // override and THComp's plain virtual, which ends the walk - THRoot's
+  // parameterless Create is hidden (`THKid.Create` is E2250), as TObject's
+  // is under a form (THRoot stands for it in the fixture). HM: THForm's
+  // plain HM(A) joins THBase's and hides THComp's. HP: THForm says
+  // `overload`, so THComp's plain HP joins.
+  const CF_HIDE =
+    'unit mainu;'#10'interface'#10'uses extcf;'#10'type'#10 +
+    '  THBase = class(THForm)'#10'  public'#10 +
+    '    constructor Create(AOwner: TObject; X: Integer); reintroduce; ' +
+    'overload;'#10 +
+    '    procedure HM(const S: string); overload;'#10'  end;'#10 +
+    '  THKid = class(THBase)'#10'  end;'#10 +
+    '  THPlain = class(THComp)'#10'  end;'#10 +
+    'procedure Probe;'#10'implementation'#10 +
+    'constructor THBase.Create(AOwner: TObject; X: Integer);'#10 +
+    'begin'#10'end;'#10 +
+    'procedure THBase.HM(const S: string);'#10'begin'#10'end;'#10 +
+    'procedure Probe;'#10'var'#10'  K: THKid;'#10'begin'#10'//HIDE'#10 +
+    'end;'#10'end.'#10;
+  ProjCase(StringReplace(CF_HIDE, '//HIDE', '  K := THKid.|', []));
+  GCounter.Ok('CF THKid.| leaves out the Create the family hides',
+    GHit and (OverloadsOf('Create') = 1),
+    procedure
+    begin
+      Writeln('    Create +', OverloadsOf('Create'));
+    end);
+  ProjCase(StringReplace(CF_HIDE, '//HIDE', '  K := THPlain.|', []));
+  GCounter.Ok('CF THPlain.| lists the one Create a plain one leaves',
+    GHit and (OverloadsOf('Create') = 0),
+    procedure
+    begin
+      Writeln('    Create +', OverloadsOf('Create'));
+    end);
+  ProjCase(StringReplace(CF_HIDE, '//HIDE', '  K.|', []));
+  GCounter.Ok('CF K.| ends a family at the level without overload',
+    GHit and (OverloadsOf('HM') = 1) and (OverloadsOf('HP') = 1),
+    procedure
+    begin
+      Writeln('    HM +', OverloadsOf('HM'), ', HP +', OverloadsOf('HP'));
     end);
   // XTypeText of a type nested in a generic names the outer instantiation.
   ProjCase(StringReplace(CF_MAIN, '//PROBE', '  GG.|', []));
