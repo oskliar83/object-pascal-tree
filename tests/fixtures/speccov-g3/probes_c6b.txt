@@ -1154,3 +1154,554 @@ function TBase.Data: TRA; begin end;
 procedure TGrid.Update(ACol, ARow: Integer); begin end;
 function TGrid.Data(I: Integer): TRC; begin end;
 end.
+
+### c1212_bare_inherited_set -H- rtl
+@@ c1212_bare_inherited_set.dpr
+program c1212_bare_inherited_set;
+type
+  TRA = record A: Integer; end;
+  TRB = record B: Integer; end;
+  TA1 = class
+    function F(X: Integer): TRA; overload;
+    procedure P(X: Integer); overload;
+  end;
+  TB1 = class(TA1)
+    function F(S: string): TRB; overload;
+    procedure P(S: string); overload;
+  end;
+  TC1 = class(TB1)
+    function F(X: Integer): TRA; overload;
+    procedure P(X: Integer); overload;
+  end;
+  TA2 = class function F(X: Integer): TRA; end;
+  TB2 = class(TA2) function F(S: string): TRB; overload; end;
+  TC2 = class(TB2) function F(X: Integer): TRA; end;
+  TA3 = class function F(X: Integer): TRA; overload; end;
+  TB3 = class(TA3)
+    function F(S: string): TRB; overload;
+    function F(D: TObject): TRB; overload;
+  end;
+  TC3 = class(TB3) function F(X: Integer): TRA; end;
+  TA4 = class
+    procedure P(X: Integer); virtual; abstract;
+  end;
+  TC4 = class(TA4) procedure P(X: Integer); override; end;
+  TA7 = class
+    function F(X: Integer): TRA; overload; virtual;
+    function F(S: string): TRB; overload; virtual;
+  end;
+  TB7 = class(TA7) function F(S: string): TRB; override; end;
+  TC7 = class(TB7) function F(X: Integer): TRA; override; end;
+  TG<T> = class
+    function F(X: T): TRA; overload;
+    function F(X: T; Y: Integer): TRB; overload;
+  end;
+  TC8 = class(TG<Integer>) function F(X: Integer): TRA; end;
+  TA9 = class
+    constructor Create(X: Integer); overload;
+    constructor Create(S: string); overload;
+    class function CF(X: Integer): TRA;
+  end;
+  TB9 = class(TA9) constructor Create(S: string); overload; end;
+  TC9 = class(TB9)
+    constructor Create(X: Integer); overload;
+    class function CF(X: Integer): TRA;
+  end;
+function TA1.F(X: Integer): TRA; begin Result.A := 1; end;
+procedure TA1.P(X: Integer); begin end;
+function TB1.F(S: string): TRB; begin Result.B := 1; end;
+procedure TB1.P(S: string); begin end;
+function TC1.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+procedure TC1.P(X: Integer);
+begin
+  inherited;
+end;
+function TA2.F(X: Integer): TRA; begin Result.A := 1; end;
+function TB2.F(S: string): TRB; begin Result.B := 1; end;
+function TC2.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+function TA3.F(X: Integer): TRA; begin Result.A := 1; end;
+function TB3.F(S: string): TRB; begin Result.B := 1; end;
+function TB3.F(D: TObject): TRB; begin Result.B := 1; end;
+function TC3.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+procedure TC4.P(X: Integer);
+begin
+  inherited;
+end;
+function TA7.F(X: Integer): TRA; begin Result.A := 1; end;
+function TA7.F(S: string): TRB; begin Result.B := 1; end;
+function TB7.F(S: string): TRB; begin Result.B := 1; end;
+function TC7.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+function TG<T>.F(X: T): TRA; begin Result.A := 1; end;
+function TG<T>.F(X: T; Y: Integer): TRB; begin Result.B := 1; end;
+function TC8.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+constructor TA9.Create(X: Integer); begin end;
+constructor TA9.Create(S: string); begin end;
+class function TA9.CF(X: Integer): TRA; begin Result.A := 1; end;
+constructor TB9.Create(S: string); begin end;
+constructor TC9.Create(X: Integer);
+begin
+  inherited;
+end;
+class function TC9.CF(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+begin
+end.
+== c1212_bare_inherited_set.dpr(58) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_set.dpr(69) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_set.dpr(77) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_set.dpr(89) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_set.dpr(96) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_set.dpr(109) E2003 Undeclared identifier: 'B'
+
+### c1212_bare_inherited_helper -H-
+@@ c1212_bare_inherited_helper.dpr
+program c1212_bare_inherited_helper;
+type
+  TRA = record A: Integer; end;
+  TRB = record B: Integer; end;
+  TA1 = class end;
+  TH1 = class helper for TA1 function F(X: Integer): TRA; end;
+  TC1 = class(TA1) function F(X: Integer): TRA; end;
+  TA2 = class function F(S: string): TRB; overload; end;
+  TH2 = class helper for TA2 function F(X: Integer): TRA; overload; end;
+  TC2 = class(TA2) function F(X: Integer): TRA; end;
+  TA3 = class function F(X: Integer): TRA; overload; end;
+  TH3 = class helper for TA3 function F(S: string): TRB; overload; end;
+  TC3 = class(TA3) function F(X: Integer): TRA; end;
+function TH1.F(X: Integer): TRA; begin Result.A := 1; end;
+function TC1.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+function TA2.F(S: string): TRB; begin Result.B := 1; end;
+function TH2.F(X: Integer): TRA; begin Result.A := 1; end;
+function TC2.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+function TA3.F(X: Integer): TRA; begin Result.A := 1; end;
+function TH3.F(S: string): TRB; begin Result.B := 1; end;
+function TC3.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+begin
+end.
+== c1212_bare_inherited_helper.dpr(18) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_helper.dpr(25) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_helper.dpr(32) E2003 Undeclared identifier: 'B'
+
+### c1212_bare_inherited_unseen_level -H-
+@@ c1212_bare_inherited_unseen_level.dpr
+program c1212_bare_inherited_unseen_level;
+uses U1212m;
+type
+  TC5 = class(TB5)
+    function F(X: Integer): TRA;
+    procedure P(X: Integer);
+  end;
+  TC6 = class(TB6)
+    function F(X: Integer): TRA;
+  end;
+function TC5.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+procedure TC5.P(X: Integer);
+begin
+  inherited;
+end;
+function TC6.F(X: Integer): TRA;
+begin
+  Result.A := inherited.A;
+  Result.A := inherited.B;
+end;
+begin
+end.
+@@ U1212m.pas
+unit U1212m;
+interface
+type
+  TRA = record A: Integer; end;
+  TRB = record B: Integer; end;
+  TA5 = class
+    function F(X: Integer): TRA;
+    procedure P(X: Integer);
+  end;
+  TB5 = class(TA5)
+  private
+    function F(X: Integer): TRB;
+    procedure P(X: Integer);
+  public
+    procedure Touch;
+  end;
+  TA6 = class
+    function F(X: Integer): TRA; overload;
+  end;
+  TB6 = class(TA6)
+  strict private
+    function F(S: string): TRB;
+  public
+    procedure Touch;
+  end;
+implementation
+function TA5.F(X: Integer): TRA; begin Result.A := 1; end;
+procedure TA5.P(X: Integer); begin end;
+function TB5.F(X: Integer): TRB; begin Result.B := 1; end;
+procedure TB5.P(X: Integer); begin end;
+procedure TB5.Touch; begin F(1); P(1); end;
+function TA6.F(X: Integer): TRA; begin Result.A := 1; end;
+function TB6.F(S: string): TRB; begin Result.B := 1; end;
+procedure TB6.Touch; begin F('a'); end;
+end.
+== c1212_bare_inherited_unseen_level.dpr(14) E2003 Undeclared identifier: 'B'
+== c1212_bare_inherited_unseen_level.dpr(23) E2003 Undeclared identifier: 'B'
+
+### c633_proc_arg_used_unit_set -H-
+@@ c633_proc_arg_used_unit_set.dpr
+program c633_proc_arg_used_unit_set;
+uses U633g;
+type
+  TRA = record A: Integer; end;
+  TRB = record B: Integer; end;
+  TPI = procedure(X: Integer);
+  TPB = procedure(B: Boolean);
+  TMI = procedure(X: Integer) of object;
+  TBase = class
+    function F: Integer; overload;
+    procedure M(X: Integer); overload;
+  end;
+  TDer = class(TBase)
+    function F(S: string): Integer; overload;
+    procedure M(S: string); overload;
+  end;
+function TBase.F: Integer; begin Result := 1; end;
+procedure TBase.M(X: Integer); begin end;
+function TDer.F(S: string): Integer; begin Result := 1; end;
+procedure TDer.M(S: string); begin end;
+procedure G(S: string); overload; begin end;
+function H(S: string): Integer; overload; begin Result := 1; end;
+function Ov2(P: TPI): TRA; overload; begin Result.A := 1; end;
+function Ov2(P: TPB): TRB; overload; begin Result.B := 1; end;
+function OvI(I: Integer): TRA; overload; begin Result.A := 1; end;
+function OvI(P: TPB): TRB; overload; begin Result.B := 1; end;
+procedure TakeI(I: Integer); begin end;
+procedure Run;
+var
+  D: TDer;
+  I: Integer;
+begin
+  D := nil;
+  I := Ov2(G).A;
+  I := Ov2(G).B;
+  I := OvI(H).A;
+  I := OvI(H).B;
+  I := D.F;
+  TakeI(D.F);
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+@@ U633g.pas
+unit U633g;
+interface
+procedure G(X: Integer); overload;
+function H: Integer; overload;
+implementation
+procedure G(X: Integer); begin end;
+function H: Integer; begin Result := 1; end;
+end.
+== c633_proc_arg_used_unit_set.dpr(35) E2003 Undeclared identifier: 'B'
+== c633_proc_arg_used_unit_set.dpr(37) E2003 Undeclared identifier: 'B'
+
+### c661_arg_value_positions -H- rtl
+@@ c661_arg_value_positions.dpr
+program c661_arg_value_positions;
+{$APPTYPE CONSOLE}
+type
+  TFn = function(X: Integer): Integer;
+  TFnM = function(X: Integer): Integer of object;
+  TRef = reference to function(X: Integer): Integer;
+  TBox<T> = class
+    procedure Add(const V: T);
+    procedure Put<U>(const V: U; const W: T);
+    function GetI(I: T): Integer;
+    property Items[I: T]: Integer read GetI; default;
+  end;
+  TOb = class
+    function GetP(F: TFn): Integer;
+    function GetQ(I: Integer; S: string): Integer;
+    function GetD(I: Integer): Integer;
+    function MF(X: Integer): Integer;
+    procedure Go(I: Integer); overload; virtual;
+    procedure Go(F: TFnM); overload;
+    procedure Ov(I: Integer); overload;
+    procedure Ov(S: string); overload;
+    property ByFn[F: TFn]: Integer read GetP;
+    property ByTwo[I: Integer; S: string]: Integer read GetQ;
+    property Items[I: Integer]: Integer read GetD; default;
+  end;
+  TOc = class(TOb)
+    procedure Go(I: Integer); override;
+    procedure Ov(D: Double); overload;
+  end;
+procedure TBox<T>.Add(const V: T); begin end;
+procedure TBox<T>.Put<U>(const V: U; const W: T); begin end;
+function TBox<T>.GetI(I: T): Integer; begin Result := 0; end;
+function TOb.GetP(F: TFn): Integer; begin Result := 0; end;
+function TOb.GetQ(I: Integer; S: string): Integer; begin Result := 0; end;
+function TOb.GetD(I: Integer): Integer; begin Result := 0; end;
+function TOb.MF(X: Integer): Integer; begin Result := 0; end;
+procedure TOb.Go(I: Integer); begin end;
+procedure TOb.Go(F: TFnM); begin end;
+procedure TOb.Ov(I: Integer); begin end;
+procedure TOb.Ov(S: string); begin end;
+procedure TOc.Go(I: Integer); begin end;
+procedure TOc.Ov(D: Double); begin end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure TakeI(I: Integer); begin end;
+procedure TakeA(const A: array of Integer); begin end;
+procedure TakeD(const A: TArray<Integer>); begin end;
+procedure TakeC(const A: array of const); begin end;
+procedure TakeFA(const A: array of TFn); begin end;
+procedure TakeU(const A); begin end;
+procedure Ov(I: Integer); overload; begin end;
+procedure Ov(const S: string); overload; begin end;
+procedure Mix(I: Integer); overload; begin end;
+procedure Mix(F: TFn); overload; begin end;
+procedure MixR(I: Integer); overload; begin end;
+procedure MixR(F: TRef); overload; begin end;
+procedure Run;
+var
+  B: TBox<TFn>; BI: TBox<Integer>;
+  O: TOb; C: TOc;
+  A: array[0..3] of Integer;
+  S: string;
+  I: Integer;
+begin
+  B := nil; BI := nil; O := nil; C := nil; S := 'a'; I := 0;
+  B.Add(Tw);
+  B.Put(1, Tw);
+  I := B[Tw];
+  I := O.ByFn[Tw];
+  TakeFA([Tw]);
+  Mix(Tw);
+  MixR(Tw);
+  C.Go(O.MF);
+  O.Go(O.MF);
+  TakeU(Tw);
+  Ov(Tw);
+  O.Ov(Tw);
+  C.Ov(Tw);
+  O.Ov(O.MF);
+  TakeA([Tw]);
+  TakeA([1, Tw]);
+  TakeD([Tw]);
+  TakeC([Tw]);
+  I := O.Items[Tw];
+  I := O[Tw];
+  I := O.ByTwo[Tw, 'a'];
+  I := A[Tw];
+  I := Ord(S[Tw]);
+  Writeln(Tw);
+  Writeln(I, Tw);
+  Write(Tw);
+  I := Abs(Tw);
+  Inc(I, Tw);
+  Dec(I, Tw);
+  BI.Put(Tw, 1);
+  TakeI(Pr(1));
+end;
+begin
+  Run;
+end.
+== c661_arg_value_positions.dpr(76) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(77) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(78) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(79) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(80) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(81) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(82) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(83) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(84) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(85) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(86) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(87) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(88) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(89) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(90) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(91) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(92) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(93) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(94) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(95) E2035 Not enough actual parameters
+== c661_arg_value_positions.dpr(96) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+### c1212_bare_inherited_no_match -H- rtl
+@@ c1212_bare_inherited_no_match.dpr
+program c1212_bare_inherited_no_match;
+type
+  TA = class
+    constructor Create(X: Integer);
+    procedure V(X: Integer); virtual;
+    procedure W(X: Integer); overload; virtual;
+    procedure W(S: string); overload; virtual;
+  end;
+  TB = class(TA)
+    constructor Create(X: Integer; Y: Integer);
+    procedure V(X: Integer); override;
+    procedure W(S: string); override;
+  end;
+  TC = class(TB)
+    procedure W(D: Double); overload;
+    procedure V(S: string); reintroduce;
+  end;
+  TD = class
+    constructor Create(X: Integer);
+    destructor Destroy; override;
+    procedure Free2(X: Integer);
+  end;
+  TE = class(TC)
+    procedure W(B: Boolean); override;
+  end;
+constructor TA.Create(X: Integer); begin end;
+procedure TA.V(X: Integer); begin end;
+procedure TA.W(X: Integer); begin end;
+procedure TA.W(S: string); begin end;
+constructor TB.Create(X: Integer; Y: Integer);
+begin
+  inherited;
+end;
+procedure TB.V(X: Integer);
+begin
+  inherited;
+end;
+procedure TB.W(S: string);
+begin
+  inherited;
+end;
+procedure TC.W(D: Double);
+begin
+  inherited;
+end;
+procedure TC.V(S: string);
+begin
+  inherited;
+end;
+constructor TD.Create(X: Integer);
+begin
+  inherited;
+end;
+destructor TD.Destroy;
+begin
+  inherited;
+end;
+procedure TD.Free2(X: Integer);
+begin
+  inherited;
+end;
+procedure TE.W(B: Boolean);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_no_match.dpr(24) E2137 Method 'W' not found in base class
+== c1212_bare_inherited_no_match.dpr(32) E2008 Incompatible types
+== c1212_bare_inherited_no_match.dpr(44) E2250 There is no overloaded version of 'W' that can be called with these arguments
+== c1212_bare_inherited_no_match.dpr(48) E2008 Incompatible types
+== c1212_bare_inherited_no_match.dpr(52) E2008 Incompatible types
+== c1212_bare_inherited_no_match.dpr(64) E2250 There is no overloaded version of 'W' that can be called with these arguments
+### c1212_bare_inherited_rtl_ancestor -H- rtl
+@@ c1212_bare_inherited_rtl_ancestor.dpr
+program c1212_bare_inherited_rtl_ancestor;
+uses System.Classes, System.SysUtils, System.Generics.Collections;
+type
+  TMyList = class(TList<Integer>)
+    constructor Create(X: Integer);
+  end;
+  TMyComp = class(TComponent)
+    constructor Create(AOwner: TComponent; X: Integer); reintroduce;
+    procedure Loaded; override;
+  end;
+  TMyEx = class(Exception)
+    constructor Create(X: Integer);
+  end;
+  TMyThread = class(TThread)
+    constructor Create(X: Integer);
+    procedure Execute; override;
+  end;
+  TMyStrings = class(TStringList)
+    constructor Create(X: Integer);
+    function Add(const S: string): Integer; override;
+  end;
+  TIntf = class(TInterfacedObject)
+    constructor Create(X: Integer);
+    procedure AfterConstruction; override;
+  end;
+constructor TMyList.Create(X: Integer); begin inherited; end;
+constructor TMyComp.Create(AOwner: TComponent; X: Integer); begin inherited; end;
+procedure TMyComp.Loaded; begin inherited; end;
+constructor TMyEx.Create(X: Integer); begin inherited; end;
+constructor TMyThread.Create(X: Integer); begin inherited; end;
+procedure TMyThread.Execute; begin inherited; end;
+constructor TMyStrings.Create(X: Integer); begin inherited; end;
+function TMyStrings.Add(const S: string): Integer; begin Result := inherited; end;
+constructor TIntf.Create(X: Integer); begin inherited; end;
+procedure TIntf.AfterConstruction; begin inherited; end;
+begin
+end.
+== c1212_bare_inherited_rtl_ancestor.dpr(26) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c1212_bare_inherited_rtl_ancestor.dpr(27) E2008 Incompatible types
+== c1212_bare_inherited_rtl_ancestor.dpr(29) E2008 Incompatible types
+== c1212_bare_inherited_rtl_ancestor.dpr(30) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c1212_bare_inherited_rtl_ancestor.dpr(32) E2250 There is no overloaded version of 'Create' that can be called with these arguments
+== c1212_bare_inherited_rtl_ancestor.dpr(34) E2008 Incompatible types
+### c1212_bare_inherited_class_ctor -H-
+@@ c1212_bare_inherited_class_ctor.dpr
+program c1212_bare_inherited_class_ctor;
+type
+  TA = class
+    class constructor Create;
+    class destructor Destroy;
+    constructor Create(X: Integer);
+  end;
+  TB = class(TA)
+    class constructor Create;
+    class destructor Destroy;
+  end;
+class constructor TA.Create; begin inherited; end;
+class destructor TA.Destroy; begin inherited; end;
+constructor TA.Create(X: Integer); begin end;
+class constructor TB.Create; begin inherited; end;
+class destructor TB.Destroy; begin inherited; end;
+begin
+end.

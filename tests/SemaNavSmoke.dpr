@@ -6145,6 +6145,99 @@ begin
   TDirectory.Delete(LDir, True);
 end;
 
+{ A bare `inherited` goes to the method of the method's own SIGNATURE in the
+  overload set a call would choose among (12.1.2, 6.3.3; dcc64 37.0,
+  2026-12-21 - each ancestor printed its name): past the nearest ancestor's
+  overload of the same parameter count, and past a level the class cannot
+  see - TB's private G of another unit hides nothing. }
+procedure TestInheritedOverloadSet;
+const
+  OV_SYS =
+    'unit System;'#10'interface'#10'type TObject = class end;'#10 +
+    'implementation'#10'end.'#10;
+  OV_A =
+    'unit OvA;'#10 +                                           // 1
+    'interface'#10 +                                           // 2
+    'type'#10 +                                                // 3
+    '  TA = class'#10 +                                        // 4
+    '    procedure F(X: Integer); overload;'#10 +              // 5
+    '    procedure G(X: Integer);'#10 +                        // 6
+    '  end;'#10 +                                              // 7
+    '  TB = class(TA)'#10 +                                    // 8
+    '    procedure F(S: string); overload;'#10 +               // 9
+    '  private'#10 +                                           // 10
+    '    procedure G(X: Integer);'#10 +                        // 11
+    '  end;'#10 +                                              // 12
+    'implementation'#10 +                                      // 13
+    'procedure TA.F(X: Integer); begin end;'#10 +              // 14
+    'procedure TA.G(X: Integer); begin end;'#10 +              // 15
+    'procedure TB.F(S: string); begin end;'#10 +               // 16
+    'procedure TB.G(X: Integer); begin end;'#10 +              // 17
+    'end.'#10;
+  OV_B =
+    'unit OvB;'#10 +                                           // 1
+    'interface'#10 +                                           // 2
+    'uses OvA;'#10 +                                           // 3
+    'type'#10 +                                                // 4
+    '  TC = class(TB)'#10 +                                    // 5
+    '    procedure F(X: Integer); overload;'#10 +              // 6
+    '    procedure G(X: Integer);'#10 +                        // 7
+    '  end;'#10 +                                              // 8
+    'implementation'#10 +                                      // 9
+    'procedure TC.F(X: Integer);'#10 +                         // 10
+    'begin'#10 +                                               // 11
+    '  inherited;'#10 +                                        // 12
+    'end;'#10 +                                                // 13
+    'procedure TC.G(X: Integer);'#10 +                         // 14
+    'begin'#10 +                                               // 15
+    '  inherited;'#10 +                                        // 16
+    'end;'#10 +                                                // 17
+    'end.'#10;
+var
+  LDir: string;
+  LProj: TPasSemaProject;
+  LNav: TPasNavigator;
+  LMid: Integer;
+
+  function Kw(ALine: Integer): string;
+  var
+    T: TPasNavTarget;
+  begin
+    if LNav.GotoBareInherited(LMid, ALine, 3, T) then
+      Result := ChangeFileExt(ExtractFileName(T.FilePath), '') + ':' +
+        IntToStr(T.Line) + ' ' + T.Name
+    else
+      Result := '-';
+  end;
+
+begin
+  LDir := TPath.Combine(TPath.GetTempPath, 'pastree_nav_inherited_set');
+  if TDirectory.Exists(LDir) then
+    TDirectory.Delete(LDir, True);
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'), OV_SYS);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OvA.pas'), OV_A);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OvB.pas'), OV_B);
+  LProj := TPasSemaProject.Create(pfWin32, [LDir], []);
+  try
+    LProj.AnalyzeDirectory(LDir);
+    LNav := TPasNavigator.Create(LProj);
+    try
+      LMid := LNav.ModelIdOf(TPath.Combine(LDir, 'OvB.pas'));
+      Ok('inherited set: model found', LMid >= 0);
+      Ok('inherited set: the overload of the method''s signature, two ' +
+        'levels up [' + Kw(12) + ']', Kw(12) = 'OvA:5 F');
+      Ok('inherited set: a private level of another unit hides nothing [' +
+        Kw(16) + ']', Kw(16) = 'OvA:6 G');
+    finally
+      LNav.Free;
+    end;
+  finally
+    LProj.Free;
+  end;
+  TDirectory.Delete(LDir, True);
+end;
+
 procedure TestCaretEdges;
 const
   UNIT_CARET =
@@ -9986,6 +10079,7 @@ begin
   TestAggregateLabels;
   TestOverrideIndex;
   TestInheritedTargets;
+  TestInheritedOverloadSet;
   TestInheritedMessageId;
   TestRoutinePairs;
   TestUnitIdentity;
