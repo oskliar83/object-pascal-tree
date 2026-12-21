@@ -1724,7 +1724,8 @@ literal (`FindClass('TFoo')`; a member as `'TFoo.Bar'`, a public method
 by its bare name too - extended RTTI's `GetMethod('Run')`), in the
 files not under `LibraryPaths`; a record's field (the record
 may be read or written whole - not one with a managed field, a string, an
-interface or a dynamic array, which no file or buffer takes whole); another overload of the name in use (the
+interface or a dynamic array, which no file or buffer takes whole); another overload of the name in use - beside it,
+or in an ancestor whose set the method's own joins (the
 index may pick another overload than dcc); the name declared at unit level
 by another unit too (the `uses` order decides which one a unit binds); the
 name written where the analysis bound nothing; a helper none of whose

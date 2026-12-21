@@ -2840,6 +2840,9 @@ type
     function IsConstructorSym(AMid, ASym: Integer): Boolean;
     function IsClassCtorDtorSym(AMid, ASym: Integer): Boolean;
     function ChainSaysOverload(AMid, AHead: Integer): Boolean;
+    // The methods of the name in the ancestors' sets method ASym's own
+    // joins (6.3.3), those of its own parameters left out.
+    function AncestorOverloadsX(AMid, ASym: Integer): TArray<TPasExtRef>;
     function AttrCreateSet(AId: Integer; const AAttrX: TSemaXType;
       out ACands: TArray<TPasExtRef>): Boolean;
     function AttrNoArgVerdict(AId: Integer; const AAttrX: TSemaXType): Integer;
@@ -27508,8 +27511,10 @@ end;
     `strict private` section that no name in the unit refers to. Never said
     of an override, a message method, a class constructor / destructor, a
     method an interface the class (or a descendant in the unit) lists
-    names, a member of a `private` section whose name a descendant in the
-    unit declares a method or a property under; operators are not judged.
+    names (of an overloaded set: the one of that method's parameters), a
+    member of a `private` section whose name a descendant in the unit
+    declares a method or a property under - a method declared `overload`
+    apart, judged by its own uses (RoutineUse); operators are not judged.
     At the name, with the name's state and the state of the unit's final
     `.`.
   A candidate whose name is written somewhere the analysis bound to nothing
@@ -27538,8 +27543,12 @@ var
   LAnonIdx: TDictionary<Integer, Integer>;
   LIfaceNames: TDictionary<Integer, TDictionary<string, Boolean>>;
   LIfaceAll: TDictionary<Integer, Boolean>;
+  // Per class: the interfaces themselves, their ancestors too (MemberKept
+  // matches an overloaded method against their methods' parameters).
+  LIfaceTypes: TDictionary<Integer, TArray<TSemaXType>>;
   LIfaceBuilt: Boolean;
   LOverrides: TDictionary<string, Boolean>;
+  LHasHelpers: Boolean;       // a helper's method is a candidate (MarkSet)
   LDotTok, LFinalEndTok, LFirstErrLine, LFirstErrCol, LFirstErrFile: Integer;
   LPastKey, LPastCnt: TArray<Integer>;   // FlushHits: rows said per body past the error
   LHasInit: Boolean;
@@ -29086,10 +29095,12 @@ var
     LX, LCls: TSemaXType;
     LT: TPasSemaModel;
     LHave: TDictionary<string, Boolean>;
+    LIfs, LHaveIfs: TArray<TSemaXType>;
   begin
     LIfaceBuilt := True;
     LIfaceNames := TDictionary<Integer, TDictionary<string, Boolean>>.Create;
     LIfaceAll := TDictionary<Integer, Boolean>.Create;
+    LIfaceTypes := TDictionary<Integer, TArray<TSemaXType>>.Create;
     for var LNode := 0 to High(LM.Tree.Nodes) do
     begin
       if (LM.Tree.Nodes[LNode].Kind <> nkClassType) or
@@ -29105,6 +29116,7 @@ var
       if (LSym = NIL_SYM) or (LM.Symbols[LSym].Kind <> skType) then
         Continue;
       LNames := nil;
+      LIfs := nil;
       LAll := False;
       LFirst := True;
       LChild := LM.Tree.Nodes[LNode].FirstChild;
@@ -29139,6 +29151,7 @@ var
               LAll := True;
               Break;
             end;
+            LIfs := LIfs + [LX];
             LScope := LT.Symbols[LX.Sym].MemberScope;
             if (LScope <> NIL_SCOPE) and (LScope < LT.Scopes.Count) then
               for var LIdx := 0 to LT.Scopes[LScope].Symbols.Count - 1 do
@@ -29171,6 +29184,9 @@ var
           end;
           for var LKey in LNames.Keys do
             LHave.AddOrSetValue(LKey, True);
+          if not LIfaceTypes.TryGetValue(LCls.Sym, LHaveIfs) then
+            LHaveIfs := nil;
+          LIfaceTypes.AddOrSetValue(LCls.Sym, LHaveIfs + LIfs);
         end;
         LCls := CanonTypeX(AncestorOfX(LCls));
       end;
@@ -29240,6 +29256,46 @@ var
   var
     LOwner: Integer;
     LHave: TDictionary<string, Boolean>;
+
+    // One of several routines of its name in the class: used by the
+    // interface method of its parameters alone (11.2.2) - not by one that
+    // surely has others.
+    function MeetsIface: Boolean;
+    var
+      LIfs: TArray<TSemaXType>;
+      LT: TPasSemaModel;
+      LScope, LMeth, LGuard: Integer;
+      LKey: TSemaKey;
+    begin
+      if (LM.Symbols[ASym].NextOverload = NIL_SYM) and
+         (LM.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective] = []) then
+        Exit(True);
+      if not LIfaceTypes.TryGetValue(LOwner, LIfs) then
+        Exit(True);
+      LKey := SemaKey(LM.Symbols[ASym].NameLower);
+      for var LX in LIfs do
+      begin
+        LT := FModels[LX.UnitId];
+        if (LT = nil) or LT.Demoted then
+          Exit(True);
+        LScope := LT.Symbols[LX.Sym].MemberScope;
+        if LScope = NIL_SCOPE then
+          Continue;
+        LMeth := LT.FindLocalNoHelpers(LScope, LKey);
+        LGuard := 0;
+        while (LMeth <> NIL_SYM) and (LGuard < 4096) do
+        begin
+          if (LT.Symbols[LMeth].Kind <> skRoutine) or
+             (SameParamTypesX(AId, ASym, LX.UnitId, LMeth, LX.Inst, False) <>
+              msNo) then
+            Exit(True);
+          LMeth := LT.Symbols[LMeth].NextOverload;
+          Inc(LGuard);
+        end;
+      end;
+      Result := False;
+    end;
+
   begin
     Result := False;
     LOwner := LM.Scopes[LM.Symbols[ASym].Scope].StructSym;
@@ -29252,10 +29308,16 @@ var
       if LIfaceAll.ContainsKey(LOwner) then
         Exit(True);
       if LIfaceNames.TryGetValue(LOwner, LHave) and
-         LHave.ContainsKey(LM.Symbols[ASym].NameLower) then
+         LHave.ContainsKey(LM.Symbols[ASym].NameLower) and MeetsIface then
         Exit(True);
     end;
-    if LM.Symbols[ASym].Visibility = svPrivate then
+    // A method that says `overload` is used by the call that chooses it
+    // alone (11.2.2): the lookup a descendant's declaration makes names the
+    // set, none of its routines - an overloaded virtual one overridden
+    // below is said too.
+    if (LM.Symbols[ASym].Visibility = svPrivate) and
+       not ((LM.Symbols[ASym].Kind = skRoutine) and
+            (sfOverloadDirective in LM.Symbols[ASym].Flags)) then
     begin
       if LOverrides = nil then
         BuildOverrides;
@@ -29395,22 +29457,104 @@ var
     end;
   end;
 
-  // Every routine of ASym's name in its scope: a name no call chose among.
+  // The first routine of ASym's name in its own scope.
+  function ChainHead(ASym: Integer): Integer;
+  begin
+    Result := NIL_SYM;
+    if LM.Symbols[ASym].Scope <> NIL_SCOPE then
+      Result := LM.FindLocalNoHelpers(LM.Symbols[ASym].Scope,
+        SemaKey(LM.Symbols[ASym].NameLower));
+    if Result = NIL_SYM then
+      Result := ASym;
+  end;
+
+  // Is ASym one of several a name may mean: another routine of the name in
+  // its scope, or a directive that lets the set go on in an ancestor
+  // (6.3.3: `overload`, and `override` - an override hides nothing)?
+  function InSet(ASym: Integer): Boolean;
+  begin
+    Result := (LM.Symbols[ASym].NextOverload <> NIL_SYM) or
+      (LM.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+        sfOverrideDirective] <> []);
+  end;
+
+  // Every routine a use of ASym's name may mean where nothing chose among
+  // them (6.3.3): those of its scope, of the ancestors declared in this
+  // unit (their sets join while `overload` is said - every one is taken,
+  // more than the set at worst) and of the helpers, whose set stands in
+  // front of the helped type's.
   procedure MarkSet(ASym: Integer);
   var
-    LCur, LGuard: Integer;
+    LCur, LGuard, LScope, LOwner, LMem: Integer;
+    LCls: TSemaXType;
+    LName: string;
+    LKey: TSemaKey;
+
+    procedure MarkChainFrom(AHead: Integer);
+    begin
+      LCur := AHead;
+      LGuard := 0;
+      while (LCur <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        MarkUsed(LCur);
+        LCur := LM.Symbols[LCur].NextOverload;
+        Inc(LGuard);
+      end;
+    end;
+
+    // The candidates of the name in every type, or in the helpers alone.
+    procedure MarkNamed(AHelpersOnly: Boolean);
+    var
+      LOther: Integer;
+    begin
+      for var LSym := 0 to High(LCand) do
+        if (LCand[LSym] = 2) and not LUsed[LSym] and
+           (LM.Symbols[LSym].Kind = skRoutine) and
+           (LM.Symbols[LSym].NameLower = LName) then
+        begin
+          if AHelpersOnly then
+          begin
+            LOther := LM.Scopes[LM.Symbols[LSym].Scope].StructSym;
+            if (LOther = NIL_SYM) or
+               (KindOf(TypeDefNodeOf(AId, LOther)) <> nkHelperType) then
+              Continue;
+          end;
+          MarkUsed(LSym);
+        end;
+    end;
+
   begin
     MarkUsed(ASym);
-    if LM.Symbols[ASym].Scope = NIL_SCOPE then
+    LScope := LM.Symbols[ASym].Scope;
+    if LScope = NIL_SCOPE then
       Exit;
-    LCur := LM.FindLocalNoHelpers(LM.Symbols[ASym].Scope,
-      SemaKey(LM.Symbols[ASym].NameLower));
-    LGuard := 0;
-    while (LCur <> NIL_SYM) and (LGuard < 4096) do
+    MarkChainFrom(ChainHead(ASym));
+    if (LCandN = 0) or (LM.Scopes[LScope].Kind <> sckStruct) or
+       not InSet(ASym) then
+      Exit;
+    LOwner := LM.Scopes[LScope].StructSym;
+    if (LOwner = NIL_SYM) or (LM.Symbols[LOwner].Kind <> skType) then
+      Exit;
+    LName := LM.Symbols[ASym].NameLower;
+    if KindOf(TypeDefNodeOf(AId, LOwner)) = nkHelperType then
     begin
-      MarkUsed(LCur);
-      LCur := LM.Symbols[LCur].NextOverload;
-      Inc(LGuard);
+      MarkNamed(False);
+      Exit;
+    end;
+    if LHasHelpers then
+      MarkNamed(True);
+    if KindOf(TypeDefNodeOf(AId, LOwner)) <> nkClassType then
+      Exit;
+    LKey := SemaKey(LName);
+    LCls := CanonTypeX(AncestorOfX(XPlain(AId, LOwner)));
+    for var LDepth := 1 to 64 do
+    begin
+      if (LCandN = 0) or not XValid(LCls) or (LCls.UnitId <> AId) then
+        Break;
+      LMem := LM.Symbols[LCls.Sym].MemberScope;
+      if LMem <> NIL_SCOPE then
+        MarkChainFrom(LM.FindLocalNoHelpers(LMem, LKey));
+      LCls := CanonTypeX(AncestorOfX(LCls));
     end;
   end;
 
@@ -29423,16 +29567,236 @@ var
        (LM.ExprType[ANode] <> NIL_SYM));
   end;
 
-  // A use of the routine name ANode bound to ASym, one of an overloaded
-  // set: the one the call's arguments chose, where the passes recorded a
-  // choice made over typed arguments; the whole set otherwise.
+  { A use of the routine name ANode bound to ASym, one of an overloaded
+    set. dcc judges the overloads one by one (11.2.2), so the use is of the
+    one routine the position chooses:
+    - a call: the one its arguments chose, where the passes recorded a
+      choice made over typed arguments;
+    - a property's `read` / `write`: the one of the accessor's shape;
+    - a value handed to a procedural type (assigned, passed): the one whose
+      signature meets the type's, looked for in the name's own scope (dcc:
+      E2009 where only an ancestor's fits);
+    - a name written alone where a value is read or as a statement: the one
+      a call with no argument takes (6.6.1).
+    Anything else, and whatever of these cannot be told, is the whole set
+    (MarkSet). }
   procedure RoutineUse(ANode, ASym: Integer);
   var
-    LCur, LUp, LArg, LLocal: Integer;
+    LCur, LUp, LArg, LLocal, LIdx, LCMid, LCSym, LKid: Integer;
     LChosen: TPasExtRef;
+    LPars: TArray<Integer>;
+
+    function XAt(AAt: Integer): TSemaXType;
+    begin
+      if LM.ExprTypeX.TryGetValue(AAt, Result) and XValid(Result) then
+        Exit;
+      if (AAt >= 0) and (AAt <= High(LM.ExprType)) and
+         (LM.ExprType[AAt] <> NIL_SYM) then
+        Result := XPlain(AId, LM.ExprType[AAt])
+      else
+        Result := XNil;
+    end;
+
+    // The routine a call with no argument takes: ASym when it is one (the
+    // passes re-point a name so read to it), else the one such routine of
+    // ASym's scope.
+    procedure NoArgUse;
+    var
+      LC, LGuard, LPick, LPicks, LReq, LTot: Integer;
+      LVariadic: Boolean;
+    begin
+      if RoutineArity(AId, ASym, LReq, LTot, LVariadic) and (LReq = 0) then
+      begin
+        MarkUsed(ASym);
+        Exit;
+      end;
+      LPick := NIL_SYM;
+      LPicks := 0;
+      LC := ChainHead(ASym);
+      LGuard := 0;
+      while (LC <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if (LM.Symbols[LC].Kind = skRoutine) and
+           RoutineArity(AId, LC, LReq, LTot, LVariadic) and (LReq = 0) then
+        begin
+          LPick := LC;
+          Inc(LPicks);
+        end;
+        LC := LM.Symbols[LC].NextOverload;
+        Inc(LGuard);
+      end;
+      if LPicks = 1 then
+        MarkUsed(LPick)
+      else
+        MarkSet(ASym);
+    end;
+
+    // The routine of ASym's scope whose signature meets the procedural
+    // type ASig.
+    procedure SigUse(const ASig: TPasProcSig);
+    var
+      LC, LGuard, LPick, LPicks: Integer;
+      LSrc: TPasProcSig;
+    begin
+      LPick := NIL_SYM;
+      LPicks := 0;
+      LC := ChainHead(ASym);
+      LGuard := 0;
+      while (LC <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if LM.Symbols[LC].Kind = skRoutine then
+        begin
+          if not RoutineSigX(AId, LC, LSrc) then
+          begin
+            // A signature not read may be the one.
+            LPicks := 2;
+            Break;
+          end;
+          if ProcSigsMeetX(ASig, LSrc) then
+          begin
+            LPick := LC;
+            Inc(LPicks);
+          end;
+        end;
+        LC := LM.Symbols[LC].NextOverload;
+        Inc(LGuard);
+      end;
+      if LPicks = 1 then
+        MarkUsed(LPick)
+      else
+        MarkSet(ASym);
+    end;
+
+    // The name where a value of the type AX is due: a procedural type takes
+    // the routine itself, a type no routine converts to its result.
+    procedure ValueUse(const AX: TSemaXType);
+    var
+      LX: TSemaXType;
+      LSig: TPasProcSig;
+    begin
+      LX := CanonTypeX(AX);
+      if not XValid(LX) or OpenX(LX) then
+        MarkSet(ASym)
+      else if ProcTypeSigX(LX, LSig) then
+        SigUse(LSig)
+      else if XCatOf(LX) in [tcInteger, tcFloat, tcBoolean, tcChar, tcString,
+           tcEnum, tcSet, tcClass] then
+        NoArgUse
+      else
+        MarkSet(ASym);
+    end;
+
+    // The accessor a property's `read` / `write` specifier ASpec names
+    // (13.1.3): a function of the index parameters, a procedure of them
+    // and the value - of two such setters the one whose value is of the
+    // property's type.
+    procedure AccessorUse(ASpec: Integer);
+    var
+      LWord, LDecl, LName, LProp, LWant, LSpec, LC, LGuard, LPick, LPicks,
+        LReq, LTot, LTyped, LTypedPick: Integer;
+      LVariadic: Boolean;
+      LSyms: TArray<Integer>;
+      LPropX, LValX: TSemaXType;
+    begin
+      LWord := LM.PropSpecWord(ASpec);
+      LDecl := ParentOf(ASpec);
+      if (LWord = 0) or (KindOf(LDecl) <> nkPropertyDecl) then
+      begin
+        MarkSet(ASym);
+        Exit;
+      end;
+      LName := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LDecl].FirstChild);
+      LProp := NIL_SYM;
+      if (KindOf(LName) = nkIdent) and (LName <= High(LM.RefMap)) then
+        LProp := LM.RefMap[LName];
+      if (LProp = NIL_SYM) or (LM.Symbols[LProp].Kind <> skProperty) then
+      begin
+        MarkSet(ASym);
+        Exit;
+      end;
+      LWant := PropertyParamCount(AId, LProp) + Ord(LWord = 2);
+      LSpec := LM.Tree.Nodes[LDecl].FirstChild;
+      while LSpec <> NIL_NODE do
+      begin
+        if (LM.Tree.Nodes[LSpec].Kind = nkPropSpec) and
+           LM.Tree.NodeTextEquals(LSpec, 'index') then
+          Inc(LWant);
+        LSpec := LM.Tree.Nodes[LSpec].NextSibling;
+      end;
+      LPropX := CanonTypeX(SymDeclTypeX(AId, LProp));
+      LPick := NIL_SYM;
+      LPicks := 0;
+      LTypedPick := NIL_SYM;
+      LTyped := 0;
+      LC := ChainHead(ASym);
+      LGuard := 0;
+      while (LC <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if (LM.Symbols[LC].Kind = skRoutine) and
+           RoutineArity(AId, LC, LReq, LTot, LVariadic) and (LTot = LWant) and
+           ((LM.RoutineHead(LC) = rhFunction) = (LWord = 1)) then
+        begin
+          LPick := LC;
+          Inc(LPicks);
+          if LWord = 2 then
+          begin
+            LSyms := XParamSyms(AId, LC);
+            LValX := XNil;
+            if LSyms <> nil then
+              LValX := CanonTypeX(SymDeclTypeX(AId, LSyms[High(LSyms)]));
+            if not XValid(LValX) or not XValid(LPropX) then
+              // A value type not read may be the property's.
+              LTyped := 2
+            else if XSameType(LValX, LPropX) then
+            begin
+              LTypedPick := LC;
+              Inc(LTyped);
+            end;
+          end;
+        end;
+        LC := LM.Symbols[LC].NextOverload;
+        Inc(LGuard);
+      end;
+      if LPicks = 1 then
+        MarkUsed(LPick)
+      else if LTyped = 1 then
+        MarkUsed(LTypedPick)
+      else
+        MarkSet(ASym);
+    end;
+
+    // The routine the call ACall calls, where the passes say.
+    function CalleeOf(ACall: Integer; out AMid, ASymOut: Integer): Boolean;
+    var
+      LExt: TPasExtRef;
+      LHead, LSymL: Integer;
+    begin
+      Result := True;
+      if LM.CallTargetX.TryGetValue(ACall, LExt) then
+      begin
+        AMid := LExt.UnitId;
+        ASymOut := LExt.Sym;
+        Exit;
+      end;
+      AMid := AId;
+      if LM.CallTarget.TryGetValue(ACall, LSymL) then
+      begin
+        ASymOut := LSymL;
+        Exit;
+      end;
+      // A routine that is no set needs no choice.
+      LHead := LM.Tree.Nodes[ACall].FirstChild;
+      if KindOf(LHead) = nkMember then
+        LHead := LM.Tree.LastChild(LHead);
+      Result := (KindOf(LHead) = nkIdent) and FoldSym(LHead, AMid, ASymOut) and
+        (FModels[AMid].Symbols[ASymOut].Kind = skRoutine) and
+        (FModels[AMid].Symbols[ASymOut].NextOverload = NIL_SYM) and
+        (FModels[AMid].Symbols[ASymOut].Flags * [sfBuiltin, sfOverload,
+          sfOverloadDirective, sfOverrideDirective, sfVarArgs] = []);
+    end;
+
   begin
-    if (LM.Symbols[ASym].NextOverload = NIL_SYM) and
-       not (sfOverload in LM.Symbols[ASym].Flags) then
+    if not InSet(ASym) then
     begin
       MarkUsed(ASym);
       Exit;
@@ -29449,34 +29813,137 @@ var
       LCur := LUp;
       LUp := LM.Tree.Nodes[LCur].Parent;
     end;
-    if (KindOf(LUp) <> nkCall) or (LM.Tree.Nodes[LUp].FirstChild <> LCur) then
+    // `inherited M`, `inherited M(1)`: the name stands for the designator.
+    if (KindOf(LUp) = nkInherited) and (LM.Tree.Nodes[LUp].FirstChild = LCur) and
+       (LM.Tree.Nodes[LCur].NextSibling = NIL_NODE) then
     begin
-      MarkSet(ASym);
-      Exit;
+      LCur := LUp;
+      LUp := LM.Tree.Nodes[LCur].Parent;
     end;
-    LArg := LM.Tree.Nodes[LCur].NextSibling;
-    while LArg <> NIL_NODE do
+    if (KindOf(LUp) = nkCall) and (LM.Tree.Nodes[LUp].FirstChild = LCur) then
     begin
-      if not TypedAt(LArg) and
-         not (LM.Tree.Nodes[LArg].Kind in [nkIntLit, nkRealLit, nkStrLit,
-           nkNilLit, nkCaretChar, nkSetCtor]) then
+      LArg := LM.Tree.Nodes[LCur].NextSibling;
+      while LArg <> NIL_NODE do
       begin
-        MarkSet(ASym);
-        Exit;
+        if not TypedAt(LArg) and
+           not (LM.Tree.Nodes[LArg].Kind in [nkIntLit, nkRealLit, nkStrLit,
+             nkNilLit, nkCaretChar, nkSetCtor]) then
+        begin
+          MarkSet(ASym);
+          Exit;
+        end;
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
       end;
-      LArg := LM.Tree.Nodes[LArg].NextSibling;
-    end;
-    if LM.CallTargetX.TryGetValue(LUp, LChosen) then
-    begin
-      if LChosen.UnitId = AId then
-        MarkUsed(LChosen.Sym)
+      if LM.CallTargetX.TryGetValue(LUp, LChosen) then
+      begin
+        // Chosen in another unit - an ancestor's there: none of this
+        // unit's is the one called.
+        if LChosen.UnitId = AId then
+          MarkUsed(LChosen.Sym);
+      end
+      else if LM.CallTarget.TryGetValue(LUp, LLocal) then
+        MarkUsed(LLocal)
       else
         MarkSet(ASym);
-    end
-    else if LM.CallTarget.TryGetValue(LUp, LLocal) then
-      MarkUsed(LLocal)
+      Exit;
+    end;
+    case KindOf(LUp) of
+      nkPropSpec:
+        AccessorUse(LUp);
+      // A statement of its own, a condition, a bound, a `with` target, a
+      // qualifier, an operand: no routine is a value there.
+      nkExprStmt, nkIfStmt, nkWhileStmt, nkRepeatStmt, nkCaseStmt, nkForStmt,
+      nkWithStmt, nkInlineIf, nkIndex, nkDeref, nkRaiseStmt:
+        NoArgUse;
+      nkMember:
+        if LM.Tree.Nodes[LUp].FirstChild = LCur then
+          NoArgUse
+        else
+          MarkSet(ASym);
+      nkBinaryOp:
+        // Two procedural values may be compared.
+        if LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux, '=') or
+           LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux, '<>') then
+          MarkSet(ASym)
+        else
+          NoArgUse;
+      nkUnaryOp:
+        // `@M` is the first routine declared of the name where it is
+        // found, whatever the address is assigned to (6.3.3).
+        if LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux, '@') then
+          MarkUsed(ChainHead(ASym))
+        else
+          NoArgUse;
+      nkAssign:
+        if LM.Tree.Nodes[LUp].FirstChild <> LCur then
+          ValueUse(XAt(LM.Tree.Nodes[LUp].FirstChild))
+        else
+          MarkSet(ASym);
+      nkInlineVar, nkInlineConst:
+        begin
+          // `var X := M`: a call (6.6.1); with a type written, that type's.
+          LKid := LM.Tree.Nodes[LUp].FirstChild;
+          while (LKid <> NIL_NODE) and
+                ((nfName in LM.Tree.Nodes[LKid].Flags) or
+                 (LM.Tree.Nodes[LKid].Kind = nkAttrGroup)) do
+            LKid := LM.Tree.Nodes[LKid].NextSibling;
+          if (LKid = LCur) and (LM.Tree.Nodes[LUp].Aux = 1) then
+            NoArgUse
+          else
+            MarkSet(ASym);
+        end;
+      nkCall:
+        begin
+          // An argument: its parameter's type.
+          LIdx := -1;
+          LArg := LM.Tree.Nodes[LUp].FirstChild;
+          while (LArg <> NIL_NODE) and (LArg <> LCur) do
+          begin
+            Inc(LIdx);
+            LArg := LM.Tree.Nodes[LArg].NextSibling;
+          end;
+          LPars := nil;
+          if (LArg = LCur) and CalleeOf(LUp, LCMid, LCSym) and
+             (FModels[LCMid] <> nil) and not FModels[LCMid].Demoted and
+             (FModels[LCMid].Symbols[LCSym].Kind = skRoutine) then
+            LPars := XParamSyms(LCMid, LCSym);
+          if (LIdx >= 0) and (LIdx <= High(LPars)) and
+             (FModels[LCMid].Symbols[LPars[LIdx]].TypeNode <> NIL_NODE) and
+             (GenericParamCount(LCMid, LCSym) = 0) then
+            ValueUse(SymDeclTypeX(LCMid, LPars[LIdx]))
+          else
+            MarkSet(ASym);
+        end;
     else
       MarkSet(ASym);
+    end;
+  end;
+
+  // A bare `inherited;` calls the ancestor's routine ASym of the method's
+  // own parameters: of an overloaded set, those of that many.
+  procedure InheritedUse(ASym: Integer);
+  var
+    LC, LGuard, LReq, LTot, LWant: Integer;
+    LVariadic: Boolean;
+  begin
+    if not InSet(ASym) or
+       not RoutineArity(AId, ASym, LReq, LWant, LVariadic) then
+    begin
+      MarkUsed(ASym);
+      Exit;
+    end;
+    MarkUsed(ASym);
+    LC := ChainHead(ASym);
+    LGuard := 0;
+    while (LC <> NIL_SYM) and (LGuard < 4096) do
+    begin
+      if (LM.Symbols[LC].Kind = skRoutine) and
+         (not RoutineArity(AId, LC, LReq, LTot, LVariadic) or
+          (LTot = LWant)) then
+        MarkUsed(LC);
+      LC := LM.Symbols[LC].NextOverload;
+      Inc(LGuard);
+    end;
   end;
 
   // The intrinsic the call ACall calls, lower case; '' for anything else.
@@ -39250,8 +39717,10 @@ begin
   LAnonIdx := nil;
   LIfaceNames := nil;
   LIfaceAll := nil;
+  LIfaceTypes := nil;
   LIfaceBuilt := False;
   LOverrides := nil;
+  LHasHelpers := False;
   LRowsState := 0;
   LOwnEnd := -1;
   LCutEnd := MaxInt;
@@ -39297,6 +39766,10 @@ begin
           begin
             LCand[LSym] := 2;
             Inc(LCandN);
+            if (LM.Symbols[LSym].Kind = skRoutine) and not LHasHelpers and
+               (KindOf(TypeDefNodeOf(AId, LM.Scopes[LScope].StructSym)) =
+                nkHelperType) then
+              LHasHelpers := True;
           end;
       end;
     end;
@@ -39333,7 +39806,7 @@ begin
           if (LSym >= 0) and (LSym < Length(LCand)) and
              (LCand[LSym] <> 0) then
             if LM.Symbols[LSym].Kind = skRoutine then
-              MarkSet(LSym)
+              RoutineUse(LPair.Key, LSym)
             else
               MarkUsed(LSym);
         end;
@@ -39344,7 +39817,7 @@ begin
            (LM.Tree.Nodes[LNode].FirstChild = NIL_NODE) and
            BareInheritedTarget(AId, LNode, LBMid, LBSym, LBCtx) and
            (LBMid = AId) then
-          MarkSet(LBSym);
+          InheritedUse(LBSym);
     if LCandN > 0 then
       WithholdUnbound;
     // A class operator is applied through its symbol, by no name.
@@ -39427,6 +39900,7 @@ begin
         LHave.Free;
     LIfaceNames.Free;
     LIfaceAll.Free;
+    LIfaceTypes.Free;
     LOverrides.Free;
   end;
   FlushHits;
@@ -42806,6 +43280,80 @@ begin
        [sfOverloadDirective, sfOverrideDirective] <> [] then
       Exit(True);
     LCand := FModels[AMid].Symbols[LCand].NextOverload;
+  end;
+end;
+
+{ The methods of the name the ancestors of method (AMid, ASym)'s type
+  declare, as far as its overload set reaches (6.3.3): a level joins while
+  the one below it says `overload` (or overrides). A method of ASym's own
+  parameters is left out - what ASym hides or overrides is no other
+  overload. Nothing for a routine of no structured type. }
+function TPasSemaProject.AncestorOverloadsX(AMid,
+  ASym: Integer): TArray<TPasExtRef>;
+var
+  LM: TPasSemaModel;
+  LLevel: TSemaXType;
+  LLevMid, LHead, LOwner, LNextMid, LNextSym, LNextCtx, LCand: Integer;
+  LName: string;
+  LRef: TPasExtRef;
+  LMine, LTheirs: TArray<Integer>;
+  LSame: Boolean;
+begin
+  Result := nil;
+  LM := Model(AMid);
+  LMine := XParamSyms(AMid, ASym);
+  if (LM.Symbols[ASym].Scope < 0) or
+     (LM.Scopes[LM.Symbols[ASym].Scope].Kind <> sckStruct) then
+    Exit;
+  LOwner := LM.Scopes[LM.Symbols[ASym].Scope].StructSym;
+  if LOwner = NIL_SYM then
+    Exit;
+  LName := LM.Symbols[ASym].NameLower;
+  LLevMid := AMid;
+  LLevel := XPlain(AMid, LOwner);
+  LHead := LM.FindLocal(LM.Symbols[ASym].Scope, LName);
+  for var LHop := 0 to 32 do
+  begin
+    if (LHead = NIL_SYM) or not ChainSaysOverload(LLevMid, LHead) then
+      Exit;
+    LLevel := AncestorOfX(LLevel);
+    if not XValid(LLevel) or
+       not FindMemberX(AMid, LLevel, LName, LNextMid, LNextSym,
+         LNextCtx, 0, True) or
+       not EnsureHydrated(LNextMid) then
+      Exit;
+    LM := Model(LNextMid);
+    if (LM.Symbols[LNextSym].Kind <> skRoutine) or
+       (LM.Symbols[LNextSym].Scope < 0) then
+      Exit;
+    LOwner := LM.Scopes[LM.Symbols[LNextSym].Scope].StructSym;
+    if LOwner = NIL_SYM then
+      Exit;
+    LLevMid := LNextMid;
+    LLevel := XPlain(LNextMid, LOwner);
+    LHead := LM.FindLocal(LM.Symbols[LNextSym].Scope, LName);
+    LCand := LHead;
+    while LCand <> NIL_SYM do
+    begin
+      LSame := False;
+      if LM.Symbols[LCand].Kind = skRoutine then
+      begin
+        LTheirs := XParamSyms(LLevMid, LCand);
+        LSame := Length(LTheirs) = Length(LMine);
+        for var LIdx := 0 to High(LTheirs) do
+          if LSame and not XSameType(
+               CanonTypeX(SymDeclTypeX(AMid, LMine[LIdx])),
+               CanonTypeX(SymDeclTypeX(LLevMid, LTheirs[LIdx]))) then
+            LSame := False;
+      end;
+      if (LM.Symbols[LCand].Kind = skRoutine) and not LSame then
+      begin
+        LRef.UnitId := LLevMid;
+        LRef.Sym := LCand;
+        Result := Result + [LRef];
+      end;
+      LCand := LM.Symbols[LCand].NextOverload;
+    end;
   end;
 end;
 
@@ -47343,6 +47891,9 @@ var
     LSeen: TArray<TPasExtRef>;   // past LSeenFix, capacity slack
     LSeenCount: Integer;
     LBestScore: Integer;
+    // The level of the set ConsiderChain reads - 0 the head's, one more for
+    // each helper's or ancestor's set joined - and the best candidate's.
+    LLevelNo, LBestLevel: Integer;
     LTypeQualified: Boolean;
     LTypeArgs: Integer;   // written type-argument count; -1 = no filter
     // The type-argument pass's candidates its constraints dropped / kept.
@@ -47394,6 +47945,21 @@ var
       LDup, LDecided: Boolean;
       LRef: TPasExtRef;
       LCM: TPasSemaModel;
+
+      // Does an argument convert in class 6 for both A and B, the two
+      // differing nowhere else? Two class 6 conversions of one code are
+      // apart too: an Integer to TR1 or to TR2, each through its Implicit.
+      function Class6Apart(const A, B: TSemaArgCodes): Boolean;
+      begin
+        Result := False;
+        for var LArgNo := 0 to A.Count - 1 do
+          if (A.Codes[LArgNo].Cls = 6) and (B.Codes[LArgNo].Cls = 6) then
+            Result := True
+          else if (A.Codes[LArgNo].Cls <> B.Codes[LArgNo].Cls) or
+                  (A.Codes[LArgNo].Sub <> B.Codes[LArgNo].Sub) then
+            Exit(False);
+      end;
+
     begin
       LCM := FModels[AMid];
       LCand := AHead;
@@ -47469,13 +48035,22 @@ var
           else if LBestScore >= 0 then
           begin
             LCmp := CompareArgCodes(LCandCodes, LBestCodes, LDecided);
-            if LCmp = 0 then
+            // Two candidates of different levels that differ by conversions
+            // of class 6 alone - from Variant, a record's Implicit: dcc keeps
+            // no order between the levels there and takes the nearer one's
+            // (6.3.5: `D.M(V)` over TB's M(Integer) and TA's M(Double) or
+            // M(string) is TB's, where one class is Double's or E2251).
+            if LDecided and (LLevelNo > LBestLevel) and
+               Class6Apart(LCandCodes, LBestCodes) then
+              LCmp := -1
+            else if LCmp = 0 then
               LCmp := Ord(LScore > LBestScore) - Ord(LScore < LBestScore);
           end;
           if LCmp > 0 then
           begin
             LBestCodes := LCandCodes;
             LBestScore := LScore;
+            LBestLevel := LLevelNo;
             ABestMid := AMid;
             ABestSym := LCand;
             ABestCtx := AFrame;
@@ -47559,6 +48134,7 @@ var
         LOwnScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
         if LOwnScope = NIL_SCOPE then
           Exit;
+        Inc(LLevelNo);
         LOwnSym := FModels[LCur.UnitId].FindLocalNoHelpers(LOwnScope,
           SemaKey(LHead.NameLower));
         while (LOwnSym <> NIL_SYM) and IsClassCtorDtorSym(LCur.UnitId, LOwnSym) do
@@ -47600,7 +48176,10 @@ var
           if not XValid(LAnc) then
             Exit;
           if LevelHelperHit(LOwnerX, LAnc, LKey, LAMid, LASym) then
+          begin
+            Inc(LLevelNo);
             ConsiderChain(LAMid, LASym, LAnc.Inst);
+          end;
           LLevel := LAnc;
           if not JoinOwnSet(LLevel) then
             Exit;
@@ -47657,6 +48236,8 @@ var
     LConvMemoOn := True;
     LDesigCore := NIL_NODE;
     LBestScore := -1;
+    LLevelNo := 0;
+    LBestLevel := 0;
     ABestMid := -1;
     ABestSym := NIL_SYM;
     ABestCtx := ACtx;
@@ -75085,11 +75666,12 @@ var
   // signature meets the target's; otherwise the one a call with no argument
   // takes. Undecided - the kinds every routine of the set carries. A routine
   // that is no set: its own.
-  function OverloadSetHints(ANode, AMid, ASym: Integer;
+  function OverloadSetHints(ANode: Integer; var AMid: Integer; ASym: Integer;
     out AMeant: Integer): TSemaSymbolFlags;
   var
     LT: TPasSemaModel;
-    LHead, LCur, LGuard, LTop, LUp, LPick, LPicks, LReq, LTot: Integer;
+    LHead, LCur, LGuard, LTop, LUp, LPick, LPicks, LReq, LTot, LOwner,
+      LUpMid, LUpSym, LUpCtx: Integer;
     LAddr, LVariadic: Boolean;
     LDst, LSrc: TPasProcSig;
   begin
@@ -75097,7 +75679,8 @@ var
     AMeant := ASym;
     Result := LT.Symbols[ASym].Flags * SemaHintFlags;
     if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
-       not (sfOverload in LT.Symbols[ASym].Flags) then
+       (LT.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+         sfOverrideDirective] = []) then
       Exit;
     LHead := NIL_SYM;
     if LT.Symbols[ASym].Scope <> NIL_SCOPE then
@@ -75158,6 +75741,22 @@ var
         LCur := LT.Symbols[LCur].NextOverload;
         Inc(LGuard);
       end;
+      // None in the scope the name is bound in: a method's set goes on in
+      // the ancestors while `overload` is said (6.3.3), and the name is
+      // the one of them a call with no argument takes.
+      if (LPicks = 0) and (LT.Symbols[ASym].Scope <> NIL_SCOPE) then
+      begin
+        LOwner := LT.Scopes[LT.Symbols[ASym].Scope].StructSym;
+        if (LOwner <> NIL_SYM) and
+           ParamlessOverloadX(AId, StructSymOfNode(LM, ANode),
+             XPlain(AMid, LOwner), LT.Symbols[ASym].NameLower, LUpMid, LUpSym,
+             LUpCtx) then
+        begin
+          AMid := LUpMid;
+          AMeant := LUpSym;
+          Exit(FModels[LUpMid].Symbols[LUpSym].Flags * SemaHintFlags);
+        end;
+      end;
     end;
     if LPicks = 1 then
     begin
@@ -75213,10 +75812,19 @@ var
     // call, or no choice, it is settled below.
     LSet := (LT.Symbols[ASym].Kind = skRoutine) and
       ((LT.Symbols[ASym].NextOverload <> NIL_SYM) or
-       (sfOverload in LT.Symbols[ASym].Flags));
+       (LT.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+         sfOverrideDirective] <> []));
     if LSet and CalleeName(ANode, LCall) then
     begin
-      LSet := False;
+      // `inherited M` with no argument list is no choice made: the name is
+      // bound to the set's first, and means the one a call with no argument
+      // takes (OverloadSetHints).
+      LSet := (LCall = NIL_NODE) and
+        not ((LM.Tree.Nodes[LM.Tree.Nodes[ANode].Parent].Parent <> NIL_NODE) and
+             (LM.Tree.Nodes[LM.Tree.Nodes[LM.Tree.Nodes[ANode].Parent].Parent].
+                Kind = nkCall) and
+             (LM.Tree.Nodes[LM.Tree.Nodes[LM.Tree.Nodes[ANode].Parent].Parent].
+                FirstChild = LM.Tree.Nodes[ANode].Parent));
       if LCall <> NIL_NODE then
       begin
         LLocal := NIL_SYM;
@@ -75371,12 +75979,15 @@ var
   // types are the enclosing method heading's - ASym on return; where the
   // heading does not say (no list of its own, a type not read), the kinds
   // every candidate of that count carries.
-  function InheritedOverload(ANode: Integer; AMid: Integer;
+  function InheritedOverload(ANode: Integer; var AMid: Integer;
     var ASym: Integer): TSemaSymbolFlags;
   var
     LT: TPasSemaModel;
     LCur, LRoutine, LKid, LParam, LName, LType, LHead, LCand, LGuard,
-      LIdx, LPick, LPicks: Integer;
+      LIdx, LPick, LPicks, LLevMid, LPickMid, LOwner, LNextMid, LNextSym,
+      LNextCtx: Integer;
+    LLevel: TSemaXType;
+    LKey: TSemaKey;
     LMine, LTheirs: TArray<TSemaXType>;
     LSyms: TArray<Integer>;
     LSame, LRead: Boolean;
@@ -75385,7 +75996,8 @@ var
     LT := FModels[AMid];
     Result := LT.Symbols[ASym].Flags * SemaHintFlags;
     if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
-       not (sfOverload in LT.Symbols[ASym].Flags) then
+       (LT.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+         sfOverrideDirective] = []) then
       Exit;
     // The method: the outermost routine with a body around ANode.
     LRoutine := NIL_NODE;
@@ -75447,48 +76059,89 @@ var
     if LHead = NIL_SYM then
       LHead := ASym;
     LPick := NIL_SYM;
+    LPickMid := AMid;
     LPicks := 0;
     Result := SemaHintFlags;
-    LCand := LHead;
-    LGuard := 0;
-    while (LCand <> NIL_SYM) and (LGuard < 4096) do
+    // Level by level (6.3.3): the nearest ancestor's set, and the next one
+    // where that set has no method of the heading's parameters and lets the
+    // walk go on - `overload`, or an `override` of another overload (TC.M(S)
+    // override over TB's lone M(X) override calls TA's M(S)).
+    LLevMid := AMid;
+    LKey := SemaKey(LT.Symbols[ASym].NameLower);
+    LLevel := XNil;
+    if LT.Symbols[ASym].Scope <> NIL_SCOPE then
     begin
-      Inc(LGuard);
-      if LT.Symbols[LCand].Kind = skRoutine then
+      LOwner := LT.Scopes[LT.Symbols[ASym].Scope].StructSym;
+      if LOwner <> NIL_SYM then
+        LLevel := XPlain(AMid, LOwner);
+    end;
+    for var LHop := 0 to 32 do
+    begin
+      LT := FModels[LLevMid];
+      LCand := LHead;
+      LGuard := 0;
+      while (LCand <> NIL_SYM) and (LGuard < 4096) do
       begin
-        LSyms := XParamSyms(AMid, LCand);
-        if not LRead then
-          // The heading says nothing: the candidates of ASym's own count.
-          LSame := Length(LSyms) = Length(XParamSyms(AMid, ASym))
-        else
-          LSame := Length(LSyms) = Length(LMine);
-        if LSame then
+        Inc(LGuard);
+        if LT.Symbols[LCand].Kind = skRoutine then
         begin
-          Result := Result * LT.Symbols[LCand].Flags;
-          if LRead then
+          LSyms := XParamSyms(LLevMid, LCand);
+          if not LRead then
+            // The heading says nothing: the candidates of ASym's own count.
+            LSame := Length(LSyms) = Length(XParamSyms(AMid, ASym))
+          else
+            LSame := Length(LSyms) = Length(LMine);
+          if LSame then
           begin
-            SetLength(LTheirs, Length(LSyms));
-            for LIdx := 0 to High(LSyms) do
+            Result := Result * LT.Symbols[LCand].Flags;
+            if LRead then
             begin
-              LTheirs[LIdx] := CanonTypeX(SymDeclTypeX(AMid, LSyms[LIdx]));
-              if not XValid(LTheirs[LIdx]) or
-                 not XSameType(LTheirs[LIdx], LMine[LIdx]) then
-                LSame := False;
-            end;
-            if LSame then
-            begin
-              LPick := LCand;
-              Inc(LPicks);
+              SetLength(LTheirs, Length(LSyms));
+              for LIdx := 0 to High(LSyms) do
+              begin
+                LTheirs[LIdx] := CanonTypeX(SymDeclTypeX(LLevMid,
+                  LSyms[LIdx]));
+                if not XValid(LTheirs[LIdx]) or
+                   not XSameType(LTheirs[LIdx], LMine[LIdx]) then
+                  LSame := False;
+              end;
+              if LSame then
+              begin
+                LPick := LCand;
+                LPickMid := LLevMid;
+                Inc(LPicks);
+              end;
             end;
           end;
         end;
+        LCand := LT.Symbols[LCand].NextOverload;
       end;
-      LCand := LT.Symbols[LCand].NextOverload;
+      if not LRead or (LPicks > 0) or not XValid(LLevel) or
+         FModels[LLevMid].Demoted or not ChainSaysOverload(LLevMid, LHead) then
+        Break;
+      LLevel := AncestorOfX(LLevel);
+      if not XValid(LLevel) or
+         not FindMemberX(AId, LLevel, LKey, LNextMid, LNextSym, LNextCtx) or
+         (FModels[LNextMid].Symbols[LNextSym].Kind <> skRoutine) or
+         (FModels[LNextMid].Symbols[LNextSym].Scope = NIL_SCOPE) then
+        Break;
+      LOwner := FModels[LNextMid].Scopes[FModels[LNextMid].Symbols[LNextSym].
+        Scope].StructSym;
+      if LOwner = NIL_SYM then
+        Break;
+      LLevMid := LNextMid;
+      LLevel := XPlain(LNextMid, LOwner);
+      LHead := FModels[LNextMid].FindLocalNoHelpers(
+        FModels[LNextMid].Symbols[LNextSym].Scope, LKey);
+      if LHead = NIL_SYM then
+        LHead := LNextSym;
     end;
+    LT := FModels[AMid];
     if LPicks = 1 then
     begin
+      AMid := LPickMid;
       ASym := LPick;
-      Result := LT.Symbols[LPick].Flags * SemaHintFlags;
+      Result := FModels[LPickMid].Symbols[LPick].Flags * SemaHintFlags;
     end
     else if Result = SemaHintFlags then
       // No candidate of the count at all: what the answer itself carries.
@@ -76735,10 +77388,11 @@ var
 
   // Of the overloads of AMid.ASym the one a call with no argument takes;
   // NIL_SYM when it is not one alone.
-  function NoArgOverload(AMid, ASym: Integer): Integer;
+  function NoArgOverload(var AMid: Integer; ASym: Integer;
+    const AOn: TSemaXType; AAt: Integer): Integer;
   var
     LT: TPasSemaModel;
-    LHead, LCur, LGuard, LReq, LTot, LPicks: Integer;
+    LHead, LCur, LGuard, LReq, LTot, LPicks, LUpMid, LUpSym, LUpCtx: Integer;
     LVariadic: Boolean;
   begin
     LT := FModels[AMid];
@@ -76746,7 +77400,8 @@ var
     if LT.Symbols[ASym].Kind <> skRoutine then
       Exit(NIL_SYM);
     if (LT.Symbols[ASym].NextOverload = NIL_SYM) and
-       not (sfOverload in LT.Symbols[ASym].Flags) then
+       (LT.Symbols[ASym].Flags * [sfOverload, sfOverloadDirective,
+         sfOverrideDirective] = []) then
       Exit;
     LHead := NIL_SYM;
     if LT.Symbols[ASym].Scope <> NIL_SCOPE then
@@ -76769,8 +77424,19 @@ var
       LCur := LT.Symbols[LCur].NextOverload;
       Inc(LGuard);
     end;
-    if LPicks <> 1 then
-      Result := NIL_SYM;
+    if LPicks = 1 then
+      Exit;
+    Result := NIL_SYM;
+    // None in the scope the name is found in: the set goes on in the
+    // ancestors while `overload` is said (6.3.3) - a derived enumerator's
+    // `MoveNext(X: Integer); overload;` leaves the loop the ancestor's.
+    if (LPicks = 0) and XValid(AOn) and
+       ParamlessOverloadX(AId, StructSymOfNode(LM, AAt), AOn,
+         LT.Symbols[ASym].NameLower, LUpMid, LUpSym, LUpCtx) then
+    begin
+      AMid := LUpMid;
+      Result := LUpSym;
+    end;
   end;
 
   // `for X in Coll do`: the collection's `GetEnumerator`, the enumerator's
@@ -76819,7 +77485,7 @@ var
     LTok := LM.Tree.Nodes[LColl].LastToken + 1;
     if not FindMemberX(AId, LX, 'getenumerator', LMid, LSym, LCtx) then
       Exit;
-    LSym := NoArgOverload(LMid, LSym);
+    LSym := NoArgOverload(LMid, LSym, LX, LColl);
     if LSym = NIL_SYM then
     begin
       LAny := True;   // not settled: asked again
@@ -76835,7 +77501,7 @@ var
       Exit;
     if FindMemberX(AId, LEnum, 'movenext', LMid, LSym, LCtx) then
     begin
-      LSym := NoArgOverload(LMid, LSym);
+      LSym := NoArgOverload(LMid, LSym, LEnum, LColl);
       if LSym <> NIL_SYM then
       begin
         Seen(LMid, LSym);

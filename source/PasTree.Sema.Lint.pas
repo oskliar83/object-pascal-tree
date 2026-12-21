@@ -5443,9 +5443,11 @@ begin
   end;
 end;
 
-// Is another overload of routine (AMid, ASym) - in its scope, by name -
-// not a row itself: used, or reached another way (a virtual one)? Asked
-// once the rows are known (FUnused).
+// Is another overload of routine (AMid, ASym) - in its scope, by name, and
+// for a method in the ancestors' sets its own joins (6.3.3: `D.M(1)` over
+// TB.M(string) overload and TA.M(Integer) chooses among both) - not a row
+// itself: used, or reached another way (a virtual one)? Asked once the rows
+// are known (FUnused).
 function TUnusedLint.UsedOverload(AMid, ASym: Integer): Boolean;
 var
   LM: TPasSemaModel;
@@ -5461,6 +5463,9 @@ begin
       Exit(True);
     LS := LM.Symbols[LS].NextOverload;
   end;
+  for var LRef in FProj.AncestorOverloadsX(AMid, ASym) do
+    if not FUnused.ContainsKey(K(LRef.UnitId, LRef.Sym)) then
+      Exit(True);
 end;
 
 // The doubts of the rows left: the name written in a branch not compiled
@@ -6398,6 +6403,9 @@ begin
         FOnly.AddOrSetValue(K(LT.UnitId, LS), True);
       LS := LM.Symbols[LS].NextOverload;
     end;
+    // And the ancestors' its set joins (6.3.3).
+    for var LRef in FProj.AncestorOverloadsX(LT.UnitId, LT.Sym) do
+      FOnly.AddOrSetValue(K(LRef.UnitId, LRef.Sym), True);
   end;
 end;
 
@@ -7019,6 +7027,14 @@ begin
             end;
             LOv := LM.Symbols[LOv].NextOverload;
           end;
+          // The ancestors' overloads its set joins (6.3.3) are beside it
+          // too: `D.M(1, 2)` chooses among both levels.
+          if (LOv = NIL_SYM) and
+             (Length(FProj.AncestorOverloadsX(AMid, LRSym)) > 0) then
+            LRes.Doubts := LRes.Doubts + [Format('%s is overloaded - '
+              + 'without the parameter its signature may clash with '
+              + 'another overload''s, or a call bind to another one',
+              [LM.Symbols[LRSym].Name])];
         end;
       end
       else if LS.Kind = skParam then
