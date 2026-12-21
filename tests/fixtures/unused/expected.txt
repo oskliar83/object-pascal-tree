@@ -418,3 +418,6 @@ S150	S150A.pas	9	IStore.Load	row	row
 S150	S150A.pas	13	TStore.GetMoreStuff	row	row	implements IStore.GetMoreStuff, a row
 S150	S150A.pas	14	TStore.SetMoreStuff	row	row	implements IStore.SetMoreStuff, a row
 S150	S150A.pas	16	TStore.LoadIt	row	row	implements IStore.Load through the clause IStore.Load = LoadIt, a row
+# S151 an overload beside an ancestor's used one: the two levels are one set (6.3.3); a plain method hides instead
+S151	S151A.pas	9	TDerived.M	row	row?	D.M(1) chooses among TDerived.M and TBase.M: the ancestor's overload in use is the doubt
+S151	S151A.pas	10	TDerived.P	row	row	no `overload`: it hides TBase.P, no set to rebind in

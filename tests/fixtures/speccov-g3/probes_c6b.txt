@@ -1572,3 +1572,96 @@ end.
 == c633_hidden_level_call.dpr(44) E2010 Incompatible types: 'string' and 'Integer'
 == c633_hidden_level_call.dpr(47) E2034 Too many actual parameters
 == c633_hidden_level_call.dpr(49) E2010 Incompatible types: 'string' and 'Integer'
+### c635_overload_level_variant -H- rtl
+@@ c635_overload_level_variant.dpr
+program c635_overload_level_variant;
+type
+  T3 = class
+    function M(X: Integer): Integer; overload;
+  end;
+  T3B = class(T3)
+    function M(const S: string): string; overload;
+  end;
+  T5 = class
+    function M(const S: string): string; overload;
+  end;
+  T5B = class(T5)
+    function M(X: Integer): Integer; overload;
+  end;
+  T6 = class
+    function M(X: Integer): Integer; overload;
+  end;
+  T6B = class(T6)
+    function M(D: Double): string; overload;
+  end;
+  T1 = class
+    function M(D: Double): string; overload;
+  end;
+  T1B = class(T1)
+    function M(X: Integer): Integer; overload;
+  end;
+  T2 = class
+    function M(D: Double): string; overload;
+    function M(X: Integer): Integer; overload;
+  end;
+  T8 = class
+    function M(const S: string): string; overload;
+  end;
+  T8H = class helper for T8
+    function M(X: Integer): Integer; overload;
+  end;
+  TR1 = record
+    class operator Implicit(X: Integer): TR1;
+  end;
+  TR2 = record
+    class operator Implicit(X: Integer): TR2;
+  end;
+  T9 = class
+    function M(const R: TR1): string; overload;
+  end;
+  T9B = class(T9)
+    function M(const R: TR2): Integer; overload;
+  end;
+function T3.M(X: Integer): Integer; begin Result := 0; end;
+function T3B.M(const S: string): string; begin Result := ''; end;
+function T5.M(const S: string): string; begin Result := ''; end;
+function T5B.M(X: Integer): Integer; begin Result := 0; end;
+function T6.M(X: Integer): Integer; begin Result := 0; end;
+function T6B.M(D: Double): string; begin Result := ''; end;
+function T1.M(D: Double): string; begin Result := ''; end;
+function T1B.M(X: Integer): Integer; begin Result := 0; end;
+function T2.M(D: Double): string; begin Result := ''; end;
+function T2.M(X: Integer): Integer; begin Result := 0; end;
+function T8.M(const S: string): string; begin Result := ''; end;
+function T8H.M(X: Integer): Integer; begin Result := 0; end;
+class operator TR1.Implicit(X: Integer): TR1; begin end;
+class operator TR2.Implicit(X: Integer): TR2; begin end;
+function T9.M(const R: TR1): string; begin Result := ''; end;
+function T9B.M(const R: TR2): Integer; begin Result := 0; end;
+var
+  O3: T3B; O5: T5B; O6: T6B; O1: T1B; O2: T2; O8: T8; O9: T9B; V: Variant;
+  I: Integer; S: string;
+begin
+  O3 := nil; O5 := nil; O6 := nil; O1 := nil; O2 := nil; O8 := nil; O9 := nil;
+  S := O3.M(V);
+  I := O3.M(V);
+  I := O5.M(V);
+  S := O5.M(V);
+  S := O6.M(V);
+  I := O6.M(V);
+  I := O1.M(V);
+  S := O1.M(V);
+  S := O2.M(V);
+  I := O8.M(V);
+  S := O8.M(V);
+  I := O9.M(1);
+  S := O9.M(1);
+  I := O6.M(1);
+  if (I = 0) and (S = '') then;
+end.
+== c635_overload_level_variant.dpr(71) E2010 Incompatible types: 'Integer' and 'string'
+== c635_overload_level_variant.dpr(73) E2010 Incompatible types: 'string' and 'Integer'
+== c635_overload_level_variant.dpr(75) E2010 Incompatible types: 'Integer' and 'string'
+== c635_overload_level_variant.dpr(77) E2010 Incompatible types: 'string' and 'Integer'
+== c635_overload_level_variant.dpr(80) E2010 Incompatible types: 'string' and 'Integer'
+== c635_overload_level_variant.dpr(82) E2010 Incompatible types: 'string' and 'Integer'

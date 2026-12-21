@@ -4211,3 +4211,289 @@ end.
 == h11b.pas(16) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
 == h11.dpr(6) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
 == h11.dpr(7) W1000 Symbol '&op_Implicit' is deprecated: 'homogenize'
+### ov1_noarg_forin
+@@ ov1_noarg_forin.dpr
+program ov1_noarg_forin;
+uses ov1_noarg_forinu;
+type
+  TPI = procedure(X: Integer) of object;
+  TEn = class
+    function MoveNext: Boolean;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  // 1: the chosen overload in a joined ancestor's set
+  TA1 = class
+    procedure M(X: Integer); overload; deprecated;
+  end;
+  TB1 = class(TA1)
+    procedure M(const S: string); overload;
+  end;
+  // 2: the derived one marked, the ancestor's chosen
+  TA2 = class
+    procedure M(X: Integer); overload;
+  end;
+  TB2 = class(TA2)
+    procedure M(const S: string); overload; deprecated;
+  end;
+  // 3: a helper's set
+  TC3 = class
+    procedure M(X: Integer); overload;
+    procedure N(X: Integer); overload; deprecated;
+  end;
+  TH3 = class helper for TC3
+    procedure M(const S: string); overload; deprecated;
+    procedure N(const S: string); overload;
+  end;
+  // 5: a level without overload ends the walk
+  TA5 = class
+    procedure M(D: Double); overload; deprecated;
+  end;
+  TB5 = class(TA5)
+    procedure M(X: Integer);
+  end;
+  TC5 = class(TB5)
+    procedure M(const S: string); overload;
+  end;
+  // 6: the bare name
+  TA6 = class
+    function F: Integer; overload; deprecated;
+    procedure P; overload; platform;
+  end;
+  TB6 = class(TA6)
+    function F(X: Integer): Integer; overload;
+    procedure P(X: Integer); overload;
+  end;
+  // 7: a procedural value
+  TB7 = class
+    procedure M(X: Integer); overload; deprecated;
+    procedure M(const S: string); overload;
+  end;
+  // 8: a bare inherited
+  TA8 = class
+    procedure M(X: Integer); overload; virtual; deprecated;
+    procedure M(const S: string); overload; virtual;
+  end;
+  TB8 = class(TA8)
+    procedure M(X: Integer); override;
+  end;
+  TC8 = class(TB8)
+    procedure M(X: Integer); override;
+    procedure M(const S: string); override;
+  end;
+  // 9: a lone override, the ancestor's other overload
+  TA9 = class
+    procedure M(X: Integer); overload; virtual;
+    procedure M(const S: string); overload; virtual; deprecated;
+  end;
+  TB9 = class(TA9)
+    procedure M(X: Integer); override;
+  end;
+  // 10: for-in
+  TA10 = class
+    function GetEnumerator: TEn; overload; deprecated;
+  end;
+  TB10 = class(TA10)
+    function GetEnumerator(X: Integer): TEn; overload;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+procedure TA1.M(X: Integer); begin end;
+procedure TB1.M(const S: string); begin end;
+procedure TA2.M(X: Integer); begin end;
+procedure TB2.M(const S: string); begin end;
+procedure TC3.M(X: Integer); begin end;
+procedure TC3.N(X: Integer); begin end;
+procedure TH3.M(const S: string); begin end;
+procedure TH3.N(const S: string); begin end;
+procedure TA5.M(D: Double); begin end;
+procedure TB5.M(X: Integer); begin end;
+procedure TC5.M(const S: string); begin end;
+function TA6.F: Integer; begin Result := 0; end;
+procedure TA6.P; begin end;
+function TB6.F(X: Integer): Integer; begin Result := 0; end;
+procedure TB6.P(X: Integer); begin end;
+procedure TB7.M(X: Integer); begin end;
+procedure TB7.M(const S: string); begin end;
+procedure TA8.M(X: Integer); begin end;
+procedure TA8.M(const S: string); begin end;
+procedure TB8.M(X: Integer); begin inherited; end;
+procedure TC8.M(X: Integer); begin inherited; end;
+procedure TC8.M(const S: string); begin inherited; end;
+procedure TA9.M(X: Integer); begin end;
+procedure TA9.M(const S: string); begin end;
+procedure TB9.M(X: Integer); begin end;
+function TA10.GetEnumerator: TEn; begin Result := nil; end;
+function TB10.GetEnumerator(X: Integer): TEn; begin Result := nil; end;
+procedure F(X: Integer); overload; begin end;
+procedure G(X: Integer); overload; deprecated; begin end;
+procedure K(X: Integer); overload; begin end;
+var
+  O1: TB1; O2: TB2; O3: TC3; O5: TC5; O6: TB6; O7: TB7; O9: TB9; O10: TB10;
+  PI: TPI; X: Integer;
+begin
+  O1 := nil; O2 := nil; O3 := nil; O5 := nil; O6 := nil; O7 := nil; O9 := nil;
+  O10 := nil;
+  O1.M(1);
+  O1.M('s');
+  O2.M(1);
+  O2.M('s');
+  O3.M(1);
+  O3.M('s');
+  O3.N(1);
+  O3.N('s');
+  F(1.5);
+  F(1);
+  G(1.5);
+  G(1);
+  O5.M(1);
+  X := O6.F;
+  O6.P;
+  PI := O7.M;
+  PI(X);
+  O9.M('s');
+  O9.M(1);
+  for X in O10 do;
+end.
+@@ ov1_noarg_forinu.pas
+unit ov1_noarg_forinu;
+interface
+procedure F(D: Double); overload; deprecated;
+procedure G(D: Double); overload;
+procedure K(D: Double); deprecated;
+implementation
+procedure F(D: Double); begin end;
+procedure G(D: Double); begin end;
+procedure K(D: Double); begin end;
+end.
+== ov1_noarg_forin.dpr(105) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(122) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(125) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(127) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(128) W1000 Symbol 'N' is deprecated
+== ov1_noarg_forin.dpr(130) W1000 Symbol 'F' is deprecated
+== ov1_noarg_forin.dpr(133) W1000 Symbol 'G' is deprecated
+== ov1_noarg_forin.dpr(135) W1000 Symbol 'F' is deprecated
+== ov1_noarg_forin.dpr(136) W1002 Symbol 'P' is specific to a platform
+== ov1_noarg_forin.dpr(137) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(139) W1000 Symbol 'M' is deprecated
+== ov1_noarg_forin.dpr(141) W1000 Symbol 'GetEnumerator' is deprecated
+### ov2_inherited_levels
+@@ ov2_inherited_levels.dpr
+program ov2_inherited_levels;
+uses ov2_inherited_levelsu;
+type
+  TEn = class
+    function MoveNext: Boolean; overload;
+    function GetCurrent: Integer;
+    property Current: Integer read GetCurrent;
+  end;
+  TEn2 = class(TEn)
+    function MoveNext(X: Integer): Boolean; overload; deprecated;
+  end;
+  // 1: an argument the passes do not type, the derived set marked
+  TA1 = class
+    procedure M(const A: array of Char); overload;
+  end;
+  TB1 = class(TA1)
+    procedure M(X: Integer); overload; deprecated;
+  end;
+  TB1b = class(TA1)
+    procedure M(X: Integer); overload; deprecated;
+    procedure M(D: Double); overload; deprecated;
+  end;
+  // 2: a bare inherited past a level that overrides another overload
+  TA2 = class
+    procedure M(X: Integer); overload; virtual;
+    procedure M(const S: string); overload; virtual; deprecated;
+  end;
+  TB2 = class(TA2)
+    procedure M(X: Integer); override;
+  end;
+  TC2 = class(TB2)
+    procedure M(const S: string); override;
+  end;
+  // 3: the bare name inside a method
+  TA3 = class
+    procedure P; overload; deprecated;
+    function Q: Integer; overload; deprecated;
+  end;
+  TB3 = class(TA3)
+    procedure P(X: Integer); overload;
+    function Q(X: Integer): Integer; overload;
+    procedure Go;
+  end;
+  // 4: for-in, the enumerator's MoveNext
+  TA4 = class
+    function GetEnumerator: TEn2;
+  end;
+  // 5: inherited M with arguments, inherited M bare
+  TA5 = class
+    procedure M(X: Integer); overload; virtual; deprecated;
+    procedure M; overload; virtual; platform;
+    procedure M(const S: string); overload; virtual;
+  end;
+  TB5 = class(TA5)
+    procedure M(const S: string); override;
+  end;
+function TEn.MoveNext: Boolean; begin Result := False; end;
+function TEn.GetCurrent: Integer; begin Result := 0; end;
+function TEn2.MoveNext(X: Integer): Boolean; begin Result := False; end;
+procedure TA1.M(const A: array of Char); begin end;
+procedure TB1.M(X: Integer); begin end;
+procedure TB1b.M(X: Integer); begin end;
+procedure TB1b.M(D: Double); begin end;
+procedure TA2.M(X: Integer); begin end;
+procedure TA2.M(const S: string); begin end;
+procedure TB2.M(X: Integer); begin end;
+procedure TC2.M(const S: string); begin inherited; end;
+procedure TA3.P; begin end;
+function TA3.Q: Integer; begin Result := 0; end;
+procedure TB3.P(X: Integer); begin end;
+function TB3.Q(X: Integer): Integer; begin Result := 0; end;
+procedure TB3.Go;
+var X: Integer;
+begin
+  P;
+  X := Q;
+  if X = 0 then;
+end;
+function TA4.GetEnumerator: TEn2; begin Result := nil; end;
+procedure TA5.M(X: Integer); begin end;
+procedure TA5.M; begin end;
+procedure TA5.M(const S: string); begin end;
+procedure TB5.M(const S: string);
+begin
+  inherited M(1);
+  inherited M;
+  inherited M('a');
+end;
+procedure F(X: Integer); overload; begin end;
+function V(X: Integer): Integer; overload; begin Result := 0; end;
+var
+  O1: TB1; O1b: TB1b; O4: TA4; X: Integer;
+  Buf: array[0..3] of Char;
+begin
+  O1 := nil; O1b := nil; O4 := nil;
+  O1.M(Buf);
+  O1b.M(Buf);
+  F;
+  X := V;
+  for X in O4 do;
+end.
+@@ ov2_inherited_levelsu.pas
+unit ov2_inherited_levelsu;
+interface
+procedure F; overload; deprecated;
+function V: Integer; overload; deprecated;
+implementation
+procedure F; begin end;
+function V: Integer; begin Result := 0; end;
+end.
+== ov2_inherited_levels.dpr(67) W1000 Symbol 'M' is deprecated
+== ov2_inherited_levels.dpr(75) W1000 Symbol 'P' is deprecated
+== ov2_inherited_levels.dpr(76) W1000 Symbol 'Q' is deprecated
+== ov2_inherited_levels.dpr(85) W1000 Symbol 'M' is deprecated
+== ov2_inherited_levels.dpr(86) W1002 Symbol 'M' is specific to a platform
+== ov2_inherited_levels.dpr(98) W1000 Symbol 'F' is deprecated
+== ov2_inherited_levels.dpr(99) W1000 Symbol 'V' is deprecated

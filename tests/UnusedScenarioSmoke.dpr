@@ -102,7 +102,7 @@ end;
 const
   // Remove All over the corpus (see the header): the rows it removes and
   // the asked rows it refuses.
-  cRemoveTaken = 100;
+  cRemoveTaken = 101;
   cRemoveRefused = 1;   // S103's row in an $I include file
   cHow: array[TPasUnusedHow] of string = ('unused', 'only-by-unused',
     'only-written');

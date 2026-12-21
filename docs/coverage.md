@@ -1380,7 +1380,16 @@ dcc reports and PasTree does not, unless it says otherwise:
   written where the analysis bound nothing is not reported. The order of a
   generic method's constraints in the message is probed for `class` /
   `record`, `constructor` and one type; a constraint that is itself a
-  generic instance is printed as written.
+  generic instance is printed as written. The methods of an overloaded
+  set are judged one by one, by the method each use takes (11.2.2); where
+  the position does not tell one - an untyped argument, a target type not
+  read - the whole set counts as used. Not reported, where dcc does: the
+  overloads left by a method resolution clause (`procedure I.M = Impl`
+  uses every `Impl`), and a set whose only uses are the three positions
+  dcc counts for none - `Addr(T.M)`, the name assigned to a `reference
+  to` variable, the name passed to an overloaded routine - or a
+  record-typed target (`Q := R.Z`), an intrinsic's argument
+  (`Writeln(F)`), the function's own result name (`H := 1`).
 
 ## 12-inheritance-polymorphism.md
 

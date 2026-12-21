@@ -12134,3 +12134,675 @@ end.
 == fx3_low_of_designator.dpr(11) H2164 Variable 'R' is declared but never used in 'Q2'
 == fx3_low_of_designator.dpr(16) H2164 Variable 'B' is declared but never used in 'Q3'
 == fx3_low_of_designator.dpr(21) H2164 Variable 'A' is declared but never used in 'Q4'
+### ov1_private_sets
+@@ ov1_private_sets.dpr
+program ov1_private_sets;
+type
+  TPI = procedure(X: Integer) of object;
+  TPS = procedure(const S: string) of object;
+  TPD = procedure(D: Double) of object;
+  // 1: a call chooses the ancestor's private overload
+  TA1 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double; E: Double); overload;
+  end;
+  TB1 = class(TA1)
+  private
+    procedure M(const S: string); overload;
+    procedure M(const S, T: string); overload;
+  end;
+  // 2: a method pointer picks the ancestor's
+  TA2 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double); overload;
+  end;
+  TB2 = class(TA2)
+  private
+    procedure M(const S: string); overload;
+  end;
+  // 3: an untyped argument: the whole set
+  TA3 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double; E: Double); overload;
+  end;
+  TB3 = class(TA3)
+  private
+    procedure M(const S: string); overload;
+  end;
+  // 4: a lone override, the ancestor's overloads
+  TA4 = class
+  private
+    procedure M(X: Integer); overload; virtual;
+    procedure M(const S: string); overload; virtual;
+    procedure M(D: Double; E: Double); overload;
+  end;
+  TB4 = class(TA4)
+  private
+    procedure M(X: Integer); override;
+  end;
+  // 5: a level without overload ends the walk
+  TA5 = class
+  private
+    procedure M(D: Double); overload;
+  end;
+  TB5 = class(TA5)
+  private
+    procedure M(X: Integer);
+  end;
+  TC5 = class(TB5)
+  private
+    procedure M(const S: string); overload;
+  end;
+  // 6: bare name, no arguments: the ancestor's parameterless
+  TA6 = class
+  private
+    procedure M; overload;
+    procedure M(D: Double); overload;
+  end;
+  TB6 = class(TA6)
+  private
+    procedure M(const S: string); overload;
+  end;
+procedure TA1.M(X: Integer); begin end;
+procedure TA1.M(D: Double; E: Double); begin end;
+procedure TB1.M(const S: string); begin end;
+procedure TB1.M(const S, T: string); begin end;
+procedure TA2.M(X: Integer); begin end;
+procedure TA2.M(D: Double); begin end;
+procedure TB2.M(const S: string); begin end;
+procedure TA3.M(X: Integer); begin end;
+procedure TA3.M(D: Double; E: Double); begin end;
+procedure TB3.M(const S: string); begin end;
+procedure TA4.M(X: Integer); begin end;
+procedure TA4.M(const S: string); begin end;
+procedure TA4.M(D: Double; E: Double); begin end;
+procedure TB4.M(X: Integer); begin end;
+procedure TA5.M(D: Double); begin end;
+procedure TB5.M(X: Integer); begin end;
+procedure TC5.M(const S: string); begin end;
+procedure TA6.M; begin end;
+procedure TA6.M(D: Double); begin end;
+procedure TB6.M(const S: string); begin end;
+var
+  O1: TB1; O2: TB2; O3: TB3; O4: TB4; O5: TC5; O6: TB6;
+  PS: TPS; V: Variant;
+begin
+  O1 := nil; O2 := nil; O3 := nil; O4 := nil; O5 := nil; O6 := nil;
+  O1.M(1);
+  PS := O2.M;
+  PS('a');
+  O3.M(V);
+  O4.M('s');
+  O5.M(1);
+  O6.M;
+end.
+== ov1_private_sets.dpr(10) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(14) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(15) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(20) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(21) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(30) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(31) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(40) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(42) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(51) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(59) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(65) H2219 Private symbol 'M' declared but never used
+== ov1_private_sets.dpr(69) H2219 Private symbol 'M' declared but never used
+### ov2_ancestor_sets
+@@ ov2_ancestor_sets.dpr
+program ov2_ancestor_sets;
+type
+  TA1 = class
+  private
+    procedure M(X: Integer);
+  end;
+  TB1 = class(TA1)
+  private
+    procedure M(const S: string);
+  end;
+  TA2 = class
+  private
+    procedure M(X: Integer); overload;
+  end;
+  TB2 = class(TA2)
+  private
+    procedure M(const S: string);
+  end;
+  TA3 = class
+  private
+    procedure M(X: Integer);
+  end;
+  TB3 = class(TA3)
+  private
+    procedure M(const S: string); overload;
+  end;
+  TA4 = class
+  private
+    procedure M(X: Integer); overload;
+  end;
+  TB4 = class(TA4)
+  private
+    procedure M(const S: string); overload;
+  end;
+  TA5 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double); overload;
+    procedure M(D, E: Double); overload; virtual;
+  end;
+  TB5 = class(TA5)
+  private
+    procedure M(const S: string);
+  end;
+  TA6 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double); overload;
+  end;
+  TB6 = class(TA6)
+  public
+    FM: Integer;
+    property M: Integer read FM;
+  end;
+  TA7 = class
+  private
+    procedure M(X: Integer); overload; virtual;
+    procedure M(D: Double); overload; virtual;
+  end;
+  TB7 = class(TA7)
+  private
+    procedure M(X: Integer); override;
+  end;
+procedure TA1.M(X: Integer); begin end;
+procedure TB1.M(const S: string); begin end;
+procedure TA2.M(X: Integer); begin end;
+procedure TB2.M(const S: string); begin end;
+procedure TA3.M(X: Integer); begin end;
+procedure TB3.M(const S: string); begin end;
+procedure TA4.M(X: Integer); begin end;
+procedure TB4.M(const S: string); begin end;
+procedure TA5.M(X: Integer); begin end;
+procedure TA5.M(D: Double); begin end;
+procedure TA5.M(D, E: Double); begin end;
+procedure TB5.M(const S: string); begin end;
+procedure TA6.M(X: Integer); begin end;
+procedure TA6.M(D: Double); begin end;
+procedure TA7.M(X: Integer); begin end;
+procedure TA7.M(D: Double); begin end;
+procedure TB7.M(X: Integer); begin end;
+begin
+end.
+== ov2_ancestor_sets.dpr(9) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(13) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(17) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(25) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(29) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(33) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(37) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(38) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(39) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(43) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(47) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(48) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(57) H2219 Private symbol 'M' declared but never used
+== ov2_ancestor_sets.dpr(58) H2219 Private symbol 'M' declared but never used
+### ov3_positions
+@@ ov3_positions.dpr
+program ov3_positions;
+type
+  TPI = procedure(X: Integer) of object;
+  TFI = function: Integer of object;
+  IFoo = interface
+    procedure IM(X: Integer);
+    procedure RM(X: Integer);
+  end;
+  // 1: a statement of the bare name
+  T1 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+  end;
+  // 2: a value of the bare name
+  T2 = class
+  private
+    function F: Integer; overload;
+    function F(X: Integer): Integer; overload;
+  end;
+  // 3: a method pointer
+  T3 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+  end;
+  // 4: an address
+  T4 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+  end;
+  // 5: an argument of a procedural parameter
+  T5 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+  end;
+  // 6: with, and its own method
+  T6 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+    procedure N; overload;
+    procedure N(X: Integer); overload;
+    procedure N(const S: string); overload;
+  public
+    procedure Go;
+  end;
+  // 7: inherited
+  T7 = class
+  private
+    procedure M; overload; virtual;
+    procedure M(X: Integer); overload; virtual;
+    procedure M(const S: string); overload; virtual;
+    procedure N; overload; virtual;
+    procedure N(X: Integer); overload; virtual;
+    procedure K; overload; virtual;
+    procedure K(X: Integer); overload; virtual;
+  end;
+  T7B = class(T7)
+  private
+    procedure M(X: Integer); override;
+    procedure N(X: Integer); override;
+    procedure K(X: Integer); override;
+  end;
+  // 8: property accessors
+  T8 = class
+  private
+    function GetP: Integer; overload;
+    function GetP(I: Integer): Integer; overload;
+    procedure SetP(V: Integer); overload;
+    procedure SetP(const V: string); overload;
+  public
+    property P: Integer read GetP write SetP;
+  end;
+  // 9: an interface's methods, a resolution clause
+  T9 = class(TInterfacedObject, IFoo)
+  private
+    procedure IM(X: Integer); overload;
+    procedure IM(const S: string); overload;
+    procedure RM(X: Integer);
+  end;
+procedure T1.M; begin end;
+procedure T1.M(X: Integer); begin end;
+procedure T1.M(const S: string); begin end;
+function T2.F: Integer; begin Result := 0; end;
+function T2.F(X: Integer): Integer; begin Result := 0; end;
+procedure T3.M; begin end;
+procedure T3.M(X: Integer); begin end;
+procedure T3.M(const S: string); begin end;
+procedure T4.M; begin end;
+procedure T4.M(X: Integer); begin end;
+procedure T5.M; begin end;
+procedure T5.M(X: Integer); begin end;
+procedure T5.M(const S: string); begin end;
+procedure T6.M; begin end;
+procedure T6.M(X: Integer); begin end;
+procedure T6.N; begin end;
+procedure T6.N(X: Integer); begin end;
+procedure T6.N(const S: string); begin end;
+procedure T6.Go; begin N; end;
+procedure T7.M; begin end;
+procedure T7.M(X: Integer); begin end;
+procedure T7.M(const S: string); begin end;
+procedure T7.N; begin end;
+procedure T7.N(X: Integer); begin end;
+procedure T7.K; begin end;
+procedure T7.K(X: Integer); begin end;
+procedure T7B.M(X: Integer); begin inherited M('s'); end;
+procedure T7B.N(X: Integer); begin inherited; end;
+procedure T7B.K(X: Integer); begin inherited K; end;
+function T8.GetP: Integer; begin Result := 0; end;
+function T8.GetP(I: Integer): Integer; begin Result := 0; end;
+procedure T8.SetP(V: Integer); begin end;
+procedure T8.SetP(const V: string); begin end;
+procedure T9.IM(X: Integer); begin end;
+procedure T9.IM(const S: string); begin end;
+procedure T9.RM(X: Integer); begin end;
+procedure Take(P: TPI); begin end;
+var
+  O1: T1; O2: T2; O3: T3; O4: T4; O5: T5; O6: T6;
+  PI: TPI; X: Integer; Q: Pointer;
+begin
+  O1 := nil; O2 := nil; O3 := nil; O4 := nil; O5 := nil; O6 := nil;
+  O1.M;
+  X := O2.F;
+  PI := O3.M;
+  PI(X);
+  Q := @T4.M;
+  if Q = nil then;
+  Take(O5.M);
+  with O6 do M;
+end.
+== ov3_positions.dpr(13) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(14) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(20) H2219 Private symbol 'F' declared but never used
+== ov3_positions.dpr(25) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(27) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(33) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(38) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(40) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(46) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(48) H2219 Private symbol 'N' declared but never used
+== ov3_positions.dpr(49) H2219 Private symbol 'N' declared but never used
+== ov3_positions.dpr(56) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(57) H2219 Private symbol 'M' declared but never used
+== ov3_positions.dpr(59) H2219 Private symbol 'N' declared but never used
+== ov3_positions.dpr(62) H2219 Private symbol 'K' declared but never used
+== ov3_positions.dpr(74) H2219 Private symbol 'GetP' declared but never used
+== ov3_positions.dpr(76) H2219 Private symbol 'SetP' declared but never used
+== ov3_positions.dpr(84) H2219 Private symbol 'IM' declared but never used
+### ov4_inherited_iface
+@@ ov4_inherited_iface.dpr
+program ov4_inherited_iface;
+type
+  TPI = procedure(X: Integer) of object;
+  // 1: an address, the parameterless one declared second
+  T1 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M; overload;
+    procedure M(const S: string); overload;
+  end;
+  // 2: Variant argument, one level
+  T2 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(D: Double); overload;
+  end;
+  // 3: Variant argument, two levels
+  T3 = class
+  private
+    procedure M(X: Integer); overload;
+  end;
+  T3B = class(T3)
+  private
+    procedure M(const S: string); overload;
+  end;
+  // 4: Variant argument, two levels, the other way round
+  T4 = class
+  private
+    procedure M(const S: string); overload;
+  end;
+  T4B = class(T4)
+  private
+    procedure M(X: Integer); overload;
+  end;
+  // 5: a method pointer comparison, Assigned
+  T5 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M; overload;
+    procedure M(const S: string); overload;
+  end;
+  // 6: a value in an argument that takes a value
+  T6 = class
+  private
+    function F(X: Integer): Integer; overload;
+    function F: Integer; overload;
+    function G(X: Integer): Integer; overload;
+    function G: Integer; overload;
+    function H(X: Integer): Integer; overload;
+    function H: Integer; overload;
+  end;
+procedure T1.M(X: Integer); begin end;
+procedure T1.M; begin end;
+procedure T1.M(const S: string); begin end;
+procedure T2.M(X: Integer); begin end;
+procedure T2.M(D: Double); begin end;
+procedure T3.M(X: Integer); begin end;
+procedure T3B.M(const S: string); begin end;
+procedure T4.M(const S: string); begin end;
+procedure T4B.M(X: Integer); begin end;
+procedure T5.M(X: Integer); begin end;
+procedure T5.M; begin end;
+procedure T5.M(const S: string); begin end;
+function T6.F(X: Integer): Integer; begin Result := 0; end;
+function T6.F: Integer; begin Result := 0; end;
+function T6.G(X: Integer): Integer; begin Result := 0; end;
+function T6.G: Integer; begin Result := 0; end;
+function T6.H(X: Integer): Integer; begin Result := 0; end;
+function T6.H: Integer; begin Result := 0; end;
+procedure Take(X: Integer); begin end;
+var
+  O2: T2; O3: T3B; O4: T4B; O5: T5; O6: T6;
+  V: Variant; Q: Pointer; PI: TPI; A: array[0..3] of Integer;
+begin
+  O2 := nil; O3 := nil; O4 := nil; O5 := nil; O6 := nil;
+  Q := @T1.M;
+  if Q = nil then;
+  O2.M(V);
+  O3.M(V);
+  O4.M(V);
+  PI := nil;
+  if Assigned(PI) then;
+  Take(O6.F);
+  A[O6.G] := 1;
+  if O6.H > A[0] then;
+end.
+== ov4_inherited_iface.dpr(8) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(9) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(14) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(20) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(29) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(38) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(39) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(40) H2219 Private symbol 'M' declared but never used
+== ov4_inherited_iface.dpr(45) H2219 Private symbol 'F' declared but never used
+== ov4_inherited_iface.dpr(47) H2219 Private symbol 'G' declared but never used
+== ov4_inherited_iface.dpr(49) H2219 Private symbol 'H' declared but never used
+### ov5_address_of
+@@ ov5_address_of.dpr
+program ov5_address_of;
+type
+  TPI = procedure(X: Integer) of object;
+  TQI = procedure(X: Integer);
+  T1 = class
+  private
+    procedure M; overload;
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+    class procedure C; overload; static;
+    class procedure C(X: Integer); overload; static;
+    class procedure C(const S: string); overload; static;
+    class procedure D(const S: string); overload; static;
+    class procedure D; overload; static;
+    class procedure D(X: Integer); overload; static;
+    procedure N(const S: string); overload;
+    procedure N; overload;
+  public
+    procedure Go;
+  end;
+procedure T1.M; begin end;
+procedure T1.M(X: Integer); begin end;
+procedure T1.M(const S: string); begin end;
+class procedure T1.C; begin end;
+class procedure T1.C(X: Integer); begin end;
+class procedure T1.C(const S: string); begin end;
+class procedure T1.D(const S: string); begin end;
+class procedure T1.D; begin end;
+class procedure T1.D(X: Integer); begin end;
+procedure T1.N(const S: string); begin end;
+procedure T1.N; begin end;
+procedure T1.Go;
+var P: Pointer;
+begin
+  P := @T1.N;
+  if P = nil then;
+  if P = nil then;
+end;
+var
+  O1: T1; PI: TPI; QI: TQI; P: Pointer;
+begin
+  O1 := nil;
+  PI := O1.M;
+  PI(1);
+  QI := @T1.C;
+  QI(1);
+  P := @T1.D;
+  if P = nil then;
+end.
+== ov5_address_of.dpr(7) H2219 Private symbol 'M' declared but never used
+== ov5_address_of.dpr(9) H2219 Private symbol 'M' declared but never used
+== ov5_address_of.dpr(11) H2219 Private symbol 'C' declared but never used
+== ov5_address_of.dpr(12) H2219 Private symbol 'C' declared but never used
+== ov5_address_of.dpr(14) H2219 Private symbol 'D' declared but never used
+== ov5_address_of.dpr(15) H2219 Private symbol 'D' declared but never used
+== ov5_address_of.dpr(17) H2219 Private symbol 'N' declared but never used
+### ov6_other_unit_helper rtl
+@@ ov6_other_unit_helper.dpr
+program ov6_other_unit_helper;
+uses System.SysUtils, ov6_other_unit_helperu;
+type
+  TPI = procedure(X: Integer) of object;
+  TRI = reference to procedure(X: Integer);
+  // 1: the ancestor of another unit
+  T1 = class(TBase)
+  private
+    procedure M(const S: string); overload;
+    procedure M(const S, T: string); overload;
+    function F(const S: string): Integer; overload;
+  end;
+  // 2: a helper's set in front of the class's
+  T2 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+  end;
+  T2H = class helper for T2
+  private
+    procedure M(D: Double); overload;
+    procedure M(B: Boolean); overload;
+  end;
+  // 3: a generic class
+  T3<T> = class
+  private
+    procedure M(X: T); overload;
+    procedure M(X: T; Y: Integer); overload;
+    procedure M; overload;
+  end;
+  // 4: constructors, class methods, a record
+  T4 = class
+  private
+    constructor Create; overload;
+    constructor Create(X: Integer); overload;
+    constructor Create(const S: string); overload;
+    class function Make: T4; overload;
+    class function Make(X: Integer): T4; overload;
+  end;
+  R4 = record
+  private
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+  end;
+  // 5: values handed on
+  T5 = class
+  private
+    procedure M(X: Integer); overload;
+    procedure M(const S: string); overload;
+    procedure M; overload;
+    function D(X: Integer = 0): Integer; overload;
+    function D(const S: string): Integer; overload;
+    function E: TObject; overload;
+    function E(X: Integer): TObject; overload;
+  public
+    procedure Go;
+  end;
+procedure T1.M(const S: string); begin end;
+procedure T1.M(const S, T: string); begin end;
+function T1.F(const S: string): Integer; begin Result := 0; end;
+procedure T2.M(X: Integer); begin end;
+procedure T2.M(const S: string); begin end;
+procedure T2H.M(D: Double); begin end;
+procedure T2H.M(B: Boolean); begin end;
+procedure T3<T>.M(X: T); begin end;
+procedure T3<T>.M(X: T; Y: Integer); begin end;
+procedure T3<T>.M; begin end;
+constructor T4.Create; begin end;
+constructor T4.Create(X: Integer); begin end;
+constructor T4.Create(const S: string); begin end;
+class function T4.Make: T4; begin Result := Create(1); end;
+class function T4.Make(X: Integer): T4; begin Result := nil; end;
+procedure R4.M(X: Integer); begin end;
+procedure R4.M(const S: string); begin end;
+procedure T5.M(X: Integer); begin end;
+procedure T5.M(const S: string); begin end;
+procedure T5.M; begin end;
+function T5.D(X: Integer = 0): Integer; begin Result := 0; end;
+function T5.D(const S: string): Integer; begin Result := 0; end;
+function T5.E: TObject; begin Result := nil; end;
+function T5.E(X: Integer): TObject; begin Result := nil; end;
+procedure Take(const P: TPI); overload; begin end;
+procedure Take(const S: string); overload; begin end;
+procedure T5.Go;
+var A: array of Integer; X: Integer;
+begin
+  SetLength(A, 1);
+  for X in A do;
+  X := D;
+  E.Free;
+end;
+var
+  O1: T1; O2: T2; O3: T3<Integer>; O4: T4; Q: R4; X: Integer;
+begin
+  O1 := nil; O2 := nil; O3 := nil;
+  O1.M(1);
+  O1.M;
+  X := O1.F;
+  X := O1.F(1.5);
+  O2.M(1);
+  O2.M(1.5);
+  O3.M(1);
+  O3.M;
+  O4 := T4.Create;
+  O4 := T4.Make;
+  Q.M('a');
+  if X = 0 then;
+  if O4 = nil then;
+end.
+@@ ov6_other_unit_helperu.pas
+unit ov6_other_unit_helperu;
+interface
+type
+  TBase = class
+  public
+    procedure M(X: Integer); overload;
+    procedure M; overload;
+    function F: Integer; overload;
+    function F(D: Double): Integer; overload;
+  end;
+implementation
+procedure TBase.M(X: Integer); begin end;
+procedure TBase.M; begin end;
+function TBase.F: Integer; begin Result := 0; end;
+function TBase.F(D: Double): Integer; begin Result := 0; end;
+end.
+== ov6_other_unit_helper.dpr(9) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(10) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(11) H2219 Private symbol 'F' declared but never used
+== ov6_other_unit_helper.dpr(17) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(22) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(28) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(36) H2219 Private symbol 'Create' declared but never used
+== ov6_other_unit_helper.dpr(38) H2219 Private symbol 'Make' declared but never used
+== ov6_other_unit_helper.dpr(42) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(48) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(49) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(50) H2219 Private symbol 'M' declared but never used
+== ov6_other_unit_helper.dpr(52) H2219 Private symbol 'D' declared but never used
+== ov6_other_unit_helper.dpr(54) H2219 Private symbol 'E' declared but never used
