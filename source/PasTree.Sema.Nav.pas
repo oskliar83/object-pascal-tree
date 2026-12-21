@@ -1200,17 +1200,30 @@ type
       rule FindReferences follows). Gate the command on MethodAt, not on
       "the cursor is on an identifier". }
     function FindOverrides(ATMid, ASym: Integer): TArray<TPasOverrideHit>;
-    { How many overloads the name of routine (ATMid, ASym) has where it is
-      declared, itself included: 1 for a name that is not overloaded, 0 for
-      a symbol that is no routine or whose text cannot be read. A method's
-      set is its type's and its ancestors' (6.3.3: found up the chain while
-      the declarations say `overload`), an override counted once with what
-      it overrides - by the parameter types as written, so an override that
-      spells a type another way counts twice. A unit-level routine's is its
-      own unit's. What a DESCENDANT of the declaring type adds is not in it:
-      the count is the declaration's, not a call site's. For a host's hint
-      ("+ 2 overloads"). }
-    function OverloadCount(ATMid, ASym: Integer): Integer;
+    { How many overloads a call of routine (ATMid, ASym) chooses among -
+      the size of its candidate set (6.3.3;
+      TPasSemaProject.CallOverloadSet), itself included: 1 for a name that
+      is not overloaded, 0 for a symbol that is no routine. AFromMid is the
+      unit the call is written in - the one a hover stands in -, the
+      declaring unit when left out.
+      - A method's set is its type's and, while the declarations say
+        `overload`, its ancestors' - a joined level without the word is the
+        last - with the class or record helpers in front of each level: the
+        helper for the type itself as AFromMid sees it, an ancestor's as it
+        stood where the type below it is declared (15.3.3). An override is
+        counted once with what it overrides - by the parameter types as
+        written, so an override that spells a type another way counts
+        twice.
+      - A unit-level routine's is what a bare call in AFromMid meets: that
+        unit's own set and, while the sets say `overload`, the used units'
+        - the last used first -, System's and SysInit's; a set without the
+        word ends the search and does not join. Where the name means
+        another routine in AFromMid, the declaring unit's own view.
+      - A nested routine's is its own scope's.
+      What a DESCENDANT of the declaring type adds is not in it. For a
+      host's hint ("+ 2 overloads"). }
+    function OverloadCount(ATMid, ASym: Integer;
+      AFromMid: Integer = -1): Integer;
     { The methods tied to method (ATMid, ASym) by name - its VMT slot, the
       interface methods it implements and their implementations, a hiding
       namesake reaching it by a bare `inherited;` (TPasRenameFamilyWhy) -
@@ -5333,26 +5346,25 @@ begin
   FProj.HydrateModels(LTodo);
 end;
 
-function TPasNavigator.OverloadCount(ATMid, ASym: Integer): Integer;
+function TPasNavigator.OverloadCount(ATMid, ASym: Integer;
+  AFromMid: Integer): Integer;
 var
   LKeys: TDictionary<string, Boolean>;
   LM: TPasSemaModel;
-  LScope, LMid, LStruct, LDepth, LHead: Integer;
+  LScope, LStruct, LOwnHead, LHead, LHeadMid, LHm, LHs, LHop: Integer;
   LNameLower: string;
-  LClosed: Boolean;
+  LSet: TArray<TPasOvCand>;
+  LCand: TPasOvCand;
+  LX, LNext: TSemaXType;
 
-  // One declaration into the set; True when it neither overloads nor
-  // overrides - it hides whatever an ancestor declares under the name.
-  function Add(AMid, ARoutineSym: Integer): Boolean;
+  // One declaration into the count, by its signature: an override is the
+  // method it overrides, counted once.
+  procedure Add(AMid, ARoutineSym: Integer);
   var
     LAM: TPasSemaModel;
     LDecl, LRoutine: Integer;
-    LDirs: TPasOvDirs;
   begin
-    Result := False;
-    // A class constructor or destructor is never called by name (sec.
-    // 15.1.5): it is not one of the set, and it hides nothing.
-    if FProj.IsClassCtorDtorSym(AMid, ARoutineSym) then
+    if not FProj.EnsureHydrated(AMid) then
       Exit;
     LAM := FProj.Model(AMid);
     LDecl := LAM.Symbols[ARoutineSym].DeclNode;
@@ -5363,27 +5375,60 @@ var
       Exit;
     LKeys.AddOrSetValue(IntToStr(RTGenericArityAfter(LAM, LDecl)) + '#' +
       RTParamSignature(LAM, LRoutine), True);
-    LDirs := OvDirsOf(AMid, LRoutine);
-    Result := LDirs * [odOverload, odOverride] = [];
   end;
 
-  procedure AddChain(AMid, AScope: Integer);
-  var
-    LCM: TPasSemaModel;
-    LSym, LGuard: Integer;
+  function Holds(const ASet: TArray<TPasOvCand>): Boolean;
   begin
-    LCM := FProj.Model(AMid);
-    if (AScope < 0) or (AScope >= LCM.Scopes.Count) then
+    Result := False;
+    for var LHad in ASet do
+      if (LHad.UnitId = ATMid) and (LHad.Sym = ASym) then
+        Exit(True);
+  end;
+
+  // The first routine of the name in AScope of AModel, NIL_SYM for none.
+  function HeadIn(AModel: TPasSemaModel; AScope: Integer): Integer;
+  begin
+    Result := NIL_SYM;
+    if (AScope < 0) or (AScope >= AModel.Scopes.Count) then
       Exit;
-    LSym := LCM.FindLocal(AScope, LNameLower);
-    LGuard := 0;
-    while (LSym <> NIL_SYM) and (LGuard < 1024) do
+    Result := AModel.FindLocal(AScope, LNameLower);
+    if (Result <> NIL_SYM) and (AModel.Symbols[Result].Kind <> skRoutine) then
+      Result := NIL_SYM;
+  end;
+
+  // The set a bare call of the name written in unit AId chooses from: the
+  // unit's own set first, else the first one its search meets.
+  function UnitSetFrom(AId: Integer): TArray<TPasOvCand>;
+  var
+    LIdM: TPasSemaModel;
+    LMid, LSym, LImplFrom: Integer;
+    LFirstSays, LOpen: Boolean;
+    LHeads: TArray<TPasExtRef>;
+  begin
+    Result := nil;
+    LMid := AId;
+    if AId = ATMid then
+      // The declaration's own view: an interface routine as an importer
+      // has it, an implementation one with the interface's set.
+      LSym := HeadIn(LM, LScope)
+    else
     begin
-      if LCM.Symbols[LSym].Kind = skRoutine then
-        Add(AMid, LSym);
-      LSym := LCM.Symbols[LSym].NextOverload;
-      Inc(LGuard);
+      LIdM := FProj.Model(AId);
+      LSym := HeadIn(LIdM, LIdM.ImplementationScope);
+      if LSym = NIL_SYM then
+        LSym := HeadIn(LIdM, LIdM.InterfaceScope);
+      if LSym = NIL_SYM then
+      begin
+        LHeads := FProj.BareRoutineHeads(AId, LNameLower, LImplFrom,
+          LFirstSays, LOpen);
+        if LHeads = nil then
+          Exit;
+        LMid := LHeads[0].UnitId;
+        LSym := LHeads[0].Sym;
+      end;
     end;
+    if LSym <> NIL_SYM then
+      Result := FProj.CallOverloadSet(AId, LMid, LSym, NIL_INST, True);
   end;
 
 begin
@@ -5399,32 +5444,63 @@ begin
   LScope := LM.Symbols[ASym].Scope;
   if (LScope < 0) or (LScope >= LM.Scopes.Count) then
     Exit;
+  if (AFromMid < 0) or (AFromMid >= FProj.ModelCount) or
+     not FProj.EnsureHydrated(AFromMid) then
+    AFromMid := ATMid;
   LKeys := TDictionary<string, Boolean>.Create;
   try
+    LSet := nil;
+    LOwnHead := HeadIn(LM, LScope);
+    if LOwnHead = NIL_SYM then
+      LOwnHead := ASym;
+    LHead := LOwnHead;
+    LHeadMid := ATMid;
     if LM.Scopes[LScope].Kind = sckStruct then
     begin
-      LMid := ATMid;
       LStruct := LM.Scopes[LScope].StructSym;
-      for LDepth := 1 to OV_MAX_CLIMB do
+      if LStruct <> NIL_SYM then
       begin
-        if (LStruct = NIL_SYM) or not FProj.EnsureHydrated(LMid) then
-          Break;
-        LClosed := False;
-        for LHead in OvMethodsNamed(LMid, LStruct, LNameLower) do
-          if Add(LMid, LHead) then
-            LClosed := True;
-        if LClosed or not OvAncestorClass(LMid, LStruct) then
-          Break;
+        // The walk reads each level's declaration: its ancestry hydrated,
+        // from a helper the type it helps.
+        LX := XPlain(ATMid, LStruct);
+        for LHop := 1 to OV_MAX_CLIMB do
+        begin
+          if not XValid(LX) or not FProj.EnsureHydrated(LX.UnitId) then
+            Break;
+          LNext := FProj.HelperTargetX(LX.UnitId, LX.Sym);
+          if not XValid(LNext) then
+            LNext := FProj.AncestorOfX(LX);
+          LX := LNext;
+        end;
+        // A helper for the type, active where the call is written, is the
+        // level in front of it (15.3.3): saying `overload`, its set is
+        // where the name is found and the type's joins. One that does not
+        // say it hides the type's method from a call - counted alone then.
+        if not XValid(FProj.HelperTargetX(ATMid, LStruct)) and
+           FProj.HelperForLevel(AFromMid, -1, XPlain(ATMid, LStruct),
+             SemaKey(LNameLower), LHm, LHs) and
+           FProj.ChainSaysOverload(LHm, LHs) then
+        begin
+          LHeadMid := LHm;
+          LHead := LHs;
+        end;
+        LSet := FProj.CallOverloadSet(AFromMid, LHeadMid, LHead, NIL_INST,
+          False);
       end;
     end
-    else
+    else if LM.Scopes[LScope].Kind in [sckUnit, sckImplementation] then
     begin
-      AddChain(ATMid, LScope);
-      // An implementation-only overload stands beside the interface's set.
-      if (LM.Scopes[LScope].Kind = sckImplementation) and
-         (LM.InterfaceScope <> NIL_SCOPE) then
-        AddChain(ATMid, LM.InterfaceScope);
+      LSet := UnitSetFrom(AFromMid);
+      // The name means another routine there: the declaring unit's view.
+      if not Holds(LSet) and (AFromMid <> ATMid) then
+        LSet := UnitSetFrom(ATMid);
     end;
+    // A nested routine's set is its own scope's, and so is any the walks
+    // above did not meet the routine in.
+    if not Holds(LSet) then
+      LSet := FProj.CallOverloadSet(ATMid, ATMid, LOwnHead, NIL_INST, False);
+    for LCand in LSet do
+      Add(LCand.UnitId, LCand.Sym);
     Result := LKeys.Count;
     // The symbol itself is one of them, whatever its node let be read.
     if Result = 0 then
