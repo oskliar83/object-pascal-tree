@@ -2532,6 +2532,8 @@ type
       const ANameLower: string; out AUid, ASym: Integer;
       out AX: TSemaXType; out AUntyped: Boolean;
       AProbe: TPasXProbe = nil): Boolean;
+    function WithAncestryUnknown(AId, ANode: Integer;
+      AProbe: TPasXProbe): Boolean;
     // The cross-unit halves of unqualified name resolution, in the priority
     // order CrossResolve itself uses: uses (last-wins) -> System -> SysInit.
     // AIntfOnly: the interface section's view - the implementation's uses
@@ -13897,7 +13899,7 @@ var
   LModel: TPasSemaModel;
   LNode, LCallee, LArg, LArgCount, LLocalHead, LUid, LS, LIdx: Integer;
   LMinReq, LMaxTot, LStruct, LSysUid, LSysHead: Integer;
-  LAnyFit, LAnyVariadic, LHaveAny, LSkip, LTrailing, LBare: Boolean;
+  LAnyFit, LAnyVariadic, LHaveAny, LSkip, LTrailing, LBare, LQual: Boolean;
   LSlot, LErrSlot, LErrNode: Integer;
   LNoUses, LNoSystem, LAnyOverload: Boolean;
   LLocalSet, LSetOverload, LJoinUsed, LJoinImplicit: Boolean;
@@ -14113,7 +14115,13 @@ begin
     // (6.6.1) - and a bare `Exit;` meeting a used unit's `Exit(X: Integer)`
     // is that set (5.6). Only a name bound to a unit-level routine is
     // measured; an unbound one may be anything.
-    LBare := LModel.Tree.Nodes[LNode].Kind = nkExprStmt;
+    // The QUALIFIER of a member access is such a call too, a dot further:
+    // `Lone.FA`, `Ov.M` over a unit-level `Lone(I: Integer)` or an
+    // overloaded `Ov` with nothing parameterless are E2035 / E2250, a
+    // procedure alike (dcc64 37.0, 2026-12-21). Its sibling is the member's
+    // name, no argument.
+    LQual := LModel.Tree.Nodes[LNode].Kind = nkMember;
+    LBare := LQual or (LModel.Tree.Nodes[LNode].Kind = nkExprStmt);
     if not LBare and (LModel.Tree.Nodes[LNode].Kind <> nkCall) then
       Continue;
     LCallee := LModel.Tree.Nodes[LNode].FirstChild;
@@ -14133,6 +14141,8 @@ begin
 
     LArgCount := 0;
     LArg := LModel.Tree.Nodes[LCallee].NextSibling;
+    if LQual then
+      LArg := NIL_NODE;
     LSkip := False;
     LTrailing := False;
     LSlot := 0;
@@ -36864,6 +36874,9 @@ var
           LState.Live := True;
           LState.ForU := 0;
           LState.Init := 0;
+          // Read by the first store (Assigned1): a set left as the stack had
+          // it names a block of words that is not there past 64 variables.
+          LState.Stop := 0;
           for LIdx := 0 to LVarN - 1 do
             if not LVars[LIdx].Uninit then
               LState.Init := LState.Init or (TFlowSet.Bit(LIdx));
@@ -45702,6 +45715,9 @@ var
   LWhyOn: Boolean;
   LWhy, LWhyArg: Integer;
   LWhyArgX, LWhyParX: TSemaXType;
+  // PreferParamlessOverload re-pointed the name Walk is at (set and read
+  // within its nkIdent case, nothing walked in between).
+  LRepointed: Boolean;
 
   // The probe ElementX and PointeeOfDeclX are given: the walk's own in a
   // probe, where FX already holds the base; the pass's LFallback otherwise.
@@ -47874,6 +47890,26 @@ var
               (LM.Tree.Nodes[LParent].FirstChild = N);
   end;
 
+  { Is the qualifier ABase a routine's NAME that, the re-points of 6.6.1
+    done, still needs arguments - `D.Data` over a `Data(I: Integer)` with
+    nothing parameterless in its set? Naming it there calls it with none:
+    dcc's row is that call's E2035 / E2250 (CheckQualifierCall,
+    CheckCallsRange), and it says nothing of the member after it -
+    `D.Data.Nope` is E2035 alone (dcc64 37.0, 2026-12-21). }
+  function QualifierNeedsArgs(ABase: Integer): Boolean;
+  var
+    LCore, LMid, LSym: Integer;
+  begin
+    LCore := PeelParens(LM.Tree, ABase);
+    Result := (LCore <> NIL_NODE) and
+      (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
+      TargetSym(LCore, LMid, LSym) and
+      (FModels[LMid].Symbols[LSym].Kind = skRoutine) and
+      not (sfBuiltin in FModels[LMid].Symbols[LSym].Flags) and
+      not IsGenericRoutine(LMid, LSym) and
+      RoutineRequiresArgs(LMid, LSym);
+  end;
+
   { Is N a `with` TARGET (5.7) - `GetScreenBounds` in `with GetScreenBounds do`?
     A value position like the two below: the syntax provides no argument list,
     so a bare overloaded routine name there selects the arity-0 overload, and
@@ -48104,10 +48140,167 @@ var
     Result := False;
   end;
 
+  { 11.2.1, 6.3.3: a level the site cannot see hides nothing, after a dot as
+    for a bare name. The member name AName of the access N, qualifier typed
+    ABX, bound to a routine the site may not use - private in another unit,
+    strict private outside its type, protected through a value of another
+    unit's class - and none of that routine's set visible: the name means
+    the nearest routine set up the ancestry that is (FindVisibleMemberX),
+    and its call is measured against that one. A grid class's private
+    `Update(ACol, ARow: Integer)` leaves `G.Update(1, 2)` in another unit
+    the ancestor's parameterless `Update` - E2034; `G.Take(1)` over a private
+    `Take(I: Integer)` and an ancestor's `Take(const S: string)` is E2010
+    (dcc64 37.0, 2026-12-21). The binding stood before, the call compiled
+    against the hidden routine and CheckVisibility, seeing a visible
+    namesake, said nothing. With no visible set the binding stays, for
+    E2361 / E2362. HiddenPassedOver: the test, for the routine (ABMid,
+    ABSym) the name is bound to or was just found as; True with the set
+    that is meant. PassOverHiddenMember re-points a binding; ALSym follows
+    it. }
+  function HiddenPassedOver(N, AName: Integer; const ABX: TSemaXType;
+    ABMid, ABSym: Integer; out AFMid, AFSym, AFCtx: Integer): Boolean;
+  var
+    LHere: Integer;
+  begin
+    Result := False;
+    // Nearly every member is public, or private in this unit: two tests.
+    if (FModels[ABMid].Symbols[ABSym].Kind <> skRoutine) or
+       not (FModels[ABMid].Symbols[ABSym].Visibility in [svPrivate,
+         svStrictPrivate, svProtected, svStrictProtected]) or
+       (FModels[ABMid].Symbols[ABSym].Visibility = svPrivate) and
+       (ABMid = AId) then
+      Exit;
+    LHere := StructSymOfNode(LM, N);
+    Result := MemberHiddenAt(AId, LHere, ABMid, ABSym, ABX) and
+      FindVisibleMemberX(AId, LHere, ABX, LM.Tree.NodeNameLower(AName),
+        AFMid, AFSym, AFCtx, LM.Tree.Nodes[AName].FirstToken) and
+      (FModels[AFMid].Symbols[AFSym].Kind = skRoutine) and
+      not ((AFMid = ABMid) and (FModels[AFMid].Symbols[AFSym].Scope =
+        FModels[ABMid].Symbols[ABSym].Scope));
+  end;
+
+  procedure PassOverHiddenMember(N, AName: Integer; const ABX: TSemaXType;
+    var ALSym: Integer);
+  var
+    LBMid, LBSym, LFMid, LFSym, LFCtx: Integer;
+    LExt: TPasExtRef;
+  begin
+    if ALSym <> NIL_SYM then
+    begin
+      LBMid := AId;
+      LBSym := ALSym;
+    end
+    else if ExtOf(AName, LExt) then
+    begin
+      LBMid := LExt.UnitId;
+      LBSym := LExt.Sym;
+    end
+    else
+      Exit;
+    if not HiddenPassedOver(N, AName, ABX, LBMid, LBSym, LFMid, LFSym,
+         LFCtx) then
+      Exit;
+    Repoint(AName, LFMid, LFSym);
+    if LFMid = AId then
+      ALSym := LFSym
+    else
+      ALSym := NIL_SYM;
+  end;
+
+  { The type the lookup of the bare name N met the method (AMid, ASym) in -
+    where its overload set starts (6.3.3, in 3.3.2's order): the target of a
+    `with` around N that has the name, innermost first and right to left;
+    then the class the body belongs to (AStruct) - for a helper's method the
+    type it extends, the helper's own names apart - and the types that class
+    is nested in. The first of them that has the name is the one, when the
+    member found there is declared where the bound one is; anything else - a
+    binding this walk cannot retrace - starts at the method's own type.
+    The site's class alone was the start before: `with O do I := Data.FA` in
+    a class with a `Data` of its own, a nested class naming its outer class's
+    `Data`, and a helper's method naming the helped class's took the wrong
+    set or none (dcc64 37.0, 2026-12-21). }
+  function BareLookupX(N, AMid, ASym, AStruct: Integer): TSemaXType;
+  var
+    LSymM: TPasSemaModel;
+    LOwnScope, LCur, LParent, LLast, LFMid, LFSym, LFCtx, LS, LScope: Integer;
+    LTargets: TArray<Integer>;
+    LTX: TSemaXType;
+    LKey: TSemaKey;
+    LHit: Boolean;
+
+    // Has AX the name? AHit: the member found is declared where the bound
+    // one is.
+    function Has(const AX: TSemaXType; out AHit: Boolean): Boolean;
+    begin
+      AHit := False;
+      Result := XValid(AX) and FindMemberX(AId, AX, LKey, LFMid, LFSym,
+        LFCtx, 0, False, False, LM.Tree.Nodes[N].FirstToken);
+      if Result then
+        AHit := (LFMid = AMid) and (LSymM.Symbols[LFSym].Scope = LOwnScope);
+    end;
+
+  begin
+    LSymM := FModels[AMid];
+    LOwnScope := LSymM.Symbols[ASym].Scope;
+    Result := XPlain(AMid, LSymM.Scopes[LOwnScope].StructSym);
+    LKey := PasNodeKey(LM.Tree, N);
+    LCur := N;
+    LParent := LM.Tree.Nodes[LCur].Parent;
+    while LParent <> NIL_NODE do
+    begin
+      if LM.Tree.Nodes[LParent].Kind = nkWithStmt then
+      begin
+        LTargets := nil;
+        LLast := LM.Tree.Nodes[LParent].FirstChild;
+        while (LLast <> NIL_NODE) and
+              (LM.Tree.Nodes[LLast].NextSibling <> NIL_NODE) do
+        begin
+          LTargets := LTargets + [LLast];
+          LLast := LM.Tree.Nodes[LLast].NextSibling;
+        end;
+        if LCur = LLast then
+          for var LIdx := High(LTargets) downto 0 do
+          begin
+            LTX := WithScopeX(XAt(LTargets[LIdx]));
+            if XValid(LTX) and WithOpensX(LTX) and Has(LTX, LHit) then
+            begin
+              if LHit then
+                Result := LTX;
+              Exit;
+            end;
+          end;
+      end;
+      LCur := LParent;
+      LParent := LM.Tree.Nodes[LCur].Parent;
+    end;
+    LS := AStruct;
+    while LS <> NIL_SYM do
+    begin
+      LTX := HelperTargetX(AId, LS);
+      if XValid(LTX) then
+        LTX := CanonTypeX(LTX);
+      if XValid(LTX) and (LSymM.Scopes[LOwnScope].StructSym <> LS) and
+         Has(LTX, LHit) and LHit then
+        Exit(LTX);
+      if Has(XPlain(AId, LS), LHit) then
+      begin
+        if LHit then
+          Result := XPlain(AId, LS);
+        Exit;
+      end;
+      LScope := LM.Symbols[LS].Scope;
+      if (LScope <> NIL_SCOPE) and (LM.Scopes[LScope].Kind = sckStruct) then
+        LS := LM.Scopes[LScope].StructSym
+      else
+        LS := NIL_SYM;
+    end;
+  end;
+
   procedure PreferParamlessOverload(N: Integer);
   var
     LBMid, LBound, LStruct, LMemMid, LMemSym, LCtx, LScope: Integer;
     LExt: TPasExtRef;
+    LStartX: TSemaXType;
   begin
     // Both maps: the binding is as often CROSS-unit, made by the inherited
     // pass - `with GetScreenBounds do (Left + Right) div 2`, where the
@@ -48144,20 +48337,50 @@ var
         Exit;
       LCtx := NIL_INST;
     end
+    else if (LScope <> NIL_SCOPE) and
+            (FModels[LBMid].Scopes[LScope].Kind <> sckStruct) then
+    begin
+      // A routine NESTED in a routine: its set is its own scope's (6.3.3) -
+      // a method of the enclosing class named alike is no part of it
+      // (`Data.FA` beside a nested `Data(I: Integer)` is E2035, not the
+      // class's parameterless `Data`; dcc64 37.0, 2026-12-21).
+      LMemMid := LBMid;
+      LMemSym := FModels[LBMid].ParamlessOverload(FModels[LBMid].FindLocal(
+        LScope, FModels[LBMid].Symbols[LBound].NameLower));
+      if LMemSym = NIL_SYM then
+        Exit;
+      LCtx := NIL_INST;
+    end
     else
     begin
+      // A METHOD: the set starts where the name was found (6.3.3) - the
+      // type the bare name's lookup met it in, which is the site's class
+      // only when nothing nearer has the name (BareLookupX).
       LStruct := StructSymOfNode(LM, N);
-      if LStruct = NIL_SYM then
-        Exit;
-      if not ParamlessOverloadX(AId, LStruct, XPlain(AId, LStruct),
+      LStartX := BareLookupX(N, LBMid, LBound, LStruct);
+      if not ParamlessOverloadX(AId, LStruct, LStartX,
            FModels[LBMid].Symbols[LBound].NameLower, LMemMid, LMemSym,
            LCtx) then
-        Exit;
+      begin
+        // A helper's set that says `overload` merges with the set of the
+        // type it extends (6.3.3): the helper's `Data(I: Integer);
+        // overload;` leaves a bare `Data.FA` in its method the class's
+        // parameterless `Data`; without the directive it hides it (E2035).
+        if not XValid(LStartX) then
+          Exit;
+        LStartX := HelperTargetX(LStartX.UnitId, LStartX.Sym);
+        if not XValid(LStartX) or not ChainSaysOverload(LBMid, LBound) or
+           not ParamlessOverloadX(AId, LStruct, CanonTypeX(LStartX),
+             FModels[LBMid].Symbols[LBound].NameLower, LMemMid, LMemSym,
+             LCtx) then
+          Exit;
+      end;
     end;
     if (LMemMid = LBMid) and (LMemSym = LBound) then
       Exit;
     Repoint(N, LMemMid, LMemSym);
     SetCtxAt(N, LCtx);
+    LRepointed := True;
   end;
 
   { The overload a procedural TARGET of type ATargetX selects for the name
@@ -49297,6 +49520,7 @@ var
           // as Integer and lost the member. Restricted to a qualifier
           // position: as a CALLEE the name is the whole overload set and
           // SelectCallTarget picks from it by arguments.
+          LRepointed := False;
           if IsValuePosition(N) then
             PreferParamlessOverload(N)
           else if (LM.Tree.Nodes[N].Parent <> NIL_NODE) and
@@ -49435,7 +49659,12 @@ var
           if (not XValid(LNodeX)) or OpenX(LNodeX) or
              ((LNodeX.Inst = NIL_INST) and NestedInGenericX(LNodeX)) then
           begin
-            if LM.ExprTypeX.TryGetValue(N, LBX) and XValid(LBX) then
+            // Not for a name just re-pointed to its parameterless overload:
+            // the parked answer is the type of the overload it was bound to
+            // (`Data.FA` in a `class(TGen<TRA>)` over TGen<T>'s `Data(I:
+            // Integer): TRB` and `Data: T` typed as TRB).
+            if not LRepointed and LM.ExprTypeX.TryGetValue(N, LBX) and
+               XValid(LBX) then
             begin
               LNodeX := LBX;
               SetXAt(N, LNodeX);
@@ -49554,6 +49783,8 @@ var
           // (pastree-mcp on the client group, 2026-09-25). The same three
           // positions as the FindMemberX branch below. For an nkMember the
           // test reads only the tree around N, so one answer serves both.
+          if XValid(LBX) then
+            PassOverHiddenMember(N, LName, LBX, LSym);
           LMemCtx := LBX.Inst;
           var LValuePos := IsValuePosition(N);
           if LValuePos then
@@ -49583,6 +49814,15 @@ var
           else if XValid(LBX) and CarriedMember(LBase, LBX, LName, LMemMid,
             LMemSym, LCtx) then
           begin
+            // A level the site cannot see is passed over (PassOverHiddenMember,
+            // for a name found here).
+            if HiddenPassedOver(N, LName, LBX, LMemMid, LMemSym, LBestMid,
+                 LBestSym, LBestCtx) then
+            begin
+              LMemMid := LBestMid;
+              LMemSym := LBestSym;
+              LCtx := LBestCtx;
+            end;
             // The member walk stops at the FIRST declaration of the name; in
             // a value position that is the parameterless overload when there
             // is one (6.6.1) - the same rule PreferParamlessMember applies to
@@ -49651,7 +49891,8 @@ var
                   // form's type instead of from inside one of its methods.
                   not UnknownAncestryX(LBX) and
                   not LM.HasDiagAt(LName) and
-                  not CastedNameBase(LBase) then
+                  not CastedNameBase(LBase) and
+                  not QualifierNeedsArgs(LBase) then
             // The one place a member reference is finally given up on: RefMap
             // and ExtRefMap are both empty and the member walk failed, with a
             // KNOWN container type (XValid) - without that last part we would
@@ -66254,7 +66495,12 @@ var
       Result := True;
     end;
 
-    procedure CheckBareCall(N: Integer);
+    // The name AHead (of the expression AExpr: itself, or what follows
+    // `inherited`) written with no arguments where node N calls it - a
+    // statement, a qualifier: E2035 / E2250 when its set has nothing
+    // callable so (6.3.3, 6.6.1). A method's or a nested routine's set; a
+    // unit-level routine's is CheckCallsRange's.
+    procedure CheckNoArgName(N, AExpr, AHead: Integer);
     var
       LExpr, LHead, LMid, LSym, LScope: Integer;
       LOm: TPasSemaModel;
@@ -66262,21 +66508,8 @@ var
       LKey: TSemaKey;
       LOverload, LLevelOverride: Boolean;
     begin
-      LExpr := LM.Tree.Nodes[N].FirstChild;
-      if LExpr = NIL_NODE then
-        Exit;
-      LHead := LExpr;
-      if LM.Tree.Nodes[LExpr].Kind = nkInherited then
-      begin
-        // `inherited M;` - not a bare `inherited;`, not a chain after it.
-        LHead := LM.Tree.Nodes[LExpr].FirstChild;
-        if (LHead = NIL_NODE) or
-           (LM.Tree.Nodes[LHead].NextSibling <> NIL_NODE) or
-           (LM.Tree.Nodes[LHead].Kind <> nkIdent) then
-          Exit;
-      end
-      else if not (LM.Tree.Nodes[LExpr].Kind in [nkIdent, nkMember]) then
-        Exit;
+      LExpr := AExpr;
+      LHead := AHead;
       if InUntypedWith(N) or not TargetSym(LHead, LMid, LSym) then
         Exit;
       LOm := FModels[LMid];
@@ -66317,6 +66550,47 @@ var
           [LOm.Symbols[LSym].Name]))
       else
         EmitAt(LM, LHead, 'E2035', SE2035_NotEnoughActualParams);
+    end;
+
+    procedure CheckBareCall(N: Integer);
+    var
+      LExpr, LHead: Integer;
+    begin
+      LExpr := LM.Tree.Nodes[N].FirstChild;
+      if LExpr = NIL_NODE then
+        Exit;
+      LHead := LExpr;
+      if LM.Tree.Nodes[LExpr].Kind = nkInherited then
+      begin
+        // `inherited M;` - not a bare `inherited;`, not a chain after it.
+        LHead := LM.Tree.Nodes[LExpr].FirstChild;
+        if (LHead = NIL_NODE) or
+           (LM.Tree.Nodes[LHead].NextSibling <> NIL_NODE) or
+           (LM.Tree.Nodes[LHead].Kind <> nkIdent) then
+          Exit;
+      end
+      else if not (LM.Tree.Nodes[LExpr].Kind in [nkIdent, nkMember]) then
+        Exit;
+      CheckNoArgName(N, LExpr, LHead);
+    end;
+
+    // 6.6.1: a routine named alone as the QUALIFIER of the member access N
+    // is its call with no arguments, a statement's `M;` one dot further -
+    // `D.Data.FA`, `Data.M`, `TN.Create.Free` over a `Data(I: Integer)` or
+    // a `Create(X: Integer)` with nothing parameterless in the set are
+    // E2035, E2250 where the set says `overload`; a procedure alike (dcc64
+    // 37.0, 2026-12-21). The member after it is not judged
+    // (QualifierNeedsArgs).
+    procedure CheckQualifierCall(N: Integer);
+    var
+      LBase: Integer;
+    begin
+      LBase := LM.Tree.Nodes[N].FirstChild;
+      if (LBase = NIL_NODE) or
+         not (LM.Tree.Nodes[LBase].Kind in [nkIdent, nkMember]) or
+         LM.HasDiagAt(LBase) then
+        Exit;
+      CheckNoArgName(N, LBase, LBase);
     end;
 
     { Has the property (AMid, ASym) a `read` (AWrite False) or a `write`
@@ -73813,6 +74087,7 @@ var
                 CheckParamCtor(LSrc, LDst);
               end;
             end;
+            CheckQualifierCall(N);
             CheckMemberNeedsOpen(N);
             CheckPostfix(N);
           end;
@@ -79590,6 +79865,26 @@ begin
     ANext := ResolveTypeExprNested(AMid, LRef);
     if XValid(ANext) then
       Exit(hhNext);
+    // The heritage clause of a unit no cross pass has read: the used units
+    // of AnalyzeFile's one file are loaded and not cross-resolved, so the
+    // `TObject` of `TPersistent = class(TObject)` is bound to nothing there,
+    // the ancestry of every System.Classes class ended one hop short of the
+    // root, and `with TStringList.Create do Free` was E2003 for Free (for
+    // ClassName, any member of TObject) in that driver alone. System is
+    // always loaded: a plain name nothing bound that System declares as a
+    // type is System's - the root written out is the root an absent clause
+    // implies. On the broken path only; in a cross-resolved unit such a
+    // name is bound.
+    if not LM.Demoted and (LM.Tree.Nodes[LRef].Kind = nkIdent) and
+       (LM.RefMap[LRef] = NIL_SYM) and not LM.ExtRefMap.ContainsKey(LRef) and
+       FindInSystemUnit(LM.Tree.NodeNameLower(LRef), LRMid, LRSym) and
+       (FModels[LRMid].Symbols[LRSym].Kind = skType) and
+       (FModels[LRMid].Symbols[LRSym].DeclNode <> NIL_NODE) and
+       not ((LRMid = AMid) and (LRSym = ASym)) then
+    begin
+      ANext := XPlain(LRMid, LRSym);
+      Exit(hhNext);
+    end;
     Exit(hhBroken);
   end;
   // No heritage clause: the IMPLICIT root (TObject for a class, 11.1.1;
@@ -80273,7 +80568,7 @@ function TPasSemaProject.ParamlessOverloadX(AId, AHere: Integer;
   const ANameLower: string; out AMid, ASym, ACtx: Integer): Boolean;
 var
   LCur: TSemaXType;
-  LScope, LIdx, LCand, LDepth: Integer;
+  LScope, LIdx, LCand, LDepth, LHm, LHs: Integer;
   LDeclares, LGoesOn: Boolean;
 begin
   Result := False;
@@ -80305,6 +80600,39 @@ begin
     begin
       if not XValid(LCur) then
         Break;
+      // A helper active for the level is a level of its own, searched
+      // before the type (6.3.3, 15.3.3): its routines of the name join, and
+      // at the first level a helper's set without `overload` is the whole
+      // set - `function Data(I: Integer): TRB;` in a helper for TD hides
+      // TD's parameterless `Data` (`D.Data.FA` is E2035), and marked
+      // `overload` leaves it (dcc64 37.0, 2026-12-21). At an ancestor's
+      // level only the type's own directive ends the walk.
+      if HelperMemberHit(AId, LCur, SemaKey(ANameLower), LHm, LHs, -1) and
+         (FModels[LHm].Symbols[LHs].Kind = skRoutine) then
+      begin
+        LGoesOn := False;
+        LCand := LHs;
+        while (LCand <> NIL_SYM) and
+              (FModels[LHm].Symbols[LCand].Kind = skRoutine) do
+        begin
+          if FModels[LHm].Symbols[LCand].Flags *
+             [sfOverloadDirective, sfOverrideDirective] <> [] then
+            LGoesOn := True;
+          if (((LPass = 0) and RoutineTakesNoParams(LHm, LCand)) or
+              ((LPass = 1) and not RoutineRequiresArgs(LHm, LCand))) and
+             not IsGenericRoutine(LHm, LCand) and
+             not IsClassCtorDtorSym(LHm, LCand) then
+          begin
+            AMid := LHm;
+            ASym := LCand;
+            ACtx := NIL_INST;
+            Exit(True);
+          end;
+          LCand := FModels[LHm].Symbols[LCand].NextOverload;
+        end;
+        if (LDepth = 1) and not LGoesOn then
+          Break;
+      end;
       LScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
       LDeclares := False;
       LGoesOn := False;
@@ -85092,6 +85420,44 @@ end;
   after the inherited pass has committed - resolves it, typing the target
   with WithTargetTypeX (CrossType in probe mode). }
 
+// Is ANode in the body of a `with` one of whose open targets is of a type
+// whose ancestry this analysis cannot follow (UnknownAncestryX)? The target's
+// member set is unknown then, as an untyped target's is (FindInEnclosingWith's
+// AUntyped): a name no lookup found may be an inherited member, and a miss
+// proves nothing. `with TForm.Create(nil) do Free` under AnalyzeFile, which
+// loads the one file's direct uses and not the units THEY use, said E2003 for
+// every member declared past the loaded ones. Asked where an E2003 is about
+// to be said, never per name.
+function TPasSemaProject.WithAncestryUnknown(AId, ANode: Integer;
+  AProbe: TPasXProbe): Boolean;
+var
+  LM: TPasSemaModel;
+  LCur, LParent, LChild, LLast: Integer;
+  LX: TSemaXType;
+begin
+  Result := False;
+  LM := FModels[AId];
+  LCur := ANode;
+  LParent := LM.Tree.Nodes[LCur].Parent;
+  while LParent <> NIL_NODE do
+  begin
+    if LM.Tree.Nodes[LParent].Kind = nkWithStmt then
+    begin
+      LChild := LM.Tree.Nodes[LParent].FirstChild;
+      LLast := LM.Tree.WithBody(LParent);
+      while (LChild <> NIL_NODE) and (LChild <> LLast) and (LChild <> LCur) do
+      begin
+        LX := WithScopeX(WithTargetTypeX(AId, LChild, AProbe));
+        if XValid(LX) and UnknownAncestryX(LX) then
+          Exit(True);
+        LChild := LM.Tree.Nodes[LChild].NextSibling;
+      end;
+    end;
+    LCur := LParent;
+    LParent := LM.Tree.Nodes[LCur].Parent;
+  end;
+end;
+
 // The deferred `with`-body pass: everything CrossResolve and
 // CrossResolveInherited both stepped over (see FindInEnclosingWith). Must run
 // AFTER RunInheritedPass has COMMITTED, because a with-target's type node
@@ -85294,7 +85660,8 @@ begin
           LOut[LPendCount] := LPend;
           Inc(LPendCount);
         end
-        else if UndeclaredReported(LModel) and not LUntyped then
+        else if UndeclaredReported(LModel) and not LUntyped and
+                not WithAncestryUnknown(AId, LNode, LProbe) then
         begin
           // Emit-or-record: the converged round's recording IS the emit set -
           // RunWithPass emits from it without paying another full round. AEmit
