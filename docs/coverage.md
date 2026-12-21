@@ -1383,13 +1383,25 @@ dcc reports and PasTree does not, unless it says otherwise:
   generic instance is printed as written. The methods of an overloaded
   set are judged one by one, by the method each use takes (11.2.2); where
   the position does not tell one - an untyped argument, a target type not
-  read - the whole set counts as used. Not reported, where dcc does: the
-  overloads left by a method resolution clause (`procedure I.M = Impl`
-  uses every `Impl`), and a set whose only uses are the three positions
-  dcc counts for none - `Addr(T.M)`, the name assigned to a `reference
-  to` variable, the name passed to an overloaded routine - or a
-  record-typed target (`Q := R.Z`), an intrinsic's argument
-  (`Writeln(F)`), the function's own result name (`H := 1`).
+  read - the whole set counts as used. Not reported, where dcc does:
+  - a class's own method of the name of an interface method that a
+    resolution clause binds elsewhere, when the INTERFACE overloads that
+    name (`procedure I.OM = Impl` leaves the class's `OM` of the first
+    `OM`'s parameters unused); the overloads of `Impl` are judged;
+  - a set named where a record with an `Implicit` operator is due (`RI :=
+    O.Z`: which operand type the operator takes is not asked);
+  - a set named as an element of a constructor that is no set's (`Take([O.M])`
+    for an open array of method pointers uses one method), as the
+    argument of `Assigned` or of an intrinsic not in the value list
+    (RoutineUse.CValueIntrinsics), of a cast to a procedural, record or pointer type, of a
+    generic routine or for an untyped parameter;
+  - a set named where a method reference is due as the argument of an
+    overloaded METHOD, or of a unit's overloaded routine one of whose
+    overloads takes another type there: the method of the reference's
+    signature counts as used (dcc: none, when it takes the reference
+    overload);
+  - the result's name assigned to inside a routine nested in the function
+    (`H := 1`).
 
 ## 12-inheritance-polymorphism.md
 

@@ -29198,7 +29198,9 @@ var
 
   // Per class of this unit: the method names of the interfaces it, or a
   // descendant declared in this unit, lists (LIfaceAll: one of them could
-  // not be read - every name).
+  // not be read - every name). A method the class binds by a resolution
+  // clause is no name: `procedure I.RM = Impl` leaves the class's and its
+  // ancestors' own `RM` unused (11.2.2).
   procedure BuildIfaceNames;
   var
     LDecl, LName, LSym, LChild, LDef, LScope, LMem: Integer;
@@ -29207,7 +29209,78 @@ var
     LX, LCls: TSemaXType;
     LT: TPasSemaModel;
     LHave: TDictionary<string, Boolean>;
-    LIfs, LHaveIfs: TArray<TSemaXType>;
+    LIfs, LHaveIfs, LChain: TArray<TSemaXType>;
+    // The class's clauses: the interface each names (XNil not read) and
+    // its method's name.
+    LClauseX: TArray<TSemaXType>;
+    LClauseN: TArray<string>;
+
+    procedure AddClause(AClause: Integer);
+    var
+      LSeg, LHead, LMeth, LLast, LMid, LHSym: Integer;
+      LHX: TSemaXType;
+    begin
+      LHead := LM.Tree.Nodes[AClause].FirstChild;
+      LMeth := NIL_NODE;
+      LLast := NIL_NODE;
+      LSeg := LHead;
+      while LSeg <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LSeg].Kind = nkIdent then
+        begin
+          LMeth := LLast;
+          LLast := LSeg;
+        end;
+        LSeg := LM.Tree.Nodes[LSeg].NextSibling;
+      end;
+      if (LMeth = NIL_NODE) or (LMeth = LHead) or (KindOf(LHead) <> nkIdent) then
+        Exit;
+      // A clause dcc does not read (14.2.2) binds nothing.
+      if IgnoredResolutionTarget(LM, LLast, AId) then
+        Exit;
+      LHX := XNil;
+      if FoldSym(LHead, LMid, LHSym) and
+         (FModels[LMid].Symbols[LHSym].Kind = skType) then
+        LHX := CanonTypeX(XPlain(LMid, LHSym));
+      if not XValid(LHX) then
+        Exit;
+      LClauseX := LClauseX + [LHX];
+      LClauseN := LClauseN + [LM.Tree.NodeNameLower(LMeth)];
+    end;
+
+    procedure CollectClauses(AParent: Integer);
+    var
+      LKid: Integer;
+    begin
+      LKid := LM.Tree.Nodes[AParent].FirstChild;
+      while LKid <> NIL_NODE do
+      begin
+        case LM.Tree.Nodes[LKid].Kind of
+          nkMethodResolution: AddClause(LKid);
+          nkVisibility: CollectClauses(LKid);
+        end;
+        LKid := LM.Tree.Nodes[LKid].NextSibling;
+      end;
+    end;
+
+    // Does a clause of the class bind the method AMem of an interface of
+    // LChain - one that is alone of its name there?
+    function ByClause(AModel: TPasSemaModel; AMem: Integer): Boolean;
+    begin
+      Result := False;
+      if (LClauseN = nil) or (AModel.Symbols[AMem].Kind <> skRoutine) or
+         (AModel.Symbols[AMem].NextOverload <> NIL_SYM) or
+         (AModel.Symbols[AMem].Flags * [sfOverload, sfOverloadDirective] <>
+          []) then
+        Exit;
+      for var LC := 0 to High(LClauseN) do
+        if LClauseN[LC] = AModel.Symbols[AMem].NameLower then
+          for var LI := 0 to High(LChain) do
+            if (LChain[LI].UnitId = LClauseX[LC].UnitId) and
+               (LChain[LI].Sym = LClauseX[LC].Sym) then
+              Exit(True);
+    end;
+
   begin
     LIfaceBuilt := True;
     LIfaceNames := TDictionary<Integer, TDictionary<string, Boolean>>.Create;
@@ -29231,6 +29304,9 @@ var
       LIfs := nil;
       LAll := False;
       LFirst := True;
+      LClauseX := nil;
+      LClauseN := nil;
+      CollectClauses(LNode);
       LChild := LM.Tree.Nodes[LNode].FirstChild;
       while (LChild <> NIL_NODE) and
             (LM.Tree.Nodes[LChild].Kind in [nkIdent, nkMember, nkTypeArgs]) do
@@ -29253,6 +29329,8 @@ var
         begin
           if LNames = nil then
             LNames := TDictionary<string, Boolean>.Create;
+          // The interface and its ancestors, then their methods' names.
+          LChain := nil;
           for var LDepth := 1 to 64 do
           begin
             if not XValid(LX) then
@@ -29263,15 +29341,21 @@ var
               LAll := True;
               Break;
             end;
-            LIfs := LIfs + [LX];
-            LScope := LT.Symbols[LX.Sym].MemberScope;
+            LChain := LChain + [LX];
+            LX := CanonTypeX(AncestorOfX(LX));
+          end;
+          LIfs := LIfs + LChain;
+          for var LLink in LChain do
+          begin
+            LT := FModels[LLink.UnitId];
+            LScope := LT.Symbols[LLink.Sym].MemberScope;
             if (LScope <> NIL_SCOPE) and (LScope < LT.Scopes.Count) then
               for var LIdx := 0 to LT.Scopes[LScope].Symbols.Count - 1 do
               begin
                 LMem := LT.Scopes[LScope].Symbols[LIdx];
-                LNames.AddOrSetValue(LT.Symbols[LMem].NameLower, True);
+                if not ByClause(LT, LMem) then
+                  LNames.AddOrSetValue(LT.Symbols[LMem].NameLower, True);
               end;
-            LX := CanonTypeX(AncestorOfX(LX));
           end;
         end;
         LFirst := False;
@@ -29679,24 +29763,65 @@ var
        (LM.ExprType[ANode] <> NIL_SYM));
   end;
 
+  // The intrinsic the call ACall calls, lower case; '' for anything else.
+  function IntrinsicOf(ACall: Integer): string;
+  var
+    LCallee, LSym: Integer;
+  begin
+    Result := '';
+    LCallee := LM.Tree.Nodes[ACall].FirstChild;
+    if KindOf(LCallee) <> nkIdent then
+      Exit;
+    LSym := NIL_SYM;
+    if LCallee <= High(LM.RefMap) then
+      LSym := LM.RefMap[LCallee];
+    if LSym <> NIL_SYM then
+    begin
+      if not (sfBuiltin in LM.Symbols[LSym].Flags) then
+        Exit;
+    end
+    else if LM.ExtRefMap.ContainsKey(LCallee) then
+      Exit;
+    Result := LM.Tree.NodeNameLower(LCallee);
+  end;
+
   { A use of the routine name ANode bound to ASym, one of an overloaded
     set. dcc judges the overloads one by one (11.2.2), so the use is of the
     one routine the position chooses:
     - a call: the one its arguments chose, where the passes recorded a
       choice made over typed arguments;
     - a property's `read` / `write`: the one of the accessor's shape;
-    - a value handed to a procedural type (assigned, passed): the one whose
-      signature meets the type's, looked for in the name's own scope (dcc:
-      E2009 where only an ancestor's fits);
+    - a method resolution clause: the ones of the interface methods'
+      parameters;
+    - a value handed to a procedural type (assigned, passed, returned): the
+      one whose signature meets the type's, looked for in the name's own
+      scope (dcc: E2009 where only an ancestor's fits);
     - a name written alone where a value is read or as a statement: the one
       a call with no argument takes (6.6.1).
+    No routine at all is used by `Addr(T.M)`, by the name where a method
+    reference (`reference to`) is due and by the result's name assigned to
+    (`H := 1`).
     Anything else, and whatever of these cannot be told, is the whole set
     (MarkSet). }
   procedure RoutineUse(ANode, ASym: Integer);
+  const
+    // The intrinsics every argument of which is a value read: a routine
+    // named alone there is called (6.6.1) - `Exit(M)` too, whatever the
+    // result's type (E2010 for a procedure). Not Assigned, whose argument is
+    // the procedural value itself.
+    CValueIntrinsics: array[0..28] of string = ('write', 'writeln', 'str',
+      'length', 'ord', 'chr', 'abs', 'sqr', 'odd', 'succ', 'pred', 'high',
+      'low', 'sizeof', 'round', 'trunc', 'inc', 'dec', 'setlength',
+      'include', 'exclude', 'copy', 'hi', 'lo', 'swap', 'halt', 'assert',
+      'val', 'exit');
   var
     LCur, LUp, LArg, LLocal, LIdx, LCMid, LCSym, LKid: Integer;
     LChosen: TPasExtRef;
     LPars: TArray<Integer>;
+    LIntr: string;
+    LOtherX: TSemaXType;
+    LCalleeSig: TPasProcSig;
+    LIsSet: Boolean;
 
     function XAt(AAt: Integer): TSemaXType;
     begin
@@ -29779,8 +29904,46 @@ var
         MarkSet(ASym);
     end;
 
+    // The name where a method reference is due (`R := M`, `TakeRef(M)`):
+    // dcc counts it for no routine of the set (11.2.2) - every overload
+    // stays reported. Unless the name may be a call there: a function with
+    // no parameters whose result could be the reference.
+    procedure RefUse;
+    var
+      LC, LGuard, LReq, LTot: Integer;
+      LVariadic: Boolean;
+      LSrc: TPasProcSig;
+      LRes: TSemaXType;
+    begin
+      LC := ChainHead(ASym);
+      LGuard := 0;
+      while (LC <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if (LM.Symbols[LC].Kind = skRoutine) and
+           (LM.RoutineHead(LC) = rhFunction) and
+           (not RoutineArity(AId, LC, LReq, LTot, LVariadic) or
+            (LReq = 0)) then
+        begin
+          LRes := XNil;
+          if RoutineSigX(AId, LC, LSrc) then
+            LRes := CanonTypeX(LSrc.ResultX);
+          if not XValid(LRes) or OpenX(LRes) or
+             not (XCatOf(LRes) in [tcInteger, tcFloat, tcBoolean, tcChar,
+               tcString, tcEnum, tcSet, tcClass, tcPointer, tcArray,
+               tcClassOf]) then
+          begin
+            MarkSet(ASym);
+            Exit;
+          end;
+        end;
+        LC := LM.Symbols[LC].NextOverload;
+        Inc(LGuard);
+      end;
+    end;
+
     // The name where a value of the type AX is due: a procedural type takes
-    // the routine itself, a type no routine converts to its result.
+    // the routine itself, a type no routine converts to its result (a
+    // record with an Implicit operator might take one).
     procedure ValueUse(const AX: TSemaXType);
     var
       LX: TSemaXType;
@@ -29790,11 +29953,152 @@ var
       if not XValid(LX) or OpenX(LX) then
         MarkSet(ASym)
       else if ProcTypeSigX(LX, LSig) then
-        SigUse(LSig)
+      begin
+        if LSig.Kind = pkReference then
+          RefUse
+        else
+          SigUse(LSig);
+      end
       else if XCatOf(LX) in [tcInteger, tcFloat, tcBoolean, tcChar, tcString,
-           tcEnum, tcSet, tcClass] then
+           tcEnum, tcSet, tcClass, tcPointer, tcArray, tcClassOf,
+           tcVariant] then
+        NoArgUse
+      else if (XCatOf(LX) = tcRecord) and not HasImplicitOperator(LX) then
+        NoArgUse
+      // An interface read as one: a method reference whose declaration is
+      // not at hand is an interface too.
+      else if (XCatOf(LX) = tcInterface) and
+              (TypeDefNodeOf(LX.UnitId, LX.Sym) <> NIL_NODE) and
+              (FModels[LX.UnitId].Tree.Nodes[TypeDefNodeOf(LX.UnitId,
+                 LX.Sym)].Kind = nkInterfaceType) then
         NoArgUse
       else
+        MarkSet(ASym);
+    end;
+
+    // A method resolution clause AClause naming ASym's set (`procedure
+    // I.RM = Impl`, 14.2.2): Impl's routine of the parameters of RM - of
+    // the FIRST RM the interface declares, the one a clause binds (11.2.2;
+    // any other RM stays with the class's method of its name). The
+    // interface is the one the clause names or an ancestor of it; a name
+    // not read leaves every interface of the class.
+    procedure ClauseUse(AClause: Integer);
+    var
+      LSeg, LMeth, LLast, LClass, LDecl, LName, LCls, LScope, LIMeth, LC,
+        LGuard2, LHits, LHead, LHMid, LHSym: Integer;
+      LIfs, LHeadChain: TArray<TSemaXType>;
+      LHX: TSemaXType;
+      LT: TPasSemaModel;
+      LKey: TSemaKey;
+      LInHead: Boolean;
+    begin
+      LMeth := NIL_NODE;
+      LLast := NIL_NODE;
+      LSeg := LM.Tree.Nodes[AClause].FirstChild;
+      while LSeg <> NIL_NODE do
+      begin
+        if LM.Tree.Nodes[LSeg].Kind = nkIdent then
+        begin
+          LMeth := LLast;
+          LLast := LSeg;
+        end;
+        LSeg := LM.Tree.Nodes[LSeg].NextSibling;
+      end;
+      LClass := AClause;
+      while (LClass <> NIL_NODE) and (KindOf(LClass) <> nkClassType) do
+        LClass := LM.Tree.Nodes[LClass].Parent;
+      LCls := NIL_SYM;
+      if (LLast = ANode) and (LMeth <> NIL_NODE) and (LClass <> NIL_NODE) then
+      begin
+        LDecl := LM.Tree.Nodes[LClass].Parent;
+        if KindOf(LDecl) = nkTypeDecl then
+        begin
+          LName := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LDecl].FirstChild);
+          if (KindOf(LName) = nkIdent) and (LName <= High(LM.RefMap)) then
+            LCls := LM.RefMap[LName];
+        end;
+      end;
+      if LCls <> NIL_SYM then
+      begin
+        if not LIfaceBuilt then
+          BuildIfaceNames;
+        if LIfaceAll.ContainsKey(LCls) or
+           not LIfaceTypes.TryGetValue(LCls, LIfs) then
+          LCls := NIL_SYM;
+      end;
+      if LCls = NIL_SYM then
+      begin
+        MarkSet(ASym);
+        Exit;
+      end;
+      LKey := PasNodeKey(LM.Tree, LMeth);
+      LHeadChain := nil;
+      LHead := LM.Tree.Nodes[AClause].FirstChild;
+      if (KindOf(LHead) = nkIdent) and (LHead <> LMeth) and
+         FoldSym(LHead, LHMid, LHSym) and
+         (FModels[LHMid].Symbols[LHSym].Kind = skType) then
+      begin
+        LHX := CanonTypeX(XPlain(LHMid, LHSym));
+        for var LDepth := 1 to 64 do
+        begin
+          if not XValid(LHX) then
+            Break;
+          LHeadChain := LHeadChain + [LHX];
+          LHX := CanonTypeX(AncestorOfX(LHX));
+        end;
+      end;
+      LHits := 0;
+      for var LX in LIfs do
+      begin
+        if LHeadChain <> nil then
+        begin
+          LInHead := False;
+          for var LLink in LHeadChain do
+            if (LLink.UnitId = LX.UnitId) and (LLink.Sym = LX.Sym) then
+            begin
+              LInHead := True;
+              Break;
+            end;
+          if not LInHead then
+            Continue;
+        end;
+        LT := FModels[LX.UnitId];
+        if LT = nil then
+        begin
+          MarkSet(ASym);
+          Exit;
+        end;
+        LScope := LT.Symbols[LX.Sym].MemberScope;
+        if LScope = NIL_SCOPE then
+          Continue;
+        LIMeth := LT.FindLocalNoHelpers(LScope, LKey);
+        if (LIMeth = NIL_SYM) or (LT.Symbols[LIMeth].Kind <> skRoutine) then
+          Continue;
+        // A demoted unit (a module run) keeps its names, not its
+        // parameters: only an interface that has the method is in the way
+        // (IInterface under every interface is not).
+        if LT.Demoted then
+        begin
+          MarkSet(ASym);
+          Exit;
+        end;
+        LC := ChainHead(ASym);
+        LGuard2 := 0;
+        while (LC <> NIL_SYM) and (LGuard2 < 4096) do
+        begin
+          if (LM.Symbols[LC].Kind = skRoutine) and
+             (SameParamTypesX(AId, LC, LX.UnitId, LIMeth, LX.Inst,
+                False) <> msNo) then
+          begin
+            MarkUsed(LC);
+            Inc(LHits);
+          end;
+          LC := LM.Symbols[LC].NextOverload;
+          Inc(LGuard2);
+        end;
+      end;
+      // None of the name's own scope fits: an ancestor's may.
+      if LHits = 0 then
         MarkSet(ASym);
     end;
 
@@ -29875,6 +30179,45 @@ var
         MarkUsed(LTypedPick)
       else
         MarkSet(ASym);
+    end;
+
+    // Does every routine of AMid.ASym's name in its scope - a unit's, with
+    // no ancestor's or used unit's to join - take a method reference as its
+    // parameter AIdx?
+    function AllTakeReference(AMid, ASym, AIdx: Integer): Boolean;
+    var
+      LT: TPasSemaModel;
+      LC, LGuard: Integer;
+      LSyms: TArray<Integer>;
+      LSig: TPasProcSig;
+      LPX: TSemaXType;
+    begin
+      Result := False;
+      LT := FModels[AMid];
+      if (LT.Symbols[ASym].Scope = NIL_SCOPE) or
+         (LT.Scopes[LT.Symbols[ASym].Scope].Kind = sckStruct) then
+        Exit;
+      LC := LT.FindLocalNoHelpers(LT.Symbols[ASym].Scope,
+        SemaKey(LT.Symbols[ASym].NameLower));
+      LGuard := 0;
+      while (LC <> NIL_SYM) and (LGuard < 4096) do
+      begin
+        if LT.Symbols[LC].Kind <> skRoutine then
+          Exit;
+        LSyms := XParamSyms(AMid, LC);
+        if AIdx <= High(LSyms) then
+        begin
+          if LT.Symbols[LSyms[AIdx]].TypeNode = NIL_NODE then
+            Exit;
+          LPX := CanonTypeX(SymDeclTypeX(AMid, LSyms[AIdx]));
+          if not XValid(LPX) or not ProcTypeSigX(LPX, LSig) or
+             (LSig.Kind <> pkReference) then
+            Exit;
+        end;
+        LC := LT.Symbols[LC].NextOverload;
+        Inc(LGuard);
+      end;
+      Result := True;
     end;
 
     // The routine the call ACall calls, where the passes say.
@@ -29962,21 +30305,68 @@ var
     case KindOf(LUp) of
       nkPropSpec:
         AccessorUse(LUp);
+      nkMethodResolution:
+        ClauseUse(LUp);
       // A statement of its own, a condition, a bound, a `with` target, a
-      // qualifier, an operand: no routine is a value there.
+      // qualifier, an operand, a name in parentheses (`PI := (O.M)` is
+      // E2010: a call), an argument with a width: no routine is a value
+      // there.
       nkExprStmt, nkIfStmt, nkWhileStmt, nkRepeatStmt, nkCaseStmt, nkForStmt,
-      nkWithStmt, nkInlineIf, nkIndex, nkDeref, nkRaiseStmt:
+      nkForInStmt, nkWithStmt, nkInlineIf, nkIndex, nkDeref, nkRaiseStmt,
+      nkParen, nkFormattedArg:
         NoArgUse;
+      nkSetCtor, nkRange:
+        begin
+          // An element of a set - the constructor typed one, assigned to
+          // one or the right side of `in`; one of an open array of a
+          // procedural type is the routine itself (`Take([O.M])`).
+          LKid := LUp;
+          if KindOf(LKid) = nkRange then
+            LKid := LM.Tree.Nodes[LKid].Parent;
+          LIsSet := False;
+          if KindOf(LKid) = nkSetCtor then
+          begin
+            LOtherX := CanonTypeX(XAt(LKid));
+            LArg := LM.Tree.Nodes[LKid].Parent;
+            if not XValid(LOtherX) and (KindOf(LArg) = nkAssign) and
+               (LM.Tree.Nodes[LArg].FirstChild <> LKid) then
+              LOtherX := CanonTypeX(XAt(LM.Tree.Nodes[LArg].FirstChild));
+            LIsSet := (XValid(LOtherX) and (XCatOf(LOtherX) = tcSet)) or
+              ((KindOf(LArg) = nkBinaryOp) and
+               (LM.Tree.Nodes[LArg].FirstChild <> LKid) and
+               LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LArg].Aux,
+                 'in'));
+          end;
+          if LIsSet then
+            NoArgUse
+          else
+            MarkSet(ASym);
+        end;
       nkMember:
         if LM.Tree.Nodes[LUp].FirstChild = LCur then
           NoArgUse
         else
           MarkSet(ASym);
       nkBinaryOp:
-        // Two procedural values may be compared.
+        // Two procedural values may be compared; against nil or a value
+        // of another kind the name is a call (`if O.F = nil`).
         if LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux, '=') or
            LM.Tree.Source.VisibleTextEquals(LM.Tree.Nodes[LUp].Aux, '<>') then
-          MarkSet(ASym)
+        begin
+          LKid := LM.Tree.Nodes[LUp].FirstChild;
+          if LKid = LCur then
+            LKid := LM.Tree.Nodes[LCur].NextSibling;
+          LOtherX := XNil;
+          if LKid <> NIL_NODE then
+            LOtherX := CanonTypeX(XAt(LKid));
+          if (KindOf(LKid) = nkNilLit) or
+             (XValid(LOtherX) and not OpenX(LOtherX) and
+              (XCatOf(LOtherX) in [tcInteger, tcFloat, tcBoolean, tcChar,
+                tcString, tcEnum, tcSet, tcClass, tcArray, tcClassOf])) then
+            NoArgUse
+          else
+            MarkSet(ASym);
+        end
         else
           NoArgUse;
       nkUnaryOp:
@@ -29987,10 +30377,29 @@ var
         else
           NoArgUse;
       nkAssign:
+        // The target of an assignment is the function's result (`H := 1`
+        // in a body of H): dcc counts that for no routine of a set.
         if LM.Tree.Nodes[LUp].FirstChild <> LCur then
           ValueUse(XAt(LM.Tree.Nodes[LUp].FirstChild))
         else
-          MarkSet(ASym);
+        begin
+          // Only the name of the function whose body this is.
+          LKid := NIL_NODE;
+          if (LCur = ANode) and (CtxOf(LUp, LLocal) = ckRoutine) then
+          begin
+            LArg := LM.Tree.Nodes[LLocal].FirstChild;
+            while LArg <> NIL_NODE do
+            begin
+              if (LM.Tree.Nodes[LArg].Kind = nkIdent) and
+                 (nfName in LM.Tree.Nodes[LArg].Flags) then
+                LKid := LArg;
+              LArg := LM.Tree.Nodes[LArg].NextSibling;
+            end;
+          end;
+          if (LKid = NIL_NODE) or
+             (LM.Tree.NodeNameLower(LKid) <> LM.Symbols[ASym].NameLower) then
+            MarkSet(ASym);
+        end;
       nkInlineVar, nkInlineConst:
         begin
           // `var X := M`: a call (6.6.1); with a type written, that type's.
@@ -29999,8 +30408,16 @@ var
                 ((nfName in LM.Tree.Nodes[LKid].Flags) or
                  (LM.Tree.Nodes[LKid].Kind = nkAttrGroup)) do
             LKid := LM.Tree.Nodes[LKid].NextSibling;
+          LLocal := PasSkipAttrGroups(LM.Tree, LM.Tree.Nodes[LUp].FirstChild);
           if (LKid = LCur) and (LM.Tree.Nodes[LUp].Aux = 1) then
             NoArgUse
+          else if (LM.Tree.Nodes[LUp].Aux = 1) and
+                  (LM.Tree.LastChild(LUp) = LCur) and
+                  (KindOf(LLocal) = nkIdent) and (LLocal <= High(LM.RefMap)) and
+                  (LM.RefMap[LLocal] <> NIL_SYM) and
+                  (LM.Symbols[LM.RefMap[LLocal]].Kind in [skVar, skConst]) and
+                  (LM.Symbols[LM.RefMap[LLocal]].TypeNode <> NIL_NODE) then
+            ValueUse(SymDeclTypeX(AId, LM.RefMap[LLocal]))
           else
             MarkSet(ASym);
         end;
@@ -30014,15 +30431,81 @@ var
             Inc(LIdx);
             LArg := LM.Tree.Nodes[LArg].NextSibling;
           end;
-          LPars := nil;
-          if (LArg = LCur) and CalleeOf(LUp, LCMid, LCSym) and
-             (FModels[LCMid] <> nil) and not FModels[LCMid].Demoted and
-             (FModels[LCMid].Symbols[LCSym].Kind = skRoutine) then
-            LPars := XParamSyms(LCMid, LCSym);
-          if (LIdx >= 0) and (LIdx <= High(LPars)) and
-             (FModels[LCMid].Symbols[LPars[LIdx]].TypeNode <> NIL_NODE) and
-             (GenericParamCount(LCMid, LCSym) = 0) then
-            ValueUse(SymDeclTypeX(LCMid, LPars[LIdx]))
+          if (LArg <> LCur) or (LIdx < 0) then
+          begin
+            MarkSet(ASym);
+            Exit;
+          end;
+          LKid := LM.Tree.Nodes[LUp].FirstChild;
+          // A cast `Byte(M)`: a value of a type that is not procedural -
+          // nor a record or a pointer, which a method's address may be
+          // read as (`TMethod(M)`).
+          if (KindOf(LKid) = nkIdent) and FoldSym(LKid, LCMid, LCSym) and
+             (FModels[LCMid].Symbols[LCSym].Kind in [skType,
+               skBuiltinType]) then
+          begin
+            LOtherX := CanonTypeX(XPlain(LCMid, LCSym));
+            if (LIdx = 0) and (LM.Tree.Nodes[LCur].NextSibling = NIL_NODE) and
+               XValid(LOtherX) and not ProcTypeSigX(LOtherX, LCalleeSig) and
+               not (XCatOf(LOtherX) in [tcProc, tcRecord, tcPointer]) then
+              ValueUse(LOtherX)
+            else
+              MarkSet(ASym);
+            Exit;
+          end;
+          LIntr := IntrinsicOf(LUp);
+          // `Addr(T.M)` is no routine of the set's (11.2.2).
+          if LIntr = 'addr' then
+            Exit;
+          if LIntr <> '' then
+          begin
+            for var LWord in CValueIntrinsics do
+              if LWord = LIntr then
+              begin
+                NoArgUse;
+                Exit;
+              end;
+            MarkSet(ASym);
+            Exit;
+          end;
+          if CalleeOf(LUp, LCMid, LCSym) then
+          begin
+            // A routine whose parameter is not read (a generic one, an
+            // untyped parameter) says nothing.
+            LPars := nil;
+            if (FModels[LCMid] <> nil) and not FModels[LCMid].Demoted and
+               (FModels[LCMid].Symbols[LCSym].Kind = skRoutine) then
+              LPars := XParamSyms(LCMid, LCSym);
+            if (LIdx <= High(LPars)) and
+               (FModels[LCMid].Symbols[LPars[LIdx]].TypeNode <> NIL_NODE) and
+               (GenericParamCount(LCMid, LCSym) = 0) then
+            begin
+              // A method reference parameter of an overloaded routine: the
+              // choice among its overloads has to be sure for "no routine"
+              // - one that takes a method pointer there is what dcc calls.
+              LOtherX := CanonTypeX(SymDeclTypeX(LCMid, LPars[LIdx]));
+              if XValid(LOtherX) and ProcTypeSigX(LOtherX, LCalleeSig) and
+                 (LCalleeSig.Kind = pkReference) and
+                 ((FModels[LCMid].Symbols[LCSym].NextOverload <> NIL_SYM) or
+                  (FModels[LCMid].Symbols[LCSym].Flags * [sfOverload,
+                    sfOverloadDirective, sfOverrideDirective] <> [])) and
+                 not AllTakeReference(LCMid, LCSym, LIdx) then
+                SigUse(LCalleeSig)
+              else
+                ValueUse(LOtherX);
+            end
+            else
+              MarkSet(ASym);
+            Exit;
+          end;
+          // A call through a procedural value: its type's parameter.
+          LOtherX := CanonTypeX(XAt(LKid));
+          if XValid(LOtherX) and ProcTypeSigX(LOtherX, LCalleeSig) and
+             (LCalleeSig.Inst = NIL_INST) and
+             (LIdx <= High(LCalleeSig.Params)) and
+             (FModels[LCalleeSig.Mid].Symbols[LCalleeSig.Params[LIdx]]
+                .TypeNode <> NIL_NODE) then
+            ValueUse(SymDeclTypeX(LCalleeSig.Mid, LCalleeSig.Params[LIdx]))
           else
             MarkSet(ASym);
         end;
@@ -30056,28 +30539,6 @@ var
       LC := LM.Symbols[LC].NextOverload;
       Inc(LGuard);
     end;
-  end;
-
-  // The intrinsic the call ACall calls, lower case; '' for anything else.
-  function IntrinsicOf(ACall: Integer): string;
-  var
-    LCallee, LSym: Integer;
-  begin
-    Result := '';
-    LCallee := LM.Tree.Nodes[ACall].FirstChild;
-    if KindOf(LCallee) <> nkIdent then
-      Exit;
-    LSym := NIL_SYM;
-    if LCallee <= High(LM.RefMap) then
-      LSym := LM.RefMap[LCallee];
-    if LSym <> NIL_SYM then
-    begin
-      if not (sfBuiltin in LM.Symbols[LSym].Flags) then
-        Exit;
-    end
-    else if LM.ExtRefMap.ContainsKey(LCallee) then
-      Exit;
-    Result := LM.Tree.NodeNameLower(LCallee);
   end;
 
   // What Initialize / Finalize has to do for a value: 0 not known, 1
