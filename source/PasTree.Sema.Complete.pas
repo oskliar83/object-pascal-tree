@@ -686,7 +686,9 @@ type
     function DesignatorNodeAtVis(AVis: Integer): Integer;
     function CalleeSyms(ANode, ACallNode: Integer;
       out AMid, ASym, ACtx: Integer): Boolean;
-    procedure AddCallTargets(AMid, ASym, ACtx: Integer;
+    function CallSet(AMid, ASym, ACtx, ACallee: Integer;
+      out AOwnCount: Integer): TArray<TPasOvCand>;
+    procedure AddCallTargets(AMid, ASym, ACtx, ACallee: Integer;
       var AInfo: TPasCallInfo);
     procedure AppendCallTarget(AMid, ASym, ACtx: Integer;
       var AInfo: TPasCallInfo; ASkipSameSig: Boolean = False);
@@ -716,9 +718,9 @@ type
     function BareNameSym(ANode, ADepth: Integer;
       out AMid, ASym, ACtx: Integer): Boolean;
     function IsResultRoutine(AMid, ASym: Integer): Boolean;
-    function ArgTypedOverload(AMid, ASym, ACtx, ACall,
+    procedure ArgTypedOverload(var AMid, ASym, ACtx: Integer; ACall,
       ADepth: Integer; ACaretArg: Integer = -1;
-      AScoreCaret: Boolean = False): Integer;
+      AScoreCaret: Boolean = False; ACallee: Integer = NIL_NODE);
     function ArgValueX(const ARef: TPasComplTypeRef): TSemaXType;
     function ArrayArgOf(ACore: Integer; const ARef: TPasComplTypeRef;
       ADepth: Integer): TPasArrayArg;
@@ -2268,7 +2270,7 @@ begin
         if CalleeSyms(LFirst, ANode, LMid, LSym, LCtx) and
            IsResultRoutine(LMid, LSym) then
         begin
-          LSym := ArgTypedOverload(LMid, LSym, LCtx, ANode, ADepth + 1);
+          ArgTypedOverload(LMid, LSym, LCtx, ANode, ADepth + 1);
           // `Name<...>(...)`: in the frame of its written type arguments.
           Result := WrittenCallType(LMid, LSym, LCtx, LFirst, ADepth + 1);
           if ComplValid(Result) then
@@ -2595,8 +2597,11 @@ begin
   ACtx := NIL_INST;
 end;
 
-{ The overload of a call's family that the call binds to, by ARGUMENT TYPE
-  as the analysis picks it (6.3.1): of the routines the argument count
+{ The overload of a call's candidate set that the call binds to, by ARGUMENT
+  TYPE as the analysis picks it (6.3.1), returned in AMid, ASym and ACtx -
+  the set is 6.3.3's (CallSet), so the overload taken may be an ancestor's,
+  a helper's or another used unit's, in another model and frame than the
+  callee's. Of the routines the argument count
   admits (6.2.5; TPasSemaTyper.ArityFits) and, after `Name<...>`, of those
   declaring that many type parameters (16.5.1), the one whose arguments fit
   its parameters best - each pair scored in project space by the cross-type
@@ -2623,16 +2628,19 @@ end;
   and the first overload taking ACaretArg + 1 arguments wins. AScoreCaret
   scores the caret's argument too when it is written and typed (`Mix(I, S|`,
   signature help); a name half typed, which types as nothing, is not. }
-function TPasCompletion.ArgTypedOverload(AMid, ASym, ACtx, ACall,
-  ADepth: Integer; ACaretArg: Integer; AScoreCaret: Boolean): Integer;
+procedure TPasCompletion.ArgTypedOverload(var AMid, ASym, ACtx: Integer;
+  ACall, ADepth: Integer; ACaretArg: Integer; AScoreCaret: Boolean;
+  ACallee: Integer);
 var
   LM: TPasSemaModel;
-  LCands, LParams, LCores: TArray<Integer>;
+  LCands: TArray<TPasOvCand>;
+  LCand, LBest: TPasOvCand;
+  LParams, LCores: TArray<Integer>;
   LArgXs: TArray<TSemaXType>;
   LArrs: TArray<TPasArrayArg>;
   LProcs, LRefs, LSkip: TArray<Boolean>;
-  LArgs, LCount, LTypeArgs, LCur, LHop, LIdx, LPass, LReq, LTot, LScore,
-    LFit, LBestScore: Integer;
+  LArgs, LCount, LTypeArgs, LCur, LCMid, LCCtx, LOwn, LIdx, LPass, LReq, LTot,
+    LScore, LFit, LBestScore: Integer;
   LTrailing, LVariadic, LOpenArr, LOfConst: Boolean;
   LRef: TPasComplTypeRef;
   LParX: TSemaXType;
@@ -2671,7 +2679,6 @@ var
   end;
 
 begin
-  Result := ASym;
   if (FProj = nil) or (ASym = NIL_SYM) or (ADepth > 16) or
      not SymModelOf(AMid, 'ArgTypedOverload', LM, False) or
      (LM.Symbols[ASym].Kind <> skRoutine) then
@@ -2712,14 +2719,13 @@ begin
   if LArgs < ACaretArg + 1 then
     LArgs := ACaretArg + 1;
   // The designator called, read by both walks below.
-  var LCallee: Integer := NIL_NODE;
+  var LCallee: Integer := ACallee;
   if ACall <> NIL_NODE then
     LCallee := FModel.Tree.Nodes[ACall].FirstChild;
-  // The family in declaration order. A routine of the buffer's own: the
-  // chain its NAME heads in the buffer - the callee's binding, which Phase 1
-  // chose an overload of - and, after an implementation-section head, the
-  // interface section's set, which joins it (6.3.1; Phase 1's
-  // InterfaceCounterpart).
+  // The call's candidate set (6.3.3; CallSet), in the order the search
+  // meets its routines. A routine of the buffer's own: from the set its
+  // NAME heads in the buffer - the callee's binding, which Phase 1 chose an
+  // overload of.
   LCur := ASym;
   if AMid < 0 then
   begin
@@ -2729,45 +2735,14 @@ begin
       LNode := FModel.Tree.Nodes[LNode].FirstChild;
     if (LNode <> NIL_NODE) and (FModel.Tree.Nodes[LNode].Kind = nkMember) then
       LNode := FModel.Tree.LastChild(LNode);
-    // The name's binding, and ASym's name and scope, read once each.
     var LBound: Integer := NIL_SYM;
     if (LNode <> NIL_NODE) and (FModel.Tree.Nodes[LNode].Kind = nkIdent) then
       LBound := FModel.RefMap[LNode];
-    var LName := FModel.Symbols[ASym].NameLower;
-    var LScope := FModel.Symbols[ASym].Scope;
     if (LBound <> NIL_SYM) and (FModel.Symbols[LBound].Kind = skRoutine) and
-       (FModel.Symbols[LBound].NameLower = LName) then
-    begin
-      // From the head of the set the binding belongs to: Phase 1 may have
-      // bound the name to a later member, and the chain only runs forward.
+       (FModel.Symbols[LBound].NameLower = FModel.Symbols[ASym].NameLower) then
       LCur := LBound;
-      if FModel.Symbols[LBound].Scope <> NIL_SCOPE then
-      begin
-        var LHead := FModel.FindLocal(FModel.Symbols[LBound].Scope, LName);
-        if (LHead <> NIL_SYM) and (FModel.Symbols[LHead].Kind = skRoutine) then
-          LCur := LHead;
-      end;
-    end
-    else if LScope <> NIL_SCOPE then
-      LCur := FModel.FindLocal(LScope, LName);
   end;
-  LCands := nil;
-  for LPass := 0 to 1 do
-  begin
-    for LHop := 1 to 64 do
-    begin
-      if (LCur = NIL_SYM) or (LM.Symbols[LCur].Kind <> skRoutine) then
-        Break;
-      LCands := LCands + [LCur];
-      LCur := LM.Symbols[LCur].NextOverload;
-    end;
-    if (AMid >= 0) or (Length(LCands) = 0) or
-       (LM.Symbols[LCands[0]].Scope = NIL_SCOPE) or
-       (LM.Scopes[LM.Symbols[LCands[0]].Scope].Kind <> sckImplementation) or
-       (LM.InterfaceScope = NIL_SCOPE) then
-      Break;
-    LCur := LM.FindLocal(LM.InterfaceScope, LM.Symbols[ASym].NameLower);
-  end;
+  LCands := CallSet(AMid, LCur, ACtx, LCallee, LOwn);
   if Length(LCands) < 2 then
     Exit;
   // The arguments, each typed once: its type in project space, what it
@@ -2832,20 +2807,30 @@ begin
   if (LNode <> NIL_NODE) and (FModel.Tree.Nodes[LNode].Kind = nkTypeArgs) then
     // The first child is the name they follow.
     LTypeArgs := PasChildCount(FModel.Tree, LNode) - 1;
+  LBest.UnitId := AMid;
+  LBest.Sym := ASym;
+  LBest.Ctx := ACtx;
   for LPass := 0 to 1 do
   begin
     LBestScore := -1;
     LTied := nil;
-    for LCur in LCands do
+    for LCand in LCands do
     begin
+      // A candidate is the buffer's own (UnitId < 0) or a project unit's,
+      // whatever the callee is: a set spans both (6.3.3).
+      LCur := LCand.Sym;
+      LCMid := LCand.UnitId;
+      LCCtx := LCand.Ctx;
+      if not SymModelOf(LCMid, 'ArgTypedOverload', LM, False) then
+        Continue;
       if (LPass = 0) and (LTypeArgs >= 0) and
          (TPasSemaProject.GenericParamCountOf(LM, LCur) <> LTypeArgs) then
         Continue;
-      if AMid >= 0 then
+      if LCMid >= 0 then
       begin
-        if not FProj.RoutineArity(AMid, LCur, LReq, LTot, LVariadic) then
+        if not FProj.RoutineArity(LCMid, LCur, LReq, LTot, LVariadic) then
           Continue;
-        LParams := FProj.XParamSyms(AMid, LCur);
+        LParams := FProj.XParamSyms(LCMid, LCur);
       end
       else
       begin
@@ -2878,8 +2863,8 @@ begin
           Continue;
         if LIdx > High(LParams) then
           Break;
-        if AMid >= 0 then
-          LParX := FProj.ParamFitTypeX(AMid, LParams[LIdx], ACtx, LOpenArr,
+        if LCMid >= 0 then
+          LParX := FProj.ParamFitTypeX(LCMid, LParams[LIdx], LCCtx, LOpenArr,
             LOfConst)
         else
         begin
@@ -2925,14 +2910,20 @@ begin
       if LScore > LBestScore then
       begin
         LBestScore := LScore;
-        Result := LCur;
+        LBest := LCand;
         LTied := [LCur];
       end
-      else if (LScore >= 0) and (LScore = LBestScore) then
+      // The tied overloads are read in the winner's model and frame
+      // (ArgTiedAlts, OverlayTiedAlts): one of another level is left out.
+      else if (LScore >= 0) and (LScore = LBestScore) and
+              (LCMid = LBest.UnitId) and (LCCtx = LBest.Ctx) then
         LTied := LTied + [LCur];
     end;
     if (LBestScore >= 0) or (LTypeArgs < 0) then
     begin
+      AMid := LBest.UnitId;
+      ASym := LBest.Sym;
+      ACtx := LBest.Ctx;
       // A call being written: the overloads the written arguments cannot
       // tell apart (ArgExpectAt ranks by each one's parameter).
       if (ACaretArg >= 0) and (LBestScore >= 0) then
@@ -8638,7 +8629,12 @@ begin
     Exit;
   end;
   FArgTied := nil;
-  LSel := ArgTypedOverload(LMid, LSym, LCtx, LCallNode, 0, LArgs);
+  // The overload taken may be another level's of the set - an ancestor's, a
+  // helper's, a used unit's (6.3.3): its model and frame from here on.
+  LSel := LSym;
+  ArgTypedOverload(LMid, LSel, LCtx, LCallNode, 0, LArgs, False, LDesig);
+  if not SymModelOf(LMid, 'ArgExpectAt', LM) then
+    Exit;
   if LMid >= 0 then
     LParams := FProj.XParamSyms(LMid, LSel)
   else
@@ -11136,63 +11132,246 @@ begin
   AInfo.Targets := AInfo.Targets + [LT];
 end;
 
-{ Expands one bound callee into targets: a routine reports its WHOLE overload
-  family - the chain from its scope's HEAD, because the bound symbol may sit
-  mid-chain (resolution binds the arity match) and each collapsed overload is
-  its own signature here, unlike completion rows. A procedural VALUE (proc-
-  type variable/parameter/field) reports itself alone. }
-procedure TPasCompletion.AddCallTargets(AMid, ASym, ACtx: Integer;
-  var AInfo: TPasCallInfo);
+{ The candidate set of a call bound to routine (AMid, ASym) through the
+  designator ACallee (6.3.3): the routines the call chooses among, each
+  once, in the order the search meets them, with the frame its parameters
+  are read in - the set signature help lists (AddCallTargets) and the one
+  the arguments pick the overload from (ArgTypedOverload). It starts at the
+  HEAD of the scope's chain, because the bound symbol may sit mid-chain
+  (resolution binds the arity match), and grows by the rule's three walks:
+
+  - a method's goes on into the ancestors while each set says `overload`
+    (an `override` says what it overrides says), a joined set without it
+    ending the walk; a class or record helper is a level of its own in front
+    of the type it helps;
+  - a unit-level routine's, named bare, takes in the used units' sets while
+    they say `overload`, the last used first, then System's; qualified with
+    its unit it is that unit's set alone;
+  - a unit's interface overloads and its implementation-only ones are two
+    chains in two scopes, and a call scores both (audit B2-33).
+
+  The project's levels are read by the analysis's own walk
+  (TPasSemaProject.CallOverloadSet, OvWalkNext, BareRoutineHeads); the
+  buffer's own - a class or a routine the edited unit declares - are walked
+  here up to the first type or unit of the project, and that walk goes on
+  from there. A helper the BUFFER declares for an ancestor level is not
+  met. AOwnCount: the leading routines that are the head's own level's - an
+  ancestor's member repeating one of their signatures is what an override
+  redeclares. A class constructor or destructor is no candidate (15.1.5).
+
+  Before this the signature list walked the ancestors alone and the active
+  signature and the type of `F(x).` were picked from ONE chain: `B.Take(1.5).`
+  with TB's `Take(string); overload;` over TA's `Take(Double); overload;`
+  listed the string overload's result, and a helper's or a used unit's
+  overload was never taken (dcc64 37.0, 2026-12-21). }
+function TPasCompletion.CallSet(AMid, ASym, ACtx, ACallee: Integer;
+  out AOwnCount: Integer): TArray<TPasOvCand>;
 var
-  LM, LAM: TPasSemaModel;
-  LHead, LScope, LOther, LStruct, LHop: Integer;
+  LM: TPasSemaModel;
+  LSet: TArray<TPasOvCand>;
+  LHead, LScope, LOther, LStruct, LHop, LNode, LNext, LFrom, LIdx: Integer;
+  LHm, LHs, LWMid, LWHead, LWCtx, LImplFrom: Integer;
   LKey: string;
-  LX: TSemaXType;
+  LBare, LSays, LFirstSays, LOpen, LHelperTaken: Boolean;
   LRef: TPasComplTypeRef;
-  LOverload: Boolean;
+  LLevel: TSemaXType;
+  LWalk: TPasOvWalk;
+  LHeads: TArray<TPasExtRef>;
 
   // One overload chain from its head - every member, however long (audit
   // A1-31: a cap of 16 dropped TStringBuilder.Append's multi-parameter
   // forms; the chain cannot loop, the count only guards a corrupt graph).
-  procedure AddChain(AChainMid, AHead: Integer;
-    AAncestor: Boolean = False);
+  procedure AddChain(AChainMid, AChainHead, AFrame: Integer);
   var
     LCM: TPasSemaModel;
-    LNext, LCount: Integer;
+    LCur, LCount: Integer;
+    LCand: TPasOvCand;
+    LDup: Boolean;
   begin
-    if (AHead = NIL_SYM) or not SymModelOf(AChainMid, 'AddChain', LCM) then
+    if (AChainHead = NIL_SYM) or
+       not SymModelOf(AChainMid, 'CallSet', LCM, False) then
       Exit;
-    LNext := AHead;
+    LCur := AChainHead;
     LCount := 0;
-    while (LNext <> NIL_SYM) and (LCount <= LCM.SymCount) do
+    while (LCur <> NIL_SYM) and (LCount <= LCM.SymCount) do
     begin
-      if LCM.Symbols[LNext].Kind = skRoutine then
-        AppendCallTarget(AChainMid, LNext, ACtx, AInfo, AAncestor);
-      LNext := LCM.Symbols[LNext].NextOverload;
+      if (LCM.Symbols[LCur].Kind = skRoutine) and
+         not LCM.IsClassCtorDtor(LCur) then
+      begin
+        LDup := False;
+        for LCand in LSet do
+          if (LCand.UnitId = AChainMid) and (LCand.Sym = LCur) then
+            LDup := True;
+        if not LDup then
+        begin
+          LCand.UnitId := AChainMid;
+          LCand.Sym := LCur;
+          LCand.Ctx := AFrame;
+          LSet := LSet + [LCand];
+        end;
+      end;
+      LCur := LCM.Symbols[LCur].NextOverload;
       Inc(LCount);
     end;
   end;
 
-  // Does the set headed by AHead let the family go on into the ancestors?
-  // A member saying `overload` does, and so does an `override` -
-  // overriding is not hiding (the project's candidate rule, audit B33).
-  function GoesOn(AModel: TPasSemaModel; AHead: Integer): Boolean;
+  // Does the buffer's set headed by AHead let the search go on? A member
+  // saying `overload` does, and so does an `override` - overriding is not
+  // hiding (the project's ChainSaysOverload, audit B33).
+  function GoesOn(AHead: Integer): Boolean;
   var
-    LNext, LCount: Integer;
+    LCur, LCount: Integer;
   begin
     Result := False;
-    LNext := AHead;
+    LCur := AHead;
     LCount := 0;
-    while (LNext <> NIL_SYM) and (LCount <= AModel.SymCount) do
+    while (LCur <> NIL_SYM) and (LCount <= FModel.SymCount) do
     begin
-      if AModel.RoutineSaysOverload(LNext) or
-         (sfOverrideDirective in AModel.Symbols[LNext].Flags) then
+      if FModel.RoutineSaysOverload(LCur) or
+         (sfOverrideDirective in FModel.Symbols[LCur].Flags) then
         Exit(True);
-      LNext := AModel.Symbols[LNext].NextOverload;
+      LCur := FModel.Symbols[LCur].NextOverload;
       Inc(LCount);
     end;
   end;
 
+  function IsOverlayHelper(AOvSym: Integer): Boolean;
+  var
+    LDef: Integer;
+  begin
+    LDef := OverlayStructDef(AOvSym);
+    Result := (LDef <> NIL_NODE) and
+      (FModel.Tree.Nodes[LDef].Kind = nkHelperType);
+  end;
+
+begin
+  Result := nil;
+  AOwnCount := 0;
+  LSet := nil;
+  if (ASym = NIL_SYM) or not SymModelOf(AMid, 'CallSet', LM, False) or
+     (LM.Symbols[ASym].Kind <> skRoutine) then
+    Exit;
+  LKey := LM.Symbols[ASym].NameLower;
+  LScope := LM.Symbols[ASym].Scope;
+  LHead := ASym;
+  if LScope <> NIL_SCOPE then
+  begin
+    LHead := LM.FindLocal(LScope, LKey);
+    if (LHead = NIL_SYM) or (LM.Symbols[LHead].Kind <> skRoutine) then
+      LHead := ASym;
+  end;
+  // Named bare, or through a qualifier (`Unit.F(`, `Obj.M(`)?
+  LNode := ACallee;
+  while (LNode <> NIL_NODE) and
+        (FModel.Tree.Nodes[LNode].Kind in [nkParen, nkTypeArgs]) do
+    LNode := FModel.Tree.Nodes[LNode].FirstChild;
+  LBare := (LNode <> NIL_NODE) and (FModel.Tree.Nodes[LNode].Kind = nkIdent);
+  if AMid >= 0 then
+  begin
+    // A project routine: the analysis's set, as a call in the edited unit
+    // meets it.
+    LFrom := FProjMid;
+    if LFrom < 0 then
+    begin
+      LFrom := AMid;
+      LBare := False;
+    end;
+    LSet := FProj.CallOverloadSet(LFrom, AMid, LHead, ACtx, LBare);
+    while (AOwnCount < Length(LSet)) and (LSet[AOwnCount].UnitId = AMid) and
+          (LM.Symbols[LSet[AOwnCount].Sym].Scope = LScope) do
+      Inc(AOwnCount);
+    Exit(LSet);
+  end;
+  AddChain(-1, LHead, ACtx);
+  LSays := GoesOn(LHead);
+  if LScope = NIL_SCOPE then
+  begin
+    AOwnCount := Length(LSet);
+    Exit(LSet);
+  end;
+  LOther := NIL_SCOPE;
+  if LScope = FModel.InterfaceScope then
+    LOther := FModel.ImplementationScope
+  else if LScope = FModel.ImplementationScope then
+    LOther := FModel.InterfaceScope;
+  if LOther <> NIL_SCOPE then
+  begin
+    LNext := FModel.FindLocal(LOther, LKey);
+    AddChain(-1, LNext, ACtx);
+    LSays := LSays or GoesOn(LNext);
+  end;
+  AOwnCount := Length(LSet);
+  LStruct := NIL_SYM;
+  if FModel.Scopes[LScope].Kind = sckStruct then
+    LStruct := FModel.Scopes[LScope].StructSym;
+  if LStruct <> NIL_SYM then
+  begin
+    if not LSays then
+      Exit(LSet);
+    // The buffer's own levels first: its ancestors, and for a helper's set
+    // the type it helps.
+    LRef := ComplNilRef;
+    LRef.OvSym := LStruct;
+    for LHop := 1 to 64 do
+    begin
+      LHelperTaken := IsOverlayHelper(LRef.OvSym);
+      LRef := OverlayHeritageRef(LRef.OvSym, 0);
+      if LRef.OvSym = NIL_SYM then
+        Break;
+      if FModel.Symbols[LRef.OvSym].MemberScope = NIL_SCOPE then
+        Exit(LSet);
+      LNext := FModel.FindLocal(FModel.Symbols[LRef.OvSym].MemberScope, LKey);
+      if LNext <> NIL_SYM then
+      begin
+        if FModel.Symbols[LNext].Kind <> skRoutine then
+          Exit(LSet);
+        AddChain(-1, LNext, ACtx);
+        // A helper's directive ends nothing past the head: the type it
+        // helps decides.
+        if not LHelperTaken and not GoesOn(LNext) then
+          Exit(LSet);
+      end;
+    end;
+    // ...then the project's, from the level the buffer's chain ended AT:
+    // its helper as the edited unit sees it (the type below that level is
+    // the buffer's), its own set, and on by the analysis's walk.
+    LLevel := LRef.X;
+    if (LRef.OvSym = NIL_SYM) and XValid(LLevel) and (FProj <> nil) then
+    begin
+      if not LHelperTaken and (FProjMid >= 0) and
+         FProj.HelperForLevel(FProjMid, ProjSiteTok, LLevel, SemaKey(LKey),
+           LHm, LHs) then
+        AddChain(LHm, LHs, LLevel.Inst);
+      FProj.OvWalkFrom(LLevel, LKey, LWalk);
+      while FProj.OvWalkNext(LWalk, LWMid, LWHead, LWCtx) do
+        AddChain(LWMid, LWHead, LWCtx);
+    end;
+  end
+  else if LBare and LSays and (FProj <> nil) and (FProjMid >= 0) and
+          (FModel.Scopes[LScope].Kind in [sckUnit, sckImplementation]) then
+  begin
+    // The edited unit's own routine saying `overload`: the used units' sets
+    // join while they say it too - a first one that does not ends the
+    // search without joining - then the implicit units' overloaded ones.
+    LHeads := FProj.BareRoutineHeads(FProjMid, LKey, LImplFrom, LFirstSays,
+      LOpen);
+    for LIdx := 0 to High(LHeads) do
+      if LFirstSays or (LIdx >= LImplFrom) then
+        AddChain(LHeads[LIdx].UnitId, LHeads[LIdx].Sym, NIL_INST);
+  end;
+  Result := LSet;
+end;
+
+{ Expands one bound callee into targets: a routine reports its WHOLE
+  candidate set (CallSet) - each collapsed overload is its own signature
+  here, unlike completion rows. A procedural VALUE (proc-type
+  variable/parameter/field) reports itself alone. }
+procedure TPasCompletion.AddCallTargets(AMid, ASym, ACtx, ACallee: Integer;
+  var AInfo: TPasCallInfo);
+var
+  LM: TPasSemaModel;
+  LSet: TArray<TPasOvCand>;
+  LOwn, LIdx: Integer;
 begin
   if (ASym = NIL_SYM) or not SymModelOf(AMid, 'AddCallTargets', LM) then
     Exit;
@@ -11203,106 +11382,12 @@ begin
       AppendCallTarget(AMid, ASym, ACtx, AInfo);
     Exit;   // units, labels, enum values offer nothing to call
   end;
-  LKey := LM.Symbols[ASym].NameLower;
-  LHead := ASym;
-  LScope := LM.Symbols[ASym].Scope;
-  if LScope <> NIL_SCOPE then
-  begin
-    LHead := LM.FindLocal(LScope, LKey);
-    if LHead = NIL_SYM then
-      LHead := ASym;
-  end;
-  AddChain(AMid, LHead);
-  if LScope <> NIL_SCOPE then
-  begin
-    // A unit routine's interface overloads and its implementation-only ones
-    // are two chains in two scopes, and a call scores both (6.3.1; audit
-    // B2-33).
-    LOther := NIL_SCOPE;
-    if LScope = LM.InterfaceScope then
-      LOther := LM.ImplementationScope
-    else if LScope = LM.ImplementationScope then
-      LOther := LM.InterfaceScope;
-    if LOther <> NIL_SCOPE then
-      AddChain(AMid, LM.FindLocal(LOther, LKey));
-    // A method's family goes on into the ancestors while each set says
-    // `overload` (6.3.1, 12.1.1): the overloads a base class declares are
-    // callable through the descendant.
-    LStruct := NIL_SYM;
-    if LM.Scopes[LScope].Kind = sckStruct then
-      LStruct := LM.Scopes[LScope].StructSym;
-    LOverload := GoesOn(LM, LHead);
-    LX := XNil;
-    if (LStruct <> NIL_SYM) and LOverload then
-    begin
-      if AMid >= 0 then
-        LX := XPlain(AMid, LStruct)
-      else
-      begin
-        // The overlay's own ancestors first, then the bridged ones.
-        LRef := ComplNilRef;
-        LRef.OvSym := LStruct;
-        for LHop := 1 to 64 do
-        begin
-          LRef := OverlayHeritageRef(LRef.OvSym, 0);
-          if LRef.OvSym = NIL_SYM then
-            Break;
-          if FModel.Symbols[LRef.OvSym].MemberScope = NIL_SCOPE then
-            Break;
-          LHead := FModel.FindLocal(FModel.Symbols[LRef.OvSym].MemberScope,
-            LKey);
-          if LHead <> NIL_SYM then
-          begin
-            AddChain(-1, LHead, True);
-            if not GoesOn(FModel, LHead) then
-            begin
-              LOverload := False;
-              Break;
-            end;
-          end;
-        end;
-        if LOverload and XValid(LRef.X) then
-          LX := LRef.X
-        else
-          LX := XNil;
-        // Walk the bridged part from LX itself (the overlay chain ended
-        // AT it), not from its ancestor.
-        if XValid(LX) and (FProj <> nil) then
-        begin
-          if not SymModelOf(LX.UnitId, 'AddCallTargets', LAM) then
-            LX := XNil
-          else if LAM.Symbols[LX.Sym].MemberScope <> NIL_SCOPE then
-          begin
-            LHead := LAM.FindLocal(LAM.Symbols[LX.Sym].MemberScope, LKey);
-            if LHead <> NIL_SYM then
-            begin
-              AddChain(LX.UnitId, LHead, True);
-              if not GoesOn(LAM, LHead) then
-                LX := XNil;
-            end;
-          end;
-        end;
-      end;
-      for LHop := 1 to 64 do
-      begin
-        if not XValid(LX) or (FProj = nil) then
-          Break;
-        LX := FProj.AncestorOfX(LX);
-        if not XValid(LX) then
-          Break;
-        if not SymModelOf(LX.UnitId, 'AddCallTargets', LAM) then
-          Break;
-        if LAM.Symbols[LX.Sym].MemberScope = NIL_SCOPE then
-          Continue;
-        LHead := LAM.FindLocal(LAM.Symbols[LX.Sym].MemberScope, LKey);
-        if LHead = NIL_SYM then
-          Continue;
-        AddChain(LX.UnitId, LHead, True);
-        if not GoesOn(LAM, LHead) then
-          Break;
-      end;
-    end;
-  end;
+  LSet := CallSet(AMid, ASym, ACtx, ACallee, LOwn);
+  // A further level's member with a signature already listed is the one an
+  // override redeclares - one signature, shown once.
+  for LIdx := 0 to High(LSet) do
+    AppendCallTarget(LSet[LIdx].UnitId, LSet[LIdx].Sym, LSet[LIdx].Ctx, AInfo,
+      LIdx >= LOwn);
   // The bound overload is one of Targets, whatever the walks met (the
   // TPasCallInfo contract; audit A1-31).
   AppendCallTarget(AMid, ASym, ACtx, AInfo);
@@ -11314,7 +11399,8 @@ var
   LTS: TPasTokenStream;
   LOffset, LRaw, LPrev, LArgs, LDepth, LSteps, LCaretRaw: Integer;
   LVis, LNode, LDesig, LOpen: Integer;
-  LMid, LSym, LCtx, LCallNode, LSel, LIdx: Integer;
+  LMid, LSym, LCtx, LCallNode, LSel, LSelMid, LSelCtx, LIdx: Integer;
+  LCalleeNode: Integer;
   LResolved, LFound: Boolean;
 
   // The call is written whole: its last token is its own `)`, and every
@@ -11393,6 +11479,7 @@ begin
   LSym := NIL_SYM;
   LCtx := NIL_INST;
   LResolved := False;
+  LCalleeNode := NIL_NODE;
   LFound := False;
   LCallNode := NIL_NODE;
   while (LRaw >= 0) and (LSteps < 4096) and not LFound do
@@ -11443,6 +11530,7 @@ begin
           if LDesig <> NIL_NODE then
           begin
             LResolved := CalleeSyms(LDesig, LCallNode, LMid, LSym, LCtx);
+            LCalleeNode := LDesig;
             // A designator that names a TYPE is a cast, not a call - step
             // over it to the enclosing call, which is what a caret inside
             // `CheckResult(HRESULT(x|` wants to see.
@@ -11529,24 +11617,28 @@ begin
   begin
     AInfo.BoundMid := LMid;
     AInfo.BoundSym := LSym;
-    AddCallTargets(LMid, LSym, LCtx, AInfo);
+    AddCallTargets(LMid, LSym, LCtx, LCalleeNode, AInfo);
     // The analysis chose over the arguments of a CLOSED call; one still
     // being typed (`Mix(|`, its parse running on into the next statement)
     // was bound over whatever the parse made of it.
-    if AInfo.BoundExact and CallClosed(LCallNode, LArgs) then
-      LSel := LSym
-    else
+    LSel := LSym;
+    LSelMid := LMid;
+    if not (AInfo.BoundExact and CallClosed(LCallNode, LArgs)) then
     begin
-      LSel := ArgTypedOverload(LMid, LSym, LCtx, LCallNode, 0, LArgs, True);
+      // The overload the arguments take, of any level of the set (6.3.3).
+      LSelCtx := LCtx;
+      ArgTypedOverload(LSelMid, LSel, LSelCtx, LCallNode, 0, LArgs, True,
+        LCalleeNode);
       // Nothing fit, and the callee it kept cannot take the caret's
       // argument: no choice - the host's own rule stands.
-      if (LSel = LSym) and not TakesArg(LMid, LSel, LArgs) then
+      if (LSel = LSym) and (LSelMid = LMid) and
+         not TakesArg(LMid, LSel, LArgs) then
         LSel := NIL_SYM;
     end;
     for LIdx := 0 to High(AInfo.Targets) do
       if (AInfo.Targets[LIdx].Sym = LSel) and
-         ((AInfo.Targets[LIdx].Mid = LMid) or
-          ((AInfo.Targets[LIdx].Mid < 0) and (LMid < 0))) then
+         ((AInfo.Targets[LIdx].Mid = LSelMid) or
+          ((AInfo.Targets[LIdx].Mid < 0) and (LSelMid < 0))) then
       begin
         AInfo.ActiveTarget := LIdx;
         Break;
