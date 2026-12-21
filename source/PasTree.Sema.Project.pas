@@ -528,6 +528,27 @@ type
     Read, Write: TPasExtRef;
   end;
 
+  { One routine of a call's candidate set (TPasSemaProject.CallOverloadSet):
+    the symbol and the instantiation frame its parameters are read in. }
+  TPasOvCand = record
+    UnitId, Sym, Ctx: Integer;
+  end;
+
+  TPasOvWalkStage = (owsOwn, owsClimb, owsDone);
+
+  { The walk of a method's overload set past the level its name is found at
+    (6.3.3; TPasSemaProject.OvWalkStart / OvWalkNext). No managed field: the
+    selection of every overloaded method call runs one, and it costs no
+    allocation. Key points into the head symbol's name (or the caller's
+    string, OvWalkFrom), which must outlive the walk. }
+  TPasOvWalk = record
+    Key: TSemaKey;
+    OwnerX: TSemaXType;   // the level the walk climbs from
+    Level: TSemaXType;    // the level whose own set is due (owsOwn)
+    Stage: TPasOvWalkStage;
+    Hops: Integer;
+  end;
+
   TPasSemaProject = class
   private
     FPlatform: TPasPlatform;
@@ -2842,6 +2863,80 @@ type
     function IsConstructorSym(AMid, ASym: Integer): Boolean;
     function IsClassCtorDtorSym(AMid, ASym: Integer): Boolean;
     function ChainSaysOverload(AMid, AHead: Integer): Boolean;
+    // The type AOwner (of model AMid) as seen in the frame AFrame - the
+    // instance itself when AFrame instantiates AOwner, so AncestorOfX of a
+    // `TMid<TFoo>` reads its ancestor's arguments; plain otherwise.
+    function FrameOwnerX(AMid, AOwner, AFrame: Integer): TSemaXType;
+    { The routines of AKey in the helper for AAnc ITSELF that is active in
+      unit AFromMid at token ASiteTok (-1: at the unit's end) - a helper for
+      an ancestor of AAnc is that ancestor's level, not this one (6.3.3). }
+    function HelperForLevel(AFromMid, ASiteTok: Integer;
+      const AAnc: TSemaXType; const AKey: TSemaKey;
+      out AHm, AHs: Integer): Boolean;
+    { The helper set an overload walk meets at ancestor level AAnc, climbing
+      from ABelow, the type declared directly over it (15.3.3, 6.3.3): the
+      routines of AKey in the helper for AAnc itself that was active where
+      ABelow is DECLARED - a helper written below ABelow, in its unit or a
+      later one, joins no set walking up through it, even where it is active
+      at the call (dcc64 37.0, 2026-12-17: `TBH = class helper for TB`
+      declared after `TD = class(TB)` leaves `D.M('x')` E2250, declared
+      before it the call takes TBH's `M(string)`). }
+    function LevelHelperHit(const ABelow, AAnc: TSemaXType;
+      const AKey: TSemaKey; out AHm, AHs: Integer): Boolean;
+    { The routine sets a bare unit-level name's call in unit AId chooses from
+      beside the set it bound to (AHeadMid, AHeadSym), in dcc's search order
+      (3.3.2, 6.3.3; local/probe-b33 Q1), the head as element 0: the unit's
+      interface set when the head is an implementation-section one (one set,
+      two scopes - audit E3-26); then, while the sets met say `overload`, the
+      used units last to first, System and SysInit. A set met further on
+      joins only when it says `overload` ITSELF, and one that does not ENDS
+      the search (`F(1)` with QC's F(string) overload, QB's plain F(Double),
+      QA's F(Integer) overload, used QA, QB, QC, is E2250: neither QB's nor
+      QA's joins). The search never goes on past a head without the
+      directive (audit A3-20: a used unit's hidden routine that scored
+      higher took the call). }
+    function UnitSetHeadsOf(AId, AHeadMid, AHeadSym: Integer;
+      const ANameLower: string): TArray<TPasExtRef>;
+    { The sets a method's overload set takes in past the head's own chain
+      (6.3.3), one head a call of OvWalkNext, nearest first, each with the
+      frame its parameters are read in. For a head that says `overload` (or
+      `override` - ChainSaysOverload, which the caller asks): the nearest
+      ancestor's set joins, and the next one while each joined set says
+      `overload` too; a set without it joins and ENDS the walk
+      (local/probe-b33 C1: TC0.Take(string) overload over TB0's plain
+      Take(Integer) over TA0.Take(Double) overload - `C0.Take(1)` calls
+      TB0's, `C0.Take(1.5)` is E2250).
+
+      A class or record HELPER is a level of its own in front of the type
+      it helps (15.3.3, local/type-conv-2026-11/helper-ovl): a helper's set
+      found - the head or an ancestor level's - is followed by the helped
+      type's OWN set, and only that set's directive ends the walk; the
+      helper's does not past the head (Q1, Q7: TD.M(Double) overload, TB's
+      helper's plain M(string), TB.M(Integer) overload, TA.M(Boolean)
+      overload - `D.M(True)` is TA's). An ancestor level's helper is the one
+      active where the type below that level is declared (LevelHelperHit),
+      not the one active at the call.
+
+      OvWalkStart: False for a head no struct declares. OvWalkFrom starts at
+      a level instead - ALevel's own set is the first one due; ANameLower
+      must outlive the walk. The one walk of the rule: SelectCallTarget's
+      candidates, CallOverloadSet and the completion engine's set read it. }
+    function OvWalkStart(AHeadMid, AHeadSym, ACtx: Integer;
+      out AWalk: TPasOvWalk): Boolean;
+    procedure OvWalkFrom(const ALevel: TSemaXType; const ANameLower: string;
+      out AWalk: TPasOvWalk);
+    function OvWalkNext(var AWalk: TPasOvWalk;
+      out AMid, AHead, AFrame: Integer): Boolean;
+    { The candidate set of a call whose name is found at the routine set
+      headed by (AHeadMid, AHeadSym) - the first routine of the name in its
+      scope - written in unit AId (6.3.3), every routine once, in the order
+      the search meets them; a class constructor or destructor is none
+      (15.1.5). A method's set: OvWalkNext's levels while the head says
+      `overload`. A unit-level routine's, named bare (ABare): UnitSetHeadsOf's
+      sets; qualified with its unit, that unit's set alone. A nested
+      routine's is its own scope's. ACtx: the frame the head is read in. }
+    function CallOverloadSet(AId, AHeadMid, AHeadSym, ACtx: Integer;
+      ABare: Boolean): TArray<TPasOvCand>;
     function AttrCreateSet(AId: Integer; const AAttrX: TSemaXType;
       out ACands: TArray<TPasExtRef>): Boolean;
     function AttrNoArgVerdict(AId: Integer; const AAttrX: TSemaXType): Integer;
@@ -42822,6 +42917,330 @@ begin
   end;
 end;
 
+function TPasSemaProject.FrameOwnerX(AMid, AOwner,
+  AFrame: Integer): TSemaXType;
+begin
+  Result := XPlain(AMid, AOwner);
+  if AFrame <> NIL_INST then
+  begin
+    var LInst := InstanceRead(AFrame);
+    if (LInst.UnitId = AMid) and (LInst.Sym = AOwner) then
+      Result.Inst := AFrame;
+  end;
+end;
+
+function TPasSemaProject.HelperForLevel(AFromMid, ASiteTok: Integer;
+  const AAnc: TSemaXType; const AKey: TSemaKey;
+  out AHm, AHs: Integer): Boolean;
+var
+  LScope: Integer;
+  LT: TSemaXType;
+begin
+  Result := False;
+  if not XValid(AAnc) or
+     not HelperMemberHit(AFromMid, AAnc, AKey, AHm, AHs, ASiteTok) then
+    Exit;
+  LScope := FModels[AHm].Symbols[AHs].Scope;
+  if (LScope = NIL_SCOPE) or (FModels[AHm].Scopes[LScope].StructSym = NIL_SYM) then
+    Exit;
+  LT := HelperTargetX(AHm, FModels[AHm].Scopes[LScope].StructSym);
+  Result := XValid(LT) and (LT.UnitId = AAnc.UnitId) and (LT.Sym = AAnc.Sym);
+end;
+
+function TPasSemaProject.LevelHelperHit(const ABelow, AAnc: TSemaXType;
+  const AKey: TSemaKey; out AHm, AHs: Integer): Boolean;
+var
+  LDecl: Integer;
+begin
+  Result := False;
+  if not XValid(ABelow) or not XValid(AAnc) then
+    Exit;
+  LDecl := FModels[ABelow.UnitId].Symbols[ABelow.Sym].DeclNode;
+  Result := (LDecl <> NIL_NODE) and
+    HelperForLevel(ABelow.UnitId,
+      FModels[ABelow.UnitId].Tree.Nodes[LDecl].FirstToken, AAnc, AKey,
+      AHm, AHs);
+end;
+
+function TPasSemaProject.UnitSetHeadsOf(AId, AHeadMid, AHeadSym: Integer;
+  const ANameLower: string): TArray<TPasExtRef>;
+var
+  LM: TPasSemaModel;
+  LOverload: Boolean;
+  LIdx, LFrom, LUid, LS, LSysUid, LSysInitUid: Integer;
+  LOrder: TArray<Integer>;
+
+  procedure Add(AMid, ASym: Integer);
+  var
+    LRef: TPasExtRef;
+  begin
+    LRef.UnitId := AMid;
+    LRef.Sym := ASym;
+    Result := Result + [LRef];
+  end;
+
+  // False = the search ends here.
+  function Meet(AMid, ASym: Integer): Boolean;
+  begin
+    Result := True;
+    if (ASym = NIL_SYM) or (FModels[AMid].Symbols[ASym].Kind <> skRoutine) then
+      Exit;
+    if not ChainSaysOverload(AMid, ASym) then
+      Exit(False);
+    Add(AMid, ASym);
+  end;
+
+begin
+  Result := nil;
+  LM := FModels[AId];
+  Add(AHeadMid, AHeadSym);
+  LOverload := ChainSaysOverload(AHeadMid, AHeadSym);
+  if (AHeadMid = AId) and
+     (LM.Scopes[LM.Symbols[AHeadSym].Scope].Kind = sckImplementation) and
+     (LM.InterfaceScope <> NIL_SCOPE) then
+  begin
+    LS := LM.FindLocal(LM.InterfaceScope, ANameLower);
+    if (LS <> NIL_SYM) and (LS <> AHeadSym) and
+       (LM.Symbols[LS].Kind = skRoutine) then
+    begin
+      Add(AId, LS);
+      LOverload := LOverload or ChainSaysOverload(AId, LS);
+    end;
+  end;
+  if not LOverload then
+    Exit;
+  // Where the search goes on from: past the head's unit - the used units
+  // after it in `uses` hold no routine of the name (the head is the last
+  // one's), the ones before it are searched next.
+  LSysUid := EnsureSystemUnit;
+  LSysInitUid := EnsureSysInitUnit;
+  // Positions in the search order (UsesOrder), not in the clause.
+  LOrder := UsesOrder(AId);
+  LFrom := High(LM.UsesList);
+  if AHeadMid <> AId then
+  begin
+    LFrom := -1;
+    for LIdx := High(LM.UsesList) downto 0 do
+      if LM.UsesList[UsesAt(LOrder, LIdx)].UnitId = AHeadMid then
+      begin
+        LFrom := LIdx - 1;
+        Break;
+      end;
+  end;
+  for LIdx := LFrom downto 0 do
+  begin
+    LUid := LM.UsesList[UsesAt(LOrder, LIdx)].UnitId;
+    if (LUid < 0) or (LUid = AHeadMid) or (LUid = LSysUid) or
+       (LUid = LSysInitUid) or
+       (FModels[LUid].InterfaceScope = NIL_SCOPE) then
+      Continue;
+    if not Meet(LUid, FModels[LUid].Resolve(FModels[LUid].InterfaceScope,
+       ANameLower)) then
+    begin
+      LOverload := False;
+      Break;
+    end;
+  end;
+  if LOverload and (AHeadMid <> LSysInitUid) then
+  begin
+    if (AHeadMid <> LSysUid) and FindInSystemUnit(ANameLower, LUid, LS) then
+      LOverload := Meet(LUid, LS);
+    if LOverload and FindInSysInitUnit(ANameLower, LUid, LS) then
+      Meet(LUid, LS);
+  end;
+end;
+
+function TPasSemaProject.OvWalkStart(AHeadMid, AHeadSym, ACtx: Integer;
+  out AWalk: TPasOvWalk): Boolean;
+var
+  LScope, LOwner: Integer;
+  LLevel: TSemaXType;
+begin
+  Result := False;
+  AWalk := Default(TPasOvWalk);
+  AWalk.Stage := owsDone;
+  LScope := FModels[AHeadMid].Symbols[AHeadSym].Scope;
+  if LScope = NIL_SCOPE then
+    Exit;
+  LOwner := FModels[AHeadMid].Scopes[LScope].StructSym;
+  if LOwner = NIL_SYM then
+    Exit;
+  AWalk.Key := SemaKey(FModels[AHeadMid].Symbols[AHeadSym].NameLower);
+  // The head is a helper's set: the type it helps comes next.
+  LLevel := HelperTargetX(AHeadMid, LOwner);
+  if XValid(LLevel) then
+  begin
+    AWalk.Level := LLevel;
+    AWalk.Stage := owsOwn;
+  end
+  else
+  begin
+    AWalk.OwnerX := FrameOwnerX(AHeadMid, LOwner, ACtx);
+    AWalk.Stage := owsClimb;
+  end;
+  Result := True;
+end;
+
+procedure TPasSemaProject.OvWalkFrom(const ALevel: TSemaXType;
+  const ANameLower: string; out AWalk: TPasOvWalk);
+begin
+  AWalk := Default(TPasOvWalk);
+  AWalk.Key := SemaKey(ANameLower);
+  AWalk.Level := ALevel;
+  AWalk.Stage := owsOwn;
+end;
+
+function TPasSemaProject.OvWalkNext(var AWalk: TPasOvWalk;
+  out AMid, AHead, AFrame: Integer): Boolean;
+var
+  LCur, LAnc: TSemaXType;
+  LScope, LSym, LDef: Integer;
+begin
+  AMid := -1;
+  AHead := NIL_SYM;
+  AFrame := NIL_INST;
+  while True do
+    case AWalk.Stage of
+      owsOwn:
+        begin
+          // The level's own set (not inherited, no helper). It ends the
+          // walk when it does not say `overload`, and so does a member of
+          // the name that is no routine; a level declaring nothing of the
+          // name is climbed through.
+          AWalk.Stage := owsClimb;
+          LCur := AWalk.Level;
+          // An alias of the struct (`for TAlias`): its target's members,
+          // and the type the walk climbs from - from the alias it would
+          // meet the helper again.
+          for var LAlias := 1 to 8 do
+          begin
+            if not XValid(LCur) or
+               (FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope <> NIL_SCOPE) then
+              Break;
+            LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
+            if (LDef = NIL_NODE) or not (FModels[LCur.UnitId].Tree.Nodes[LDef].
+               Kind in [nkIdent, nkMember, nkTypeArgs]) then
+              Break;
+            LCur := AncestorOfX(LCur);
+          end;
+          if not XValid(LCur) then
+          begin
+            AWalk.OwnerX := AWalk.Level;
+            Continue;
+          end;
+          AWalk.OwnerX := LCur;
+          LScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
+          if LScope = NIL_SCOPE then
+            Continue;
+          LSym := FModels[LCur.UnitId].FindLocalNoHelpers(LScope, AWalk.Key);
+          while (LSym <> NIL_SYM) and IsClassCtorDtorSym(LCur.UnitId, LSym) do
+            LSym := FModels[LCur.UnitId].Symbols[LSym].NextOverload;
+          if LSym = NIL_SYM then
+            Continue;
+          if FModels[LCur.UnitId].Symbols[LSym].Kind <> skRoutine then
+          begin
+            AWalk.Stage := owsDone;
+            Exit(False);
+          end;
+          if not ChainSaysOverload(LCur.UnitId, LSym) then
+            AWalk.Stage := owsDone;
+          AMid := LCur.UnitId;
+          AHead := LSym;
+          AFrame := LCur.Inst;
+          Exit(True);
+        end;
+      owsClimb:
+        begin
+          // Level by level: each ancestor's helper set as it stood where
+          // the type below it is declared (LevelHelperHit), then its own
+          // set, whose directive alone ends the walk.
+          Inc(AWalk.Hops);
+          LAnc := XNil;
+          if AWalk.Hops <= 64 then
+            LAnc := AncestorOfX(AWalk.OwnerX);
+          if not XValid(LAnc) then
+          begin
+            AWalk.Stage := owsDone;
+            Exit(False);
+          end;
+          AWalk.Level := LAnc;
+          AWalk.Stage := owsOwn;
+          if LevelHelperHit(AWalk.OwnerX, LAnc, AWalk.Key, AMid, AHead) then
+          begin
+            AFrame := LAnc.Inst;
+            Exit(True);
+          end;
+        end;
+    else
+      Exit(False);
+    end;
+end;
+
+function TPasSemaProject.CallOverloadSet(AId, AHeadMid, AHeadSym,
+  ACtx: Integer; ABare: Boolean): TArray<TPasOvCand>;
+var
+  LSet: TArray<TPasOvCand>;
+  LCount: Integer;
+
+  procedure AddChain(AMid, AHead, AFrame: Integer);
+  var
+    LCand, LIdx: Integer;
+    LDup: Boolean;
+  begin
+    LCand := AHead;
+    while (LCand <> NIL_SYM) and
+          (FModels[AMid].Symbols[LCand].Kind = skRoutine) do
+    begin
+      LDup := IsClassCtorDtorSym(AMid, LCand);
+      if not LDup then
+        for LIdx := 0 to LCount - 1 do
+          if (LSet[LIdx].UnitId = AMid) and (LSet[LIdx].Sym = LCand) then
+          begin
+            LDup := True;
+            Break;
+          end;
+      if not LDup then
+      begin
+        if LCount = Length(LSet) then
+          SetLength(LSet, LCount * 2 + 4);
+        LSet[LCount].UnitId := AMid;
+        LSet[LCount].Sym := LCand;
+        LSet[LCount].Ctx := AFrame;
+        Inc(LCount);
+      end;
+      LCand := FModels[AMid].Symbols[LCand].NextOverload;
+    end;
+  end;
+
+var
+  LScope, LMid, LHead, LFrame, LIdx: Integer;
+  LWalk: TPasOvWalk;
+  LHeads: TArray<TPasExtRef>;
+begin
+  LSet := nil;
+  LCount := 0;
+  AddChain(AHeadMid, AHeadSym, ACtx);
+  LScope := FModels[AHeadMid].Symbols[AHeadSym].Scope;
+  if LScope <> NIL_SCOPE then
+    if FModels[AHeadMid].Scopes[LScope].StructSym <> NIL_SYM then
+    begin
+      if ChainSaysOverload(AHeadMid, AHeadSym) and
+         OvWalkStart(AHeadMid, AHeadSym, ACtx, LWalk) then
+        while OvWalkNext(LWalk, LMid, LHead, LFrame) do
+          AddChain(LMid, LHead, LFrame);
+    end
+    else if ABare and (FModels[AHeadMid].Scopes[LScope].Kind in
+       [sckUnit, sckImplementation]) then
+    begin
+      LHeads := UnitSetHeadsOf(AId, AHeadMid, AHeadSym,
+        FModels[AHeadMid].Symbols[AHeadSym].NameLower);
+      for LIdx := 1 to High(LHeads) do
+        AddChain(LHeads[LIdx].UnitId, LHeads[LIdx].Sym, ACtx);
+    end;
+  SetLength(LSet, LCount);
+  Result := LSet;
+end;
+
 { 19.3.5: the candidates of an attribute class's constructor call, for an
   attribute in model AId - the nearest level of AAttrX's ancestry declaring
   a `Create`, the next level's joining while the set says `overload`
@@ -45863,36 +46282,6 @@ var
     end;
   end;
 
-  { The helper set an overload walk meets at ancestor level AAnc, climbing
-    from ABelow, the type declared directly over it (15.3.3, 6.3.3): the
-    routines of AKey in the helper for AAnc itself that was active where
-    ABelow is DECLARED - a helper written below ABelow, in its unit or a
-    later one, joins no set walking up through it, even where it is active
-    at the call (dcc64 37.0, 2026-12-17: `TBH = class helper for TB`
-    declared after `TD = class(TB)` leaves `D.M('x')` E2250, declared
-    before it the call takes TBH's `M(string)`). A helper for an ancestor
-    of AAnc is that ancestor's level, not this one. }
-  function LevelHelperHit(const ABelow, AAnc: TSemaXType; const AKey: TSemaKey;
-    out AHm, AHs: Integer): Boolean;
-  var
-    LDecl, LScope: Integer;
-    LT: TSemaXType;
-  begin
-    Result := False;
-    if not XValid(ABelow) or not XValid(AAnc) then
-      Exit;
-    LDecl := FModels[ABelow.UnitId].Symbols[ABelow.Sym].DeclNode;
-    if (LDecl = NIL_NODE) or
-       not HelperMemberHit(ABelow.UnitId, AAnc, AKey, AHm, AHs,
-         FModels[ABelow.UnitId].Tree.Nodes[LDecl].FirstToken) then
-      Exit;
-    LScope := FModels[AHm].Symbols[AHs].Scope;
-    if (LScope = NIL_SCOPE) or (FModels[AHm].Scopes[LScope].StructSym = NIL_SYM) then
-      Exit;
-    LT := HelperTargetX(AHm, FModels[AHm].Scopes[LScope].StructSym);
-    Result := XValid(LT) and (LT.UnitId = AAnc.UnitId) and (LT.Sym = AAnc.Sym);
-  end;
-
   { A constructor call's type: the class CONSTRUCTED. Through a class
     REFERENCE that is the referenced class (15.2.1) - `with GetPainterClass
     .Create(...) do MainPaint`, a virtual-constructor factory, where the
@@ -46234,120 +46623,15 @@ var
   end;
 
 
-  // The type AOwner (of model AMid) as seen in the frame AFrame - the
-  // instance itself when AFrame instantiates AOwner, so AncestorOfX of a
-  // `TMid<TFoo>` reads its ancestor's arguments; plain otherwise.
-  function FrameOwnerX(AMid, AOwner, AFrame: Integer): TSemaXType;
-  begin
-    Result := XPlain(AMid, AOwner);
-    if AFrame <> NIL_INST then
-    begin
-      var LInst := InstanceRead(AFrame);
-      if (LInst.UnitId = AMid) and (LInst.Sym = AOwner) then
-        Result.Inst := AFrame;
-    end;
-  end;
-
-  { The routine sets a bare unit-level name's call chooses from beside the
-    set it bound to (AHeadMid, AHeadSym), in dcc's search order (3.3.2,
-    6.3.1; local/probe-b33 Q1): the unit's interface set when the head is an
-    implementation-section one (one set, two scopes - audit E3-26); then,
-    while the sets met say `overload`, the used units last to first, System
-    and SysInit. A set met further on joins only when it says `overload`
-    ITSELF, and one that does not ENDS the search (`F(1)` with QC's F(string)
-    overload, QB's plain F(Double), QA's F(Integer) overload, used QA, QB, QC,
-    is E2250: neither QB's nor QA's joins). The search never goes on past a
-    head without the directive (audit A3-20: a used unit's hidden routine
-    that scored higher took the call). Memoized per name for this unit, the
-    head as element 0. }
+  { UnitSetHeadsOf for this unit, memoized per name, the head as element
+    0. }
   function UnitSetHeads(AHeadMid, AHeadSym: Integer;
     const ANameLower: string): TArray<TPasExtRef>;
-  var
-    LOverload: Boolean;
-    LIdx, LFrom, LUid, LS, LSysUid, LSysInitUid: Integer;
-    LOrder: TArray<Integer>;
-
-    procedure Add(AMid, ASym: Integer);
-    var
-      LRef: TPasExtRef;
-    begin
-      LRef.UnitId := AMid;
-      LRef.Sym := ASym;
-      Result := Result + [LRef];
-    end;
-
-    // False = the search ends here.
-    function Meet(AMid, ASym: Integer): Boolean;
-    begin
-      Result := True;
-      if (ASym = NIL_SYM) or (FModels[AMid].Symbols[ASym].Kind <> skRoutine) then
-        Exit;
-      if not ChainSaysOverload(AMid, ASym) then
-        Exit(False);
-      Add(AMid, ASym);
-    end;
-
   begin
     if LUsesHeads.TryGetValue(ANameLower, Result) and (Length(Result) > 0) and
        (Result[0].UnitId = AHeadMid) and (Result[0].Sym = AHeadSym) then
       Exit;
-    Result := nil;
-    Add(AHeadMid, AHeadSym);
-    LOverload := ChainSaysOverload(AHeadMid, AHeadSym);
-    if (AHeadMid = AId) and
-       (LM.Scopes[LM.Symbols[AHeadSym].Scope].Kind = sckImplementation) and
-       (LM.InterfaceScope <> NIL_SCOPE) then
-    begin
-      LS := LM.FindLocal(LM.InterfaceScope, ANameLower);
-      if (LS <> NIL_SYM) and (LS <> AHeadSym) and
-         (LM.Symbols[LS].Kind = skRoutine) then
-      begin
-        Add(AId, LS);
-        LOverload := LOverload or ChainSaysOverload(AId, LS);
-      end;
-    end;
-    if LOverload then
-    begin
-      // Where the search goes on from: past the head's unit - the used units
-      // after it in `uses` hold no routine of the name (the head is the last
-      // one's), the ones before it are searched next.
-      LSysUid := EnsureSystemUnit;
-      LSysInitUid := EnsureSysInitUnit;
-      // Positions in the search order (UsesOrder), not in the clause.
-      LOrder := UsesOrder(AId);
-      LFrom := High(LM.UsesList);
-      if AHeadMid <> AId then
-      begin
-        LFrom := -1;
-        for LIdx := High(LM.UsesList) downto 0 do
-          if LM.UsesList[UsesAt(LOrder, LIdx)].UnitId = AHeadMid then
-          begin
-            LFrom := LIdx - 1;
-            Break;
-          end;
-      end;
-      for LIdx := LFrom downto 0 do
-      begin
-        LUid := LM.UsesList[UsesAt(LOrder, LIdx)].UnitId;
-        if (LUid < 0) or (LUid = AHeadMid) or (LUid = LSysUid) or
-           (LUid = LSysInitUid) or
-           (FModels[LUid].InterfaceScope = NIL_SCOPE) then
-          Continue;
-        if not Meet(LUid, FModels[LUid].Resolve(FModels[LUid].InterfaceScope,
-           ANameLower)) then
-        begin
-          LOverload := False;
-          Break;
-        end;
-      end;
-      if LOverload and (AHeadMid <> LSysInitUid) then
-      begin
-        if (AHeadMid <> LSysUid) and FindInSystemUnit(ANameLower, LUid, LS) then
-          LOverload := Meet(LUid, LS);
-        if LOverload and FindInSysInitUnit(ANameLower, LUid, LS) then
-          Meet(LUid, LS);
-      end;
-    end;
+    Result := UnitSetHeadsOf(AId, AHeadMid, AHeadSym, ANameLower);
     LUsesHeads.AddOrSetValue(ANameLower, Result);
   end;
 
@@ -47515,119 +47799,39 @@ var
     end;
 
     { The head's ancestors' sets of the name, nearest first, each in its own
-      frame. AFollow: the 6.3.1 rule - the head says `overload`, so the
-      nearest ancestor's set joins, and the next one while each joined set
-      says `overload` too; a set without it joins and ENDS the walk
-      (local/probe-b33 C1: TC0.Take(string) overload over TB0's plain
-      Take(Integer) over TA0.Take(Double) overload - `C0.Take(1)` calls
-      TB0's, `C0.Take(1.5)` is E2250). Without AFollow: the nearest
-      ancestor's set alone - the "nothing in the own chain fits" fallback.
-
-      A class or record HELPER is a level of its own in front of the type
-      it helps (15.3.3, local/type-conv-2026-11/helper-ovl): a helper's set
-      found - the head or an ancestor level's - is followed by the helped
-      type's OWN set, and only that set's directive ends the walk; the
-      helper's does not past the head (Q1, Q7: TD.M(Double) overload, TB's
-      helper's plain M(string), TB.M(Integer) overload, TA.M(Boolean)
-      overload - `D.M(True)` is TA's). An ancestor level's helper is the one
-      active where the type below that level is declared (LevelHelperHit),
-      not the one active at the call. A head without `overload` never gets
-      here with AFollow, and the fallback reads no further than before.
-      Before this a helper's set was the whole set: `TEncoding.Unicode.
-      GetString(Bytes, 0, N)` beside a class helper's GetString(PByte, ...)
-      overload had only the helper's candidates. }
+      frame. AFollow: the 6.3.3 walk (OvWalkStart / OvWalkNext - the head
+      says `overload`, so the nearest ancestor's set joins, and the next one
+      while each joined set says `overload` too; a helper is a level of its
+      own in front of the type it helps). Without AFollow: the nearest
+      ancestor's set alone - the "nothing in the own chain fits" fallback,
+      which a helper's head does not have. Before the helper levels a
+      helper's set was the whole set: `TEncoding.Unicode.GetString(Bytes, 0,
+      N)` beside a class helper's GetString(PByte, ...) overload had only
+      the helper's candidates. }
     procedure ConsiderAncestors(AFollow: Boolean);
     var
-      LOwnerX, LAnc, LLevel: TSemaXType;
+      LAnc: TSemaXType;
       LOwner, LAMid, LASym, LACtx, LScope: Integer;
-      LKey: TSemaKey;
-      // The head, for its name. No copy: a symbol is a managed record, and
-      // its name a string every thread reading that model shares.
-      LHead: ^TSemaSymbol;
-
-      // The helped type's own set at ALevel (not inherited, no helper),
-      // joined. False = it ends the walk: a set without `overload`, or a
-      // member of the name that is no routine. ALevel returns the struct an
-      // alias names, the type the walk climbs from - from the alias it
-      // would meet the helper again.
-      function JoinOwnSet(var ALevel: TSemaXType): Boolean;
-      var
-        LCur: TSemaXType;
-        LOwnScope, LOwnSym: Integer;
-      begin
-        Result := True;
-        LCur := ALevel;
-        // An alias of the struct (`for TAlias`): its target's members.
-        for var LAlias := 1 to 8 do
-        begin
-          if not XValid(LCur) or
-             (FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope <> NIL_SCOPE) then
-            Break;
-          var LDef := TypeDefNodeOf(LCur.UnitId, LCur.Sym);
-          if (LDef = NIL_NODE) or not (FModels[LCur.UnitId].Tree.Nodes[LDef].
-             Kind in [nkIdent, nkMember, nkTypeArgs]) then
-            Break;
-          LCur := AncestorOfX(LCur);
-        end;
-        if not XValid(LCur) then
-          Exit;
-        ALevel := LCur;
-        LOwnScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
-        if LOwnScope = NIL_SCOPE then
-          Exit;
-        LOwnSym := FModels[LCur.UnitId].FindLocalNoHelpers(LOwnScope,
-          SemaKey(LHead.NameLower));
-        while (LOwnSym <> NIL_SYM) and IsClassCtorDtorSym(LCur.UnitId, LOwnSym) do
-          LOwnSym := FModels[LCur.UnitId].Symbols[LOwnSym].NextOverload;
-        if LOwnSym = NIL_SYM then
-          Exit;
-        if FModels[LCur.UnitId].Symbols[LOwnSym].Kind <> skRoutine then
-          Exit(False);
-        ConsiderChain(LCur.UnitId, LOwnSym, LCur.Inst);
-        Result := ChainSaysOverload(LCur.UnitId, LOwnSym);
-      end;
-
+      LWalk: TPasOvWalk;
     begin
-      LHead := @FModels[AHeadMid].Symbols[AHeadSym];
-      LScope := LHead.Scope;
+      if AFollow then
+      begin
+        if OvWalkStart(AHeadMid, AHeadSym, ACtx, LWalk) then
+          while OvWalkNext(LWalk, LAMid, LASym, LACtx) do
+            ConsiderChain(LAMid, LASym, LACtx);
+        Exit;
+      end;
+      LScope := FModels[AHeadMid].Symbols[AHeadSym].Scope;
       if LScope = NIL_SCOPE then
         Exit;
       LOwner := FModels[AHeadMid].Scopes[LScope].StructSym;
-      if LOwner = NIL_SYM then
+      if (LOwner = NIL_SYM) or XValid(HelperTargetX(AHeadMid, LOwner)) then
         Exit;
-      LOwnerX := FrameOwnerX(AHeadMid, LOwner, ACtx);
-      // The head is a helper's set: the type it helps comes next.
-      LLevel := HelperTargetX(AHeadMid, LOwner);
-      if XValid(LLevel) then
-      begin
-        if not AFollow or not JoinOwnSet(LLevel) then
-          Exit;
-        LOwnerX := LLevel;
-      end;
-      if AFollow then
-      begin
-        // Level by level: each ancestor's helper set as it stood where the
-        // type below it is declared (LevelHelperHit), then its own set,
-        // whose directive alone ends the walk.
-        LKey := SemaKey(LHead.NameLower);
-        for var LHop := 1 to 64 do
-        begin
-          LAnc := AncestorOfX(LOwnerX);
-          if not XValid(LAnc) then
-            Exit;
-          if LevelHelperHit(LOwnerX, LAnc, LKey, LAMid, LASym) then
-            ConsiderChain(LAMid, LASym, LAnc.Inst);
-          LLevel := LAnc;
-          if not JoinOwnSet(LLevel) then
-            Exit;
-          LOwnerX := LLevel;
-        end;
-        Exit;
-      end;
       // The fallback: the nearest ancestor's set alone.
-      LAnc := AncestorOfX(LOwnerX);
+      LAnc := AncestorOfX(FrameOwnerX(AHeadMid, LOwner, ACtx));
       if XValid(LAnc) and
-         FindMemberX(AId, LAnc, LHead.NameLower, LAMid, LASym, LACtx) and
+         FindMemberX(AId, LAnc, FModels[AHeadMid].Symbols[AHeadSym].NameLower,
+           LAMid, LASym, LACtx) and
          (FModels[LAMid].Symbols[LASym].Kind = skRoutine) then
         ConsiderChain(LAMid, LASym, LACtx);
     end;
