@@ -5632,7 +5632,73 @@ const
     'unit System;'#10'interface'#10'type'#10 +
     '  TObject = class'#10'    destructor Destroy; virtual;'#10'  end;'#10 +
     '  IInterface = interface'#10'  end;'#10 +
-    'implementation'#10'destructor TObject.Destroy; begin end;'#10'end.'#10;
+    'procedure SOv(A: Integer); overload;'#10 +
+    'implementation'#10'destructor TObject.Destroy; begin end;'#10 +
+    'procedure SOv(A: Integer); begin end;'#10'end.'#10;
+  // 6.3.3, the candidate set OverloadCount sizes: an ancestor's, a helper's
+  // and a used unit's overloads, a level without `overload` the last. Which
+  // routines a call reaches is dcc64 37.0's over these shapes (2026-12-21;
+  // SemaCompleteSmoke's OS_B / OS_C / OS_MAIN are the same units).
+  OV_SETB =
+    'unit OvSetB;'#10'interface'#10'type'#10 +
+    '  TKey = record K: Integer; end;'#10 +
+    '  TA0 = class procedure Take(D: Double); overload; end;'#10 +
+    '  TB0 = class(TA0) procedure Take(A: Integer); end;'#10 +
+    '  TC0 = class(TB0) procedure Take(const S: string); overload; end;'#10 +
+    '  TA1 = class procedure Take(D: Double); overload; end;'#10 +
+    '  TB1 = class(TA1) procedure Take(const S: string); overload; end;'#10 +
+    '  TB1H = class helper for TB1 procedure Take(const K: TKey); overload; end;'#10 +
+    '  TA2 = class procedure Take(D: Double); overload; end;'#10 +
+    '  TA2H = class helper for TA2 procedure Take(const K: TKey); end;'#10 +
+    '  TB2 = class(TA2) procedure Take(const S: string); overload; end;'#10 +
+    '  TA3 = class'#10 +
+    '    procedure Take(D: Double); overload; virtual;'#10 +
+    '    procedure Take(const S: string); overload; virtual;'#10'  end;'#10 +
+    '  TB3 = class(TA3) procedure Take(D: Double); override; end;'#10 +
+    'procedure UF(D: Double); overload;'#10 +
+    'procedure UP(D: Double);'#10 +
+    'procedure UQ(D: Double); overload;'#10 +
+    'implementation'#10 +
+    'procedure TA0.Take(D: Double); begin end;'#10 +
+    'procedure TB0.Take(A: Integer); begin end;'#10 +
+    'procedure TC0.Take(const S: string); begin end;'#10 +
+    'procedure TA1.Take(D: Double); begin end;'#10 +
+    'procedure TB1.Take(const S: string); begin end;'#10 +
+    'procedure TB1H.Take(const K: TKey); begin end;'#10 +
+    'procedure TA2.Take(D: Double); begin end;'#10 +
+    'procedure TA2H.Take(const K: TKey); begin end;'#10 +
+    'procedure TB2.Take(const S: string); begin end;'#10 +
+    'procedure TA3.Take(D: Double); begin end;'#10 +
+    'procedure TA3.Take(const S: string); begin end;'#10 +
+    'procedure TB3.Take(D: Double); begin end;'#10 +
+    'procedure UF(D: Double); begin end;'#10 +
+    'procedure UP(D: Double); begin end;'#10 +
+    'procedure UQ(D: Double); begin end;'#10 +
+    'end.'#10;
+  OV_SETC =
+    'unit OvSetC;'#10'interface'#10 +
+    'procedure UF(const S: string); overload;'#10 +
+    'procedure UQ(const S: string);'#10 +
+    'implementation'#10 +
+    'procedure UF(const S: string); begin end;'#10 +
+    'procedure UQ(const S: string); begin end;'#10 +
+    'end.'#10;
+  OV_SETM =
+    'unit OvSetM;'#10'interface'#10'uses OvSetB, OvSetC;'#10'type'#10 +
+    '  TD1 = class(TB1) procedure Take(C: Char); overload; end;'#10 +
+    '  TA1H = class helper for TA1 procedure Take(C: Char); overload; end;'#10 +
+    'procedure UF(const K: TKey); overload;'#10 +
+    'procedure UP(const S: string); overload;'#10 +
+    'procedure UQ(const K: TKey); overload;'#10 +
+    'procedure SOv(const S: string); overload;'#10 +
+    'implementation'#10 +
+    'procedure TD1.Take(C: Char); begin end;'#10 +
+    'procedure TA1H.Take(C: Char); begin end;'#10 +
+    'procedure UF(const K: TKey); begin end;'#10 +
+    'procedure UP(const S: string); begin end;'#10 +
+    'procedure UQ(const K: TKey); begin end;'#10 +
+    'procedure SOv(const S: string); begin end;'#10 +
+    'end.'#10;
   OV_UNIT =
     'unit OvIdx;'#10'interface'#10'type'#10 +
     '  TX = class destructor Destroy; override; end;'#10 +
@@ -5673,7 +5739,7 @@ var
   LDir: string;
   LProj: TPasSemaProject;
   LNav: TPasNavigator;
-  LMid, LSys: Integer;
+  LMid, LSys, LSetB, LSetC, LSetM: Integer;
 
   // The declaration-side method ANth (0-based) named AMeth of type AType.
   function Meth(AM: Integer; const AType, AMeth: string;
@@ -5762,6 +5828,15 @@ var
       Result := Result + ' ' + L[I];
   end;
 
+  procedure Cnt(const AWhat: string; AM, ASym, AFrom, AWant: Integer);
+  var
+    LGot: Integer;
+  begin
+    LGot := LNav.OverloadCount(AM, ASym, AFrom);
+    Ok(Format('ovset: %s - %d [%d]', [AWhat, AWant, LGot]),
+      (ASym <> NIL_SYM) and (LGot = AWant));
+  end;
+
   function Descends(AM, ASym: Integer; const ANames: array of string):
     Boolean;
   var
@@ -5789,6 +5864,9 @@ begin
   TDirectory.CreateDirectory(LDir);
   TFile.WriteAllText(TPath.Combine(LDir, 'System.pas'), OV_SYS);
   TFile.WriteAllText(TPath.Combine(LDir, 'OvIdx.pas'), OV_UNIT);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OvSetB.pas'), OV_SETB);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OvSetC.pas'), OV_SETC);
+  TFile.WriteAllText(TPath.Combine(LDir, 'OvSetM.pas'), OV_SETM);
   LProj := TPasSemaProject.Create(pfWin32, [LDir], []);
   try
     LProj.AnalyzeDirectory(LDir);
@@ -5859,6 +5937,68 @@ begin
         ']', LNav.OverloadCount(LMid, Meth(LMid, 'tcc', 'create', 1)) = 1);
       Ok('ovidx: no count for a type', LNav.OverloadCount(LMid,
         TypeSym(LMid, 'ta')) = 0);
+      // The count is the size of the candidate set (6.3.3).
+      LSetB := LNav.ModelIdOf(TPath.Combine(LDir, 'OvSetB.pas'));
+      LSetC := LNav.ModelIdOf(TPath.Combine(LDir, 'OvSetC.pas'));
+      LSetM := LNav.ModelIdOf(TPath.Combine(LDir, 'OvSetM.pas'));
+      Ok('ovset: models found', (LSetB >= 0) and (LSetC >= 0) and
+        (LSetM >= 0));
+      // A joined level without `overload` is the last: TC0's set is its own
+      // and TB0's, TB0's is itself alone.
+      Cnt('TC0.Take: its own and TB0''s plain one, not TA0''s',
+        LSetB, Meth(LSetB, 'tc0', 'take'), -1, 2);
+      Cnt('TB0.Take without overload: alone', LSetB,
+        Meth(LSetB, 'tb0', 'take'), -1, 1);
+      // The helper in front of the type, the type's set, its ancestor's -
+      // from the type's method and from the helper's.
+      Cnt('TB1.Take: its helper''s, its own, TA1''s', LSetB,
+        Meth(LSetB, 'tb1', 'take'), -1, 3);
+      Cnt('TB1H.Take: the same set', LSetB, Meth(LSetB, 'tb1h', 'take'), -1, 3);
+      // An ancestor level's helper joins whatever it says; in front of its
+      // own type, without `overload`, it is the whole set of a call - the
+      // type's method is counted alone.
+      Cnt('TB2.Take: its own, TA2''s helper''s, TA2''s', LSetB,
+        Meth(LSetB, 'tb2', 'take'), -1, 3);
+      Cnt('TA2H.Take without overload: alone', LSetB,
+        Meth(LSetB, 'ta2h', 'take'), -1, 1);
+      Cnt('TA2.Take behind its plain helper: alone', LSetB,
+        Meth(LSetB, 'ta2', 'take'), -1, 1);
+      // An override is the method it overrides.
+      Cnt('TB3.Take: the override and TA3''s other overload', LSetB,
+        Meth(LSetB, 'tb3', 'take'), -1, 2);
+      // A helper is active where the call is written: OvSetM's helper for
+      // TA1 counts from OvSetM, not from the unit declaring TA1 - nor for
+      // TB1, declared above it (15.3.3).
+      Cnt('TA1.Take in its own unit: alone', LSetB,
+        Meth(LSetB, 'ta1', 'take'), -1, 1);
+      Cnt('TA1.Take from OvSetM: with OvSetM''s helper', LSetB,
+        Meth(LSetB, 'ta1', 'take'), LSetM, 2);
+      Cnt('TB1.Take from OvSetM: no helper declared below TB1', LSetB,
+        Meth(LSetB, 'tb1', 'take'), LSetM, 3);
+      Cnt('TD1.Take: its own and TB1''s three', LSetM,
+        Meth(LSetM, 'td1', 'take'), -1, 4);
+      // A unit-level set takes in the used units' while they say
+      // `overload`, and System's.
+      Cnt('OvSetM.UF: with OvSetC''s and OvSetB''s', LSetM,
+        UnitRoutine(LSetM, 'uf'), -1, 3);
+      Cnt('OvSetB.UF from OvSetM: the same set', LSetB,
+        UnitRoutine(LSetB, 'uf'), LSetM, 3);
+      Cnt('OvSetB.UF in its own unit: alone', LSetB,
+        UnitRoutine(LSetB, 'uf'), -1, 1);
+      // A used unit's set without `overload` does not join, and ends the
+      // search: OvSetB's UQ is not reached past OvSetC's plain one.
+      Cnt('OvSetM.UP: OvSetB''s plain UP does not join', LSetM,
+        UnitRoutine(LSetM, 'up'), -1, 1);
+      Cnt('OvSetM.UQ: OvSetC''s plain UQ ends the search', LSetM,
+        UnitRoutine(LSetM, 'uq'), -1, 1);
+      Cnt('OvSetB.UQ from OvSetM: not in that set - its own unit''s', LSetB,
+        UnitRoutine(LSetB, 'uq'), LSetM, 1);
+      Cnt('OvSetC.UQ from OvSetM: not in that set either', LSetC,
+        UnitRoutine(LSetC, 'uq'), LSetM, 1);
+      Cnt('OvSetM.SOv: with System''s', LSetM, UnitRoutine(LSetM, 'sov'),
+        -1, 2);
+      Cnt('System.SOv from OvSetM: the same set', LSys,
+        UnitRoutine(LSys, 'sov'), LSetM, 2);
     finally
       LNav.Free;
     end;

@@ -999,6 +999,142 @@ begin
     end);
 end;
 
+const
+  // 6.3.3, the candidate set of a call: the overload a call takes lives in
+  // an ancestor, a helper or another used unit, and a level without
+  // `overload` ends the walk. Each overload answers a record of its own, so
+  // the field listed after `F(x).` names the overload taken. The verdicts
+  // are dcc64 37.0's over these three units (2026-12-21).
+  OS_B =
+    'unit ovb;'#10 +
+    'interface'#10 +
+    'type'#10 +
+    '  TRA = record FA: Integer; end;'#10 +
+    '  TRB = record FB: Integer; end;'#10 +
+    '  TRC = record FC: Integer; end;'#10 +
+    '  TRH = record FH: Integer; end;'#10 +
+    '  TKey = record K: Integer; end;'#10 +
+    // a level without `overload` joins and ends the walk
+    '  TA0 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TB0 = class(TA0) function Take(A: Integer): TRB; end;'#10 +
+    '  TC0 = class(TB0) function Take(const S: string): TRC; overload; end;'#10 +
+    // the type's helper, its own set and its ancestor's
+    '  TA1 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TB1 = class(TA1) function Take(const S: string): TRB; overload; end;'#10 +
+    '  TB1H = class helper for TB1 function Take(const K: TKey): TRH; overload; end;'#10 +
+    // an ancestor level's helper, declared above the type below it
+    '  TA2 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TA2H = class helper for TA2 function Take(const K: TKey): TRH; end;'#10 +
+    '  TB2 = class(TA2) function Take(const S: string): TRB; overload; end;'#10 +
+    // an override lets the walk go on
+    '  TA3 = class'#10 +
+    '    function Take(D: Double): TRA; overload; virtual;'#10 +
+    '    function Take(const S: string): TRB; overload; virtual;'#10 +
+    '  end;'#10 +
+    '  TB3 = class(TA3) function Take(D: Double): TRA; override; end;'#10 +
+    // a helper's set without `overload` is the whole set
+    '  TA4 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TA4H = class helper for TA4 function Take(const K: TKey): TRH; end;'#10 +
+    'function UF(D: Double): TRA; overload;'#10 +
+    'function UP(D: Double): TRA;'#10 +
+    'function UQ(D: Double): TRA; overload;'#10 +
+    'implementation'#10 +
+    'function TA0.Take(D: Double): TRA; begin end;'#10 +
+    'function TB0.Take(A: Integer): TRB; begin end;'#10 +
+    'function TC0.Take(const S: string): TRC; begin end;'#10 +
+    'function TA1.Take(D: Double): TRA; begin end;'#10 +
+    'function TB1.Take(const S: string): TRB; begin end;'#10 +
+    'function TB1H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function TA2.Take(D: Double): TRA; begin end;'#10 +
+    'function TA2H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function TB2.Take(const S: string): TRB; begin end;'#10 +
+    'function TA3.Take(D: Double): TRA; begin end;'#10 +
+    'function TA3.Take(const S: string): TRB; begin end;'#10 +
+    'function TB3.Take(D: Double): TRA; begin end;'#10 +
+    'function TA4.Take(D: Double): TRA; begin end;'#10 +
+    'function TA4H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function UF(D: Double): TRA; begin end;'#10 +
+    'function UP(D: Double): TRA; begin end;'#10 +
+    'function UQ(D: Double): TRA; begin end;'#10 +
+    'end.'#10;
+  OS_C =
+    'unit ovc;'#10 +
+    'interface'#10 +
+    'uses ovb;'#10 +
+    'function UF(const S: string): TRB; overload;'#10 +
+    'function UQ(const S: string): TRB;'#10 +
+    'implementation'#10 +
+    'function UF(const S: string): TRB; begin end;'#10 +
+    'function UQ(const S: string): TRB; begin end;'#10 +
+    'end.'#10;
+  OS_MAIN =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses ovb, ovc;'#10 +
+    'type'#10 +
+    // the edited unit's own class over a used unit's levels
+    '  TD1 = class(TB1) function Take(C: Char): TRC; overload; end;'#10 +
+    // the edited unit's helper for a used unit's class
+    '  TA1H = class helper for TA1 function Take(C: Char): TRC; overload; end;'#10 +
+    'function UF(const K: TKey): TRC; overload;'#10 +
+    'function UP(const S: string): TRB; overload;'#10 +
+    'function UQ(const K: TKey): TRC; overload;'#10 +
+    'implementation'#10 +
+    'function TD1.Take(C: Char): TRC; begin end;'#10 +
+    'function TA1H.Take(C: Char): TRC; begin end;'#10 +
+    'function UF(const K: TKey): TRC; begin end;'#10 +
+    'function UP(const S: string): TRB; begin end;'#10 +
+    'function UQ(const K: TKey): TRC; begin end;'#10 +
+    'procedure P;'#10 +
+    'var'#10 +
+    '  C0: TC0; B1: TB1; B2: TB2; B3: TB3; A4: TA4; D1: TD1; KV: TKey;'#10 +
+    '  A1: TA1;'#10 +
+    'begin'#10 +
+    '//OS'#10 +
+    'end;'#10 +
+    'end.'#10;
+
+// One 6.3.3 case: the marker `//OS` of OS_MAIN replaced by ALine, and of
+// the four result fields FA, FB, FC, FH the list there holds AWant alone.
+procedure OsCase(const ALine, AWant: string);
+var
+  LGot: string;
+begin
+  ProjCase(StringReplace(OS_MAIN, '//OS'#10, '  ' + ALine + #10, []));
+  LGot := '';
+  for var LName in TArray<string>.Create('FA', 'FB', 'FC', 'FH') do
+    if GHit and Has(LName) then
+      LGot := LGot + LName;
+  GCounter.Ok(Format('6.3.3 %s lists %s', [ALine, AWant]), LGot = AWant,
+    procedure
+    begin
+      Writeln('    got [', LGot, '] ctx=', Ord(GCtx), ' items=', Length(GItems));
+    end);
+end;
+
+// The signature help of a 6.3.3 case: ACount signatures, and the active one
+// has the parameters AActive ('' = no check).
+procedure OsCall(const ALine: string; ACount: Integer; const AActive: string);
+var
+  LGot: string;
+begin
+  CallCase(StringReplace(OS_MAIN, '//OS'#10, '  ' + ALine + #10, []));
+  LGot := '?';
+  if GHit and (GCall.ActiveTarget >= 0) and
+     (GCall.ActiveTarget <= High(GCall.Targets)) then
+    LGot := GCall.Targets[GCall.ActiveTarget].ParamsText;
+  GCounter.Ok(Format('6.3.3 %s: %d signatures, active %s', [ALine, ACount,
+    AActive]), GHit and (Length(GCall.Targets) = ACount) and
+    ((AActive = '') or (LGot = AActive)),
+    procedure
+    begin
+      Write('    active ', LGot, ' of', Length(GCall.Targets), ':');
+      for var LT in GCall.Targets do
+        Write(' ', LT.ParamsText);
+      Writeln;
+    end);
+end;
+
 // A dot inside a wrapping construct - a call's argument list, a condition, an
 // index, a set constructor: the list is the members of what stands before the
 // dot, never the scope's names (pastree-lsp, 2026-10-22: `Assigned(Decl.|)`
@@ -5450,6 +5586,81 @@ begin
   ExpCase('Writeln(I, |);', '', '', '', 'ExtReset,LocalProc');
   // A bare `in`: a set of the left operand's type.
   ExpCase('if C in | then;', 'ExtSet', '', 'I', 'ExtReset');
+  GComp.Free;
+  GComp := nil;
+  GProj.Free;
+  GProj := nil;
+  GProjMid := -1;
+  TDirectory.Delete(GDir, True);
+
+  // ======== 6.3.3: the candidate set of a call ==============================
+  GDir := TPath.Combine(TPath.GetTempPath, 'pastree_complete_os');
+  if TDirectory.Exists(GDir) then
+    TDirectory.Delete(GDir, True);
+  TDirectory.CreateDirectory(GDir);
+  TFile.WriteAllText(TPath.Combine(GDir, 'ovb.pas'), OS_B);
+  TFile.WriteAllText(TPath.Combine(GDir, 'ovc.pas'), OS_C);
+  TFile.WriteAllText(TPath.Combine(GDir, 'mainu.pas'), OS_MAIN);
+  GProj := TPasSemaProject.Create(pfWin32, [GDir], []);
+  GProjMid := GProj.AnalyzeProject(TPath.Combine(GDir, 'mainu.pas'));
+  GCounter.Ok('6.3.3 mini-project analyzed', GProjMid >= 0);
+  // A joined set without `overload` joins and ends the walk: TB0's takes
+  // the Integer, TA0's beyond it is never a candidate (`C0.Take(1.5)` is
+  // E2250 - the callee stands).
+  OsCase('C0.Take(1).|', 'FB');
+  OsCase('C0.Take(1.5).|', 'FC');
+  // The helper found first, the type's own set, its ancestor's.
+  OsCase('B1.Take(1.5).|', 'FA');
+  OsCase('B1.Take(KV).|', 'FH');
+  OsCase('B1.Take(''s'').|', 'FB');
+  // An ancestor level's helper joins whatever it says, and the walk goes
+  // on by the type's own directive.
+  OsCase('B2.Take(KV).|', 'FH');
+  OsCase('B2.Take(1.5).|', 'FA');
+  // An override hides nothing.
+  OsCase('B3.Take(''s'').|', 'FB');
+  // A helper's set without `overload` is the whole set (`A4.Take(1.5)` is
+  // E2010 against its TKey).
+  OsCase('A4.Take(KV).|', 'FH');
+  OsCase('A4.Take(1.5).|', 'FH');
+  // The edited unit's own class: its set, then the used unit's levels.
+  OsCase('D1.Take(1.5).|', 'FA');
+  OsCase('D1.Take(KV).|', 'FH');
+  OsCase('D1.Take(''c'').|', 'FC');
+  OsCase('D1.Take(''str'').|', 'FB');
+  // The edited unit's helper is the level in front of the class it helps;
+  // written below TB1, it joins no set that walks up through TB1 (15.3.3).
+  OsCase('A1.Take(''c'').|', 'FC');
+  OsCase('A1.Take(1.5).|', 'FA');
+  OsCase('B1.Take(''c'').|', 'FB');
+  // A bare unit-level name: the used units' sets join while they say
+  // `overload`, the last used first.
+  OsCase('UF(1.5).|', 'FA');
+  OsCase('UF(''s'').|', 'FB');
+  OsCase('UF(KV).|', 'FC');
+  // A used unit's set without `overload` does not join (E2250), and ends
+  // the search: ovb's UQ beyond ovc's plain one is not reached.
+  OsCase('UP(1.5).|', 'FB');
+  OsCase('UQ(1.5).|', 'FC');
+  OsCase('UQ(''s'').|', 'FC');
+  // Qualified with its unit: that unit's set alone (`ovb.UF('s')`: E2250).
+  OsCase('ovb.UF(1.5).|', 'FA');
+  OsCase('ovb.UF(''s'').|', 'FA');
+  // Signature help lists the same set, and its active signature is the
+  // overload the arguments take.
+  OsCall('C0.Take(1|', 2, '(A: Integer)');
+  OsCall('B1.Take(KV|', 3, '(const K: TKey)');
+  OsCall('B1.Take(1.5|', 3, '(D: Double)');
+  OsCall('B2.Take(KV|', 3, '(const K: TKey)');
+  OsCall('B3.Take(''s''|', 2, '(const S: string)');
+  OsCall('A4.Take(|', 1, '(const K: TKey)');
+  OsCall('D1.Take(1.5|', 4, '(D: Double)');
+  OsCall('A1.Take(1.5|', 2, '(D: Double)');
+  OsCall('UF(1.5|', 3, '(D: Double)');
+  OsCall('UF(''s''|', 3, '(const S: string)');
+  OsCall('UP(|', 1, '(const S: string)');
+  OsCall('UQ(|', 1, '(const K: TKey)');
+  OsCall('ovb.UF(|', 1, '(D: Double)');
   GComp.Free;
   GComp := nil;
   GProj.Free;
