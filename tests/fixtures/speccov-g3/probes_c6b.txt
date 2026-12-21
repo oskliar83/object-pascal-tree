@@ -2215,3 +2215,250 @@ class constructor TB.Create; begin inherited; end;
 class destructor TB.Destroy; begin inherited; end;
 begin
 end.
+### c633_unseen_member_no_candidate -H- rtl
+@@ c633_unseen_member_no_candidate.dpr
+program c633_unseen_member_no_candidate;
+uses U633v;
+type
+  TC = class(TB)
+    function Take(const S: string): TRS; overload;
+    procedure Go;
+  end;
+  TC2 = class(TB2)
+    function Take(const S: string): TRS; overload;
+  end;
+  TD = class(TM)
+    function Mix(O: TObject): TRS; overload;
+    procedure Go;
+  end;
+  TC3 = class(TB3)
+    function Fld(const S: string): TRS; overload;
+    function Prp(const S: string): TRS; overload;
+  end;
+  TE2 = class(TQ2)
+    function PMix(O: TObject): TRS; overload;
+    procedure Go;
+  end;
+  TPC = class(TP)
+    function Par(const S: string): TRS; overload;
+    function Par2(const S: string): TRS; overload;
+  end;
+function TC.Take(const S: string): TRS; begin Result.FS := 0; end;
+function TC2.Take(const S: string): TRS; begin Result.FS := 0; end;
+function TD.Mix(O: TObject): TRS; begin Result.FS := 0; end;
+function TC3.Fld(const S: string): TRS; begin Result.FS := 0; end;
+function TC3.Prp(const S: string): TRS; begin Result.FS := 0; end;
+function TE2.PMix(O: TObject): TRS; begin Result.FS := 0; end;
+function TPC.Par(const S: string): TRS; begin Result.FS := 0; end;
+function TPC.Par2(const S: string): TRS; begin Result.FS := 0; end;
+procedure TC.Go;
+var RD: TRD; RI: TRI;
+begin
+  RD := Take(1.5);
+  if RD.FD + RI.FI = 0 then;
+end;
+procedure TD.Go;
+var RD: TRD; RI: TRI;
+begin
+  RD := Mix(1);
+  if RD.FD + RI.FI = 0 then;
+end;
+procedure TE2.Go;
+var RD: TRD; RI: TRI;
+begin
+  RI := PMix(1);
+  if RD.FD + RI.FI = 0 then;
+end;
+procedure Run;
+var
+  C: TC; C2: TC2; M: TM; D: TD; C3: TC3; Q2: TQ2; E2: TE2; PC: TPC;
+  RD: TRD; RI: TRI;
+begin
+  C := nil; C2 := nil; M := nil; D := nil; C3 := nil; Q2 := nil; E2 := nil; PC := nil;
+  RD := C.Take(1.5);
+  RD := C2.Take(1);
+  RD := C2.Take(1.5);
+  RD := M.Mix(1);
+  RD := D.Mix(1);
+  RD := C3.Fld(1.5);
+  RD := C3.Prp(1);
+  RD := Q2.PMix(1);
+  RI := E2.PMix(1);
+  RD := PC.Par;
+  RD := PC.Par2;
+  if RD.FD + RI.FI = 0 then;
+end;
+begin
+  Run;
+end.
+@@ U633v.pas
+unit U633v;
+interface
+type
+  TRD = record FD: Integer; end;
+  TRI = record FI: Integer; end;
+  TRS = record FS: Integer; end;
+  TA = class
+    function Take(D: Double): TRD; overload;
+    function Mix(D: Double): TRD; overload;
+    function Fld(D: Double): TRD; overload;
+    function Prp(D: Double): TRD; overload;
+    function PMix(D: Double): TRD; overload;
+    function Par: TRD; overload;
+    function Par2: TRD; overload;
+  end;
+  TB = class(TA)
+  private
+    function Take(I: Integer): TRI;
+  end;
+  TB2 = class(TA)
+  private
+    function Take(I: Integer): TRI; overload;
+  end;
+  TM = class(TA)
+  public
+    function Mix(const S: string): TRS; overload;
+  private
+    function Mix(I: Integer): TRI; overload;
+  end;
+  TB3 = class(TA)
+  public
+    Fld: Integer;
+    FP: Integer;
+    property Prp: Integer read FP;
+  end;
+  TQ2 = class(TA)
+  public
+    function PMix(const S: string): TRS; overload;
+  protected
+    function PMix(I: Integer): TRI; overload;
+  end;
+  TP = class(TA)
+  private
+    function Par(I: Integer): TRI;
+    function Par2(I: Integer): TRI; overload;
+  end;
+implementation
+function TA.Take(D: Double): TRD; begin Result.FD := 0; end;
+function TA.Mix(D: Double): TRD; begin Result.FD := 0; end;
+function TA.Fld(D: Double): TRD; begin Result.FD := 0; end;
+function TA.Prp(D: Double): TRD; begin Result.FD := 0; end;
+function TA.PMix(D: Double): TRD; begin Result.FD := 0; end;
+function TA.Par: TRD; begin Result.FD := 0; end;
+function TA.Par2: TRD; begin Result.FD := 0; end;
+function TB.Take(I: Integer): TRI; begin Result.FI := 0; end;
+function TB2.Take(I: Integer): TRI; begin Result.FI := 0; end;
+function TM.Mix(const S: string): TRS; begin Result.FS := 0; end;
+function TM.Mix(I: Integer): TRI; begin Result.FI := 0; end;
+function TQ2.PMix(const S: string): TRS; begin Result.FS := 0; end;
+function TQ2.PMix(I: Integer): TRI; begin Result.FI := 0; end;
+function TP.Par(I: Integer): TRI; begin Result.FI := 0; end;
+function TP.Par2(I: Integer): TRI; begin Result.FI := 0; end;
+end.
+== c633_unseen_member_no_candidate.dpr(38) E2250 There is no overloaded version of 'Take' that can be called with these arguments
+== c633_unseen_member_no_candidate.dpr(59) E2250 There is no overloaded version of 'Take' that can be called with these arguments
+== c633_unseen_member_no_candidate.dpr(68) E2250 There is no overloaded version of 'Par' that can be called with these arguments
+### c1212_bare_inherited_unseen_level -H-
+@@ c1212_bare_inherited_unseen_level.dpr
+program c1212_bare_inherited_unseen_level;
+uses U1212v;
+type
+  TC = class(TB)
+    function Same(D: Double): TRD; overload;
+  end;
+  TD = class(TC)
+    function Same(X: Integer): TRD;
+  end;
+  TD1 = class(TB)
+    function Same(X: Integer): TRD;
+  end;
+  TC2 = class(TB2)
+    function Near(X: Integer): TRD;
+  end;
+  TC3 = class(TB3)
+    function Fld(const S: string): TRS; overload;
+  end;
+  TD3 = class(TC3)
+    function Fld(X: Integer): TRD;
+  end;
+  TIC = class(TIB)
+    function Inh(D: Double): TRD; overload;
+    function Inh2(D: Double): TRD; overload;
+  end;
+  TID = class(TIC)
+    function Inh(X: Integer): TRI;
+    function Inh2(X: Integer): TRI;
+  end;
+function TC.Same(D: Double): TRD; begin Result.FD := 0; end;
+function TC3.Fld(const S: string): TRS; begin Result.FS := 0; end;
+function TIC.Inh(D: Double): TRD; begin Result.FD := 0; end;
+function TIC.Inh2(D: Double): TRD; begin Result.FD := 0; end;
+function TD.Same(X: Integer): TRD;
+begin
+  Result := inherited;
+end;
+function TD1.Same(X: Integer): TRD;
+begin
+  Result := inherited;
+end;
+function TC2.Near(X: Integer): TRD;
+begin
+  Result := inherited;
+end;
+function TD3.Fld(X: Integer): TRD;
+begin
+  Result := inherited;
+end;
+function TID.Inh(X: Integer): TRI;
+begin
+  inherited;
+end;
+function TID.Inh2(X: Integer): TRI;
+begin
+  Result := inherited;
+end;
+begin
+end.
+@@ U1212v.pas
+unit U1212v;
+interface
+type
+  TRD = record FD: Integer; end;
+  TRI = record FI: Integer; end;
+  TRS = record FS: Integer; end;
+  TA = class
+    function Same(X: Integer): TRD; overload;
+    function Near(X: Integer): TRD;
+    function Fld(X: Integer): TRD; overload;
+    function Inh(X: Integer): TRI; overload;
+    function Inh2(X: Integer): TRI; overload;
+  end;
+  TB = class(TA)
+  private
+    function Same(X: Integer): TRD; overload;
+  end;
+  TB2 = class(TA)
+  private
+    function Near(const S: string): TRS;
+  end;
+  TB3 = class(TA)
+  public
+    Fld: Integer;
+  end;
+  TIB = class(TA)
+  private
+    function Inh(const S: string): TRS;
+    function Inh2(const S: string): TRS; overload;
+  end;
+implementation
+function TA.Same(X: Integer): TRD; begin Result.FD := 0; end;
+function TA.Near(X: Integer): TRD; begin Result.FD := 0; end;
+function TA.Fld(X: Integer): TRD; begin Result.FD := 0; end;
+function TA.Inh(X: Integer): TRI; begin Result.FI := 0; end;
+function TA.Inh2(X: Integer): TRI; begin Result.FI := 0; end;
+function TB.Same(X: Integer): TRD; begin Result.FD := 0; end;
+function TB2.Near(const S: string): TRS; begin Result.FS := 0; end;
+function TIB.Inh(const S: string): TRS; begin Result.FS := 0; end;
+function TIB.Inh2(const S: string): TRS; begin Result.FS := 0; end;
+end.
+== c1212_bare_inherited_unseen_level.dpr(52) E2250 There is no overloaded version of 'Inh' that can be called with these arguments
