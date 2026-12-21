@@ -130,7 +130,12 @@ type
     cbSystem,       // the implicit System/SysInit units
     cbBuiltin,      // compiler-seeded names
     cbKeyword,
-    cbUnitName);    // uses-clause candidates
+    cbUnitName,     // uses-clause candidates
+    // A whole member DECLARATION offered at a member's start in a class
+    // body (TPasComplItem.Decl / InsertText). Last, so the keywords a
+    // member starts with stay ahead of the rows in a host that orders by
+    // bucket.
+    cbDeclare);
 
   { How a candidate fits the type the position EXPECTS - the right side of
     `X := |` and of a comparison `X = |` (`<>`, `<`, `>`, `<=`, `>=`), whose
@@ -157,6 +162,11 @@ type
     the project GENERATION this request ran against are alive. A host doing
     deferred resolution (LSP completionItem/resolve) must materialize what it
     needs before the next analysis swap, not hold (Mid, Sym) across it. }
+  { A declaration row (bucket cbDeclare): the method of an ancestor the
+    class may override, or the method of a listed interface it has yet to
+    implement. cdNone for every other row. }
+  TPasComplDecl = (cdNone, cdOverride, cdImplement);
+
   TPasComplItem = record
     Name: string;              // original spelling
     Kind: TSemaSymbolKind;     // skKeyword when Bucket = cbKeyword
@@ -172,6 +182,15 @@ type
     // and after `raise` Exception's nearer descendant) - and the context's
     // sub-rules (RankItems). A host orders by it after Match.
     Conv: Byte;
+    // A declaration row (TPasCompletion.CollectDeclRows): which of the two
+    // it is, and the text a host writes in place of the prefix - the whole
+    // declaration, `procedure Draw(ACanvas: TCanvas); override;`, less the
+    // words already typed before the prefix (`procedure |`, `class
+    // function |`). Name is the method's, Mid / Sym / Ctx the ancestor's or
+    // the interface's declaration, so the signature and doc accessors
+    // answer for the row as for a member. '' for any other row.
+    Decl: TPasComplDecl;
+    InsertText: string;
   end;
 
   { A type answer that may live in either space: the last-good PROJECT
@@ -654,6 +673,7 @@ type
     procedure AddFlowWords(const AInfo: TPasCaretInfo);
     procedure CollectMethodQualifiers;
     procedure CollectResolutionInterfaces;
+    procedure CollectDeclRows(const AInfo: TPasCaretInfo);
     function ValueSizedIntX(ANode: Integer): TSemaXType;
     function BaseIsOwnClass(const ABase: TPasComplTypeRef): Boolean;
     function StatementSiteKind(const AInfo: TPasCaretInfo): TPasNodeKind;
@@ -4246,6 +4266,8 @@ begin
   FItems[FCount].Overloads := 0;
   FItems[FCount].Match := cmOther;
   FItems[FCount].Conv := 0;
+  FItems[FCount].Decl := cdNone;
+  FItems[FCount].InsertText := '';
   Inc(FCount);
 end;
 
@@ -5992,6 +6014,16 @@ begin
       if SameText(Copy(LTS.Source, LTS.Tokens[LPrev].Start + 1,
          LTS.Tokens[LPrev].Len), LWord) then
         Exit(ccStatement);
+  // The `)` that closes a class's or an interface's heritage list ends the
+  // type's heading: a member starts (11.1) - the token is the type node's
+  // own, a member's parenthesis is its member's.
+  if (LKind = tkRParen) and (FVisOfRaw[LPrev] >= 0) and
+     (UpChainKind(InnermostNodeAt(FVisOfRaw[LPrev]), [nkClassType,
+       nkInterfaceType, nkObjectType, nkTypeArgs, nkParams, nkCall, nkParen,
+       nkRoutine, nkPropertyDecl, nkVarDecl, nkConstDecl, nkAttribute,
+       nkRecordType, nkHelperType, nkEnumType, nkSubrange]) in [nkClassType,
+       nkInterfaceType, nkObjectType]) then
+    Exit(ccStatement);
   case LKind of
     tkInherited:
       // `inherited |` - the ancestor's members (12.1.2).
@@ -13359,6 +13391,7 @@ begin
         if FNewQualifiers then
           CollectMethodQualifiers;
         CollectResolutionInterfaces;
+        CollectDeclRows(LInfo);
         if FNewProps then
         begin
           EnsureAncestry(LInfo.Scope);
@@ -13377,7 +13410,11 @@ begin
         // word continues (contexts L7): no value is listed - on the
         // operand's own line; on the next one a `;` is likelier missing
         // (or the operand is an unterminated string) and a statement starts.
-        if not IsStructMemberStart(LInfo) and not DeclPartAt(LInfo) and
+        // A member's start in a class: the declarations it may write
+        // whole, beside the keywords (CollectDeclRows).
+        if IsStructMemberStart(LInfo) then
+          CollectDeclRows(LInfo)
+        else if not DeclPartAt(LInfo) and
            not ((FContext = ccExpression) and AfterOperandAt(LInfo, LOv) and
              (TokenLine(LOv) = ALine)) then
         begin
@@ -13986,6 +14023,898 @@ begin
   end;
   if FSelfClass then
     Result := 'class of ' + Result;
+end;
+
+{ A member's start in a CLASS body - an empty line, after a visibility word
+  or a member's `class`, and after a typed `procedure` / `function` /
+  `constructor` / `destructor` - lists, beside the keywords, the member
+  declarations the class may write there whole (cbDeclare rows):
+
+  - cdOverride: every method of an ancestor the class may override. The
+    ancestors are walked nearest first and the first declaration of a
+    signature decides, as an `override` finds its method (12.2.1): it is
+    offered when it says `virtual`, `dynamic` or `override` and not `final`.
+    Not offered: a method the class cannot see - `strict private` anywhere,
+    `private` in another unit (E2137, as a method not there) -, one above a
+    class that declares the name without `overload` or as a member that is
+    no method (the search of the name ends there, E2170 / E2137), a `message`
+    method, and one the class declares already.
+  - cdImplement: every method of the interfaces the class lists, and of
+    their ancestor interfaces, that nothing implements yet (14.2.1): no
+    resolution clause of the class names it (14.2.2), no `implements`
+    property delegates its interface (14.4.1), no ancestor class lists the
+    interface, and neither the class nor an ancestor has a visible method of
+    its name, parameters, result and calling convention.
+
+  InsertText is built from the declaration's own header: the name, the
+  parameter list and the result type as written there, the type arguments
+  of the ancestor's or the interface's instance written in for its type
+  parameters (`TBase<Integer>`: `Add(const Item: Integer)`). An override
+  ends in `override;` alone - the calling convention and `overload` are the
+  overridden method's (12.2.1); an implementation keeps the interface
+  method's calling convention, which is matched (14.2.1), and says
+  `overload` where the class gets two methods of the name. `virtual`,
+  `abstract` and `reintroduce` are never written. After a typed head word
+  only the rows of that head and side (`class` or not) are listed, and the
+  text starts at the name.
+
+  Signatures are compared as TEXT, type arguments written in: a method the
+  class or a class between spells through another name of a type (`Longint`
+  for `Integer`) is not recognized as the same one, and its row stays. }
+procedure TPasCompletion.CollectDeclRows(const AInfo: TPasCaretInfo);
+type
+  TDeclMethod = record
+    Sym: Integer;
+    Key: string;            // the name, lowercase
+    Name: string;           // as declared
+    Head: TPasRoutineHead;
+    IsClass: Boolean;
+    Params: string;         // '(...)' as written, type arguments in; '' none
+    ResultT: string;
+    Sig: string;            // modes and types of the parameters, the result
+    Conv: string;           // the calling convention's word as written
+    Virt, Final, Visible: Boolean;
+  end;
+  TDeclLevel = record
+    Model: TPasSemaModel;
+    Mid, Sym, Inst, Def: Integer;
+    X: TSemaXType;
+    Names, Args: TArray<string>;   // type parameters and what stands for them
+    Methods: TArray<TDeclMethod>;
+    Loaded: Boolean;
+  end;
+  TPending = record
+    Level: Integer;   // index into LIntfs
+    Method: Integer;
+  end;
+var
+  LTS: TPasTokenStream;
+  LPrev, LPrev2, LDef, LNode, LClassSym, LL, LI, LDepth, LEnd: Integer;
+  LHead: TPasRoutineHead;
+  LSide: Integer;            // 0 any, 1 instance methods, 2 class methods
+  LBare: Boolean;            // the head word is typed: the text starts at the name
+  LNoClass: Boolean;         // `class` is typed
+  LChain: TArray<TDeclLevel>;
+  LIntfs: TArray<TDeclLevel>;
+  LNext, LUp: TDeclLevel;
+  LRef: TPasComplTypeRef;
+  LSeen, LEnds, LResNames, LDelegated, LAncListed, LIntfSeen, LDone,
+    LNameCount: TDictionary<string, Integer>;
+  LPending: TArray<TPending>;
+  LSlot: string;
+  LAncX: TSemaXType;
+  LHit: Boolean;
+
+  function IsWord(ACh: Char): Boolean;
+  begin
+    Result := CharInSet(ACh, ['A'..'Z', 'a'..'z', '_', '0'..'9']) or
+      (Ord(ACh) > $7F);
+  end;
+
+  // AText with the level's type parameters replaced by its arguments: every
+  // word (a type's text), or the words in a parameter's type alone.
+  function Subst(const AText: string; const ALevel: TDeclLevel;
+    ATypesOnly: Boolean): string;
+  var
+    LPos, LStart, LIdx: Integer;
+    LInType, LFound: Boolean;
+    LWord: string;
+  begin
+    if (ALevel.Names = nil) or (AText = '') then
+      Exit(AText);
+    Result := '';
+    LInType := not ATypesOnly;
+    LPos := 1;
+    while LPos <= Length(AText) do
+    begin
+      if IsWord(AText[LPos]) then
+      begin
+        LStart := LPos;
+        while (LPos <= Length(AText)) and IsWord(AText[LPos]) do
+          Inc(LPos);
+        LWord := Copy(AText, LStart, LPos - LStart);
+        LFound := False;
+        if LInType and ((LStart = 1) or (AText[LStart - 1] <> '.')) then
+          for LIdx := 0 to High(ALevel.Names) do
+            if SameText(LWord, ALevel.Names[LIdx]) then
+            begin
+              Result := Result + ALevel.Args[LIdx];
+              LFound := True;
+              Break;
+            end;
+        if not LFound then
+          Result := Result + LWord;
+        Continue;
+      end;
+      if ATypesOnly then
+        case AText[LPos] of
+          ':': LInType := True;
+          ';', '=', ')': LInType := False;
+        end;
+      Result := Result + AText[LPos];
+      Inc(LPos);
+    end;
+  end;
+
+  function Squeeze(const AText: string): string;
+  begin
+    Result := LowerCase(StringReplace(AText, ' ', '', [rfReplaceAll]));
+  end;
+
+  // The parameter list '(...)' and the result as a comparable signature:
+  // each parameter's mode and type, names, attributes and defaults left out.
+  function SigOf(const AParams, AResult: string): string;
+  var
+    LPos, LStart, LNest, LColon, LEq, LCount: Integer;
+    LGroup, LMode, LType: string;
+
+    procedure TakeGroup(const AGroup: string);
+    var
+      LG: string;
+      LP, LN, LK: Integer;
+    begin
+      LG := Trim(AGroup);
+      // `[Ref] const`: the attribute is the mode's (`const [ref]` is another
+      // mode to an interface's matching, 14.2.1) - kept as part of it.
+      LMode := '';
+      while (LG <> '') and (LG[1] = '[') do
+      begin
+        LP := Pos(']', LG);
+        if LP = 0 then
+          Break;
+        LMode := LMode + LowerCase(Copy(LG, 1, LP));
+        LG := TrimLeft(Copy(LG, LP + 1, MaxInt));
+      end;
+      for var LWord in ['const', 'var', 'out', 'constref'] do
+        if (Length(LG) > Length(LWord)) and
+           SameText(Copy(LG, 1, Length(LWord)), LWord) and
+           not IsWord(LG[Length(LWord) + 1]) then
+        begin
+          LMode := LMode + LWord;
+          LG := TrimLeft(Copy(LG, Length(LWord) + 1, MaxInt));
+          while (LG <> '') and (LG[1] = '[') do
+          begin
+            LP := Pos(']', LG);
+            if LP = 0 then
+              Break;
+            LMode := LMode + LowerCase(Copy(LG, 1, LP));
+            LG := TrimLeft(Copy(LG, LP + 1, MaxInt));
+          end;
+          Break;
+        end;
+      LColon := 0;
+      LEq := 0;
+      LCount := 1;
+      LN := 0;
+      for LP := 1 to Length(LG) do
+        case LG[LP] of
+          '(', '[', '<': Inc(LN);
+          ')', ']', '>': Dec(LN);
+          ',':
+            if (LN = 0) and (LColon = 0) then
+              Inc(LCount);
+          ':':
+            if (LN = 0) and (LColon = 0) then
+              LColon := LP;
+          '=':
+            if (LN = 0) and (LEq = 0) and (LColon > 0) then
+              LEq := LP;
+        end;
+      LType := '';
+      if LColon > 0 then
+        if LEq > 0 then
+          LType := Copy(LG, LColon + 1, LEq - LColon - 1)
+        else
+          LType := Copy(LG, LColon + 1, MaxInt);
+      for LK := 1 to LCount do
+        Result := Result + LMode + ':' + Squeeze(LType) + ';';
+    end;
+
+  begin
+    Result := '(';
+    if Length(AParams) > 2 then
+    begin
+      LGroup := Copy(AParams, 2, Length(AParams) - 2);
+      LNest := 0;
+      LStart := 1;
+      for LPos := 1 to Length(LGroup) do
+        case LGroup[LPos] of
+          '(', '[', '<': Inc(LNest);
+          ')', ']', '>': Dec(LNest);
+          ';':
+            if LNest = 0 then
+            begin
+              TakeGroup(Copy(LGroup, LStart, LPos - LStart));
+              LStart := LPos + 1;
+            end;
+        end;
+      TakeGroup(Copy(LGroup, LStart, MaxInt));
+    end;
+    Result := Result + ')' + Squeeze(AResult);
+  end;
+
+  // A calling convention by its meaning (14.2.1): `register` is the
+  // default, `winapi` is `stdcall`.
+  function ConvKey(const AWord: string): string;
+  begin
+    Result := LowerCase(AWord);
+    if Result = 'register' then
+      Result := ''
+    else if Result = 'winapi' then
+      Result := 'stdcall';
+  end;
+
+  // Can the class see the member ASym of a class at level AMid? (11.2.1;
+  // an override and an inherited implementation alike: `strict private`
+  // never, `private` in the class's own unit.)
+  function Seen(AModel: TPasSemaModel; AMid, ASym: Integer): Boolean;
+  begin
+    if ASym = NIL_SYM then
+      Exit(True);
+    case AModel.Symbols[ASym].Visibility of
+      svStrictPrivate:
+        Result := False;
+      svPrivate:
+        Result := (AMid < 0) or (AMid = FProjMid);
+    else
+      Result := True;
+    end;
+  end;
+
+  procedure LoadMethods(var ALevel: TDeclLevel);
+  var
+    LM: TPasSemaModel;
+    LR, LC, LName, LParams, LRes: Integer;
+    LMeth: TDeclMethod;
+    LHasParam, LMessage: Boolean;
+  begin
+    if ALevel.Loaded then
+      Exit;
+    ALevel.Loaded := True;
+    LM := ALevel.Model;
+    if (ALevel.Def = NIL_NODE) or
+       not (LM.Tree.Nodes[ALevel.Def].Kind in [nkClassType, nkInterfaceType])
+    then
+      Exit;
+    LR := LM.Tree.Nodes[ALevel.Def].FirstChild;
+    while LR <> NIL_NODE do
+    begin
+      if (LM.Tree.Nodes[LR].Kind = nkRoutine) and
+         (LM.Tree.Nodes[LR].FirstToken >= 0) and
+         (LM.Tree.Nodes[LR].FirstToken <= High(LM.Tree.Source.Visible)) then
+      begin
+        LMeth := Default(TDeclMethod);
+        LMeth.Sym := NIL_SYM;
+        LMeth.IsClass := LM.Tree.Nodes[LR].Aux = 1;
+        case LM.Tree.Source.VisibleKind(LM.Tree.Nodes[LR].FirstToken) of
+          tkProcedure: LMeth.Head := rhProcedure;
+          tkFunction: LMeth.Head := rhFunction;
+          tkConstructor: LMeth.Head := rhConstructor;
+          tkDestructor: LMeth.Head := rhDestructor;
+        else
+          LMeth.Head := rhNone;
+        end;
+        LName := NIL_NODE;
+        LParams := NIL_NODE;
+        LRes := NIL_NODE;
+        LMessage := False;
+        LC := LM.Tree.Nodes[LR].FirstChild;
+        while LC <> NIL_NODE do
+        begin
+          case LM.Tree.Nodes[LC].Kind of
+            nkAttrGroup:
+              ;
+            nkGenericParams:
+              LMeth.Head := rhNone;   // a generic method is never virtual
+            nkParams:
+              LParams := LC;
+            nkDirective:
+              if LM.Tree.NodeTextEquals(LC, 'virtual') or
+                 LM.Tree.NodeTextEquals(LC, 'dynamic') or
+                 LM.Tree.NodeTextEquals(LC, 'override') then
+                LMeth.Virt := True
+              else if LM.Tree.NodeTextEquals(LC, 'final') then
+                LMeth.Final := True
+              else if LM.Tree.NodeTextEquals(LC, 'message') then
+                LMessage := True
+              else
+                for var LWord in ['stdcall', 'cdecl', 'safecall', 'pascal',
+                  'register', 'winapi'] do
+                  if LM.Tree.NodeTextEquals(LC, LWord) then
+                    LMeth.Conv := LWord;
+          else
+            if (LM.Tree.Nodes[LC].Kind = nkIdent) and
+               (nfName in LM.Tree.Nodes[LC].Flags) then
+              LName := LC
+            else if LRes = NIL_NODE then
+              LRes := LC;
+          end;
+          LC := LM.Tree.Nodes[LC].NextSibling;
+        end;
+        // A class constructor or destructor is no member to override.
+        if (LName <> NIL_NODE) and (LMeth.Head <> rhNone) and
+           not (LMeth.IsClass and
+             (LMeth.Head in [rhConstructor, rhDestructor])) then
+        begin
+          if LMessage then
+            LMeth.Virt := False;
+          LMeth.Name := LM.Tree.NodeText(LName);
+          LMeth.Key := LM.Tree.NodeNameLower(LName);
+          if (LName <= High(LM.RefMap)) and (LM.RefMap[LName] <> NIL_SYM) and
+             (LM.Symbols[LM.RefMap[LName]].Kind = skRoutine) then
+            LMeth.Sym := LM.RefMap[LName];
+          LHasParam := False;
+          if LParams <> NIL_NODE then
+          begin
+            LC := LM.Tree.Nodes[LParams].FirstChild;
+            while LC <> NIL_NODE do
+            begin
+              if LM.Tree.Nodes[LC].Kind = nkParam then
+                LHasParam := True;
+              LC := LM.Tree.Nodes[LC].NextSibling;
+            end;
+          end;
+          if LHasParam then
+            LMeth.Params := Subst(CollapseSpaces(
+              LM.Tree.NodeSpanText(LParams)), ALevel, True);
+          if (LRes <> NIL_NODE) and (LMeth.Head = rhFunction) then
+            LMeth.ResultT := Subst(CollapseSpaces(
+              LM.Tree.NodeSpanText(LRes)), ALevel, False);
+          LMeth.Sig := SigOf(LMeth.Params, LMeth.ResultT);
+          LMeth.Visible := Seen(LM, ALevel.Mid, LMeth.Sym);
+          ALevel.Methods := ALevel.Methods + [LMeth];
+        end;
+      end;
+      LR := LM.Tree.Nodes[LR].NextSibling;
+    end;
+  end;
+
+  // The type ARef names as a level: its model, its definition and what its
+  // type parameters stand for - the arguments written at ANode (a node of
+  // the buffer), else those of the project's instance; either read in the
+  // terms of APrev, the level that names it.
+  function LevelOf(const ARef: TPasComplTypeRef; ANode: Integer;
+    const APrev: TDeclLevel; out ALevel: TDeclLevel): Boolean;
+  var
+    LInst: TSemaInstance;
+    LGM: TPasSemaModel;
+    LGSym, LArg, LIdent: Integer;
+  begin
+    ALevel := Default(TDeclLevel);
+    ALevel.X := XNil;
+    ALevel.Inst := NIL_INST;
+    if ARef.OvSym <> NIL_SYM then
+    begin
+      ALevel.Model := FModel;
+      ALevel.Mid := -1;
+      ALevel.Sym := ARef.OvSym;
+      if FModel.Symbols[ARef.OvSym].Kind <> skType then
+        Exit(False);
+      ALevel.Def := OverlayStructDef(ARef.OvSym);
+      LGM := FModel;
+      LGSym := ARef.OvSym;
+    end
+    else if XValid(ARef.X) and (FProj <> nil) then
+    begin
+      ALevel.X := FProj.CanonTypeX(ARef.X);
+      ALevel.Model := ProjModel(ALevel.X.UnitId, 'CollectDeclRows');
+      if ALevel.Model.Demoted and
+         not FProj.EnsureHydrated(ALevel.X.UnitId) then
+        Exit(False);
+      ALevel.Mid := ALevel.X.UnitId;
+      ALevel.Sym := ALevel.X.Sym;
+      ALevel.Inst := ALevel.X.Inst;
+      if ALevel.Model.Symbols[ALevel.Sym].Kind <> skType then
+        Exit(False);
+      ALevel.Def := TPasSemaProject.TypeDefNodeIn(ALevel.Model, ALevel.Sym);
+      LGM := ALevel.Model;
+      LGSym := ALevel.Sym;
+      if ALevel.Inst <> NIL_INST then
+      begin
+        LInst := FProj.Instance(ALevel.Inst);
+        LGM := ProjModel(LInst.UnitId, 'CollectDeclRows');
+        LGSym := LInst.Sym;
+        if LGM.Demoted and not FProj.EnsureHydrated(LInst.UnitId) then
+          LGM := nil;
+      end;
+    end
+    else
+      Exit(False);
+    Result := True;
+    if LGM = nil then
+      Exit;
+    for LIdent in TPasSemaProject.GenericParamIdentsOf(LGM, LGSym) do
+      ALevel.Names := ALevel.Names + [LGM.Tree.NodeText(LIdent)];
+    if ALevel.Names = nil then
+      Exit;
+    if (ANode <> NIL_NODE) and
+       (FModel.Tree.Nodes[ANode].Kind = nkTypeArgs) then
+    begin
+      LArg := FModel.Tree.Nodes[ANode].FirstChild;
+      if LArg <> NIL_NODE then
+        LArg := FModel.Tree.Nodes[LArg].NextSibling;
+      while LArg <> NIL_NODE do
+      begin
+        ALevel.Args := ALevel.Args + [Subst(CollapseSpaces(
+          FModel.Tree.NodeSpanText(LArg)), APrev, False)];
+        LArg := FModel.Tree.Nodes[LArg].NextSibling;
+      end;
+    end
+    else if ALevel.Inst <> NIL_INST then
+      for LArg := 0 to High(LInst.Args) do
+        ALevel.Args := ALevel.Args + [Subst(FProj.XTypeText(
+          LInst.Args[LArg]), APrev, False)];
+    // No arguments known: the parameters stay as the declaration names them.
+    if Length(ALevel.Args) <> Length(ALevel.Names) then
+    begin
+      ALevel.Names := nil;
+      ALevel.Args := nil;
+    end;
+  end;
+
+  // The level above ALevel - its ancestor, or the type an alias names.
+  function Hop(const ALevel: TDeclLevel; out ANext: TDeclLevel): Boolean;
+  var
+    LHopRef: TPasComplTypeRef;
+    LHopNode: Integer;
+  begin
+    if ALevel.Mid < 0 then
+    begin
+      LHopNode := NIL_NODE;
+      if ALevel.Def <> NIL_NODE then
+        if FModel.Tree.Nodes[ALevel.Def].Kind in [nkIdent, nkMember,
+           nkTypeArgs] then
+          LHopNode := ALevel.Def
+        else
+          LHopNode := PasHeritageRef(FModel.Tree, ALevel.Def);
+      LHopRef := OverlayHeritageRef(ALevel.Sym, 0);
+    end
+    else
+    begin
+      LHopNode := NIL_NODE;
+      LHopRef := ComplNilRef;
+      LHopRef.X := FProj.AncestorOfX(ALevel.X);
+    end;
+    Result := LevelOf(LHopRef, LHopNode, ALevel, ANext) and
+      not ((ANext.Mid = ALevel.Mid) and (ANext.Sym = ALevel.Sym));
+  end;
+
+  function IdKey(const ALevel: TDeclLevel): string;
+  begin
+    Result := IntToStr(ALevel.Mid) + ':' + IntToStr(ALevel.Sym);
+  end;
+
+  function RefKey(ANode: Integer): string;
+  var
+    LKeyRef: TPasComplTypeRef;
+    LX: TSemaXType;
+  begin
+    Result := '';
+    LKeyRef := ResolveTypeRefNode(ANode, 0);
+    if LKeyRef.OvSym <> NIL_SYM then
+      Result := '-1:' + IntToStr(LKeyRef.OvSym)
+    else if XValid(LKeyRef.X) and (FProj <> nil) then
+    begin
+      LX := FProj.CanonTypeX(LKeyRef.X);
+      Result := IntToStr(LX.UnitId) + ':' + IntToStr(LX.Sym);
+    end;
+  end;
+
+  // The ancestor level the search of the name ends at (12.2.1, 6.3.3): the
+  // nearest that declares it without `overload` - a method that is no
+  // `override`, or a member that is no method. MaxInt when none does.
+  function EndLevel(const AKey: string): Integer;
+  var
+    LLevel, LScope, LFound: Integer;
+    LM: TPasSemaModel;
+  begin
+    if LEnds.TryGetValue(AKey, Result) then
+      Exit;
+    Result := MaxInt;
+    for LLevel := 1 to High(LChain) do
+    begin
+      LM := LChain[LLevel].Model;
+      LScope := LM.Symbols[LChain[LLevel].Sym].MemberScope;
+      if LScope = NIL_SCOPE then
+        Continue;
+      LFound := LM.FindLocal(LScope, AKey);
+      while LFound <> NIL_SYM do
+      begin
+        if Seen(LM, LChain[LLevel].Mid, LFound) then
+          if LM.Symbols[LFound].Kind <> skRoutine then
+            Result := LLevel
+          else if (LM.Symbols[LFound].Flags * [sfOverload,
+                  sfOverloadDirective, sfOverrideDirective] = []) and
+                  not (LM.IsClassRoutine(LFound) and (LM.RoutineHead(LFound)
+                    in [rhConstructor, rhDestructor])) then
+            Result := LLevel;
+        if (Result <> MaxInt) or
+           (LM.Symbols[LFound].Kind <> skRoutine) then
+          Break;
+        LFound := LM.Symbols[LFound].NextOverload;
+      end;
+      if Result <> MaxInt then
+        Break;
+    end;
+    LEnds.Add(AKey, Result);
+  end;
+
+  function Fits(const AMethod: TDeclMethod): Boolean;
+  begin
+    Result := ((LHead = rhNone) or (AMethod.Head = LHead)) and
+      ((LSide = 0) or ((LSide = 2) = AMethod.IsClass));
+  end;
+
+  procedure Emit(const ALevel: TDeclLevel; const AMethod: TDeclMethod;
+    ADecl: TPasComplDecl; AOverload: Boolean);
+  var
+    LText, LName: string;
+  begin
+    LText := AMethod.Name + AMethod.Params;
+    if AMethod.ResultT <> '' then
+      LText := LText + ': ' + AMethod.ResultT;
+    LText := LText + ';';
+    if ADecl = cdOverride then
+      LText := LText + ' override;'
+    else
+    begin
+      if AOverload then
+        LText := LText + ' overload;';
+      if AMethod.Conv <> '' then
+        LText := LText + ' ' + AMethod.Conv + ';';
+    end;
+    if not LBare then
+    begin
+      case AMethod.Head of
+        rhProcedure: LText := 'procedure ' + LText;
+        rhFunction: LText := 'function ' + LText;
+        rhConstructor: LText := 'constructor ' + LText;
+        rhDestructor: LText := 'destructor ' + LText;
+      end;
+      if AMethod.IsClass and not LNoClass then
+        LText := 'class ' + LText;
+    end;
+    LName := AMethod.Name;
+    if LName.StartsWith('&') then
+      Delete(LName, 1, 1);
+    AppendItem(LName, skRoutine, cbDeclare, ALevel.Mid, AMethod.Sym,
+      ALevel.Inst);
+    FItems[FCount - 1].Decl := ADecl;
+    FItems[FCount - 1].InsertText := LText;
+  end;
+
+  // Does the class or an ancestor hold a method that implements AMethod?
+  function Implemented(const AMethod: TDeclMethod): Boolean;
+  var
+    LLevel, LM: Integer;
+  begin
+    for LLevel := 0 to High(LChain) do
+    begin
+      LoadMethods(LChain[LLevel]);
+      for LM := 0 to High(LChain[LLevel].Methods) do
+        if (LChain[LLevel].Methods[LM].Key = AMethod.Key) and
+           not LChain[LLevel].Methods[LM].IsClass and
+           (LChain[LLevel].Methods[LM].Head = AMethod.Head) and
+           (LChain[LLevel].Methods[LM].Sig = AMethod.Sig) and
+           (ConvKey(LChain[LLevel].Methods[LM].Conv) =
+            ConvKey(AMethod.Conv)) and
+           ((LLevel = 0) or LChain[LLevel].Methods[LM].Visible) then
+          Exit(True);
+    end;
+    Result := False;
+  end;
+
+  procedure ListedInterfaces(const ALevel: TDeclLevel;
+    ASink: TDictionary<string, Integer>);
+  var
+    LItem, LD: Integer;
+    LIntf, LUp: TDeclLevel;
+  begin
+    LItem := PasHeritageRef(FModel.Tree, ALevel.Def);
+    if LItem <> NIL_NODE then
+      LItem := FModel.Tree.Nodes[LItem].NextSibling;
+    while (LItem <> NIL_NODE) and (FModel.Tree.Nodes[LItem].Kind in
+          [nkIdent, nkMember, nkTypeArgs]) do
+    begin
+      if LevelOf(ResolveTypeRefNode(LItem, 0), LItem, ALevel, LIntf) then
+        for LD := 1 to 32 do
+        begin
+          ASink.AddOrSetValue(IdKey(LIntf), 0);
+          if not Hop(LIntf, LUp) then
+            Break;
+          LIntf := LUp;
+        end;
+      LItem := FModel.Tree.Nodes[LItem].NextSibling;
+    end;
+  end;
+
+begin
+  LTS := FModel.Tree.Source.Files[0];
+  if AInfo.Kind = ckIdent then
+    LPrev := PrevVisibleRaw(AInfo.RawToken - 1)
+  else
+    LPrev := AInfo.RawToken;
+  if LPrev < 0 then
+    Exit;
+  LPrev2 := PrevVisibleRaw(LPrev - 1);
+  LHead := rhNone;
+  LSide := 0;
+  LBare := False;
+  LNoClass := False;
+  LDef := NIL_NODE;
+  if LTS.Tokens[LPrev].Kind in [tkProcedure, tkFunction, tkConstructor,
+     tkDestructor] then
+  begin
+    if FNewRoutine = NIL_NODE then
+      Exit;
+    LDef := FModel.Tree.Nodes[FNewRoutine].Parent;
+    case LTS.Tokens[LPrev].Kind of
+      tkProcedure: LHead := rhProcedure;
+      tkFunction: LHead := rhFunction;
+      tkConstructor: LHead := rhConstructor;
+    else
+      LHead := rhDestructor;
+    end;
+    LBare := True;
+    if (LPrev2 >= 0) and (LTS.Tokens[LPrev2].Kind = tkClass) then
+      LSide := 2
+    else
+      LSide := 1;
+  end
+  else
+  begin
+    // The structured type the member starts in (StatementSiteKind's walk).
+    LNode := AInfo.Node;
+    if (LNode <> NIL_NODE) and
+       (FModel.Tree.Nodes[LNode].LastToken = AInfo.VisToken) and
+       (LTS.Tokens[AInfo.RawToken].Kind in [tkSemicolon, tkEnd]) then
+      LNode := FModel.Tree.Nodes[LNode].Parent;
+    while (LNode <> NIL_NODE) and not (FModel.Tree.Nodes[LNode].Kind in
+          [nkBlock, nkInitSec, nkFinalSec, nkRoutine, nkVariantPart,
+           nkClassType, nkRecordType, nkObjectType, nkInterfaceType,
+           nkHelperType, nkInterfaceSec, nkImplementationSec, nkUnit,
+           nkProgram, nkLibrary, nkPackage]) do
+      LNode := FModel.Tree.Nodes[LNode].Parent;
+    if (LNode <> NIL_NODE) and
+       (FModel.Tree.Nodes[LNode].Kind = nkClassType) then
+      LDef := LNode
+    else if ((LNode = NIL_NODE) or not (FModel.Tree.Nodes[LNode].Kind in
+            [nkRecordType, nkObjectType, nkInterfaceType, nkHelperType,
+             nkVariantPart, nkRoutine, nkBlock])) and
+            (AInfo.Scope <> NIL_SCOPE) and
+            (FModel.Scopes[AInfo.Scope].Kind = sckStruct) and
+            (FModel.Scopes[AInfo.Scope].StructSym <> NIL_SYM) then
+      LDef := OverlayStructDef(FModel.Scopes[AInfo.Scope].StructSym);
+    // A member's `class`, not the type's own (`T = class`, `packed class`).
+    if (LTS.Tokens[LPrev].Kind = tkClass) and ((LPrev2 < 0) or
+       not (LTS.Tokens[LPrev2].Kind in [tkEqual, tkPacked])) then
+    begin
+      LSide := 2;
+      LNoClass := True;
+    end;
+  end;
+  if (LDef = NIL_NODE) or (FModel.Tree.Nodes[LDef].Kind <> nkClassType) then
+    Exit;
+  LClassSym := FModel.StructSymAtNode(LDef);
+  if (LClassSym = NIL_SYM) or (FModel.Symbols[LClassSym].Kind <> skType) then
+    Exit;
+  LSeen := TDictionary<string, Integer>.Create;
+  LEnds := TDictionary<string, Integer>.Create;
+  LResNames := TDictionary<string, Integer>.Create;
+  LDelegated := TDictionary<string, Integer>.Create;
+  LAncListed := TDictionary<string, Integer>.Create;
+  LIntfSeen := TDictionary<string, Integer>.Create;
+  LDone := TDictionary<string, Integer>.Create;
+  LNameCount := TDictionary<string, Integer>.Create;
+  try
+    // The class, then its ancestors.
+    SetLength(LChain, 1);
+    LChain[0] := Default(TDeclLevel);
+    LChain[0].Model := FModel;
+    LChain[0].Mid := -1;
+    LChain[0].Sym := LClassSym;
+    LChain[0].Inst := NIL_INST;
+    LChain[0].Def := LDef;
+    LChain[0].X := XNil;
+    for LDepth := 1 to 64 do
+    begin
+      if not Hop(LChain[High(LChain)], LNext) then
+        Break;
+      LChain := LChain + [LNext];
+    end;
+    LoadMethods(LChain[0]);
+    // What the class declares already - a signature it holds is no row.
+    for LI := 0 to High(LChain[0].Methods) do
+      LSeen.AddOrSetValue(IntToStr(Ord(LChain[0].Methods[LI].IsClass)) +
+        IntToStr(Ord(LChain[0].Methods[LI].Head)) +
+        LChain[0].Methods[LI].Key + LChain[0].Methods[LI].Sig, 0);
+    for LL := 1 to High(LChain) do
+    begin
+      LoadMethods(LChain[LL]);
+      for LI := 0 to High(LChain[LL].Methods) do
+      begin
+        if not LChain[LL].Methods[LI].Visible then
+          Continue;
+        LSlot := IntToStr(Ord(LChain[LL].Methods[LI].IsClass)) +
+          IntToStr(Ord(LChain[LL].Methods[LI].Head)) +
+          LChain[LL].Methods[LI].Key + LChain[LL].Methods[LI].Sig;
+        if LSeen.ContainsKey(LSlot) then
+          Continue;
+        LSeen.Add(LSlot, 0);
+        if not LChain[LL].Methods[LI].Virt or
+           LChain[LL].Methods[LI].Final or
+           not Fits(LChain[LL].Methods[LI]) then
+          Continue;
+        LEnd := EndLevel(LChain[LL].Methods[LI].Key);
+        if LL > LEnd then
+          Continue;
+        Emit(LChain[LL], LChain[LL].Methods[LI], cdOverride, False);
+      end;
+    end;
+    // The interfaces: a class method implements nothing (14.2.1).
+    if (LSide = 2) or not (LHead in [rhNone, rhProcedure, rhFunction]) then
+      Exit;
+    LAncX := XNil;
+    for LL := 1 to High(LChain) do
+      if LChain[LL].Mid < 0 then
+      begin
+        if (LChain[LL].Def <> NIL_NODE) and
+           (FModel.Tree.Nodes[LChain[LL].Def].Kind = nkClassType) then
+          ListedInterfaces(LChain[LL], LAncListed);
+      end
+      else
+      begin
+        LAncX := LChain[LL].X;
+        Break;
+      end;
+    // The class's resolution clauses and `implements` properties.
+    LNode := FModel.Tree.Nodes[LDef].FirstChild;
+    while LNode <> NIL_NODE do
+    begin
+      case FModel.Tree.Nodes[LNode].Kind of
+        nkMethodResolution:
+          begin
+            // `IFoo.Method = Target`: the method is the name before the last.
+            LPrev := NIL_NODE;
+            LPrev2 := NIL_NODE;
+            LI := FModel.Tree.Nodes[LNode].FirstChild;
+            LDepth := 0;
+            while LI <> NIL_NODE do
+            begin
+              if FModel.Tree.Nodes[LI].Kind = nkIdent then
+              begin
+                LPrev2 := LPrev;
+                LPrev := LI;
+                Inc(LDepth);
+              end;
+              LI := FModel.Tree.Nodes[LI].NextSibling;
+            end;
+            if LDepth >= 3 then
+              LResNames.AddOrSetValue(FModel.Tree.NodeNameLower(LPrev2), 0)
+            else if LDepth = 2 then
+              LResNames.AddOrSetValue(FModel.Tree.NodeNameLower(LPrev), 0);
+          end;
+        nkPropertyDecl:
+          begin
+            LI := FModel.Tree.Nodes[LNode].FirstChild;
+            while LI <> NIL_NODE do
+            begin
+              if (FModel.Tree.Nodes[LI].Kind = nkPropSpec) and
+                 FModel.Tree.NodeTextEquals(LI, 'implements') then
+              begin
+                LDepth := FModel.Tree.Nodes[LI].FirstChild;
+                while LDepth <> NIL_NODE do
+                begin
+                  LSlot := RefKey(LDepth);
+                  if LSlot <> '' then
+                    LDelegated.AddOrSetValue(LSlot, 0);
+                  LDepth := FModel.Tree.Nodes[LDepth].NextSibling;
+                end;
+              end;
+              LI := FModel.Tree.Nodes[LI].NextSibling;
+            end;
+          end;
+      end;
+      LNode := FModel.Tree.Nodes[LNode].NextSibling;
+    end;
+    LNode := PasHeritageRef(FModel.Tree, LDef);
+    if LNode <> NIL_NODE then
+      LNode := FModel.Tree.Nodes[LNode].NextSibling;
+    while (LNode <> NIL_NODE) and (FModel.Tree.Nodes[LNode].Kind in
+          [nkIdent, nkMember, nkTypeArgs]) do
+    begin
+      LRef := ResolveTypeRefNode(LNode, 0);
+      LHit := LevelOf(LRef, LNode, LChain[0], LNext);
+      for LDepth := 1 to 32 do
+      begin
+        if not LHit then
+          Break;
+        if (LNext.Def <> NIL_NODE) and
+           (LNext.Model.Tree.Nodes[LNext.Def].Kind = nkInterfaceType) then
+        begin
+          // A dispinterface is no interface a class implements (E2205).
+          if LNext.Model.Tree.Nodes[LNext.Def].Aux and 1 <> 0 then
+            Break;
+          LSlot := IdKey(LNext);
+          // Listed twice, delegated, or an ancestor class's already: its
+          // ancestors' methods go the same way.
+          if LIntfSeen.ContainsKey(LSlot) or LDelegated.ContainsKey(LSlot) or
+             LAncListed.ContainsKey(LSlot) or
+             (XValid(LAncX) and XValid(LNext.X) and
+              (FProj.XImplementsX(LAncX, LNext.X) = xdYes)) then
+            Break;
+          LIntfSeen.Add(LSlot, 0);
+          LIntfs := LIntfs + [LNext];
+          LoadMethods(LIntfs[High(LIntfs)]);
+          for LI := 0 to High(LIntfs[High(LIntfs)].Methods) do
+          begin
+            if LIntfs[High(LIntfs)].Methods[LI].IsClass or
+               LResNames.ContainsKey(LIntfs[High(LIntfs)].Methods[LI].Key)
+            then
+              Continue;
+            LSlot := LIntfs[High(LIntfs)].Methods[LI].Key +
+              LIntfs[High(LIntfs)].Methods[LI].Sig + '/' +
+              ConvKey(LIntfs[High(LIntfs)].Methods[LI].Conv);
+            if LDone.ContainsKey(LSlot) then
+              Continue;
+            LDone.Add(LSlot, 0);
+            if Implemented(LIntfs[High(LIntfs)].Methods[LI]) then
+              Continue;
+            if not LNameCount.TryGetValue(
+                 LIntfs[High(LIntfs)].Methods[LI].Key, LEnd) then
+              LEnd := 0;
+            LNameCount.AddOrSetValue(LIntfs[High(LIntfs)].Methods[LI].Key,
+              LEnd + 1);
+            SetLength(LPending, Length(LPending) + 1);
+            LPending[High(LPending)].Level := High(LIntfs);
+            LPending[High(LPending)].Method := LI;
+          end;
+        end;
+        LHit := Hop(LNext, LUp);
+        LNext := LUp;
+      end;
+      LNode := FModel.Tree.Nodes[LNode].NextSibling;
+    end;
+    // The class's own methods of a name make the new one an overload too.
+    for LI := 0 to High(LChain[0].Methods) do
+      if LNameCount.TryGetValue(LChain[0].Methods[LI].Key, LEnd) then
+        LNameCount[LChain[0].Methods[LI].Key] := LEnd + 1;
+    for LI := 0 to High(LPending) do
+      if Fits(LIntfs[LPending[LI].Level].Methods[LPending[LI].Method]) then
+        Emit(LIntfs[LPending[LI].Level],
+          LIntfs[LPending[LI].Level].Methods[LPending[LI].Method],
+          cdImplement, LNameCount[LIntfs[LPending[LI].Level].Methods[
+            LPending[LI].Method].Key] > 1);
+  finally
+    LSeen.Free;
+    LEnds.Free;
+    LResNames.Free;
+    LDelegated.Free;
+    LAncListed.Free;
+    LIntfSeen.Free;
+    LDone.Free;
+    LNameCount.Free;
+  end;
 end;
 
 end.

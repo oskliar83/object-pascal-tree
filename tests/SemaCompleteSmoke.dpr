@@ -1903,6 +1903,361 @@ begin
   TDirectory.Delete(GDir, True);
 end;
 
+const
+  // Declaration rows (TPasCompletion.CollectDeclRows): the ancestors and
+  // interfaces of another unit. The unit compiles on dcc as it stands.
+  DECL_EXT =
+    'unit extd;'#10 +
+    'interface'#10 +
+    'type'#10 +
+    '  TGenBase<T> = class'#10 +
+    '  public'#10 +
+    '    procedure Add(const Item: T); virtual;'#10 +
+    '    function Get(Index: Integer): T; virtual; abstract;'#10 +
+    '    function Pair: TArray<T>; virtual;'#10 +
+    '  end;'#10 +
+    '  TMidG<U> = class(TGenBase<U>)'#10 +
+    '  end;'#10 +
+    '  IRoot = interface'#10 +
+    '    procedure RootA;'#10 +
+    '    function RootF(X: Integer): string; stdcall;'#10 +
+    '  end;'#10 +
+    '  IChild = interface(IRoot)'#10 +
+    '    procedure ChildA(const S: string);'#10 +
+    '    procedure Over(A: Integer); overload;'#10 +
+    '    procedure Over(const A: string); overload;'#10 +
+    '  end;'#10 +
+    '  IGen<T> = interface'#10 +
+    '    function Value: T;'#10 +
+    '  end;'#10 +
+    '  TExtBase = class'#10 +
+    '  private'#10 +
+    '    procedure PrivV; virtual;'#10 +
+    '  strict private'#10 +
+    '    procedure SPrivV; virtual;'#10 +
+    '  protected'#10 +
+    '    procedure ProtV; virtual;'#10 +
+    '    procedure RootA;'#10 +
+    '  strict protected'#10 +
+    '    procedure SProtV(var X: Integer); dynamic;'#10 +
+    '  public'#10 +
+    '    constructor Create(AOwner: TObject); virtual;'#10 +
+    '    destructor Destroy; override;'#10 +
+    '    class function Make: TExtBase; virtual;'#10 +
+    '    class procedure Reg; static;'#10 +
+    '    procedure Plain;'#10 +
+    '    procedure Ov(A: Integer); overload; virtual;'#10 +
+    '    procedure Ov(const A: string); overload; virtual;'#10 +
+    '    procedure Fin; virtual;'#10 +
+    '    procedure Msg(var M: Integer); message 5;'#10 +
+    '    function Conv(X: Integer): Integer; virtual; stdcall;'#10 +
+    '    procedure Abs; virtual; abstract;'#10 +
+    '  end;'#10 +
+    '  TExtMid = class(TExtBase)'#10 +
+    '  public'#10 +
+    '    procedure Fin; override; final;'#10 +
+    '    procedure ProtV; override;'#10 +
+    '    procedure Hidden; virtual;'#10 +
+    '  end;'#10 +
+    '  TExtHide = class(TExtMid)'#10 +
+    '  public'#10 +
+    '    procedure Hidden(X: Integer);'#10 +
+    '  end;'#10 +
+    '  TExtImpl = class(TExtMid, IInterface, IRoot)'#10 +
+    '  public'#10 +
+    '    function QueryInterface(const IID: TGUID; out Obj): HResult; stdcall;'#10 +
+    '    function _AddRef: Integer; stdcall;'#10 +
+    '    function _Release: Integer; stdcall;'#10 +
+    '    function RootF(X: Integer): string; stdcall;'#10 +
+    '  end;'#10 +
+    'implementation'#10 +
+    'procedure TGenBase<T>.Add(const Item: T); begin end;'#10 +
+    'function TGenBase<T>.Pair: TArray<T>; begin Result := nil; end;'#10 +
+    'procedure TExtBase.PrivV; begin end;'#10 +
+    'procedure TExtBase.SPrivV; begin end;'#10 +
+    'procedure TExtBase.ProtV; begin end;'#10 +
+    'procedure TExtBase.RootA; begin end;'#10 +
+    'procedure TExtBase.SProtV(var X: Integer); begin end;'#10 +
+    'constructor TExtBase.Create(AOwner: TObject); begin end;'#10 +
+    'destructor TExtBase.Destroy; begin inherited; end;'#10 +
+    'class function TExtBase.Make: TExtBase; begin Result := nil; end;'#10 +
+    'class procedure TExtBase.Reg; begin end;'#10 +
+    'procedure TExtBase.Plain; begin end;'#10 +
+    'procedure TExtBase.Ov(A: Integer); begin end;'#10 +
+    'procedure TExtBase.Ov(const A: string); begin end;'#10 +
+    'procedure TExtBase.Fin; begin end;'#10 +
+    'procedure TExtBase.Msg(var M: Integer); begin end;'#10 +
+    'function TExtBase.Conv(X: Integer): Integer; begin Result := 0; end;'#10 +
+    'procedure TExtMid.Fin; begin end;'#10 +
+    'procedure TExtMid.ProtV; begin end;'#10 +
+    'procedure TExtMid.Hidden; begin end;'#10 +
+    'procedure TExtHide.Hidden(X: Integer); begin end;'#10 +
+    'function TExtImpl.QueryInterface(const IID: TGUID; out Obj): HResult; begin Result := 0; end;'#10 +
+    'function TExtImpl._AddRef: Integer; begin Result := 0; end;'#10 +
+    'function TExtImpl._Release: Integer; begin Result := 0; end;'#10 +
+    'function TExtImpl.RootF(X: Integer): string; begin Result := ''''; end;'#10 +
+    'end.'#10;
+  DECL_HEAD =
+    'unit mainu;'#10 +
+    'interface'#10 +
+    'uses extd;'#10 +
+    'type'#10;
+  DECL_TAIL =
+    #10'  end;'#10 +
+    'implementation'#10 +
+    'end.'#10;
+
+// The InsertText of the declaration row named AName whose text contains
+// APart ('' = the first of the name); '' when there is none.
+function DeclText(const AName: string; const APart: string = ''): string;
+var
+  LIdx: Integer;
+begin
+  Result := '';
+  for LIdx := 0 to High(GItems) do
+    if (GItems[LIdx].Bucket = cbDeclare) and
+       SameText(GItems[LIdx].Name, AName) and
+       ((APart = '') or (Pos(APart, GItems[LIdx].InsertText) > 0)) then
+      Exit(GItems[LIdx].InsertText);
+end;
+
+function DeclCount(const AName: string = ''): Integer;
+var
+  LIdx: Integer;
+begin
+  Result := 0;
+  for LIdx := 0 to High(GItems) do
+    if (GItems[LIdx].Bucket = cbDeclare) and
+       ((AName = '') or SameText(GItems[LIdx].Name, AName)) then
+      Inc(Result);
+end;
+
+function DeclKind(const AName: string): TPasComplDecl;
+var
+  LIdx: Integer;
+begin
+  Result := cdNone;
+  for LIdx := 0 to High(GItems) do
+    if (GItems[LIdx].Bucket = cbDeclare) and
+       SameText(GItems[LIdx].Name, AName) then
+      Exit(GItems[LIdx].Decl);
+end;
+
+procedure DeclRowCases;
+begin
+  GDir := TPath.Combine(TPath.GetTempPath, 'pastree_complete_smoke_decl');
+  if TDirectory.Exists(GDir) then
+    TDirectory.Delete(GDir, True);
+  TDirectory.CreateDirectory(GDir);
+  TFile.WriteAllText(TPath.Combine(GDir, 'extd.pas'), DECL_EXT);
+  TFile.WriteAllText(TPath.Combine(GDir, 'mainu.pas'),
+    DECL_HEAD + '  TDummy = class' + DECL_TAIL);
+  GProj := TPasSemaProject.Create(pfWin32, [GDir], []);
+  GProjMid := GProj.AnalyzeProject(TPath.Combine(GDir, 'mainu.pas'));
+  GCounter.Ok('declaration rows mini-project analyzed', GProjMid >= 0);
+
+  // An empty line of a class over an ancestor of another unit: what it may
+  // override, each overload a row (12.2.1; dcc 37.0 compiles every text).
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'  public'#10 +
+    '    procedure Ov(A: Integer); override;'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an override of the nearest ancestor''s override',
+    (DeclText('ProtV') = 'procedure ProtV; override;') and
+    (DeclKind('ProtV') = cdOverride) and (DeclCount('ProtV') = 1));
+  GCounter.Ok('a virtual method of the direct ancestor',
+    DeclText('Hidden') = 'procedure Hidden; override;');
+  GCounter.Ok('a strict protected dynamic method, parameters as written',
+    DeclText('SProtV') = 'procedure SProtV(var X: Integer); override;');
+  GCounter.Ok('a virtual constructor',
+    DeclText('Create') = 'constructor Create(AOwner: TObject); override;');
+  GCounter.Ok('the destructor',
+    DeclText('Destroy') = 'destructor Destroy; override;');
+  GCounter.Ok('a virtual class method',
+    DeclText('Make') = 'class function Make: TExtBase; override;');
+  GCounter.Ok('the overload not overridden yet, without `overload`',
+    (DeclCount('Ov') = 1) and
+    (DeclText('Ov') = 'procedure Ov(const A: string); override;'));
+  GCounter.Ok('an override leaves the calling convention out',
+    DeclText('Conv') = 'function Conv(X: Integer): Integer; override;');
+  GCounter.Ok('an abstract method, no `abstract`',
+    DeclText('Abs') = 'procedure Abs; override;');
+  GCounter.Ok('no private or strict private method of another unit',
+    (DeclCount('PrivV') = 0) and (DeclCount('SPrivV') = 0));
+  GCounter.Ok('no plain, static, final or message method',
+    (DeclCount('Plain') = 0) and (DeclCount('Reg') = 0) and
+    (DeclCount('Fin') = 0) and (DeclCount('Msg') = 0));
+  GCounter.Ok('the keywords stay, ahead of the rows',
+    Has('private') and Has('procedure') and
+    (BucketOf('private') = cbKeyword) and (Ord(cbDeclare) > Ord(cbKeyword)));
+  GCounter.Ok('a row names the ancestor''s declaration',
+    (ItemNamed('Hidden').Mid >= 0) and (ItemNamed('Hidden').Sym <> NIL_SYM) and
+    (GComp.ItemHeadWord(ItemNamed('Hidden')) = 'procedure'));
+  // A class between that declares the name without `overload` ends the
+  // search (E2170 for an override below it).
+  ProjCase(DECL_HEAD + '  TDer = class(TExtHide)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('no override past a hiding declaration',
+    (DeclCount('Hidden') = 0) and (DeclCount('ProtV') = 1));
+  // Private is the unit's (dcc 37.0: E2137 in another unit); strict private
+  // never (E2137 in its own unit too).
+  ProjCase(DECL_HEAD + '  TLoc = class'#10'  private'#10 +
+    '    procedure LP; virtual;'#10'  strict private'#10 +
+    '    procedure LSP; virtual;'#10'  end;'#10 +
+    '  TLoc2 = class(TLoc)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('a private virtual method of the own unit, not a strict one',
+    (DeclText('LP') = 'procedure LP; override;') and (DeclCount('LSP') = 0) and
+    (ItemNamed('LP').Mid = -1));
+  // After a visibility word, and with a prefix typed: the whole text.
+  for var LAt in ['  protected'#10'    |', '  strict private'#10'    |',
+    '    Pro|', '    procedure Plain2;'#10'    |'] do
+  begin
+    ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10 + LAt + DECL_TAIL);
+    GCounter.Ok('rows at ' + StringReplace(LAt, #10, ' ', [rfReplaceAll]),
+      (DeclText('ProtV') = 'procedure ProtV; override;') and
+      (DeclText('Make') = 'class function Make: TExtBase; override;'));
+  end;
+  // After a typed head word: rows of that head and side, from the name.
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    procedure |' + DECL_TAIL);
+  GCounter.Ok('procedure |: instance procedures, from the name',
+    (DeclText('ProtV') = 'ProtV; override;') and
+    (DeclText('SProtV') = 'SProtV(var X: Integer); override;') and
+    (DeclCount('Create') = 0) and (DeclCount('Make') = 0) and
+    (DeclCount('Conv') = 0) and (DeclCount('Destroy') = 0));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    function Co|' + DECL_TAIL);
+  GCounter.Ok('function Co|: instance functions',
+    (DeclText('Conv') = 'Conv(X: Integer): Integer; override;') and
+    (DeclCount('Make') = 0) and (DeclCount('ProtV') = 0));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    class function |' + DECL_TAIL);
+  GCounter.Ok('class function |: class functions',
+    (DeclText('Make') = 'Make: TExtBase; override;') and (DeclCount = 1));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    class |' + DECL_TAIL);
+  GCounter.Ok('class |: class methods, from the head word',
+    (DeclText('Make') = 'function Make: TExtBase; override;') and
+    (DeclCount = 1) and Has('procedure'));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    constructor |' + DECL_TAIL);
+  GCounter.Ok('constructor |',
+    (DeclText('Create') = 'Create(AOwner: TObject); override;') and
+    (DeclCount = 1));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    destructor Dest|' + DECL_TAIL);
+  GCounter.Ok('destructor Dest|',
+    (DeclText('Destroy') = 'Destroy; override;') and (DeclCount = 1));
+  // A generic ancestor: the instance's arguments written in (16.3).
+  ProjCase(DECL_HEAD + '  TInts = class(TGenBase<Integer>)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('TGenBase<Integer>: T written as Integer',
+    (DeclText('Add') = 'procedure Add(const Item: Integer); override;') and
+    (DeclText('Get') = 'function Get(Index: Integer): Integer; override;') and
+    (DeclText('Pair') = 'function Pair: TArray<Integer>; override;'));
+  ProjCase(DECL_HEAD + '  TMine<K> = class(TGenBase<K>)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('TGenBase<K> in a generic class: the class''s own parameter',
+    DeclText('Add') = 'procedure Add(const Item: K); override;');
+  ProjCase(DECL_HEAD + '  TBytes2 = class(TMidG<Byte>)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('through a generic class between',
+    (DeclText('Add') = 'procedure Add(const Item: Byte); override;') and
+    (DeclText('Pair') = 'function Pair: TArray<Byte>; override;'));
+  ProjCase(DECL_HEAD + '  TLocG<T> = class'#10 +
+    '    procedure Put(const V: T; N: Integer); virtual;'#10'  end;'#10 +
+    '  TLocD = class(TLocG<string>)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('a generic ancestor of the buffer',
+    DeclText('Put') = 'procedure Put(const V: string; N: Integer); override;');
+  ProjCase(DECL_HEAD + '  TIntAlias = TGenBase<Integer>;'#10 +
+    '  TViaAlias = class(TIntAlias)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('through an alias of an instance',
+    DeclText('Add') = 'procedure Add(const Item: Integer); override;');
+
+  // The interfaces the class lists (14.2.1): what nothing implements yet.
+  ProjCase(DECL_HEAD + '  TImp = class(TExtMid, IChild)'#10'  public'#10 +
+    '    procedure ChildA(const S: string);'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an ancestor interface''s method, its calling convention kept',
+    (DeclText('RootF') = 'function RootF(X: Integer): string; stdcall;') and
+    (DeclKind('RootF') = cdImplement));
+  GCounter.Ok('an inherited protected method implements',
+    DeclCount('RootA') = 0);
+  GCounter.Ok('a method the class declares implements',
+    DeclCount('ChildA') = 0);
+  GCounter.Ok('the interface''s overloads say `overload`',
+    (DeclCount('Over') = 2) and
+    (DeclText('Over', 'Integer') = 'procedure Over(A: Integer); overload;') and
+    (DeclText('Over', 'string') = 'procedure Over(const A: string); overload;'));
+  GCounter.Ok('the overrides are listed beside them',
+    DeclText('ProtV') = 'procedure ProtV; override;');
+  // A resolution clause maps its method (14.2.2); a declared method of
+  // another signature does not implement.
+  ProjCase(DECL_HEAD + '  TImp = class(TExtMid, IChild)'#10'  public'#10 +
+    '    procedure IChild.ChildA = DoChild;'#10 +
+    '    procedure DoChild(const S: string);'#10 +
+    '    function RootF(X: string): string; stdcall;'#10'    |' + DECL_TAIL);
+  GCounter.Ok('a method a resolution clause maps is no row',
+    DeclCount('ChildA') = 0);
+  GCounter.Ok('a method of another signature does not implement',
+    DeclText('RootF') = 'function RootF(X: Integer): string; overload; stdcall;');
+  // An ancestor class that lists the interface implements it.
+  ProjCase(DECL_HEAD + '  TImp = class(TExtImpl, IChild)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an interface an ancestor class lists is implemented',
+    (DeclCount('RootF') = 0) and (DeclCount('RootA') = 0) and
+    (DeclText('ChildA') = 'procedure ChildA(const S: string);'));
+  ProjCase(DECL_HEAD + '  TImp = class(TExtImpl, IRoot)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an interface listed again has its methods',
+    (DeclCount('RootF') = 0) and (DeclCount('RootA') = 0) and
+    (DeclCount('ProtV') = 1));
+  // A delegated interface (14.4.1) asks for nothing, its ancestors too.
+  ProjCase(DECL_HEAD + '  TImp = class(TExtMid, IChild, IGen<Integer>)'#10 +
+    '  private'#10'    FInner: IChild;'#10'  public'#10 +
+    '    property Inner: IChild read FInner implements IChild;'#10'    |' +
+    DECL_TAIL);
+  GCounter.Ok('a delegated interface is no row',
+    (DeclCount('ChildA') = 0) and (DeclCount('Over') = 0) and
+    (DeclCount('RootF') = 0));
+  GCounter.Ok('a generic interface: the argument written in',
+    DeclText('Value') = 'function Value: Integer;');
+  // After a typed head word: the interface's methods of that head, and the
+  // interface names a resolution clause starts with stay.
+  ProjCase(DECL_HEAD + '  TImp = class(TExtMid, IChild)'#10'    function |' +
+    DECL_TAIL);
+  GCounter.Ok('function |: the interface''s functions, from the name',
+    (DeclText('RootF') = 'RootF(X: Integer): string; stdcall;') and
+    (DeclCount('ChildA') = 0) and Has('IChild'));
+  ProjCase(DECL_HEAD + '  TImp = class(TExtMid, IChild)'#10'    class procedure |' +
+    DECL_TAIL);
+  GCounter.Ok('class procedure |: a class method implements nothing',
+    DeclCount = 0);
+  // An interface of the buffer, with an ancestor interface.
+  ProjCase(DECL_HEAD + '  ILocA = interface'#10'    procedure LA;'#10'  end;'#10 +
+    '  ILocB = interface(ILocA)'#10'    function LB(const S: string = ''''): Boolean; safecall;'#10 +
+    '  end;'#10'  TLocImp = class(TExtMid, ILocB)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an interface of the buffer and its ancestor',
+    (DeclText('LA') = 'procedure LA;') and
+    (DeclText('LB') = 'function LB(const S: string = ''''): Boolean; safecall;') and
+    (ItemNamed('LB').Mid = -1));
+
+  // Nothing to declare: a record, an interface, a class with no ancestor
+  // that has a virtual method; and no row outside a member's start.
+  ProjCase(DECL_HEAD + '  TRec = record'#10'    |' + DECL_TAIL);
+  GCounter.Ok('a record has no declaration rows',
+    (DeclCount = 0) and Has('case') and Has('procedure'));
+  ProjCase(DECL_HEAD + '  IMine = interface(IChild)'#10'    |' + DECL_TAIL);
+  GCounter.Ok('an interface has no declaration rows',
+    (DeclCount = 0) and Has('procedure'));
+  ProjCase(DECL_HEAD + '  TPlainC = class'#10'    procedure M; virtual;'#10 +
+    '    |' + DECL_TAIL);
+  GCounter.Ok('a class with nothing above has no declaration rows',
+    (DeclCount = 0) and Has('private'));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    F: |' + DECL_TAIL);
+  GCounter.Ok('a field''s type position is a type position still',
+    (DeclCount = 0) and (GCtx = ccType) and Has('TExtBase'));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10 +
+    '    procedure M(A: |);' + DECL_TAIL);
+  GCounter.Ok('a parameter''s type position has no declaration rows',
+    (DeclCount = 0) and Has('TExtBase'));
+  ProjCase(DECL_HEAD + '  TDer = class(TExtMid)'#10'    procedure M;'#10'  end;'#10 +
+    'implementation'#10'procedure |'#10'end.'#10);
+  GCounter.Ok('an implementation heading has no declaration rows',
+    (DeclCount = 0) and Has('TDer'));
+  GComp.Free;
+  GComp := nil;
+  GProj.Free;
+  GProj := nil;
+  GProjMid := -1;
+  TDirectory.Delete(GDir, True);
+end;
+
 begin
   GSM := TPasSourceManager.Create([]);
   GDefines := TPasDefines.Create(['MSWINDOWS', 'WIN32']);
@@ -5237,7 +5592,9 @@ begin
     '  IOwnB = interface procedure N; end;'#10 +
     '  TNew = class(TInterfacedObject, IOwnA)'#10'    procedure |'#10 +
     '  end;'#10'implementation'#10'end.'#10);
-  ListIs('a method resolution clause''s interface', 'IOwnA', '');
+  // ... and the interface's method the class has yet to implement, as a
+  // declaration row (CollectDeclRows).
+  ListIs('a method resolution clause''s interface', 'IOwnA,M', '');
   ProjCase(EXP_HEAD_A + 'implementation'#10'procedure P;'#10'var'#10 +
     '  LA: Integer;'#10'  LN|'#10'begin'#10'end;'#10'end.'#10);
   ListIs('a local variable''s name', '', '*');
@@ -5458,6 +5815,7 @@ begin
   TDirectory.Delete(GDir, True);
 
   TailsCases;
+  DeclRowCases;
 
   if GCounter.Finish('SemaCompleteSmoke') then
     ExitCode := 1;

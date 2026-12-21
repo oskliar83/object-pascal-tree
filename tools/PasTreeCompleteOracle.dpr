@@ -360,9 +360,15 @@ begin
            GProj.XTypeText(GProj.WithTargetTypeX(LMid, LTgt))]));
       end;
     for LIdx := 0 to High(LItems) do
+    begin
       Writeln(Format('  %-30s kind=%d bucket=%d mid=%d sym=%d',
         [LItems[LIdx].Name, Ord(LItems[LIdx].Kind), Ord(LItems[LIdx].Bucket),
          LItems[LIdx].Mid, LItems[LIdx].Sym]));
+      // A declaration row: the text a host inserts.
+      if LItems[LIdx].Decl <> cdNone then
+        Writeln(Format('    decl=%d insert: %s', [Ord(LItems[LIdx].Decl),
+          LItems[LIdx].InsertText]));
+    end;
   finally
     LComp.Free;
   end;

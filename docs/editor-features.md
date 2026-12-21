@@ -2131,3 +2131,86 @@ request per expanded node. The IDE plugin shows it in a Messages tab (Find
 All > Import Graph), where every row is built up front: a unit is expanded at
 its first place only. Still open: pastree-mcp's `unit_deps` with a `why`
 argument - the shortest chain, the bottlenecks and the sole entries.
+
+## 17. Completion in a class body: methods to override and to implement (`TPasCompletion.CompleteAt`, PasTree 0.257.0)
+
+At a member-declaration position of a class the list carries, beside the
+keywords, one row per method the class can still declare from what its
+heritage list promises. A row is a whole method header, built from the
+ancestor's or the interface's own declaration.
+
+**Where.** The start of a member - right after `class(TBase, IOne)`, on an
+empty line, after a visibility word, after `;` - and after a typed head
+word: `procedure `, `function `, `constructor `, `destructor `, `class
+procedure `, `class function `, with or without the beginning of a name.
+After a head word only rows of that head are listed (`function ` lists no
+procedure, `class procedure ` only class procedures), and the row's text
+starts at the name: the word is already there. A record, an interface and a
+class with nothing to override or implement get no such row.
+
+**Which methods.**
+
+- *Override* (`Decl = cdOverride`): every method of an ancestor declared
+  `virtual`, `dynamic`, `abstract` or `override` and not `final`, that an
+  `override` in this class would find (spec 12.2.1): the walk up the
+  ancestors ends for a name at the first class declaring it without
+  `overload`; a `private` method of another unit and a `strict private` one
+  anywhere are passed over (dcc: E2137), `protected` ones are listed. A
+  signature the class already declares is not listed. Each overload is its
+  own row.
+- *Implement* (`Decl = cdImplement`): every method of the interfaces the
+  class lists, and of their ancestor interfaces, that nothing answers yet
+  (spec 14.2.1): no method of the class or of an ancestor the class can see
+  has the name and the signature, no method resolution clause (`procedure
+  IFoo.M = Other;`) names it, and no `implements` property delegates its
+  interface. An interface an ancestor class already lists is the
+  ancestor's to implement and gives no rows.
+
+**The text.** `InsertText` is the declaration as the class would write it:
+the head word (with `class` for a class method), the name, the parameters
+and the result as the declaration writes them - names, modes, default
+values - with the type arguments of the ancestor or interface INSTANCE in
+place of its type parameters (`class(TList<Integer>)`: `procedure
+Notify(const Item: Integer; Action: TCollectionNotification); override;`),
+then for an override `override;` and nothing else - no `virtual`,
+`abstract`, `reintroduce`, calling convention or `overload` (an override
+takes the convention of its method and needs no `overload`, 12.2.1) - and
+for an interface method its calling convention when it has one (`stdcall;`,
+`safecall;` - part of the match, 14.2.1) and `overload;` when the interface
+declares several of the name. Every shape the tests hold was compiled by
+dcc64 37.0 with the generated text in place.
+
+**The row** (`TPasComplItem`): `Decl` is `cdOverride` or `cdImplement`
+(`cdNone` for every other row); `Name` the method's name - what the typed
+prefix is matched against; `InsertText` the declaration; `Kind` skRoutine;
+`Bucket` `cbDeclare`, the last one, so the keywords of the position stay in
+front; `Mid` / `Sym` / `Ctx` the declaration the row was built from, for its
+documentation and navigation. Two overloads are two rows of one `Name`: a
+host that removes duplicates by name must not do so for `Decl <> cdNone`.
+
+**What a host does.** Show `InsertText` (or its part from the name on) as
+the row, filter by `Name`, and on accept replace the caret info's
+`PrefixColFrom..PrefixColTo` with `InsertText`. No parentheses are added
+and no parameter hint is opened: the row is a declaration, not a call. The
+body in the implementation section is the host's own class completion.
+
+**Known limits.**
+
+- Signatures are compared as text after the type arguments are put in:
+  `Integer` against an alias of it reads as two signatures, so a method
+  already implemented through another spelling of a type is still offered.
+- Type names are copied as the declaration writes them. A type the class's
+  unit does not see needs its unit in `uses`; a name the unit resolves to
+  something else is not requalified.
+- An override placed in a lower visibility section than its method is dcc's
+  H2269 (12.2.1); the list does not look at the section the caret is in.
+- A standalone answer (no project) sees the ancestors and interfaces of the
+  edited unit only.
+- The demo does not use `InsertText` yet: its popup inserts `Name`.
+
+### pastree-lsp hand-off
+
+Done in pastree-lsp 0.97.0: a declaration row goes out with `label` = the
+text from the name on, `textEdit.newText` = `InsertText`, `data.decl` = 1
+(override) / 2 (implement) and `data.head` = the head word; the RAD client
+inserts `newText` where it differs from the label.
