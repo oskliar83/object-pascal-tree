@@ -2215,3 +2215,689 @@ class constructor TB.Create; begin inherited; end;
 class destructor TB.Destroy; begin inherited; end;
 begin
 end.
+### c57_with_member_of_member -H- rtl
+@@ c57_with_member_of_member.dpr
+program c57_with_member_of_member;
+{$APPTYPE CONSOLE}
+uses System.SysUtils, System.Classes;
+type
+  TRA = record FA: Integer; end;
+  TBase = class
+    Data: TRA;
+    function GetD: TRA;
+    property PD: TRA read GetD;
+  end;
+  TDer = class(TBase)
+  end;
+  TSL = class(TStringList)
+  public
+    Data: TRA;
+  end;
+  TRO = record Data: TRA; end;
+  IFoo = interface
+    function GetD: TRA;
+    property Data: TRA read GetD;
+  end;
+function TBase.GetD: TRA; begin Result.FA := 0; end;
+function MakeO: TDer; begin Result := nil; end;
+procedure Run;
+var
+  I: Integer; O: TBase; D: TDer; S: TSL; R: TRO; F: IFoo; A: array[0..1] of TDer;
+begin
+  O := nil; D := nil; S := nil; F := nil; I := 0;
+  with O do I := Data.FA;
+  with S do I := Data.FA + Count;
+  with O, R do I := Data.FA;
+  with O do I := Data.FB;
+  with D do I := Data.FB;
+  with S do I := Data.FB;
+  with R do I := Data.FB;
+  with F do I := Data.FB;
+  with O do I := PD.FB;
+  with MakeO do I := Data.FB;
+  with A[0] do I := Data.FB;
+  with O, R do I := Data.FB;
+  with O do Data.FB := 1;
+  with O do I := Data.FA.Nope;
+  with TDer.Create do I := Data.FB;
+  with O do with R do I := Data.FB;
+  with O do begin I := Data.FB; end;
+  with O.Data do I := FB;
+  with D do I := GetD.FB;
+end;
+begin
+  Run;
+end.
+== c57_with_member_of_member.dpr(32) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(33) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(34) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(35) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(36) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(37) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(38) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(39) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(40) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(41) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(42) E2003 Undeclared identifier: 'Nope'
+== c57_with_member_of_member.dpr(43) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(44) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(45) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(46) E2003 Undeclared identifier: 'FB'
+== c57_with_member_of_member.dpr(47) E2003 Undeclared identifier: 'FB'
+### c661_overloaded_proc_target -H- rtl
+@@ c661_overloaded_proc_target.dpr
+program c661_overloaded_proc_target;
+{$APPTYPE CONSOLE}
+type
+  TPS = procedure(S: string);
+  TPI = procedure(I: Integer);
+  TPD = procedure(D: Double);
+  TP0 = procedure;
+  TFI = function(I: Integer): Integer;
+  TFS = function(I: Integer): string;
+  TMS = procedure(S: string) of object;
+  TMD = procedure(D: Double) of object;
+  TMB = procedure(B: Boolean; C: Char) of object;
+  TC = class
+    procedure M(I: Integer); overload;
+    procedure M(const S: string); overload;
+    procedure M(B: Boolean; C: Char); overload;
+  end;
+  TD = class(TC)
+    procedure M(D: Double); overload;
+  end;
+procedure TC.M(I: Integer); begin end;
+procedure TC.M(const S: string); begin end;
+procedure TC.M(B: Boolean; C: Char); begin end;
+procedure TD.M(D: Double); begin end;
+procedure A1(I: Integer); overload; begin end;
+procedure A1(const S: string); overload; begin end;
+procedure A2(const S: string); overload; begin end;
+procedure A2(I: Integer); overload; begin end;
+procedure A3(B: Boolean; C: Char); overload; begin end;
+procedure A3(I: Integer); overload; begin end;
+procedure A3(var S: string); overload; begin end;
+function A4(I: Integer): string; overload; begin Result := ''; end;
+procedure A4(B: Boolean); overload; begin end;
+procedure A5(B: Boolean); overload; begin end;
+function A5(I: Integer): string; overload; begin Result := ''; end;
+procedure A6(B: Boolean); overload; stdcall; begin end;
+procedure A6(I: Integer); overload; begin end;
+procedure Take(P: TPS); begin end;
+procedure Run;
+var
+  PS: TPS; PI: TPI; PD: TPD; P0: TP0; FI: TFI; FS: TFS; MS: TMS; MD: TMD;
+  MB: TMB; C: TC; D: TD;
+begin
+  C := nil; D := nil;
+  PI := A1;
+  PI := A2;
+  PI := A3;
+  FS := A4;
+  FS := A5;
+  PI := A6;
+  MD := D.M;
+  MB := D.M;
+  MB := C.M;
+  PS := @A1;
+  PS := A1;
+  PS := A2;
+  PS := A3;
+  PD := A3;
+  P0 := A3;
+  PS := A4;
+  FI := A4;
+  PS := A5;
+  FI := A5;
+  PS := A6;
+  MS := C.M;
+  MS := D.M;
+  Take(A1);
+  Take(A3);
+  var X: TPS := A1;
+  PD := A1;
+  FI := A1;
+end;
+begin
+  Run;
+end.
+== c661_overloaded_proc_target.dpr(52) E2010 Incompatible types: 'Boolean' and 'Double'
+== c661_overloaded_proc_target.dpr(55) E2010 Incompatible types: 'string' and 'Integer'
+== c661_overloaded_proc_target.dpr(56) E2009 Incompatible types: 'Parameter lists differ'
+== c661_overloaded_proc_target.dpr(57) E2010 Incompatible types: 'string' and 'Boolean'
+== c661_overloaded_proc_target.dpr(58) E2010 Incompatible types: 'Double' and 'Boolean'
+== c661_overloaded_proc_target.dpr(59) E2009 Incompatible types: 'Parameter lists differ'
+== c661_overloaded_proc_target.dpr(60) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'string'
+== c661_overloaded_proc_target.dpr(61) E2010 Incompatible types: 'Integer' and 'string'
+== c661_overloaded_proc_target.dpr(62) E2010 Incompatible types: 'string' and 'Boolean'
+== c661_overloaded_proc_target.dpr(63) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c661_overloaded_proc_target.dpr(64) E2009 Incompatible types: 'Calling conventions differ'
+== c661_overloaded_proc_target.dpr(65) E2010 Incompatible types: 'string' and 'Integer'
+== c661_overloaded_proc_target.dpr(66) E2010 Incompatible types: 'string' and 'Double'
+== c661_overloaded_proc_target.dpr(67) E2010 Incompatible types: 'string' and 'Integer'
+== c661_overloaded_proc_target.dpr(68) E2010 Incompatible types: 'string' and 'Boolean'
+== c661_overloaded_proc_target.dpr(69) E2010 Incompatible types: 'string' and 'Integer'
+== c661_overloaded_proc_target.dpr(70) E2010 Incompatible types: 'Double' and 'Integer'
+== c661_overloaded_proc_target.dpr(71) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+### c661_proc_value -H- rtl
+@@ c661_proc_value.dpr
+program c661_proc_value;
+{$APPTYPE CONSOLE}
+type
+  TBox<T> = class
+    procedure Add(const V: T);
+  end;
+procedure TBox<T>.Add(const V: T); begin end;
+procedure Pr(X: Integer); begin end;
+procedure Ov(I: Integer); overload; begin end;
+procedure Ov(const S: string); overload; begin end;
+function Fn: Integer;
+begin
+  Exit(Pr);
+end;
+procedure Run;
+var I: Integer; A: array[0..3] of Integer; BI: TBox<Integer>; S: string;
+begin
+  BI := nil;
+  Writeln(Pr);
+  I := Abs(Pr);
+  if Pr then ;
+  I := A[Pr];
+  case Pr of 1: ; end;
+  I := -Pr;
+  Inc(I, Pr);
+  BI.Add(Pr);
+  Ov(Pr);
+  while Pr do ;
+  Str(Pr, S);
+  I := SizeOf(Pr);
+end;
+begin
+  Run;
+end.
+== c661_proc_value.dpr(13) E2035 Not enough actual parameters
+== c661_proc_value.dpr(19) E2035 Not enough actual parameters
+== c661_proc_value.dpr(20) E2035 Not enough actual parameters
+== c661_proc_value.dpr(21) E2035 Not enough actual parameters
+== c661_proc_value.dpr(22) E2035 Not enough actual parameters
+== c661_proc_value.dpr(23) E2035 Not enough actual parameters
+== c661_proc_value.dpr(24) E2035 Not enough actual parameters
+== c661_proc_value.dpr(25) E2035 Not enough actual parameters
+== c661_proc_value.dpr(26) E2035 Not enough actual parameters
+== c661_proc_value.dpr(27) E2035 Not enough actual parameters
+== c661_proc_value.dpr(28) E2035 Not enough actual parameters
+== c661_proc_value.dpr(29) E2035 Not enough actual parameters
+== c661_proc_value.dpr(30) E2035 Not enough actual parameters
+### c661_set_takes_none -H- rtl
+@@ c661_set_takes_none.dpr
+program c661_set_takes_none;
+{$APPTYPE CONSOLE}
+type
+  TFn = function(X: Integer): Integer;
+  TPS = procedure(S: string);
+  TOb = class
+    procedure MI(X: Integer);
+  end;
+procedure TOb.MI(X: Integer); begin end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure P0; begin end;
+procedure M1(I: Integer); overload; begin end;
+procedure M1(F: TPS); overload; begin end;
+procedure M2(F: TFn; I: Integer); overload; begin end;
+procedure M2(I: Integer); overload; begin end;
+procedure M3(var I: Integer); overload; begin end;
+procedure M3(S: string); overload; begin end;
+procedure M4(I: Integer); overload; begin end;
+procedure M4(const A); overload; begin end;
+procedure M5(I: Integer); overload; begin end;
+procedure M5(P: Pointer); overload; begin end;
+procedure M6(I: Integer); overload; begin end;
+procedure M6(S: string; F: TPS); overload; begin end;
+procedure M7(const A); overload; begin end;
+procedure M7(I, J: Integer); overload; begin end;
+procedure M8(F: TPS); overload; begin end;
+procedure M8(F: TFn; S: string = ''); overload; begin end;
+procedure Ps(S: string); begin end;
+procedure Run;
+var O: TOb;
+begin
+  O := nil;
+  M4(Tw);
+  M4(P0);
+  M8(Tw);
+  M1(Ps);
+  M8(Ps);
+  M2(Tw, 1);
+  M1(Tw);
+  M2(Tw);
+  M5(Tw);
+  M6(Tw);
+  M1(Pr(1));
+  M1(P0);
+  M5(P0);
+  M1(O.MI);
+  M1(Pr);
+  M6(1, Tw);
+end;
+begin
+  Run;
+end.
+== c661_set_takes_none.dpr(40) E2250 There is no overloaded version of 'M1' that can be called with these arguments
+== c661_set_takes_none.dpr(41) E2250 There is no overloaded version of 'M2' that can be called with these arguments
+== c661_set_takes_none.dpr(42) E2035 Not enough actual parameters
+== c661_set_takes_none.dpr(43) E2035 Not enough actual parameters
+== c661_set_takes_none.dpr(44) E2250 There is no overloaded version of 'M1' that can be called with these arguments
+== c661_set_takes_none.dpr(45) E2250 There is no overloaded version of 'M1' that can be called with these arguments
+== c661_set_takes_none.dpr(46) E2250 There is no overloaded version of 'M5' that can be called with these arguments
+== c661_set_takes_none.dpr(47) E2250 There is no overloaded version of 'M1' that can be called with these arguments
+== c661_set_takes_none.dpr(48) E2250 There is no overloaded version of 'M1' that can be called with these arguments
+== c661_set_takes_none.dpr(49) E2250 There is no overloaded version of 'M6' that can be called with these arguments
+### c661_unit_set_value -H- rtl
+@@ c661_unit_set_value.dpr
+program c661_unit_set_value;
+{$APPTYPE CONSOLE}
+type
+  TRA = record FA: Integer; end;
+  TRB = record FB: Integer; end;
+  TFI = function(X: Integer): Integer;
+  TCls = class
+    function Fun(X: Integer): TRB; overload;
+    function Fun(S: string): TRB; overload;
+    function OvI(B: Boolean): Integer; overload;
+    function OvI: Integer; overload;
+    procedure Run;
+  end;
+function OvR(X: Integer): TRA; overload; begin Result.FA := X; end;
+function OvR(S: string): TRA; overload; begin Result.FA := 0; end;
+function OvI(X: Integer): Integer; overload; begin Result := X; end;
+function OvI(S: string): Integer; overload; begin Result := 0; end;
+function OvD(X: Integer = 0): Integer; overload; begin Result := X; end;
+function OvD(S: string): Integer; overload; begin Result := 0; end;
+function OvP: Integer; overload; begin Result := 0; end;
+function OvP(S: string): Integer; overload; begin Result := 0; end;
+procedure OvProc(X: Integer); overload; begin end;
+procedure OvProc(S: string); overload; begin end;
+procedure Pr(X: Integer); begin end;
+procedure TakeI(I: Integer); begin end;
+procedure TakeF(F: TFI); begin end;
+function TCls.Fun(X: Integer): TRB; begin Result.FB := X; end;
+function TCls.Fun(S: string): TRB; begin Result.FB := 0; end;
+function TCls.OvI(B: Boolean): Integer; begin Result := 0; end;
+function TCls.OvI: Integer; begin Result := 0; end;
+procedure TCls.Run;
+var
+  I: Integer;
+begin
+  I := OvI;
+  for I := OvI to 3 do ;
+  with Fun do FB := 1;
+  for var K := Fun to 3 do ;
+end;
+procedure Run;
+var
+  I: Integer; F: TFI;
+begin
+  for I := OvD to 3 do ;
+  for I := OvP to 3 do ;
+  var D := OvD;
+  var E := OvP;
+  F := OvI;
+  TakeF(OvI);
+  var G: TFI := OvI;
+  I := OvI(1);
+  with OvR do FA := 1;
+  for I := OvI to 3 do ;
+  for I := 1 to OvI do ;
+  for I := 3 downto OvI do ;
+  for var J := OvI to 3 do ;
+  for var J: Integer := 1 to OvI do ;
+  var A := OvI;
+  var B: Integer := OvI;
+  const K = OvI;
+  const L: Integer = OvI;
+  var V: Variant := OvI;
+  var P: Pointer := OvI;
+  with OvProc do ;
+  for I := OvProc to 3 do ;
+  var C := OvProc;
+  with OvI do ;
+  I := OvI;
+  I := OvI + 1;
+  if OvI > 0 then ;
+  while OvI > 0 do ;
+  case OvI of 1: ; end;
+  I := OvR.FA;
+  TakeI(OvI);
+  I := Pr;
+  TakeI(Pr);
+  var H := Pr;
+  with Pr do ;
+  for I := Pr to 3 do ;
+  I := Pr + 1;
+end;
+begin
+  Run;
+end.
+== c661_unit_set_value.dpr(37) E2250 There is no overloaded version of 'Fun' that can be called with these arguments
+== c661_unit_set_value.dpr(38) E2250 There is no overloaded version of 'Fun' that can be called with these arguments
+== c661_unit_set_value.dpr(52) E2250 There is no overloaded version of 'OvR' that can be called with these arguments
+== c661_unit_set_value.dpr(53) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(54) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(55) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(56) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(57) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(58) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(59) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(60) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(61) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(62) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(63) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(64) E2250 There is no overloaded version of 'OvProc' that can be called with these arguments
+== c661_unit_set_value.dpr(65) E2250 There is no overloaded version of 'OvProc' that can be called with these arguments
+== c661_unit_set_value.dpr(66) E2250 There is no overloaded version of 'OvProc' that can be called with these arguments
+== c661_unit_set_value.dpr(67) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(68) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(69) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(70) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(71) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(72) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(73) E2250 There is no overloaded version of 'OvR' that can be called with these arguments
+== c661_unit_set_value.dpr(74) E2250 There is no overloaded version of 'OvI' that can be called with these arguments
+== c661_unit_set_value.dpr(75) E2035 Not enough actual parameters
+== c661_unit_set_value.dpr(76) E2035 Not enough actual parameters
+== c661_unit_set_value.dpr(78) E2035 Not enough actual parameters
+== c661_unit_set_value.dpr(79) E2035 Not enough actual parameters
+== c661_unit_set_value.dpr(80) E2035 Not enough actual parameters
+### c661_value_leftovers -H- rtl
+@@ c661_value_leftovers.dpr
+program c661_value_leftovers;
+{$APPTYPE CONSOLE}
+uses System.Classes, System.SysUtils;
+type
+  TFn = function(X: Integer): Integer;
+  TPI = procedure(X: Integer);
+  TP0 = procedure;
+  TPS = procedure(S: string);
+  TSet = set of Byte;
+  TG = class
+    procedure Put<T>(const V: T);
+  end;
+  TBox<T> = class
+    procedure Add(const V: T);
+    function GetI(I: T): Integer;
+    property Items[I: T]: Integer read GetI; default;
+  end;
+  TOb = class
+    procedure MI(X: Integer);
+    function MF(X: Integer): Integer;
+    function F0: Integer;
+  end;
+  TQ = class
+    class procedure Queue(T: TObject; P: TThreadMethod); overload;
+    class procedure Queue(T: TObject; P: TThreadProcedure); overload;
+  end;
+procedure TG.Put<T>(const V: T); begin end;
+procedure TBox<T>.Add(const V: T); begin end;
+function TBox<T>.GetI(I: T): Integer; begin Result := 0; end;
+procedure TOb.MI(X: Integer); begin end;
+function TOb.MF(X: Integer): Integer; begin Result := 0; end;
+function TOb.F0: Integer; begin Result := 0; end;
+class procedure TQ.Queue(T: TObject; P: TThreadMethod); begin end;
+class procedure TQ.Queue(T: TObject; P: TThreadProcedure); begin end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+procedure Pr(X: Integer); begin end;
+procedure P0; begin end;
+procedure Ov(I: Integer); overload; begin end;
+procedure Ov(const S: string); overload; begin end;
+procedure MixU(I: Integer); overload; begin end;
+procedure MixU(const A; B: Integer); overload; begin end;
+procedure MixP(I: Integer); overload; begin end;
+procedure MixP(F: TFn); overload; begin end;
+procedure Run;
+var
+  G: TG; B: TBox<TFn>; BI: TBox<Integer>; O: TOb;
+  S: TSet; D: TArray<Integer>; FA: TArray<TFn>;
+  I: Integer;
+  P: TPI; PZ: TP0; PS: TPS;
+begin
+  G := nil; B := nil; BI := nil; O := nil; I := 0;
+  B.Add(Tw);
+  I := B[Tw];
+  G.Put(O.F0);
+  G.Put<TFn>(Tw);
+  FA := [Tw];
+  MixP(Tw);
+  Ov(1);
+  TQ.Queue(nil, P0);
+  P := Ov;
+  G.Put<Integer>(Tw);
+  G.Put(O.MI);
+  G.Put(O.MF);
+  BI.Add(Tw);
+  I := BI[Tw];
+  S := [Tw];
+  D := [Tw];
+  D := [1, Tw];
+  Ov(Pr(1));
+  TQ.Queue(nil, O.MI);
+  MixU(Tw);
+  PZ := Ov;
+  PS := Ov;
+end;
+begin
+  Run;
+end.
+== c661_value_leftovers.dpr(56) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(61) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(62) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(63) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(64) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(65) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(66) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(67) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(68) E2035 Not enough actual parameters
+== c661_value_leftovers.dpr(69) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c661_value_leftovers.dpr(70) E2250 There is no overloaded version of 'Queue' that can be called with these arguments
+== c661_value_leftovers.dpr(71) E2250 There is no overloaded version of 'MixU' that can be called with these arguments
+== c661_value_leftovers.dpr(72) E2009 Incompatible types: 'Parameter lists differ'
+== c661_value_leftovers.dpr(73) E2010 Incompatible types: 'string' and 'Integer'
+### c661_value_positions2 -H- rtl
+@@ c661_value_positions2.dpr
+program c661_value_positions2;
+{$APPTYPE CONSOLE}
+uses System.SysUtils;
+type
+  TOb = class
+    procedure MI(X: Integer);
+    procedure M0;
+  end;
+  TSet = set of Byte;
+  TFn = function(X: Integer): Integer;
+  TPI = procedure(X: Integer);
+  TRec = record A: Integer; end;
+  PRec = ^TRec;
+function TwB(X: Integer): Boolean; begin Result := False; end;
+function Tw(X: Integer): Integer; begin Result := X; end;
+function TwS(X: Integer): string; begin Result := ''; end;
+function TwP(X: Integer): PRec; begin Result := nil; end;
+function TwC(X: Integer): Char; begin Result := 'a'; end;
+procedure TOb.MI(X: Integer); begin end;
+procedure TOb.M0; begin end;
+procedure Pr(X: Integer); begin end;
+procedure P0; begin end;
+procedure TakeFA(const A: array of TFn); begin end;
+function Fn: Integer;
+begin
+  Exit(Tw);
+end;
+procedure Run;
+var
+  O: TOb; S: TSet; I: Integer; D: TArray<Integer>; St: string; P: Pointer;
+  E: Extended; Ch: Char; F: TextFile; PA: TArray<TPI>; FA: TArray<TFn>;
+begin
+  O := nil; I := 0; P := nil;
+  var H := Pr;
+  const K = Pr;
+  var M := O.MI;
+  var N := P0;
+  H(1);
+  TakeFA([Tw]);
+  PA := [Pr];
+  PA := PA + [Pr];
+  FA := [@Tw];
+  var Z := [Pr];
+  P := Addr(Tw);
+  St := NameOf(Tw);
+  Move(Tw, I, 1);
+  if TwB then ;
+  while TwB do ;
+  repeat until TwB;
+  I := if TwB then 1 else 2;
+  case Tw of 1: ; end;
+  S := S + [Tw];
+  S := [1..Tw];
+  if I in [Tw] then ;
+  D := D + [Tw];
+  for I in [Tw] do ;
+  var X := [Tw];
+  var Y: TArray<Integer> := [Tw];
+  Str(Tw, St);
+  Str(I, Tw);
+  Val(Tw, I, I);
+  Val(St, Tw, I);
+  Val(St, I, Tw);
+  I := Ord(Tw);
+  I := Length(Tw);
+  I := Sqr(Tw);
+  I := Succ(Tw);
+  I := Pred(Tw);
+  if Odd(Tw) then ;
+  I := Round(Tw);
+  I := Trunc(Tw);
+  I := Hi(Tw);
+  I := Lo(Tw);
+  I := Swap(Tw);
+  St := Chr(Tw);
+  St := Copy(St, Tw, 1);
+  St := Copy(St, 1, Tw);
+  St := Copy(TwS, 1, 1);
+  SetLength(D, Tw);
+  SetLength(Tw, 1);
+  SetLength(TwS, 1);
+  Delete(St, Tw, 1);
+  Delete(TwS, 1, 1);
+  Insert(Tw, St, 1);
+  Insert('a', St, Tw);
+  Insert(St, TwS, 1);
+  St := Concat(Tw, St);
+  St := Concat(St, TwS);
+  Include(S, Tw);
+  Exclude(S, Tw);
+  Exclude(S, TwC);
+  I := SizeOf(Tw);
+  I := High(Tw);
+  I := Low(Tw);
+  Halt(Tw);
+  RunError(Tw);
+  E := Sqrt(Tw);
+  Assert(TwB);
+  Assert(True, TwS);
+  P := Ptr(Tw);
+  Inc(Tw);
+  Inc(I, Tw);
+  GetMem(P, Tw);
+  FreeMem(P, Tw);
+  FreeMem(TwP);
+  Dispose(TwP);
+  New(TwP);
+  I := AtomicIncrement(I, Tw);
+  I := AtomicExchange(I, Tw);
+  I := AtomicCmpExchange(I, Tw, 1);
+  SetString(St, TwP, 1);
+  SetString(St, PChar(P), Tw);
+  Ch := UpCase(TwC);
+  I := Length(TwS);
+  Readln(Tw);
+  Read(F, Tw);
+  Writeln(F, Tw);
+  I := Ord(TwC);
+  I := Sqr(-Tw);
+end;
+begin
+  Run;
+end.
+== c661_value_positions2.dpr(26) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(47) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(48) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(49) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(50) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(51) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(52) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(53) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(54) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(55) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(56) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(57) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(58) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(59) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(60) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(61) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(62) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(63) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(64) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(65) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(66) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(67) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(68) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(69) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(70) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(71) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(72) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(73) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(74) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(75) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(76) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(77) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(78) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(79) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(80) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(81) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(82) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(83) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(84) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(85) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(86) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(87) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(88) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(89) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(90) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(91) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(92) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(93) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(94) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(95) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(96) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(97) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(98) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(99) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(100) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(101) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(102) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(103) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(104) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(105) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(106) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(107) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(108) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(109) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(110) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(111) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(112) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(113) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(114) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(115) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(116) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(117) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(118) E2035 Not enough actual parameters
+== c661_value_positions2.dpr(119) E2035 Not enough actual parameters
