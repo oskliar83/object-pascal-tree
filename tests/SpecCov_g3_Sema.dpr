@@ -181,6 +181,56 @@ begin
   end;
 end;
 
+// The one-file driver cross-resolves the main file alone: a used unit's
+// ancestor list stays as written, and a with target's ancestry is walked
+// through it all the same - TStringList's to TObject for Free and ClassName.
+procedure TestFileDriver;
+const
+  cSrc =
+    'program file_driver;'#13#10 +
+    'uses System.Classes;'#13#10 +
+    'var'#13#10 +
+    '  L: TStringList;'#13#10 +
+    '  S: string;'#13#10 +
+    'begin'#13#10 +
+    '  with TStringList.Create do'#13#10 +
+    '    Free;'#13#10 +
+    '  L := TStringList.Create;'#13#10 +
+    '  with L do'#13#10 +
+    '  begin'#13#10 +
+    '    Add(''x'');'#13#10 +
+    '    S := ClassName;'#13#10 +
+    '    Free;'#13#10 +
+    '  end;'#13#10 +
+    '  if S = '''' then;'#13#10 +
+    'end.'#13#10;
+var
+  LDir, LFile, LRow, LErrs: string;
+  LProj: TPasSemaProject;
+begin
+  if (GOnly <> '') and (GOnly <> 'file_driver') then
+    Exit;
+  if not TDirectory.Exists(SpecRtlDirs[0]) then
+    Exit;
+  LDir := SpecFreshDir(GDir, 'src_file_driver');
+  LFile := TPath.Combine(LDir, 'file_driver.dpr');
+  TFile.WriteAllText(LFile, cSrc, TEncoding.ANSI);
+  LProj := TPasSemaProject.Create(pfWin64, [LDir] + SpecRtlDirs, []);
+  try
+    LProj.ReportUnresolvedMembers := True;
+    LProj.CodePage := 1252;
+    LProj.AnalyzeFile(LFile);
+    LErrs := '';
+    for LRow in ProjectRows(LProj) do
+      if StartsText('file_driver.dpr(', LRow) then
+        LErrs := LErrs + sLineBreak + '  ' + LRow;
+    GCounter.Ok('file driver: a with target''s inherited members bind' +
+      LErrs, LErrs = '');
+  finally
+    LProj.Free;
+  end;
+end;
+
 var
   LFile: string;
 begin
@@ -200,6 +250,7 @@ begin
         SpecCheckKnown(LKnown, GCounter);
       end;
       TestProbes;
+      TestFileDriver;
     except
       on E: Exception do
       begin

@@ -1154,3 +1154,421 @@ function TBase.Data: TRA; begin end;
 procedure TGrid.Update(ACol, ARow: Integer); begin end;
 function TGrid.Data(I: Integer): TRC; begin end;
 end.
+
+### c633_no_args_set_start -H-
+@@ c633_no_args_set_start.dpr
+program c633_no_args_set_start;
+type
+  TRA = record FA: Integer; end;
+  TRB = record FB: Integer; end;
+  TOther = record
+    function Data(I: Integer): TRB; overload;
+    function Data: TRA; overload;
+  end;
+  TSite = class
+    function Data(I: Integer): TRA; overload;
+    function Data: TRB; overload;
+    procedure Go(const O: TOther);
+  end;
+  TPlain = class
+    procedure Go(const O: TOther);
+  end;
+  TOuter = class
+    class function Data(I: Integer): TRB; overload; static;
+    class function Data: TRA; overload; static;
+    type
+      TInner = class
+        procedure Go;
+      end;
+  end;
+  TN = class
+    function Data: TRA;
+    procedure Go;
+  end;
+  TGen<T> = class
+    function Data(I: Integer): TRB; overload;
+    function Data: T; overload;
+  end;
+  TGI = class(TGen<TRA>)
+    procedure Go;
+  end;
+function TOther.Data(I: Integer): TRB; begin end;
+function TOther.Data: TRA; begin end;
+function TSite.Data(I: Integer): TRA; begin end;
+function TSite.Data: TRB; begin end;
+procedure TSite.Go(const O: TOther);
+var I: Integer;
+begin
+  with O do
+    I := Data.FA;
+  with O do
+    I := Data.FB;
+  I := Data.FB;
+  I := Data.FA;
+  if I = 0 then;
+end;
+procedure TPlain.Go(const O: TOther);
+var I: Integer;
+begin
+  with O do
+    I := Data.FA;
+  with O do
+    I := Data.FB;
+  if I = 0 then;
+end;
+class function TOuter.Data(I: Integer): TRB; begin end;
+class function TOuter.Data: TRA; begin end;
+procedure TOuter.TInner.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+function TN.Data: TRA; begin end;
+procedure TN.Go;
+var I: Integer;
+  function Data(I: Integer): TRB; begin end;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+function TGen<T>.Data(I: Integer): TRB; begin end;
+function TGen<T>.Data: T; begin end;
+procedure TGI.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+procedure Free1(const O: TOther);
+var I: Integer;
+begin
+  with O do
+    I := Data.FA;
+  with O do
+    I := Data.FB;
+  if I = 0 then;
+end;
+begin
+end.
+== c633_no_args_set_start.dpr(46) E2003 Undeclared identifier: 'FB'
+== c633_no_args_set_start.dpr(48) E2003 Undeclared identifier: 'FA'
+== c633_no_args_set_start.dpr(57) E2003 Undeclared identifier: 'FB'
+== c633_no_args_set_start.dpr(66) E2003 Undeclared identifier: 'FB'
+== c633_no_args_set_start.dpr(74) E2035 Not enough actual parameters
+== c633_no_args_set_start.dpr(75) E2035 Not enough actual parameters
+== c633_no_args_set_start.dpr(84) E2003 Undeclared identifier: 'FB'
+== c633_no_args_set_start.dpr(93) E2003 Undeclared identifier: 'FB'
+
+### c633_no_args_helper_level -H-
+@@ c633_no_args_helper_level.dpr
+program c633_no_args_helper_level;
+type
+  TRA = record FA: Integer; end;
+  TRB = record FB: Integer; end;
+  TC = class
+    function Data: TRA; overload;
+  end;
+  TH = class helper for TC
+    function Data(I: Integer): TRB; overload;
+    procedure Go;
+  end;
+  TD = class
+    function Data: TRA;
+  end;
+  TDH = class helper for TD
+    function Data(I: Integer): TRB;
+    procedure Go;
+  end;
+  TE = class
+    function Data(I: Integer): TRB; overload;
+    function Data: TRA; overload;
+  end;
+  TEH = class helper for TE
+    procedure Go;
+  end;
+function TC.Data: TRA; begin end;
+function TH.Data(I: Integer): TRB; begin end;
+procedure TH.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+function TD.Data: TRA; begin end;
+function TDH.Data(I: Integer): TRB; begin end;
+procedure TDH.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+function TE.Data(I: Integer): TRB; begin end;
+function TE.Data: TRA; begin end;
+procedure TEH.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  I := Data.FB;
+  if I = 0 then;
+end;
+procedure Run;
+var
+  C: TC; D: TD;
+  I: Integer;
+begin
+  C := nil; D := nil;
+  I := C.Data.FA;
+  I := C.Data.FB;
+  I := D.Data.FA;
+  I := D.Data.FB;
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+== c633_no_args_helper_level.dpr(32) E2003 Undeclared identifier: 'FB'
+== c633_no_args_helper_level.dpr(40) E2035 Not enough actual parameters
+== c633_no_args_helper_level.dpr(41) E2035 Not enough actual parameters
+== c633_no_args_helper_level.dpr(50) E2003 Undeclared identifier: 'FB'
+== c633_no_args_helper_level.dpr(60) E2003 Undeclared identifier: 'FB'
+== c633_no_args_helper_level.dpr(61) E2035 Not enough actual parameters
+== c633_no_args_helper_level.dpr(62) E2035 Not enough actual parameters
+
+### c661_routine_qualifier -H- rtl
+@@ c661_routine_qualifier.dpr
+program c661_routine_qualifier;
+type
+  TRA = record FA: Integer; procedure M; end;
+  TD = class
+    function Data(I: Integer): TRA;
+    procedure Proc(I: Integer);
+    procedure Go;
+  end;
+  TG = class
+    function Data(I: Integer): TRA; overload;
+    function Data(const S: string): TRA; overload;
+    procedure Go;
+  end;
+  TB = class
+    function Data: TRA; overload;
+  end;
+  TE = class(TB)
+    function Data(I: Integer): TRA; overload;
+    procedure Go;
+  end;
+  TF = class(TB)
+    function Data(I: Integer): TRA;
+  end;
+procedure TRA.M; begin end;
+function TD.Data(I: Integer): TRA; begin end;
+procedure TD.Proc(I: Integer); begin end;
+function TG.Data(I: Integer): TRA; begin end;
+function TG.Data(const S: string): TRA; begin end;
+function TB.Data: TRA; begin end;
+function TE.Data(I: Integer): TRA; begin end;
+function TF.Data(I: Integer): TRA; begin end;
+function Lone(I: Integer): TRA; begin end;
+function Ov(I: Integer): TRA; overload; begin end;
+function Ov(const S: string): TRA; overload; begin end;
+function Def(I: Integer = 0): TRA; begin end;
+procedure LoneP(I: Integer); begin end;
+procedure TD.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  Data.M;
+  I := Self.Data.FA;
+  if I = 0 then;
+end;
+procedure TG.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  Data.M;
+  I := Self.Data.FA;
+  if I = 0 then;
+end;
+procedure TE.Go;
+var I: Integer;
+begin
+  I := Data.FA;
+  if I = 0 then;
+end;
+procedure Run;
+var
+  D: TD; G: TG; E: TE; F: TF;
+  I: Integer;
+begin
+  D := nil; G := nil; E := nil; F := nil;
+  I := D.Data.FA;
+  D.Data.M;
+  I := G.Data.FA;
+  G.Data.M;
+  I := E.Data.FA;
+  I := F.Data.FA;
+  I := Lone.FA;
+  Lone.M;
+  I := Ov.FA;
+  Ov.M;
+  I := Def.FA;
+  I := D.Proc.FA;
+  I := LoneP.FA;
+  I := D.Data.FA + 1;
+  I := D.Data.Nope;
+  I := G.Data.Nope;
+  with D.Data do I := FA;
+  I := D.Data().FA;
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+== c661_routine_qualifier.dpr(40) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(41) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(42) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(48) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(49) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(50) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(65) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(66) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(67) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(68) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(70) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(71) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(72) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(73) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c661_routine_qualifier.dpr(74) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c661_routine_qualifier.dpr(76) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(77) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(78) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(79) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(80) E2250 There is no overloaded version of 'Data' that can be called with these arguments
+== c661_routine_qualifier.dpr(81) E2035 Not enough actual parameters
+== c661_routine_qualifier.dpr(82) E2035 Not enough actual parameters
+
+### c633_hidden_level_call -H-
+@@ c633_hidden_level_call.dpr
+program c633_hidden_level_call;
+uses U633h;
+type
+  TMy = class(TGrid)
+    procedure Go;
+  end;
+  TLoc = class(TBase)
+  strict private
+    procedure Take(I: Integer);
+  end;
+procedure TLoc.Take(I: Integer); begin end;
+procedure TMy.Go;
+var I: Integer;
+begin
+  Update(1, 2);
+  Update;
+  Take(1);
+  Take('x');
+  I := Data(1).FC;
+  I := Data.FA;
+  Prot(1);
+  Prot;
+  Ov(1);
+  Ov('x');
+  if I = 0 then;
+end;
+procedure Run;
+var
+  G: TGrid;
+  L: TLoc;
+  I: Integer;
+begin
+  G := nil; L := nil;
+  G.Update(1, 2);
+  G.Update;
+  G.Take(1);
+  G.Take('x');
+  I := G.Data(1).FC;
+  I := G.Data.FA;
+  G.Prot(1);
+  G.Prot;
+  G.Ov(1);
+  G.Ov('x');
+  L.Take(1);
+  L.Take('x');
+  with G do
+    Update(1, 2);
+  with G do
+    Take(1);
+  if I = 0 then;
+end;
+begin
+  Run;
+end.
+@@ U633h.pas
+unit U633h;
+interface
+type
+  TRA = record FA: Integer; end;
+  TRC = record FC: Integer; end;
+  TBase = class
+    procedure Update; virtual;
+    function Data: TRA;
+    procedure Take(const S: string);
+    procedure Prot;
+    procedure Ov(const S: string); overload;
+  end;
+  TGrid = class(TBase)
+  private
+    procedure Update(ACol, ARow: Integer); reintroduce;
+    function Data(I: Integer): TRC;
+    procedure Take(I: Integer);
+    procedure Ov(I: Integer); overload;
+  protected
+    procedure Prot(I: Integer);
+  end;
+  TSame = class(TBase)
+  strict private
+    procedure Take(I: Integer);
+  public
+    procedure Go;
+  end;
+procedure UseSame(S: TSame);
+implementation
+procedure TBase.Update; begin end;
+function TBase.Data: TRA; begin end;
+procedure TBase.Take(const S: string); begin end;
+procedure TBase.Prot; begin end;
+procedure TBase.Ov(const S: string); begin end;
+procedure TGrid.Update(ACol, ARow: Integer); begin end;
+function TGrid.Data(I: Integer): TRC; begin end;
+procedure TGrid.Take(I: Integer); begin end;
+procedure TGrid.Ov(I: Integer); begin end;
+procedure TGrid.Prot(I: Integer); begin end;
+procedure TSame.Take(I: Integer); begin end;
+procedure TSame.Go;
+begin
+  Take(1);
+end;
+procedure UseSame(S: TSame);
+begin
+  S.Update;
+  S.Take('x');
+end;
+end.
+== c633_hidden_level_call.dpr(15) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(17) E2010 Incompatible types: 'string' and 'Integer'
+== c633_hidden_level_call.dpr(19) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(22) E2035 Not enough actual parameters
+== c633_hidden_level_call.dpr(23) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c633_hidden_level_call.dpr(34) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(36) E2010 Incompatible types: 'string' and 'Integer'
+== c633_hidden_level_call.dpr(38) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(40) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(42) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c633_hidden_level_call.dpr(44) E2010 Incompatible types: 'string' and 'Integer'
+== c633_hidden_level_call.dpr(47) E2034 Too many actual parameters
+== c633_hidden_level_call.dpr(49) E2010 Incompatible types: 'string' and 'Integer'
