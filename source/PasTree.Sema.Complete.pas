@@ -11186,8 +11186,11 @@ end;
   (TPasSemaProject.CallOverloadSet, OvWalkNext, BareRoutineHeads); the
   buffer's own - a class or a routine the edited unit declares - are walked
   here up to the first type or unit of the project, and that walk goes on
-  from there. A helper the BUFFER declares for an ancestor level is not
-  met. AOwnCount: the leading routines that are the head's own level's - an
+  from there. A helper the BUFFER declares for an ancestor level is that
+  level's when it is written above the buffer's type directly below
+  (BufferHelperFor; 15.3.3). A routine of the project the edited unit cannot
+  see - private in another unit - is no candidate (TPasSemaProject.OvHidden;
+  a protected one is not judged here). AOwnCount: the leading routines that are the head's own level's - an
   ancestor's member repeating one of their signatures is what an override
   redeclares. A class constructor or destructor is no candidate (15.1.5).
 
@@ -11209,6 +11212,14 @@ var
   LLevel: TSemaXType;
   LWalk: TPasOvWalk;
   LHeads: TArray<TPasExtRef>;
+  LSite: TPasOvSite;
+  LBelow, LBufHelper: Integer;
+  // The buffer's helpers, read once: the symbol, its first token and the
+  // type it helps.
+  LHelpers: TArray<Integer>;
+  LHelperToks: TArray<Integer>;
+  LHelperFor: TArray<TPasComplTypeRef>;
+  LHelpersRead: Boolean;
 
   // One overload chain from its head - every member, however long (audit
   // A1-31: a cap of 16 dropped TStringBuilder.Append's multi-parameter
@@ -11228,7 +11239,9 @@ var
     while (LCur <> NIL_SYM) and (LCount <= LCM.SymCount) do
     begin
       if (LCM.Symbols[LCur].Kind = skRoutine) and
-         not LCM.IsClassCtorDtor(LCur) then
+         not LCM.IsClassCtorDtor(LCur) and
+         not ((AChainMid >= 0) and (LSite.Mid >= 0) and
+              FProj.OvHidden(LSite, AChainMid, LCur)) then
       begin
         LDup := False;
         for LCand in LSet do
@@ -11276,10 +11289,79 @@ var
       (FModel.Tree.Nodes[LDef].Kind = nkHelperType);
   end;
 
+  // The helper the buffer declares for the level ALevel - a type of the
+  // buffer or of the project - that is active where the buffer's type
+  // ABelow, declared directly over that level, is written: the last one
+  // above it (15.3.3). NIL_SYM for none.
+  function BufferHelperFor(const ALevel: TPasComplTypeRef;
+    ABelow: Integer): Integer;
+  var
+    LSym, LIdx, LDecl, LBelowTok, LBestTok: Integer;
+    LSame: Boolean;
+  begin
+    Result := NIL_SYM;
+    if (ABelow = NIL_SYM) or (FModel.Symbols[ABelow].DeclNode = NIL_NODE) then
+      Exit;
+    if not LHelpersRead then
+    begin
+      LHelpersRead := True;
+      for LSym := 0 to FModel.SymCount - 1 do
+        if (FModel.Symbols[LSym].Kind = skType) and IsOverlayHelper(LSym) then
+        begin
+          LDecl := FModel.Symbols[LSym].DeclNode;
+          if LDecl = NIL_NODE then
+            Continue;
+          LHelpers := LHelpers + [LSym];
+          LHelperToks := LHelperToks + [FModel.Tree.Nodes[LDecl].FirstToken];
+          LHelperFor := LHelperFor + [OverlayHeritageRef(LSym, 0)];
+        end;
+    end;
+    LBelowTok := FModel.Tree.Nodes[FModel.Symbols[ABelow].DeclNode].FirstToken;
+    LBestTok := -1;
+    for LIdx := 0 to High(LHelpers) do
+    begin
+      if (LHelperToks[LIdx] >= LBelowTok) or (LHelperToks[LIdx] <= LBestTok) then
+        Continue;
+      if ALevel.OvSym <> NIL_SYM then
+        LSame := LHelperFor[LIdx].OvSym = ALevel.OvSym
+      else
+        LSame := (LHelperFor[LIdx].OvSym = NIL_SYM) and
+          XValid(LHelperFor[LIdx].X) and XValid(ALevel.X) and
+          (LHelperFor[LIdx].X.UnitId = ALevel.X.UnitId) and
+          (LHelperFor[LIdx].X.Sym = ALevel.X.Sym);
+      if LSame then
+      begin
+        Result := LHelpers[LIdx];
+        LBestTok := LHelperToks[LIdx];
+      end;
+    end;
+  end;
+
+  // The buffer helper's routines of the name join at their level, whatever
+  // they say (6.3.3). True when it declares one.
+  function JoinBufferHelper(AHelper: Integer): Boolean;
+  var
+    LHead: Integer;
+  begin
+    Result := False;
+    if (AHelper = NIL_SYM) or
+       (FModel.Symbols[AHelper].MemberScope = NIL_SCOPE) then
+      Exit;
+    LHead := FModel.FindLocal(FModel.Symbols[AHelper].MemberScope, LKey);
+    if (LHead = NIL_SYM) or (FModel.Symbols[LHead].Kind <> skRoutine) then
+      Exit;
+    AddChain(-1, LHead, ACtx);
+    Result := True;
+  end;
+
 begin
   Result := nil;
   AOwnCount := 0;
   LSet := nil;
+  LHelpersRead := False;
+  LSite.Mid := -1;
+  if (FProj <> nil) and (FProjMid >= 0) then
+    LSite := FProj.OvUnitSite(FProjMid);
   if (ASym = NIL_SYM) or not SymModelOf(AMid, 'CallSet', LM, False) or
      (LM.Symbols[ASym].Kind <> skRoutine) then
     Exit;
@@ -11308,7 +11390,7 @@ begin
       LFrom := AMid;
       LBare := False;
     end;
-    LSet := FProj.CallOverloadSet(LFrom, AMid, LHead, ACtx, LBare);
+    LSet := FProj.CallOverloadSet(LFrom, AMid, LHead, ACtx, LBare, LSite);
     while (AOwnCount < Length(LSet)) and (LSet[AOwnCount].UnitId = AMid) and
           (LM.Symbols[LSet[AOwnCount].Sym].Scope = LScope) do
       Inc(AOwnCount);
@@ -11347,7 +11429,18 @@ begin
     for LHop := 1 to 64 do
     begin
       LHelperTaken := IsOverlayHelper(LRef.OvSym);
+      LBelow := LRef.OvSym;
       LRef := OverlayHeritageRef(LRef.OvSym, 0);
+      // The level's helper in the buffer, in front of the type's own set -
+      // a project level's too (the first one, where this walk ends).
+      LBufHelper := NIL_SYM;
+      if not LHelperTaken and
+         ((LRef.OvSym <> NIL_SYM) or XValid(LRef.X)) then
+      begin
+        LBufHelper := BufferHelperFor(LRef, LBelow);
+        if not JoinBufferHelper(LBufHelper) then
+          LBufHelper := NIL_SYM;
+      end;
       if LRef.OvSym = NIL_SYM then
         Break;
       if FModel.Symbols[LRef.OvSym].MemberScope = NIL_SCOPE then
@@ -11355,8 +11448,10 @@ begin
       LNext := FModel.FindLocal(FModel.Symbols[LRef.OvSym].MemberScope, LKey);
       if LNext <> NIL_SYM then
       begin
+        // A member of the name that is no routine is climbed through
+        // (TPasSemaProject.OvWalkNext).
         if FModel.Symbols[LNext].Kind <> skRoutine then
-          Exit(LSet);
+          Continue;
         AddChain(-1, LNext, ACtx);
         // A helper's directive ends nothing past the head: the type it
         // helps decides.
@@ -11370,9 +11465,12 @@ begin
     LLevel := LRef.X;
     if (LRef.OvSym = NIL_SYM) and XValid(LLevel) and (FProj <> nil) then
     begin
+      // The buffer's helper for the level stands for the edited unit's own
+      // one in the project, which is the same declaration as last analyzed.
       if not LHelperTaken and (FProjMid >= 0) and
          FProj.HelperForLevel(FProjMid, ProjSiteTok, LLevel, SemaKey(LKey),
-           LHm, LHs) then
+           LHm, LHs) and
+         not ((LBufHelper <> NIL_SYM) and (LHm = FProjMid)) then
         AddChain(LHm, LHs, LLevel.Inst);
       FProj.OvWalkFrom(LLevel, LKey, LWalk);
       while FProj.OvWalkNext(LWalk, LWMid, LWHead, LWCtx) do

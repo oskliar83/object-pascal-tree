@@ -5655,6 +5655,9 @@ const
     '    procedure Take(D: Double); overload; virtual;'#10 +
     '    procedure Take(const S: string); overload; virtual;'#10'  end;'#10 +
     '  TB3 = class(TA3) procedure Take(D: Double); override; end;'#10 +
+    '  TA5 = class procedure Take(D: Double); overload; end;'#10 +
+    '  TB5 = class(TA5) private procedure Take(A: Integer); overload; end;'#10 +
+    '  TC5 = class(TB5) procedure Take(const S: string); overload; end;'#10 +
     'procedure UF(D: Double); overload;'#10 +
     'procedure UP(D: Double);'#10 +
     'procedure UQ(D: Double); overload;'#10 +
@@ -5671,6 +5674,9 @@ const
     'procedure TA3.Take(D: Double); begin end;'#10 +
     'procedure TA3.Take(const S: string); begin end;'#10 +
     'procedure TB3.Take(D: Double); begin end;'#10 +
+    'procedure TA5.Take(D: Double); begin end;'#10 +
+    'procedure TB5.Take(A: Integer); begin end;'#10 +
+    'procedure TC5.Take(const S: string); begin end;'#10 +
     'procedure UF(D: Double); begin end;'#10 +
     'procedure UP(D: Double); begin end;'#10 +
     'procedure UQ(D: Double); begin end;'#10 +
@@ -5977,6 +5983,12 @@ begin
         Meth(LSetB, 'tb1', 'take'), LSetM, 3);
       Cnt('TD1.Take: its own and TB1''s three', LSetM,
         Meth(LSetM, 'td1', 'take'), -1, 4);
+      // A member the asking unit cannot see is no candidate there, though
+      // its level joins (6.3.3): TB5's private Take counts in its own unit.
+      Cnt('TC5.Take in its own unit: all three', LSetB,
+        Meth(LSetB, 'tc5', 'take'), LSetB, 3);
+      Cnt('TC5.Take from OvSetM: without TB5''s private one', LSetB,
+        Meth(LSetB, 'tc5', 'take'), LSetM, 2);
       // A unit-level set takes in the used units' while they say
       // `overload`, and System's.
       Cnt('OvSetM.UF: with OvSetC''s and OvSetB''s', LSetM,

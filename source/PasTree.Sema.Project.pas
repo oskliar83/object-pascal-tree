@@ -547,6 +547,22 @@ type
     Level: TSemaXType;    // the level whose own set is due (owsOwn)
     Stage: TPasOvWalkStage;
     Hops: Integer;
+    // No helper is a level: the walk of a bare `inherited` written in a
+    // helper's method (12.1.2).
+    NoHelpers: Boolean;
+  end;
+
+  { Where a call is written, for the members of its overload set the place
+    cannot see (6.3.3; TPasSemaProject.OvHidden): the unit, the type whose
+    method body holds it and the qualifier's type. No managed field. }
+  TPasOvSite = record
+    Mid: Integer;        // the unit; -1: no site - every member is seen
+    Here: Integer;       // the type the code is in, NIL_SYM outside one
+    Base: TSemaXType;    // the qualifier's type; XNil for a bare name: a
+                         // protected member is not judged
+    ClassSide: Boolean;  // the qualifier names a type (`TA.CM(1)`)
+    UnitOnly: Boolean;   // Here is not known: only a private member of
+                         // another unit is judged
   end;
 
   TPasSemaProject = class
@@ -2944,9 +2960,30 @@ type
       (15.1.5). A method's set: OvWalkNext's levels while the head says
       `overload`. A unit-level routine's, named bare (ABare): UnitSetHeadsOf's
       sets; qualified with its unit, that unit's set alone. A nested
-      routine's is its own scope's. ACtx: the frame the head is read in. }
+      routine's is its own scope's. ACtx: the frame the head is read in.
+      The second form leaves out the routines the site ASite cannot see
+      (OvHidden) - unless it sees none of them, where the whole set is
+      answered: the name is then an access dcc refuses, not another set. }
     function CallOverloadSet(AId, AHeadMid, AHeadSym, ACtx: Integer;
-      ABare: Boolean): TArray<TPasOvCand>;
+      ABare: Boolean): TArray<TPasOvCand>; overload;
+    function CallOverloadSet(AId, AHeadMid, AHeadSym, ACtx: Integer;
+      ABare: Boolean; const ASite: TPasOvSite): TArray<TPasOvCand>; overload;
+    { A site in unit AMid inside the type AHere (NIL_SYM: outside one),
+      naming the routine through a qualifier typed ABase (XNil: bare). }
+    function OvSiteOf(AMid, AHere: Integer; const ABase: TSemaXType;
+      AClassSide: Boolean): TPasOvSite;
+    { A site of which the unit alone is known (a hover's count). }
+    function OvUnitSite(AMid: Integer): TPasOvSite;
+    { Is the routine ASym of model AMid one the site cannot see - private
+      in another unit, strict private outside its type, protected through a
+      value the site may not reach it by (11.2.1)? Such a routine is no
+      candidate of a call written there, while its level still joins the
+      walk and its directive ends it (6.3.3; dcc64 37.0, 2026-12-21: over
+      `TA.Take(D: Double); overload`, another unit's `TB = class(TA)` with a
+      private `Take(I: Integer); overload` and the program's `TC =
+      class(TB) Take(S: string); overload`, `C.Take(1)` calls TA's; with
+      TB's declared plain `C.Take(1.5)` is E2250). }
+    function OvHidden(const ASite: TPasOvSite; AMid, ASym: Integer): Boolean;
     function AttrCreateSet(AId: Integer; const AAttrX: TSemaXType;
       out ACands: TArray<TPasExtRef>): Boolean;
     function AttrNoArgVerdict(AId: Integer; const AAttrX: TSemaXType): Integer;
@@ -43048,8 +43085,10 @@ var
   // the first seen - each the nearest of its kind.
   LMaybe, LFit, LFirst: TPasExtRef;
   LMaybeCtx, LFitCtx, LFirstCtx: Integer;
-  LSeenAny, LSays, LAny, LEnds: Boolean;
-  LHm, LHs, LLevelSym, LSysUid: Integer;
+  LSeenAny, LSays, LHeadHelper: Boolean;
+  LHm, LHs, LLevelSym, LHeadMid, LHeadSym, LWMid, LWHead, LWCtx: Integer;
+  LWalk: TPasOvWalk;
+  LNameLower: string;
   // For AMiss: the method's own declaration is surely LOwn; a candidate's
   // signature was not compared; one says `overload`; the walk ended at a
   // set without the directive or at TObject.
@@ -43172,13 +43211,36 @@ var
     LOwnSure := (LCount = 1) or (LMatch <> NIL_SYM);
   end;
 
+  // Does the method's class see a routine of the set AHead heads? A set
+  // it sees none of is passed over by the lookup of the name (3.3.2).
+  function SeesAny(AHeadMid, AHead: Integer): Boolean;
+  var
+    LC: Integer;
+  begin
+    Result := False;
+    LC := AHead;
+    while (LC <> NIL_SYM) and
+          (FModels[AHeadMid].Symbols[LC].Kind = skRoutine) do
+    begin
+      if not FModels[AHeadMid].IsClassCtorDtor(LC) and
+         not MemberHiddenAt(AMid, LStruct, AHeadMid, LC, XNil) then
+        Exit(True);
+      LC := FModels[AHeadMid].Symbols[LC].NextOverload;
+    end;
+  end;
+
   // The routines AHead heads at a level of the walk, read in the frame
   // AFrame: True when one has the method's own signature - the target.
-  // ASays: the set lets the walk go on (`overload`, or an `override`);
-  // AAny: the method's class sees one of them. A level it cannot see hides
-  // nothing and joins nothing (6.3.3).
-  function Consider(AHeadMid, AHead, AFrame: Integer; out ASays,
-    AAny: Boolean): Boolean;
+  // ASays: the set lets the walk go on (`overload`, or an `override`).
+  // Past the head no visibility is asked: over `TA.Same(X: Integer);
+  // overload`, another unit's `TB = class(TA)` with a private `Same(X:
+  // Integer); overload` and `TC = class(TB) Same(D: Double); overload`,
+  // the `inherited` of `TD = class(TC)`'s `Same(X: Integer)` RUNS TB's
+  // private method, where a call `C.Same(1)` takes TA's (dcc64 37.0,
+  // 2026-12-21 - by a run; a gap of the compiler's access check, and what
+  // the program does).
+  function Consider(AHeadMid, AHead, AFrame: Integer;
+    out ASays: Boolean): Boolean;
   var
     LCm: TPasSemaModel;
     LC, LR, LT: Integer;
@@ -43187,15 +43249,12 @@ var
   begin
     Result := False;
     ASays := False;
-    AAny := False;
     LCm := FModels[AHeadMid];
     LC := AHead;
     while (LC <> NIL_SYM) and (LCm.Symbols[LC].Kind = skRoutine) do
     begin
-      if not LCm.IsClassCtorDtor(LC) and
-         not MemberHiddenAt(AMid, LStruct, AHeadMid, LC, XNil) then
+      if not LCm.IsClassCtorDtor(LC) then
       begin
-        AAny := True;
         if LCm.Symbols[LC].Flags * [sfOverloadDirective,
            sfOverrideDirective] <> [] then
           ASays := True;
@@ -43373,6 +43432,15 @@ begin
   LFitCtx := NIL_INST;
   LFirstCtx := NIL_INST;
   LSeenAny := False;
+  LHeadHelper := False;
+  LHeadMid := -1;
+  LHeadSym := NIL_SYM;
+  LNameLower := LM.Tree.NodeNameLower(LNameNode);
+  // The head: the nearest level with a routine of the name the class can
+  // see - its helper's set, as it stood where the type below is declared,
+  // in front of the type's own. A level it sees nothing of is passed over,
+  // and a member of the name that is no routine is the name's meaning
+  // there: no method.
   LBelow := XPlain(AMid, LStruct);
   LCur := LStart;
   for var LHop := 1 to 64 do
@@ -43383,53 +43451,71 @@ begin
     LScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
     if LScope <> NIL_SCOPE then
     begin
-      LEnds := False;
-      // The level's helper, as it stood where the type below is declared.
-      // A helper's set without `overload` ends the walk only as its head.
-      if not LNoHelpers and LevelHelperHit(LBelow, LCur, LKey, LHm, LHs) then
+      if not LNoHelpers and LevelHelperHit(LBelow, LCur, LKey, LHm, LHs) and
+         SeesAny(LHm, LHs) then
       begin
-        if Consider(LHm, LHs, LCur.Inst, LSays, LAny) then
-          Exit(True);
-        if LAny and not LSays and not LSeenAny then
-          LEnds := True;
-        LSeenAny := LSeenAny or LAny;
-      end;
-      LLevelSym := NIL_SYM;
-      if not LEnds then
-        LLevelSym := FModels[LCur.UnitId].FindLocalNoHelpers(LScope, LKey);
-      if LLevelSym <> NIL_SYM then
-      begin
-        if FModels[LCur.UnitId].Symbols[LLevelSym].Kind <> skRoutine then
-          // A member of the name that is no routine: nothing above is the
-          // name's meaning, unless the class cannot see it.
-          LEnds := not MemberHiddenAt(AMid, LStruct, LCur.UnitId, LLevelSym,
-            XNil)
-        else
-        begin
-          if Consider(LCur.UnitId, LLevelSym, LCur.Inst, LSays, LAny) then
-            Exit(True);
-          if LAny and not LSays then
-          begin
-            LEnds := True;
-            LEndedSure := True;
-          end;
-          LSeenAny := LSeenAny or LAny;
-        end;
-      end;
-      // A signature that cannot be compared - a type parameter's, a model
-      // with no text - is taken where it is met: the nearest.
-      if LEnds or (LMaybe.Sym <> NIL_SYM) then
+        LHeadMid := LHm;
+        LHeadSym := LHs;
+        LHeadHelper := True;
         Break;
-      LBelow := LCur;
-      // The root: the walk has seen every level.
-      if FModels[LCur.UnitId].Symbols[LCur.Sym].NameLower = 'tobject' then
-      begin
-        LSysUid := EnsureSystemUnit;
-        if LCur.UnitId = LSysUid then
-          LEndedSure := True;
       end;
+      LLevelSym := FModels[LCur.UnitId].FindLocalNoHelpers(LScope, LKey);
+      if LLevelSym <> NIL_SYM then
+        if FModels[LCur.UnitId].Symbols[LLevelSym].Kind <> skRoutine then
+        begin
+          if not MemberHiddenAt(AMid, LStruct, LCur.UnitId, LLevelSym,
+               XNil) then
+            Break;
+        end
+        else if SeesAny(LCur.UnitId, LLevelSym) then
+        begin
+          LHeadMid := LCur.UnitId;
+          LHeadSym := LLevelSym;
+          Break;
+        end;
+      LBelow := LCur;
     end;
     LCur := AncestorOfX(LCur);
+  end;
+  // From the head, the walk of 6.3.3 (OvWalkNext): every level joins, seen
+  // or not, and a set without `overload` ends it. A helper's plain set
+  // ends it only as the head. A signature that cannot be compared - a type
+  // parameter's, a model with no text - is taken where it is met: the
+  // nearest.
+  if LHeadSym <> NIL_SYM then
+  begin
+    LSeenAny := True;
+    if Consider(LHeadMid, LHeadSym, LCur.Inst, LSays) then
+      Exit(True);
+    if not LSays then
+      LEndedSure := not LHeadHelper
+    else if LMaybe.Sym = NIL_SYM then
+    begin
+      if LHeadHelper then
+        OvWalkFrom(LCur, LNameLower, LWalk)
+      else if not OvWalkStart(LHeadMid, LHeadSym, LCur.Inst, LWalk) then
+        LWalk.Stage := owsDone;
+      LWalk.NoHelpers := LNoHelpers;
+      LSays := True;
+      while OvWalkNext(LWalk, LWMid, LWHead, LWCtx) do
+      begin
+        if Consider(LWMid, LWHead, LWCtx, LSays) then
+          Exit(True);
+        if LMaybe.Sym <> NIL_SYM then
+          Break;
+        // A helper's set (the type it helps is due next) ends nothing.
+        if LWalk.Stage = owsOwn then
+          LSays := True;
+      end;
+      // The walk ended at a set without the directive, or at the root: it
+      // has seen every level.
+      if (LMaybe.Sym = NIL_SYM) and (LWalk.Stage = owsDone) then
+        if not LSays then
+          LEndedSure := True
+        else if XValid(LWalk.OwnerX) and (FModels[LWalk.OwnerX.UnitId].
+           Symbols[LWalk.OwnerX.Sym].NameLower = 'tobject') then
+          LEndedSure := LWalk.OwnerX.UnitId = EnsureSystemUnit;
+    end;
   end;
   if LOwnSure and LSeenAny and LEndedSure and not LUnknownAny and
      not LNoHelpers and (LOwn <> NIL_SYM) and
@@ -44420,8 +44506,8 @@ begin
       owsOwn:
         begin
           // The level's own set (not inherited, no helper). It ends the
-          // walk when it does not say `overload`, and so does a member of
-          // the name that is no routine; a level declaring nothing of the
+          // walk when it does not say `overload` - whether or not the call
+          // site can see it (OvHidden); a level declaring nothing of the
           // name is climbed through.
           AWalk.Stage := owsClimb;
           LCur := AWalk.Level;
@@ -44453,11 +44539,13 @@ begin
             LSym := FModels[LCur.UnitId].Symbols[LSym].NextOverload;
           if LSym = NIL_SYM then
             Continue;
+          // A member of the name that is no routine - a field, a property -
+          // is climbed through like a level declaring nothing: with
+          // `TA.Fld(X: Integer); overload`, `TB3 = class(TA) Fld: Integer`
+          // and `TC3 = class(TB3) Fld(S: string); overload`, `C3.Fld(1)`
+          // calls TA's (dcc64 37.0, 2026-12-21). It ended the walk before.
           if FModels[LCur.UnitId].Symbols[LSym].Kind <> skRoutine then
-          begin
-            AWalk.Stage := owsDone;
-            Exit(False);
-          end;
+            Continue;
           if not ChainSaysOverload(LCur.UnitId, LSym) then
             AWalk.Stage := owsDone;
           AMid := LCur.UnitId;
@@ -44481,7 +44569,8 @@ begin
           end;
           AWalk.Level := LAnc;
           AWalk.Stage := owsOwn;
-          if LevelHelperHit(AWalk.OwnerX, LAnc, AWalk.Key, AMid, AHead) then
+          if not AWalk.NoHelpers and
+             LevelHelperHit(AWalk.OwnerX, LAnc, AWalk.Key, AMid, AHead) then
           begin
             AFrame := LAnc.Inst;
             Exit(True);
@@ -44492,8 +44581,77 @@ begin
     end;
 end;
 
+function TPasSemaProject.OvSiteOf(AMid, AHere: Integer;
+  const ABase: TSemaXType; AClassSide: Boolean): TPasOvSite;
+begin
+  Result.Mid := AMid;
+  Result.Here := AHere;
+  Result.Base := ABase;
+  Result.ClassSide := AClassSide;
+  Result.UnitOnly := False;
+end;
+
+function TPasSemaProject.OvUnitSite(AMid: Integer): TPasOvSite;
+begin
+  Result := OvSiteOf(AMid, NIL_SYM, XNil, False);
+  Result.UnitOnly := True;
+end;
+
+function TPasSemaProject.OvHidden(const ASite: TPasOvSite; AMid,
+  ASym: Integer): Boolean;
+var
+  LMemM: TPasSemaModel;
+  LOwner: Integer;
+begin
+  Result := False;
+  if ASite.Mid < 0 then
+    Exit;
+  LMemM := FModels[AMid];
+  // Nearly every routine is public, or this unit's own: no more is read.
+  case LMemM.Symbols[ASym].Visibility of
+    svPrivate:
+      if AMid = ASite.Mid then
+        Exit;
+    svProtected:
+      if (AMid = ASite.Mid) or ASite.UnitOnly or not XValid(ASite.Base) then
+        Exit;
+    svStrictPrivate:
+      if ASite.UnitOnly and (AMid = ASite.Mid) then
+        Exit;
+    svStrictProtected:
+      if ASite.UnitOnly or not XValid(ASite.Base) then
+        Exit;
+  else
+    Exit;
+  end;
+  if LMemM.Symbols[ASym].Scope = NIL_SCOPE then
+    Exit;
+  LOwner := LMemM.Scopes[LMemM.Symbols[ASym].Scope].StructSym;
+  if LOwner = NIL_SYM then
+    Exit;
+  case LMemM.Symbols[ASym].Visibility of
+    svPrivate:
+      Result := True;
+    svStrictPrivate:
+      Result := not ((AMid = ASite.Mid) and
+        StructEncloses(ASite.Mid, LOwner, ASite.Here));
+  else
+    Result := ProtectedHiddenAt(ASite.Mid, ASite.Here, ASite.Here <> NIL_SYM,
+      AMid, ASym, ASite.Base, ASite.ClassSide);
+  end;
+end;
+
 function TPasSemaProject.CallOverloadSet(AId, AHeadMid, AHeadSym,
   ACtx: Integer; ABare: Boolean): TArray<TPasOvCand>;
+var
+  LSite: TPasOvSite;
+begin
+  LSite := OvSiteOf(-1, NIL_SYM, XNil, False);
+  Result := CallOverloadSet(AId, AHeadMid, AHeadSym, ACtx, ABare, LSite);
+end;
+
+function TPasSemaProject.CallOverloadSet(AId, AHeadMid, AHeadSym,
+  ACtx: Integer; ABare: Boolean; const ASite: TPasOvSite): TArray<TPasOvCand>;
 var
   LSet: TArray<TPasOvCand>;
   LCount: Integer;
@@ -44553,6 +44711,21 @@ begin
       for LIdx := 1 to High(LHeads) do
         AddChain(LHeads[LIdx].UnitId, LHeads[LIdx].Sym, ACtx);
     end;
+  // The routines the site cannot see are no candidates (OvHidden).
+  if ASite.Mid >= 0 then
+  begin
+    LScope := 0;
+    for LIdx := 0 to LCount - 1 do
+      if not OvHidden(ASite, LSet[LIdx].UnitId, LSet[LIdx].Sym) then
+      begin
+        if LScope <> LIdx then
+          LSet[LScope] := LSet[LIdx];
+        Inc(LScope);
+      end;
+    // None seen: the set as declared - nothing was moved, it is whole.
+    if LScope > 0 then
+      LCount := LScope;
+  end;
   SetLength(LSet, LCount);
   Result := LSet;
 end;
@@ -47369,6 +47542,13 @@ var
   // The last SelectCallTarget's: its type-argument pass dropped a candidate
   // by its constraints, kept one, and found none that fits (16.4.1).
   LSelConsNoFit: Boolean;
+  // The last SelectCallTarget's: no routine of the set the site can see
+  // takes the arguments and one it cannot see does - that one is the answer,
+  // and dcc's E2625 (6.3.3, CheckHiddenFits).
+  LSelHidden: Boolean;
+  // Calls so answered (pass mode), four entries each like LNoFit's, the
+  // routine chosen in place of the head.
+  LHidFit: TArray<Integer>;
   // The visible token ConvVerdict's row stands at where it is not the
   // value's first (a `[...]`'s element: after the `]`); -1 for the node.
   LConvAtTok: Integer;
@@ -49040,6 +49220,12 @@ var
     LLevelNo, LBestLevel: Integer;
     LTypeQualified: Boolean;
     LTypeArgs: Integer;   // written type-argument count; -1 = no filter
+    // The call's place, read when the first routine that is not public is
+    // met (SiteHides); the first routine the site cannot see that takes the
+    // arguments, and whether one it can see was weighed at all.
+    LSite: TPasOvSite;
+    LSiteRead, LSeenVisible: Boolean;
+    LHid: TPasOvCand;
     // The type-argument pass's candidates its constraints dropped / kept.
     LConsDropped, LConsKept: Integer;
 
@@ -49077,6 +49263,43 @@ var
       Result := (LParent <> NIL_NODE) and
         (FModels[AMid].Tree.Nodes[LParent].Kind = nkRoutine) and
         (FModels[AMid].Tree.Nodes[LParent].Aux = 1);
+    end;
+
+    // Is the candidate one the call's place cannot see (OvHidden)? Asked
+    // of every candidate, so the place is read only for one that is not
+    // public and not this unit's own private or protected member.
+    function SiteHides(AMid, ACand: Integer): Boolean;
+    var
+      LCore, LQB, LQM, LQS: Integer;
+    begin
+      case FModels[AMid].Symbols[ACand].Visibility of
+        svStrictPrivate, svStrictProtected: ;
+        svPrivate, svProtected:
+          if AMid = AId then
+            Exit(False);
+      else
+        Exit(False);
+      end;
+      if not LSiteRead then
+      begin
+        LSiteRead := True;
+        LSite := OvSiteOf(AId, StructSymOfNode(LM, ACall), XNil, False);
+        LCore := ACalleeNode;
+        if (LM.Tree.Nodes[LCore].Kind in [nkTypeArgs, nkAmbiguous]) and
+           (LM.Tree.Nodes[LCore].FirstChild <> NIL_NODE) then
+          LCore := LM.Tree.Nodes[LCore].FirstChild;
+        if LM.Tree.Nodes[LCore].Kind = nkMember then
+        begin
+          LQB := LM.Tree.Nodes[LCore].FirstChild;
+          if LQB <> NIL_NODE then
+          begin
+            LSite.Base := GetX(LQB);
+            LSite.ClassSide := TargetSym(LQB, LQM, LQS) and
+              (FModels[LQM].Symbols[LQS].Kind in [skType, skBuiltinType]);
+          end;
+        end;
+      end;
+      Result := OvHidden(LSite, AMid, ACand);
     end;
 
     // AFrame: the instantiation frame the chain's parameters are read in -
@@ -49164,6 +49387,25 @@ var
             LSeen[LSeenCount - Length(LSeenFix)] := LRef;
           end;
           Inc(LSeenCount);
+          // A routine the call's place cannot see is no candidate (6.3.3):
+          // `C.Take(1)` passes another unit's private `Take(I: Integer);
+          // overload` for the ancestor's `Take(D: Double)`. The first such
+          // one that takes the arguments is kept for a call nothing seen
+          // takes.
+          if SiteHides(AMid, LCand) then
+          begin
+            if (LHid.Sym = NIL_SYM) and
+               not (LTypeQualified and not CallableOnType(AMid, LCand)) and
+               (ScoreCandidate(ACall, AMid, LCand, AFrame) >= 0) then
+            begin
+              LHid.UnitId := AMid;
+              LHid.Sym := LCand;
+              LHid.Ctx := AFrame;
+            end;
+            LCand := LCM.Symbols[LCand].NextOverload;
+            Continue;
+          end;
+          LSeenVisible := True;
           if LTypeArgs > 0 then
             Inc(LConsKept);
           if LTypeQualified and not CallableOnType(AMid, LCand) then
@@ -49308,6 +49550,10 @@ var
     AAmbiguous := False;
     LSelTieN := 0;
     LSelConsNoFit := False;
+    LSelHidden := False;
+    LSiteRead := False;
+    LSeenVisible := False;
+    LHid.Sym := NIL_SYM;
     LConsDropped := 0;
     LConsKept := 0;
     LTypeArgs := -1;
@@ -49384,6 +49630,16 @@ var
       if (ABestSym <> NIL_SYM) or (LTypeArgs < 0) then
         Break;
       LTypeArgs := -1;
+    end;
+    // Nothing the place can see takes the arguments and a routine it cannot
+    // see does: that one answers, as the head of a set wholly out of sight
+    // always did (E2361 / E2362 then); beside a seen one it is dcc's E2625.
+    if (ABestSym = NIL_SYM) and (LHid.Sym <> NIL_SYM) then
+    begin
+      ABestMid := LHid.UnitId;
+      ABestSym := LHid.Sym;
+      ABestCtx := LHid.Ctx;
+      LSelHidden := LSeenVisible;
     end;
     LConvMemoOn := False;
     Result := ABestSym <> NIL_SYM;
@@ -51602,6 +51858,9 @@ var
                   // arguments: CheckGenericNoFits judges dcc's E2250.
                   if LSelConsNoFit and (LProbe = nil) then
                     AppendNodes(LGenNoFit, [N, LBase, LMemMid, LMemSym]);
+                  if LSelHidden and (LProbe = nil) then
+                    AppendNodes(LHidFit, [N, LBase, LMemMid, LMemSym,
+                      LBestMid, LBestSym]);
                   if LSelected then
                   begin
                     // The winner's own frame: an inherited overload's is its
@@ -52926,6 +53185,45 @@ var
       EmitAt(LM, LCallee, 'E2250', Format(SE2250_NoOverload,
         [FModels[LHMid].Symbols[LHSym].Name]), 'candidates: ' +
         CandidateList(LNames));
+    end;
+  end;
+
+  { E2625 at a call only a routine its place cannot see takes, beside
+    routines of the set it can see (6.3.3, LHidFit): dcc's `Private member
+    'TB.Take' is inaccessible here` - said of a protected one alike -, in
+    ReliableOverloadCall's subset over the whole set. dcc adds the E2010 of
+    the set's first routine; that row is not written. dcc64 37.0,
+    2026-12-21. }
+  procedure CheckHiddenFits;
+  var
+    LIdx, LCall, LCallee, LHMid, LHSym, LWMid, LWSym, LOwner: Integer;
+    LNames: TArray<string>;
+    LWm: TPasSemaModel;
+  begin
+    if not FReportVisibility then
+      Exit;
+    LIdx := 0;
+    while LIdx + 5 <= High(LHidFit) do
+    begin
+      LCall := LHidFit[LIdx];
+      LCallee := LHidFit[LIdx + 1];
+      LHMid := LHidFit[LIdx + 2];
+      LHSym := LHidFit[LIdx + 3];
+      LWMid := LHidFit[LIdx + 4];
+      LWSym := LHidFit[LIdx + 5];
+      Inc(LIdx, 6);
+      if LM.HasDiagAt(LCall) or LM.HasDiagAt(LCallee) or
+         not ReliableOverloadCall(LCall, LHMid, LHSym, LNames) then
+        Continue;
+      LWm := FModels[LWMid];
+      if LWm.Symbols[LWSym].Scope = NIL_SCOPE then
+        Continue;
+      LOwner := LWm.Scopes[LWm.Symbols[LWSym].Scope].StructSym;
+      if LOwner = NIL_SYM then
+        Continue;
+      EmitAt(LM, LCallee, 'E2625', Format(SE2625_PrivateInaccessible,
+        [DccTypeName(XPlain(LWMid, LOwner), True) + '.' +
+         LWm.Symbols[LWSym].Name]));
     end;
   end;
 
@@ -76822,6 +77120,7 @@ begin
       begin
         CheckAssigns;
         CheckNoFits;
+        CheckHiddenFits;
         CheckGenericNoFits;
         CheckTies;
       end;
@@ -83171,12 +83470,14 @@ function TPasSemaProject.ParamlessOverloadX(AId, AHere: Integer;
 var
   LCur: TSemaXType;
   LScope, LIdx, LCand, LDepth, LHm, LHs: Integer;
-  LDeclares, LGoesOn: Boolean;
+  LDeclares, LGoesOn, LFound, LHidden, LSeenAny, LUnseenAny: Boolean;
+  LLevel, LUnseen: TPasOvCand;
 begin
   Result := False;
   AMid := -1;
   ASym := NIL_SYM;
   ACtx := NIL_INST;
+  LUnseen.Sym := NIL_SYM;
   // The walk is the overload set's (6.3.3): a level declaring the name
   // without `overload` joins and ends it, an `override` lets it go on
   // (ChainSaysOverload's reading). It used to climb every ancestor: with
@@ -83187,7 +83488,13 @@ begin
   // plain `Create(AOwner)` hides. A level the site cannot see hides nothing
   // (AId, AHere: the unit and the type the name is written in): a grid
   // class's private `Update(ACol, ARow)` leaves `Grid.Update;` in another
-  // unit the ancestor's.
+  // unit the ancestor's. That is the LOOKUP's rule (3.3.2) - it holds until
+  // the name is found (LFound). From there every level counts, seen or not:
+  // over `TA.Par: TRD; overload`, another unit's `TP = class(TA)` with a
+  // private plain `Par(I: Integer)` and `TPC = class(TP) Par(S: string);
+  // overload`, `PC.Par` is E2250 - TP's level ends the walk -, and with
+  // TP's marked `overload` it is TA's. A routine the site cannot see is
+  // never the one meant while a seen one is (dcc64 37.0, 2026-12-21).
   // Two passes over the whole walk: a routine with no parameters first, then
   // one whose parameters all have defaults - it is called by its name too
   // (6.6.1; audit E3-29: `Get(A, B)` declared before `Get(A: Integer = 1)`
@@ -83198,6 +83505,7 @@ begin
   for var LPass := 0 to 1 do
   begin
     LCur := AX;
+    LFound := False;
     for LDepth := 1 to 32 do
     begin
       if not XValid(LCur) then
@@ -83212,6 +83520,7 @@ begin
       if HelperMemberHit(AId, LCur, SemaKey(ANameLower), LHm, LHs, -1) and
          (FModels[LHm].Symbols[LHs].Kind = skRoutine) then
       begin
+        LFound := True;
         LGoesOn := False;
         LCand := LHs;
         while (LCand <> NIL_SYM) and
@@ -83236,40 +83545,73 @@ begin
           Break;
       end;
       LScope := FModels[LCur.UnitId].Symbols[LCur.Sym].MemberScope;
-      LDeclares := False;
+      // The level's routines of the name: the first one seen that is
+      // callable so (LLevel), whether any is seen, and what they say.
+      LSeenAny := False;
+      LUnseenAny := False;
       LGoesOn := False;
+      LLevel.Sym := NIL_SYM;
       if (LScope <> NIL_SCOPE) and
          (FModels[LCur.UnitId].Scopes[LScope].Symbols.Count > 0) then
         for LIdx := 0 to FModels[LCur.UnitId].Scopes[LScope].Symbols.Count - 1 do
         begin
           LCand := FModels[LCur.UnitId].Scopes[LScope].Symbols[LIdx];
-          if (FModels[LCur.UnitId].Symbols[LCand].Kind = skRoutine) and
-             (FModels[LCur.UnitId].Symbols[LCand].NameLower = ANameLower) and
-             not IsClassCtorDtorSym(LCur.UnitId, LCand) and
-             not MemberHiddenAt(AId, AHere, LCur.UnitId, LCand, XNil) then
-          begin
-            LDeclares := True;
-            if FModels[LCur.UnitId].Symbols[LCand].Flags *
-               [sfOverloadDirective, sfOverrideDirective] <> [] then
-              LGoesOn := True;
-          end;
-          if (FModels[LCur.UnitId].Symbols[LCand].Kind = skRoutine) and
-             (FModels[LCur.UnitId].Symbols[LCand].NameLower = ANameLower) and
-             (((LPass = 0) and RoutineTakesNoParams(LCur.UnitId, LCand)) or
+          if (FModels[LCur.UnitId].Symbols[LCand].Kind <> skRoutine) or
+             (FModels[LCur.UnitId].Symbols[LCand].NameLower <> ANameLower) or
+             IsClassCtorDtorSym(LCur.UnitId, LCand) then
+            Continue;
+          LHidden := MemberHiddenAt(AId, AHere, LCur.UnitId, LCand, XNil);
+          if LHidden then
+            LUnseenAny := True
+          else
+            LSeenAny := True;
+          if FModels[LCur.UnitId].Symbols[LCand].Flags *
+             [sfOverloadDirective, sfOverrideDirective] <> [] then
+            LGoesOn := True;
+          if (((LPass = 0) and RoutineTakesNoParams(LCur.UnitId, LCand)) or
               ((LPass = 1) and not RoutineRequiresArgs(LCur.UnitId, LCand))) and
-             not IsGenericRoutine(LCur.UnitId, LCand) and
-             not IsClassCtorDtorSym(LCur.UnitId, LCand) then
-          begin
-            AMid := LCur.UnitId;
-            ASym := LCand;
-            ACtx := LCur.Inst;
-            Exit(True);
-          end;
+             not IsGenericRoutine(LCur.UnitId, LCand) then
+            if not LHidden then
+            begin
+              if LLevel.Sym = NIL_SYM then
+              begin
+                LLevel.UnitId := LCur.UnitId;
+                LLevel.Sym := LCand;
+                LLevel.Ctx := LCur.Inst;
+              end;
+            end
+            else if LUnseen.Sym = NIL_SYM then
+            begin
+              LUnseen.UnitId := LCur.UnitId;
+              LUnseen.Sym := LCand;
+              LUnseen.Ctx := LCur.Inst;
+            end;
         end;
+      if LLevel.Sym <> NIL_SYM then
+      begin
+        AMid := LLevel.UnitId;
+        ASym := LLevel.Sym;
+        ACtx := LLevel.Ctx;
+        Exit(True);
+      end;
+      // A level wholly out of sight is passed over while the name is not
+      // found yet; past that it counts like any other.
+      LDeclares := LSeenAny or (LFound and LUnseenAny);
+      if LDeclares then
+        LFound := True;
       if LDeclares and not LGoesOn then
         Break;
       LCur := AncestorOfX(LCur);
     end;
+  end;
+  // Nothing the site can see is callable so: the one it cannot see, as
+  // before - the access is refused where it is judged (E2361 / E2362).
+  if LUnseen.Sym <> NIL_SYM then
+  begin
+    AMid := LUnseen.UnitId;
+    ASym := LUnseen.Sym;
+    ACtx := LUnseen.Ctx;
+    Result := True;
   end;
 end;
 

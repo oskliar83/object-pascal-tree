@@ -247,6 +247,7 @@ const
   // which is how dcc spells it.
   SE2361_CannotAccessPrivate = 'E2361 Cannot access private symbol %s';
   SE2362_CannotAccessProtected = 'E2362 Cannot access protected symbol %s';
+  SE2625_PrivateInaccessible = 'E2625 Private member ''%s'' is inaccessible here';
   SE2032_ForCounterNotOrdinal =
     'E2032 For loop control variable must have ordinal type';
   SE1019_ForCounterNotLocal =

@@ -1210,7 +1210,9 @@ type
         `overload`, its ancestors' - a joined level without the word is the
         last - with the class or record helpers in front of each level: the
         helper for the type itself as AFromMid sees it, an ancestor's as it
-        stood where the type below it is declared (15.3.3). An override is
+        stood where the type below it is declared (15.3.3). A method
+        AFromMid cannot see - private in another unit - is not counted
+        while it sees another of the set (6.3.3). An override is
         counted once with what it overrides - by the parameter types as
         written, so an override that spells a type another way counts
         twice.
@@ -5484,8 +5486,10 @@ begin
           LHeadMid := LHm;
           LHead := LHs;
         end;
+        // A method the unit of the call cannot see - private in another
+        // unit - is no candidate there (6.3.3).
         LSet := FProj.CallOverloadSet(AFromMid, LHeadMid, LHead, NIL_INST,
-          False);
+          False, FProj.OvUnitSite(AFromMid));
       end;
     end
     else if LM.Scopes[LScope].Kind in [sckUnit, sckImplementation] then
