@@ -1035,6 +1035,12 @@ const
     // a helper's set without `overload` is the whole set
     '  TA4 = class function Take(D: Double): TRA; overload; end;'#10 +
     '  TA4H = class helper for TA4 function Take(const K: TKey): TRH; end;'#10 +
+    // a private overload is no candidate in another unit; its level joins
+    '  TA5 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TB5 = class(TA5) private function Take(A: Integer): TRB; overload; end;'#10 +
+    '  TC5 = class(TB5) function Take(const S: string): TRC; overload; end;'#10 +
+    // a level the edited unit declares a helper for
+    '  TA6 = class function Take(D: Double): TRA; overload; end;'#10 +
     'function UF(D: Double): TRA; overload;'#10 +
     'function UP(D: Double): TRA;'#10 +
     'function UQ(D: Double): TRA; overload;'#10 +
@@ -1053,6 +1059,10 @@ const
     'function TB3.Take(D: Double): TRA; begin end;'#10 +
     'function TA4.Take(D: Double): TRA; begin end;'#10 +
     'function TA4H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function TA5.Take(D: Double): TRA; begin end;'#10 +
+    'function TB5.Take(A: Integer): TRB; begin end;'#10 +
+    'function TC5.Take(const S: string): TRC; begin end;'#10 +
+    'function TA6.Take(D: Double): TRA; begin end;'#10 +
     'function UF(D: Double): TRA; begin end;'#10 +
     'function UP(D: Double): TRA; begin end;'#10 +
     'function UQ(D: Double): TRA; begin end;'#10 +
@@ -1076,19 +1086,38 @@ const
     '  TD1 = class(TB1) function Take(C: Char): TRC; overload; end;'#10 +
     // the edited unit's helper for a used unit's class
     '  TA1H = class helper for TA1 function Take(C: Char): TRC; overload; end;'#10 +
+    // the edited unit's helper for an ancestor of its own class: a class of
+    // the unit itself, and a used unit's
+    '  TE0 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TE0H = class helper for TE0 function Take(const K: TKey): TRH; end;'#10 +
+    '  TE1 = class(TE0) function Take(const S: string): TRB; overload; end;'#10 +
+    '  TA6H = class helper for TA6 function Take(const K: TKey): TRH; end;'#10 +
+    '  TF1 = class(TA6) function Take(C: Char): TRC; overload; end;'#10 +
+    // ...and one written below the class joins no set
+    '  TG0 = class function Take(D: Double): TRA; overload; end;'#10 +
+    '  TG2 = class(TG0) function Take(C: Char): TRC; overload; end;'#10 +
+    '  TG0H = class helper for TG0 function Take(const K: TKey): TRH; end;'#10 +
     'function UF(const K: TKey): TRC; overload;'#10 +
     'function UP(const S: string): TRB; overload;'#10 +
     'function UQ(const K: TKey): TRC; overload;'#10 +
     'implementation'#10 +
     'function TD1.Take(C: Char): TRC; begin end;'#10 +
     'function TA1H.Take(C: Char): TRC; begin end;'#10 +
+    'function TE0.Take(D: Double): TRA; begin end;'#10 +
+    'function TE0H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function TE1.Take(const S: string): TRB; begin end;'#10 +
+    'function TA6H.Take(const K: TKey): TRH; begin end;'#10 +
+    'function TF1.Take(C: Char): TRC; begin end;'#10 +
+    'function TG0.Take(D: Double): TRA; begin end;'#10 +
+    'function TG2.Take(C: Char): TRC; begin end;'#10 +
+    'function TG0H.Take(const K: TKey): TRH; begin end;'#10 +
     'function UF(const K: TKey): TRC; begin end;'#10 +
     'function UP(const S: string): TRB; begin end;'#10 +
     'function UQ(const K: TKey): TRC; begin end;'#10 +
     'procedure P;'#10 +
     'var'#10 +
     '  C0: TC0; B1: TB1; B2: TB2; B3: TB3; A4: TA4; D1: TD1; KV: TKey;'#10 +
-    '  A1: TA1;'#10 +
+    '  A1: TA1; C5: TC5; E1: TE1; F1: TF1; G2: TG2;'#10 +
     'begin'#10 +
     '//OS'#10 +
     'end;'#10 +
@@ -6018,6 +6047,18 @@ begin
   OsCall('UP(|', 1, '(const S: string)');
   OsCall('UQ(|', 1, '(const K: TKey)');
   OsCall('ovb.UF(|', 1, '(D: Double)');
+  // A private overload of another unit is no candidate (dcc64 37.0,
+  // 2026-12-21: `C5.Take(1)` calls TA5's Double overload).
+  OsCall('C5.Take(1|', 2, '(D: Double)');
+  OsCase('C5.Take(1).|', 'FA');
+  // A helper the edited unit declares for an ancestor of its own class - a
+  // class of the unit or a used unit's - is that level's when it stands
+  // above the class (15.3.3); one written below it joins no set.
+  OsCall('E1.Take(KV|', 3, '(const K: TKey)');
+  OsCase('E1.Take(KV).|', 'FH');
+  OsCall('F1.Take(KV|', 3, '(const K: TKey)');
+  OsCase('F1.Take(KV).|', 'FH');
+  OsCall('G2.Take(1.5|', 2, '(D: Double)');
   GComp.Free;
   GComp := nil;
   GProj.Free;
