@@ -2215,3 +2215,1465 @@ class constructor TB.Create; begin inherited; end;
 class destructor TB.Destroy; begin inherited; end;
 begin
 end.
+### c1212_bare_inherited_helper_head -H- rtl
+@@ c1212_bare_inherited_helper_head.dpr
+program c1212_bare_inherited_helper_head;
+type
+  TR = record end;
+  TA = class
+    procedure F(X: Integer);
+    procedure G(X: Integer); overload;
+    procedure K(X: Integer);
+    procedure L(X: Integer);
+    procedure N(X: Integer); overload;
+  end;
+  TH = class helper for TA
+    procedure F(S: string);
+    procedure G(S: string); overload;
+    procedure K(S: string); overload;
+    procedure L(X: Integer);
+    procedure N(S: string);
+  end;
+  TC = class(TA)
+    procedure F(X: Integer);
+    procedure G(D: Double);
+    procedure K(X: Integer);
+    procedure K2(X: Integer);
+    procedure L(X: Integer);
+    procedure N(X: Integer);
+    procedure G2(X: Integer);
+  end;
+  TD = class(TA)
+    procedure K(D: Double);
+  end;
+procedure TA.F(X: Integer); begin end;
+procedure TA.G(X: Integer); begin end;
+procedure TA.K(X: Integer); begin end;
+procedure TA.L(X: Integer); begin end;
+procedure TA.N(X: Integer); begin end;
+procedure TH.F(S: string); begin end;
+procedure TH.G(S: string); begin end;
+procedure TH.K(S: string); begin end;
+procedure TH.L(X: Integer); begin end;
+procedure TH.N(S: string); begin end;
+procedure TC.F(X: Integer);
+begin
+  inherited;
+end;
+procedure TC.G(D: Double);
+begin
+  inherited;
+end;
+procedure TC.K(X: Integer);
+begin
+  inherited;
+end;
+procedure TC.K2(X: Integer);
+begin
+end;
+procedure TC.L(X: Integer);
+begin
+  inherited;
+end;
+procedure TC.N(X: Integer);
+begin
+  inherited;
+end;
+procedure TC.G2(X: Integer);
+begin
+end;
+procedure TD.K(D: Double);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_helper_head.dpr(42) E2008 Incompatible types
+== c1212_bare_inherited_helper_head.dpr(46) E2008 Incompatible types
+== c1212_bare_inherited_helper_head.dpr(61) E2008 Incompatible types
+== c1212_bare_inherited_helper_head.dpr(68) E2008 Incompatible types
+### c1212_bare_inherited_helper_head_code -H- rtl
+@@ c1212_bare_inherited_helper_head_code.dpr
+program c1212_bare_inherited_helper_head_code;
+type
+  TA = class
+    procedure G(X: Integer); overload;
+    procedure G(S: string); overload;
+    procedure K(X: Integer); overload;
+    procedure M(X: Integer); overload;
+    procedure P(X: Integer); overload;
+    procedure Q(X: Integer); overload;
+    procedure Q(S: string); overload;
+  end;
+  TH = class helper for TA
+    procedure K(S: string); overload;
+    procedure M(S: string); overload;
+    procedure P(B: Boolean); overload;
+    procedure P(S: string); overload;
+  end;
+  TC = class(TA)
+    procedure G(D: Double);
+    procedure K(D: Double);
+    procedure M(D: Double); overload;
+    procedure P(D: Double);
+    procedure Q(D: Double); overload;
+  end;
+procedure TA.G(X: Integer); begin end;
+procedure TA.G(S: string); begin end;
+procedure TA.K(X: Integer); begin end;
+procedure TA.M(X: Integer); begin end;
+procedure TA.P(X: Integer); begin end;
+procedure TA.Q(X: Integer); begin end;
+procedure TA.Q(S: string); begin end;
+procedure TH.K(S: string); begin end;
+procedure TH.M(S: string); begin end;
+procedure TH.P(B: Boolean); begin end;
+procedure TH.P(S: string); begin end;
+procedure TC.G(D: Double);
+begin
+  inherited;
+end;
+procedure TC.K(D: Double);
+begin
+  inherited;
+end;
+procedure TC.M(D: Double);
+begin
+  inherited;
+end;
+procedure TC.P(D: Double);
+begin
+  inherited;
+end;
+procedure TC.Q(D: Double);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_helper_head_code.dpr(38) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c1212_bare_inherited_helper_head_code.dpr(42) E2008 Incompatible types
+== c1212_bare_inherited_helper_head_code.dpr(46) E2008 Incompatible types
+== c1212_bare_inherited_helper_head_code.dpr(50) E2008 Incompatible types
+== c1212_bare_inherited_helper_head_code.dpr(54) E2250 There is no overloaded version of 'Q' that can be called with these arguments
+### c1212_bare_inherited_helper_levels -H- rtl
+@@ c1212_bare_inherited_helper_levels.dpr
+program c1212_bare_inherited_helper_levels;
+type
+  T0 = class
+    procedure G(B: Boolean); overload;
+    procedure K(B: Boolean); overload;
+    procedure M(B: Boolean); overload;
+    procedure P(B: Boolean); overload;
+    procedure R(B: Boolean);
+  end;
+  TH0 = class helper for T0
+    procedure K(S: string); overload;
+    procedure P(S: string); overload;
+    procedure R(S: string); overload;
+  end;
+  TA = class(T0)
+    procedure G(X: Integer); overload;
+    procedure K(X: Integer); overload;
+    procedure N(X: Integer); overload;
+    procedure R(X: Integer); overload;
+  end;
+  TH = class helper for TA
+    procedure P(X: Integer); overload;
+  end;
+  TC = class(TA)
+    procedure G(D: Double);
+    procedure K(D: Double);
+    procedure M(D: Double);
+    procedure N(D: Double);
+    procedure P(D: Double);
+    procedure R(D: Double);
+  end;
+procedure T0.G(B: Boolean); begin end;
+procedure T0.K(B: Boolean); begin end;
+procedure T0.M(B: Boolean); begin end;
+procedure T0.P(B: Boolean); begin end;
+procedure T0.R(B: Boolean); begin end;
+procedure TH0.K(S: string); begin end;
+procedure TH0.P(S: string); begin end;
+procedure TH0.R(S: string); begin end;
+procedure TA.G(X: Integer); begin end;
+procedure TA.K(X: Integer); begin end;
+procedure TA.N(X: Integer); begin end;
+procedure TA.R(X: Integer); begin end;
+procedure TH.P(X: Integer); begin end;
+procedure TC.G(D: Double);
+begin
+  inherited;
+end;
+procedure TC.K(D: Double);
+begin
+  inherited;
+end;
+procedure TC.M(D: Double);
+begin
+  inherited;
+end;
+procedure TC.N(D: Double);
+begin
+  inherited;
+end;
+procedure TC.P(D: Double);
+begin
+  inherited;
+end;
+procedure TC.R(D: Double);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_helper_levels.dpr(47) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c1212_bare_inherited_helper_levels.dpr(51) E2250 There is no overloaded version of 'K' that can be called with these arguments
+== c1212_bare_inherited_helper_levels.dpr(55) E2250 There is no overloaded version of 'M' that can be called with these arguments
+== c1212_bare_inherited_helper_levels.dpr(59) E2250 There is no overloaded version of 'N' that can be called with these arguments
+== c1212_bare_inherited_helper_levels.dpr(63) E2008 Incompatible types
+== c1212_bare_inherited_helper_levels.dpr(67) E2250 There is no overloaded version of 'R' that can be called with these arguments
+### c1212_bare_inherited_generic_frame -H- rtl
+@@ c1212_bare_inherited_generic_frame.dpr
+program c1212_bare_inherited_generic_frame;
+type
+  TG<T> = class
+    procedure F(X: T);
+    procedure G(X: T); overload;
+    procedure G(S: string); overload;
+    function R(X: Integer): T;
+    procedure A(const X: TArray<T>);
+    procedure V(var X: T);
+    procedure W(X: T); virtual; abstract;
+    function Z: T; virtual; abstract;
+  end;
+  TP<K, V> = class(TG<V>)
+    procedure Q(A: K; B: V);
+  end;
+  TC = class(TG<Integer>)
+    procedure F(X: Integer);
+    procedure G(X: Integer);
+    function R(X: Integer): Integer;
+    procedure A(const X: TArray<Integer>);
+    procedure V(var X: Integer);
+  end;
+  TD = class(TG<string>)
+    procedure F(X: Integer);
+    procedure G(X: Integer);
+    function R(X: Integer): Integer;
+    procedure A(const X: TArray<Integer>);
+    procedure V(var X: Integer);
+  end;
+  TE = class(TP<string, Integer>)
+    procedure Q(A: string; B: Integer);
+    procedure F(X: Integer);
+    procedure G(D: Double);
+  end;
+  TF = class(TP<Integer, string>)
+    procedure Q(A: string; B: Integer);
+    procedure F(X: Integer);
+  end;
+  TM<U> = class(TG<U>)
+    procedure F(X: U);
+    procedure G(X: Integer);
+  end;
+  TN<U> = class(TG<Integer>)
+    procedure F(X: U);
+    procedure G(X: Integer);
+  end;
+procedure TG<T>.F(X: T); begin end;
+procedure TG<T>.G(X: T); begin end;
+procedure TG<T>.G(S: string); begin end;
+function TG<T>.R(X: Integer): T; begin Result := Default(T); end;
+procedure TG<T>.A(const X: TArray<T>); begin end;
+procedure TG<T>.V(var X: T); begin end;
+procedure TP<K, V>.Q(A: K; B: V); begin end;
+procedure TC.F(X: Integer);
+begin
+  inherited;
+end;
+procedure TC.G(X: Integer);
+begin
+  inherited;
+end;
+function TC.R(X: Integer): Integer;
+begin
+  Result := inherited;
+end;
+procedure TC.A(const X: TArray<Integer>);
+begin
+  inherited;
+end;
+procedure TC.V(var X: Integer);
+begin
+  inherited;
+end;
+procedure TD.F(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.G(X: Integer);
+begin
+  inherited;
+end;
+function TD.R(X: Integer): Integer;
+begin
+  Result := inherited;
+end;
+procedure TD.A(const X: TArray<Integer>);
+begin
+  inherited;
+end;
+procedure TD.V(var X: Integer);
+begin
+  inherited;
+end;
+procedure TE.Q(A: string; B: Integer);
+begin
+  inherited;
+end;
+procedure TE.F(X: Integer);
+begin
+  inherited;
+end;
+procedure TE.G(D: Double);
+begin
+  inherited;
+end;
+procedure TF.Q(A: string; B: Integer);
+begin
+  inherited;
+end;
+procedure TF.F(X: Integer);
+begin
+  inherited;
+end;
+procedure TM<U>.F(X: U);
+begin
+  inherited;
+end;
+procedure TM<U>.G(X: Integer);
+begin
+  inherited;
+end;
+procedure TN<U>.F(X: U);
+begin
+  inherited;
+end;
+procedure TN<U>.G(X: Integer);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_generic_frame.dpr(76) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(80) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c1212_bare_inherited_generic_frame.dpr(84) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(88) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(92) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(104) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c1212_bare_inherited_generic_frame.dpr(108) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(112) E2008 Incompatible types
+== c1212_bare_inherited_generic_frame.dpr(120) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c1212_bare_inherited_generic_frame.dpr(124) E2008 Incompatible types
+### c1212_bare_inherited_abstract_value -H- rtl
+@@ c1212_bare_inherited_abstract_value.dpr
+program c1212_bare_inherited_abstract_value;
+type
+  TR = record X: Integer; end;
+  TA = class
+    function F(X: Integer): Integer; virtual; abstract;
+    function G: TR; virtual; abstract;
+    procedure P; virtual; abstract;
+    function S: string; virtual; abstract;
+    function O: TObject; virtual; abstract;
+    class function C: Integer; virtual; abstract;
+  end;
+  TB = class(TA)
+    function F(X: Integer): Integer; override;
+    function G: TR; override;
+    procedure P; override;
+    function S: string; override;
+    function O: TObject; override;
+    class function C: Integer; override;
+  end;
+procedure Take(X: Integer); begin end;
+function TB.F(X: Integer): Integer;
+var V: Variant; D: Double; I: Integer;
+begin
+  inherited;
+  Result := inherited;
+  Result := inherited + 1;
+  I := inherited;
+  D := inherited;
+  V := inherited;
+  ;
+  if inherited = 1 then;
+  ;
+end;
+function TB.G: TR;
+var I: Integer;
+begin
+  Result := inherited;
+  ;
+end;
+procedure TB.P;
+begin
+  inherited;
+end;
+function TB.S: string;
+begin
+  Result := inherited;
+end;
+function TB.O: TObject;
+var P: Pointer;
+begin
+  Result := inherited;
+  P := inherited;
+  ;
+end;
+class function TB.C: Integer;
+begin
+  Result := inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_abstract_value.dpr(25) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(26) E2008 Incompatible types
+== c1212_bare_inherited_abstract_value.dpr(27) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(28) E2010 Incompatible types: 'Double' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(29) E2010 Incompatible types: 'Variant' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(31) E2008 Incompatible types
+== c1212_bare_inherited_abstract_value.dpr(37) E2010 Incompatible types: 'TR' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(46) E2010 Incompatible types: 'string' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(51) E2010 Incompatible types: 'TObject' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(52) E2010 Incompatible types: 'Pointer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_abstract_value.dpr(57) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+### c1212_bare_inherited_message -H- rtl
+@@ c1212_bare_inherited_message.dpr
+program c1212_bare_inherited_message;
+type
+  TMsg = record Msg: Cardinal; end;
+  TBase = class
+    procedure St(X: Integer);
+    procedure Ov(X: Integer); overload;
+    procedure Ov(S: string); overload;
+    procedure Same(X: Integer);
+    procedure WM1(var M: TMsg); message 1;
+    procedure WM2(var M: TMsg; X: Integer);
+    procedure H3(X: Integer); 
+    procedure WM4(var M: TMsg); message 4;
+    function WM5(var M: TMsg): Integer;
+    procedure Nm6(var M: TMsg); message 6;
+  end;
+  TMid = class(TBase)
+    procedure WM3(var M: TMsg); message 3;
+  end;
+  TH = class helper for TMid
+    procedure St(S: string);
+    procedure Ov(D: Double);
+    procedure Same(X: Integer);
+    procedure Nope(X: Integer);
+    function Fn: Integer;
+  end;
+  TD = class(TMid)
+    procedure WM1(var M: TMsg); message 1;
+    procedure WM2(var M: TMsg); message 2;
+    procedure H3(var M: TMsg); message 3;
+    procedure WM4(var M: Integer); message 4;
+    procedure WM5(var M: TMsg); message 5;
+    procedure Nm6(var M: TMsg; X: Integer);
+    procedure Nm7(var M: TMsg); message 6;
+    function Val8(var M: TMsg): Integer; 
+  end;
+procedure TBase.St(X: Integer); begin end;
+procedure TBase.Ov(X: Integer); begin end;
+procedure TBase.Ov(S: string); begin end;
+procedure TBase.Same(X: Integer); begin end;
+procedure TBase.WM1(var M: TMsg); begin end;
+procedure TBase.WM2(var M: TMsg; X: Integer); begin end;
+procedure TBase.H3(X: Integer); begin end;
+procedure TBase.WM4(var M: TMsg); begin end;
+function TBase.WM5(var M: TMsg): Integer; begin Result := 0; end;
+procedure TBase.Nm6(var M: TMsg); begin end;
+procedure TMid.WM3(var M: TMsg); begin end;
+procedure TH.St(S: string);
+begin
+  inherited;
+end;
+procedure TH.Ov(D: Double);
+begin
+  inherited;
+end;
+procedure TH.Same(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.Nope(X: Integer);
+begin
+  inherited;
+end;
+function TH.Fn: Integer;
+begin
+  Result := inherited;
+end;
+procedure TD.WM1(var M: TMsg);
+begin
+  inherited;
+end;
+procedure TD.WM2(var M: TMsg);
+begin
+  inherited;
+end;
+procedure TD.H3(var M: TMsg);
+begin
+  inherited;
+end;
+procedure TD.WM4(var M: Integer);
+begin
+  inherited;
+end;
+procedure TD.WM5(var M: TMsg);
+begin
+  inherited;
+end;
+procedure TD.Nm6(var M: TMsg; X: Integer);
+begin
+  inherited;
+end;
+procedure TD.Nm7(var M: TMsg);
+begin
+  inherited;
+end;
+function TD.Val8(var M: TMsg): Integer;
+begin
+  Result := inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_message.dpr(49) E2008 Incompatible types
+== c1212_bare_inherited_message.dpr(53) E2250 There is no overloaded version of 'Ov' that can be called with these arguments
+== c1212_bare_inherited_message.dpr(65) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_message.dpr(89) E2008 Incompatible types
+== c1212_bare_inherited_message.dpr(97) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+### c1212_bare_inherited_in_helper -H- rtl
+@@ c1212_bare_inherited_in_helper.dpr
+program c1212_bare_inherited_in_helper;
+type
+  TBase = class
+    procedure A(X: Integer);
+    procedure C(S: string);
+    class procedure K(X: Integer);
+    procedure V(X: Integer); virtual; abstract;
+    function W: Integer; virtual; abstract;
+  end;
+  THB = class helper for TBase
+    procedure B(S: string);
+    procedure E(X: Integer);
+  end;
+  TMid = class(TBase)
+    procedure A(S: string);
+    procedure B(X: Integer);
+    procedure C(S: string);
+    procedure D(X: Integer);
+  end;
+  TH0 = class helper for TMid
+    procedure F(X: Integer);
+  end;
+  TH = class helper(TH0) for TMid
+    procedure A(X: Integer);
+    procedure B(X: Integer);
+    procedure C(X: Integer);
+    procedure D(S: string);
+    procedure E(S: string);
+    procedure F(S: string);
+    class procedure K(S: string);
+    procedure V(X: Integer);
+    function W: Integer;
+    function N: Integer;
+    function NV: Integer;
+  end;
+  TRec = record
+    function Z: Integer;
+  end;
+  TRH = record helper for TRec
+    function Z: Integer;
+    function Y: Integer;
+  end;
+procedure TBase.A(X: Integer); begin end;
+procedure TBase.C(S: string); begin end;
+class procedure TBase.K(X: Integer); begin end;
+procedure THB.B(S: string); begin end;
+procedure THB.E(X: Integer); begin end;
+procedure TMid.A(S: string); begin end;
+procedure TMid.B(X: Integer); begin end;
+procedure TMid.C(S: string); begin end;
+procedure TMid.D(X: Integer); begin end;
+procedure TH0.F(X: Integer); begin end;
+function TRec.Z: Integer; begin Result := 0; end;
+procedure TH.A(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.B(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.C(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.D(S: string);
+begin
+  inherited;
+end;
+procedure TH.E(S: string);
+begin
+  inherited;
+end;
+procedure TH.F(S: string);
+begin
+  inherited;
+end;
+class procedure TH.K(S: string);
+begin
+  inherited;
+end;
+procedure TH.V(X: Integer);
+begin
+  inherited;
+end;
+function TH.W: Integer;
+begin
+  Result := inherited;
+end;
+function TH.N: Integer;
+begin
+  Result := inherited + 1;
+end;
+function TH.NV: Integer;
+var V: Variant;
+begin
+  V := inherited;
+end;
+function TRH.Z: Integer;
+begin
+  ;
+end;
+function TRH.Y: Integer;
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_in_helper.dpr(60) E2008 Incompatible types
+== c1212_bare_inherited_in_helper.dpr(64) E2008 Incompatible types
+== c1212_bare_inherited_in_helper.dpr(72) E2008 Incompatible types
+== c1212_bare_inherited_in_helper.dpr(80) E2008 Incompatible types
+== c1212_bare_inherited_in_helper.dpr(88) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_in_helper.dpr(92) E2008 Incompatible types
+== c1212_bare_inherited_in_helper.dpr(97) E2010 Incompatible types: 'Variant' and 'procedure, untyped pointer or untyped parameter'
+### c1212_bare_inherited_in_helper_runs -H- rtl
+@@ c1212_bare_inherited_in_helper_runs.dpr
+program c1212_bare_inherited_in_helper_runs;
+{$APPTYPE CONSOLE}
+type
+  TBase = class
+    procedure A(X: Integer);
+    procedure G(X: Integer);
+  end;
+  THB = class helper for TBase
+    procedure A(X: Integer);
+    procedure E(X: Integer);
+    procedure G(S: string); overload;
+  end;
+  TMid = class(TBase)
+  end;
+  TH = class helper for TMid
+    procedure A(X: Integer);
+    procedure E(X: Integer);
+    procedure G(X: Integer);
+  end;
+  TD = class(TMid)
+    procedure A(X: Integer);
+    procedure E(X: Integer);
+  end;
+procedure TBase.A(X: Integer); begin Writeln('TBase.A'); end;
+procedure TBase.G(X: Integer); begin Writeln('TBase.G'); end;
+procedure THB.A(X: Integer); begin Writeln('THB.A'); end;
+procedure THB.E(X: Integer); begin Writeln('THB.E'); end;
+procedure THB.G(S: string); begin Writeln('THB.G'); end;
+procedure TH.A(X: Integer);
+begin
+  Writeln('TH.A');
+  inherited;
+end;
+procedure TH.E(X: Integer);
+begin
+  Writeln('TH.E');
+  inherited;
+end;
+procedure TH.G(X: Integer);
+begin
+  Writeln('TH.G');
+  ;
+end;
+procedure TD.A(X: Integer);
+begin
+  Writeln('TD.A');
+  inherited;
+end;
+procedure TD.E(X: Integer);
+begin
+  Writeln('TD.E');
+  inherited;
+end;
+var M: TMid; D: TD;
+begin
+  M := TMid.Create;
+  M.A(1);
+  M.E(1);
+  M.G(1);
+  D := TD.Create;
+  D.A(1);
+  D.E(1);
+end.
+### c1212_bare_inherited_in_helper_set -H- rtl
+@@ c1212_bare_inherited_in_helper_set.dpr
+program c1212_bare_inherited_in_helper_set;
+type
+  TBase = class
+    procedure G(X: Integer);
+    procedure P(X: Integer); overload;
+    procedure Q(X: Integer); overload;
+    procedure Q(B: Boolean); overload;
+    procedure R(X: Integer); overload;
+  end;
+  THB = class helper for TBase
+    procedure G(S: string); overload;
+    procedure P(S: string); overload;
+    procedure Q(S: string); overload;
+  end;
+  TMid = class(TBase)
+  end;
+  TH = class helper for TMid
+    procedure G(X: Integer);
+    procedure P(X: Integer);
+    procedure Q(X: Integer);
+    procedure R(X: Integer);
+    procedure R2(S: string);
+  end;
+  TD = class(TBase)
+    procedure G(X: Integer);
+    procedure P(X: Integer);
+    procedure Q(X: Integer);
+  end;
+  TH2 = class helper for TMid
+    procedure R(S: string);
+    procedure Q(D: Double);
+    procedure P(D: Double);
+  end;
+procedure TBase.G(X: Integer); begin end;
+procedure TBase.P(X: Integer); begin end;
+procedure TBase.Q(X: Integer); begin end;
+procedure TBase.Q(B: Boolean); begin end;
+procedure TBase.R(X: Integer); begin end;
+procedure THB.G(S: string); begin end;
+procedure THB.P(S: string); begin end;
+procedure THB.Q(S: string); begin end;
+procedure TH.G(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.P(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.Q(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.R(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.R2(S: string);
+begin
+  inherited;
+end;
+procedure TD.G(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.P(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.Q(X: Integer);
+begin
+  inherited;
+end;
+procedure TH2.R(S: string);
+begin
+  inherited;
+end;
+procedure TH2.Q(D: Double);
+begin
+  inherited;
+end;
+procedure TH2.P(D: Double);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_in_helper_set.dpr(44) E2008 Incompatible types
+== c1212_bare_inherited_in_helper_set.dpr(48) E2008 Incompatible types
+== c1212_bare_inherited_in_helper_set.dpr(52) E2008 Incompatible types
+== c1212_bare_inherited_in_helper_set.dpr(76) E2250 There is no overloaded version of 'R' that can be called with these arguments
+== c1212_bare_inherited_in_helper_set.dpr(80) E2008 Incompatible types
+== c1212_bare_inherited_in_helper_set.dpr(84) E2008 Incompatible types
+### c1212_bare_inherited_in_helper_level -H- rtl
+@@ c1212_bare_inherited_in_helper_level.dpr
+program c1212_bare_inherited_in_helper_level;
+type
+  T0 = class
+    procedure S(X: Integer); overload;
+    procedure U(X: Integer); overload;
+    procedure W(X: Integer); overload;
+  end;
+  TH0 = class helper for T0
+    procedure W(S: string); overload;
+    procedure Y(X: Integer); overload;
+  end;
+  TBase = class(T0)
+    procedure S(B: Boolean); overload;
+    procedure W(B: Boolean); overload;
+    procedure Y(B: Boolean); overload;
+  end;
+  THB = class helper for TBase
+    procedure U(S: string); overload;
+  end;
+  TMid = class(TBase)
+  end;
+  TH = class helper for TMid
+    procedure S(X: Integer);
+    procedure U(X: Integer);
+    procedure W(X: Integer);
+    procedure Y(X: Integer);
+  end;
+  TD = class(TMid)
+    procedure S(X: Integer);
+    procedure U(X: Integer);
+    procedure W(X: Integer);
+    procedure Y(X: Integer);
+  end;
+procedure T0.S(X: Integer); begin end;
+procedure T0.U(X: Integer); begin end;
+procedure T0.W(X: Integer); begin end;
+procedure TH0.W(S: string); begin end;
+procedure TH0.Y(X: Integer); begin end;
+procedure TBase.S(B: Boolean); begin end;
+procedure TBase.W(B: Boolean); begin end;
+procedure TBase.Y(B: Boolean); begin end;
+procedure THB.U(S: string); begin end;
+procedure TH.S(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.U(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.W(X: Integer);
+begin
+  inherited;
+end;
+procedure TH.Y(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.S(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.U(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.W(X: Integer);
+begin
+  inherited;
+end;
+procedure TD.Y(X: Integer);
+begin
+  inherited;
+end;
+begin
+end.
+== c1212_bare_inherited_in_helper_level.dpr(45) E2250 There is no overloaded version of 'S' that can be called with these arguments
+== c1212_bare_inherited_in_helper_level.dpr(49) E2008 Incompatible types
+== c1212_bare_inherited_in_helper_level.dpr(53) E2250 There is no overloaded version of 'W' that can be called with these arguments
+== c1212_bare_inherited_in_helper_level.dpr(57) E2250 There is no overloaded version of 'Y' that can be called with these arguments
+### c1212_bare_inherited_rtl_generic -H- rtl
+@@ c1212_bare_inherited_rtl_generic.dpr
+program c1212_bare_inherited_rtl_generic;
+uses System.Classes, System.SysUtils, System.Generics.Collections, System.Generics.Defaults;
+type
+  TFoo = class end;
+  TL1 = class(TList<Integer>)
+    procedure Notify(const Item: Integer; Action: TCollectionNotification); override;
+    function DoGetEnumerator: TEnumerator<Integer>; override;
+    constructor Create(const AComparer: IComparer<Integer>);
+    constructor Create2(const Values: array of Integer);
+    function ItemValue(const Item: Integer): NativeInt;
+  end;
+  TL2<T: class> = class(TObjectList<T>)
+    procedure Notify(const Value: T; Action: TCollectionNotification); override;
+    constructor Create(AOwnsObjects: Boolean);
+  end;
+  TL3 = class(TObjectList<TFoo>)
+    procedure Notify(const Value: TFoo; Action: TCollectionNotification); override;
+    constructor Create(const AComparer: IComparer<TFoo>; AOwnsObjects: Boolean);
+  end;
+  TD1 = class(TDictionary<string, Integer>)
+    procedure KeyNotify(const Key: string; Action: TCollectionNotification); override;
+    procedure ValueNotify(const Value: Integer; Action: TCollectionNotification); override;
+    constructor Create(ACapacity: NativeInt; const AComparer: IEqualityComparer<string>); reintroduce;
+  end;
+  TD2<K, V> = class(TDictionary<K, V>)
+    procedure KeyNotify(const Key: K; Action: TCollectionNotification); override;
+    procedure ValueNotify(const Value: V; Action: TCollectionNotification); override;
+    constructor Create(const Collection: TEnumerable<TPair<K, V>>);
+  end;
+  TD3<V> = class(TObjectDictionary<string, V>)
+    procedure KeyNotify(const Key: string; Action: TCollectionNotification); override;
+    procedure ValueNotify(const Value: V; Action: TCollectionNotification); override;
+  end;
+  TC1 = class(TComparer<string>)
+    function Compare(const Left, Right: string): Integer; override;
+  end;
+  TQ1 = class(TQueue<TArray<Byte>>)
+    procedure Notify(const Item: TArray<Byte>; Action: TCollectionNotification); override;
+  end;
+  TS1 = class(TStack<TPair<string, Integer>>)
+    procedure Notify(const Item: TPair<string, Integer>; Action: TCollectionNotification); override;
+  end;
+  TE1 = class(TEnumerable<Integer>)
+    function DoGetEnumerator: TEnumerator<Integer>; override;
+    function ToArray: TArray<Integer>; override;
+  end;
+  TT1 = class(TThreadList<Integer>)
+    constructor Create;
+    destructor Destroy; override;
+  end;
+procedure TL1.Notify(const Item: Integer; Action: TCollectionNotification); begin inherited; end;
+function TL1.DoGetEnumerator: TEnumerator<Integer>; begin Result := inherited; end;
+constructor TL1.Create(const AComparer: IComparer<Integer>); begin inherited; end;
+constructor TL1.Create2(const Values: array of Integer); begin inherited; end;
+function TL1.ItemValue(const Item: Integer): NativeInt; begin Result := inherited; end;
+procedure TL2<T>.Notify(const Value: T; Action: TCollectionNotification); begin inherited; end;
+constructor TL2<T>.Create(AOwnsObjects: Boolean); begin inherited; end;
+procedure TL3.Notify(const Value: TFoo; Action: TCollectionNotification); begin inherited; end;
+constructor TL3.Create(const AComparer: IComparer<TFoo>; AOwnsObjects: Boolean); begin inherited; end;
+procedure TD1.KeyNotify(const Key: string; Action: TCollectionNotification); begin inherited; end;
+procedure TD1.ValueNotify(const Value: Integer; Action: TCollectionNotification); begin inherited; end;
+constructor TD1.Create(ACapacity: NativeInt; const AComparer: IEqualityComparer<string>); begin inherited; end;
+procedure TD2<K, V>.KeyNotify(const Key: K; Action: TCollectionNotification); begin inherited; end;
+procedure TD2<K, V>.ValueNotify(const Value: V; Action: TCollectionNotification); begin inherited; end;
+constructor TD2<K, V>.Create(const Collection: TEnumerable<TPair<K, V>>); begin inherited; end;
+procedure TD3<V>.KeyNotify(const Key: string; Action: TCollectionNotification); begin inherited; end;
+procedure TD3<V>.ValueNotify(const Value: V; Action: TCollectionNotification); begin inherited; end;
+function TC1.Compare(const Left, Right: string): Integer; begin Result := inherited; end;
+procedure TQ1.Notify(const Item: TArray<Byte>; Action: TCollectionNotification); begin inherited; end;
+procedure TS1.Notify(const Item: TPair<string, Integer>; Action: TCollectionNotification); begin inherited; end;
+function TE1.DoGetEnumerator: TEnumerator<Integer>; begin Result := inherited; end;
+function TE1.ToArray: TArray<Integer>; begin Result := inherited; end;
+constructor TT1.Create; begin inherited; end;
+destructor TT1.Destroy; begin inherited; end;
+begin
+end.
+== c1212_bare_inherited_rtl_generic.dpr(68) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_rtl_generic.dpr(71) E2010 Incompatible types: 'TEnumerator<Integer>' and 'procedure, untyped pointer or untyped parameter'
+### c1651_type_args_call_set -H- rtl
+@@ c1651_type_args_call_set.dpr
+program c1651_type_args_call_set;
+type
+  TItem = class Site: Integer; end;
+  TA = class
+    function Get<T>(X: Integer): T; overload;
+    function Two<T>(X: Integer): T;
+    function Tre<T>(X: Integer): T; overload;
+    function Ok<T>(X: Integer): T; overload;
+    function Pl<T>(X: Integer): T;
+    function Hid<T>(X: Integer): T; overload;
+    function Par<T>(X: Integer): T; overload;
+  end;
+  TM = class(TA)
+    function Get(S: string): Integer;
+    function Hid(S: string): Integer;
+    function Par(S: string): Boolean;
+  end;
+  TB = class(TM)
+    function Get(X: Integer): Integer; overload;
+    function Two<T, U>(X: Integer): T;
+    function Tre<T, U>(X: Integer): T; overload;
+    function Ok(X: Integer): Integer; overload;
+    function Pl(X: Integer): Integer; overload;
+    function Hid<T, U>(X: Integer): T; overload;
+    function Par: Boolean; overload;
+  end;
+  TC = class(TB)
+    procedure Run;
+  end;
+function TA.Get<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Two<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Tre<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Ok<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Pl<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Hid<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Par<T>(X: Integer): T; begin Result := Default(T); end;
+function TM.Get(S: string): Integer; begin Result := 0; end;
+function TM.Hid(S: string): Integer; begin Result := 0; end;
+function TM.Par(S: string): Boolean; begin Result := False; end;
+function TB.Get(X: Integer): Integer; begin Result := 0; end;
+function TB.Two<T, U>(X: Integer): T; begin Result := Default(T); end;
+function TB.Tre<T, U>(X: Integer): T; begin Result := Default(T); end;
+function TB.Ok(X: Integer): Integer; begin Result := 0; end;
+function TB.Pl(X: Integer): Integer; begin Result := 0; end;
+function TB.Hid<T, U>(X: Integer): T; begin Result := Default(T); end;
+function TB.Par: Boolean; begin Result := False; end;
+procedure TC.Run;
+var Bo: Boolean; I: Integer;
+begin
+  Bo := Get<Integer>(1);
+  I := Two<Integer>(1);
+  I := Tre<Integer>(1);
+  I := Ok<Integer>(1);
+  I := Pl<Integer>(1);
+  I := Hid<Integer>(1);
+  I := Tre<Integer, Integer, Integer>(1);
+end;
+var
+  B: TB;
+  I: Integer;
+  Bo: Boolean;
+begin
+  Bo := B.Get<Integer>(1);
+  I := B.Two<Integer>(1);
+  I := B.Tre<Integer>(1);
+  I := B.Ok<Integer>(1);
+  I := B.Pl<Integer>(1);
+  I := B.Hid<Integer>(1);
+  I := B.Tre<Integer, Integer, Integer>(1);
+  ;
+  with B do Bo := Get<Integer>(1);
+  with B do I := Hid<Integer>(1);
+end.
+== c1651_type_args_call_set.dpr(50) E2250 There is no overloaded version of 'Get' that can be called with these arguments
+== c1651_type_args_call_set.dpr(51) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(55) E2551 There is no type parameterized methods of 'Hid' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(56) E2551 There is no type parameterized methods of 'Tre' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(63) E2250 There is no overloaded version of 'Get' that can be called with these arguments
+== c1651_type_args_call_set.dpr(64) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(68) E2551 There is no type parameterized methods of 'Hid' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(69) E2551 There is no type parameterized methods of 'Tre' that can be used with these number of type parameters
+== c1651_type_args_call_set.dpr(71) E2250 There is no overloaded version of 'Get' that can be called with these arguments
+== c1651_type_args_call_set.dpr(72) E2551 There is no type parameterized methods of 'Hid' that can be used with these number of type parameters
+### c1651_type_args_call_positions -H- rtl
+@@ c1651_type_args_call_positions.dpr
+program c1651_type_args_call_positions;
+type
+  TItem = class Site: Integer; end;
+  TA = class
+    function Get<T>(X: Integer): T; overload;
+    function Two<T>(X: Integer): T;
+    function Val<T>(const S: string): T;
+  end;
+  TM = class(TA)
+    function Get(S: string): Integer;
+  end;
+  TB = class(TM)
+    function Get(X: Integer): Integer; overload;
+    function Two<T, U>(X: Integer): T;
+    function Val(const S: string): TObject;
+  end;
+function TA.Get<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Two<T>(X: Integer): T; begin Result := Default(T); end;
+function TA.Val<T>(const S: string): T; begin Result := Default(T); end;
+function TM.Get(S: string): Integer; begin Result := 0; end;
+function TB.Get(X: Integer): Integer; begin Result := 0; end;
+function TB.Two<T, U>(X: Integer): T; begin Result := Default(T); end;
+function TB.Val(const S: string): TObject; begin Result := nil; end;
+procedure Take(B: Boolean); begin end;
+var
+  B: TB;
+  I: Integer;
+  Bo: Boolean;
+begin
+  ;
+  B.Two<Integer>(1);
+  if B.Get<Integer>(1) then;
+  Take(B.Get<Integer>(1));
+  ;
+  B.Val<TItem>('x');
+  if B.Two<Integer>(1) = 0 then;
+end.
+== c1651_type_args_call_positions.dpr(31) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+== c1651_type_args_call_positions.dpr(32) E2250 There is no overloaded version of 'Get' that can be called with these arguments
+== c1651_type_args_call_positions.dpr(33) E2250 There is no overloaded version of 'Get' that can be called with these arguments
+== c1651_type_args_call_positions.dpr(35) E2035 Not enough actual parameters
+== c1651_type_args_call_positions.dpr(36) E2551 There is no type parameterized methods of 'Two' that can be used with these number of type parameters
+### c661_method_value_own_set -H-
+@@ c661_method_value_own_set.dpr
+program c661_method_value_own_set;
+type
+  TMI = procedure(X: Integer) of object;
+  TMS = procedure(S: string) of object;
+  TMD = procedure(D: Double) of object;
+  TFI = function(X: Integer): Integer of object;
+  TRI = reference to procedure(X: Integer);
+  TB = class
+    procedure M(X: Integer); overload;
+    procedure N(X: Integer); overload;
+    procedure P(X: Integer);
+    procedure Q(X: Integer); overload; virtual;
+    procedure Q(D: Double); overload; virtual;
+  end;
+  TD = class(TB)
+    procedure M(S: string); overload;
+    procedure N(S: string);
+    procedure P(S: string); overload;
+    procedure Q(X: Integer); override;
+    procedure R(S: string); overload;
+    procedure R(D: Double); overload;
+  end;
+procedure TB.M(X: Integer); begin end;
+procedure TB.N(X: Integer); begin end;
+procedure TB.P(X: Integer); begin end;
+procedure TB.Q(X: Integer); begin end;
+procedure TB.Q(D: Double); begin end;
+procedure TD.M(S: string); begin end;
+procedure TD.N(S: string); begin end;
+procedure TD.P(S: string); begin end;
+procedure TD.Q(X: Integer); begin end;
+procedure TD.R(S: string); begin end;
+procedure TD.R(D: Double); begin end;
+procedure TakeI(P: TMI); begin end;
+procedure TakeS(P: TMS); begin end;
+procedure TakeOv(P: TMI); overload; begin end;
+procedure TakeOv(P: TFI); overload; begin end;
+var
+  D: TD;
+  MI: TMI;
+  MS: TMS;
+  MD: TMD;
+  RI: TRI;
+begin
+  MI := D.M;
+  MS := D.M;
+  MI := D.N;
+  MS := D.N;
+  MI := D.P;
+  MS := D.P;
+  MI := D.Q;
+  MD := D.Q;
+  MI := D.R;
+  MS := D.R;
+  TakeI(D.M);
+  TakeS(D.M);
+  TakeI(D.P);
+  TakeI(D.R);
+  ;
+  ;
+  MI := @D.M;
+  TakeI(D.Q);
+  TakeI(D.N);
+end.
+== c661_method_value_own_set.dpr(45) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(47) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(49) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(53) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(55) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(57) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(58) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_own_set.dpr(61) E2036 Variable required
+== c661_method_value_own_set.dpr(63) E2010 Incompatible types: 'Integer' and 'string'
+### c661_method_value_override_set -H-
+@@ c661_method_value_override_set.dpr
+program c661_method_value_override_set;
+type
+  TMI = procedure(X: Integer) of object;
+  TMS = procedure(S: string) of object;
+  TMD = procedure(D: Double) of object;
+  TMB = procedure(B: Boolean) of object;
+  TPI = procedure(X: Integer);
+  TA = class
+    procedure Q(B: Boolean); overload; virtual;
+    procedure W(B: Boolean); overload;
+  end;
+  TB = class(TA)
+    procedure Q(X: Integer); overload; virtual;
+    procedure Q(D: Double); overload; virtual;
+    procedure V(X: Integer); virtual;
+    procedure W(X: Integer); overload; virtual;
+    class procedure C(X: Integer); overload; static;
+  end;
+  TC = class(TB)
+    procedure Q(S: string); overload;
+    procedure W(S: string); overload;
+  end;
+  TD = class(TC)
+    procedure Q(X: Integer); override;
+    procedure V(X: Integer); override;
+    procedure W(X: Integer); override;
+    class procedure C(S: string); overload; static;
+  end;
+  TE = class(TB)
+    procedure Q(X: Integer); override;
+    procedure Q(S: string); overload;
+  end;
+  TH = class helper for TB
+    procedure HM(S: string); overload;
+    procedure V(S: string); overload;
+  end;
+procedure TA.Q(B: Boolean); begin end;
+procedure TA.W(B: Boolean); begin end;
+procedure TB.Q(X: Integer); begin end;
+procedure TB.Q(D: Double); begin end;
+procedure TB.V(X: Integer); begin end;
+procedure TB.W(X: Integer); begin end;
+class procedure TB.C(X: Integer); begin end;
+procedure TC.Q(S: string); begin end;
+procedure TC.W(S: string); begin end;
+procedure TD.Q(X: Integer); begin end;
+procedure TD.V(X: Integer); begin end;
+procedure TD.W(X: Integer); begin end;
+class procedure TD.C(S: string); begin end;
+procedure TE.Q(X: Integer); begin end;
+procedure TE.Q(S: string); begin end;
+procedure TH.HM(S: string); begin end;
+procedure TH.V(S: string); begin end;
+var
+  B: TB;
+  C: TC;
+  D: TD;
+  E: TE;
+  MI: TMI;
+  MS: TMS;
+  MD: TMD;
+  MB: TMB;
+  PI: TPI;
+begin
+  MI := D.Q;
+  MD := D.Q;
+  MS := D.Q;
+  MB := D.Q;
+  MI := D.V;
+  MI := D.W;
+  MS := D.W;
+  MB := D.W;
+  MI := E.Q;
+  MS := E.Q;
+  MD := E.Q;
+  MI := C.Q;
+  MS := C.Q;
+  MD := B.Q;
+  MB := B.Q;
+  ;
+  PI := TB.C;
+  MI := B.V;
+  MS := B.V;
+  MS := B.HM;
+  MI := B.HM;
+end.
+== c661_method_value_override_set.dpr(76) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_override_set.dpr(82) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_override_set.dpr(85) E2010 Incompatible types: 'Integer' and 'string'
+### c661_method_value_lone_static -H-
+@@ c661_method_value_lone_static.dpr
+program c661_method_value_lone_static;
+type
+  TMI = procedure(X: Integer) of object;
+  TMS = procedure(S: string) of object;
+  TMD = procedure(D: Double) of object;
+  TMB = procedure(B: Boolean) of object;
+  TA = class
+    procedure P1(B: Boolean); overload;
+    procedure P2(B: Boolean); overload;
+    procedure P3(B: Boolean); overload;
+    procedure P4(B: Boolean); overload; virtual;
+    procedure P5(B: Boolean); overload; virtual;
+    procedure P6(B: Boolean); overload;
+    procedure P7(B: Boolean); overload;
+  end;
+  TB = class(TA)
+    procedure P1(X: Integer); overload;
+    procedure P2(X: Integer); overload; virtual;
+    procedure P3(X: Integer); overload;
+    procedure P3(D: Double); overload;
+    procedure P4(X: Integer); overload;
+    procedure P5(X: Integer); overload; virtual;
+    procedure P6(S: string); overload;
+    procedure P6(X: Integer); overload;
+    procedure P7(X: Integer); overload; dynamic;
+  end;
+procedure TA.P1(B: Boolean); begin end;
+procedure TA.P2(B: Boolean); begin end;
+procedure TA.P3(B: Boolean); begin end;
+procedure TA.P4(B: Boolean); begin end;
+procedure TA.P5(B: Boolean); begin end;
+procedure TA.P6(B: Boolean); begin end;
+procedure TA.P7(B: Boolean); begin end;
+procedure TB.P1(X: Integer); begin end;
+procedure TB.P2(X: Integer); begin end;
+procedure TB.P3(X: Integer); begin end;
+procedure TB.P3(D: Double); begin end;
+procedure TB.P4(X: Integer); begin end;
+procedure TB.P5(X: Integer); begin end;
+procedure TB.P6(S: string); begin end;
+procedure TB.P6(X: Integer); begin end;
+procedure TB.P7(X: Integer); begin end;
+var
+  B: TB;
+  MB: TMB;
+  MI: TMI;
+  MD: TMD;
+begin
+  MB := B.P1;
+  MB := B.P2;
+  MB := B.P3;
+  MB := B.P4;
+  MB := B.P5;
+  MB := B.P6;
+  MB := B.P7;
+  MI := B.P3;
+  MD := B.P3;
+  MI := B.P6;
+end.
+== c661_method_value_lone_static.dpr(49) E2010 Incompatible types: 'Boolean' and 'Integer'
+== c661_method_value_lone_static.dpr(52) E2010 Incompatible types: 'Boolean' and 'Integer'
+### c661_method_value_rows -H-
+@@ c661_method_value_rows.dpr
+program c661_method_value_rows;
+type
+  TMI = procedure(X: Integer) of object;
+  TFI = function(X: Integer): Integer of object;
+  TMV = procedure(var X: Integer) of object;
+  TMC = procedure(X: Integer) of object; stdcall;
+  TB = class
+    procedure A(S, T: string); overload;
+    procedure A(D: Double); overload;
+    procedure B(D: Double); overload;
+    procedure B(S, T: string); overload;
+    function C(X: Integer): string; overload;
+    function C(S: string): Integer; overload;
+    procedure D(X: Integer); overload;
+    procedure D(S: string); overload;
+    procedure E(X: Integer; Y: Integer); overload; virtual;
+    procedure F(S: string); overload;
+    class procedure G(S: string); overload;
+    class procedure G(D: Double); overload;
+    procedure H; overload;
+    procedure H(S: string); overload;
+  end;
+procedure TB.A(S, T: string); begin end;
+procedure TB.A(D: Double); begin end;
+procedure TB.B(D: Double); begin end;
+procedure TB.B(S, T: string); begin end;
+function TB.C(X: Integer): string; begin Result := ''; end;
+function TB.C(S: string): Integer; begin Result := 0; end;
+procedure TB.D(X: Integer); begin end;
+procedure TB.D(S: string); begin end;
+procedure TB.E(X: Integer; Y: Integer); begin end;
+procedure TB.F(S: string); begin end;
+class procedure TB.G(S: string); begin end;
+class procedure TB.G(D: Double); begin end;
+procedure TB.H; begin end;
+procedure TB.H(S: string); begin end;
+var
+  O: TB;
+  MI: TMI;
+  FI: TFI;
+  MV: TMV;
+  MC: TMC;
+begin
+  ;
+  MI := O.B;
+  FI := O.C;
+  MI := O.C;
+  MV := O.D;
+  MC := O.D;
+  ;
+  FI := O.F;
+  MI := O.G;
+  ;
+  FI := O.D;
+end.
+== c661_method_value_rows.dpr(45) E2010 Incompatible types: 'Integer' and 'Double'
+== c661_method_value_rows.dpr(46) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_rows.dpr(47) E2010 Incompatible types: 'procedure, untyped pointer or untyped parameter' and 'string'
+== c661_method_value_rows.dpr(48) E2009 Incompatible types: 'Parameter lists differ'
+== c661_method_value_rows.dpr(49) E2009 Incompatible types: 'Calling conventions differ'
+== c661_method_value_rows.dpr(51) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c661_method_value_rows.dpr(52) E2010 Incompatible types: 'Integer' and 'string'
+== c661_method_value_rows.dpr(54) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+### c1212_bare_inherited_no_method_value -H- rtl
+@@ c1212_bare_inherited_no_method_value.dpr
+program c1212_bare_inherited_no_method_value;
+uses U1212v;
+type
+  TB = class(TA)
+    function F: Integer;
+    function G(S: string): Integer;
+    function H: Integer;
+    function N: Integer;
+    class function CN: Integer; static;
+  end;
+function TB.F: Integer;
+begin
+  Result := inherited;
+end;
+function TB.G(S: string): Integer;
+begin
+  Result := inherited;
+end;
+function TB.H: Integer;
+begin
+  Result := inherited + 1;
+end;
+function TB.N: Integer;
+begin
+  Result := inherited;
+end;
+class function TB.CN: Integer;
+begin
+  Result := inherited;
+end;
+begin
+end.
+@@ U1212v.pas
+unit U1212v;
+interface
+type
+  TA = class
+  private
+    function F: Integer;
+    function G(X: Integer): Integer;
+  strict private
+    function H: Integer;
+  public
+    function Z: Integer;
+  end;
+implementation
+function TA.F: Integer; begin Result := 1; end;
+function TA.G(X: Integer): Integer; begin Result := 1; end;
+function TA.H: Integer; begin Result := 1; end;
+function TA.Z: Integer; begin Result := F + G(1) + H; end;
+end.
+== c1212_bare_inherited_no_method_value.dpr(13) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_no_method_value.dpr(17) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_no_method_value.dpr(21) E2008 Incompatible types
+== c1212_bare_inherited_no_method_value.dpr(25) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'
+== c1212_bare_inherited_no_method_value.dpr(29) E2010 Incompatible types: 'Integer' and 'procedure, untyped pointer or untyped parameter'

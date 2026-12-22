@@ -1123,6 +1123,14 @@ is said only where both are certain. Rows dcc says and PasTree does not:
   a builtin, an override (its parameterless overload may sit in the
   ancestor), a generic one; and not where the target is procedural or of
   no known type. An argument (`P(Twice)`) is not judged.
+- an overloaded METHOD named for an `of object` target with no overload of
+  the target's signature in its set (`MI := D.M`, dcc's E2010 / E2009) is
+  judged by the first declared method, when that one has the target's
+  parameter count; with another count (dcc: E2010 or E2009 by the first
+  parameters) nothing is reported. Not judged either: a `reference to`
+  target (dcc's E2010 naming 'Procedure of object'), a method named
+  through its type (`PI := TD.C`), and the argument of an overloaded
+  callee (`Ov(D.M)`, dcc's E2250).
 ### 6.9 Nested routines
 - E2094 is judged where E2555 is: a nested routine as an assignment's whole
   source or as a bare argument whose parameter is read. Against an `of
@@ -1463,6 +1471,13 @@ these differences:
   over an overloaded `M` by no overload choice either (`inherited GetValue
   as IDispatch` over `GetValue: IUnknown` read as a Variant), so no
   operand check judges an `inherited` operand.
+- a bare `inherited` over an abstract method, or with no method of the
+  name in any ancestor, read as a value is judged where it is assigned
+  (E2010) or an operand (E2008); as an argument, under a cast or before a
+  selector (dcc's E2010, E2089, E2018) it is not, nor in a record helper's
+  method. A signature with a type parameter inside an instantiation that
+  differs (`TArray<U>` against `TArray<Integer>`) is not compared: no
+  E2008 / E2250 there.
 
 ### 12.4.1 `is` / `as` operands
 - judged by the class of each operand (CheckIsAsKinds); not judged: a type
