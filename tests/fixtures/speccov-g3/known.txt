@@ -3,3 +3,579 @@
 ; does not (format: SpecCovKit). Both must keep failing: a fix turns its `=~`
 ; into `==` or deletes its `!!` line. A probe left with `==` rows only is a
 ; defect PasTree no longer shows.
+
+### c638_tie_numbers_gap -H- rtl
+@@ c638_tie_numbers_gap.dpr
+program c638_tie_numbers_gap;
+{$WARNINGS OFF}
+type TE = (eA, eB); TSub = 1..10; TE2 = (fA, fB);
+procedure I6(A: Int64); overload; begin end;
+procedure I6(A: UInt64); overload; begin end;
+procedure BS(A: Byte); overload; begin end;
+procedure BS(A: ShortInt); overload; begin end;
+procedure SD(A: Single); overload; begin end;
+procedure SD(A: Double); overload; begin end;
+procedure DE(A: Double); overload; begin end;
+procedure DE(A: Extended); overload; begin end;
+procedure SC(A: Single); overload; begin end;
+procedure SC(A: Currency); overload; begin end;
+procedure DC(A: Double); overload; begin end;
+procedure DC(A: Currency); overload; begin end;
+procedure WS(A: Word); overload; begin end;
+procedure WS(A: SmallInt); overload; begin end;
+procedure CI(A: Cardinal); overload; begin end;
+procedure CI(A: Integer); overload; begin end;
+procedure BW(A: Byte); overload; begin end;
+procedure BW(A: Word); overload; begin end;
+procedure SB(A: TSub); overload; begin end;
+procedure SB(A: Byte); overload; begin end;
+procedure EE(A: TE); overload; begin end;
+procedure EE(A: TE2); overload; begin end;
+procedure EI(A: TE); overload; begin end;
+procedure EI(A: Integer); overload; begin end;
+procedure BB(A: Boolean); overload; begin end;
+procedure BB(A: LongBool); overload; begin end;
+procedure CS(A: Cardinal); overload; begin end;
+procedure CS(A: Single); overload; begin end;
+procedure SI(A: ShortInt); overload; begin end;
+procedure SI(A: Word); overload; begin end;
+var I: Integer; I8: Int64; B: Byte; D: Double; S: Single; E: Extended; C: Currency; Sv: TSub; En: TE; W: Word; Bo: Boolean; U: Cardinal;
+const K = 5; KR = 1.5;
+begin
+  SC(1.5);
+  DC(1);
+  DC(I);
+end.
+=~ c638_tie_numbers_gap.dpr(37) E2251 Ambiguous overloaded call to 'SC'
+=~ c638_tie_numbers_gap.dpr(38) E2251 Ambiguous overloaded call to 'DC'
+=~ c638_tie_numbers_gap.dpr(39) E2251 Ambiguous overloaded call to 'DC'
+
+### c638_tie_strings_gap -H- rtl
+@@ c638_tie_strings_gap.dpr
+program c638_tie_strings_gap;
+{$WARNINGS OFF}
+procedure AU(A: AnsiString); overload; begin end;
+procedure AU(A: UnicodeString); overload; begin end;
+procedure AW(A: AnsiString); overload; begin end;
+procedure AW(A: WideString); overload; begin end;
+procedure UW(A: UnicodeString); overload; begin end;
+procedure UW(A: WideString); overload; begin end;
+procedure UP(A: UnicodeString); overload; begin end;
+procedure UP(A: PChar); overload; begin end;
+procedure WP(A: WideString); overload; begin end;
+procedure WP(A: PChar); overload; begin end;
+procedure AS_(A: AnsiString); overload; begin end;
+procedure AS_(A: ShortString); overload; begin end;
+procedure SP(A: ShortString); overload; begin end;
+procedure SP(A: PAnsiChar); overload; begin end;
+procedure AP(A: AnsiString); overload; begin end;
+procedure AP(A: PAnsiChar); overload; begin end;
+procedure PQ(A: PChar); overload; begin end;
+procedure PQ(A: PAnsiChar); overload; begin end;
+procedure AR(A: AnsiString); overload; begin end;
+procedure AR(A: RawByteString); overload; begin end;
+procedure AT(A: AnsiString); overload; begin end;
+procedure AT(A: UTF8String); overload; begin end;
+procedure CS(A: Char); overload; begin end;
+procedure CS(A: string); overload; begin end;
+procedure CA(A: Char); overload; begin end;
+procedure CA(A: AnsiChar); overload; begin end;
+procedure XA(A: AnsiChar); overload; begin end;
+procedure XA(A: AnsiString); overload; begin end;
+procedure XS(A: AnsiChar); overload; begin end;
+procedure XS(A: string); overload; begin end;
+procedure XP(A: AnsiChar); overload; begin end;
+procedure XP(A: PChar); overload; begin end;
+procedure SV(A: string); overload; begin end;
+procedure SV(A: Variant); overload; begin end;
+procedure WA(A: WideString); overload; begin end;
+procedure WA(A: PAnsiChar); overload; begin end;
+procedure SS(A: ShortString); overload; begin end;
+procedure SS(A: WideString); overload; begin end;
+var S: string; A: AnsiString; W: WideString; Sh: ShortString; P: PChar; PA: PAnsiChar; C: Char; AC: AnsiChar; R: RawByteString; U8: UTF8String;
+begin
+  AR(Sh);
+  AR(AC);
+end.
+=~ c638_tie_strings_gap.dpr(43) E2251 Ambiguous overloaded call to 'AR'
+=~ c638_tie_strings_gap.dpr(44) E2251 Ambiguous overloaded call to 'AR'
+
+### c638_tie_brackets_gap -H- rtl
+@@ c638_tie_brackets_gap.dpr
+program c638_tie_brackets_gap;
+{$WARNINGS OFF}
+type
+  TSB = set of Byte; TE = (eA, eB, eC); TSE = set of TE; TSC = set of Char;
+  TDI = array of Integer; TDB = array of Byte; TDS = array of string;
+procedure SD(A: TSB); overload; begin end;
+procedure SD(A: TDI); overload; begin end;
+procedure SO(A: TSB); overload; begin end;
+procedure SO(const A: array of Integer); overload; begin end;
+procedure DO_(A: TDI); overload; begin end;
+procedure DO_(const A: array of Integer); overload; begin end;
+procedure DD(A: TDI); overload; begin end;
+procedure DD(A: TDB); overload; begin end;
+procedure OO(const A: array of Integer); overload; begin end;
+procedure OO(const A: array of Byte); overload; begin end;
+procedure OS(const A: array of Integer); overload; begin end;
+procedure OS(const A: array of string); overload; begin end;
+procedure SS(A: TSB); overload; begin end;
+procedure SS(A: TSE); overload; begin end;
+procedure SC(A: TSB); overload; begin end;
+procedure SC(A: TSC); overload; begin end;
+procedure OC(const A: array of Integer); overload; begin end;
+procedure OC(const A: array of const); overload; begin end;
+procedure DS(A: TDI); overload; begin end;
+procedure DS(A: TDS); overload; begin end;
+procedure OI(const A: array of Integer); overload; begin end;
+procedure OI(const A: array of Int64); overload; begin end;
+procedure OD(const A: array of Integer); overload; begin end;
+procedure OD(const A: array of Double); overload; begin end;
+procedure DC(A: TDI); overload; begin end;
+procedure DC(const A: array of const); overload; begin end;
+procedure SK(A: TSB); overload; begin end;
+procedure SK(const A: array of const); overload; begin end;
+var I: Integer; B: Byte;
+begin
+  SD([]);
+  SO([]);
+  DD([]);
+  OC([]);
+  OC([1]);
+  DC([]);
+end.
+=~ c638_tie_brackets_gap.dpr(36) E2251 Ambiguous overloaded call to 'SD'
+=~ c638_tie_brackets_gap.dpr(37) E2251 Ambiguous overloaded call to 'SO'
+=~ c638_tie_brackets_gap.dpr(38) E2251 Ambiguous overloaded call to 'DD'
+=~ c638_tie_brackets_gap.dpr(39) E2251 Ambiguous overloaded call to 'OC'
+=~ c638_tie_brackets_gap.dpr(40) E2251 Ambiguous overloaded call to 'OC'
+=~ c638_tie_brackets_gap.dpr(41) E2251 Ambiguous overloaded call to 'DC'
+
+### c638_tie_variant_gap -H- rtl
+@@ c638_tie_variant_gap.dpr
+program c638_tie_variant_gap;
+{$WARNINGS OFF}
+type TE = (eA, eB); TR = record end; TDA = array of Integer;
+procedure ID(A: Integer); overload; begin end;
+procedure ID(A: Double); overload; begin end;
+procedure IS_(A: Integer); overload; begin end;
+procedure IS_(A: string); overload; begin end;
+procedure DS(A: Double); overload; begin end;
+procedure DS(A: string); overload; begin end;
+procedure SE(A: string); overload; begin end;
+procedure SE(A: TE); overload; begin end;
+procedure BI(A: Boolean); overload; begin end;
+procedure BI(A: Integer); overload; begin end;
+procedure SA(A: string); overload; begin end;
+procedure SA(A: AnsiString); overload; begin end;
+procedure IB(A: Integer); overload; begin end;
+procedure IB(A: Byte); overload; begin end;
+procedure I6(A: Integer); overload; begin end;
+procedure I6(A: Int64); overload; begin end;
+procedure VO(A: Variant); overload; begin end;
+procedure VO(A: OleVariant); overload; begin end;
+procedure DC(A: Double); overload; begin end;
+procedure DC(A: Currency); overload; begin end;
+procedure DT(A: Double); overload; begin end;
+procedure DT(A: TDateTime); overload; begin end;
+procedure SW(A: string); overload; begin end;
+procedure SW(A: WideString); overload; begin end;
+procedure AD(A: TDA); overload; begin end;
+procedure AD(A: Integer); overload; begin end;
+procedure II(A: IInterface); overload; begin end;
+procedure II(A: Integer); overload; begin end;
+procedure SD(A: Single); overload; begin end;
+procedure SD(A: Double); overload; begin end;
+procedure X2(A: Integer; B: Double); overload; begin end;
+procedure X2(A: Double; B: Integer); overload; begin end;
+var V: Variant; O: OleVariant; I: Integer;
+begin
+  IS_(V);
+  DS(V);
+  SE(V);
+  BI(V);
+  DC(V);
+  AD(V);
+  IS_(O);
+end.
+=~ c638_tie_variant_gap.dpr(38) E2251 Ambiguous overloaded call to 'IS_'
+=~ c638_tie_variant_gap.dpr(39) E2251 Ambiguous overloaded call to 'DS'
+=~ c638_tie_variant_gap.dpr(40) E2251 Ambiguous overloaded call to 'SE'
+=~ c638_tie_variant_gap.dpr(41) E2251 Ambiguous overloaded call to 'BI'
+=~ c638_tie_variant_gap.dpr(42) E2251 Ambiguous overloaded call to 'DC'
+=~ c638_tie_variant_gap.dpr(43) E2251 Ambiguous overloaded call to 'AD'
+=~ c638_tie_variant_gap.dpr(44) E2251 Ambiguous overloaded call to 'IS_'
+
+### c638_tie_defaults_gap -H- rtl
+@@ c638_tie_defaults_gap.dpr
+program c638_tie_defaults_gap;
+{$WARNINGS OFF}
+procedure D1(X: Integer); overload; begin end;
+procedure D1(X: Integer; Y: Integer = 0); overload; begin end;
+procedure D2(X: Integer); overload; begin end;
+procedure D2(X: Int64; Y: Integer = 0); overload; begin end;
+procedure D3(X: Integer; Y: Integer = 0); overload; begin end;
+procedure D3(X: Integer; Y: string = ''); overload; begin end;
+procedure D4; overload; begin end;
+procedure D4(X: Integer = 0); overload; begin end;
+procedure D5(X: Integer = 0); overload; begin end;
+procedure D5(X: string = ''); overload; begin end;
+procedure D6(X: Integer; Y: Integer = 0; Z: Integer = 0); overload; begin end;
+procedure D6(X: Integer; Y: Integer = 0); overload; begin end;
+function D7: Integer; overload; begin Result := 0; end;
+function D7(X: Integer = 0): Integer; overload; begin Result := 0; end;
+var I: Integer;
+begin
+  D4;
+  D5;
+  I := D7;
+  I := D7 + 1;
+end.
+=~ c638_tie_defaults_gap.dpr(19) E2251 Ambiguous overloaded call to 'D4'
+=~ c638_tie_defaults_gap.dpr(20) E2251 Ambiguous overloaded call to 'D5'
+=~ c638_tie_defaults_gap.dpr(21) E2251 Ambiguous overloaded call to 'D7'
+=~ c638_tie_defaults_gap.dpr(22) E2251 Ambiguous overloaded call to 'D7'
+
+### c638_tie_generics -H- rtl
+@@ c638_tie_generics.dpr
+program c638_tie_generics;
+{$WARNINGS OFF}
+type
+  TG = class
+    class procedure A(X: Integer); overload; static;
+    class procedure A<T>(X: T); overload; static;
+    class procedure B<T>(X: T); overload; static;
+    class procedure B<T>(X: T; Y: Integer = 0); overload; static;
+    class procedure C<T>(X: T; Y: Integer); overload; static;
+    class procedure C<T>(X: Integer; Y: T); overload; static;
+    class procedure D<T>(X: T); overload; static;
+    class procedure D<T, U>(X: T; Y: U); overload; static;
+    class procedure E<T>(X: T); overload; static;
+    class procedure E<T>(X: TArray<T>); overload; static;
+    class procedure F(X: Int64); overload; static;
+    class procedure F<T>(X: T); overload; static;
+    class procedure G<T: class>(X: T); overload; static;
+    class procedure G<T>(X: T; Y: Integer = 0); overload; static;
+    class procedure H(X: string); overload; static;
+    class procedure H<T>(X: T); overload; static;
+    class procedure K<T>(X, Y: T); overload; static;
+    class procedure K(X: Integer; Y: Int64); overload; static;
+  end;
+class procedure TG.A(X: Integer); begin end;
+class procedure TG.A<T>(X: T); begin end;
+class procedure TG.B<T>(X: T); begin end;
+class procedure TG.B<T>(X: T; Y: Integer); begin end;
+class procedure TG.C<T>(X: T; Y: Integer); begin end;
+class procedure TG.C<T>(X: Integer; Y: T); begin end;
+class procedure TG.D<T>(X: T); begin end;
+class procedure TG.D<T, U>(X: T; Y: U); begin end;
+class procedure TG.E<T>(X: T); begin end;
+class procedure TG.E<T>(X: TArray<T>); begin end;
+class procedure TG.F(X: Int64); begin end;
+class procedure TG.F<T>(X: T); begin end;
+class procedure TG.G<T>(X: T); begin end;
+class procedure TG.G<T>(X: T; Y: Integer); begin end;
+class procedure TG.H(X: string); begin end;
+class procedure TG.H<T>(X: T); begin end;
+class procedure TG.K<T>(X, Y: T); begin end;
+class procedure TG.K(X: Integer; Y: Int64); begin end;
+var I: Integer; S: string; AI: TArray<Integer>; O: TObject; B: Byte;
+begin
+  TG.A(I);
+  TG.A(1);
+  TG.A(S);
+  TG.A(B);
+  TG.A<Integer>(I);
+  TG.B(I);
+  TG.B<Integer>(I);
+  TG.C(I, I);
+  TG.C(S, I);
+  TG.C<Integer>(I, I);
+  TG.D(I);
+  TG.E(AI);
+  TG.E(I);
+  TG.F(I);
+  TG.F(1);
+  TG.G(O);
+  TG.G(I);
+  TG.H('a');
+  TG.H(S);
+  TG.K(I, I);
+  TG.K(1, 1);
+end.
+=~ c638_tie_generics.dpr(49) E2251 Ambiguous overloaded call to 'B'
+=~ c638_tie_generics.dpr(50) E2251 Ambiguous overloaded call to 'TG.B<System.Integer>'
+=~ c638_tie_generics.dpr(51) E2251 Ambiguous overloaded call to 'C'
+=~ c638_tie_generics.dpr(53) E2251 Ambiguous overloaded call to 'TG.C<System.Integer>'
+=~ c638_tie_generics.dpr(59) E2251 Ambiguous overloaded call to 'G'
+
+### c638_tie_implicit_gap -H- rtl
+@@ c638_tie_implicit_gap.dpr
+program c638_tie_implicit_gap;
+{$WARNINGS OFF}
+type
+  TRi = record class operator Implicit(A: Integer): TRi; end;
+  TRj = record class operator Implicit(A: Integer): TRj; end;
+  TRd = record class operator Implicit(A: Double): TRd; end;
+  TRs = record class operator Implicit(const A: string): TRs; end;
+  TRo = record
+    class operator Implicit(const A: TRo): Integer;
+    class operator Implicit(const A: TRo): string;
+  end;
+  TRp = record
+    class operator Implicit(const A: TRp): Integer;
+  end;
+class operator TRi.Implicit(A: Integer): TRi; begin end;
+class operator TRj.Implicit(A: Integer): TRj; begin end;
+class operator TRd.Implicit(A: Double): TRd; begin end;
+class operator TRs.Implicit(const A: string): TRs; begin end;
+class operator TRo.Implicit(const A: TRo): Integer; begin Result := 0; end;
+class operator TRo.Implicit(const A: TRo): string; begin Result := ''; end;
+class operator TRp.Implicit(const A: TRp): Integer; begin Result := 0; end;
+procedure IJ(A: TRi); overload; begin end;
+procedure IJ(A: TRj); overload; begin end;
+procedure ID(A: TRi); overload; begin end;
+procedure ID(A: TRd); overload; begin end;
+procedure IS_(A: TRi); overload; begin end;
+procedure IS_(A: TRs); overload; begin end;
+procedure RS(A: Integer); overload; begin end;
+procedure RS(A: string); overload; begin end;
+procedure RD(A: Integer); overload; begin end;
+procedure RD(A: Double); overload; begin end;
+procedure RB(A: Byte); overload; begin end;
+procedure RB(A: ShortInt); overload; begin end;
+procedure X2(A: TRi; B: Integer); overload; begin end;
+procedure X2(A: Integer; B: TRi); overload; begin end;
+var I: Integer; B: Byte; I8: Int64; O: TRo; P: TRp;
+begin
+  ID(I8);
+  RS(O);
+end.
+=~ c638_tie_implicit_gap.dpr(38) E2251 Ambiguous overloaded call to 'ID'
+=~ c638_tie_implicit_gap.dpr(39) E2251 Ambiguous overloaded call to 'RS'
+
+### c638_tie_accessors -H- rtl
+@@ c638_tie_accessors.dpr
+program c638_tie_accessors;
+{$WARNINGS OFF}
+type
+  TA = class
+    function GetI(X: Integer): Integer; overload;
+    function GetI(X: Integer; Y: Integer = 0): Integer; overload;
+    function GetD(X: Single): Integer; overload;
+    function GetD(X: Currency): Integer; overload;
+    procedure SetD(X: Single; V: Integer); overload;
+    procedure SetD(X: Currency; V: Integer); overload;
+    function GetA(X: Integer): Integer; overload;
+    function GetA(const S: string): Integer; overload;
+    property I[X: Integer]: Integer read GetI;
+    property D[X: Single]: Integer read GetD write SetD;
+    property PA[X: Integer]: Integer read GetA; default;
+  end;
+function TA.GetI(X: Integer): Integer; begin Result := 0; end;
+function TA.GetI(X: Integer; Y: Integer): Integer; begin Result := 0; end;
+function TA.GetD(X: Single): Integer; begin Result := 0; end;
+function TA.GetD(X: Currency): Integer; begin Result := 0; end;
+procedure TA.SetD(X: Single; V: Integer); begin end;
+procedure TA.SetD(X: Currency; V: Integer); begin end;
+function TA.GetA(X: Integer): Integer; begin Result := 0; end;
+function TA.GetA(const S: string): Integer; begin Result := 0; end;
+var A: TA; K: Integer; V: Variant;
+begin
+  K := A.I[1];
+  K := A.D[1];
+  A.D[1] := 2;
+  K := A[1];
+  K := A[V];
+  K := A.GetD(1);
+end.
+=~ c638_tie_accessors.dpr(13) E2251 Ambiguous overloaded call to 'GetI'
+== c638_tie_accessors.dpr(32) E2251 Ambiguous overloaded call to 'GetD'
+
+### c638_tie_procvalues_gap -H- rtl
+@@ c638_tie_procvalues_gap.dpr
+program c638_tie_procvalues_gap;
+{$WARNINGS OFF}
+type
+  TP1 = procedure(X: Integer);
+  TP2 = procedure(X: Double);
+  TP0 = procedure;
+  TF1 = function(X: Integer): Integer;
+  TR1 = reference to procedure(X: Integer);
+procedure F(X: Integer); overload; begin end;
+procedure F(X: Double); overload; begin end;
+procedure G(X: Integer); overload; begin end;
+procedure G(X: Integer; Y: Integer = 0); overload; begin end;
+procedure H(X: Integer); overload; begin end;
+procedure H(const X: Integer); overload; begin end;
+procedure T(P: TP1); overload; begin end;
+procedure T(P: TP2); overload; begin end;
+procedure U(P: TP1); overload; begin end;
+procedure U(P: Pointer); overload; begin end;
+procedure W(P: TP1); overload; begin end;
+procedure W(P: TR1); overload; begin end;
+var P1: TP1; P2: TP2; R1: TR1; Pt: Pointer;
+begin
+  T(F);
+end.
+== c638_tie_procvalues_gap.dpr(14) E2004 Identifier redeclared: 'H'
+=~ c638_tie_procvalues_gap.dpr(23) E2251 Ambiguous overloaded call to 'T'
+
+### c638_units_tie_gap -H- rtl
+@@ c638_units_tie_gap.dpr
+program c638_units_tie_gap;
+{$WARNINGS OFF}
+uses c638_units_tie_gap_a, c638_units_tie_gap_b, c638_units_tie_gap_c;
+procedure W1(X: Integer; Y: Integer = 0); overload; begin end;
+procedure W3(X: Byte); overload; begin end;
+var I: Integer;
+begin
+  c638_units_tie_gap_c.U4(I);
+end.
+@@ c638_units_tie_gap_a.pas
+unit c638_units_tie_gap_a;
+interface
+procedure W1(X: Integer); overload;
+procedure W3(X: ShortInt); overload;
+procedure U2(X: Integer); overload;
+procedure U3(X: Integer); overload;
+procedure U4(X: Integer);
+implementation
+procedure W1(X: Integer); begin end;
+procedure W3(X: ShortInt); begin end;
+procedure U2(X: Integer); begin end;
+procedure U3(X: Integer); begin end;
+procedure U4(X: Integer); begin end;
+end.
+@@ c638_units_tie_gap_b.pas
+unit c638_units_tie_gap_b;
+interface
+procedure U2(X: Integer; Y: Integer = 0); overload;
+procedure U3(X: Integer); overload;
+implementation
+procedure U2(X: Integer; Y: Integer); begin end;
+procedure U3(X: Integer); begin end;
+end.
+@@ c638_units_tie_gap_c.pas
+unit c638_units_tie_gap_c;
+interface
+procedure U4(X: Integer); overload;
+procedure U4(X: Integer; Y: Integer = 0); overload;
+implementation
+procedure U4(X: Integer); begin end;
+procedure U4(X: Integer; Y: Integer); begin end;
+end.
+=~ c638_units_tie_gap.dpr(8) E2251 Ambiguous overloaded call to 'U4'
+
+### c638_tie_kinds_gap -H- rtl
+@@ c638_tie_kinds_gap.dpr
+program c638_tie_kinds_gap;
+{$WARNINGS OFF}
+type
+  TR = record
+    procedure P(X: Integer; Y: Double); overload;
+    procedure P(X: Double; Y: Integer); overload;
+    class function Make(X: Single): TR; overload; static;
+    class function Make(X: Currency): TR; overload; static;
+  end;
+  TRH = record helper for TR
+    procedure Q(X: Integer); overload;
+    procedure Q(X: Integer; Y: Integer = 0); overload;
+  end;
+  II = interface
+    procedure M(X: Integer; Y: Double); overload;
+    procedure M(X: Double; Y: Integer); overload;
+  end;
+  IJ = interface(II)
+    procedure M(X: Integer; Y: Integer; Z: Integer = 0); overload;
+    procedure K(X: Single); overload;
+  end;
+  IK = interface(IJ)
+    procedure K(X: Currency); overload;
+  end;
+  TA = class
+    class procedure C(X: Integer; Y: Double); overload;
+    class procedure C(X: Double; Y: Integer); overload;
+    procedure V(X: Integer; Y: Double); overload; virtual;
+    procedure V(X: Double; Y: Integer); overload; virtual;
+    procedure Run;
+  end;
+  TB = class(TA)
+    procedure V(X: Integer; Y: Double); override;
+    procedure W(X: Integer; Y: Double); overload;
+    procedure W(X: Double; Y: Integer); overload;
+    procedure Run2;
+  end;
+  TAC = class of TA;
+procedure TR.P(X: Integer; Y: Double); begin end;
+procedure TR.P(X: Double; Y: Integer); begin end;
+class function TR.Make(X: Single): TR; begin end;
+class function TR.Make(X: Currency): TR; begin end;
+procedure TRH.Q(X: Integer); begin end;
+procedure TRH.Q(X: Integer; Y: Integer); begin end;
+class procedure TA.C(X: Integer; Y: Double); begin end;
+class procedure TA.C(X: Double; Y: Integer); begin end;
+procedure TA.V(X: Integer; Y: Double); begin end;
+procedure TA.V(X: Double; Y: Integer); begin end;
+procedure TA.Run;
+begin
+  C(1, 1);
+  V(1, 1);
+  Self.V(1, 1);
+end;
+procedure TB.V(X: Integer; Y: Double); begin end;
+procedure TB.W(X: Integer; Y: Double); begin end;
+procedure TB.W(X: Double; Y: Integer); begin end;
+procedure TB.Run2;
+begin
+  inherited V(1, 1);
+  V(1, 1);
+  W(1, 1);
+  with Self do
+    W(1, 1);
+end;
+var R: TR; J: IJ; K: IK; A: TA; B: TB; AC: TAC; I: Integer;
+begin
+  B.V(1, 1);
+  B.W(I + 1, I);
+  B.W(-1, 1);
+end.
+== c638_tie_kinds_gap.dpr(51) E2251 Ambiguous overloaded call to 'C'
+== c638_tie_kinds_gap.dpr(52) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds_gap.dpr(53) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds_gap.dpr(60) E2251 Ambiguous overloaded call to 'V'
+=~ c638_tie_kinds_gap.dpr(61) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds_gap.dpr(62) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds_gap.dpr(64) E2251 Ambiguous overloaded call to 'W'
+=~ c638_tie_kinds_gap.dpr(68) E2251 Ambiguous overloaded call to 'V'
+=~ c638_tie_kinds_gap.dpr(69) E2251 Ambiguous overloaded call to 'W'
+=~ c638_tie_kinds_gap.dpr(70) E2251 Ambiguous overloaded call to 'W'
+
+### c638_tie_argshapes_gap -H- rtl
+@@ c638_tie_argshapes_gap.dpr
+program c638_tie_argshapes_gap;
+{$WARNINGS OFF}
+type
+  TA = class
+    function GI: Integer;
+    function GO(X: Integer): Integer; overload;
+    function GO(X: string): string; overload;
+    property PI: Integer read GI;
+  end;
+function TA.GI: Integer; begin Result := 0; end;
+function TA.GO(X: Integer): Integer; begin Result := 0; end;
+function TA.GO(X: string): string; begin Result := ''; end;
+procedure S(A: Integer; B: Double); overload; begin end;
+procedure S(A: Double; B: Integer); overload; begin end;
+function FI: Integer; begin Result := 0; end;
+const KI = 5; KT: Integer = 5;
+var A: TA; Arr: array[0..3] of Integer; DA: TArray<Integer>; P: ^Integer;
+begin
+  S(FI, FI);
+  S(A.GI, A.GI);
+  S(P^, P^);
+end.
+=~ c638_tie_argshapes_gap.dpr(19) E2251 Ambiguous overloaded call to 'S'
+=~ c638_tie_argshapes_gap.dpr(20) E2251 Ambiguous overloaded call to 'S'
+=~ c638_tie_argshapes_gap.dpr(21) E2251 Ambiguous overloaded call to 'S'
+

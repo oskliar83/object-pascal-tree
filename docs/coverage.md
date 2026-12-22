@@ -948,6 +948,30 @@ about (each one dcc's own once the body is cut down to the variable).
   constructor (`UniqueString(I)`), an argument that is no plain typed value,
   a level a helper is active for, an override, a generic struct, and a
   call without parentheses in an expression (`S := S.Substring`).
+- E2251 (two candidates best alike, spec 6.3.8) is reported over the same
+  whole set, constructors and open-array parameters included, for
+  arguments that are literals, nil, plain typed names, elements, a call's
+  value typed surely and a `[...]` of those; the call still binds to the
+  candidate the scores pick. A nearer level's candidate with the written
+  arguments' parameter types hides the farther one and is no tie. Silent
+  where dcc reports (the probes with `=~` rows in
+  `tests/fixtures/speccov-g3/known.txt`):
+  - ties the ranking does not model: a Variant between its scales (a
+    number and a string, an enumeration, a Boolean, a dynamic array),
+    Currency beside Double for an integer or beside Single for a real
+    literal, a ShortString or an AnsiChar for AnsiString / RawByteString,
+    two `Implicit` records through lossy parts, a record's two result
+    conversions, `[]` between a set and an array or beside `array of
+    const`;
+  - sets not judged: a generic method (type arguments written or
+    inferred), an override in a level, a call through another unit's
+    name;
+  - arguments not judged: an operator, a cast, a dereference, a function
+    or a method named without parentheses, a named array;
+  - other positions: a name with no argument and no parentheses (`D4;`,
+    `I := D7`), a property's accessor with two fitting overloads (dcc's
+    row at the property), an overloaded routine passed for a procedural
+    parameter of an overloaded callee.
 - a Boolean EXPRESSION (`True`, `I > 0`, `Bo and Bo2`, `not Bo`) against
   overloads for Boolean, ByteBool, WordBool and LongBool is dcc's E2251
   (spec 2.2.2: only a variable picks its own overload); the ranking takes

@@ -44521,8 +44521,13 @@ var
   function Meet(AMid, ASym: Integer): Boolean;
   begin
     Result := True;
-    if (ASym = NIL_SYM) or (FModels[AMid].Symbols[ASym].Kind <> skRoutine) then
+    if ASym = NIL_SYM then
       Exit;
+    // A variable, a type or a constant of the name in the unit's interface
+    // ends the search like a set without `overload` (6.3.3: `F('s')` past a
+    // unit's `var F` is E2250, the set behind it never joined).
+    if FModels[AMid].Symbols[ASym].Kind <> skRoutine then
+      Exit(FModels[AMid].Symbols[ASym].Scope <> FModels[AMid].InterfaceScope);
     if not ChainSaysOverload(AMid, ASym) then
       Exit(False);
     Add(AMid, ASym);
@@ -47765,8 +47770,9 @@ var
   // The visible token ConvVerdict's row stands at where it is not the
   // value's first (a `[...]`'s element: after the `]`); -1 for the node.
   LConvAtTok: Integer;
-  // Calls bound in the calling unit's own unit-level overload set (pass
-  // mode), four entries each like LNoFit's - CheckTies' E2251.
+  // Calls two candidates of whose set the selection found best alike (pass
+  // mode), nine entries each: four like LNoFit's, the two candidates' units
+  // and symbols (the bound one first), LSelTieCls - CheckTies' E2251.
   LTieCand: TArray<Integer>;
   // Calls whose Boolean expression ties a `Boolean` overload with its
   // `*Bool` twin (BoolExprTwin), five entries each: call, callee, head,
@@ -47781,6 +47787,9 @@ var
   // above no evidence (ConsiderChain), the best first - CheckTies' note.
   LSelTie0, LSelTie1: TPasExtRef;
   LSelTieN: Integer;
+  // The tie is the conversion classes' own (CompareArgCodes decided it),
+  // not two sums of scores that happen to meet.
+  LSelTieCls: Boolean;
   // Inferred types of this model's own untyped declarations, held OUT of
   // SymTypeX until the parallel phase is over (see FXNewSymType). The nkIdent
   // case reads this before SymTypeX so a later use in the same walk sees it.
@@ -49515,6 +49524,38 @@ var
       Result := OvHidden(LSite, AMid, ACand);
     end;
 
+    // Do two candidates take the call's written arguments by the same
+    // parameter types, one by one (each read in its own frame)? Asked for
+    // a tie between two levels alone.
+    function SameWrittenParams(AMid1, ASym1, ACtx1, AMid2, ASym2,
+      ACtx2: Integer): Boolean;
+    var
+      LArgs: Integer;
+      LTrailing, LOpen1, LConst1, LOpen2, LConst2: Boolean;
+      LP1, LP2: TArray<Integer>;
+      LX1, LX2: TSemaXType;
+    begin
+      Result := False;
+      LArgs := CallArgCount(LM, ACall, LTrailing);
+      LP1 := XParamSyms(AMid1, ASym1);
+      LP2 := XParamSyms(AMid2, ASym2);
+      if (LArgs < 0) or (Length(LP1) < LArgs) or (Length(LP2) < LArgs) then
+        Exit;
+      for var LArgNo := 0 to LArgs - 1 do
+      begin
+        LX1 := ParamFitTypeX(AMid1, LP1[LArgNo], ACtx1, LOpen1, LConst1);
+        LX2 := ParamFitTypeX(AMid2, LP2[LArgNo], ACtx2, LOpen2, LConst2);
+        if (LOpen1 <> LOpen2) or (LConst1 <> LConst2) then
+          Exit;
+        if LConst1 then
+          Continue;
+        if not XValid(LX1) or not XValid(LX2) or
+           not XSameType(CanonTypeX(LX1), CanonTypeX(LX2)) then
+          Exit;
+      end;
+      Result := True;
+    end;
+
     // AFrame: the instantiation frame the chain's parameters are read in -
     // the callee's for its own chain, the ancestor's for an inherited one
     // (audit A3-22: `TDerived = class(TBase<TFoo>)` scored and typed
@@ -49522,7 +49563,7 @@ var
     procedure ConsiderChain(AMid, AHead, AFrame: Integer);
     var
       LCand, LScore, LIdx, LCmp: Integer;
-      LDup, LDecided: Boolean;
+      LDup, LDecided, LClsTie, LNoArgs: Boolean;
       LRef: TPasExtRef;
       LCM: TPasSemaModel;
 
@@ -49629,6 +49670,12 @@ var
           // one argument of the largest difference (CompareArgCodes, 6.3.1);
           // by the sum of the scores where that leaves a tie or cannot judge.
           LCmp := 1;
+          LClsTie := False;
+          // A call that writes no argument has no score to show: two
+          // candidates callable so, their parameters read, tie (6.3.8).
+          LNoArgs := (LScore = 0) and LCandCodes.Measured and
+            (LCandCodes.Count = 0) and LBestCodes.Measured and
+            (LBestCodes.Count = 0) and (LBestScore = 0);
           if LScore < 0 then
             LCmp := -1
           else if LBestScore >= 0 then
@@ -49643,10 +49690,38 @@ var
                Class6Apart(LCandCodes, LBestCodes) then
               LCmp := -1
             else if LCmp = 0 then
+            begin
+              // The classes leave the two apart on no argument, or on
+              // arguments of the largest difference both ways: dcc's tie
+              // (6.3.8), whatever the sum of the scores says - the sum
+              // still picks the one the call binds.
+              LClsTie := LDecided;
               LCmp := Ord(LScore > LBestScore) - Ord(LScore < LBestScore);
+              // A nearer level's candidate taking the written arguments by
+              // the same parameter types hides the farther one (6.3.8:
+              // `B.Q(1)` over TB's `Q(X: Integer; Y: Integer = 0)` and TA's
+              // `Q(X: Integer)` is TB's).
+              if (LClsTie or (LCmp = 0)) and (LLevelNo > LBestLevel) and
+                 SameWrittenParams(ABestMid, ABestSym, ABestCtx, AMid, LCand,
+                   AFrame) then
+              begin
+                LClsTie := False;
+                LCmp := -1;
+              end;
+            end;
           end;
           if LCmp > 0 then
           begin
+            // The one it leaves behind ties it by the classes.
+            if LClsTie and ((LScore > 0) or LNoArgs) and
+               ((LBestScore > 0) or LNoArgs) then
+            begin
+              LSelTie1 := LSelTie0;
+              LSelTieN := 2;
+              LSelTieCls := True;
+            end
+            else
+              LSelTieN := 1;
             LBestCodes := LCandCodes;
             LBestScore := LScore;
             LBestLevel := LLevelNo;
@@ -49655,16 +49730,17 @@ var
             ABestCtx := AFrame;
             AAmbiguous := False;
             LSelTie0 := LRef;
-            LSelTieN := 1;
           end
-          else if LCmp = 0 then
+          else if (LCmp = 0) or LClsTie then
           begin
-            if not SameResult(ABestMid, ABestSym, AMid, LCand) then
+            if (LCmp = 0) and
+               not SameResult(ABestMid, ABestSym, AMid, LCand) then
               AAmbiguous := True;
-            if (LScore > 0) and (LSelTieN = 1) then
+            if ((LScore > 0) or LNoArgs) and (LSelTieN = 1) then
             begin
               LSelTie1 := LRef;
               LSelTieN := 2;
+              LSelTieCls := LClsTie;
             end;
           end;
         end;
@@ -52190,15 +52266,11 @@ var
                     if LProbe = nil then
                     begin
                       LM.CallTargetX.AddOrSetValue(N, LExt);
-                      // A unit-level set of this unit: CheckTies asks it.
-                      if (LMemMid = AId) and (FModels[AId].Symbols[LMemSym].Scope <>
-                         NIL_SCOPE) and (FModels[AId].Scopes[FModels[AId].Symbols[
-                         LMemSym].Scope].StructSym = NIL_SYM) and
-                         (FModels[AId].Symbols[LMemSym].NextOverload <> NIL_SYM) and
-                         (LSelTieN = 2) and (LSelTie0.UnitId = AId) and
-                         (LSelTie1.UnitId = AId) then
+                      // Two candidates best alike: CheckTies asks it.
+                      if LSelTieN = 2 then
                         AppendNodes(LTieCand, [N, LBase, LMemMid, LMemSym,
-                          LSelTie0.Sym, LSelTie1.Sym])
+                          LSelTie0.UnitId, LSelTie0.Sym, LSelTie1.UnitId,
+                          LSelTie1.Sym, Ord(LSelTieCls)])
                       else if (LMemMid = AId) and (LBestMid = AId) and
                          (FModels[AId].Symbols[LMemSym].NextOverload <>
                            NIL_SYM) and
@@ -53160,6 +53232,59 @@ var
     Result := True;
   end;
 
+  // An argument E2251 alone is asked over (ReliableOverloadCall's ATie):
+  // nil, a call's value typed surely, a `[...]` whose elements are literals,
+  // nil or plain typed names.
+  function TieArgPlain(ACall, ACore: Integer): Boolean;
+  var
+    LKid, LBound, LEl, LAMid, LASym: Integer;
+    LX: TSemaXType;
+  begin
+    Result := False;
+    case LM.Tree.Nodes[ACore].Kind of
+      nkSetCtor:
+        begin
+          LKid := LM.Tree.Nodes[ACore].FirstChild;
+          while LKid <> NIL_NODE do
+          begin
+            LBound := LKid;
+            if LM.Tree.Nodes[LKid].Kind = nkRange then
+              LBound := LM.Tree.Nodes[LKid].FirstChild;
+            while LBound <> NIL_NODE do
+            begin
+              LEl := PeelParens(LM.Tree, LBound);
+              LX := GetX(LBound);
+              if (LEl = NIL_NODE) or
+                 not (LM.Tree.Nodes[LEl].Kind in [nkIdent, nkMember, nkIntLit,
+                   nkStrLit, nkRealLit]) or not XValid(LX) or
+                 (XCatOf(CanonTypeX(LX)) = tcUnknown) or
+                 Unreliable(ACall, LBound, LX) then
+                Exit;
+              if (LM.Tree.Nodes[LEl].Kind in [nkIdent, nkMember]) and
+                 (IsTypeDesignator(LEl) or TargetSym(LEl, LAMid, LASym) and
+                  (FModels[LAMid].Symbols[LASym].Kind = skRoutine)) then
+                Exit;
+              if LM.Tree.Nodes[LKid].Kind <> nkRange then
+                Break;
+              LBound := LM.Tree.Nodes[LBound].NextSibling;
+            end;
+            LKid := LM.Tree.Nodes[LKid].NextSibling;
+          end;
+          Result := True;
+        end;
+      nkCall:
+        begin
+          LX := GetX(ACore);
+          Result := XValid(LX) and
+            not (XCatOf(CanonTypeX(LX)) in [tcUnknown, tcArray, tcFile]) and
+            not Unreliable(ACall, ACore, LX);
+        end;
+    else
+      LX := GetX(ACore);
+      Result := XValid(LX) and (XCatOf(LX) = tcNil);
+    end;
+  end;
+
   // The reliable subset both overload diagnostics are asked in: the call
   // ACall's set (head AHMid.AHSym) is the calling unit's own unit-level
   // chain, or a method's whole member set (MemberOverloadSet), of two or
@@ -53173,18 +53298,25 @@ var
   // 2026-12-18). Any other argument there - a variable of the same
   // category, a value - leaves the call unread.
   //
+  // ATie (CheckTies): the subset E2251 is asked in - constructors and
+  // open-array parameters are read too, and nil, a call's value, a `[...]`
+  // of plain elements and a constructor named through its class are
+  // arguments (TieArgPlain); a named array is none.
+  //
   // ATypeArgs (a callee `X.M<...>`): the set is its generic overloads of
   // that arity whose constraints the written type arguments meet - the
   // others are no candidates (16.4.1), and a parameter typed by a type
   // parameter leaves the call unread like any open parameter type.
   function ReliableOverloadCall(ACall, AHMid, AHSym: Integer;
-    out ANames: TArray<string>; ATypeArgs: Integer = NIL_NODE): Boolean;
+    out ANames: TArray<string>; ATypeArgs: Integer = NIL_NODE;
+    ATie: Boolean = False): Boolean;
   var
     LCand, LArg, LCore, LMid, LArity: Integer;
     LAMid, LASym: Integer;
     LPar, LPDecl: Integer;
     LArgX: TSemaXType;
-    LOk, LTypeQual: Boolean;
+    LOk, LTypeQual, LOpenArr, LOfConst: Boolean;
+    LElemX: TSemaXType;
     LName: string;
     LOm: TPasSemaModel;
     LCands: TArray<TPasExtRef>;
@@ -53260,15 +53392,39 @@ var
         Continue;
       if (LOm.Symbols[LCand].Kind <> skRoutine) or
          (LArity < 0) and (GenericParamCount(LMid, LCand) > 0) or
-         IsConstructorSym(LMid, LCand) or IsClassCtorDtorSym(LMid, LCand) or
+         not ATie and IsConstructorSym(LMid, LCand) or
+         IsClassCtorDtorSym(LMid, LCand) or
          (sfVarArgs in LOm.Symbols[LCand].Flags) or
-         LTypeQual and not IsClassMethodDecl(LOm, LCand) then
+         LTypeQual and not IsClassMethodDecl(LOm, LCand) and
+         not IsConstructorSym(LMid, LCand) then
         Exit;
       LName := '';
       LPI := -1;
       for LPar in XParamSyms(LMid, LCand) do
       begin
         Inc(LPI);
+        // An open array of a known element or of const, for a tie alone.
+        if ATie and (LOm.Symbols[LPar].TypeNode <> NIL_NODE) and
+           (LOm.Tree.Nodes[LOm.Symbols[LPar].TypeNode].Kind = nkArrayType) then
+        begin
+          LElemX := ParamFitTypeX(LMid, LPar, NIL_INST, LOpenArr, LOfConst);
+          LPDecl := LOm.Symbols[LPar].DeclNode;
+          while (LPDecl <> NIL_NODE) and
+                (LOm.Tree.Nodes[LPDecl].Kind <> nkParam) do
+            LPDecl := LOm.Tree.Nodes[LPDecl].Parent;
+          if not LOpenArr or (LPDecl = NIL_NODE) or
+             (LOm.Tree.Nodes[LPDecl].Flags * [nfVar, nfOut] <> []) or
+             not LOfConst and (not XValid(LElemX) or OpenX(LElemX) or
+               (XCatOf(CanonTypeX(LElemX)) = tcUnknown)) then
+            Exit;
+          if LName <> '' then
+            LName := LName + ', ';
+          if LOfConst then
+            LName := LName + 'array of const'
+          else
+            LName := LName + 'array of ' + DiagTypeText(LElemX);
+          Continue;
+        end;
         if (LOm.Symbols[LPar].TypeNode = NIL_NODE) or
            (LOm.Tree.Nodes[LOm.Symbols[LPar].TypeNode].Kind = nkArrayType) or
            not XValid(DeclTypeX(LMid, LPar)) or
@@ -53301,6 +53457,16 @@ var
     begin
       LCore := PeelParens(LM.Tree, LArg);
       LArgX := GetX(LArg);
+      // A tie is asked for nil, a call's value and a `[...]` of plain
+      // elements too (TieArgPlain).
+      if ATie and (LCore <> NIL_NODE) and
+         ((LM.Tree.Nodes[LCore].Kind in [nkSetCtor, nkCall, nkNilLit]) or
+          XValid(LArgX) and (XCatOf(LArgX) = tcNil)) then
+      begin
+        LOk := TieArgPlain(ACall, LCore);
+        LArg := LM.Tree.Nodes[LArg].NextSibling;
+        Continue;
+      end;
       LOk := (LCore <> NIL_NODE) and
         (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember, nkIndex,
            nkIntLit, nkStrLit, nkRealLit]) and
@@ -53312,8 +53478,16 @@ var
         not Unreliable(ACall, LArg, LArgX);
       if LOk and (LM.Tree.Nodes[LCore].Kind in [nkIdent, nkMember]) and
          TargetSym(LCore, LAMid, LASym) and
-         (FModels[LAMid].Symbols[LASym].Kind = skRoutine) then
+         (FModels[LAMid].Symbols[LASym].Kind = skRoutine) and
+         not (ATie and IsConstructorSym(LAMid, LASym) and
+              (XCatOf(CanonTypeX(LArgX)) = tcClass)) then
         LOk := False;   // a routine named: called, or its address
+      // A named array is out of a tie's subset: an array of characters
+      // reaches every string kind by a rank of its own (`F(Buf)` for an
+      // `array[0..31] of WideChar` takes F(UnicodeString) beside
+      // F(WideString)).
+      if ATie and LOk and (XCatOf(CanonTypeX(LArgX)) in [tcArray, tcFile]) then
+        LOk := False;
       LArg := LM.Tree.Nodes[LArg].NextSibling;
     end;
     Result := LOk;
@@ -53665,36 +53839,46 @@ var
     end;
   end;
 
-  { E2251 at a call two candidates of its set fit best alike (6.3.1): the
-    selection's own tie (LSelTie0 / LSelTie1, two fits above no evidence), in
-    CheckNoFits' reliable subset alone (ReliableOverloadCall). The note
-    names the first two tied candidates. }
+  { E2251 at a call two candidates of its set fit best alike (6.3.8): the
+    selection's own tie (LSelTie0 / LSelTie1 - two fits above no evidence,
+    or two candidates callable with no argument), for any set read whole -
+    a unit-level one over the used units, a method's over its levels, a
+    constructor's - in ReliableOverloadCall's subset as a tie widens it
+    (ATie). The note names the two tied candidates. }
   procedure CheckTies;
   var
-    LIdx, LCall, LCallee, LHMid, LHSym, LCand, LK: Integer;
+    LIdx, LCall, LCallee, LHMid, LHSym, LK: Integer;
     LNames, LTied: TArray<string>;
+    LCands: TArray<TPasExtRef>;
+    LT0, LT1: TPasExtRef;
   begin
     LIdx := 0;
-    while LIdx + 5 <= High(LTieCand) do
+    while LIdx + 8 <= High(LTieCand) do
     begin
       LCall := LTieCand[LIdx];
       LCallee := LTieCand[LIdx + 1];
       LHMid := LTieCand[LIdx + 2];
       LHSym := LTieCand[LIdx + 3];
-      Inc(LIdx, 6);
-      if not ReliableOverloadCall(LCall, LHMid, LHSym, LNames) then
+      LT0.UnitId := LTieCand[LIdx + 4];
+      LT0.Sym := LTieCand[LIdx + 5];
+      LT1.UnitId := LTieCand[LIdx + 6];
+      LT1.Sym := LTieCand[LIdx + 7];
+      Inc(LIdx, 9);
+      if LM.HasDiagAt(LCall) or
+         not ReliableOverloadCall(LCall, LHMid, LHSym, LNames, NIL_NODE,
+           True) or
+         not OverloadSetOf(LCallee, LHMid, LHSym, LCands) or
+         (Length(LCands) <> Length(LNames)) then
         Continue;
+      // Both of the set read whole; two declarations of one parameter list
+      // are the second one's E2004, no tie of the call (6.3.2).
       LTied := nil;
-      LK := 0;
-      LCand := LHSym;
-      while (LCand <> NIL_SYM) and (LK <= High(LNames)) do
-      begin
-        if (LCand = LTieCand[LIdx - 2]) or (LCand = LTieCand[LIdx - 1]) then
+      for LK := 0 to High(LCands) do
+        if (LCands[LK].UnitId = LT0.UnitId) and (LCands[LK].Sym = LT0.Sym) or
+           (LCands[LK].UnitId = LT1.UnitId) and (LCands[LK].Sym = LT1.Sym) then
           LTied := LTied + [LNames[LK]];
-        Inc(LK);
-        LCand := FModels[LHMid].Symbols[LCand].NextOverload;
-      end;
-      if Length(LTied) < 2 then
+      if (Length(LTied) <> 2) or
+         (LTied[0] = LTied[1]) and (LT0.UnitId = LT1.UnitId) then
         Continue;
       EmitAt(LM, LCallee, 'E2251', Format(SE2251_AmbiguousOverload,
         [FModels[LHMid].Symbols[LHSym].Name]), 'candidates: ' +

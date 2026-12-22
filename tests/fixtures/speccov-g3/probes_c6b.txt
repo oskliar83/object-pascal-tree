@@ -4610,3 +4610,1601 @@ function TIB.Inh(const S: string): TRS; begin Result.FS := 0; end;
 function TIB.Inh2(const S: string): TRS; begin Result.FS := 0; end;
 end.
 == c1212_bare_inherited_unseen_level.dpr(52) E2250 There is no overloaded version of 'Inh' that can be called with these arguments
+
+### c638_tie_numbers -H- rtl
+@@ c638_tie_numbers.dpr
+program c638_tie_numbers;
+{$WARNINGS OFF}
+type TE = (eA, eB); TSub = 1..10; TE2 = (fA, fB);
+procedure I6(A: Int64); overload; begin end;
+procedure I6(A: UInt64); overload; begin end;
+procedure BS(A: Byte); overload; begin end;
+procedure BS(A: ShortInt); overload; begin end;
+procedure SD(A: Single); overload; begin end;
+procedure SD(A: Double); overload; begin end;
+procedure DE(A: Double); overload; begin end;
+procedure DE(A: Extended); overload; begin end;
+procedure SC(A: Single); overload; begin end;
+procedure SC(A: Currency); overload; begin end;
+procedure DC(A: Double); overload; begin end;
+procedure DC(A: Currency); overload; begin end;
+procedure WS(A: Word); overload; begin end;
+procedure WS(A: SmallInt); overload; begin end;
+procedure CI(A: Cardinal); overload; begin end;
+procedure CI(A: Integer); overload; begin end;
+procedure BW(A: Byte); overload; begin end;
+procedure BW(A: Word); overload; begin end;
+procedure SB(A: TSub); overload; begin end;
+procedure SB(A: Byte); overload; begin end;
+procedure EE(A: TE); overload; begin end;
+procedure EE(A: TE2); overload; begin end;
+procedure EI(A: TE); overload; begin end;
+procedure EI(A: Integer); overload; begin end;
+procedure BB(A: Boolean); overload; begin end;
+procedure BB(A: LongBool); overload; begin end;
+procedure CS(A: Cardinal); overload; begin end;
+procedure CS(A: Single); overload; begin end;
+procedure SI(A: ShortInt); overload; begin end;
+procedure SI(A: Word); overload; begin end;
+var I: Integer; I8: Int64; B: Byte; D: Double; S: Single; E: Extended; C: Currency; Sv: TSub; En: TE; W: Word; Bo: Boolean; U: Cardinal;
+const K = 5; KR = 1.5;
+begin
+  I6(1);
+  I6(I);
+  I6(B);
+  BS(1);
+  BS(I);
+  BS(200);
+  BS(-1);
+  BS(I8);
+  SD(1);
+  SD(1.5);
+  SD(KR);
+  SD(I);
+  SD(E);
+  SD(C);
+  DE(1.5);
+  DE(1);
+  DE(I);
+  DE(S);
+  DE(C);
+  SC(1);
+  SC(I);
+  SC(D);
+  DC(1.5);
+  DC(S);
+  DC(E);
+  WS(I);
+  WS(1);
+  WS(B);
+  WS(I8);
+  CI(B);
+  CI(I8);
+  CI(W);
+  CI(K);
+  BW(I);
+  BW(1);
+  BW(300);
+  SB(1);
+  SB(Sv);
+  SB(B);
+  SB(I);
+  EE(eA);
+  EE(En);
+  EI(En);
+  EI(1);
+  BB(True);
+  BB(Bo);
+  BB(I > 1);
+  CS(I);
+  CS(-1);
+  SI(I);
+  SI(U);
+  SI(B);
+end.
+== c638_tie_numbers.dpr(56) E2251 Ambiguous overloaded call to 'SC'
+== c638_tie_numbers.dpr(57) E2251 Ambiguous overloaded call to 'SC'
+== c638_tie_numbers.dpr(58) E2251 Ambiguous overloaded call to 'SC'
+== c638_tie_numbers.dpr(59) E2251 Ambiguous overloaded call to 'DC'
+== c638_tie_numbers.dpr(61) E2251 Ambiguous overloaded call to 'DC'
+== c638_tie_numbers.dpr(81) E2251 Ambiguous overloaded call to 'BB'
+== c638_tie_numbers.dpr(83) E2251 Ambiguous overloaded call to 'BB'
+
+### c638_tie_nil -H- rtl
+@@ c638_tie_nil.dpr
+program c638_tie_nil;
+{$WARNINGS OFF}
+type
+  TA = class end; TB = class end; TD = class(TA) end;
+  IA = interface end; IB = interface end;
+  TP = procedure; TM = procedure of object; TR = reference to procedure;
+  TDA = array of Integer; TDB = array of string;
+  PI = ^Integer;
+  TC = class of TA;
+procedure CC(A: TA); overload; begin end;
+procedure CC(A: TB); overload; begin end;
+procedure CD(A: TA); overload; begin end;
+procedure CD(A: TD); overload; begin end;
+procedure CO(A: TObject); overload; begin end;
+procedure CO(A: TA); overload; begin end;
+procedure PP(A: Pointer); overload; begin end;
+procedure PP(A: PI); overload; begin end;
+procedure PC(A: Pointer); overload; begin end;
+procedure PC(A: TA); overload; begin end;
+procedure II(A: IA); overload; begin end;
+procedure II(A: IB); overload; begin end;
+procedure IC(A: IA); overload; begin end;
+procedure IC(A: TA); overload; begin end;
+procedure DD(A: TDA); overload; begin end;
+procedure DD(A: TDB); overload; begin end;
+procedure DC(A: TDA); overload; begin end;
+procedure DC(A: TA); overload; begin end;
+procedure FF(A: TP); overload; begin end;
+procedure FF(A: TM); overload; begin end;
+procedure FR(A: TP); overload; begin end;
+procedure FR(A: TR); overload; begin end;
+procedure FC(A: TP); overload; begin end;
+procedure FC(A: TA); overload; begin end;
+procedure PS(A: PChar); overload; begin end;
+procedure PS(A: PAnsiChar); overload; begin end;
+procedure PT(A: PChar); overload; begin end;
+procedure PT(A: Pointer); overload; begin end;
+procedure SP(A: string); overload; begin end;
+procedure SP(A: Pointer); overload; begin end;
+procedure SO(A: string); overload; begin end;
+procedure SO(A: TA); overload; begin end;
+procedure KK(A: TC); overload; begin end;
+procedure KK(A: TA); overload; begin end;
+procedure VV(A: Variant); overload; begin end;
+procedure VV(A: TA); overload; begin end;
+procedure IP(A: IA); overload; begin end;
+procedure IP(A: Pointer); overload; begin end;
+procedure DP(A: TDA); overload; begin end;
+procedure DP(A: Pointer); overload; begin end;
+procedure FP(A: TP); overload; begin end;
+procedure FP(A: Pointer); overload; begin end;
+procedure MR(A: TM); overload; begin end;
+procedure MR(A: TR); overload; begin end;
+begin
+  CC(nil);
+  CD(nil);
+  CO(nil);
+  PP(nil);
+  PC(nil);
+  II(nil);
+  IC(nil);
+  DD(nil);
+  DC(nil);
+  FF(nil);
+  FR(nil);
+  FC(nil);
+  PS(nil);
+  PT(nil);
+  SP(nil);
+  SO(nil);
+  KK(nil);
+  VV(nil);
+  IP(nil);
+  DP(nil);
+  FP(nil);
+  MR(nil);
+end.
+== c638_tie_nil.dpr(55) E2251 Ambiguous overloaded call to 'CC'
+== c638_tie_nil.dpr(60) E2251 Ambiguous overloaded call to 'II'
+== c638_tie_nil.dpr(62) E2251 Ambiguous overloaded call to 'DD'
+== c638_tie_nil.dpr(64) E2251 Ambiguous overloaded call to 'FF'
+== c638_tie_nil.dpr(67) E2251 Ambiguous overloaded call to 'PS'
+
+### c638_tie_strings -H- rtl
+@@ c638_tie_strings.dpr
+program c638_tie_strings;
+{$WARNINGS OFF}
+procedure AU(A: AnsiString); overload; begin end;
+procedure AU(A: UnicodeString); overload; begin end;
+procedure AW(A: AnsiString); overload; begin end;
+procedure AW(A: WideString); overload; begin end;
+procedure UW(A: UnicodeString); overload; begin end;
+procedure UW(A: WideString); overload; begin end;
+procedure UP(A: UnicodeString); overload; begin end;
+procedure UP(A: PChar); overload; begin end;
+procedure WP(A: WideString); overload; begin end;
+procedure WP(A: PChar); overload; begin end;
+procedure AS_(A: AnsiString); overload; begin end;
+procedure AS_(A: ShortString); overload; begin end;
+procedure SP(A: ShortString); overload; begin end;
+procedure SP(A: PAnsiChar); overload; begin end;
+procedure AP(A: AnsiString); overload; begin end;
+procedure AP(A: PAnsiChar); overload; begin end;
+procedure PQ(A: PChar); overload; begin end;
+procedure PQ(A: PAnsiChar); overload; begin end;
+procedure AR(A: AnsiString); overload; begin end;
+procedure AR(A: RawByteString); overload; begin end;
+procedure AT(A: AnsiString); overload; begin end;
+procedure AT(A: UTF8String); overload; begin end;
+procedure CS(A: Char); overload; begin end;
+procedure CS(A: string); overload; begin end;
+procedure CA(A: Char); overload; begin end;
+procedure CA(A: AnsiChar); overload; begin end;
+procedure XA(A: AnsiChar); overload; begin end;
+procedure XA(A: AnsiString); overload; begin end;
+procedure XS(A: AnsiChar); overload; begin end;
+procedure XS(A: string); overload; begin end;
+procedure XP(A: AnsiChar); overload; begin end;
+procedure XP(A: PChar); overload; begin end;
+procedure SV(A: string); overload; begin end;
+procedure SV(A: Variant); overload; begin end;
+procedure WA(A: WideString); overload; begin end;
+procedure WA(A: PAnsiChar); overload; begin end;
+procedure SS(A: ShortString); overload; begin end;
+procedure SS(A: WideString); overload; begin end;
+var S: string; A: AnsiString; W: WideString; Sh: ShortString; P: PChar; PA: PAnsiChar; C: Char; AC: AnsiChar; R: RawByteString; U8: UTF8String;
+begin
+  AU('abc');
+  AU(S);
+  AU(W);
+  AU(Sh);
+  AU(P);
+  AU(PA);
+  AU(C);
+  AU('x');
+  AW('abc');
+  AW(S);
+  AW(Sh);
+  AW(P);
+  AW(C);
+  UW('abc');
+  UW(A);
+  UW(Sh);
+  UW(P);
+  UW(PA);
+  UW(C);
+  UW('x');
+  UW(AC);
+  UP('abc');
+  UP(A);
+  UP(W);
+  UP('x');
+  UP(C);
+  WP('abc');
+  WP(S);
+  WP(A);
+  WP('x');
+  AS_('abc');
+  AS_(S);
+  AS_(W);
+  AS_(PA);
+  AS_(R);
+  AS_(AC);
+  AS_('x');
+  SP('abc');
+  SP(A);
+  SP(S);
+  AP('abc');
+  AP(S);
+  AP(Sh);
+  PQ('abc');
+  PQ('x');
+  PQ(S);
+  PQ(A);
+  AR('abc');
+  AR(S);
+  AR(U8);
+  AT('abc');
+  AT(S);
+  AT(R);
+  AT(Sh);
+  AT(PA);
+  CS('x');
+  CS(C);
+  CS(AC);
+  CA('x');
+  CA(#200);
+  XA('x');
+  XA(C);
+  XS('x');
+  XS(C);
+  XP('x');
+  XP('abc');
+  SV('abc');
+  SV(A);
+  SV(C);
+  WA('abc');
+  WA(S);
+  WA(A);
+  SS('abc');
+  SS(S);
+  SS(A);
+  SS(P);
+end.
+== c638_tie_strings.dpr(88) E2250 There is no overloaded version of 'PQ' that can be called with these arguments
+== c638_tie_strings.dpr(89) E2250 There is no overloaded version of 'PQ' that can be called with these arguments
+== c638_tie_strings.dpr(90) E2251 Ambiguous overloaded call to 'AR'
+== c638_tie_strings.dpr(91) E2251 Ambiguous overloaded call to 'AR'
+== c638_tie_strings.dpr(92) E2251 Ambiguous overloaded call to 'AR'
+== c638_tie_strings.dpr(93) E2251 Ambiguous overloaded call to 'AT'
+== c638_tie_strings.dpr(94) E2251 Ambiguous overloaded call to 'AT'
+== c638_tie_strings.dpr(107) E2251 Ambiguous overloaded call to 'XP'
+
+### c638_tie_brackets -H- rtl
+@@ c638_tie_brackets.dpr
+program c638_tie_brackets;
+{$WARNINGS OFF}
+type
+  TSB = set of Byte; TE = (eA, eB, eC); TSE = set of TE; TSC = set of Char;
+  TDI = array of Integer; TDB = array of Byte; TDS = array of string;
+procedure SD(A: TSB); overload; begin end;
+procedure SD(A: TDI); overload; begin end;
+procedure SO(A: TSB); overload; begin end;
+procedure SO(const A: array of Integer); overload; begin end;
+procedure DO_(A: TDI); overload; begin end;
+procedure DO_(const A: array of Integer); overload; begin end;
+procedure DD(A: TDI); overload; begin end;
+procedure DD(A: TDB); overload; begin end;
+procedure OO(const A: array of Integer); overload; begin end;
+procedure OO(const A: array of Byte); overload; begin end;
+procedure OS(const A: array of Integer); overload; begin end;
+procedure OS(const A: array of string); overload; begin end;
+procedure SS(A: TSB); overload; begin end;
+procedure SS(A: TSE); overload; begin end;
+procedure SC(A: TSB); overload; begin end;
+procedure SC(A: TSC); overload; begin end;
+procedure OC(const A: array of Integer); overload; begin end;
+procedure OC(const A: array of const); overload; begin end;
+procedure DS(A: TDI); overload; begin end;
+procedure DS(A: TDS); overload; begin end;
+procedure OI(const A: array of Integer); overload; begin end;
+procedure OI(const A: array of Int64); overload; begin end;
+procedure OD(const A: array of Integer); overload; begin end;
+procedure OD(const A: array of Double); overload; begin end;
+procedure DC(A: TDI); overload; begin end;
+procedure DC(const A: array of const); overload; begin end;
+procedure SK(A: TSB); overload; begin end;
+procedure SK(const A: array of const); overload; begin end;
+var I: Integer; B: Byte;
+begin
+  SD([1, 2]);
+  SD([I]);
+  SO([1, 2]);
+  SO([I]);
+  SO([B]);
+  DO_([]);
+  DO_([1, 2]);
+  DO_([I]);
+  DD([1, 2]);
+  DD([I]);
+  DD([B]);
+  OO([]);
+  OO([1, 2]);
+  OO([I]);
+  OO([B]);
+  OO([300]);
+  OS([]);
+  OS([1]);
+  SS([]);
+  SS([1]);
+  SS([eA]);
+  SC([]);
+  SC(['a']);
+  OC([I]);
+  DS([]);
+  DS([1]);
+  OI([]);
+  OI([1]);
+  OI([I]);
+  OD([]);
+  OD([1]);
+  OD([1.5]);
+  OD([I]);
+  DC([1]);
+  SK([]);
+  SK([1]);
+end.
+== c638_tie_brackets.dpr(44) E2251 Ambiguous overloaded call to 'DD'
+== c638_tie_brackets.dpr(52) E2251 Ambiguous overloaded call to 'OS'
+== c638_tie_brackets.dpr(54) E2251 Ambiguous overloaded call to 'SS'
+== c638_tie_brackets.dpr(57) E2251 Ambiguous overloaded call to 'SC'
+== c638_tie_brackets.dpr(60) E2251 Ambiguous overloaded call to 'DS'
+== c638_tie_brackets.dpr(70) E2251 Ambiguous overloaded call to 'SK'
+
+### c638_tie_classes -H- rtl
+@@ c638_tie_classes.dpr
+program c638_tie_classes;
+{$WARNINGS OFF}
+type
+  IA = interface ['{A0000000-0000-0000-0000-000000000001}'] end;
+  IB = interface ['{A0000000-0000-0000-0000-000000000002}'] end;
+  IA2 = interface(IA) ['{A0000000-0000-0000-0000-000000000003}'] end;
+  TA = class(TInterfacedObject, IA, IB) end;
+  TB = class(TA) end;
+  TC = class(TB, IA2) end;
+  TX = class end;
+procedure I2(A: IA); overload; begin end;
+procedure I2(A: IB); overload; begin end;
+procedure AN(A: TA); overload; begin end;
+procedure AN(A: TObject); overload; begin end;
+procedure AB(A: TA); overload; begin end;
+procedure AB(A: TB); overload; begin end;
+procedure IO(A: IA); overload; begin end;
+procedure IO(A: TObject); overload; begin end;
+procedure IT(A: IA); overload; begin end;
+procedure IT(A: TA); overload; begin end;
+procedure IU(A: IInterface); overload; begin end;
+procedure IU(A: IA); overload; begin end;
+procedure IP(A: IA); overload; begin end;
+procedure IP(A: Pointer); overload; begin end;
+procedure OP(A: TObject); overload; begin end;
+procedure OP(A: Pointer); overload; begin end;
+procedure I3(A: IA); overload; begin end;
+procedure I3(A: IA2); overload; begin end;
+procedure IV(A: IA); overload; begin end;
+procedure IV(A: Variant); overload; begin end;
+procedure X2(A: TA; B: TObject); overload; begin end;
+procedure X2(A: TObject; B: TA); overload; begin end;
+procedure X3(A: TB; B: TObject); overload; begin end;
+procedure X3(A: TObject; B: TB); overload; begin end;
+var A: TA; B: TB; C: TC; VA: IA; VA2: IA2; VI: IInterface;
+begin
+  I2(A);
+  I2(B);
+  I2(TA.Create);
+  AN(A);
+  AN(B);
+  AN(C);
+  AB(C);
+  AB(A);
+  IO(A);
+  IO(B);
+  IT(A);
+  IT(B);
+  IU(A);
+  IU(VA);
+  IU(VA2);
+  IP(A);
+  IP(VA);
+  OP(A);
+  I3(C);
+  I3(VA2);
+  I3(B);
+  IV(A);
+  IV(VA);
+  X2(A, A);
+  X2(B, B);
+  X2(B, A);
+  X3(C, C);
+  X3(B, B);
+end.
+== c638_tie_classes.dpr(37) E2251 Ambiguous overloaded call to 'I2'
+== c638_tie_classes.dpr(38) E2251 Ambiguous overloaded call to 'I2'
+== c638_tie_classes.dpr(39) E2251 Ambiguous overloaded call to 'I2'
+== c638_tie_classes.dpr(60) E2251 Ambiguous overloaded call to 'X2'
+== c638_tie_classes.dpr(61) E2251 Ambiguous overloaded call to 'X2'
+== c638_tie_classes.dpr(63) E2251 Ambiguous overloaded call to 'X3'
+== c638_tie_classes.dpr(64) E2251 Ambiguous overloaded call to 'X3'
+
+### c638_tie_variant -H- rtl
+@@ c638_tie_variant.dpr
+program c638_tie_variant;
+{$WARNINGS OFF}
+type TE = (eA, eB); TR = record end; TDA = array of Integer;
+procedure ID(A: Integer); overload; begin end;
+procedure ID(A: Double); overload; begin end;
+procedure IS_(A: Integer); overload; begin end;
+procedure IS_(A: string); overload; begin end;
+procedure DS(A: Double); overload; begin end;
+procedure DS(A: string); overload; begin end;
+procedure SE(A: string); overload; begin end;
+procedure SE(A: TE); overload; begin end;
+procedure BI(A: Boolean); overload; begin end;
+procedure BI(A: Integer); overload; begin end;
+procedure SA(A: string); overload; begin end;
+procedure SA(A: AnsiString); overload; begin end;
+procedure IB(A: Integer); overload; begin end;
+procedure IB(A: Byte); overload; begin end;
+procedure I6(A: Integer); overload; begin end;
+procedure I6(A: Int64); overload; begin end;
+procedure VO(A: Variant); overload; begin end;
+procedure VO(A: OleVariant); overload; begin end;
+procedure DC(A: Double); overload; begin end;
+procedure DC(A: Currency); overload; begin end;
+procedure DT(A: Double); overload; begin end;
+procedure DT(A: TDateTime); overload; begin end;
+procedure SW(A: string); overload; begin end;
+procedure SW(A: WideString); overload; begin end;
+procedure AD(A: TDA); overload; begin end;
+procedure AD(A: Integer); overload; begin end;
+procedure II(A: IInterface); overload; begin end;
+procedure II(A: Integer); overload; begin end;
+procedure SD(A: Single); overload; begin end;
+procedure SD(A: Double); overload; begin end;
+procedure X2(A: Integer; B: Double); overload; begin end;
+procedure X2(A: Double; B: Integer); overload; begin end;
+var V: Variant; O: OleVariant; I: Integer;
+begin
+  ID(V);
+  SA(V);
+  IB(V);
+  I6(V);
+  VO(V);
+  VO(O);
+  VO(1);
+  VO('a');
+  DT(V);
+  SW(V);
+  II(V);
+  SD(V);
+  X2(V, V);
+  X2(V, I);
+  ID(O);
+end.
+== c638_tie_variant.dpr(44) E2251 Ambiguous overloaded call to 'VO'
+== c638_tie_variant.dpr(45) E2251 Ambiguous overloaded call to 'VO'
+== c638_tie_variant.dpr(46) E2251 Ambiguous overloaded call to 'DT'
+== c638_tie_variant.dpr(50) E2251 Ambiguous overloaded call to 'X2'
+
+### c638_tie_defaults -H- rtl
+@@ c638_tie_defaults.dpr
+program c638_tie_defaults;
+{$WARNINGS OFF}
+procedure D1(X: Integer); overload; begin end;
+procedure D1(X: Integer; Y: Integer = 0); overload; begin end;
+procedure D2(X: Integer); overload; begin end;
+procedure D2(X: Int64; Y: Integer = 0); overload; begin end;
+procedure D3(X: Integer; Y: Integer = 0); overload; begin end;
+procedure D3(X: Integer; Y: string = ''); overload; begin end;
+procedure D4; overload; begin end;
+procedure D4(X: Integer = 0); overload; begin end;
+procedure D5(X: Integer = 0); overload; begin end;
+procedure D5(X: string = ''); overload; begin end;
+procedure D6(X: Integer; Y: Integer = 0; Z: Integer = 0); overload; begin end;
+procedure D6(X: Integer; Y: Integer = 0); overload; begin end;
+function D7: Integer; overload; begin Result := 0; end;
+function D7(X: Integer = 0): Integer; overload; begin Result := 0; end;
+var I: Integer;
+begin
+  D1(1);
+  D1(I);
+  D1(1, 2);
+  D2(I);
+  D3(1);
+  D3(1, 2);
+  D4();
+  D4(1);
+  D5();
+  D6(1);
+  D6(1, 2);
+  D6(1, 2, 3);
+  I := D7();
+end.
+== c638_tie_defaults.dpr(19) E2251 Ambiguous overloaded call to 'D1'
+== c638_tie_defaults.dpr(20) E2251 Ambiguous overloaded call to 'D1'
+== c638_tie_defaults.dpr(23) E2251 Ambiguous overloaded call to 'D3'
+== c638_tie_defaults.dpr(25) E2251 Ambiguous overloaded call to 'D4'
+== c638_tie_defaults.dpr(27) E2251 Ambiguous overloaded call to 'D5'
+== c638_tie_defaults.dpr(28) E2251 Ambiguous overloaded call to 'D6'
+== c638_tie_defaults.dpr(29) E2251 Ambiguous overloaded call to 'D6'
+== c638_tie_defaults.dpr(31) E2251 Ambiguous overloaded call to 'D7'
+
+### c638_tie_modes -H- rtl
+@@ c638_tie_modes.dpr
+program c638_tie_modes;
+{$WARNINGS OFF}
+procedure VV(X: Integer); overload; begin end;
+procedure VV(var X: Integer); overload; begin end;
+procedure VC(X: Integer); overload; begin end;
+procedure VC(const X: Integer); overload; begin end;
+procedure VO(var X: Integer); overload; begin end;
+procedure VO(out X: Integer); overload; begin end;
+procedure CV(const X: Integer); overload; begin end;
+procedure CV(var X: Integer); overload; begin end;
+procedure VW(var X: Integer); overload; begin end;
+procedure VW(X: Int64); overload; begin end;
+procedure VU(var X); overload; begin end;
+procedure VU(X: Integer); overload; begin end;
+procedure CU(const X); overload; begin end;
+procedure CU(X: Integer); overload; begin end;
+procedure SV(const S: string); overload; begin end;
+procedure SV(var S: string); overload; begin end;
+procedure UU(var X); overload; begin end;
+procedure UU(const X); overload; begin end;
+var I: Integer; S: string;
+begin
+  VV(I);
+  VV(1);
+  VC(I);
+  VC(1);
+  VO(I);
+  CV(I);
+  CV(1);
+  VW(I);
+  VU(I);
+  VU(1);
+  CU(I);
+  CU(1);
+  SV(S);
+  SV('a');
+  UU(I);
+end.
+== c638_tie_modes.dpr(4) E2004 Identifier redeclared: 'VV'
+== c638_tie_modes.dpr(6) E2004 Identifier redeclared: 'VC'
+== c638_tie_modes.dpr(8) E2004 Identifier redeclared: 'VO'
+== c638_tie_modes.dpr(10) E2004 Identifier redeclared: 'CV'
+== c638_tie_modes.dpr(18) E2004 Identifier redeclared: 'SV'
+== c638_tie_modes.dpr(20) E2004 Identifier redeclared: 'UU'
+
+### c638_tie_levels -H- rtl
+@@ c638_tie_levels.dpr
+program c638_tie_levels;
+{$WARNINGS OFF}
+uses c638_tie_levels_u;
+type
+  TA = class
+    procedure M(X: Integer); overload;
+    procedure N(X: Integer; Y: Double); overload;
+    procedure P(X: Int64); overload;
+    procedure Q(X: Integer); overload;
+    procedure R(X: Byte); overload;
+    procedure S(X: Single); overload;
+    procedure T(X: TObject); overload;
+  end;
+  TB = class(TA)
+    procedure M(X: Integer); overload;
+    procedure N(X: Double; Y: Integer); overload;
+    procedure P(X: UInt64); overload;
+    procedure Q(X: Integer; Y: Integer = 0); overload;
+    procedure R(X: ShortInt); overload;
+    procedure S(X: Currency); overload;
+    procedure T(X: TA); overload;
+  end;
+  TH = class helper for TB
+    procedure M(X: Integer); overload;
+    procedure N(X: Double; Y: Integer); overload;
+    procedure S(X: Currency); overload;
+    procedure R(X: ShortInt); overload;
+  end;
+  TC = class
+    procedure N(X: Integer; Y: Double); overload;
+    procedure S(X: Single); overload;
+    procedure W(X: Single); overload;
+    procedure W(X: Currency); overload;
+  end;
+  TCH = class helper for TC
+    procedure N(X: Double; Y: Integer); overload;
+    procedure S(X: Currency); overload;
+  end;
+procedure TA.M(X: Integer); begin end;
+procedure TA.N(X: Integer; Y: Double); begin end;
+procedure TA.P(X: Int64); begin end;
+procedure TA.Q(X: Integer); begin end;
+procedure TA.R(X: Byte); begin end;
+procedure TA.S(X: Single); begin end;
+procedure TA.T(X: TObject); begin end;
+procedure TB.M(X: Integer); begin end;
+procedure TB.N(X: Double; Y: Integer); begin end;
+procedure TB.P(X: UInt64); begin end;
+procedure TB.Q(X: Integer; Y: Integer); begin end;
+procedure TB.R(X: ShortInt); begin end;
+procedure TB.S(X: Currency); begin end;
+procedure TB.T(X: TA); begin end;
+procedure TH.M(X: Integer); begin end;
+procedure TH.N(X: Double; Y: Integer); begin end;
+procedure TH.S(X: Currency); begin end;
+procedure TH.R(X: ShortInt); begin end;
+procedure TC.N(X: Integer; Y: Double); begin end;
+procedure TC.S(X: Single); begin end;
+procedure TC.W(X: Single); begin end;
+procedure TC.W(X: Currency); begin end;
+procedure TCH.N(X: Double; Y: Integer); begin end;
+procedure TCH.S(X: Currency); begin end;
+procedure UF(X: Integer); overload; begin end;
+procedure UN(X: Double; Y: Integer); overload; begin end;
+procedure US(X: Currency); overload; begin end;
+procedure UD(X: Integer; Y: Integer = 0); overload; begin end;
+var B: TB; C: TC; I: Integer;
+begin
+  B.M(1);
+  B.N(1, 1);
+  B.P(1);
+  B.Q(1);
+  B.R(I);
+  B.S(1);
+  B.T(nil);
+  B.T(B);
+  C.N(1, 1);
+  C.S(1);
+  C.W(1);
+  UF(1);
+  UN(1, 1);
+  US(1);
+  UD(1);
+  c638_tie_levels_u.UF(1);
+end.
+@@ c638_tie_levels_u.pas
+unit c638_tie_levels_u;
+interface
+procedure UF(X: Integer); overload;
+procedure UN(X: Integer; Y: Double); overload;
+procedure US(X: Single); overload;
+procedure UD(X: Integer); overload;
+implementation
+procedure UF(X: Integer); begin end;
+procedure UN(X: Integer; Y: Double); begin end;
+procedure US(X: Single); begin end;
+procedure UD(X: Integer); begin end;
+end.
+== c638_tie_levels.dpr(70) E2251 Ambiguous overloaded call to 'N'
+== c638_tie_levels.dpr(74) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_levels.dpr(77) E2251 Ambiguous overloaded call to 'N'
+== c638_tie_levels.dpr(78) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_levels.dpr(79) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_levels.dpr(80) E2251 Ambiguous overloaded call to 'UF'
+== c638_tie_levels.dpr(81) E2251 Ambiguous overloaded call to 'UN'
+== c638_tie_levels.dpr(82) E2251 Ambiguous overloaded call to 'US'
+== c638_tie_levels.dpr(83) E2251 Ambiguous overloaded call to 'UD'
+
+### c638_tie_implicit -H- rtl
+@@ c638_tie_implicit.dpr
+program c638_tie_implicit;
+{$WARNINGS OFF}
+type
+  TRi = record class operator Implicit(A: Integer): TRi; end;
+  TRj = record class operator Implicit(A: Integer): TRj; end;
+  TRd = record class operator Implicit(A: Double): TRd; end;
+  TRs = record class operator Implicit(const A: string): TRs; end;
+  TRo = record
+    class operator Implicit(const A: TRo): Integer;
+    class operator Implicit(const A: TRo): string;
+  end;
+  TRp = record
+    class operator Implicit(const A: TRp): Integer;
+  end;
+class operator TRi.Implicit(A: Integer): TRi; begin end;
+class operator TRj.Implicit(A: Integer): TRj; begin end;
+class operator TRd.Implicit(A: Double): TRd; begin end;
+class operator TRs.Implicit(const A: string): TRs; begin end;
+class operator TRo.Implicit(const A: TRo): Integer; begin Result := 0; end;
+class operator TRo.Implicit(const A: TRo): string; begin Result := ''; end;
+class operator TRp.Implicit(const A: TRp): Integer; begin Result := 0; end;
+procedure IJ(A: TRi); overload; begin end;
+procedure IJ(A: TRj); overload; begin end;
+procedure ID(A: TRi); overload; begin end;
+procedure ID(A: TRd); overload; begin end;
+procedure IS_(A: TRi); overload; begin end;
+procedure IS_(A: TRs); overload; begin end;
+procedure RS(A: Integer); overload; begin end;
+procedure RS(A: string); overload; begin end;
+procedure RD(A: Integer); overload; begin end;
+procedure RD(A: Double); overload; begin end;
+procedure RB(A: Byte); overload; begin end;
+procedure RB(A: ShortInt); overload; begin end;
+procedure X2(A: TRi; B: Integer); overload; begin end;
+procedure X2(A: Integer; B: TRi); overload; begin end;
+var I: Integer; B: Byte; I8: Int64; O: TRo; P: TRp;
+begin
+  IJ(1);
+  IJ(I);
+  IJ(B);
+  ID(1);
+  ID(I);
+  ID(1.5);
+  IS_(1);
+  IS_('a');
+  RD(O);
+  RD(P);
+  RB(P);
+  X2(1, 1);
+  X2(I, I);
+end.
+== c638_tie_implicit.dpr(38) E2251 Ambiguous overloaded call to 'IJ'
+== c638_tie_implicit.dpr(39) E2251 Ambiguous overloaded call to 'IJ'
+== c638_tie_implicit.dpr(40) E2251 Ambiguous overloaded call to 'IJ'
+== c638_tie_implicit.dpr(49) E2251 Ambiguous overloaded call to 'X2'
+== c638_tie_implicit.dpr(50) E2251 Ambiguous overloaded call to 'X2'
+
+### c638_tie_constructors -H- rtl
+@@ c638_tie_constructors.dpr
+program c638_tie_constructors;
+{$WARNINGS OFF}
+type
+  TA = class
+    constructor Create(X: Integer); overload;
+    constructor Create(X: Integer; Y: Integer = 0); overload;
+    constructor Make(X: Integer; Y: Double); overload;
+    constructor Make(X: Double; Y: Integer); overload;
+    constructor New(X: Single); overload;
+    constructor New(X: Currency); overload;
+  end;
+  TB = class(TA)
+    constructor Make(X: Double; Y: Integer); overload;
+    constructor New(X: Currency); overload;
+  end;
+constructor TA.Create(X: Integer); begin end;
+constructor TA.Create(X: Integer; Y: Integer); begin end;
+constructor TA.Make(X: Integer; Y: Double); begin end;
+constructor TA.Make(X: Double; Y: Integer); begin end;
+constructor TA.New(X: Single); begin end;
+constructor TA.New(X: Currency); begin end;
+constructor TB.Make(X: Double; Y: Integer); begin end;
+constructor TB.New(X: Currency); begin end;
+var A: TA;
+begin
+  A := TA.Create(1);
+  A := TA.Create(1, 2);
+  A := TA.Make(1, 1);
+  A := TA.New(1);
+  A := TB.Make(1, 1);
+  A := TB.New(1);
+  A.Create(1);
+  TA.Make(1, 1).Free;
+end.
+== c638_tie_constructors.dpr(26) E2251 Ambiguous overloaded call to 'Create'
+== c638_tie_constructors.dpr(28) E2251 Ambiguous overloaded call to 'Make'
+== c638_tie_constructors.dpr(29) E2251 Ambiguous overloaded call to 'New'
+== c638_tie_constructors.dpr(30) E2251 Ambiguous overloaded call to 'Make'
+== c638_tie_constructors.dpr(31) E2251 Ambiguous overloaded call to 'New'
+== c638_tie_constructors.dpr(32) E2251 Ambiguous overloaded call to 'Create'
+== c638_tie_constructors.dpr(33) E2251 Ambiguous overloaded call to 'Make'
+
+### c638_tie_procvalues -H- rtl
+@@ c638_tie_procvalues.dpr
+program c638_tie_procvalues;
+{$WARNINGS OFF}
+type
+  TP1 = procedure(X: Integer);
+  TP2 = procedure(X: Double);
+  TP0 = procedure;
+  TF1 = function(X: Integer): Integer;
+  TR1 = reference to procedure(X: Integer);
+procedure F(X: Integer); overload; begin end;
+procedure F(X: Double); overload; begin end;
+procedure G(X: Integer); overload; begin end;
+procedure G(X: Integer; Y: Integer = 0); overload; begin end;
+procedure H(X: Integer); overload; begin end;
+procedure H(const X: Integer); overload; begin end;
+procedure T(P: TP1); overload; begin end;
+procedure T(P: TP2); overload; begin end;
+procedure U(P: TP1); overload; begin end;
+procedure U(P: Pointer); overload; begin end;
+procedure W(P: TP1); overload; begin end;
+procedure W(P: TR1); overload; begin end;
+var P1: TP1; P2: TP2; R1: TR1; Pt: Pointer;
+begin
+  P1 := F;
+  P2 := F;
+  P1 := G;
+  P1 := H;
+  R1 := F;
+  Pt := @F;
+  P1 := @F;
+  T(G);
+  T(P1);
+  T(nil);
+  U(F);
+  U(@F);
+  U(P1);
+  W(F);
+  W(P1);
+  W(G);
+end.
+== c638_tie_procvalues.dpr(14) E2004 Identifier redeclared: 'H'
+== c638_tie_procvalues.dpr(32) E2251 Ambiguous overloaded call to 'T'
+
+### c638_tie_crisscross -H- rtl
+@@ c638_tie_crisscross.dpr
+program c638_tie_crisscross;
+{$WARNINGS OFF}
+type TA = class end; TB = class(TA) end; TC = class(TB) end;
+procedure X1(A: Integer; B: Int64); overload; begin end;
+procedure X1(A: Int64; B: Integer); overload; begin end;
+procedure X2(A: Integer; B: Variant); overload; begin end;
+procedure X2(A: Int64; B: Integer); overload; begin end;
+procedure X3(A: string; B: Char); overload; begin end;
+procedure X3(A: Char; B: string); overload; begin end;
+procedure X4(A: Byte; B: Integer); overload; begin end;
+procedure X4(A: Integer; B: Byte); overload; begin end;
+procedure X5(A: TB; B: TA); overload; begin end;
+procedure X5(A: TA; B: TB); overload; begin end;
+procedure X6(A: Integer; B: Double; C: Double); overload; begin end;
+procedure X6(A: Double; B: Integer; C: Integer); overload; begin end;
+procedure X7(A, B, C: Integer); overload; begin end;
+procedure X7(A, B: Int64; C: Integer); overload; begin end;
+procedure X7(A: Integer; B, C: Int64); overload; begin end;
+procedure X8(A: Integer; B: Int64); overload; begin end;
+procedure X8(A: Int64; B: Integer); overload; begin end;
+procedure X8(A: Integer; B: Integer); overload; begin end;
+procedure X9(A: Integer; B: Int64); overload; begin end;
+procedure X9(A: Int64; B: Integer); overload; begin end;
+procedure X9(A: Int64; B: Int64); overload; begin end;
+procedure Y1(A: Single; B: Double); overload; begin end;
+procedure Y1(A: Double; B: Single); overload; begin end;
+procedure Y2(A: Integer; B: string); overload; begin end;
+procedure Y2(A: Int64; B: Char); overload; begin end;
+var I: Integer; B: Byte; C: TC; Ch: Char; D: Double; E: Extended; S: Single;
+begin
+  X1(I, I);
+  X1(1, 1);
+  X1(B, B);
+  X2(I, I);
+  X3(Ch, Ch);
+  X3('a', 'a');
+  X4(I, I);
+  X4(B, B);
+  X4(1, 1);
+  X5(C, C);
+  X6(I, I, I);
+  X6(1, 1, 1);
+  X7(I, I, I);
+  X7(B, B, B);
+  X8(I, I);
+  X8(B, B);
+  X9(I, I);
+  X9(B, B);
+  Y1(S, S);
+  Y1(D, D);
+  Y1(E, E);
+  Y1(1, 1);
+  Y1(1.5, 1.5);
+  Y2(I, Ch);
+end.
+== c638_tie_crisscross.dpr(31) E2251 Ambiguous overloaded call to 'X1'
+== c638_tie_crisscross.dpr(32) E2251 Ambiguous overloaded call to 'X1'
+== c638_tie_crisscross.dpr(33) E2251 Ambiguous overloaded call to 'X1'
+== c638_tie_crisscross.dpr(35) E2251 Ambiguous overloaded call to 'X3'
+== c638_tie_crisscross.dpr(36) E2251 Ambiguous overloaded call to 'X3'
+== c638_tie_crisscross.dpr(37) E2251 Ambiguous overloaded call to 'X4'
+== c638_tie_crisscross.dpr(38) E2251 Ambiguous overloaded call to 'X4'
+== c638_tie_crisscross.dpr(39) E2251 Ambiguous overloaded call to 'X4'
+== c638_tie_crisscross.dpr(40) E2251 Ambiguous overloaded call to 'X5'
+== c638_tie_crisscross.dpr(41) E2251 Ambiguous overloaded call to 'X6'
+== c638_tie_crisscross.dpr(42) E2251 Ambiguous overloaded call to 'X6'
+== c638_tie_crisscross.dpr(47) E2251 Ambiguous overloaded call to 'X9'
+== c638_tie_crisscross.dpr(48) E2251 Ambiguous overloaded call to 'X9'
+== c638_tie_crisscross.dpr(49) E2251 Ambiguous overloaded call to 'Y1'
+== c638_tie_crisscross.dpr(50) E2251 Ambiguous overloaded call to 'Y1'
+== c638_tie_crisscross.dpr(51) E2251 Ambiguous overloaded call to 'Y1'
+== c638_tie_crisscross.dpr(52) E2251 Ambiguous overloaded call to 'Y1'
+== c638_tie_crisscross.dpr(53) E2251 Ambiguous overloaded call to 'Y1'
+
+### c638_level_hides -H- rtl
+@@ c638_level_hides.dpr
+program c638_level_hides;
+{$WARNINGS OFF}
+{$APPTYPE CONSOLE}
+type
+  TA = class
+    procedure Q1(X: Integer); overload;
+    procedure Q2(X: Integer; Y: Integer = 0); overload;
+    procedure Q3(X: Integer; Y: Integer = 0); overload;
+    procedure Q5(X: Integer; const S: string = ''); overload;
+    procedure Q6(X: Integer; Y: Double); overload;
+    procedure Q7(X: Int64; Y: Integer = 0); overload;
+    procedure Q8(X: TObject); overload;
+    procedure Q9(X: Integer); overload;
+    procedure Q9(X: Integer; Y: Integer = 0); overload;
+  end;
+  TB = class(TA)
+    procedure Q1(X: Integer; Y: Integer = 0); overload;
+    procedure Q2(X: Integer); overload;
+    procedure Q3(X: Integer; const S: string = ''); overload;
+    procedure Q5(X: Integer; Y: Integer = 0); overload;
+    procedure Q6(X: Integer; Y: Double; Z: Integer = 0); overload;
+    procedure Q7(X: Int64); overload;
+    procedure Q8(X: TObject; Y: Integer = 0); overload;
+  end;
+  TC = class(TB)
+    procedure Q9(X: Integer; const S: string = ''); overload;
+  end;
+  TH = class helper for TA
+    procedure Q1(X: Integer; const S: string = ''); overload;
+    procedure Q8(X: TObject; const S: string = ''); overload;
+  end;
+procedure TA.Q1(X: Integer); begin Writeln('A.Q1'); end;
+procedure TA.Q2(X: Integer; Y: Integer); begin Writeln('A.Q2'); end;
+procedure TA.Q3(X: Integer; Y: Integer); begin Writeln('A.Q3'); end;
+procedure TA.Q5(X: Integer; const S: string); begin Writeln('A.Q5'); end;
+procedure TA.Q6(X: Integer; Y: Double); begin Writeln('A.Q6'); end;
+procedure TA.Q7(X: Int64; Y: Integer); begin Writeln('A.Q7'); end;
+procedure TA.Q8(X: TObject); begin Writeln('A.Q8'); end;
+procedure TA.Q9(X: Integer); begin Writeln('A.Q9a'); end;
+procedure TA.Q9(X: Integer; Y: Integer); begin Writeln('A.Q9b'); end;
+procedure TB.Q1(X: Integer; Y: Integer); begin Writeln('B.Q1'); end;
+procedure TB.Q2(X: Integer); begin Writeln('B.Q2'); end;
+procedure TB.Q3(X: Integer; const S: string); begin Writeln('B.Q3'); end;
+procedure TB.Q5(X: Integer; Y: Integer); begin Writeln('B.Q5'); end;
+procedure TB.Q6(X: Integer; Y: Double; Z: Integer); begin Writeln('B.Q6'); end;
+procedure TB.Q7(X: Int64); begin Writeln('B.Q7'); end;
+procedure TB.Q8(X: TObject; Y: Integer); begin Writeln('B.Q8'); end;
+procedure TC.Q9(X: Integer; const S: string); begin Writeln('C.Q9'); end;
+procedure TH.Q1(X: Integer; const S: string); begin Writeln('H.Q1'); end;
+procedure TH.Q8(X: TObject; const S: string); begin Writeln('H.Q8'); end;
+var B: TB; A: TA; C: TC; I: Integer;
+begin
+  B := TB.Create; A := TA.Create; C := TC.Create; I := 1;
+  B.Q1(1);
+  B.Q1(I);
+  A.Q1(1);
+  B.Q2(1);
+  B.Q3(1);
+  B.Q5(1);
+  B.Q6(1, 1);
+  B.Q6(1, 1.5);
+  B.Q7(I);
+  B.Q7(1);
+  B.Q8(B);
+  B.Q8(nil);
+  A.Q8(A);
+  C.Q9(1);
+end.
+
+### c638_level_ties -H- rtl
+@@ c638_level_ties.dpr
+program c638_level_ties;
+{$WARNINGS OFF}
+type
+  TA = class
+    procedure R1(X: Single); overload;
+    procedure R2(X: Integer; Y: Double); overload;
+    procedure R3(X: Integer); overload;
+    procedure R3(X: Integer; Y: Integer = 0); overload;
+    procedure R4(X: TObject); overload;
+    procedure R5(X: Double; Y: Integer); overload;
+    procedure R5(X: Integer; Y: Double); overload;
+    procedure R6(X: Integer; Y: Integer = 0); overload;
+    procedure R7(const S: string); overload;
+    procedure R8(X: Single; Y: Integer = 0); overload;
+  end;
+  TB = class(TA)
+    procedure R1(X: Currency); overload;
+    procedure R2(X: Double; Y: Integer); overload;
+    procedure R3(X: Integer; const S: string = ''); overload;
+    procedure R4(X: TA); overload;
+    procedure R5(X: Integer; Y: Integer; Z: Integer = 0); overload;
+    procedure R6(X: Integer; const S: string = ''); overload;
+    procedure R6(X: Integer; D: Double = 0); overload;
+    procedure R7(X: Integer); overload;
+    procedure R8(X: Single); overload;
+    procedure R8(X: Currency); overload;
+  end;
+procedure TA.R1(X: Single); begin end;
+procedure TA.R2(X: Integer; Y: Double); begin end;
+procedure TA.R3(X: Integer); begin end;
+procedure TA.R3(X: Integer; Y: Integer); begin end;
+procedure TA.R4(X: TObject); begin end;
+procedure TA.R5(X: Double; Y: Integer); begin end;
+procedure TA.R5(X: Integer; Y: Double); begin end;
+procedure TA.R6(X: Integer; Y: Integer); begin end;
+procedure TA.R7(const S: string); begin end;
+procedure TA.R8(X: Single; Y: Integer); begin end;
+procedure TB.R1(X: Currency); begin end;
+procedure TB.R2(X: Double; Y: Integer); begin end;
+procedure TB.R3(X: Integer; const S: string); begin end;
+procedure TB.R4(X: TA); begin end;
+procedure TB.R5(X: Integer; Y: Integer; Z: Integer); begin end;
+procedure TB.R6(X: Integer; const S: string); begin end;
+procedure TB.R6(X: Integer; D: Double); begin end;
+procedure TB.R7(X: Integer); begin end;
+procedure TB.R8(X: Single); begin end;
+procedure TB.R8(X: Currency); begin end;
+var B: TB; A: TA; V: Variant; I: Integer;
+begin
+  B.R1(1);
+  B.R1(I);
+  B.R2(1, 1);
+  B.R3(1);
+  A.R3(1);
+  B.R4(nil);
+  B.R5(1, 1);
+  A.R5(1, 1);
+  B.R6(1);
+  B.R7(V);
+  B.R8(1);
+  B.R8(I);
+end.
+== c638_level_ties.dpr(50) E2251 Ambiguous overloaded call to 'R1'
+== c638_level_ties.dpr(51) E2251 Ambiguous overloaded call to 'R1'
+== c638_level_ties.dpr(52) E2251 Ambiguous overloaded call to 'R2'
+== c638_level_ties.dpr(54) E2251 Ambiguous overloaded call to 'R3'
+== c638_level_ties.dpr(57) E2251 Ambiguous overloaded call to 'R5'
+== c638_level_ties.dpr(58) E2251 Ambiguous overloaded call to 'R6'
+== c638_level_ties.dpr(60) E2251 Ambiguous overloaded call to 'R8'
+== c638_level_ties.dpr(61) E2251 Ambiguous overloaded call to 'R8'
+
+### c638_units_run -H- rtl
+@@ c638_units_run.dpr
+program c638_units_run;
+{$WARNINGS OFF}
+{$APPTYPE CONSOLE}
+uses c638_units_run_a, c638_units_run_b;
+procedure W1(X: Integer; Y: Integer = 0); overload; begin Writeln('own.W1'); end;
+procedure W2(X: Int64); overload; begin Writeln('own.W2'); end;
+procedure W3(X: Byte); overload; begin Writeln('own.W3'); end;
+var I: Integer;
+begin
+  I := 1;
+  W2(I);
+  W3(I);
+  U1(1);
+  U2(I);
+end.
+@@ c638_units_run_a.pas
+unit c638_units_run_a;
+interface
+procedure W1(X: Integer); overload;
+procedure W2(X: Integer); overload;
+procedure W3(X: ShortInt); overload;
+procedure U1(X: Integer); overload;
+procedure U2(X: Integer); overload;
+implementation
+procedure W1(X: Integer); begin Writeln('a.W1'); end;
+procedure W2(X: Integer); begin Writeln('a.W2'); end;
+procedure W3(X: ShortInt); begin Writeln('a.W3'); end;
+procedure U1(X: Integer); begin Writeln('a.U1'); end;
+procedure U2(X: Integer); begin Writeln('a.U2'); end;
+end.
+@@ c638_units_run_b.pas
+unit c638_units_run_b;
+interface
+procedure U1(X: Int64); overload;
+procedure U2(X: Integer; Y: Integer = 0); overload;
+implementation
+procedure U1(X: Int64); begin Writeln('b.U1'); end;
+procedure U2(X: Integer; Y: Integer); begin Writeln('b.U2'); end;
+end.
+== c638_units_run.dpr(14) E2251 Ambiguous overloaded call to 'U2'
+
+### c638_units_tie -H- rtl
+@@ c638_units_tie.dpr
+program c638_units_tie;
+{$WARNINGS OFF}
+uses c638_units_tie_a, c638_units_tie_b, c638_units_tie_c;
+procedure W1(X: Integer; Y: Integer = 0); overload; begin end;
+procedure W3(X: Byte); overload; begin end;
+var I: Integer;
+begin
+  I := 1;
+  W1(1);
+  W3(I);
+  U2(I);
+  U3(I);
+  U4(I);
+  c638_units_tie_a.U2(I);
+end.
+@@ c638_units_tie_a.pas
+unit c638_units_tie_a;
+interface
+procedure W1(X: Integer); overload;
+procedure W3(X: ShortInt); overload;
+procedure U2(X: Integer); overload;
+procedure U3(X: Integer); overload;
+procedure U4(X: Integer);
+implementation
+procedure W1(X: Integer); begin end;
+procedure W3(X: ShortInt); begin end;
+procedure U2(X: Integer); begin end;
+procedure U3(X: Integer); begin end;
+procedure U4(X: Integer); begin end;
+end.
+@@ c638_units_tie_b.pas
+unit c638_units_tie_b;
+interface
+procedure U2(X: Integer; Y: Integer = 0); overload;
+procedure U3(X: Integer); overload;
+implementation
+procedure U2(X: Integer; Y: Integer); begin end;
+procedure U3(X: Integer); begin end;
+end.
+@@ c638_units_tie_c.pas
+unit c638_units_tie_c;
+interface
+procedure U4(X: Integer); overload;
+procedure U4(X: Integer; Y: Integer = 0); overload;
+implementation
+procedure U4(X: Integer); begin end;
+procedure U4(X: Integer; Y: Integer); begin end;
+end.
+== c638_units_tie.dpr(9) E2251 Ambiguous overloaded call to 'W1'
+== c638_units_tie.dpr(11) E2251 Ambiguous overloaded call to 'U2'
+== c638_units_tie.dpr(12) E2251 Ambiguous overloaded call to 'U3'
+== c638_units_tie.dpr(13) E2251 Ambiguous overloaded call to 'U4'
+
+### c638_tie_crisscross2 -H- rtl
+@@ c638_tie_crisscross2.dpr
+program c638_tie_crisscross2;
+{$WARNINGS OFF}
+type TA = class end; TB = class(TA) end; TC = class(TB) end;
+procedure Z1(A: TB; B: TObject); overload; begin end;
+procedure Z1(A: TA; B: TB); overload; begin end;
+procedure Z2(A: Integer; B, C: Int64); overload; begin end;
+procedure Z2(A: Int64; B, C: Integer); overload; begin end;
+procedure Z3(A: Integer; B: Variant); overload; begin end;
+procedure Z3(A: Variant; B: Integer); overload; begin end;
+procedure Z4(A: Integer; B: Double); overload; begin end;
+procedure Z4(A: Int64; B: Integer); overload; begin end;
+procedure Z5(A: Integer; B: string); overload; begin end;
+procedure Z5(A: Int64; B: Char); overload; begin end;
+procedure Z6(A: Byte; B: Int64); overload; begin end;
+procedure Z6(A: Int64; B: Byte); overload; begin end;
+procedure Z7(A: string; B: WideString); overload; begin end;
+procedure Z7(A: WideString; B: string); overload; begin end;
+procedure Z8(A: SmallInt; B: Integer); overload; begin end;
+procedure Z8(A: Integer; B: SmallInt); overload; begin end;
+procedure Z9(A: Integer; B: Int64; C: Int64); overload; begin end;
+procedure Z9(A: Int64; B: Integer; C: Int64); overload; begin end;
+procedure Z9(A: Int64; B: Int64; C: Integer); overload; begin end;
+var I: Integer; C: TC; B: Byte; S: string; Ch: Char; P: PChar;
+begin
+  Z1(C, C);
+  Z2(I, I, I);
+  Z3(I, I);
+  Z4(I, I);
+  Z5(I, Ch);
+  Z6(I, I);
+  Z6(B, B);
+  Z7(S, S);
+  Z7(P, P);
+  Z7(Ch, Ch);
+  Z8(B, B);
+  Z9(I, I, I);
+end.
+== c638_tie_crisscross2.dpr(25) E2251 Ambiguous overloaded call to 'Z1'
+== c638_tie_crisscross2.dpr(26) E2251 Ambiguous overloaded call to 'Z2'
+== c638_tie_crisscross2.dpr(27) E2251 Ambiguous overloaded call to 'Z3'
+== c638_tie_crisscross2.dpr(28) E2251 Ambiguous overloaded call to 'Z4'
+== c638_tie_crisscross2.dpr(30) E2251 Ambiguous overloaded call to 'Z6'
+== c638_tie_crisscross2.dpr(31) E2251 Ambiguous overloaded call to 'Z6'
+== c638_tie_crisscross2.dpr(32) E2251 Ambiguous overloaded call to 'Z7'
+== c638_tie_crisscross2.dpr(33) E2251 Ambiguous overloaded call to 'Z7'
+== c638_tie_crisscross2.dpr(34) E2251 Ambiguous overloaded call to 'Z7'
+== c638_tie_crisscross2.dpr(35) E2251 Ambiguous overloaded call to 'Z8'
+== c638_tie_crisscross2.dpr(36) E2251 Ambiguous overloaded call to 'Z9'
+
+### c638_chararray_no_tie -H- rtl
+@@ c638_chararray_no_tie.dpr
+program c638_chararray_no_tie;
+{$WARNINGS OFF}
+procedure F(const W: WideString); overload; begin end;
+procedure F(const U: UnicodeString); overload; begin end;
+procedure F(const A: RawByteString); overload; begin end;
+var N: array[0..31] of WideChar; M: array[0..31] of AnsiChar;
+begin
+  F(N);
+  F(M);
+end.
+
+### c638_tie_three -H- rtl
+@@ c638_tie_three.dpr
+program c638_tie_three;
+{$WARNINGS OFF}
+procedure T3(A: Integer; B: Int64; C: Int64); overload; begin end;
+procedure T3(A: Int64; B: Integer; C: Int64); overload; begin end;
+procedure T3(A: Int64; B: Int64; C: Integer); overload; begin end;
+procedure E3(X: Integer); overload; begin end;
+procedure E3(X: Integer; Y: Integer = 0); overload; begin end;
+procedure E3(X: Integer; const S: string = ''); overload; begin end;
+procedure N3(A: Integer; B: Int64); overload; begin end;
+procedure N3(A: Int64; B: Integer); overload; begin end;
+procedure N3(A: Byte; B: Byte); overload; begin end;
+procedure M3(A: Integer; B: Int64); overload; begin end;
+procedure M3(A: Int64; B: Integer); overload; begin end;
+procedure M3(A: Int64; B: Int64); overload; begin end;
+procedure M3(A: Integer; B: Integer; C: Integer = 0); overload; begin end;
+var I: Integer; B: Byte;
+begin
+  T3(I, I, I);
+  E3(1);
+  N3(I, I);
+  N3(B, B);
+  N3(1, 1);
+  M3(I, I);
+  M3(B, B);
+end.
+== c638_tie_three.dpr(18) E2251 Ambiguous overloaded call to 'T3'
+== c638_tie_three.dpr(19) E2251 Ambiguous overloaded call to 'E3'
+== c638_tie_three.dpr(20) E2251 Ambiguous overloaded call to 'N3'
+
+### c638_tie_kinds -H- rtl
+@@ c638_tie_kinds.dpr
+program c638_tie_kinds;
+{$WARNINGS OFF}
+type
+  TR = record
+    procedure P(X: Integer; Y: Double); overload;
+    procedure P(X: Double; Y: Integer); overload;
+    class function Make(X: Single): TR; overload; static;
+    class function Make(X: Currency): TR; overload; static;
+  end;
+  TRH = record helper for TR
+    procedure Q(X: Integer); overload;
+    procedure Q(X: Integer; Y: Integer = 0); overload;
+  end;
+  II = interface
+    procedure M(X: Integer; Y: Double); overload;
+    procedure M(X: Double; Y: Integer); overload;
+  end;
+  IJ = interface(II)
+    procedure M(X: Integer; Y: Integer; Z: Integer = 0); overload;
+    procedure K(X: Single); overload;
+  end;
+  IK = interface(IJ)
+    procedure K(X: Currency); overload;
+  end;
+  TA = class
+    class procedure C(X: Integer; Y: Double); overload;
+    class procedure C(X: Double; Y: Integer); overload;
+    procedure V(X: Integer; Y: Double); overload; virtual;
+    procedure V(X: Double; Y: Integer); overload; virtual;
+    procedure Run;
+  end;
+  TB = class(TA)
+    procedure V(X: Integer; Y: Double); override;
+    procedure W(X: Integer; Y: Double); overload;
+    procedure W(X: Double; Y: Integer); overload;
+    procedure Run2;
+  end;
+  TAC = class of TA;
+procedure TR.P(X: Integer; Y: Double); begin end;
+procedure TR.P(X: Double; Y: Integer); begin end;
+class function TR.Make(X: Single): TR; begin end;
+class function TR.Make(X: Currency): TR; begin end;
+procedure TRH.Q(X: Integer); begin end;
+procedure TRH.Q(X: Integer; Y: Integer); begin end;
+class procedure TA.C(X: Integer; Y: Double); begin end;
+class procedure TA.C(X: Double; Y: Integer); begin end;
+procedure TA.V(X: Integer; Y: Double); begin end;
+procedure TA.V(X: Double; Y: Integer); begin end;
+procedure TA.Run;
+begin
+  C(1, 1);
+  V(1, 1);
+  Self.V(1, 1);
+end;
+procedure TB.V(X: Integer; Y: Double); begin end;
+procedure TB.W(X: Integer; Y: Double); begin end;
+procedure TB.W(X: Double; Y: Integer); begin end;
+procedure TB.Run2;
+begin
+  inherited V(1, 1);
+  W(1, 1);
+  with Self do
+    W(1, 1);
+end;
+var R: TR; J: IJ; K: IK; A: TA; B: TB; AC: TAC; I: Integer;
+begin
+  R.P(1, 1);
+  R := TR.Make(1);
+  R.Q(1);
+  J.M(1, 1);
+  K.K(1);
+  K.M(1, 1);
+  TA.C(1, 1);
+  AC.C(1, 1);
+  A.C(1, 1);
+  A.V(1, 1);
+  B.W(1, 1);
+  B.W(I, I);
+  B.W(Integer(I), I);
+  B.W((1), 1);
+end.
+== c638_tie_kinds.dpr(51) E2251 Ambiguous overloaded call to 'C'
+== c638_tie_kinds.dpr(52) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds.dpr(53) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds.dpr(60) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds.dpr(61) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds.dpr(63) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds.dpr(67) E2251 Ambiguous overloaded call to 'P'
+== c638_tie_kinds.dpr(68) E2251 Ambiguous overloaded call to 'Make'
+== c638_tie_kinds.dpr(69) E2251 Ambiguous overloaded call to 'Q'
+== c638_tie_kinds.dpr(71) E2251 Ambiguous overloaded call to 'K'
+== c638_tie_kinds.dpr(73) E2251 Ambiguous overloaded call to 'C'
+== c638_tie_kinds.dpr(74) E2251 Ambiguous overloaded call to 'C'
+== c638_tie_kinds.dpr(75) E2251 Ambiguous overloaded call to 'C'
+== c638_tie_kinds.dpr(76) E2251 Ambiguous overloaded call to 'V'
+== c638_tie_kinds.dpr(77) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds.dpr(78) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds.dpr(79) E2251 Ambiguous overloaded call to 'W'
+== c638_tie_kinds.dpr(80) E2251 Ambiguous overloaded call to 'W'
+
+### c638_tie_argshapes -H- rtl
+@@ c638_tie_argshapes.dpr
+program c638_tie_argshapes;
+{$WARNINGS OFF}
+type
+  TA = class
+    function GI: Integer;
+    function GO(X: Integer): Integer; overload;
+    function GO(X: string): string; overload;
+    property PI: Integer read GI;
+  end;
+function TA.GI: Integer; begin Result := 0; end;
+function TA.GO(X: Integer): Integer; begin Result := 0; end;
+function TA.GO(X: string): string; begin Result := ''; end;
+procedure S(A: Integer; B: Double); overload; begin end;
+procedure S(A: Double; B: Integer); overload; begin end;
+function FI: Integer; begin Result := 0; end;
+const KI = 5; KT: Integer = 5;
+var A: TA; Arr: array[0..3] of Integer; DA: TArray<Integer>; P: ^Integer;
+begin
+  S(FI(), FI());
+  S(A.PI, A.PI);
+  S(A.GO(1), A.GO(1));
+  S(KI, KI);
+  S(KT, KT);
+  S(Arr[0], Arr[1]);
+  S(DA[0], DA[1]);
+  S(Length(DA), Length(DA));
+  S(Ord('a'), 1);
+  S(High(Integer), 1);
+  S(SizeOf(A), 1);
+end.
+== c638_tie_argshapes.dpr(19) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(20) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(21) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(22) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(23) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(24) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(25) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(26) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(27) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(28) E2251 Ambiguous overloaded call to 'S'
+== c638_tie_argshapes.dpr(29) E2251 Ambiguous overloaded call to 'S'
+
+### c638_units_same_params -H- rtl
+@@ c638_units_same_params.dpr
+program c638_units_same_params;
+{$WARNINGS OFF}
+{$APPTYPE CONSOLE}
+uses System.SysUtils, System.AnsiStrings, c638_units_same_a, c638_units_same_b;
+var P: PAnsiChar; I: Integer; S: string;
+begin
+  P := 'abc';
+  I := 1;
+  Writeln(StrLen(P));
+  U1(I);
+  U2(I);
+  U3(I);
+  U4(I);
+  U5(P);
+  U6(I);
+  U7(S);
+end.
+@@ c638_units_same_a.pas
+unit c638_units_same_a;
+interface
+procedure U1(X: Integer); overload; deprecated 'moved';
+procedure U2(X: Integer); overload; inline;
+procedure U3(const X: Integer); overload;
+procedure U4(X: Integer); overload;
+procedure U4(X: string); overload;
+function U5(const Str: PAnsiChar): Cardinal; overload; inline; deprecated 'Moved';
+function U5(const Str: PWideChar): Cardinal; overload; inline;
+procedure U6(X: Integer); overload;
+procedure U7(const S: string); overload;
+implementation
+procedure U1(X: Integer); begin Writeln('a.U1'); end;
+procedure U2(X: Integer); begin Writeln('a.U2'); end;
+procedure U3(const X: Integer); begin Writeln('a.U3'); end;
+procedure U4(X: Integer); begin Writeln('a.U4'); end;
+procedure U4(X: string); begin Writeln('a.U4s'); end;
+function U5(const Str: PAnsiChar): Cardinal; begin Writeln('a.U5'); Result := 0; end;
+function U5(const Str: PWideChar): Cardinal; begin Writeln('a.U5w'); Result := 0; end;
+procedure U6(X: Integer); begin Writeln('a.U6'); end;
+procedure U7(const S: string); begin Writeln('a.U7'); end;
+end.
+@@ c638_units_same_b.pas
+unit c638_units_same_b;
+interface
+procedure U1(X: Integer); overload;
+procedure U2(X: Integer); overload; inline;
+procedure U3(const X: Integer); overload;
+procedure U4(X: Integer); overload;
+function U5(const Str: PAnsiChar): Cardinal; overload; inline;
+procedure U6(X: Integer); overload;
+procedure U7(const S: string); overload;
+implementation
+procedure U1(X: Integer); begin Writeln('b.U1'); end;
+procedure U2(X: Integer); begin Writeln('b.U2'); end;
+procedure U3(const X: Integer); begin Writeln('b.U3'); end;
+procedure U4(X: Integer); begin Writeln('b.U4'); end;
+function U5(const Str: PAnsiChar): Cardinal; begin Writeln('b.U5'); Result := 0; end;
+procedure U6(X: Integer); begin Writeln('b.U6'); end;
+procedure U7(const S: string); begin Writeln('b.U7'); end;
+end.
+== c638_units_same_params.dpr(9) E2251 Ambiguous overloaded call to 'StrLen'
+== c638_units_same_params.dpr(10) E2251 Ambiguous overloaded call to 'U1'
+== c638_units_same_params.dpr(11) E2251 Ambiguous overloaded call to 'U2'
+== c638_units_same_params.dpr(12) E2251 Ambiguous overloaded call to 'U3'
+== c638_units_same_params.dpr(13) E2251 Ambiguous overloaded call to 'U4'
+== c638_units_same_params.dpr(14) E2251 Ambiguous overloaded call to 'U5'
+== c638_units_same_params.dpr(15) E2251 Ambiguous overloaded call to 'U6'
+== c638_units_same_params.dpr(16) E2251 Ambiguous overloaded call to 'U7'
+
+### c633_unit_search_ends_at_nonroutine -H- rtl
+@@ c633_unit_search_ends_at_nonroutine.dpr
+program c633_unit_search_ends_at_nonroutine;
+{$WARNINGS OFF}
+uses c633_unit_search_c, c633_unit_search_b, c633_unit_search_a;
+begin
+  F(1);
+  F('s');
+  G(1);
+  G('s');
+  H(1);
+  H('s');
+end.
+@@ c633_unit_search_a.pas
+unit c633_unit_search_a;
+interface
+procedure F(X: Integer); overload;
+procedure G(X: Integer); overload;
+procedure H(X: Integer); overload;
+implementation
+procedure F(X: Integer); begin end;
+procedure G(X: Integer); begin end;
+procedure H(X: Integer); begin end;
+end.
+@@ c633_unit_search_b.pas
+unit c633_unit_search_b;
+interface
+var F: function(X: Integer): Integer;
+type G = record end;
+const H = 5;
+implementation
+end.
+@@ c633_unit_search_c.pas
+unit c633_unit_search_c;
+interface
+procedure F(X: Integer); overload;
+procedure F(const S: string); overload;
+procedure G(X: Integer); overload;
+procedure G(const S: string); overload;
+procedure H(X: Integer); overload;
+procedure H(const S: string); overload;
+implementation
+procedure F(X: Integer); begin end;
+procedure F(const S: string); begin end;
+procedure G(X: Integer); begin end;
+procedure G(const S: string); begin end;
+procedure H(X: Integer); begin end;
+procedure H(const S: string); begin end;
+end.
+== c633_unit_search_ends_at_nonroutine.dpr(6) E2250 There is no overloaded version of 'F' that can be called with these arguments
+== c633_unit_search_ends_at_nonroutine.dpr(8) E2250 There is no overloaded version of 'G' that can be called with these arguments
+== c633_unit_search_ends_at_nonroutine.dpr(10) E2250 There is no overloaded version of 'H' that can be called with these arguments
+
+### c638_level_noargs -H- rtl
+@@ c638_level_noargs.dpr
+program c638_level_noargs;
+{$WARNINGS OFF}
+{$APPTYPE CONSOLE}
+type
+  TA = class
+    constructor Create; overload;
+    procedure Foo; overload;
+    function Bar(X: Integer = 0): Integer; overload;
+  end;
+  TB = class(TA)
+    constructor Create(X: Integer = 0); overload;
+    procedure Foo(X: Integer = 0); overload;
+    function Bar: Integer; overload;
+  end;
+  TC = class
+    constructor Create(X: Integer = 0); overload;
+  end;
+constructor TA.Create; begin Writeln('A.Create'); end;
+procedure TA.Foo; begin Writeln('A.Foo'); end;
+function TA.Bar(X: Integer): Integer; begin Writeln('A.Bar'); Result := 0; end;
+constructor TB.Create(X: Integer); begin Writeln('B.Create'); end;
+procedure TB.Foo(X: Integer); begin Writeln('B.Foo'); end;
+function TB.Bar: Integer; begin Writeln('B.Bar'); Result := 0; end;
+constructor TC.Create(X: Integer); begin Writeln('C.Create'); end;
+var B: TB; C: TC; I: Integer;
+begin
+  B := TB.Create;
+  B := TB.Create();
+  B.Foo;
+  B.Foo();
+  I := B.Bar;
+  I := B.Bar();
+  C := TC.Create;
+  C := TC.Create();
+end.
+
